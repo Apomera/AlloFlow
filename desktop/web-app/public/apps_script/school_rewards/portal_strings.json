@@ -1233,7 +1233,8 @@
     "awards_from_the_alloflow_file_are_recorded_hz1fbw": "Awards from the AlloFlow file are recorded.",
     "the_awards_were_not_confirmed_92k7lf": "The awards were not confirmed.",
     "token_15735ma": "token",
-    "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "Some students were already awarded from this file with different points or wording. Nothing was awarded twice."
+    "some_students_were_already_awarded_from_this_file_with_dif_1klvg4f": "Some students were already awarded from this file with different points or wording. Nothing was awarded twice.",
+    "roster_csv_exceeds_the_2_mb_safety_limit_16c6kxc": "Roster CSV exceeds the 2 MB safety limit."
   },
   "patterns": {
     "1_available_16n661b": {

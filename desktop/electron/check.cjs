@@ -213,6 +213,24 @@ if ((installerSource.match(/SetErrorLevel 2/g) || []).length < 3) {
 if (builderConfig.nsis?.useZip !== true || builderConfig.nsis?.differentialPackage !== false) {
   throw new Error('Windows NSIS packages must use ZIP/nsisunz; Nsis7z silently failed extraction on Windows ARM.');
 }
+if (builderConfig.asar !== true) {
+  throw new Error('Packaged desktop builds must keep asar enabled for embedded ASAR integrity validation.');
+}
+const requiredFuses = {
+  runAsNode: false,
+  enableCookieEncryption: true,
+  enableNodeOptionsEnvironmentVariable: false,
+  enableNodeCliInspectArguments: false,
+  enableEmbeddedAsarIntegrityValidation: true,
+  onlyLoadAppFromAsar: true,
+  grantFileProtocolExtraPrivileges: false,
+  resetAdHocDarwinSignature: true,
+};
+for (const [fuseKey, expectedValue] of Object.entries(requiredFuses)) {
+  if (builderConfig.electronFuses?.[fuseKey] !== expectedValue) {
+    throw new Error('Electron security fuse "' + fuseKey + '" must be set to ' + expectedValue + ' in desktop/electron-builder.json.');
+  }
+}
 
 const safePackagerSource = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'package-windows-safe.cjs'), 'utf8');
 for (const stagingBoundary of [

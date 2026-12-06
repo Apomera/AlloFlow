@@ -8054,7 +8054,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var heading = t('stem.migration.study_notebook_title', 'Migration shape and motion notebook');
           var saved = studyObservations.comparison.saved;
           var content = [
-            '<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(heading) + '</title>',
+            '<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(heading) + '</title>',
             '<style>body{font-family:system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#102334;background:white}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #94a3b8;padding:.65rem;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#edf2f7}p{white-space:pre-wrap;overflow-wrap:anywhere}caption{font-weight:700;text-align:left;margin-bottom:.5rem}@media print{body{max-width:none;margin:0}table{font-size:9pt}th,td{padding:.3rem}tr{break-inside:avoid}}</style></head><body>',
             '<h1>' + escape(heading) + '</h1><p>' + escape(t('stem.migration.study_notebook_recorded_only', 'This notebook contains explicitly recorded observations and the saved comparison. Unrecorded drafts are excluded.')) + '</p>',
             '<div class="table-wrap"><table><caption>' + escape(t('stem.migration.study_recorded_notes', 'Recorded observations')) + '</caption><thead><tr><th scope="col">' + escape(t('stem.migration.study_species_part', 'Species and part')) + '</th><th scope="col">' + escape(t('stem.migration.study_observation_note', 'My observation')) + '</th><th scope="col">' + escape(t('stem.migration.recorded_view', 'Recorded view')) + '</th></tr></thead><tbody>',
@@ -10196,7 +10196,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // A quoted CSV cell can still execute as a spreadsheet formula.
           // Preserve signed NUMBERS; neutralize formula-like text, including
           // the learner's predictions and notes and translated column labels.
-          if (typeof value !== 'number' && (/^[=+\-@\t\r]/.test(text) || /^\s+[=+\-@]/.test(text))) text = "'" + text;
+          if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
           return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
         }
         var flightModelNote = t('stem.migration.experiment_model_note', 'Teaching model: wind changes ground speed while species airspeed stays fixed. Drafting credit is a simplified drag estimate; it does not increase airspeed here. Monarchs receive no drafting credit. Real flights also vary with gusts, altitude, fatigue, and flock position.');
@@ -10273,7 +10273,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }).join('\n');
           var heading = t('stem.migration.flight_notebook_title', 'Migration flight investigation');
           var content = [
-            '<!doctype html><html lang="' + notebookEscape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+            '<!doctype html><html lang="' + notebookEscape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">',
             '<title>' + notebookEscape(heading) + '</title>',
             '<style>body{font-family:system-ui,sans-serif;max-width:90rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#0f172a;background:#fff}h1{font-size:1.6rem}h2{font-size:1.1rem;margin-top:1.6rem}p,td{white-space:pre-wrap;overflow-wrap:anywhere}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid #94a3b8;padding:.5rem;text-align:left;vertical-align:top}th{background:#e2e8f0}caption{text-align:left;font-weight:700;margin-bottom:.5rem}.note{color:#334155}@media print{body{max-width:none;margin:0}table{font-size:8pt}th,td{padding:.25rem}}</style></head><body>',
             '<h1>' + notebookEscape(heading) + '</h1>',
@@ -15304,7 +15304,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var str = String(v == null ? '' : v);
           // CSV quoting alone does not prevent spreadsheet formula execution.
           // Protect learner prose while preserving numeric headwinds as numbers.
-          if (typeof v !== 'number' && (/^[=+\-@\t\r]/.test(str) || /^\s+[=+\-@]/.test(str))) str = "'" + str;
+          if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(str)) str = "'" + str;
           return /[",\r\n]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
         }
         var IQ_COLS = [
@@ -15339,7 +15339,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }).join('\n');
           var doc = [
             '<!doctype html>',
-            '<html lang="en"><head><meta charset="utf-8">',
+            '<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">',
             '<meta name="viewport" content="width=device-width,initial-scale=1">',
             '<title>' + iqEsc(t('stem.migration.notebook_title', 'Migration energy investigation')) + ' \u2014 ' + iqStamp() + '</title>',
             '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#0f172a;background:#fff}',

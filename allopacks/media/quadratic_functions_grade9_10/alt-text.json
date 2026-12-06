@@ -1,0 +1,74 @@
+{
+  "qf-term-parabola": {
+    "file": "qf-term-parabola.webp",
+    "alt": "A smooth symmetrical U-shaped blue curve plotted on a faint square grid with dark perpendicular axes.",
+    "altSource": "vision",
+    "altHash": "img-5d3-24b35d54"
+  },
+  "qf-term-vertex": {
+    "file": "qf-term-vertex.webp",
+    "alt": "An upward-opening blue U-curve on a faint grid with a glowing golden circular dot and halo resting on its lowest turning point.",
+    "altSource": "vision",
+    "altHash": "img-5fb-beb0b1df"
+  },
+  "qf-term-axis-symmetry": {
+    "file": "qf-term-axis-symmetry.webp",
+    "alt": "An upward-opening blue curve on a grid divided down the middle by a vertical dashed coral line with two matching pairs of teal dots on opposite sides.",
+    "altSource": "vision",
+    "altHash": "img-5mj-c20471c3"
+  },
+  "qf-term-roots": {
+    "file": "qf-term-roots.webp",
+    "alt": "A downward-opening blue arch on a grid crossing a bold dark horizontal line at two glowing coral circular dots.",
+    "altSource": "vision",
+    "altHash": "img-5x7-c8b221ea"
+  },
+  "qf-term-y-intercept": {
+    "file": "qf-term-y-intercept.webp",
+    "alt": "An upward-opening blue curve shifted right of center crossing a bold dark vertical axis line at one glowing emerald circular dot.",
+    "altSource": "vision",
+    "altHash": "img-4hf-b770d3fe"
+  },
+  "qf-term-max-min": {
+    "file": "qf-term-max-min.webp",
+    "alt": "A split diagram comparing an upward blue U-curve with an amber dot at its bottom valley against a downward teal arch with a coral dot at its top peak.",
+    "altSource": "vision",
+    "altHash": "img-4v3-a92bd29a"
+  },
+  "qf-term-discriminant": {
+    "file": "qf-term-discriminant.webp",
+    "alt": "Three blue U-curves along one horizontal line: the left crosses at two coral dots, the middle touches at one amber dot, and the right floats above without touching.",
+    "altSource": "vision",
+    "altHash": "img-4v3-f47dc620"
+  },
+  "qf-term-projectile": {
+    "file": "qf-term-projectile.webp",
+    "alt": "A basketball player on the left releases a ball tracing a smooth dashed amber arch with faint motion trails downward toward a hoop on the right.",
+    "altSource": "vision",
+    "altHash": "img-5ln-2e53173d"
+  },
+  "qf-panel-anatomy": {
+    "file": "qf-panel-anatomy.webp",
+    "alt": "A blue upward parabola on a grid shows an amber dot at its lower-right vertex, a vertical dashed coral line through it, two teal dots on the horizontal axis, and a violet dot on the vertical axis.",
+    "altSource": "vision",
+    "altHash": "img-avz-20c258cc"
+  },
+  "qf-panel-three-cases": {
+    "file": "qf-panel-three-cases.webp",
+    "alt": "Three side-by-side panels compare blue parabolas above a horizontal baseline: two coral crossings on the left, one amber tangent point in the center, and a floating curve with zero crossings on the right.",
+    "altSource": "vision",
+    "altHash": "img-7pn-c96692b8"
+  },
+  "qf-panel-linear-vs-quadratic": {
+    "file": "qf-panel-linear-vs-quadratic.webp",
+    "alt": "Side-by-side growth comparison: a straight teal line on the left climbs with equal coral vertical steps, while a rising blue curve on the right climbs with amber vertical steps growing taller across each equal interval.",
+    "altSource": "vision",
+    "altHash": "img-77v-2321d3b9"
+  },
+  "qf-panel-water-fountain": {
+    "file": "qf-panel-water-fountain.webp",
+    "alt": "Side view of a sunlit courtyard fountain launching a smooth blue arch of water from a bronze nozzle on the left to a stone basin on the right, traced by a dotted curve and vertical drop line from its peak.",
+    "altSource": "vision",
+    "altHash": "img-jhf-2057d496"
+  }
+}

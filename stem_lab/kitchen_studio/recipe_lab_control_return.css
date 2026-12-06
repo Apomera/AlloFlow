@@ -8,3 +8,28 @@
 @media(forced-colors:active){.kitchen-control-return{background:Canvas;color:CanvasText;border-color:CanvasText}.kitchen-control-return .kitchen-control-return-title,.kitchen-control-return .kitchen-control-return-help{color:CanvasText}.kitchen-control-return .kitchen-control-return-button{background:ButtonFace;color:ButtonText;border-color:ButtonText}.kitchen-control-return .kitchen-control-return-button:focus-visible{outline-color:Highlight}}
 @media(prefers-reduced-motion:reduce){.kitchen-control-return,.kitchen-control-return *{scroll-behavior:auto;transition:none;animation:none}}
 @media print{.kitchen-control-return{display:none}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-control-return {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+  border-left-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-control-return .kitchen-control-return-help {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-control-return .kitchen-control-return-button {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-control-return, .kitchen-control-return .kitchen-control-return-button) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-control-return {
+  border-left-width: 4px;
+}
+@media (prefers-contrast: more) {
+  .kitchen-control-return, .kitchen-control-return .kitchen-control-return-button { border-width: 2px; }
+}

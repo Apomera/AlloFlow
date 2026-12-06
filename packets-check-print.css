@@ -120,3 +120,21 @@
   #paper[data-density="compact"] .pl { font-size: 17pt; }
   #paper[data-density="compact"] .pp { height: 13mm; font-size: 22pt; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  #paper, #paper * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  #paper,
+  #paper .paper-sheet,
+  #paper .paper-item,
+  #paper .pp {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}

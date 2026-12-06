@@ -264,14 +264,44 @@ function disproResultCsv(analysis, result) {
   return lines.join('\r\n');
 }
 
+function disproEscHtml(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function disproResultHtml(analysis, result) {
+  const esc = disproEscHtml;
+  const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+  const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+  const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+  const pct = (v) => v == null ? '—' : (v * 100).toFixed(2) + '%';
+  const flagLabel = (f) => (typeof DISPRO_FLAG_TEXT !== 'undefined' && DISPRO_FLAG_TEXT[f]) ? DISPRO_FLAG_TEXT[f] : String(f || '');
+  const hasSmallCell = (result.rows || []).some((r) => (r && (Number(r.enrollment) < 10 || Number(r.students) < 10 || (Array.isArray(r.flags) && (r.flags.indexOf('small_group') !== -1 || r.flags.indexOf('small_comparison') !== -1)))));
+  const rowsHtml = (result.rows || []).map((r) => '<tr><td><strong>' + esc(r.name) + '</strong></td><td>' + esc(r.enrollment) + '</td><td>' + esc(r.students) + '</td><td>' + esc(pct(r.risk)) + '</td><td>' + esc(disproFmtRatio(r.riskRatio)) + '</td><td>' + esc(disproFmtRatio(r.altRiskRatio)) + '</td><td>' + esc(pct(r.enrollShare)) + '</td><td>' + esc(pct(r.outcomeShare)) + '</td><td>' + esc((r.flags || []).map(flagLabel).join('; ') || '—') + '</td></tr>').join('');
+  const smallCellBanner = hasSmallCell
+    ? '<div class="caution" role="note"><strong>CONFIDENTIAL / Small-Cell Privacy Notice:</strong> One or more subgroups have counts under 10. Suppress small cells before external publication under FERPA and state privacy guidance.</div>'
+    : '';
+  const altNote = result.altComparison
+    ? '<p class="note"><strong>Alternate comparison:</strong> ' + esc(result.altComparison.label) + ' — ' + esc(result.altComparison.students) + '/' + esc(result.altComparison.enrollment) + ' (risk ' + esc((result.altComparison.risk * 100).toFixed(2)) + '%).</p>'
+    : '';
+  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc((analysis && analysis.title) || 'Disproportionality Analysis') + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:980px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 6px}.meta,.note{font-size:12px;color:#475569;margin:6px 0}.caution{margin:10px 0;padding:8px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;color:#991b1b;font-size:12px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9;font-weight:700}tfoot td{font-weight:700;background:#f8fafc}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}tr{break-inside:avoid}}</style></head><body><main><h1>' + esc((analysis && analysis.title) || 'Disproportionality Risk-Ratio Report') + '</h1><p class="meta">Outcome: <strong>' + esc((analysis && analysis.outcomeLabel) || '—') + '</strong> · Date: ' + esc((analysis && analysis.date) || '—') + '</p>' + smallCellBanner + '<table><thead><tr><th>Group</th><th>Enrollment</th><th>With Outcome</th><th>Risk Index</th><th>Risk Ratio</th><th>Alt. Risk Ratio</th><th>Enrollment Share</th><th>Outcome Share</th><th>Flags</th></tr></thead><tbody>' + rowsHtml + '</tbody><tfoot><tr><td>TOTAL</td><td>' + esc(result.totals.enrollment) + '</td><td>' + esc(result.totals.students) + '</td><td colspan="6"></td></tr></tfoot></table>' + altNote + '</main><footer>Method: risk ratio vs all other students (aggregate counts; computed locally in AlloFlow). Descriptive only — state-set thresholds and minimum cell/n-sizes under 34 CFR 300.647 determine any formal finding.</footer></body></html>';
+}
+
 function disproDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {
+    const raw = String(filename || 'disproportionality-report.txt').trim();
+    const dot = raw.lastIndexOf('.');
+    const ext = (dot > 0 && dot >= raw.length - 8) ? raw.slice(dot).replace(/[^a-zA-Z0-9.]/g, '') : '';
+    const stem = (ext ? raw.slice(0, dot) : raw).replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 84) || 'disproportionality-report';
     const url = URL.createObjectURL(new Blob([content], { type: mime }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    a.download = stem + ext;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    }, 1500);
     addToast(okMsg, 'info');
   } catch (e) {
     addToast(failMsg + String(e && e.message), 'error');
@@ -539,27 +569,45 @@ function _ensureDisproAnalyzerA11yCss() {
   if (document.getElementById('allo-dispro-analyzer-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-dispro-analyzer-a11y-css';
+  const SC = '[data-dispro-analyzer="true"]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(', ');
   style.textContent =
     '[data-dispro-analyzer="true"] button,[data-dispro-analyzer="true"] a,[data-dispro-analyzer="true"] summary,[data-dispro-analyzer="true"] [role="tab"],[data-dispro-analyzer="true"] [role="button"],[data-dispro-analyzer="true"] input,[data-dispro-analyzer="true"] select,[data-dispro-analyzer="true"] textarea{touch-action:manipulation}' +
-    '[data-dispro-analyzer="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '[data-dispro-analyzer="true"] :focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' +
     '.theme-contrast [data-dispro-analyzer="true"] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important}' +
-    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-label{fill:#f1f5f9 !important}' +
-    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-axis{fill:#cbd5e1 !important}' +
-    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-grid{stroke:#334155 !important}' +
-    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-parity{stroke:#94a3b8 !important}' +
-    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-bar{fill:#60a5fa !important}' +
-    '.theme-dark [data-dispro-analyzer="true"] .dispro-svg-dot{stroke:#0f172a !important}' +
-    '.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-label,.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-axis{fill:#ffff00 !important}' +
-    '.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-grid,.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-parity{stroke:#ffff00 !important}' +
-    '.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-bar{fill:#00ff00 !important}' +
-    '.theme-contrast [data-dispro-analyzer="true"] .dispro-svg-dot{stroke:#000000 !important}' +
     '[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #f8fafc) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit)}' +
     '[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white{background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
     '[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .dispro-svg-label,[data-dispro-analyzer="true"][data-reading-theme]:not([data-reading-theme="default"]) .dispro-svg-axis{fill:var(--allo-rt-fg, #0f172a) !important}' +
-    '@media (forced-colors: active){[data-dispro-analyzer="true"][role="dialog"]{border:2px solid CanvasText !important}[data-dispro-analyzer="true"] .dispro-svg-label,[data-dispro-analyzer="true"] .dispro-svg-axis{fill:CanvasText !important}[data-dispro-analyzer="true"] .dispro-svg-grid,[data-dispro-analyzer="true"] .dispro-svg-parity{stroke:CanvasText !important}[data-dispro-analyzer="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
-    '@media (prefers-reduced-motion: reduce){[data-dispro-analyzer="true"],[data-dispro-analyzer="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    '@media (forced-colors: active){[data-dispro-analyzer="true"][role="dialog"]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important}[data-dispro-analyzer="true"] :where(button,input,select,textarea){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important}[data-dispro-analyzer="true"] .dispro-svg-label,[data-dispro-analyzer="true"] .dispro-svg-axis{fill:CanvasText !important}[data-dispro-analyzer="true"] .dispro-svg-grid,[data-dispro-analyzer="true"] .dispro-svg-parity{stroke:CanvasText !important}[data-dispro-analyzer="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-dispro-analyzer="true"],[data-dispro-analyzer="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '@media screen{' +
+    `${RT} ${SC},${RT} ${SC} :where(div,section,article,aside,header,footer,table,thead,tbody,tr,th,td,details,li):is([class*="bg-"],[style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-rose-7"]){background:var(--allo-rt-surface,#faf5eb) !important;background-color:var(--allo-rt-surface,#faf5eb) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` +
+    `${RT} ${SC} :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,summary,div):not(.text-white){color:var(--allo-rt-fg,#1f2937) !important}` +
+    `${RT} ${SC} .dispro-svg-label,${RT} ${SC} .dispro-svg-axis{fill:var(--allo-rt-fg,#1f2937) !important}` +
+    `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` +
+    `${RT} ${SC} button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-slate-9"]):not([class*="bg-rose-7"]){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` +
+    `${RT} ${SC} button:is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-slate-9"]){background:#3730a3 !important;color:#ffffff !important;border-color:#312e81 !important}` +
+    `${on(DARK, '')}{background:#0f172a !important;background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important;color-scheme:dark}` +
+    `${on(DARK, ' :where(div,section,article,aside,header,footer,table,thead,tbody,tr,th,td,details,li):is([class*="bg-"],[style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-rose-7"])')}{background:#1e293b !important;background-color:#1e293b !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important}` +
+    `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,summary,div):not(.text-white)')}{color:#f1f5f9 !important}` +
+    `${on(DARK, ' .dispro-svg-label')}{fill:#f1f5f9 !important}${on(DARK, ' .dispro-svg-axis')}{fill:#cbd5e1 !important}${on(DARK, ' .dispro-svg-grid')}{stroke:#334155 !important}${on(DARK, ' .dispro-svg-parity')}{stroke:#94a3b8 !important}${on(DARK, ' .dispro-svg-bar')}{fill:#60a5fa !important}${on(DARK, ' .dispro-svg-dot')}{stroke:#0f172a !important}` +
+    `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background:#020617 !important;color:#f8fafc !important;border-color:#64748b !important}` +
+    `${on(DARK, ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-rose-7"])')}{background:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}` +
+    `${on(DARK, ' button:is([class*="bg-indigo-6"],[class*="bg-indigo-7"])')}{background:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}` +
+    `${on(HC, '')},${on(HC, ' :where(div,section,article,aside,header,footer,table,thead,tbody,tr,th,td,details,li):is([class*="bg-"],[style*="background"])')}{background:#000000 !important;background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border-color:#ffff00 !important;color-scheme:dark}` +
+    `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,summary,div)')}{color:#ffffff !important}` +
+    `${on(HC, ' .dispro-svg-label')},${on(HC, ' .dispro-svg-axis')}{fill:#ffff00 !important}${on(HC, ' .dispro-svg-grid')},${on(HC, ' .dispro-svg-parity')}{stroke:#ffff00 !important}${on(HC, ' .dispro-svg-bar')}{fill:#00ff00 !important}${on(HC, ' .dispro-svg-dot')}{stroke:#000000 !important}` +
+    `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important}` +
+    `${on(HC, ' button')}{background:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important}` +
+    `${on(HC, ' button *')}{color:#ffff00 !important}` +
+    `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important}` +
+    '}';
   document.head.appendChild(style);
 }
+_ensureDisproAnalyzerA11yCss();
 
 function DisproAnalyzerPanel(props) {
   React.useEffect(() => { _ensureDisproAnalyzerA11yCss(); }, []);
@@ -976,6 +1024,7 @@ function DisproAnalyzerPanel(props) {
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
         u.onend = () => { speakingRef.current = false; if (disproMountedRef.current) setIsSpeaking(false); };
         u.onerror = () => { speakingRef.current = false; if (disproMountedRef.current) setIsSpeaking(false); };
         window.speechSynthesis.speak(u);
@@ -1180,6 +1229,7 @@ function DisproAnalyzerPanel(props) {
                     {copiedSummaryKey === 'draft' ? ('✓ ' + tt('dispro.copied_short', 'Copied')) : ('📋 ' + tt('dispro.copy_summary', 'Copy summary'))}
                   </button>
                   <button type="button" onClick={() => exportCsvFor({ ...draft })} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">⬇️</span> {tt('dispro.export_csv', 'Export results (CSV)')}</button>
+                  <button type="button" data-dispro-export-html="draft" onClick={() => disproDownload('dispro-' + (draft.date || disproDateStamp()) + '.html', 'text/html;charset=utf-8', disproResultHtml(draft, result), addToast, tt('dispro.export_toast', 'Export started — check your downloads.'), tt('dispro.export_failed', 'Export failed: '))} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">🖨️</span> {tt('dispro.export_html', 'Export report (HTML)')}</button>
                 </div>
               )}
             </div>
@@ -1204,6 +1254,7 @@ function DisproAnalyzerPanel(props) {
                       </button>
                     )}
                     <button type="button" onClick={() => exportCsvFor(viewAnalysis)} className="min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"><span aria-hidden="true">⬇️</span> {tt('dispro.export_csv', 'Export results (CSV)')}</button>
+                    <button type="button" data-dispro-export-html="saved" onClick={() => disproDownload('dispro-' + (viewAnalysis.date || disproDateStamp()) + '.html', 'text/html;charset=utf-8', disproResultHtml(viewAnalysis, savedRes), addToast, tt('dispro.export_toast', 'Export started — check your downloads.'), tt('dispro.export_failed', 'Export failed: '))} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">🖨️</span> {tt('dispro.export_html', 'Export report (HTML)')}</button>
                     <button type="button"
                       onClick={() => {
                         if (armDelete === viewAnalysis.id) { setAnalyses((a) => a.filter((x) => x.id !== viewAnalysis.id)); setViewId(null); setArmDelete(null); addToast(tt('dispro.deleted_toast', 'Analysis deleted.'), 'info'); }

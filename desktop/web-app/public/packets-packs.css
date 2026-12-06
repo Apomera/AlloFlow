@@ -59,6 +59,110 @@
   .feature-pill, .pack-card, .scope-panel > summary::before { transition: none; }
 }
 
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+html[data-theme="warm"] .scope-panel,
+html[data-reading-theme="warm"] .scope-panel,
+html[data-theme="sepia"] .scope-panel,
+html[data-reading-theme="sepia"] .scope-panel,
+html[data-theme="dim"] .scope-panel,
+html[data-reading-theme="dim"] .scope-panel,
+html[data-theme="dark"] .scope-panel,
+html[data-reading-theme="dark"] .scope-panel,
+html[class~="theme-dark"] .scope-panel,
+html[data-theme="warm"] .pack-card,
+html[data-reading-theme="warm"] .pack-card,
+html[data-theme="sepia"] .pack-card,
+html[data-reading-theme="sepia"] .pack-card,
+html[data-theme="dim"] .pack-card,
+html[data-reading-theme="dim"] .pack-card,
+html[data-theme="dark"] .pack-card,
+html[data-reading-theme="dark"] .pack-card,
+html[class~="theme-dark"] .pack-card {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] .pack-tag,
+html[data-reading-theme="dark"] .pack-tag,
+html[class~="theme-dark"] .pack-tag,
+html[data-theme="dark"] .pack-std,
+html[data-reading-theme="dark"] .pack-std,
+html[class~="theme-dark"] .pack-std,
+html[data-theme="dark"] .pack-feat,
+html[data-reading-theme="dark"] .pack-feat,
+html[class~="theme-dark"] .pack-feat {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] .pack-tag,
+html[data-reading-theme="dark"] .pack-tag,
+html[class~="theme-dark"] .pack-tag {
+  color: var(--accent);
+}
+
+html[data-theme="contrast"] .feature-pill .pill-count,
+html[data-reading-theme="highContrast"] .feature-pill .pill-count,
+html[class~="theme-contrast"] .feature-pill .pill-count {
+  opacity: 1;
+}
+
+html[data-theme="contrast"] .feature-pill:hover,
+html[data-reading-theme="highContrast"] .feature-pill:hover,
+html[class~="theme-contrast"] .feature-pill:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+html[data-theme="contrast"] .feature-pill[aria-pressed="true"],
+html[data-reading-theme="highContrast"] .feature-pill[aria-pressed="true"],
+html[class~="theme-contrast"] .feature-pill[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+html[data-theme="contrast"] .pack-card.is-highlighted,
+html[data-reading-theme="highContrast"] .pack-card.is-highlighted,
+html[class~="theme-contrast"] .pack-card.is-highlighted {
+  border: 3px solid var(--accent);
+  box-shadow: none;
+}
+
+html[data-theme="contrast"] .pack-tag,
+html[data-reading-theme="highContrast"] .pack-tag,
+html[class~="theme-contrast"] .pack-tag,
+html[data-theme="contrast"] .pack-feat,
+html[data-reading-theme="highContrast"] .pack-feat,
+html[class~="theme-contrast"] .pack-feat,
+html[data-theme="contrast"] .pack-std,
+html[data-reading-theme="highContrast"] .pack-std,
+html[class~="theme-contrast"] .pack-std,
+html[data-theme="contrast"] .pathway-card,
+html[data-reading-theme="highContrast"] .pathway-card,
+html[class~="theme-contrast"] .pathway-card {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  .feature-pill .pill-count {
+    opacity: 1;
+  }
+  .pack-card.is-highlighted {
+    border: 3px solid var(--accent);
+    box-shadow: none;
+  }
+  .scope-panel, .pathway-card, .pack-std, .pack-card, .pack-tag, .pack-feat, .feature-pill {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+}
+
 @media (forced-colors: active) {
   .feature-pill[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border: 2px solid Highlight; }
   .scope-panel, .pathway-card, .pack-std, .pack-card, .pack-tag, .pack-feat { border: 2px solid CanvasText; }

@@ -1,0 +1,74 @@
+{
+  "pfb-term-budget": {
+    "file": "pfb-term-budget.webp",
+    "alt": "Three clear mason jars in descending sizes with blue, gold, and green lids holding gold coin stacks, a tiny house charm on the tallest stack, and a green sprout on the smallest.",
+    "altSource": "vision",
+    "altHash": "img-dxn-7161e693"
+  },
+  "pfb-term-gross-net": {
+    "file": "pfb-term-gross-net.webp",
+    "alt": "Green paper bills and gold coins entering a translucent gray funnel with a side spout diverting a few coins to a tray while the remaining bills land in an open navy wallet.",
+    "altSource": "vision",
+    "altHash": "img-a5b-1bb0178a"
+  },
+  "pfb-term-emergency-fund": {
+    "file": "pfb-term-emergency-fund.webp",
+    "alt": "An open dark-teal umbrella shielding a softly glowing glass jar filled with stacked gold coins and rolled green bills from blue raindrops falling out of a gray cloud.",
+    "altSource": "vision",
+    "altHash": "img-9mf-1587c8c8"
+  },
+  "pfb-term-simple-interest": {
+    "file": "pfb-term-simple-interest.webp",
+    "alt": "Five vertical stacks of gold coins stepping evenly upward from one coin to five coins from left to right beneath a straight diagonal blue upward arrow.",
+    "altSource": "vision",
+    "altHash": "img-813-eb28f10e"
+  },
+  "pfb-term-compound-interest": {
+    "file": "pfb-term-compound-interest.webp",
+    "alt": "Five gold coin stacks climbing faster and steeper from left to right under a curving emerald-green upward arrow topped with a small green leaf.",
+    "altSource": "vision",
+    "altHash": "img-c9j-c9a63719"
+  },
+  "pfb-term-apr": {
+    "file": "pfb-term-apr.webp",
+    "alt": "A blank navy payment card with a gold chip tilted beside a coral-red circular arrow pointing into a tall stack of red and gold coins next to a brass gear.",
+    "altSource": "vision",
+    "altHash": "img-9xj-a49eeefc"
+  },
+  "pfb-term-credit-score": {
+    "file": "pfb-term-credit-score.webp",
+    "alt": "A semicircular five-band gauge transitioning from coral-red on the left through orange and gold to bright green on the right, with a dark-navy needle pointing into green.",
+    "altSource": "vision",
+    "altHash": "img-61j-8e932c63"
+  },
+  "pfb-term-inflation": {
+    "file": "pfb-term-inflation.webp",
+    "alt": "Two silver wire shopping baskets side by side: a full basket of bread, apples, milk, greens, and cheese points right to a sparse basket beside a tall coral-red upward arrow.",
+    "altSource": "vision",
+    "altHash": "img-ae3-137e4ea4"
+  },
+  "pfb-panel-paycheck-breakdown": {
+    "file": "pfb-panel-paycheck-breakdown.webp",
+    "alt": "Left-to-right diagram: a thick stack of green bills and gold coins enters a central funnel, splits two streams down to a civic building and medical shield, and exits as a smaller stack into a navy wallet.",
+    "altSource": "vision",
+    "altHash": "img-g1j-91b29647"
+  },
+  "pfb-panel-budget-pie": {
+    "file": "pfb-panel-budget-pie.webp",
+    "alt": "Three-part donut chart on cream: blue left half paired with house, grocery bag, and bus icons; amber upper-right with headphones, clapperboard, and coffee; green lower-right with piggy bank and coin plant.",
+    "altSource": "vision",
+    "altHash": "img-d9j-b806df30"
+  },
+  "pfb-panel-simple-vs-compound": {
+    "file": "pfb-panel-simple-vs-compound.webp",
+    "alt": "Blank-axis graph starting from a glowing gold dot near bottom-left: a straight blue diagonal line rises steadily while a green curve sweeps sharply upward with light-green shading filling the gap.",
+    "altSource": "vision",
+    "altHash": "img-6z3-98b5e860"
+  },
+  "pfb-panel-credit-card-trap": {
+    "file": "pfb-panel-credit-card-trap.webp",
+    "alt": "Split scene: left smiling young adult sits beside a blank navy card, green checkmark shield, and small coin stack; right anxious adult holds one coin as a red spiral loops a card into a towering coin mountain.",
+    "altSource": "vision",
+    "altHash": "img-in3-12b9e880"
+  }
+}

@@ -9,3 +9,27 @@
 @media(prefers-reduced-motion:reduce){#sceneTargetHint,#sceneTargetHint *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){#sceneTargetHint,#sceneTargetHint[data-ready=false]{background:Canvas;color:CanvasText;border:1px solid CanvasText}#sceneTargetHint small{color:CanvasText}}
 @media print{#sceneTargetHint{display:none}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneTargetHint {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneTargetHint small {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneTargetHint[data-ready="false"] {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneTargetHint[data-ready="false"] small {
+  color: var(--ks-warn-ink);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneTargetHint {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  #sceneTargetHint { border-width: 2px; }
+}

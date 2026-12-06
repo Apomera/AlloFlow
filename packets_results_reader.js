@@ -267,17 +267,17 @@
     var n = number(value);
     return n === null ? null : Math.max(0, Math.min(max || 1000000, Math.round(n)));
   }
-  // The leading apostrophe that guards = + - @ against a spreadsheet comes off on read.
+  // The leading apostrophe that guards = + - @ | (including after leading whitespace) or control chars comes off on read.
   function unguard(cell) {
     cell = cell == null ? '' : String(cell);
-    return /^'[=+\-@\t\r]/.test(cell) ? cell.slice(1) : cell;
+    return /^'(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cell) ? cell.slice(1) : cell;
   }
   function yes(value) { return /^(1|true|yes|y)$/i.test(text(value, 8)); }
   // A cell as every results file writes it (the same rules as _acCsvCell in the dashboard): always
   // quoted, " doubled, and text a spreadsheet would run as a formula gets a leading apostrophe.
   function csvCell(value) {
     var cell = value == null ? '' : String(value);
-    if (typeof value === 'string' && /^[=+\-@\t\r]/.test(cell)) cell = "'" + cell;
+    if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cell)) cell = "'" + cell;
     return '"' + cell.replace(/"/g, '""') + '"';
   }
 
@@ -992,6 +992,10 @@
       var elapsed = st && st.elapsedS > 0 ? st.elapsedS : 0;
       var completion = st ? st.completion : '';
       if (!completion && st && st.score !== null && own(LITERACY_CBM_MEASURES, s.measure)) completion = 'complete';
+      var isPaperExaminerSummary = !!(st && Array.isArray(st.flags) && st.flags.indexOf('paper_examiner') >= 0 && s.items.length === 1 && !hasDigits);
+      var paperDigits = isPaperExaminerSummary
+        ? (st.digitsCorrect !== null ? st.digitsCorrect : (s.items[0] && s.items[0].digitsCorrect !== null ? s.items[0].digitsCorrect : null))
+        : null;
       var score = null, noScore = '', prorated = false;
       if (!st) noScore = 'no_score_line';
       else if (completion === 'ended_early') noScore = 'stopped_early';
@@ -1002,11 +1006,17 @@
         if (limit === null) noScore = 'no_time_limit';
         else if (early && elapsed < 20) noScore = 'too_fast';
         else if (!(elapsed > 0)) noScore = 'score_unreadable';
+        else if (isPaperExaminerSummary) {
+          score = paperDigits !== null ? Math.round(paperDigits / Math.max(1 / 60, elapsed / 60)) : st.score;
+          prorated = early;
+        }
         else { score = Math.round(digits / Math.max(1 / 60, elapsed / 60)); prorated = early; }
       } else if (s.unit === 'items_correct') {
         if (s.measure === 'maze_correct_3m' && st.prorated && limit !== null && completion === 'complete' && elapsed > 0 && elapsed < limit) {
           score = Math.round(correct * (limit / elapsed));
           prorated = true;
+        } else if (isPaperExaminerSummary && (st.score !== null || st.itemsCorrect > 0)) {
+          score = st.score !== null ? st.score : st.itemsCorrect;
         } else if (own(LITERACY_CBM_MEASURES, s.measure) && !graded && st.score !== null) {
           score = st.score;
         } else {
@@ -1016,10 +1026,24 @@
       // A unit this version does not know (including wcpm, cls_per_min, lpm, seconds): the number the file states, as it states it.
       else score = st.score;
       var recounted = !!st && st.score !== null && score !== null && st.score !== score;
-      s.score = { measure: s.measure, score: score, stated: st ? st.score : null, unit: s.unit, digitsCorrect: hasDigits ? digits : null, digitsPossible: hasDigits ? digitsPossible : null,
-        itemsCorrect: correct, itemsAttempted: graded, timeLimitS: limit, elapsedS: st ? st.elapsedS : null, hiddenS: st ? st.hiddenS : 0, completion: completion, prorated: prorated,
+      s.score = { measure: s.measure, score: score, stated: st ? st.score : null, unit: s.unit,
+        digitsCorrect: hasDigits ? digits : (isPaperExaminerSummary ? paperDigits : null),
+        digitsPossible: hasDigits ? digitsPossible : null,
+        itemsCorrect: isPaperExaminerSummary && st.itemsCorrect != null ? st.itemsCorrect : correct,
+        itemsAttempted: isPaperExaminerSummary && st.itemsAttempted != null ? st.itemsAttempted : graded,
+        timeLimitS: limit, elapsedS: st ? st.elapsedS : null, hiddenS: st ? st.hiddenS : 0, completion: completion, prorated: prorated,
         noScore: noScore, recounted: recounted, scoringVersion: st ? st.scoringVersion : null, formVersion: st ? st.formVersion : '', attempt: st ? st.attempt : s.attempt || 1,
         flags: st ? st.flags.slice() : [] };
+      if (isPaperExaminerSummary && st && st.itemsAttempted > 0) {
+        var paperAtt = Math.round(Number(st.itemsAttempted) || 0);
+        var paperCor = Math.min(paperAtt, Math.max(0, Math.round(Number(st.itemsCorrect) || 0)));
+        s.summary.given = paperAtt;
+        s.summary.attempted = paperAtt;
+        s.summary.correct = paperCor;
+        s.summary.firstTry = paperCor;
+        s.summary.accuracyPct = percent(paperCor, paperAtt);
+        s.summary.firstTryPct = s.summary.accuracyPct;
+      }
       if (st && Array.isArray(st.tools) && st.tools.length) s.score.tools = st.tools.slice();
       if (st && st.pauses) { s.score.pausedS = st.pausedS; s.score.pauses = st.pauses; }
       if (st && st.directionsHeard) s.score.directionsHeard = st.directionsHeard;
@@ -1043,7 +1067,7 @@
       if (recounted) pushFlag('score_differs');
       // A copy collected by QR code that left out the words of some answers (qr_left_out 2 or 3) cannot be judged fairly:
       // no note. The student's own results file, when added, replaces it and is judged in full.
-      s.sameAnswer = s.qrShort >= 2 ? null : sameAnswerOf(s.items);
+      s.sameAnswer = (s.qrShort >= 2 || isPaperExaminerSummary) ? null : sameAnswerOf(s.items);
       if (s.sameAnswer) pushFlag('same_answer');
       if (s.measure === 'maze_correct_3m') {
         s.mazeCeiling = s.qrShort >= 2 ? null : mazeCeilingOf(s.items);
@@ -1309,9 +1333,15 @@
 
   // A check's results over time belong together when the measure and the packet are the same
   // (forms A, B and C of one packet are one line). A group is compared on one form only.
-  function seriesKey(s) { return 'check\t' + s.measure + '\t' + s.packetId + (s.untimed ? '\tuntimed' : ''); }
+  function seriesKey(s) {
+    var pid = (s.measure === 'sound_skills_check' || s.measure === 'sound_check')
+      ? String(s.packetId || '').replace(/^sound-skills-check-[a-z]$/i, 'sound-skills-check')
+      : s.packetId;
+    return 'check\t' + s.measure + '\t' + pid + (s.untimed ? '\tuntimed' : '');
+  }
   function formKey(s) { return seriesKey(s) + '\t' + s.form; }
   function setName(packetId, title) {
+    if (/^sound-skills-check(?:-[a-z])?$/i.test(packetId)) return 'Sound Skills Check';
     if (/-hilo-6-12$/i.test(packetId)) return 'grades 6-12, easier reading';
     var band = /-g([0-9]{1,2}-[0-9]{1,2})$/i.exec(packetId);
     if (band) return 'grades ' + band[1];

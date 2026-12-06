@@ -47,7 +47,8 @@ export function puzzleResponseText(node, value) {
 export function puzzleFeedback(node, value) {
   if (!puzzleValidValue(node, value)) return null;
   const key = node.kind === 'allocate' ? node.allocation : node.repairs;
-  const entries = value.split(',').map((part, index) => ({ item: puzzleItems(node)[index], value: Number(part), expected: key[index], correct: Number(part) === key[index], ...(node.kind === 'repair' && key[index] === 1 ? { correction: node.corrections[index] } : {}) }));
+  if (!Array.isArray(key) || key.length !== puzzleItems(node)?.length) return null;
+  const entries = value.split(',').map((part, index) => ({ item: puzzleItems(node)[index], value: Number(part), expected: key[index], correct: Number(part) === key[index], ...(node.kind === 'repair' && key[index] === 1 && Array.isArray(node.corrections) ? { correction: node.corrections[index] } : {}) }));
   return { entries, correct: entries.filter(entry => entry.correct).length, total: entries.length };
 }
 // Shape-only gate for recovering an editable invalid draft, without guessing keys.

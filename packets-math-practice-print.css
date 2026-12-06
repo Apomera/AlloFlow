@@ -43,3 +43,19 @@
   .kw { flex: 1 1 auto; }
   .ka { flex: 0 0 auto; font-weight: 700; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-ccc, .paper-ccc *, .paper-key, .paper-key * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .paper-blank,
+  .paper-key li {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}

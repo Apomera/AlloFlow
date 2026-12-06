@@ -21,10 +21,12 @@ function subjectFor(pack, slug) {
 }
 
 function gradeFor(pack) {
-  const raw = String((pack.allopack && pack.allopack.gradeLevel) || '');
+  const raw = String((pack.allopack && pack.allopack.gradeLevel) || '').trim();
+  const hasK = /\b(?:kindergarten|k)\b/i.test(raw);
   const m = raw.match(/\d+/g);
-  if (!m) return raw;
+  if (!m) return hasK ? 'K' : raw;
   const a = m.map(Number);
+  if (hasK) return 'K-' + Math.max(...a);
   return a.length > 1 ? Math.min(...a) + '-' + Math.max(...a) : String(a[0]);
 }
 

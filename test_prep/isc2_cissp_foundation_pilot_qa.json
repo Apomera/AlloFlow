@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "packId": "isc2-cissp-foundation-pilot",
+  "libraryId": "isc2-cissp-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "summary": {
+    "itemCount": 300,
+    "unitCount": 4,
+    "unitCounts": {
+      "cissp-d1-risk-asset-security": 75,
+      "cissp-d2-architecture-network": 75,
+      "cissp-d3-iam-assessment": 75,
+      "cissp-d4-operations-sdlc": 75
+    },
+    "officialTopicCount": 20,
+    "coveredTopicCount": 20,
+    "bankCount": 60,
+    "chapterCount": 4,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "kcAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "kcTiedOrLongerCount": 0,
+    "kcTiedOrLongerRate": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "verifiedQuantitativeRoutineCount": 150,
+    "crossPackOverlapCount": 0,
+    "checkedPeers": [
+      "CompTIA Security+(320):0",
+      "CompTIA CySA+(300):0",
+      "CompTIA Network+(320):0",
+      "AWS SAA-C03(300):0",
+      "CompTIA Linux+(300):0"
+    ],
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "hardFindingCount": 0,
+    "totalFindingCount": 0
+  },
+  "assets": {
+    "packSha256": "31ed8e53804cc0f33f3afa47a6f1808397375e952a069f72288e45f4e87646c1",
+    "librarySha256": "8d1ad7ab0c33825e3acd14c8c79832c5fbfb1f893fba989e11b7880133fd77de"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "31ed8e53804cc0f33f3afa47a6f1808397375e952a069f72288e45f4e87646c1",
+      "deploySha256": "31ed8e53804cc0f33f3afa47a6f1808397375e952a069f72288e45f4e87646c1"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "8d1ad7ab0c33825e3acd14c8c79832c5fbfb1f893fba989e11b7880133fd77de",
+      "deploySha256": "8d1ad7ab0c33825e3acd14c8c79832c5fbfb1f893fba989e11b7880133fd77de"
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 4 paired CISSP domain clusters covering all 8 ISC2 domains (75 each; 300 items), 60 banks, 20 topics, and 4 practices are covered.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and practice.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (4 ch, 20 sec, 20 KCs, 20 cards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and 4 unscored CISSP security leadership workshops meet structural, accessibility, and uniqueness invariants.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (isc2.org, nist.gov, csrc.nist.gov, cisa.gov, owasp.org) and native-original provenance markers are complete.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Non-official ISC2 CISSP disclaimer, zero official exam items, and release gates remain closed pending review.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, handsFreeContentCompatible=true, and essentialVisual=false gates are declared.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "Programmatic Node verification of >= 120 CISSP risk, crypto, biometric, availability, and DR routines passes 100%.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within CISSP AND zero overlaps with Security+/CySA+/Network+/AWS/Linux+ sibling packs.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass",
+      "findingCount": 0
+    }
+  ],
+  "findings": []
+}

@@ -583,15 +583,18 @@ for (const [name, openIt] of [['the downloaded file', openSoundFile], ['the live
       expect(empty.prompt()).toBe(SECOND.prompt);
     });
 
-    it('adult-led mode prints the prompt for the adult to read, as before, and says nothing by itself', () => {
+    it('adult-led mode prints the prompt for the adult to read, auto-plays by default, and stays silent when Auto-play voice is toggled Off', () => {
       const t = openIt('adult');
       t.start();
       expect(t.prompt()).toBe(FIRST.prompt);
       expect((t.$('r-exp') || t.$('sc-answer-hint')).textContent).toBe('Expected answer: ' + FIRST.answer);
-      expect(t.speech.said).toHaveLength(0);
-      (t.$('b-speak') || t.$('sc-speak')).click();
       expect(t.speech.said).toHaveLength(1);
-      expect(t.prompt()).toBe(FIRST.prompt);
+      (t.$('b-autoplay') || t.$('sc-autoplay')).click();
+      (t.$('b-quick') || t.$('sc-btn-quick')).click();
+      expect(t.speech.said).toHaveLength(1);
+      (t.$('b-speak') || t.$('sc-speak')).click();
+      expect(t.speech.said).toHaveLength(2);
+      expect(t.prompt()).toBe(SECOND.prompt);
     });
   });
 }

@@ -964,3 +964,80 @@
         outline-offset: 2px;
     }
 }
+
+/* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) {
+    --promo-ink: var(--site-ink);
+    --promo-muted: var(--site-muted);
+    --promo-line: var(--site-border);
+    --promo-canvas: var(--site-bg);
+    --promo-indigo: var(--site-link);
+    --promo-teal: var(--site-link);
+    --promo-coral: var(--site-link);
+    --promo-gold: var(--site-link);
+    --promo-soft-indigo: var(--site-surface-alt);
+    --promo-soft-teal: var(--site-surface-alt);
+    --promo-soft-coral: var(--site-surface-alt);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-page, .promo-section, .home-remediation-section, .paper-shell) {
+    background: var(--site-bg);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-hero {
+    background: var(--site-surface-alt);
+    color: var(--site-ink);
+    border-bottom-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-proof-card, .purpose-card, .path-card, .evidence-card, .download-card, .home-remediation-card, .pipeline, .pipeline li, .boundary-panel, .comparison-wrap, .comparison-table, .comparison-table tbody th, .comparison-table tbody td, .paper-toc, .paper, .share-flow, .share-flow li, .source-list li) {
+    background: var(--site-surface);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+    box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pipeline-note, .release-note, .status-chip, .status-ready, .status-review, .status-future, .path-label, .checksum, .paper-callout, .paper-warning, .comparison-table thead th, .paper-flow) {
+    background: var(--site-surface-alt);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-button {
+    background: var(--site-btn-bg);
+    color: var(--site-btn-fg);
+    border-color: var(--site-btn-bg);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-button-secondary {
+    background: var(--site-btn-sec-bg);
+    color: var(--site-btn-sec-fg);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.deadline-panel, .home-deadline-note, .paper-download-bar) {
+    background: var(--site-dark-bg);
+    color: var(--site-dark-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .deadline-date {
+    background: var(--site-dark-card);
+    color: var(--site-dark-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.deadline-panel h2, .deadline-panel p, .deadline-date strong, .deadline-date span, .home-deadline-note p, .home-deadline-note strong, .paper-download-inner p) {
+    color: var(--site-dark-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.deadline-panel a, .home-deadline-note a, .paper-download-inner a) {
+    color: var(--site-dark-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.path-card a, .download-card a, .evidence-card a, .paper-toc a, .paper a) {
+    color: var(--site-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.comparison-table th, .comparison-table td, .promo-proof-list li) {
+    border-color: var(--site-border);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-proof-card, .purpose-card, .path-card, .evidence-card, .download-card, .home-remediation-card, .boundary-panel, .paper-toc, .paper, .promo-button, .promo-button-secondary) {
+    border-width: 2px;
+    transition: none;
+}
+@media (prefers-contrast: more) {
+    .promo-proof-card, .purpose-card, .path-card, .evidence-card, .download-card, .boundary-panel, .paper {
+        border-width: 2px;
+    }
+}

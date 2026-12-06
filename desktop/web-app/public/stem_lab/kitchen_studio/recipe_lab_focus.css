@@ -115,3 +115,40 @@
    the nested labels on selected cards. */
 @media(forced-colors:active){#sceneToolDrawer .kitchen-tool-cards button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}
 @media print{#sceneToolTray,#sceneToolDrawer,#sceneMoreViews,#sceneClockSettings{display:none}#sceneWorkspaceClock{position:static!important}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneToolTray, #sceneClockSettings, #sceneToolDrawer, #sceneToolDrawer .scene-direct-tools, #sceneMoreViews, .kitchen-tool-tray .kitchen-tool-groups button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneWorkspaceClock, .kitchen-tool-current > span) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-tool-current > span[data-ready="false"] {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneWorkspaceClock #clockStatus, .kitchen-tool-readiness) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneToolDrawer [data-ready="false"] .kitchen-tool-readiness {
+  color: var(--ks-warn-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneToolDrawer button[aria-pressed="true"] .kitchen-tool-readiness, #sceneToolDrawer button[aria-pressed="true"][data-ready="false"] .kitchen-tool-readiness) {
+  color: var(--ks-on-green) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-tool-tray .kitchen-tool-groups button[aria-pressed="true"], #sceneReturnToKitchen) {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneToolTray, #sceneWorkspaceClock, #sceneClockSettings, #sceneToolDrawer, #sceneMoreViews) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  #sceneToolTray, #sceneWorkspaceClock, #sceneClockSettings, #sceneToolDrawer, #sceneMoreViews { border-width: 2px; }
+}

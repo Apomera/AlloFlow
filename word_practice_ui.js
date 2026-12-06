@@ -1066,7 +1066,7 @@
     const annotationRuntime = (assets.runtime || '').replace(/<\/script/gi, '<\\/script');
     const annotationLabels = { ...(assets.labels || {}), ...(playerLabels.__annotations || {}) };
     const annotationCss = cssText(assets.css);
-    return '<!doctype html><html lang="' + core.escapeHtml(language) + '" dir="' + uiLanguage.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data: blob:; img-src data:' + (webPictures ? ' https:' : '') + (fontCss ? '; font-src data:' : '') + '"><title>' + core.escapeHtml(pack.title) + '</title><style>body{margin:0;background:#f5f7fb}' + CSS + annotationCss + (fontCss || readerCss ? '\n' + fontCss + '\n' + readerCss : '') + '</style></head><body><main id="practice" aria-label="' + core.escapeHtml(playerLabels.practice_label || 'Word practice') + '"></main><script>\n' + annotationRuntime + '\n(function(){"use strict";window.__alloWordPracticeReader=' + core.safeJson(reader && reader.settings || null) + ';const trackWordSetEdits=' + trackWordSetEdits.toString() + ';const confirmWordSetDownload=' + confirmWordSetDownload.toString() + ';const allowWordSetOpen=' + allowWordSetOpen.toString() + ';const readWordSetFile=' + readWordSetFile.toString() + ';const styleCardSurface=' + styleCardSurface.toString() + ';const watchCardReading=' + watchCardReading.toString() + ';const appearanceControls=' + appearanceControls.toString() + ';const translationControls=' + translationControls.toString() + ';const core=(' + core.createCore.toString() + ')();const pack=core.normalizeInput(' + core.safeJson(pack) + ');const options=core.normalizeOptions(' + core.safeJson(options) + ');(' + mountPlayer.toString() + ')(document.getElementById("practice"),pack,options,' + core.safeJson(sequence) + ',core,{labels:' + core.safeJson(playerLabels) + ',uiLanguage:' + core.safeJson(uiName) + ',audioIssues:' + core.safeJson(audioIssues) + ',allowWebPictures:' + core.safeJson(webPictures) + ',annotationLabels:' + core.safeJson(annotationLabels) + '});})();\n</script></body></html>';
+    return '<!doctype html><html lang="' + core.escapeHtml(language) + '" dir="' + uiLanguage.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data: blob:; img-src data:' + (webPictures ? ' https:' : '') + (fontCss ? '; font-src data:' : '') + '; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + core.escapeHtml(pack.title) + '</title><style>body{margin:0;background:#f5f7fb}' + CSS + annotationCss + (fontCss || readerCss ? '\n' + fontCss + '\n' + readerCss : '') + '</style></head><body><main id="practice" aria-label="' + core.escapeHtml(playerLabels.practice_label || 'Word practice') + '"></main><script>\n' + annotationRuntime + '\n(function(){"use strict";window.__alloWordPracticeReader=' + core.safeJson(reader && reader.settings || null) + ';const trackWordSetEdits=' + trackWordSetEdits.toString() + ';const confirmWordSetDownload=' + confirmWordSetDownload.toString() + ';const allowWordSetOpen=' + allowWordSetOpen.toString() + ';const readWordSetFile=' + readWordSetFile.toString() + ';const styleCardSurface=' + styleCardSurface.toString() + ';const watchCardReading=' + watchCardReading.toString() + ';const appearanceControls=' + appearanceControls.toString() + ';const translationControls=' + translationControls.toString() + ';const core=(' + core.createCore.toString() + ')();const pack=core.normalizeInput(' + core.safeJson(pack) + ');const options=core.normalizeOptions(' + core.safeJson(options) + ');(' + mountPlayer.toString() + ')(document.getElementById("practice"),pack,options,' + core.safeJson(sequence) + ',core,{labels:' + core.safeJson(playerLabels) + ',uiLanguage:' + core.safeJson(uiName) + ',audioIssues:' + core.safeJson(audioIssues) + ',allowWebPictures:' + core.safeJson(webPictures) + ',annotationLabels:' + core.safeJson(annotationLabels) + '});})();\n</script></body></html>';
   }
 
   // The player's strings, translated once per dialog and handed to the player (and
@@ -1875,10 +1875,14 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         if (item.picture && item.picture.credit) make('span', item.picture.credit, top, 'awp-note');
         const rowBtns = make('div', null, meta, 'awp-picture-actions');
         const importBtn = make('button', item.picture ? tx('word_practice.replace_image', 'Switch image…') : tx('word_practice.import_image', 'Import image…'), rowBtns); importBtn.type = 'button'; importBtn.dataset.picAction = 'import';
+        importBtn.setAttribute('aria-label', item.picture
+          ? tx('word_practice.replace_image_for', 'Switch image for {word}', { word: item.word })
+          : tx('word_practice.import_image_for', 'Import image for {word}', { word: item.word }));
         importBtn.onclick = () => { if (!busy) { symbolTargetId = item.id; rowImageInput.value = ''; rowImageInput.click(); } };
         if (symbolsAvailable) {
           const symBtn = make('button', tx('word_practice.switch_symbol', 'Choose symbol…'), rowBtns); symBtn.type = 'button'; symBtn.dataset.picAction = 'symbol';
           symBtn.setAttribute('aria-expanded', String(activeSymbolRowId === item.id));
+          symBtn.setAttribute('aria-label', tx('word_practice.switch_symbol_for', 'Choose symbol for {word}', { word: item.word }));
           symBtn.onclick = () => {
             const opening = activeSymbolRowId !== item.id;
             activeSymbolRowId = opening ? item.id : '';
@@ -1889,6 +1893,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         }
         if (item.picture) {
           const clearBtn = make('button', tx('word_practice.remove_image', 'Remove'), rowBtns); clearBtn.type = 'button'; clearBtn.dataset.picAction = 'remove';
+          clearBtn.setAttribute('aria-label', tx('word_practice.remove_image_for', 'Remove image for {word}', { word: item.word }));
           clearBtn.onclick = () => {
             clearWordPicture(item.id);
             status.textContent = tx('word_practice.picture_removed', 'Picture removed from {word}.', { word: item.word });
@@ -2184,44 +2189,51 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
     actionButton(tx('word_practice.download_pptx', 'Download PowerPoint'), run => exportPptxDeck(run, false));
     exportPictureSlidesBtn.onclick = () => action(run => exportPptxDeck(run, true), exportPictureSlidesBtn);
     if (sheetButtonsHost) {
+      const sheetExportOpts = () => {
+        const base = options();
+        const rs = useReading && useReading.checked && root.__alloReadingSettings && typeof root.__alloReadingSettings.get === 'function'
+          ? root.__alloReadingSettings.get()
+          : null;
+        return rs ? { ...base, readerSettings: rs } : base;
+      };
       actionButton(tx('word_practice.download_flashcards', 'Download 2-sided flashcards'), () => {
-        const current = ready(), opts = options(), media = root.AlloWordPracticeMedia;
+        const current = ready(), opts = sheetExportOpts(), media = root.AlloWordPracticeMedia;
         if (!media || typeof media.buildFlashcardsHtml !== 'function') throw new Error(tx('word_practice.flashcards_unavailable', 'Flashcards export is unavailable. Try reopening Present & Export.'));
         download(media.buildFlashcardsHtml(current, opts), 'text/html;charset=utf-8', '-flashcards.html');
         status.textContent = tx('word_practice.flashcards_downloaded', '2-sided flashcards downloaded.');
       }, false, sheetButtonsHost);
       actionButton(tx('word_practice.download_frayer', 'Download Frayer study sheets'), () => {
-        const current = ready(), opts = options(), media = root.AlloWordPracticeMedia;
+        const current = ready(), opts = sheetExportOpts(), media = root.AlloWordPracticeMedia;
         if (!media || typeof media.buildFrayerHtml !== 'function') throw new Error(tx('word_practice.frayer_unavailable', 'Frayer study sheets export is unavailable. Try reopening Present & Export.'));
         download(media.buildFrayerHtml(current, opts), 'text/html;charset=utf-8', '-frayer.html');
         status.textContent = tx('word_practice.frayer_downloaded', 'Frayer study sheets downloaded.');
       }, false, sheetButtonsHost);
       actionButton(tx('word_practice.download_sorting_cards', 'Download cut-out sorting cards'), () => {
-        const current = ready(), opts = options(), media = root.AlloWordPracticeMedia;
+        const current = ready(), opts = sheetExportOpts(), media = root.AlloWordPracticeMedia;
         if (!media || typeof media.buildSortingCardsHtml !== 'function') throw new Error(tx('word_practice.sorting_cards_unavailable', 'Sorting cards export is unavailable. Try reopening Present & Export.'));
         download(media.buildSortingCardsHtml(current, opts), 'text/html;charset=utf-8', '-sorting-cards.html');
         status.textContent = tx('word_practice.sorting_cards_downloaded', 'Cut-out sorting cards downloaded.');
       }, false, sheetButtonsHost);
       actionButton(tx('word_practice.download_worksheet', 'Download cloze and matching worksheet'), () => {
-        const current = ready(), opts = options(), media = root.AlloWordPracticeMedia;
+        const current = ready(), opts = sheetExportOpts(), media = root.AlloWordPracticeMedia;
         if (!media || typeof media.buildWorksheetHtml !== 'function') throw new Error(tx('word_practice.worksheet_unavailable', 'Worksheet export is unavailable. Try reopening Present & Export.'));
         download(media.buildWorksheetHtml(current, opts), 'text/html;charset=utf-8', '-worksheet.html');
         status.textContent = tx('word_practice.worksheet_downloaded', 'Cloze and matching worksheet downloaded.');
       }, false, sheetButtonsHost);
       actionButton(tx('word_practice.download_bingo', 'Download classroom Bingo boards'), () => {
-        const current = ready(), opts = options(), media = root.AlloWordPracticeMedia;
+        const current = ready(), opts = sheetExportOpts(), media = root.AlloWordPracticeMedia;
         if (!media || typeof media.buildBingoHtml !== 'function') throw new Error(tx('word_practice.bingo_unavailable', 'Bingo boards export is unavailable. Try reopening Present & Export.'));
         download(media.buildBingoHtml(current, opts), 'text/html;charset=utf-8', '-bingo.html');
         status.textContent = tx('word_practice.bingo_downloaded', 'Classroom Bingo boards downloaded.');
       }, false, sheetButtonsHost);
       actionButton(tx('word_practice.download_loop_cards', 'Download I Have, Who Has cards'), () => {
-        const current = ready(), opts = options(), media = root.AlloWordPracticeMedia;
+        const current = ready(), opts = sheetExportOpts(), media = root.AlloWordPracticeMedia;
         if (!media || typeof media.buildLoopGameHtml !== 'function') throw new Error(tx('word_practice.loop_cards_unavailable', 'Loop cards export is unavailable. Try reopening Present & Export.'));
         download(media.buildLoopGameHtml(current, opts), 'text/html;charset=utf-8', '-loop-cards.html');
         status.textContent = tx('word_practice.loop_cards_downloaded', 'I Have, Who Has loop cards downloaded.');
       }, false, sheetButtonsHost);
       actionButton(tx('word_practice.download_word_wall', 'Download classroom Word Wall cards'), () => {
-        const current = ready(), opts = options(), media = root.AlloWordPracticeMedia;
+        const current = ready(), opts = sheetExportOpts(), media = root.AlloWordPracticeMedia;
         if (!media || typeof media.buildWordWallHtml !== 'function') throw new Error(tx('word_practice.word_wall_unavailable', 'Word Wall export is unavailable. Try reopening Present & Export.'));
         download(media.buildWordWallHtml(current, opts), 'text/html;charset=utf-8', '-word-wall.html');
         status.textContent = tx('word_practice.word_wall_downloaded', 'Classroom Word Wall cards downloaded.');

@@ -23,13 +23,16 @@ beforeAll(() => {
 describe('quiz modes as customizable presets', () => {
   it('defines the recommended mixes and reflection defaults', () => {
     expect(strategies.getStrategy('exit-ticket').generation).toMatchObject({
-      defaultItemTypeMix: { mcq: 3, 'fill-blank': 1, 'short-answer': 1 },
+      defaultItemTypeMix: { mcq: 2, 'answer-evidence': 1, 'fill-blank': 1, 'short-answer': 1 },
       defaultReflectionCount: 1,
     });
     expect(strategies.getStrategy('pre-check').generation.defaultItemTypeMix).toEqual({
       mcq: 2, 'multi-select': 1, 'fill-blank': 1, 'relation-mismatch': 1,
     });
     expect(strategies.getStrategy('formative').generation.defaultItemTypeMix).toEqual({ mcq: 1, 'multi-select': 1 });
+    expect(strategies.getStrategy('summative').generation.defaultItemTypeMix).toEqual({
+      mcq: 3, 'multi-select': 1, 'answer-evidence': 1, 'fill-blank': 1, 'short-answer': 1,
+    });
     expect(strategies.getStrategy('review').generation.defaultItemTypeMix).toEqual({
       mcq: 2,
       'fill-blank': 1,
@@ -41,7 +44,7 @@ describe('quiz modes as customizable presets', () => {
 
   it('allows every scored item type to be selected in every exposed mode', () => {
     const expected = ['mcq', 'multi-select', 'fill-blank', 'short-answer', 'self-explanation', 'sequence-sense', 'relation-mismatch', 'answer-evidence', 'numeric-response'];
-    for (const mode of ['exit-ticket', 'pre-check', 'formative', 'review']) {
+    for (const mode of ['exit-ticket', 'pre-check', 'formative', 'summative', 'review']) {
       expect(strategies.getStrategy(mode).generation.allowedItemTypes).toEqual(expected);
     }
   });
@@ -67,7 +70,7 @@ describe('quiz modes as customizable presets', () => {
     expect(source).toContain('Customize questions');
     expect(source).toContain('Closing reflection');
     expect(source).toContain('(unscored)');
-    expect(source).toContain('max="2"');
+    expect(source).toContain('[0, 1, 2].map');
     // Localised: the group headings and format labels must still exist, now as
     // key + English fallback.
     expect(source).toContain("qzText('group_core', 'Core formats')");

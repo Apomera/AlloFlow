@@ -430,12 +430,27 @@
     return value.trim();
   }
 
+  function foldUnicodeDigits(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+      .replace(/[\u0966-\u096F]/g, function (c) { return String(c.charCodeAt(0) - 0x0966); })
+      .replace(/[\uFF10-\uFF19]/g, function (c) { return String(c.charCodeAt(0) - 0xFF10); })
+      .replace(/\u066B/g, '.')
+      .replace(/\u066C/g, ',')
+      .replace(/\uFF0E/g, '.')
+      .replace(/\uFF0C/g, ',')
+      .replace(/\uFF0B/g, '+')
+      .replace(/\uFF0D/g, '-')
+      .replace(/\uFF0F/g, '/');
+  }
+
   function parseFlexibleNumericInput(raw) {
     if (typeof raw === 'number') {
       return Number.isFinite(raw) ? { value: raw === 0 ? 0 : raw, unit: '' } : { value: null, unit: '' };
     }
     if (typeof raw !== 'string' || raw.length > 4096) return { value: null, unit: '' };
-    var normalized = raw.replace(/[\u2212\u2013\u2014]/g, '-').replace(/\u2044/g, '/').trim();
+    var normalized = foldUnicodeDigits(raw).replace(/[\u2212\u2013\u2014]/g, '-').replace(/\u2044/g, '/').trim();
     if (!normalized) return { value: null, unit: '' };
     function stripThousands(s) {
       if (/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)) return s.replace(/,/g, '');
@@ -527,12 +542,12 @@
     return String(value == null ? '' : value).trim().toLowerCase();
   }
 
-  // Fill-blank keys tolerate case, width/composition, whitespace runs, and
-  // wrapping quotes, brackets, or sentence punctuation. Signs, %, and inner
-  // punctuation stay significant ("-5" is not "5").
+  // Fill-blank keys tolerate case, width/composition, combining diacritics,
+  // whitespace runs, and wrapping quotes, brackets, or sentence punctuation.
+  // Signs, %, and inner punctuation stay significant ("-5" is not "5").
   function normalizeFillBlankComparable(value) {
     var s = String(value == null ? '' : value);
-    if (typeof s.normalize === 'function') s = s.normalize('NFKC');
+    if (typeof s.normalize === 'function') s = s.normalize('NFKC').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
     s = s.toLowerCase().replace(/\s+/g, ' ').trim();
     s = s.replace(/^[\s"'`‘’“”«»¿¡([{]+/, '').replace(/[\s"'`‘’“”«»)\]}.,;:!?…]+$/, '').trim();
     return s;
@@ -556,7 +571,11 @@
   }
 
   function normalizePresentationUnit(value) {
-    return normalizePresentationComparable(value).replace(/\./g, '').replace(/\s+/g, ' ');
+    var s = String(value == null ? '' : value);
+    if (typeof s.normalize === 'function') s = s.normalize('NFKC');
+    s = s.replace(/[\u00B5\u03BC]/g, 'u').replace(/\u2103/g, '\u00B0c').replace(/\u2109/g, '\u00B0f').replace(/\u00B2/g, '2').replace(/\u00B3/g, '3');
+    if (typeof s.normalize === 'function') s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    return s.trim().toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ');
   }
 
   // Small, explicit unit table. Never infer conversions for unknown units,
@@ -564,25 +583,26 @@
   function numericUnitDefinition(raw) {
     var unit = normalizePresentationUnit(raw);
     var groups = [
-      ['length', 0.001, ['mm', 'millimeter', 'millimeters', 'millimetre', 'millimetres']],
-      ['length', 0.01, ['cm', 'centimeter', 'centimeters', 'centimetre', 'centimetres']],
-      ['length', 1, ['m', 'meter', 'meters', 'metre', 'metres']],
-      ['length', 1000, ['km', 'kilometer', 'kilometers', 'kilometre', 'kilometres']],
-      ['length', 0.0254, ['in', 'inch', 'inches']],
-      ['length', 0.3048, ['ft', 'foot', 'feet']],
+      ['length', 0.000001, ['um', 'micrometer', 'micrometers', 'micrometre', 'micrometres', 'micrometro', 'micrometros']],
+      ['length', 0.001, ['mm', 'millimeter', 'millimeters', 'millimetre', 'millimetres', 'milimetro', 'milimetros']],
+      ['length', 0.01, ['cm', 'centimeter', 'centimeters', 'centimetre', 'centimetres', 'centimetro', 'centimetros']],
+      ['length', 1, ['m', 'meter', 'meters', 'metre', 'metres', 'metro', 'metros']],
+      ['length', 1000, ['km', 'kilometer', 'kilometers', 'kilometre', 'kilometres', 'kilometro', 'kilometros']],
+      ['length', 0.0254, ['in', 'inch', 'inches', 'pulgada', 'pulgadas']],
+      ['length', 0.3048, ['ft', 'foot', 'feet', 'pie', 'pies']],
       ['length', 0.9144, ['yd', 'yard', 'yards']],
-      ['length', 1609.344, ['mi', 'mile', 'miles']],
-      ['mass', 0.001, ['mg', 'milligram', 'milligrams']],
-      ['mass', 1, ['g', 'gram', 'grams']],
-      ['mass', 1000, ['kg', 'kilogram', 'kilograms']],
-      ['mass', 453.59237, ['lb', 'lbs', 'pound', 'pounds']],
-      ['mass', 28.349523125, ['oz', 'ounce', 'ounces']],
-      ['volume', 0.001, ['ml', 'milliliter', 'milliliters', 'millilitre', 'millilitres']],
-      ['volume', 1, ['l', 'liter', 'liters', 'litre', 'litres']],
-      ['time', 1, ['s', 'sec', 'second', 'seconds']],
-      ['time', 60, ['min', 'minute', 'minutes']],
-      ['time', 3600, ['h', 'hr', 'hour', 'hours']],
-      ['time', 86400, ['d', 'day', 'days']]
+      ['length', 1609.344, ['mi', 'mile', 'miles', 'milla', 'millas']],
+      ['mass', 0.001, ['mg', 'milligram', 'milligrams', 'milligramme', 'milligrammes', 'miligramo', 'miligramos']],
+      ['mass', 1, ['g', 'gram', 'grams', 'gramme', 'grammes', 'gramo', 'gramos']],
+      ['mass', 1000, ['kg', 'kilogram', 'kilograms', 'kilogramme', 'kilogrammes', 'kilogramo', 'kilogramos']],
+      ['mass', 453.59237, ['lb', 'lbs', 'pound', 'pounds', 'libra', 'libras']],
+      ['mass', 28.349523125, ['oz', 'ounce', 'ounces', 'onza', 'onzas']],
+      ['volume', 0.001, ['ml', 'milliliter', 'milliliters', 'millilitre', 'millilitres', 'mililitro', 'mililitros']],
+      ['volume', 1, ['l', 'liter', 'liters', 'litre', 'litres', 'litro', 'litros']],
+      ['time', 1, ['s', 'sec', 'second', 'seconds', 'seconde', 'secondes', 'segundo', 'segundos']],
+      ['time', 60, ['min', 'minute', 'minutes', 'minuto', 'minutos']],
+      ['time', 3600, ['h', 'hr', 'hour', 'hours', 'heure', 'heures', 'hora', 'horas']],
+      ['time', 86400, ['d', 'day', 'days', 'jour', 'jours', 'dia', 'dias']]
     ];
     for (var i = 0; i < groups.length; i++) {
       if (groups[i][2].indexOf(unit) >= 0) return { dimension: groups[i][0], factor: groups[i][1] };
@@ -981,7 +1001,8 @@
       var aeKeys = resolveAnswerEvidenceKeys(question);
       var answerCorrect = normalizeComparable(answerOptions[answerIdx]) === aeKeys.correctAnswer;
       var evidenceCorrect = normalizeComparable(evidenceOptions[evidenceIdx]) === aeKeys.correctEvidence;
-      var evidenceRawScore = (answerCorrect ? 1 : 0) + (evidenceCorrect ? 1 : 0);
+      // State EBSR rule (SBAC/PARCC/MCAS): Part B earns credit only when Part A is correct.
+      var evidenceRawScore = answerCorrect ? (1 + (evidenceCorrect ? 1 : 0)) : 0;
       var evidenceScore = policy.partialCredit ? evidenceRawScore : (evidenceRawScore === 2 ? 2 : 0);
       return result(evidenceScore === 2 ? 'correct' : evidenceScore > 0 ? 'partially-correct' : 'incorrect', true, evidenceScore, {
         answerCorrect: answerCorrect,

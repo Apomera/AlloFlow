@@ -128,7 +128,9 @@ function assertMonochromePrintCss(html) {
   const hexes = css.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
   expect(hexes.length).toBeGreaterThan(0);
   for (const h of hexes) {
-    expect(['#000000', '#ffffff', '#808080']).toContain(h.toLowerCase());
+    const low = h.toLowerCase();
+    // Monochrome black/white/gray print ink only (R=G=B)
+    expect(['#000000', '#ffffff', '#808080', '#595959', '#333333']).toContain(low);
   }
 }
 
@@ -187,8 +189,12 @@ describe('Wave 55 Task 1 & 2: Maze Print Font, Bilingual Print Box (RTL Arabic) 
     expect(sheet.getAttribute('data-bilingual-lang')).toBe('ar');
     const rtlNode = sheet.querySelector('.paper-maze-bilingual[dir="rtl"][lang="ar"]');
     expect(rtlNode).toBeTruthy();
-    expect(d.getElementById('maze-print-page-style').textContent).toContain('@page { size: A4; margin: 12mm; }');
-    expect(d.getElementById('maze-print-page-style').textContent).toContain('OpenDyslexic');
+    // Wave 154: CSP-safe static CSS rules replace inline <style> injection
+    expect(d.getElementById('maze-print-page-style')).toBeNull();
+    expect(d.documentElement.getAttribute('data-print-page-size')).toBe('a4');
+    expect(sheet.getAttribute('data-print-font')).toBe('opendyslexic');
+    expect(read('packets-maze.css')).toContain('@page mz-a4 { size: A4; margin: 12mm; }');
+    expect(read('packets-maze.css')).toContain('OpenDyslexic');
 
     // DOCX model & options carry fontFamily, pageSize, bilingualLang, bilingual
     const docxInfo = api.buildDocxModelAndOpts();
@@ -211,6 +217,7 @@ describe('Wave 55 Task 1 & 2: Maze Print Font, Bilingual Print Box (RTL Arabic) 
     expect(downloads[0].name).toMatch(/-classroom-bundle\.zip$/);
     const entries = parseStoreZip(downloads[0].bytes);
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Maze-Student-Worksheet.html',
       '03-Maze-Teacher-Key.html',
@@ -310,9 +317,12 @@ describe('Wave 55 Task 1 & 2: Symbol Runner Print Font, Letter/A4 & Classroom Bu
     expect(downloads[0].name).toMatch(/-classroom-bundle\.zip$/);
     const entries = parseStoreZip(downloads[0].bytes);
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Symbol-Cards-Printable.html',
       '03-Symbol-Runner-Editable.docx',
+      '04-RAN-Matrix.html',
+      '05-Cover-Copy-Compare.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
@@ -355,10 +365,12 @@ describe('Wave 55 Task 1: Unit Playlist Passport Print Font & Letter/A4 Parity',
     const sheet = d.getElementById('paper-pl-sheet');
     expect(sheet.getAttribute('data-font')).toBe('atkinson');
     expect(sheet.getAttribute('data-page-size')).toBe('a4');
-    const styleEl = d.getElementById('pl-print-page-style');
-    expect(styleEl).toBeTruthy();
-    expect(styleEl.textContent).toContain('@page { size: A4; margin: 12mm; }');
-    expect(styleEl.textContent).toContain('Atkinson Hyperlegible');
+    // Wave 154: CSP-safe static CSS rules replace inline <style> injection
+    expect(d.getElementById('pl-print-page-style')).toBeNull();
+    expect(d.documentElement.getAttribute('data-print-page-size')).toBe('a4');
+    expect(sheet.getAttribute('data-print-font')).toBe('atkinson');
+    expect(read('packets-playlist.css')).toContain('@page pl-a4 { size: A4; margin: 12mm; }');
+    expect(read('packets-playlist.css')).toContain('Atkinson Hyperlegible');
 
     const passportHtml = api.buildPrintablePassportHtml();
     expect(passportHtml).toContain('@page { size: A4; margin: 12mm; }');
@@ -400,6 +412,7 @@ describe('Wave 55 Task 2: AAC & SEL 1-Click Classroom Bundle (.zip)', () => {
     expect(downloads[0].name).toMatch(/-classroom-bundle\.zip$/);
     const entries = parseStoreZip(downloads[0].bytes);
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-AAC-Board.html',
       '02-AAC-Board-Printable.html',
       '03-AAC-Board-Editable.docx',
@@ -444,6 +457,7 @@ describe('Wave 55 Task 2: AAC & SEL 1-Click Classroom Bundle (.zip)', () => {
     expect(downloads[0].name).toMatch(/-classroom-bundle\.zip$/);
     const entries = parseStoreZip(downloads[0].bytes);
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-SEL-Packet.html',
       '02-SEL-Handout-Printable.html',
       '03-SEL-Handout-Editable.docx',

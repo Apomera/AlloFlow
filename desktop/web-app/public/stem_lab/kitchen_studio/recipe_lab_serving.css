@@ -53,3 +53,54 @@
 @media(max-width:420px){.serving-studio #servingSvg text{font-size:16px}.serving-studio{padding:.75rem}.serving-heading{align-items:flex-start;flex-direction:column;gap:.45rem}.serving-batch{max-width:none;padding:.35rem .6rem}.serving-heading h3{font-size:1.18rem}.serving-step-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.serving-stage-caption{padding:.5rem;font-size:.65rem}.serving-selection{gap:.4rem}.serving-selection label{font-size:.69rem}.serving-studio select{font-size:.77rem}.serving-portion-card{padding:.5rem}.serving-portion-card>span{font-size:.69rem}.serving-portion-card>strong{font-size:.75rem}.serving-sequence{gap:.1rem}.serving-sequence li{font-size:.65rem}}
 @media(prefers-reduced-motion:reduce){.serving-studio *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media(forced-colors:active){.serving-studio,.serving-stage,.serving-batch,.serving-forecast,.plating-forecast,.serving-adjustments,.serving-portion-card{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none}.serving-studio button,.serving-studio select{border:1px solid ButtonText;background:ButtonFace;color:ButtonText;box-shadow:none}.serving-studio button:disabled{color:GrayText;border-color:GrayText;opacity:1}.serving-sequence [data-current=true]{background:Highlight;color:HighlightText;forced-color-adjust:none}.serving-studio :focus-visible{outline-color:Highlight}.serving-studio [data-serving-source]:focus-visible>.serving-focus-ring{stroke:Highlight;stroke-width:4}.serving-studio #servingSvg{forced-color-adjust:none}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .serving-studio {
+  --serving-ink: var(--ink);
+  --serving-line: var(--line);
+  --serving-paper: var(--card);
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.serving-batch, .serving-stage, .serving-stage-caption, .serving-sequence [data-current="true"], .serving-sequence [data-complete="true"] b, .serving-portion-card[data-balance="even"]) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.serving-sequence b, .serving-studio select, .serving-step-buttons button, .serving-secondary button, .serving-portion-card, .serving-adjustments) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.serving-step-buttons button:disabled, .serving-studio #finishServing:disabled) {
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.serving-forecast, .plating-forecast, .serving-portion-card[data-balance="extra"]) {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.serving-heading h3, .serving-studio #servingInstruction, .serving-selection label, .serving-adjustments > summary) {
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.serving-studio .serving-eyebrow, .serving-sequence li, .serving-portion-card > small, .serving-studio #servingKeyboard) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .serving-stage-caption #servingLoad {
+  color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.serving-sequence [data-current="true"] b, .serving-studio #finishServing:not(:disabled)) {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.serving-studio, .serving-stage, .serving-batch, .serving-portion-card, .serving-adjustments, .serving-forecast, .plating-forecast) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .serving-studio, .serving-stage, .serving-portion-card, .serving-forecast { border-width: 2px; }
+}

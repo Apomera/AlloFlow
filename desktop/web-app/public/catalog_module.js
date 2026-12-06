@@ -896,7 +896,14 @@ function _alloE2T(key, fallback, params) {
         html = html.replace(/<footer\b[^>]*\bclass="[^"]*\balloflow-export-footer\b[^"]*"[^>]*>[\s\S]*?<\/footer>/i, '');
       }
     }
-    return '<!doctype html><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src https: data: blob:; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' + html;
+    var catalogSecurityMetas = '<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src https: data: blob:; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
+    var cleanedHtml = html
+      .replace(/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?Content-Security-Policy["']?[^>]*>/gi, '')
+      .replace(/<meta\b[^>]*\bname\s*=\s*["']?referrer["']?[^>]*>/gi, '');
+    if (/<head\b[^>]*>/i.test(cleanedHtml)) {
+      return cleanedHtml.replace(/<head\b[^>]*>/i, function (openHead) { return openHead + catalogSecurityMetas; });
+    }
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' + catalogSecurityMetas + '</head><body>' + cleanedHtml + '</body></html>';
   }
 
   // The visible preview intentionally has an opaque origin. Print a separate,
@@ -2064,17 +2071,18 @@ function _alloE2T(key, fallback, params) {
       return '<h3>' + (si + 1) + '. ' + escapeHtml((sec && sec.title) || 'Section') + '</h3><ul>' + acts + '</ul>';
     }).join('');
     return '<!DOCTYPE html><html lang="' + escapeHtml(md.language || 'en') + '"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<meta name="referrer" content="no-referrer">' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; frame-src \'none\'; object-src \'none\'">' +
       '<title>' + title + ' — facilitation guide</title>' +
-      '<style>body{font-family:Georgia,serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.5}h1{font-size:1.5rem}h3{margin-top:1.25rem}.meta{color:#475569;font-size:.9rem}.prompt{color:#334155;font-style:italic}.note{border:1px solid #cbd5e1;background:#f8fafc;padding:.75rem;border-radius:.5rem;font-size:.85rem;margin-top:1.5rem}@media print{.note{border-color:#94a3b8}}</style>' +
-      '</head><body>' +
+      '<style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,serif;max-width:44rem;margin:2rem auto;padding:0 1rem;background:#ffffff;color:#1e293b;line-height:1.5}h1{font-size:1.5rem}h3{margin-top:1.25rem}.meta{color:#475569;font-size:.9rem}.prompt{color:#334155;font-style:italic}.note{border:1px solid #cbd5e1;background:#f8fafc;padding:.75rem;border-radius:.5rem;font-size:.85rem;margin-top:1.5rem}@media print{.note{border-color:#94a3b8}}</style>' +
+      '</head><body><main>' +
       '<h1>Facilitation guide — ' + title + '</h1>' +
       '<p class="meta">' + escapeHtml(md.topic || '') + ' · self-paced ~' + minutes + ' min · suggested group session ~' + groupMinutes + ' min · prepared ' + escapeHtml(String(nowISO || '').slice(0, 10)) + '</p>' +
       (md.summary ? '<p>' + escapeHtml(md.summary) + '</p>' : '') +
       '<h2>Agenda</h2>' + sectionsHtml +
       '<div class="note"><strong>Notes for the facilitator.</strong> Completion records stay individual: each participant finishes the module on their own device to log it. Live AI activities (scenario practice, role-play) are designed for individual rehearsal — in the group session, use the paired versions above. This guide is generated from the module content; it is not an accredited training script.</div>' +
-      '</body></html>';
+      '</main></body></html>';
   }
   function downloadPdFacilitationGuide(entry, addToast) {
     ensurePdCore().then(function (Core) {
@@ -2111,16 +2119,17 @@ function _alloE2T(key, fallback, params) {
       '<meta name="referrer" content="no-referrer">' +
       '<meta http-equiv="Content-Security-Policy" content="' + PD_CERT_CSP + '">' +
       '<title>PD Certificate — ' + title + '</title><style>' +
+      ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}' +
       'body{font-family:Georgia,"Times New Roman",serif;color:#0f172a;margin:0;padding:40px;background:#f1f5f9}' +
-      '.cert{max-width:760px;margin:0 auto;background:#fff;border:3px double #6366f1;border-radius:16px;padding:48px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}' +
-      'h1{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:#6366f1;margin:0 0 4px}' +
-      '.sub{color:#64748b;font-size:13px;margin-bottom:18px}' +
+      '.cert{max-width:760px;margin:0 auto;background:#fff;border:3px double #4338ca;border-radius:16px;padding:48px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}' +
+      'h1{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:#4338ca;margin:0 0 4px}' +
+      '.sub{color:#475569;font-size:13px;margin-bottom:18px}' +
       '.who{font-size:20px;margin:14px 0}.who strong{font-size:24px}' +
       'h2{font-size:26px;margin:10px 0 4px;color:#1e293b}.meta{color:#475569;font-size:14px;margin:6px 0}' +
-      '.disc{margin-top:26px;font-size:11px;color:#64748b;font-style:italic;line-height:1.5}' +
-      '.btn{margin-top:24px}.btn button{padding:10px 18px;font-size:14px;border:1px solid #6366f1;background:#6366f1;color:#fff;border-radius:8px;cursor:pointer}' +
+      '.disc{margin-top:26px;font-size:11px;color:#475569;font-style:italic;line-height:1.5}' +
+      '.btn{margin-top:24px}.btn button{padding:10px 18px;font-size:14px;border:1px solid #4338ca;background:#4338ca;color:#fff;border-radius:8px;cursor:pointer}' +
       '@media print{.btn{display:none}body{background:#fff;padding:0}.cert{border:none;box-shadow:none}}</style></head><body>' +
-      '<div class="cert" role="document">' +
+      '<main class="cert">' +
       '<h1>Certificate of Completion</h1><div class="sub">Self-paced professional development</div>' +
       (who ? ('<div class="who">Awarded to <strong>' + who + '</strong></div>') : '') +
       '<h2>' + title + '</h2>' + (topic ? ('<div class="meta">Topic: ' + topic + '</div>') : '') +
@@ -2128,7 +2137,7 @@ function _alloE2T(key, fallback, params) {
       '<div class="disc">This is a self-paced completion record generated on the learner\'s own device. ' +
       'It is NOT accredited contact hours, continuing-education units, or a verified credential.</div>' +
       PD_CERT_PRINT_SNIPPET +
-      '</div></body></html>';
+      '</main></body></html>';
   }
   // Open printable HTML in a new window; if pop-ups are blocked (Canvas sandbox),
   // download it as an .html file instead.
@@ -2165,18 +2174,19 @@ function _alloE2T(key, fallback, params) {
       '<meta name="referrer" content="no-referrer">' +
       '<meta http-equiv="Content-Security-Policy" content="' + PD_CERT_CSP + '">' +
       '<title>PD Path Certificate — ' + title + '</title><style>' +
+      ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}' +
       'body{font-family:Georgia,"Times New Roman",serif;color:#0f172a;margin:0;padding:40px;background:#f1f5f9}' +
-      '.cert{max-width:760px;margin:0 auto;background:#fff;border:3px double #6366f1;border-radius:16px;padding:48px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}' +
-      'h1{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:#6366f1;margin:0 0 4px}' +
-      '.sub{color:#64748b;font-size:13px;margin-bottom:18px}' +
+      '.cert{max-width:760px;margin:0 auto;background:#fff;border:3px double #4338ca;border-radius:16px;padding:48px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}' +
+      'h1{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:#4338ca;margin:0 0 4px}' +
+      '.sub{color:#475569;font-size:13px;margin-bottom:18px}' +
       '.who{font-size:20px;margin:14px 0}.who strong{font-size:24px}' +
       'h2{font-size:26px;margin:10px 0 4px;color:#1e293b}.meta{color:#475569;font-size:14px;margin:6px 0}' +
       '.modules{text-align:left;max-width:520px;margin:18px auto 0}.modules .ml{font-size:12px;font-weight:bold;color:#475569;margin-bottom:4px}' +
-      '.modules ul{margin:0;padding-left:20px}.modules li{font-size:14px;margin:3px 0}.modules .d{color:#64748b;font-size:12px}' +
-      '.disc{margin-top:26px;font-size:11px;color:#64748b;font-style:italic;line-height:1.5}' +
-      '.btn{margin-top:24px}.btn button{padding:10px 18px;font-size:14px;border:1px solid #6366f1;background:#6366f1;color:#fff;border-radius:8px;cursor:pointer}' +
+      '.modules ul{margin:0;padding-left:20px}.modules li{font-size:14px;margin:3px 0}.modules .d{color:#475569;font-size:12px}' +
+      '.disc{margin-top:26px;font-size:11px;color:#475569;font-style:italic;line-height:1.5}' +
+      '.btn{margin-top:24px}.btn button{padding:10px 18px;font-size:14px;border:1px solid #4338ca;background:#4338ca;color:#fff;border-radius:8px;cursor:pointer}' +
       '@media print{.btn{display:none}body{background:#fff;padding:0}.cert{border:none;box-shadow:none}}</style></head><body>' +
-      '<div class="cert" role="document">' +
+      '<main class="cert">' +
       '<h1>Certificate of Completion</h1><div class="sub">Self-paced learning path</div>' +
       (who ? ('<div class="who">Awarded to <strong>' + who + '</strong></div>') : '') +
       '<h2>' + title + '</h2><div class="meta">Completed ' + date + '</div>' +
@@ -2184,7 +2194,7 @@ function _alloE2T(key, fallback, params) {
       '<div class="disc">This is a self-paced record generated on the learner\'s own device. ' +
       'It is NOT accredited contact hours, continuing-education units, or a verified credential.</div>' +
       PD_CERT_PRINT_SNIPPET +
-      '</div></body></html>';
+      '</main></body></html>';
   }
   // Pure (dependency-injected) row builder so it can be unit-tested without localStorage.
   function pdPathCertificateRows(path, entries, history) {

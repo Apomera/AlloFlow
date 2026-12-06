@@ -27,3 +27,36 @@
 .pot-lid-actions button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.pot-lid-tools,.pot-lid-tools *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.pot-lid-actions button:disabled{opacity:1;color:GrayText;border-color:GrayText}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pot-lid-tools, .pot-lid-science, #lidControl) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pot-lid-actions button, .pot-lid-status) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pot-lid-status {
+  border-left-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pot-lid-tools > summary small {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pot-lid-actions button:disabled {
+  opacity: 1;
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pot-lid-tools, .pot-lid-science, #lidControl, .pot-lid-actions button) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pot-lid-actions button:disabled {
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  .pot-lid-tools, .pot-lid-science, #lidControl, .pot-lid-actions button { border-width: 2px; }
+}

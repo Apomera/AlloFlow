@@ -18,3 +18,11 @@
   .voice-row.is-made { border-width: 2px; border-color: CanvasText; }
   .maker .btn:disabled { color: GrayText; border-color: GrayText; opacity: 1; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-row, .voice-row *, .voice-get, .voice-get *, .ra-voice-row, .ra-voice-row * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

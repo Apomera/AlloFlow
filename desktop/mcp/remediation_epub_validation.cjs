@@ -169,6 +169,75 @@ function run(command,args,{signal,timeoutMs=180000,env,cwd,ipc=false}={}) {
     signal?.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>stop(Error('EPUB validation timed out.')),timeoutMs);timer.unref?.();
   });
 }
+async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, log, outPath, timeoutMs = 120000 }) {
+  const chrome = typeof resolveChromium === 'function' ? resolveChromium() : null;
+  if (!chrome || !chrome.installed) throw Error('Chromium is unavailable for Playwright axe-core EPUB audit.');
+  const axePath = [
+    path.join(__dirname, 'vendor', 'axe.min.js'),
+    path.join(__dirname, 'vendor', 'axe-core', 'axe.min.js'),
+  ].find((p) => fs.existsSync(p));
+  if (!axePath) throw Error('Vendored axe.min.js is unavailable for Playwright EPUB audit.');
+  const { CHROMIUM_PRIVACY_ARGS } = require('./remediation_pdf_core.cjs');
+  const extractParent = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-epub-axe-'));
+  let browser = null;
+  try {
+    const extractDir = await archive.extract(epubPath, extractParent, { signal });
+    const xhtmlFiles = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(?:xhtml|html|htm)$/i.test(entry.name)) xhtmlFiles.push(full);
+      }
+    };
+    walk(extractDir);
+    if (!xhtmlFiles.length) throw Error('EPUB contained no XHTML documents to audit.');
+    if (log) log('Checking EPUB accessibility with Playwright + vendored axe-core fallback (' + xhtmlFiles.length + ' document(s))…');
+    browser = await chrome.chromium.launch({ headless: true, args: CHROMIUM_PRIVACY_ARGS.slice() });
+    const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true });
+    await context.route('**/*', (route) => {
+      const u = route.request().url();
+      if (u === 'about:blank' || u.startsWith('data:')) return route.continue();
+      return route.abort('blockedbyclient');
+    });
+    const axeSrc = fs.readFileSync(axePath, 'utf8');
+    let failures = 0, reviewFindings = 0, assertions = 0;
+    const perDoc = [];
+    for (const docPath of xhtmlFiles.slice(0, 60)) {
+      if (signal && signal.aborted) throw Object.assign(Error('EPUB validation cancelled'), { code: 'ALLOFLOW_VALIDATION_CANCELLED' });
+      const html = fs.readFileSync(docPath, 'utf8');
+      const page = await context.newPage();
+      try {
+        await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: Math.min(30000, timeoutMs) });
+        await page.addScriptTag({ content: axeSrc });
+        const axeRes = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
+        const vCount = Array.isArray(axeRes.violations) ? axeRes.violations.length : 0;
+        const incCount = Array.isArray(axeRes.incomplete) ? axeRes.incomplete.length : 0;
+        const passCount = Array.isArray(axeRes.passes) ? axeRes.passes.length : 0;
+        failures += vCount;
+        reviewFindings += incCount;
+        assertions += vCount + incCount + passCount;
+        perDoc.push({ file: path.relative(extractDir, docPath).replace(/\\/g, '/'), violations: (axeRes.violations || []).map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: (v.nodes || []).length })), incomplete: incCount, passes: passCount });
+      } finally {
+        await page.close().catch(() => {});
+      }
+    }
+    const reportPayload = { engine: 'playwright-axe-fallback', auditedAt: new Date().toISOString(), documents: perDoc, failures, reviewFindings, assertions };
+    if (outPath) fs.writeFileSync(outPath, JSON.stringify(reportPayload, null, 2), 'utf8');
+    return {
+      status: failures > 0 ? 'failed' : (reviewFindings > 0 ? 'review-required' : 'passed'),
+      engine: 'playwright-axe-fallback',
+      failures,
+      reviewFindings,
+      assertions,
+      version: 'axe-playwright-fallback',
+    };
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+    try { fs.rmSync(extractParent, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
 async function validate(filePath,options={}) {
   // The connector creates its state dir lazily (job runs only); a first export_alt_format on a fresh
   // install reached mkdtemp with no parent and failed with ENOENT (2026-11-02).
@@ -205,7 +274,18 @@ async function validate(filePath,options={}) {
     });
     await stage('ace',async()=>{
       if(checks.epubcheck.status==='failed')return {status:'not-run',reason:'Resolve EPUB format errors before accessibility checking.'};
-      if(!r.ace||!r.nodeSupported)throw Error('Ace is unavailable. Reinstall the full connector with Node.js 22.12 or newer.');
+      const preferPlaywrightAxe = process.env.ALLOFLOW_MCP_EPUB_AUDIT_ENGINE === 'playwright-axe' || o.epubAuditEngine === 'playwright-axe';
+      if(preferPlaywrightAxe || !r.ace || !r.nodeSupported){
+        const chrome=o.resolveChromium?.();
+        if(!chrome?.installed){
+          if(!r.ace||!r.nodeSupported)throw Error('Ace is unavailable. Reinstall the full connector with Node.js 22.12 or newer.');
+          throw Error('Chromium is unavailable. Run remediation_setup.');
+        }
+        const fallbackReportPath = path.join(scratch, 'playwright-axe-epub.json');
+        const fallbackParsed = await runPlaywrightAxeEpubAudit({ epubPath: snapshot, resolveChromium: o.resolveChromium, signal, log, outPath: fallbackReportPath, timeoutMs });
+        save('epubAccessibilityReport', stem + '-ace-fallback.json', fallbackReportPath);
+        return fallbackParsed;
+      }
       const chrome=o.resolveChromium?.();if(!chrome?.installed)throw Error('Chromium is unavailable. Run remediation_setup.');
       const executable=chrome.chromium.executablePath();
       const out=path.join(scratch,'ace-report');log('Checking EPUB accessibility with Ace by DAISY…');
@@ -214,7 +294,7 @@ async function validate(filePath,options={}) {
       const reportPath=path.join(out,'report.json');
       if(!fs.existsSync(reportPath))throw Error('Ace produced no report (exit '+result.code+'): '+String(result.output||'').trim().slice(-600));
       const report=readJson(reportPath);save('epubAccessibilityReport',stem+'-ace.json',reportPath);const parsed=parseAce(report);
-      if((result.code!==0&&result.code!==2)||(result.code===2&&parsed.status==='passed'))throw Error('Ace exited unsuccessfully or contradicted its report.');return parsed;
+      if((result.code!==0&&result.code!==2)||(result.code===2&&parsed.status==='passed'))throw Error('Ace exited unsuccessfully or contradicted its report.');return Object.assign({ engine: 'daisy-ace' }, parsed);
     });
     if(await fileDigest(filePath)!==inputSha256)throw Error('EPUB changed after its validation snapshot.');
     const reviewRequired=Object.values(checks).some(c=>c.status!=='passed');
@@ -229,4 +309,4 @@ async function validate(filePath,options={}) {
     }
   }
 }
-module.exports={validate,capabilities,fingerprint,parseEpubcheck,parseAce,run,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};
+module.exports={validate,capabilities,fingerprint,parseEpubcheck,parseAce,run,runPlaywrightAxeEpubAudit,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};

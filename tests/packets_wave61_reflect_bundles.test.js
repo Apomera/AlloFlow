@@ -468,6 +468,7 @@ describe('Wave 61 Task 2: Upgraded Vocabulary Classroom Bundle (.zip) with Fraye
     const files = parseZipToMap(new Uint8Array(await dl.blob.arrayBuffer()));
     const names = Object.keys(files).sort();
     expect(names).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
@@ -528,6 +529,7 @@ describe('Wave 61 Task 2: Upgraded Vocabulary Classroom Bundle (.zip) with Fraye
     await until(() => downloads.length > before, 'Vocab bundle without docx');
     const files = parseZipToMap(new Uint8Array(await downloads[downloads.length - 1].blob.arrayBuffer()));
     expect(Object.keys(files).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',

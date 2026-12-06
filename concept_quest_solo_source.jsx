@@ -4,13 +4,41 @@ function _ensureConceptQuestSoloA11yCss() {
   if (document.getElementById('allo-concept-quest-solo-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-concept-quest-solo-a11y-css';
+  const SCOPES = ['[data-concept-quest-solo="true"]', '[data-concept-quest-solo-gm="true"]', '[data-targeted-practice]'];
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map(p => SCOPES.map(sc => `${p} ${sc}${suf}`).join(', ')).join(', ');
+  const rtOn = suf => SCOPES.map(sc => `${RT} ${sc}${suf}`).join(', ');
   style.textContent =
     '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' +
-    '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' +
     '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-concept-quest-solo="true"] [aria-pressed="true"],[data-concept-quest-solo-gm="true"] [aria-pressed="true"]{border-color:Highlight !important}[data-concept-quest-solo="true"] [role="progressbar"]>div{background-color:Highlight !important;forced-color-adjust:none}}' +
-    '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '@media screen{' +
+    `${rtOn('')}{background-color:var(--allo-rt-surface,#faf5eb) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` +
+    `${rtOn(' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-amber-6"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"])')}{background-color:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` +
+    `${rtOn(' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:var(--allo-rt-fg,#1f2937) !important}` +
+    `${rtOn(' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]))')}{background-color:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` +
+    `${on(DARK, '')}{background-color:#0f172a !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important;color-scheme:dark}` +
+    `${on(DARK, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"])')}{background-color:#1e293b !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important}` +
+    `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:#f1f5f9 !important}` +
+    `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#020617 !important;color:#f8fafc !important;border-color:#64748b !important}` +
+    `${on(DARK, ' :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]))')}{background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}` +
+    `${on(DARK, ' :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"])')}{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}` +
+    `${on(DARK, ' :is(button[class*="bg-emerald-6"],button[class*="bg-emerald-7"])')}{background-color:#047857 !important;color:#ffffff !important;border-color:#34d399 !important}` +
+    `${on(HC, '')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark}` +
+    `${on(HC, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *)')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border-color:#ffff00 !important}` +
+    `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary)')}{color:#ffffff !important}` +
+    `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important}` +
+    `${on(HC, ' button')}{background-color:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important}` +
+    `${on(HC, ' button *')}{color:#ffff00 !important}` +
+    `${on(HC, ' button[aria-pressed="true"]')}{box-shadow:inset 0 0 0 2px #ffff00 !important}` +
+    `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important}` +
+    '}';
   document.head.appendChild(style);
 }
+_ensureConceptQuestSoloA11yCss();
 function createConceptQuestSoloSession(engine, generatedContent, translate) {
   return window.AlloModules.ConceptQuestSoloEngine.createSession(engine, generatedContent, translate);
 }
@@ -63,7 +91,7 @@ function _cqAiUsable(fn) {
     return false;
   }
 }
-function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, appId, t, onClose }) {
+function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, appId, t, onClose, onSafetyFlag }) {
   React.useEffect(() => { _ensureConceptQuestSoloA11yCss(); }, []);
   // Item text uses the Assess view's light markdown (Concept Quest opens from it); plain text without it.
   const cqMd = window.AlloModules?.QuizView?.markdown || { inline: v => v == null ? '' : String(v), block: v => v == null ? '' : String(v), plain: v => v == null ? '' : String(v) };
@@ -441,7 +469,7 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
         </section><aside aria-label={tr('solo_map_and_inventory','Adventure map and inventory')} className="space-y-4"><details className="rounded-xl border border-slate-300 bg-white p-4" open={mapOpen} onToggle={event => setMapOpen(event.currentTarget.open)}><summary className="flex min-h-11 cursor-pointer items-center rounded font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('solo_map','Adventure map')}</summary><ol className="mt-3 space-y-2">{quest.rooms.map((room,index)=>{const isHere=room.id===quest.currentRoomId;const isCleared=room.enemy?.hp===0;const isNeighbor=(currentRoom?.neighbors||[]).includes(room.id);return <li key={room.id} aria-current={isHere?'location':undefined} className={'rounded-lg p-2 text-sm flex items-center justify-between gap-2 '+(isHere?'bg-indigo-100 font-bold text-indigo-950':isNeighbor?'bg-slate-100 text-slate-900':'text-slate-700')}><span>{index+1}. <span aria-hidden="true">{room.emoji}</span> {room.name}</span><span className="text-xs font-semibold shrink-0">{isCleared?<><span aria-hidden="true">✓</span><span className="sr-only"> (cleared)</span></>:isHere?tr('solo_map_here','Here'):isNeighbor?tr('solo_map_next','Next'):''}</span></li>;})}</ol></details>
           <section className="rounded-xl border border-slate-300 bg-white p-4"><h4 className="font-bold">{tr('solo_inventory','Your inventory')}</h4>{quest.inventory.length?<ul className="mt-3 space-y-3">{quest.inventory.map((entry,index)=><li key={entry.id}><p className="font-bold"><span aria-hidden="true">{entry.emoji}</span> {entry.name}</p><p className="mt-1 text-xs text-slate-600">{entry.description}</p><button type="button" disabled={entry.effect?.type==='clue'&&quest.phase!=='battle'} onClick={()=>applyResult(solo.useItem(base,quest,index),false,true)} className={buttonClass+' mt-2 border border-indigo-400 bg-indigo-50 text-indigo-900'}>{tr('solo_use_item','Use item')}</button></li>)}</ul>:<p className="mt-2 text-sm text-slate-600">{tr('solo_inventory_empty','Find items by exploring treasure rooms.')}</p>}</section>
         </aside></div>}
-        <GM key={quest.sessionId} quest={quest} generatedContent={generatedContent} inputText={inputText} callGemini={canUseAi ? callGemini : null} t={t} gmState={active.gmState} onChange={gmState=>updateRun({gmState})} enabled={active.aiEnabled && canUseAi} onEnabledChange={aiEnabled=>updateRun({aiEnabled: aiEnabled && canUseAi})} paused={!!active.recapOpen || !!confirmation} hidden={!!confirmation}/>
+        <GM key={quest.sessionId} quest={quest} generatedContent={generatedContent} inputText={inputText} callGemini={canUseAi ? callGemini : null} t={t} gmState={active.gmState} onChange={gmState=>updateRun({gmState})} enabled={active.aiEnabled && canUseAi} onEnabledChange={aiEnabled=>updateRun({aiEnabled: aiEnabled && canUseAi})} onSafetyFlag={onSafetyFlag} paused={!!active.recapOpen || !!confirmation} hidden={!!confirmation}/>
         <p className="text-xs text-slate-600">{tr('solo_local_notice','Independent practice. Progress and your guide conversation are saved on this device for this account or local profile. This adventure does not submit an assessment score.')}</p>
       </>}
     </div>

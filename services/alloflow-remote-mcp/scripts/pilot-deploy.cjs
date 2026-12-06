@@ -140,6 +140,7 @@ async function runPausedRelease(options) {
     ? options.steps(ownership)
     : options.steps;
   let paused = false;
+  let deployedLive = false;
   let releaseError;
   let resumeError;
   try {
@@ -148,11 +149,18 @@ async function runPausedRelease(options) {
     for (const [command, args] of steps) {
       await assertOwned(ownership);
       await run(command, args);
+      if (
+        Array.isArray(args) &&
+        args.includes("deploy") &&
+        !args.includes("--dry-run")
+      ) {
+        deployedLive = true;
+      }
     }
   } catch (error) {
     releaseError = error;
   } finally {
-    if (paused) {
+    if (paused && !(releaseError && deployedLive)) {
       try {
         await resume(ownership);
       } catch (error) {
@@ -162,6 +170,11 @@ async function runPausedRelease(options) {
           `ADMISSIONS REMAIN CLOSED. RECOVERY: ${RECOVERY_COMMAND}\n`,
         );
       }
+    } else if (paused && releaseError && deployedLive) {
+      process.stderr.write(
+        `POST-DEPLOY RELEASE STEP FAILED; ADMISSIONS REMAIN CLOSED FOR SAFETY. ` +
+        `ROLL BACK OR RECOVER WITH: ${RECOVERY_COMMAND}\n`,
+      );
     }
   }
   if (resumeError) {

@@ -366,7 +366,50 @@
     if (lost.recordings.length) out.notes.push('Your recording of ' + listed(lost.recordings) + ' could not be read back. Record it again with Edit this word.');
     if (lost.pictures.length) out.notes.push('Your picture for ' + listed(lost.pictures) + ' could not be read back. Add it again with Edit this word.');
     if (!out.title) out.notes.push('The file has no title, so the page makes one.');
+    var wsUdl = extractUdlMeta(lesson, m);
+    out.stationMode = wsUdl.stationMode;
+    out.homeLanguages = wsUdl.homeLanguages;
+    out.bilingualGlossary = wsUdl.bilingualGlossary;
     return out;
+  }
+
+  function extractUdlMeta(lesson, manifest) {
+    var l = isObject(lesson) ? lesson : {};
+    var m = isObject(manifest) ? manifest : {};
+    var rawLangs = (isObject(l.bilingual) && Array.isArray(l.bilingual.codes) && l.bilingual.codes.length)
+      ? l.bilingual.codes
+      : (Array.isArray(l.homeLanguages) && l.homeLanguages.length
+        ? l.homeLanguages
+        : (Array.isArray(m.homeLanguages) ? m.homeLanguages : []));
+    var langs = [];
+    rawLangs.forEach(function (c) {
+      var code = String(c || '').trim().toLowerCase();
+      if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code) && langs.indexOf(code) < 0) langs.push(code);
+    });
+    var rawGloss = (isObject(l.bilingual) && isObject(l.bilingual.glossary)) ? l.bilingual.glossary
+      : (isObject(m.bilingualGlossary) ? m.bilingualGlossary : null);
+    var gloss = {};
+    if (rawGloss) {
+      Object.keys(rawGloss).forEach(function (term) {
+        if (term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+        var entry = rawGloss[term];
+        if (!isObject(entry)) return;
+        var tClean = String(term || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        if (!tClean) return;
+        var map = {};
+        Object.keys(entry).forEach(function (lc) {
+          var code = String(lc || '').trim().toLowerCase();
+          var val = String(entry[lc] || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+          if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code) && val) map[code] = val;
+        });
+        if (Object.keys(map).length) gloss[tClean] = map;
+      });
+    }
+    return {
+      stationMode: !!(l.stationMode === true || m.stationMode === true),
+      homeLanguages: langs,
+      bilingualGlossary: gloss,
+    };
   }
 
   // ---------------------------------------------------------------------------
@@ -440,16 +483,28 @@
     out.learner = learnerOf(got.manifest, e);
     var title = String(lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (lesson.form === 'custom') {
-      var block = got.blocks.filter(function (b) { return b.activity === 'math_computation'; })[0];
+      var block = got.blocks.filter(function (b) {
+        return b.activity === 'math_computation' || b.activity === 'quantity_discrimination' || b.activity === 'missing_number';
+      })[0];
       if (!block) return elsewhere('other', out);
-      var lines = [], stated = [];
+      var lines = [], stated = [], hasRemainders = false;
       block.items.forEach(function (item) {
         if (!isObject(item) || item.practice) return;
-        if (typeof item.a === 'number' && typeof item.b === 'number' && typeof item.symbol === 'string') lines.push(typed(item.a + ' ' + item.symbol + ' ' + item.b));
-        else if (typeof item.display === 'string') stated.push(item.display);
+        if (item.remainder === true || item.allowRemainder === true) hasRemainders = true;
+        if (block.activity === 'quantity_discrimination' && typeof item.left === 'number' && typeof item.right === 'number') {
+          lines.push(item.left + ' vs ' + item.right);
+        } else if (typeof item.display === 'string' && /_{2,}/.test(item.display) && item.display.indexOf('=') >= 0) {
+          lines.push(typed(item.display));
+        } else if (typeof item.a === 'number' && typeof item.b === 'number' && typeof item.symbol === 'string') {
+          lines.push(typed(item.a + ' ' + item.symbol + ' ' + item.b));
+        } else if (typeof item.display === 'string') {
+          stated.push(item.display);
+        }
       });
-      out.check = { id: 'own', grade: '', version: '', untimed: false, problems: lines.join('\n'), time: Number(lesson.timeLimitS) > 0 ? Number(lesson.timeLimitS) : 0, skip: meta.allowSkip !== false };
-      out.title = title === 'Math check' ? '' : title;
+      out.check = { id: 'own', grade: '', version: '', untimed: false, problems: lines.join('\n'), time: Number(lesson.timeLimitS) > 0 ? Number(lesson.timeLimitS) : 0, skip: meta.allowSkip !== false, allowRemainders: hasRemainders };
+      var defaultCustomTitle = block.activity === 'quantity_discrimination' ? 'Quantity Discrimination check'
+        : (block.activity === 'missing_number' ? 'Missing Number check' : 'Math check');
+      out.title = title === defaultCustomTitle ? '' : title;
       if (stated.length) out.notes.push((stated.length === 1 ? 'One problem was' : stated.length + ' problems were') + ' written with its own answer, and a check keeps its answers sealed, so '
         + (stated.length === 1 ? 'it' : 'they') + ' could not be read back: ' + listed(stated.map(typed)) + '. Type ' + (stated.length === 1 ? 'it' : 'them') + ' again with the answer, like 3 + 4 + 5 = 12.');
     } else {
@@ -468,6 +523,17 @@
     }
     if (out.teacherCode) out.notes.push('A teacher code cannot be read back from a file. Set it again in step 2.');
     if (out.learner) out.notes.push('It was made for ' + out.learner + '. That code name is filled in at step 3.');
+    var chkLangs = (isObject(lesson.bilingual) && Array.isArray(lesson.bilingual.codes) && lesson.bilingual.codes.length)
+      ? lesson.bilingual.codes.slice()
+      : (Array.isArray(lesson.homeLanguages) && lesson.homeLanguages.length
+        ? lesson.homeLanguages.slice()
+        : (Array.isArray(got.manifest.homeLanguages) ? got.manifest.homeLanguages.slice() : []));
+    out.homeLanguages = chkLangs.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean);
+    out.stationMode = !!(lesson.stationMode === true || (got.manifest && got.manifest.stationMode === true));
+    if (out.check) {
+      out.check.homeLanguages = out.homeLanguages.slice();
+      out.check.stationMode = out.stationMode;
+    }
     out.ok = true;
     out.kind = 'check';
     return out;
@@ -521,10 +587,31 @@
       picks = known;
       if (!same({ mode: method, facts: facts, known: known })) out.notes.push('The cards may come in another order than in the file.');
     }
-    out.math = { kind: set ? set.op : 'own', set: set ? set.id : '', facts: set ? '' : facts.map(function (f) { return f.a + ' ' + sign[f.op] + ' ' + f.b; }).join('\n'), method: method, known: picks };
+    var recallFirst = cards.length > 0 && cards.every(function (c) { return c.study === false; });
+    var repeatMissed = lesson.repeatMissed === true;
+    var mathUdl = extractUdlMeta(lesson, got.manifest);
+    out.math = {
+      kind: set ? set.op : 'own',
+      set: set ? set.id : '',
+      facts: set ? '' : facts.map(function (f) { return f.a + ' ' + sign[f.op] + ' ' + f.b; }).join('\n'),
+      method: method,
+      known: picks,
+      recallFirst: recallFirst,
+      repeatMissed: repeatMissed,
+      stationMode: mathUdl.stationMode,
+      homeLanguages: mathUdl.homeLanguages.slice(),
+      bilingualGlossary: mathUdl.bilingualGlossary,
+    };
+    out.recallFirst = recallFirst;
+    out.repeatMissed = repeatMissed;
+    out.stationMode = mathUdl.stationMode;
+    out.homeLanguages = mathUdl.homeLanguages.slice();
+    out.bilingualGlossary = mathUdl.bilingualGlossary;
     var title = String(lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    var baseDefault = set ? set.title : 'My math facts';
     var short = isObject(b.METHODS) && isObject(b.METHODS[method]) ? b.METHODS[method].short : '';
-    out.title = title === (set ? set.title : 'My math facts') + ': ' + short ? '' : title;
+    var recallSuffix = method === 'rehearsal' ? 'recall with known facts' : 'recall from memory';
+    out.title = (title === baseDefault + ': ' + short || title === baseDefault + ': ' + recallSuffix) ? '' : title;
     out.learner = learnerOf(got.manifest, e);
     if (lost) out.notes.push(lost === 1 ? 'One card could not be read back.' : lost + ' cards could not be read back.');
     if (!set && method === 'rehearsal') out.notes.push('Only the facts in the file come back. New facts that were waiting for another file are not in it: type them again.');
@@ -589,13 +676,21 @@
     var order = mode !== 'check' && ((v && (v.order === 'mix' || v.order === 'mixed')) || (Array.isArray(got.lesson.sequence) && got.lesson.sequence.length > 0)) ? 'mix' : 'blocks';
     var orderSeed = mode !== 'check' && order === 'mix' && v && typeof v.orderSeed === 'number' && isFinite(v.orderSeed) ? Math.floor(v.orderSeed) : null;
     var noPicture = list(v && v.noPicture).map(function (w) { return typeof w === 'string' ? w.replace(/\s+/g, ' ').trim().slice(0, 60) : ''; }).filter(Boolean).slice(0, 40);
+    var vocUdl = extractUdlMeta(got.lesson, got.manifest);
+    var allowReadAloudInCheck = mode === 'check' && !!((isObject(got.lesson.check) && got.lesson.check.readAloudAccommodation === true)
+      || (isObject(got.manifest.check) && got.manifest.check.readAloudAccommodation === true));
     out.ok = true;
     out.kind = 'vocab';
     out.title = String(got.lesson.title || got.manifest.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     out.learner = learnerOf(got.manifest, e);
     out.teacherCode = isObject(got.lesson.check) && isObject(got.lesson.check.lock);
+    out.stationMode = vocUdl.stationMode;
+    out.homeLanguages = vocUdl.homeLanguages.slice();
+    out.bilingualGlossary = mode === 'check' ? {} : vocUdl.bilingualGlossary;
     out.vocab = { ok: true, words: words, types: types, mode: mode, title: out.title, learner: out.learner, teacherCode: out.teacherCode,
-      readAloud: readAloud, voices: voices, diagrams: diagrams, repeatMissed: repeatMissed, order: order, orderSeed: orderSeed, noPicture: noPicture };
+      readAloud: readAloud, allowReadAloudInCheck: allowReadAloudInCheck, voices: voices, diagrams: diagrams, repeatMissed: repeatMissed,
+      order: order, orderSeed: orderSeed, noPicture: noPicture, stationMode: vocUdl.stationMode,
+      homeLanguages: vocUdl.homeLanguages.slice(), bilingualGlossary: mode === 'check' ? {} : vocUdl.bilingualGlossary };
     return out;
   }
 
@@ -661,12 +756,25 @@
     var form = ['A', 'B', 'C'].indexOf(formRaw) >= 0 ? formRaw : 'A';
     var startLevel = Math.max(1, Math.min(7, Math.round(Number(sc.startLevel) || 3)));
     var mode = sc.mode === 'student' ? 'student' : 'adult';
-    var homeLang = String(sc.homeLang || '').trim().toLowerCase();
+    var homeLang = String(sc.homeLang || (Array.isArray(got.lesson.homeLanguages) && got.lesson.homeLanguages[0]) || (Array.isArray(got.manifest.homeLanguages) && got.manifest.homeLanguages[0]) || '').trim().toLowerCase();
+    var stationMode = !!(got.lesson.stationMode === true || (got.manifest && got.manifest.stationMode === true));
+    var autoPlayVoice = sc.autoPlayVoice === undefined ? true : !!sc.autoPlayVoice;
+    var slowAudio = sc.slowAudio === true;
     out.ok = true;
     out.kind = 'sound_check';
     out.title = String(got.manifest.title || got.lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
     out.learner = learnerOf(got.manifest, e);
-    out.soundCheck = { form: form, startLevel: startLevel, mode: mode, homeLang: homeLang };
+    out.soundCheck = {
+      form: form,
+      startLevel: startLevel,
+      mode: mode,
+      homeLang: homeLang,
+      homeLanguages: homeLang ? [homeLang] : [],
+      autoPlayVoice: autoPlayVoice,
+      slowAudio: slowAudio,
+      stationMode: stationMode,
+      learner: out.learner,
+    };
     return out;
   }
 
@@ -681,12 +789,25 @@
     var startTier = Math.max(1, Math.min(8, Math.round(Number(c.startTier) || 3)));
     var mode = c.mode === 'adult' ? 'adult' : 'student';
     var maxItems = Math.max(12, Math.min(24, Math.round(Number(c.maxItems) || 18)));
-    var homeLang = String(c.homeLang || '').trim().toLowerCase();
+    var homeLang = String(c.homeLang || (Array.isArray(got.lesson.homeLanguages) && got.lesson.homeLanguages[0]) || (Array.isArray(got.manifest.homeLanguages) && got.manifest.homeLanguages[0]) || '').trim().toLowerCase();
+    var stationMode = !!(got.lesson.stationMode === true || (got.manifest && got.manifest.stationMode === true));
+    var slowAudio = c.slowAudio === true;
     out.ok = true;
     out.kind = 'word_reading_cat';
     out.title = String(got.manifest.title || got.lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
     out.learner = learnerOf(got.manifest, e);
-    out.cat = { poolId: poolId, poolLabel: String(c.poolLabel || poolId), startTier: startTier, mode: mode, maxItems: maxItems, homeLang: homeLang };
+    out.cat = {
+      poolId: poolId,
+      poolLabel: String(c.poolLabel || poolId),
+      startTier: startTier,
+      mode: mode,
+      maxItems: maxItems,
+      homeLang: homeLang,
+      homeLanguages: homeLang ? [homeLang] : [],
+      slowAudio: slowAudio,
+      stationMode: stationMode,
+      learner: out.learner,
+    };
     return out;
   }
 

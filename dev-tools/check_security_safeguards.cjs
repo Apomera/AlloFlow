@@ -25,10 +25,13 @@ function reviewedWriteScopes(workflow, name, job, config, triggers) {
   const tagged = (pattern, allowed) => on && typeof on === 'object' && !Array.isArray(on)
     && triggers.every(trigger => allowed.includes(trigger))
     && JSON.stringify(on.push?.tags) === JSON.stringify([pattern]) && !on.push?.branches;
-  if (name === 'desktop-release.yml' && job === 'draft-release'
+  if (name === 'desktop-release.yml'
       && tagged('desktop-v*', ['push', 'workflow_dispatch'])
       && conditionIs(config.if, "startsWith(github.ref, 'refs/tags/desktop-v')")
-      && needsAre(config, ['windows', 'mac']) && workflow.jobs.windows && workflow.jobs.mac) return ['contents'];
+      && workflow.jobs.windows && workflow.jobs.mac) {
+    if (job === 'attest' && needsAre(config, ['windows', 'mac'])) return ['id-token', 'attestations'];
+    if (job === 'draft-release' && (needsAre(config, ['windows', 'mac']) || (needsAre(config, ['windows', 'mac', 'attest']) && workflow.jobs.attest))) return ['contents'];
+  }
   if (name === 'mcpb-release.yml' && tagged('mcpb-v*', ['push', 'pull_request', 'workflow_dispatch'])
       && conditionIs(config.if, MCP_TAG_GUARD) && workflow.jobs.build) {
     if (job === 'attest' && needsAre(config, ['build'])) return ['id-token', 'attestations'];
@@ -110,6 +113,9 @@ function inspectWorkflow(source, name) {
     }
     if (name === 'mcpb-release.yml' && job === 'attest') {
       for (const step of config.steps || []) if (step.run || !/^actions\/(?:download-artifact|attest)@[a-f0-9]{40}$/.test(step.uses || '')) errors.push('MCP attestation job may only download and attest already-built artifacts');
+    }
+    if (name === 'desktop-release.yml' && job === 'attest') {
+      for (const step of config.steps || []) if (step.run || !/^actions\/(?:download-artifact|attest)@[a-f0-9]{40}$/.test(step.uses || '')) errors.push('Desktop attestation job may only download and attest already-built artifacts');
     }
     if (name === 'release-candidate.yml' && job === 'attest') {
       if (workflow.defaults || config.defaults || workflow.env || config.env) errors.push('Candidate signing must use the reviewed default execution environment');

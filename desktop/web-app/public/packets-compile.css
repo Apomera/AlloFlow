@@ -76,6 +76,104 @@
   .paper-comp-fold > summary::before { transition: none; }
 }
 
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+html[data-theme="warm"] .paper-comp-fold,
+html[data-reading-theme="warm"] .paper-comp-fold,
+html[data-theme="sepia"] .paper-comp-fold,
+html[data-reading-theme="sepia"] .paper-comp-fold,
+html[data-theme="dim"] .paper-comp-fold,
+html[data-reading-theme="dim"] .paper-comp-fold,
+html[data-theme="dark"] .paper-comp-fold,
+html[data-reading-theme="dark"] .paper-comp-fold,
+html[class~="theme-dark"] .paper-comp-fold,
+html[data-theme="warm"] .paper-comp-sheet,
+html[data-reading-theme="warm"] .paper-comp-sheet,
+html[data-theme="sepia"] .paper-comp-sheet,
+html[data-reading-theme="sepia"] .paper-comp-sheet,
+html[data-theme="dim"] .paper-comp-sheet,
+html[data-reading-theme="dim"] .paper-comp-sheet,
+html[data-theme="dark"] .paper-comp-sheet,
+html[data-reading-theme="dark"] .paper-comp-sheet,
+html[class~="theme-dark"] .paper-comp-sheet {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] .template-tag,
+html[data-reading-theme="dark"] .template-tag,
+html[class~="theme-dark"] .template-tag,
+html[data-theme="dark"] .strip-badge,
+html[data-reading-theme="dark"] .strip-badge,
+html[class~="theme-dark"] .strip-badge {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="contrast"] .template-card[aria-pressed="true"],
+html[data-reading-theme="highContrast"] .template-card[aria-pressed="true"],
+html[class~="theme-contrast"] .template-card[aria-pressed="true"] {
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+html[data-theme="contrast"] .template-card:hover,
+html[data-reading-theme="highContrast"] .template-card:hover,
+html[class~="theme-contrast"] .template-card:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+html[data-theme="contrast"] .bundle-picker,
+html[data-reading-theme="highContrast"] .bundle-picker,
+html[class~="theme-contrast"] .bundle-picker,
+html[data-theme="contrast"] .strip-panel,
+html[data-reading-theme="highContrast"] .strip-panel,
+html[class~="theme-contrast"] .strip-panel,
+html[data-theme="contrast"] .drop-zone,
+html[data-reading-theme="highContrast"] .drop-zone,
+html[class~="theme-contrast"] .drop-zone,
+html[data-theme="contrast"] .paper-comp-passage,
+html[data-reading-theme="highContrast"] .paper-comp-passage,
+html[class~="theme-contrast"] .paper-comp-passage {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+}
+
+html[data-theme="contrast"] .drop-zone.is-over,
+html[data-reading-theme="highContrast"] .drop-zone.is-over,
+html[class~="theme-contrast"] .drop-zone.is-over {
+  border-style: solid;
+  border-width: 3px;
+  border-color: var(--accent);
+}
+
+html[data-theme="contrast"] .template-tag,
+html[data-reading-theme="highContrast"] .template-tag,
+html[class~="theme-contrast"] .template-tag,
+html[data-theme="contrast"] .strip-badge,
+html[data-reading-theme="highContrast"] .strip-badge,
+html[class~="theme-contrast"] .strip-badge {
+  background: var(--bg);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  .template-card[aria-pressed="true"] {
+    border: 3px solid var(--accent);
+    box-shadow: none;
+  }
+  .template-card, .drop-zone, .bundle-picker, .strip-panel, .mode-opts, .paper-comp-fold, .paper-comp-sheet, .paper-comp-bank, .paper-comp-chips li, .paper-comp-box, .paper-comp-card, .paper-comp-passage {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+}
+
 @media (forced-colors: active) {
   .template-card[aria-pressed="true"],
   .strip-panel { border: 2px solid Highlight; }

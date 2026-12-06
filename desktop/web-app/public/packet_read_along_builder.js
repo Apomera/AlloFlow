@@ -105,7 +105,7 @@
         };
         words.forEach(function (word, wi) {
           run.push(word);
-          var end = /[.!?]+["'\u201d\u2019)\]]*$/.exec(word);
+          var end = /[.!?\u061F\u3002\uFF01\uFF1F]+["'\u201d\u2019)\]]*$/.exec(word);
           if (!end) return;
           // The sentence goes on when the next word starts with a small letter: "Where is it?" he said.
           if (wi + 1 < words.length && /^[a-z]/.test(words[wi + 1])) return;
@@ -490,6 +490,9 @@
   // Returns monotonic per-word end positions normalized to 1..1000 matching the read_along word tokenizer.
   var MAX_TIMING_SAMPLES = 48000 * 120;
   var WORD_TOKEN_RE = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g;
+  try { WORD_TOKEN_RE = new RegExp("[\\p{L}\\p{M}\\p{N}\\u00b7]+(?:['\\u2019][\\p{L}\\p{M}\\p{N}\\u00b7]+)*", 'gu'); } catch (_) {}
+  var SUP_GLOSS_KEY_RE = /^[a-z\u00C0-\u024F]{2,24}(?: [a-z\u00C0-\u024F]{2,24}){0,2}$/;
+  try { SUP_GLOSS_KEY_RE = new RegExp('^[\\p{L}\\p{M}]{2,24}(?: [\\p{L}\\p{M}]{2,24}){0,2}$', 'u'); } catch (_) {}
   function computeWordTimings(sentence, samples, sampleRate) {
     var plain = clipKey(sentence);
     if (!plain || !samples || !samples.length || samples.length > MAX_TIMING_SAMPLES || !(sampleRate > 0) || !isFinite(sampleRate)) return null;
@@ -928,7 +931,7 @@
     var clips = o.clips && typeof o.clips === 'object' ? o.clips : {};
     var timingsIn = o.timings && typeof o.timings === 'object' ? o.timings : {};
     var sourcesIn = o.clipSources && typeof o.clipSources === 'object' ? o.clipSources : {};
-    var audio = {}, images = {}, picIdOf = Object.create(null), picNext = 0, picSets = Object.create(null), picCredits = [], idOf = Object.create(null), teacherClips = [], recorded = 0, teacherRecorded = 0, computerRecorded = 0, next = 0, lookup = isEn && typeof o.syllables === 'function' ? o.syllables : (isEs && o.syllables !== false ? syllabifySpanish : null), sylOpts = isEs ? { spanish: true } : null, split = 0, example = '', posCount = 0, dictSeen = Object.create(null), timedCount = 0;
+    var audio = {}, images = {}, picIdOf = Object.create(null), picNext = 0, wordPicCount = 0, picSets = Object.create(null), picCredits = [], idOf = Object.create(null), teacherClips = [], recorded = 0, teacherRecorded = 0, computerRecorded = 0, next = 0, lookup = isEn && typeof o.syllables === 'function' ? o.syllables : (isEs && o.syllables !== false ? syllabifySpanish : null), sylOpts = isEs ? { spanish: true } : null, split = 0, example = '', posCount = 0, dictSeen = Object.create(null), timedCount = 0;
     var supIdOf = Object.create(null), supNext = 0, supTeacherClips = [], supCount = 0, supRecorded = 0, supTeacherRecorded = 0, supComputerRecorded = 0;
     var glossaryAudioIn = o.glossaryAudio && typeof o.glossaryAudio === 'object' ? o.glossaryAudio : {};
     var customSupportsIn = Array.isArray(o.customSupports) ? o.customSupports : [];
@@ -938,6 +941,7 @@
       var pid = 'p' + (++picNext);
       picIdOf[wordKey] = pid;
       images[pid] = uri;
+      if (String(wordKey || '').indexOf('sup:') !== 0) wordPicCount++;
       if (setName) picSets[String(setName).toLowerCase()] = true;
       var cleanCredit = text(creditNote).replace(/https?:\/\//gi, '').replace(/\s+/g, ' ').trim().slice(0, 220);
       if (cleanCredit && picCredits.indexOf(cleanCredit) < 0 && picCredits.length < 20) picCredits.push(cleanCredit);
@@ -976,7 +980,11 @@
         var qSrc = qAudioRaw && typeof qAudioRaw === 'object' ? qAudioRaw.source : 'computer';
         if (qUri) {
           var gotQ = supportClipFor('q:' + q.prompt, qUri, qSrc);
-          if (gotQ.id) qCopy.audio = gotQ.id;
+          if (gotQ.id) {
+            qCopy.audio = gotQ.id;
+            supRecorded++;
+            if (gotQ.source === 'teacher') supTeacherRecorded++; else supComputerRecorded++;
+          }
         }
       }
       var targetPageIdx = (qCopy.page >= 1 && qCopy.page <= pages.length) ? (qCopy.page - 1) : (pages.length - 1);
@@ -1069,7 +1077,7 @@
         pageSups.forEach(function (sup) {
           if (!sup.quote) return;
           var qKey = sup.quote.toLowerCase().replace(/\s+/g, ' ').trim();
-          if (!/^[a-z]{2,24}(?: [a-z]{2,24}){0,2}$/.test(qKey) || qKey.length > 40) return;
+          if (!SUP_GLOSS_KEY_RE.test(qKey) || qKey.length > 40) return;
           if (!pageGloss) pageGloss = {};
           var gEntry = { w: sup.quote.slice(0, 40), d: sup.text.slice(0, 240), c: true };
           if (sup.img) { gEntry.img = sup.img; if (sup.alt) gEntry.alt = sup.alt; }
@@ -1105,6 +1113,16 @@
       if (raw.posPalette && !finalItem.posPalette) finalItem.posPalette = raw.posPalette;
       if (raw.questions && !finalItem.questions) finalItem.questions = raw.questions;
       if (raw.lineOffset > 0 && !finalItem.lineOffset) finalItem.lineOffset = raw.lineOffset;
+      if (raw.glossary && typeof raw.glossary === 'object') {
+        if (!finalItem.glossary || typeof finalItem.glossary !== 'object') finalItem.glossary = {};
+        Object.keys(raw.glossary).forEach(function (gk) {
+          if (gk === '__proto__' || gk === 'constructor' || gk === 'prototype') return;
+          if (!Object.prototype.hasOwnProperty.call(finalItem.glossary, gk) && SUP_GLOSS_KEY_RE.test(gk)) {
+            finalItem.glossary[gk] = raw.glossary[gk];
+          }
+        });
+        if (!Object.keys(finalItem.glossary).length) delete finalItem.glossary;
+      }
       if (posExtended && Array.isArray(finalItem.lines) && Array.isArray(raw.lines)) {
         for (var li = 0; li < finalItem.lines.length; li++) {
           var rawPos = raw.lines[li] && raw.lines[li].pos;
@@ -1137,7 +1155,7 @@
       defaultTools: defaultTools,
       questions: questions,
       dictionary: dictCount ? { words: dictCount, source: (text(o.dictionarySource) || (isEs ? 'Built-in Spanish-English K-12 glossary (on-device)' : '')).replace(/\s+/g, ' ').trim().slice(0, 300) } : null,
-      pictures: picCount ? { count: picCount, sets: Object.keys(picSets), credits: picCredits } : null,
+      pictures: picCount ? { count: picCount, wordCount: wordPicCount, sets: Object.keys(picSets), credits: picCredits } : null,
       customSupports: supCount,
       supportRecordings: supRecorded,
       supportTeacherRecorded: supTeacherRecorded,
@@ -1232,7 +1250,8 @@
     var buildOpts = { core: NO_ANSWERS, labels: htmlLabels, attributions: credits };
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
-    if (lesson.mode !== 'probe' && o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
+    var isCheckReadAlong = lesson.mode === 'probe' || lesson.mode === 'check' || !!(lesson.helpPlan && lesson.helpPlan.mode === 'check');
+    if (!isCheckReadAlong && o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
     var sb = o.stationBilingual || (typeof globalThis !== 'undefined' && globalThis.AlloPacketStationBilingual) || null;
     if (sb && (buildOpts.stationMode || buildOpts.homeLanguages || buildOpts.bilingualGlossary)) buildOpts.stationBilingual = sb;
     var html = loader.buildHtml(lesson, buildOpts);
@@ -1241,10 +1260,12 @@
     if (lang !== 'en') readAlongMeta.lang = lang;
     if (made.partsOfSpeech) readAlongMeta.sentencesWithPos = made.partsOfSpeech.sentences;
     if (made.dictionary) readAlongMeta.dictionaryWords = made.dictionary.words;
-    if (made.pictures && made.pictures.count) readAlongMeta.pictureWords = made.pictures.count;
+    if (made.pictures && (made.pictures.wordCount != null ? made.pictures.wordCount > 0 : made.pictures.count > 0)) {
+      readAlongMeta.pictureWords = made.pictures.wordCount != null ? made.pictures.wordCount : made.pictures.count;
+    }
     if (made.customSupports > 0) readAlongMeta.customSupports = made.customSupports;
     if (made.supportRecordings > 0) readAlongMeta.supportRecordings = made.supportRecordings;
-    if (made.supportTeacherRecorded > 0 && made.supportComputerRecorded > 0 && Array.isArray(made.supportTeacherClips) && made.supportTeacherClips.length) {
+    if (made.supportTeacherRecorded > 0 && Array.isArray(made.supportTeacherClips) && made.supportTeacherClips.length) {
       readAlongMeta.supportTeacherClips = made.supportTeacherClips.slice();
     }
     if (studentMic) readAlongMeta.studentMic = true;
@@ -1294,6 +1315,7 @@
     var hasPos = false;
     var hasExtendedPos = false;
     var hasDefEntries = false;
+    var hasWordPics = false;
     var savedPosScheme = cleanPosScheme(raMeta.posScheme);
     var savedPosStyle = cleanPosStyle(raMeta.posStyle);
     var savedPosPalette = null;
@@ -1330,6 +1352,7 @@
           if (ge && typeof ge === 'object' && (!ge.img || ge.p || ge.e || !/^Picture of /i.test(String(ge.d || '')))) {
             if (!ge.c) hasDefEntries = true;
           }
+          if (ge && typeof ge === 'object' && ge.img && !ge.c) hasWordPics = true;
           if (ge && typeof ge.a === 'string' && Object.prototype.hasOwnProperty.call(audio, ge.a)) {
             var gaUri = audio[ge.a];
             if (typeof gaUri === 'string' && gaUri.length <= MAX_CLIP_CHARS && CLIP.test(gaUri)) {
@@ -1405,7 +1428,7 @@
       if (i > 0) {
         if (sentences[i].pageBreak) passage += '\n\n---\n\n';
         else if (sentences[i].para || sentences[i].heading || sentences[i - 1].heading) passage += '\n\n';
-        else if (/[.!?]["')\]]*$/.test(sentences[i - 1].text)) passage += ' ';
+        else if (/[.!?\u061F\u3002\uFF01\uFF1F]["'\u201d\u2019)\]]*$/.test(sentences[i - 1].text)) passage += ' ';
         else passage += '\n';
       }
       var prefix = sentences[i].heading ? (sentences[i].heading === 1 ? '# ' : sentences[i].heading === 2 ? '## ' : '### ') : '';
@@ -1430,7 +1453,7 @@
       phase: typeof lesson.phase === 'string' ? clipKey(lesson.phase).slice(0, 60) : '',
       questions: savedQuestions,
       dictionary: Boolean(raMeta.dictionaryWords || hasDefEntries),
-      pictures: Boolean(raMeta.pictureWords || (lesson.images && Object.keys(lesson.images).length)),
+      pictures: Boolean(raMeta.pictureWords || hasWordPics),
       studentMic: Boolean(lesson.studentMic === true || raMeta.studentMic === true),
       deviceVoice: Boolean(lesson.deviceVoice === true || raMeta.deviceVoice === true),
       simpleBar: Boolean(raMeta.simpleBar === true || items.some(function (it) { return it && it.simpleBar === true; })),
@@ -1447,16 +1470,17 @@
         var out = {};
         if (!raw || Array.isArray(raw)) return out;
         Object.keys(raw).slice(0, 60).forEach(function (term) {
-          if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+          var cleanTerm = clipKey(term).slice(0, 80);
+          if (!cleanTerm || cleanTerm === '__proto__' || cleanTerm === 'constructor' || cleanTerm === 'prototype') return;
           var map = raw[term];
           if (!map || typeof map !== 'object' || Array.isArray(map)) return;
           var kept = {};
           Object.keys(map).slice(0, 12).forEach(function (code) {
             var lc = String(code || '').trim().toLowerCase();
             var val = typeof map[code] === 'string' ? clipKey(map[code]).slice(0, 160) : '';
-            if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+            if (/^[a-z]{2,8}$/.test(lc) && lc !== '__proto__' && lc !== 'constructor' && lc !== 'prototype' && val) kept[lc] = val;
           });
-          if (Object.keys(kept).length) out[clipKey(term).slice(0, 80)] = kept;
+          if (Object.keys(kept).length) out[cleanTerm] = kept;
         });
         return out;
       })(),

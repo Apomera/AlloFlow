@@ -146,3 +146,35 @@
         border: 1px solid ButtonText;
     }
 }
+
+/* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .footer-link-heading {
+    color: var(--site-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .tool-noscript-note {
+    background: var(--site-surface);
+    border-color: var(--site-border);
+    color: var(--site-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mobile-nav-group {
+    border-top-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mobile-nav-heading {
+    color: var(--site-muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mobile-nav .mobile-nav-group a:hover {
+    background: var(--site-surface-alt);
+    color: var(--site-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mobile-nav .mobile-nav-group a.mobile-nav-cta {
+    background: var(--site-btn-bg);
+    color: var(--site-btn-fg);
+    border: 1px solid var(--site-btn-bg);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-noscript-note, .mobile-nav .mobile-nav-group a.mobile-nav-cta) {
+    border-width: 2px;
+    transition: none;
+}
+@media (prefers-contrast: more) {
+    .tool-noscript-note, .mobile-nav .mobile-nav-group a.mobile-nav-cta { border-width: 2px; }
+}

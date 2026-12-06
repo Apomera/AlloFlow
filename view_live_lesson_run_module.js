@@ -51,6 +51,102 @@ function adjacentLiveLessonIndex(stepCount, currentIndex, direction) {
   if (currentIndex < 0) return 0;
   return currentIndex + 1 < stepCount ? currentIndex + 1 : -1;
 }
+function buildWalkthroughSequence(history, getStudentSafeResources, options = {}) {
+  const raw = Array.isArray(history) ? history.filter((item) => item && item.id && item.type) : [];
+  const safeSteps = buildLiveLessonSteps(raw, getStudentSafeResources);
+  const safeIds = new Set(safeSteps.map((item) => item.id));
+  const includeTeacherOnly = !!(options && options.includeTeacherResources);
+  const base = includeTeacherOnly ? raw : safeSteps;
+  return base.map((item, idx) => ({
+    ...item,
+    walkthroughPosition: idx + 1,
+    studentSafe: typeof getStudentSafeResources === "function" ? safeIds.has(item.id) : true
+  }));
+}
+function _walkthroughAutoSummary(step) {
+  if (!step || typeof step !== "object") return "";
+  const data = step.data;
+  if (!data) return "";
+  if (step.type === "quiz") {
+    const qs = Array.isArray(data.questions) ? data.questions : Array.isArray(data) ? data : [];
+    if (qs.length) return `${qs.length} question${qs.length === 1 ? "" : "s"}.`;
+  }
+  if (step.type === "glossary") {
+    const terms = Array.isArray(data.terms) ? data.terms : Array.isArray(data) ? data : [];
+    if (terms.length) return `${terms.length} vocabulary term${terms.length === 1 ? "" : "s"}.`;
+  }
+  if (step.type === "faq") {
+    const items = Array.isArray(data.faqs) ? data.faqs : Array.isArray(data.items) ? data.items : Array.isArray(data) ? data : [];
+    if (items.length) return `${items.length} study question${items.length === 1 ? "" : "s"}.`;
+  }
+  const textCandidate = typeof data === "string" ? data : data.text || data.adaptedText || data.content || data.summary || "";
+  const clean = String(textCandidate || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const firstSentence = clean.split(/(?<=[.!?])\s+/)[0] || clean;
+  return firstSentence.length > 140 ? firstSentence.slice(0, 137).trimEnd() + "\u2026" : firstSentence;
+}
+function buildWalkthroughTransitionNarration(step, index, total, options = {}) {
+  if (!step || typeof step !== "object") return "";
+  const pos = Number.isInteger(index) && index >= 0 ? index + 1 : 1;
+  const count = Number.isInteger(total) && total > 0 ? total : 1;
+  const getTitle = typeof options.getTitle === "function" ? options.getTitle : ((it) => String(it && (it.title || it.label || it.type) || "Resource"));
+  const title = String(getTitle(step) || "Resource").replace(/\s+/g, " ").trim();
+  const grade = String(step.gradeLevel || step.config && step.config.grade || "").trim();
+  const lang = String(step.language || step.config && step.config.language || "").trim();
+  const meta = [grade, lang && lang !== "English" ? lang : ""].filter(Boolean).join(", ");
+  const parts = [`${options.prefixPreview ? "Private walkthrough preview. " : ""}Step ${pos} of ${count}: ${title}${meta ? ` (${meta})` : ""}.`];
+  if (step.studentSafe === false) {
+    parts.push("Teacher-only resource, not shown to students.");
+  }
+  const cueMap = options.presenterCuesByResourceId && typeof options.presenterCuesByResourceId === "object" ? options.presenterCuesByResourceId : null;
+  const rawCue = cueMap && Object.prototype.hasOwnProperty.call(cueMap, step.id) ? cueMap[step.id] : null;
+  const cue = rawCue ? normalizeLivePresenterCue(rawCue) : null;
+  if (cue && (cue.sayAsk || cue.nextMove)) {
+    if (cue.sayAsk) parts.push(`Transition cue: ${cue.sayAsk}`);
+    if (cue.nextMove) parts.push(`Next move: ${cue.nextMove}`);
+  } else if (options.teachingScriptStep && options.teachingScriptStep.teacherSays) {
+    const say = String(options.teachingScriptStep.teacherSays).replace(/\s+/g, " ").trim().slice(0, 180);
+    if (say) parts.push(`Teaching cue: ${say}`);
+  } else {
+    const auto = _walkthroughAutoSummary(step);
+    if (auto) parts.push(auto);
+  }
+  if (options.includeHelp === true || pos === 1) {
+    parts.push(options.allowCues === false ? "Say read this, next step, previous step, or exit preview." : "Say read this, next step, previous step, add a cue, or exit preview.");
+  } else if (pos === count) {
+    parts.push("This is the last step. Say read this, save lesson file, or exit preview.");
+  }
+  return parts.join(" ");
+}
+function buildWalkthroughReadinessSummary(steps, presenterCuesByResourceId = {}, options = {}) {
+  const list = Array.isArray(steps) ? steps.filter(Boolean) : [];
+  if (!list.length) return "No resources are ready in this lesson yet.";
+  const isTeacher = options.isTeacher !== false;
+  const studentSafeCount = list.filter((item) => item.studentSafe !== false).length;
+  const teacherOnlyCount = list.length - studentSafeCount;
+  const cueMap = presenterCuesByResourceId && typeof presenterCuesByResourceId === "object" ? presenterCuesByResourceId : {};
+  let cueCount = 0;
+  const grades = [];
+  const langs = [];
+  list.forEach((item) => {
+    const rawCue = Object.prototype.hasOwnProperty.call(cueMap, item.id) ? cueMap[item.id] : null;
+    const norm = rawCue ? normalizeLivePresenterCue(rawCue) : null;
+    if (norm && (norm.sayAsk || norm.nextMove)) cueCount += 1;
+    const g = String(item.gradeLevel || item.config && item.config.grade || "").trim();
+    if (g && !grades.includes(g)) grades.push(g);
+    const l = String(item.language || item.config && item.config.language || "").trim();
+    if (l && !langs.includes(l)) langs.push(l);
+  });
+  const parts = [`Lesson readiness check: ${list.length} step${list.length === 1 ? "" : "s"} ready.`];
+  if (isTeacher) {
+    parts.push(`${studentSafeCount} student-facing${teacherOnlyCount ? ` and ${teacherOnlyCount} teacher-only` : ""}.`);
+    parts.push(cueCount > 0 ? `${cueCount} step${cueCount === 1 ? " has" : "s have"} private presenter cues.` : "No private presenter cues added yet.");
+  }
+  if (grades.length) parts.push(`Grade levels: ${grades.slice(0, 4).join(", ")}.`);
+  if (langs.length) parts.push(`Languages: ${langs.slice(0, 4).join(", ")}.`);
+  parts.push(isTeacher ? "Say teach live, share assignment, save lesson file, or print or export when ready." : "Say save lesson file, print or export, or exit preview when ready.");
+  return parts.join(" ");
+}
 function buildLiveLessonAudiences(groups, roster, labels = {}) {
   const safeRoster = roster && typeof roster === "object" ? roster : {};
   const audiences = [{
@@ -720,10 +816,12 @@ function buildLiveClassDebriefHtml(findings, opts = {}) {
   };
   const cardsHtml = safeFindings.length === 0 ? '<p class="empty">No debrief findings recorded for this session yet.</p>' : safeFindings.map((item) => {
     const p = tonePalette[item.tone] || tonePalette.support;
-    return '<article class="finding" style="border-left:4px solid ' + p.border + ";background:" + p.bg + ';"><div class="finding-head"><span class="badge" style="background:' + p.badgeBg + ";color:" + p.text + ';">' + escapeLiveDebriefHtml(item.label) + '</span><span class="meta">' + escapeLiveDebriefHtml(item.activityKindLabel) + (item.phaseLabel ? " \xB7 " + escapeLiveDebriefHtml(item.phaseLabel) : "") + '</span></div><p class="detail" style="color:' + p.text + ';">' + escapeLiveDebriefHtml(item.detail) + "</p></article>";
+    return '<article class="finding" style="border-inline-start:4px solid ' + p.border + ";background:" + p.bg + ';"><div class="finding-head"><span class="badge" style="background:' + p.badgeBg + ";color:" + p.text + ';">' + escapeLiveDebriefHtml(item.label) + '</span><span class="meta">' + escapeLiveDebriefHtml(item.activityKindLabel) + (item.phaseLabel ? " \xB7 " + escapeLiveDebriefHtml(item.phaseLabel) : "") + '</span></div><p class="detail" style="color:' + p.text + ';">' + escapeLiveDebriefHtml(item.detail) + "</p></article>";
   }).join("");
   const titleText = unitLabel ? "Live Class Debrief \u2014 " + unitLabel : "Live Class Debrief";
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>` + escapeLiveDebriefHtml(titleText) + "</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#0f172a;background:#f8fafc;max-width:780px;margin:0 auto;padding:24px;}header{background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:16px;}h1{margin:0 0 6px;font-size:1.3rem;color:#1e1b4b;}.sub{margin:0;color:#475569;font-size:0.9rem;}.privacy{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:0.82rem;font-weight:600;}.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}.stat{flex:1 1 140px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;}.stat-num{display:block;font-size:1.25rem;font-weight:800;color:#0f172a;}.stat-lbl{font-size:0.78rem;color:#475569;font-weight:600;}.finding{border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:10px;break-inside:avoid;}.finding-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;}.meta{font-size:0.78rem;font-weight:700;color:#475569;}.detail{margin:0;font-size:0.92rem;}.notes{margin-top:18px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;break-inside:avoid;}.notes h2{margin:0 0 10px;font-size:0.95rem;color:#1e293b;}.note-line{height:28px;border-bottom:1px dashed #cbd5e1;}.empty{color:#475569;font-style:italic;}@media print{body{background:#fff;padding:10px;}header,.stat,.notes{box-shadow:none;}}</style></head><body><header><h1>" + escapeLiveDebriefHtml(titleText) + '</h1><p class="sub">Exported: ' + escapeLiveDebriefHtml(exportedAt) + (stepCount > 0 ? " &nbsp;\xB7&nbsp; Lesson steps: " + escapeLiveDebriefHtml(String(stepCount)) : "") + " &nbsp;\xB7&nbsp; Findings: " + escapeLiveDebriefHtml(String(safeFindings.length)) + '</p><p class="privacy">Privacy-safe planning summary: derived from aggregate participation, moderation, and revision statuses only. No student names, UIDs, prompts, answers, scores, feedback text, or drawings are included.</p></header><main><section class="stats" aria-label="Debrief status counts"><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(reviewCount)) + '</span><span class="stat-lbl">Awaiting Review</span></div><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(supportCount)) + '</span><span class="stat-lbl">Follow-Up Opportunities</span></div><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(readyCount)) + '</span><span class="stat-lbl">Ready to Advance</span></div></section><section aria-label="Debrief findings">' + cardsHtml + '</section><section class="notes" aria-label="Teacher next-lesson planning notes"><h2>Next-Lesson Planning Notes</h2><div class="note-line"></div><div class="note-line"></div><div class="note-line"></div></section></main></body></html>';
+  const debriefLang = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+  const debriefDir = (typeof document !== "undefined" && document.documentElement && document.documentElement.dir) === "rtl" || /^(ar|he|iw|fa|prs|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(debriefLang) ? "rtl" : "ltr";
+  return '<!DOCTYPE html><html lang="' + escapeLiveDebriefHtml(debriefLang) + '" dir="' + debriefDir + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>` + escapeLiveDebriefHtml(titleText) + "</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#0f172a;background:#f8fafc;max-width:780px;margin:0 auto;padding:24px;}header{background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:16px;}h1{margin:0 0 6px;font-size:1.3rem;color:#1e1b4b;}.sub{margin:0;color:#475569;font-size:0.9rem;}.privacy{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:0.82rem;font-weight:600;}.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}.stat{flex:1 1 140px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;}.stat-num{display:block;font-size:1.25rem;font-weight:800;color:#0f172a;}.stat-lbl{font-size:0.78rem;color:#475569;font-weight:600;}.finding{border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:10px;break-inside:avoid;}.finding-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;}.meta{font-size:0.78rem;font-weight:700;color:#475569;}.detail{margin:0;font-size:0.92rem;}.notes{margin-top:18px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;break-inside:avoid;}.notes h2{margin:0 0 10px;font-size:0.95rem;color:#1e293b;}.note-line{height:28px;border-bottom:1px dashed #cbd5e1;}.empty{color:#475569;font-style:italic;}@media print{body{background:#fff;padding:10px;}header,.stat,.notes{box-shadow:none;}}</style></head><body><header><h1>" + escapeLiveDebriefHtml(titleText) + '</h1><p class="sub">Exported: ' + escapeLiveDebriefHtml(exportedAt) + (stepCount > 0 ? " &nbsp;\xB7&nbsp; Lesson steps: " + escapeLiveDebriefHtml(String(stepCount)) : "") + " &nbsp;\xB7&nbsp; Findings: " + escapeLiveDebriefHtml(String(safeFindings.length)) + '</p><p class="privacy">Privacy-safe planning summary: derived from aggregate participation, moderation, and revision statuses only. No student names, UIDs, prompts, answers, scores, feedback text, or drawings are included.</p></header><main><section class="stats" aria-label="Debrief status counts"><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(reviewCount)) + '</span><span class="stat-lbl">Awaiting Review</span></div><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(supportCount)) + '</span><span class="stat-lbl">Follow-Up Opportunities</span></div><div class="stat"><span class="stat-num">' + escapeLiveDebriefHtml(String(readyCount)) + '</span><span class="stat-lbl">Ready to Advance</span></div></section><section aria-label="Debrief findings">' + cardsHtml + '</section><section class="notes" aria-label="Teacher next-lesson planning notes"><h2>Next-Lesson Planning Notes</h2><div class="note-line"></div><div class="note-line"></div><div class="note-line"></div></section></main></body></html>';
 }
 const LIVE_COMPANION_STATUS_LABELS = Object.freeze({
   waiting: "Waiting",
@@ -1071,6 +1169,7 @@ function LiveLessonRunPanel(props) {
     presenterCuesByResourceId = {},
     onChangePresenterCue,
     onLaunchPreparedInteraction,
+    onStartWalkthrough,
     preparationOnly = false,
     now = Date.now(),
     signalFreshMs = LIVE_ATTENTION_SIGNAL_FRESH_MS,
@@ -1346,13 +1445,13 @@ function LiveLessonRunPanel(props) {
       a.download = "alloflow_live_class_debrief_" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + ".html";
       document.body.appendChild(a);
       a.click();
-      Promise.resolve().then(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(() => {
         try {
           if (typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(url);
         } catch (_) {
         }
-        if (a.parentNode) a.parentNode.removeChild(a);
-      });
+      }, 1e3);
       setDebriefSendStatus(t("live_lesson.debrief_saved_html") || "Saved privacy-safe class debrief HTML.");
     } catch (_) {
       setDebriefSendStatus(t("live_lesson.debrief_save_failed") || "Could not save the class debrief HTML.");
@@ -1646,6 +1745,24 @@ function LiveLessonRunPanel(props) {
         steps.map((item, index) => /* @__PURE__ */ React.createElement("option", { key: item.id, value: item.id }, index + 1, ". ", getTitle(item)))
       )),
       !companionModel.activity && /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: "0.4rem 0 0", color: "#475569", fontSize: "0.61rem" } }, t("live_lesson.companion_waiting") || "No live activity yet. Start an interaction from the existing Live Session tools.")
+    ),
+    preparationOnly && steps.length > 0 && typeof onStartWalkthrough === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-live-prep-walkthrough": "",
+        onClick: () => onStartWalkthrough({ source: "live-lesson-prep", startIndex: focusIndex }),
+        style: {
+          ...buttonBase,
+          width: "100%",
+          marginTop: 7,
+          borderColor: "#4f46e5",
+          background: "#eef2ff",
+          color: "#312e81"
+        }
+      },
+      "\u{1F3A7} ",
+      t("live_lesson.spoken_walkthrough") || "Spoken Walkthrough Preview (Private)"
     ),
     preparationOnly && /* @__PURE__ */ React.createElement(
       "details",
@@ -2539,12 +2656,304 @@ function LiveLessonRunPanel(props) {
     ), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.45rem 0 0", color: "#475569", fontSize: "0.62rem", lineHeight: 1.35 } }, selectedAudience && selectedAudience.kind !== "class" ? t("live_lesson.targeting_hint") || "Specific sends reuse the existing priority: individual overrides group, and group overrides class." : teacherPaced ? t("live_lesson.teacher_paced_hint") || "Teacher-led: presenting follows this step on student screens." : t("live_lesson.student_paced_hint") || "Student-paced: opening changes your view while students keep navigation control."))))
   );
 }
+function LessonWalkthroughStageBar(props) {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
+  const {
+    steps = [],
+    currentIndex = 0,
+    presenterCuesByResourceId = {},
+    onChangePresenterCue = null,
+    onPrev = () => {
+    },
+    onNext = () => {
+    },
+    onMoveStep = null,
+    onReadAloud = null,
+    autoPlayActive = false,
+    autoReadActive = false,
+    onToggleAutoPlay = null,
+    onTeachLive = null,
+    onReadinessCheck = null,
+    studentViewOnly = false,
+    hasTeacherOnlySteps = false,
+    onToggleStudentViewOnly = null,
+    onOpenDeliver = null,
+    onExit = () => {
+    },
+    backgroundBuildProgress = null,
+    onStopBackgroundBuild = null,
+    alloVoiceActive = false,
+    voiceSessionStatus = null,
+    voiceStandbyActive = false,
+    voiceWhisperAvailable = false,
+    onToggleVoiceStandby = null,
+    lastVoiceNarration = "",
+    voiceInterimText = "",
+    onVoiceQuickCommand = null,
+    getTitle = (item) => String(item && (item.title || item.label || item.type) || "Resource"),
+    isTeacher = true,
+    t = (key) => key
+  } = props || {};
+  const [cueOpen, setCueOpen] = React.useState(false);
+  const step = steps[currentIndex] || null;
+  const hasPrev = currentIndex > 0;
+  const hasNext = currentIndex + 1 < steps.length;
+  React.useEffect(() => {
+    if (!step || typeof window === "undefined") return void 0;
+    const onKeyDown = (event) => {
+      if (!event || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      const tag = String(target && target.tagName || "").toLowerCase();
+      if (target && (target.isContentEditable || tag === "input" || tag === "textarea" || tag === "select")) return;
+      if (event.key === "ArrowRight" && hasNext) {
+        event.preventDefault();
+        onNext();
+      } else if (event.key === "ArrowLeft" && hasPrev) {
+        event.preventDefault();
+        onPrev();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        onExit();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [step, hasPrev, hasNext, onPrev, onNext, onExit]);
+  if (!step) return null;
+  const cue = normalizeLivePresenterCue(
+    presenterCuesByResourceId && Object.prototype.hasOwnProperty.call(presenterCuesByResourceId, step.id) ? presenterCuesByResourceId[step.id] : null
+  );
+  const title = getTitle(step);
+  const bgRunning = !!(backgroundBuildProgress && backgroundBuildProgress.running);
+  const vState = String(voiceSessionStatus && voiceSessionStatus.state || "listening");
+  const vBadge = voiceStandbyActive ? _alloW2T("walkthrough.voice_standby", "Hey Allo Standby") : vState === "speaking" ? _alloW2T("walkthrough.voice_speaking", "Speaking") : vState === "paused" ? _alloW2T("walkthrough.voice_paused", "Paused") : _alloW2T("walkthrough.voice_listening", "Listening");
+  const wtQuickHints = [
+    "Read this",
+    hasNext ? "Next step" : "Previous step",
+    autoPlayActive ? "Pause walkthrough" : "Play walkthrough",
+    "Exit preview"
+  ];
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      "data-lesson-walkthrough-bar": "true",
+      role: "region",
+      "aria-label": _alloW2T("walkthrough.stage_aria", "Lesson Preview Walkthrough"),
+      className: "no-print sticky top-0 z-30 mb-3 rounded-2xl border-2 border-indigo-400 bg-indigo-950 px-3.5 py-2.5 text-white shadow-lg"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-indigo-700 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-indigo-100" }, _alloW2T("walkthrough.private_preview", "Private Preview"), " \xB7 ", currentIndex + 1, "/", steps.length), /* @__PURE__ */ React.createElement("span", { className: "truncate text-sm font-black text-white" }, title), step.studentSafe === false && /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-amber-950" }, _alloW2T("walkthrough.teacher_only", "Teacher only")), bgRunning && /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        "data-walkthrough-bg-build": "true",
+        className: "inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-300/60 px-2.5 py-0.5 text-[11px] font-bold text-sky-100"
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u23F3"),
+      _alloW2T("walkthrough.building_bg", "Building"),
+      " ",
+      Number(backgroundBuildProgress.completedCount) || 0,
+      "/",
+      Number(backgroundBuildProgress.totalCount) || 0,
+      typeof onStopBackgroundBuild === "function" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-walkthrough-stop-bg": "true",
+          onClick: onStopBackgroundBuild,
+          className: "ml-1 rounded bg-sky-900 px-1.5 py-0.5 text-[10px] font-black text-white hover:bg-sky-800"
+        },
+        _alloW2T("common.stop", "Stop")
+      )
+    )), (cue.sayAsk || cue.nextMove) && /* @__PURE__ */ React.createElement("p", { className: "mt-1 truncate text-xs text-indigo-100" }, cue.sayAsk ? `\u{1F4AC} ${cue.sayAsk}` : `\u2192 ${cue.nextMove}`)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-prev": "true",
+        disabled: !hasPrev,
+        onClick: onPrev,
+        className: "min-h-11 rounded-xl border border-indigo-400 bg-indigo-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40"
+      },
+      "\u2039 ",
+      _alloW2T("common.previous", "Prev")
+    ), typeof onReadAloud === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-read": "true",
+        onClick: onReadAloud,
+        className: "min-h-11 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
+      },
+      "\u{1F50A} ",
+      _alloW2T("walkthrough.read_aloud", "Read Aloud")
+    ), steps.length > 1 && typeof onToggleAutoPlay === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-autoplay": "true",
+        "aria-pressed": !!autoPlayActive,
+        onClick: onToggleAutoPlay,
+        className: `min-h-11 rounded-xl border px-3 py-1.5 text-xs font-bold ${autoPlayActive ? "border-amber-300 bg-amber-400 text-amber-950 hover:bg-amber-300" : "border-indigo-400 bg-indigo-900 text-indigo-100 hover:bg-indigo-800"}`
+      },
+      autoPlayActive ? autoReadActive ? `\u23F8 ${_alloW2T("walkthrough.pause_auto_read", "Pause Auto-Read")}` : `\u23F8 ${_alloW2T("walkthrough.pause_tour", "Pause Tour")}` : `\u25B6 ${_alloW2T("walkthrough.auto_tour", "Auto-Preview")}`
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-next": "true",
+        disabled: !hasNext,
+        onClick: onNext,
+        className: "min-h-11 rounded-xl border border-indigo-400 bg-indigo-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40"
+      },
+      _alloW2T("common.next", "Next"),
+      " \u203A"
+    ), steps.length > 1 && typeof onMoveStep === "function" && /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1", role: "group", "aria-label": _alloW2T("walkthrough.reorder_aria", "Reorder step") }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-move-up": "true",
+        disabled: !hasPrev,
+        onClick: () => onMoveStep("up"),
+        title: _alloW2T("walkthrough.move_up_title", "Move this step earlier"),
+        "aria-label": _alloW2T("walkthrough.move_up_title", "Move this step earlier"),
+        className: "min-h-11 min-w-11 rounded-xl border border-indigo-400 bg-indigo-900 px-2.5 py-1.5 text-xs font-black text-indigo-100 hover:bg-indigo-800 disabled:opacity-40"
+      },
+      "\u2191"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-move-down": "true",
+        disabled: !hasNext,
+        onClick: () => onMoveStep("down"),
+        title: _alloW2T("walkthrough.move_down_title", "Move this step later"),
+        "aria-label": _alloW2T("walkthrough.move_down_title", "Move this step later"),
+        className: "min-h-11 min-w-11 rounded-xl border border-indigo-400 bg-indigo-900 px-2.5 py-1.5 text-xs font-black text-indigo-100 hover:bg-indigo-800 disabled:opacity-40"
+      },
+      "\u2193"
+    )), isTeacher && typeof onChangePresenterCue === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-cue-toggle": "true",
+        "aria-expanded": cueOpen,
+        onClick: () => setCueOpen((v) => !v),
+        className: "min-h-11 rounded-xl border border-indigo-400 bg-indigo-900 px-3 py-1.5 text-xs font-bold text-indigo-100 hover:bg-indigo-800"
+      },
+      "\u{1F4DD} ",
+      _alloW2T("walkthrough.cue_btn", "Cue")
+    ), typeof onReadinessCheck === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-readiness": "true",
+        onClick: onReadinessCheck,
+        className: "min-h-11 rounded-xl border border-indigo-300 bg-indigo-900 px-3 py-1.5 text-xs font-bold text-indigo-100 hover:bg-indigo-800"
+      },
+      "\u2713 ",
+      _alloW2T("walkthrough.readiness_btn", "Ready Check")
+    ), isTeacher && hasTeacherOnlySteps && typeof onToggleStudentViewOnly === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-student-filter": "true",
+        "aria-pressed": !!studentViewOnly,
+        onClick: onToggleStudentViewOnly,
+        className: `min-h-11 rounded-xl border px-3 py-1.5 text-xs font-bold ${studentViewOnly ? "border-emerald-300 bg-emerald-400 text-emerald-950 hover:bg-emerald-300" : "border-indigo-300 bg-indigo-900 text-indigo-100 hover:bg-indigo-800"}`
+      },
+      studentViewOnly ? `\u{1F441}\uFE0F ${_alloW2T("walkthrough.student_view_on", "Student View")}` : `\u{1F4CB} ${_alloW2T("walkthrough.full_deck", "Full Deck")}`
+    ), isTeacher && typeof onTeachLive === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-teach-live": "true",
+        onClick: onTeachLive,
+        className: "min-h-11 rounded-xl border border-sky-300 bg-sky-900 px-3 py-1.5 text-xs font-bold text-sky-100 hover:bg-sky-800"
+      },
+      "\u{1F4E1} ",
+      _alloW2T("walkthrough.teach_live", "Teach Live")
+    ), typeof onOpenDeliver === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-deliver": "true",
+        onClick: onOpenDeliver,
+        className: "min-h-11 rounded-xl border border-emerald-300 bg-emerald-900 px-3 py-1.5 text-xs font-bold text-emerald-100 hover:bg-emerald-800"
+      },
+      "\u{1F5A8}\uFE0F ",
+      _alloW2T("walkthrough.deliver", "Save / Deliver")
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-walkthrough-exit": "true",
+        onClick: onExit,
+        className: "min-h-11 rounded-xl bg-white px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-50"
+      },
+      "\u2715 ",
+      _alloW2T("walkthrough.exit", "Exit Preview")
+    ))),
+    alloVoiceActive && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        "data-walkthrough-voice-strip": "true",
+        className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/50 bg-indigo-900/70 px-2.5 py-1.5 text-[11px]"
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-1 flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 font-black text-emerald-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F399}\uFE0F"), vBadge), /* @__PURE__ */ React.createElement("span", { "aria-live": "polite", "data-voice-interim": String(voiceInterimText || "").trim() ? "true" : void 0, className: `min-w-0 truncate ${String(voiceInterimText || "").trim() ? "italic text-amber-200 font-semibold" : "text-indigo-100"}` }, String(voiceInterimText || "").trim() ? _alloW2T("walkthrough.voice_hearing", "Hearing: \u201C{text}\u201D", { text: String(voiceInterimText).trim() }) : lastVoiceNarration || _alloW2T("walkthrough.voice_hint", "Say read this, next step, play walkthrough, or exit preview."))),
+      /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, voiceWhisperAvailable && typeof onToggleVoiceStandby === "function" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-walkthrough-standby-toggle": "true",
+          "aria-pressed": !!voiceStandbyActive,
+          onClick: onToggleVoiceStandby,
+          className: `min-h-7 rounded-full border px-2 py-0.5 text-[10px] font-bold ${voiceStandbyActive ? "border-amber-300 bg-amber-400 text-amber-950" : "border-indigo-400 bg-indigo-950 text-indigo-100 hover:bg-indigo-800"}`
+        },
+        voiceStandbyActive ? "Hey Allo On" : "Hey Allo"
+      ), wtQuickHints.map((phrase) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: phrase,
+          type: "button",
+          "data-walkthrough-quick-chip": phrase,
+          onClick: () => {
+            if (typeof onVoiceQuickCommand === "function") onVoiceQuickCommand(phrase);
+          },
+          className: "min-h-7 rounded-full border border-indigo-400/60 bg-indigo-950/80 px-2 py-0.5 text-[10px] font-semibold text-indigo-100 hover:bg-indigo-800"
+        },
+        "\u201C",
+        phrase,
+        "\u201D"
+      )))
+    ),
+    cueOpen && isTeacher && typeof onChangePresenterCue === "function" && /* @__PURE__ */ React.createElement("div", { "data-walkthrough-cue-editor": "true", className: "mt-2.5 grid grid-cols-1 gap-2 rounded-xl bg-indigo-900/80 p-2.5 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-bold text-indigo-100" }, _alloW2T("live_lesson.cue_say_ask", "Private cue \u2014 Say / ask"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "text",
+        value: cue.sayAsk,
+        onChange: (e) => onChangePresenterCue(step.id, { sayAsk: e.target.value }),
+        placeholder: _alloW2T("live_lesson.cue_say_ask_placeholder", "Opening question or transition prompt\u2026"),
+        className: "mt-1 min-h-10 w-full rounded-lg border border-indigo-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+      }
+    )), /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-bold text-indigo-100" }, _alloW2T("live_lesson.cue_next_move", "Private cue \u2014 Next move"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "text",
+        value: cue.nextMove,
+        onChange: (e) => onChangePresenterCue(step.id, { nextMove: e.target.value }),
+        placeholder: _alloW2T("live_lesson.cue_next_move_placeholder", "Transition to next resource or check\u2026"),
+        className: "mt-1 min-h-10 w-full rounded-lg border border-indigo-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+      }
+    )))
+  );
+}
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.LiveLessonRun = {
     buildLiveLessonSteps: buildLiveLessonSteps,
     resolveLiveLessonIndex: resolveLiveLessonIndex,
     adjacentLiveLessonIndex: adjacentLiveLessonIndex,
+    buildWalkthroughSequence: buildWalkthroughSequence,
+    buildWalkthroughTransitionNarration: buildWalkthroughTransitionNarration,
+    buildWalkthroughReadinessSummary: buildWalkthroughReadinessSummary,
     buildLiveLessonAudiences: buildLiveLessonAudiences,
     resolveLiveLessonAudience: resolveLiveLessonAudience,
     summarizeLiveLessonDelivery: summarizeLiveLessonDelivery,
@@ -2572,7 +2981,8 @@ function LiveLessonRunPanel(props) {
     buildLiveQuizActivitySnapshot: buildLiveQuizActivitySnapshot,
     liveActivityKindLabel: liveActivityKindLabel,
     liveActivityPhaseLabel: liveActivityPhaseLabel,
-    LiveLessonRunPanel: LiveLessonRunPanel
+    LiveLessonRunPanel: LiveLessonRunPanel,
+    LessonWalkthroughStageBar: LessonWalkthroughStageBar
   };
   console.log('[CDN] LiveLessonRun loaded');
 })();

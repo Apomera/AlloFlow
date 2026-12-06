@@ -46,15 +46,13 @@ const MCPB_CLI_VERSION = '2.1.2';
 
 // zip_writer.cjs is required by the driver at load time — omitting it makes the packaged server
 // fail to start, not merely lose a feature.
-const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'remediation_headless_driver.cjs', 'remediation_chromium_pdf.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
+const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
 // The driver resolves this beside itself and verifies every byte against vendor/manifest.json.
 // Omitting it produces a bundle that starts but fails as soon as a browser-backed tool runs.
 const SERVER_DIRS = ['vendor'];
-// view_pdf_audit_module.js carries the accessible Office (DOCX/ODT) export. It is a VIEW module
-// that needs React at load time, so the driver loads it ON DEMAND with React from a CDN rather
-// than at pipeline boot — but it has to be IN the bundle or export_accessible_office cannot work
-// on a packaged install. Adding it was the 2026-07-28 capability-inventory finding: the connector
-// reached 11% of the pipeline, partly because capabilities lived in modules it never shipped.
+// view_pdf_audit_module.js carries the accessible Office (DOCX/ODT) and Alt-Format (EPUB/DAISY/BRF)
+// builders. It loads offline via remediation_node_exporters.cjs (jsdom fast path) or the headless
+// driver's offline React/ZIP/DOCX shims — shipping it keeps all deterministic exporters self-contained.
 const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js'];
 const ASSET_DIRS = ['verapdf'];
 const SKILL_DIRS = ['alloflow-pdf-remediation'];
@@ -157,7 +155,7 @@ function buildManifest() {
     display_name: 'AlloFlow Document Accessibility',
     version: require('./connector_version.cjs'),
     description: 'Remediate PDFs (and DOCX/PPTX) for accessibility with AlloFlow\'s honesty-gated pipeline: audit, accessible-HTML rebuild, AI fix passes, tagged-PDF export, and independent PDF/UA-1 validation.',
-    long_description: 'Runs the real AlloFlow remediation pipeline headlessly on your machine. Requires Node.js 22.12+ and a one-time Chromium download. Full remediation defaults to the keyless agent bridge using your MCP client model, including resumable folders. Gemini is optional; deterministic tools remain available without a key. Kokoro can narrate the complete result locally in accessible or natural style; its first use downloads public dependencies. A bundled remediation skill teaches supporting clients the safe sequence, privacy tiers, and honesty-reporting rules. Long runs use durable local job records and progress polling. See PRIVACY.md before processing student records. Results preserve AlloFlow\'s honesty surfaces: distribution verdict, sourced scores, fidelity notes, and a tagged PDF that only claims PDF/UA when it earned it.',
+    long_description: 'Runs the real AlloFlow remediation pipeline headlessly on your machine. Requires Node.js 22.12+ and a one-time Chromium download (plus Java 11+ for offline veraPDF and EPUBCheck validation). Full remediation defaults to the keyless agent bridge using your MCP client model, including resumable folders. Gemini is optional; deterministic tools remain available without a key (including offline Office/EPUB/DAISY/BRF exports, EPUBCheck + DAISY Ace validation, and veraPDF). Kokoro (English) and Piper (multilingual) can narrate the complete result locally in accessible or natural style; their first use downloads public voice models. A bundled remediation skill teaches supporting clients the safe sequence, privacy tiers, and honesty-reporting rules. Long runs use durable local job records and progress polling. See PRIVACY.md before processing student records. Results preserve AlloFlow\'s honesty surfaces: distribution verdict, sourced scores, fidelity notes, and a tagged PDF that only claims PDF/UA when it earned it.',
     author: { name: 'Aaron Pomeranz', url: 'https://github.com/Apomera' },
     homepage: 'https://apomera.github.io/AlloFlow/',
     documentation: 'https://github.com/Apomera/AlloFlow/blob/main/desktop/mcp/README_REMEDIATION.md',

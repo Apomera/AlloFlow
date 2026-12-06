@@ -570,22 +570,26 @@ function udlwalkFeedbackHtml(session, teacher, anonymize) {
     ? '<h2>One thing to consider</h2>\n<p><strong>' + esc(fb.consider.guideline) + ':</strong> ' + esc(fb.consider.prompt) + '</p>'
       + (fb.suggestion ? ('\n<p>' + esc(fb.suggestion) + '</p>') : '')
     : '';
-  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+  const docLang = (session && session.language) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+  const docDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir) || (/^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(String(docLang)) ? 'rtl' : 'ltr');
+  return '<!DOCTYPE html>\n<html lang="' + esc(docLang) + '" dir="' + docDir + '">\n<head>\n<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n'
     + '<meta name="referrer" content="no-referrer">\n'
     + '<title>UDL Walkthrough feedback — ' + who + ' — ' + esc(session.date || '') + '</title>\n'
     + '<style>\n'
-    + 'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.5}\n'
-    + 'h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:.4rem}\n'
+    + ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}\n'
+    + '@page{margin:14mm}\n'
+    + 'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;background:#ffffff;color:#1e293b;line-height:1.5}\n'
+    + 'h1{font-size:1.35rem;border-bottom:2px solid #4338ca;padding-bottom:.4rem}\n'
     + 'h2{font-size:1.05rem;margin-top:1.4rem}\n'
     + '.meta{color:#475569;font-size:.9rem}\n'
-    + 'ul{padding-left:1.2rem}\n'
+    + 'ul{padding-inline-start:1.2rem}\n'
     + 'li{margin:.35rem 0}\n'
     + '.note{white-space:pre-wrap}\n'
-    + 'footer{margin-top:2rem;border-top:1px solid #cbd5e1;padding-top:.6rem;font-size:.75rem;color:#64748b}\n'
+    + 'footer{margin-top:2rem;border-top:1px solid #cbd5e1;padding-top:.6rem;font-size:.75rem;color:#475569}\n'
     + '@media print{body{margin:.5rem auto}}\n'
-    + '</style>\n</head>\n<body>\n'
+    + '</style>\n</head>\n<body>\n<main>\n'
     + '<h1>UDL Walkthrough feedback — ' + who + '</h1>\n'
     + '<p class="meta">' + meta + '</p>\n'
     + '<h2>Strengths observed</h2>\n'
@@ -593,7 +597,7 @@ function udlwalkFeedbackHtml(session, teacher, anonymize) {
     + consider + '\n'
     + (moments ? ('<h2>Student moments</h2>\n<ul>\n' + moments + '\n</ul>\n') : '')
     + (session.summaryNote ? ('<h2>Observer note</h2>\n<p class="note">' + esc(session.summaryNote) + '</p>\n') : '')
-    + '<footer>UDL-aligned look-fors based on the CAST UDL Guidelines 3.0 structure — not a validated fidelity instrument. Growth-framed: instructional-practice feedback, not evaluation. Recorded locally on the observer’s device.</footer>\n'
+    + '</main>\n<footer>UDL-aligned look-fors based on the CAST UDL Guidelines 3.0 structure — not a validated fidelity instrument. Growth-framed: instructional-practice feedback, not evaluation. Recorded locally on the observer’s device.</footer>\n'
     + '</body>\n</html>\n';
 }
 
@@ -787,8 +791,9 @@ function UdlWalkFeedbackCard({ session, teacher, anonymize, addToast, tt, onBack
   const text = udlwalkFeedbackText(session, teacher, anonymize);
   const downloadHtml = () => {
     const html = udlwalkFeedbackHtml(session, teacher, anonymize);
-    const name = 'udl-feedback-' + (teacher ? teacher.code : 'visit') + '-' + (session.date || udlwalkDateStamp()) + '.html';
-    udlwalkDownload(name, 'text/html', html, addToast, tt('udlwalk.export_toast', 'Export started — check your downloads.'), tt('udlwalk.export_failed', 'Export failed: '));
+    const safeSeg = (v, fb) => String(v || '').replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^[_.-]+|[_.-]+$/g, '') || fb;
+    const name = 'udl-feedback-' + safeSeg(teacher ? teacher.code : '', 'visit') + '-' + safeSeg(session.date || udlwalkDateStamp(), udlwalkDateStamp()) + '.html';
+    udlwalkDownload(name, 'text/html;charset=utf-8', html, addToast, tt('udlwalk.export_toast', 'Export started — check your downloads.'), tt('udlwalk.export_failed', 'Export failed: '));
   };
   return (
     <div>

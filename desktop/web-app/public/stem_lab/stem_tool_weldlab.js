@@ -8032,26 +8032,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         }
 
         return h('div', { className: (isEmbedded ? 'p-3' : 'p-6') + ' max-w-6xl mx-auto' },
-          h('div', { className: 'text-center mb-6 relative' },
-            // Decorative arc-flash backdrop. aria-hidden so screen readers
-            // skip; gated by reduced-motion globally.
-            h('div', {
-              'aria-hidden': true,
-              className: 'absolute inset-x-0 -top-2 mx-auto pointer-events-none',
-              style: { width: '180px', height: '180px', left: 0, right: 0 }
-            },
-              h('div', {
-                className: 'weldlab-arc-pulse mx-auto rounded-full',
-                style: {
-                  width: '180px', height: '180px',
-                  background: 'radial-gradient(circle, rgba(252,211,77,0.55) 0%, rgba(251,146,60,0.35) 35%, rgba(239,68,68,0.0) 70%)'
-                }
-              })
-            ),
-            h('div', { className: 'text-6xl mb-3 relative' }, '🔥'),
-            h('h1', { className: 'text-4xl font-black text-slate-800 mb-2 relative' + onHostInk }, 'WeldLab'),
-            h('p', { className: 'text-lg text-slate-700 max-w-2xl mx-auto relative' + onHostInk },
-              __alloT('stem.weldlab.welding_metal_joining_heat_input_physi', 'Welding & metal joining — heat-input physics, bead geometry, defect ID, AWS symbols, OSHA-aligned safety, and Maine welding careers (Bath Iron Works, EMCC, AWS).'))
+          h('div', { className: 'flex flex-wrap items-center gap-3 mb-4 px-1 relative' },
+            h('div', { className: 'text-3xl leading-none relative shrink-0', 'aria-hidden': true }, '🔥'),
+            h('div', { className: 'min-w-0 flex-1' },
+              h('h1', { className: 'text-xl sm:text-2xl font-black text-slate-800 leading-tight m-0 relative' + onHostInk }, 'WeldLab'),
+              h('p', { className: 'text-xs sm:text-sm text-slate-700 mt-0.5 mb-0 relative' + onHostInk },
+                __alloT('stem.weldlab.welding_metal_joining_heat_input_physi', 'Welding & metal joining — heat-input physics, bead geometry, defect ID, AWS symbols, OSHA-aligned safety, and Maine welding careers (Bath Iron Works, EMCC, AWS).'))
+            )
           ),
           // ── Welder's journey progress card ──
           // Pulls the existing 13-module menu into a career-arc narrative
@@ -39423,12 +39410,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             )
           ),
           h('div', {
-            className: 'mt-3 rounded-xl p-2.5',
+            className: 'mt-2 rounded-xl px-2.5 py-1.5',
             style: { backgroundColor: isContrast ? '#000000' : 'rgba(2,6,23,0.52)', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(251,146,60,0.32)') }
           },
             h('svg', {
               viewBox: '0 0 640 48',
               className: 'w-full h-auto block',
+              style: { maxHeight: 42 },
               role: 'img',
               'aria-label': __alloFill(__t('stem.weldlab.hero_progress_aria', 'Shop floor exploration progress bar showing {value1} of {value2} stations visited'), { value1: weldVisitedCount, value2: weldTotalCount })
             },

@@ -3436,6 +3436,1161 @@
       "nativeQaUrl": "./test_prep/comptia_linux_plus_foundation_pilot_qa.json",
       "learningLibrarySha256": "2eaa132da6f327bd518a420cdcef8eeca33303def7ffada4bf2b329b6ef04457",
       "nativeQaSha256": "03c2f9005c8adca70ea5b7ad728c360f9dba5e9017ae45384c8ee8a8bbafe1ab"
+    },
+    {
+      "id": "epa-608-hvac-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "EPA Section 608 Universal HVAC Technician (Core, Type I, Type II, Type III) Certification Suite",
+      "shortTitle": "EPA 608 Universal HVAC",
+      "description": "Independent 300-item EPA Section 608 Universal HVAC practice bank and native study library covering Core ozone/AIM Act regulations, Type I small appliances, Type II high-pressure systems and leak repair, and Type III low-pressure centrifugal chillers.",
+      "disclaimer": "Independent, unofficial EPA Section 608 Universal HVAC technician exam preparation created natively for educational study. Not affiliated with or endorsed by the U.S. Environmental Protection Agency or any EPA-approved certifying organization. Practice results are not official certification scores.",
+      "credentialOwner": "U.S. Environmental Protection Agency / EPA-Approved Certifying Organizations (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "40 CFR Part 82 Subpart F — EPA Section 608 Universal (Core, Type I, Type II, Type III)",
+      "blueprintEffective": "Clean Air Act Section 608 (40 CFR Part 82 Subpart F) & AIM Act HFC Phasedown",
+      "officialBlueprintUrl": "https://www.epa.gov/section608",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "hvac-compliance-scenario"
+      ],
+      "packUrl": "./test_prep/epa_608_hvac_foundation_pilot.json",
+      "sha256": "f612d42e112234de9ffb787ee80f0ba5e742038b9d79ca40423de0a5d464a986",
+      "learningLibraryUrl": "./test_prep/epa_608_hvac_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/epa_608_hvac_foundation_pilot_qa.json",
+      "learningLibrarySha256": "deb0f584df8200be8100be4c3dc9bb6fb5438cfea5dde9dcbf5318947223ee2d",
+      "nativeQaSha256": "36241b269706ad6ab67d92f19087dc7d212c70f5ba41b7b440fe5cf2c86f6b6b"
+    },
+    {
+      "id": "isc2-cissp-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ISC2 CISSP — 8-Domain Enterprise Security Leadership Practice & Study Suite",
+      "shortTitle": "ISC2 CISSP",
+      "description": "Independent 300-item ISC2 CISSP enterprise security leadership bank and native study library covering all eight official CISSP domains: Risk Management & Asset Security, Architecture & Network Security, IAM & Security Assessment, and Security Operations & Secure SDLC.",
+      "disclaimer": "Independent, unofficial ISC2 CISSP exam preparation. Not affiliated with or endorsed by ISC2. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "ISC2 (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ISC2 CISSP 2024 Eight-Domain Enterprise Security Leadership Blueprint",
+      "blueprintEffective": "April 2024 ISC2 CISSP Exam Outline",
+      "officialBlueprintUrl": "https://www.isc2.org/certifications/cissp",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-adaptive-selected-response",
+        "enterprise-security-governance-scenario"
+      ],
+      "packUrl": "./test_prep/isc2_cissp_foundation_pilot.json",
+      "sha256": "31ed8e53804cc0f33f3afa47a6f1808397375e952a069f72288e45f4e87646c1",
+      "learningLibraryUrl": "./test_prep/isc2_cissp_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/isc2_cissp_foundation_pilot_qa.json",
+      "learningLibrarySha256": "8d1ad7ab0c33825e3acd14c8c79832c5fbfb1f893fba989e11b7880133fd77de",
+      "nativeQaSha256": "cf143afc0e68d15c8229a530a07a545ee44eaaa4319dd5c7faabfee64b2bc435"
+    },
+    {
+      "id": "irs-ea-see-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "IRS Enrolled Agent (SEE Parts 1–3) — Federal Tax & Representation Suite",
+      "shortTitle": "IRS Enrolled Agent (SEE)",
+      "description": "Independent 300-item IRS Enrolled Agent (SEE Parts 1–3) practice bank and native learning library covering individual taxation, business entity taxation, specialized tax regimes (retirement, passive losses, estates/trusts, exempt organizations, payroll, FBAR/FATCA), and IRS representation under Circular 230.",
+      "disclaimer": "Independent, unofficial IRS Enrolled Agent (SEE) exam preparation created natively for educational study. Not affiliated with, sponsored by, or endorsed by the Internal Revenue Service (IRS), the U.S. Department of the Treasury, or Prometric. Practice scores are not official certification results and do not constitute tax, legal, or accounting advice.",
+      "credentialOwner": "Internal Revenue Service / Prometric SEE (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "IRS Special Enrollment Examination (SEE Parts 1, 2 & 3) & Circular 230 Foundations",
+      "blueprintEffective": "IRC Title 26 & 31 CFR Part 10 (Circular 230) Federal Tax Standards",
+      "officialBlueprintUrl": "https://www.irs.gov/tax-professionals/enrolled-agents/become-an-enrolled-agent",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "federal-tax-case-scenario"
+      ],
+      "packUrl": "./test_prep/irs_ea_see_foundation_pilot.json",
+      "sha256": "59a7d6ca028b50766d9ed4e3477a39120b3f156cb99b3163c5c119bc63ebc1ca",
+      "learningLibraryUrl": "./test_prep/irs_ea_see_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/irs_ea_see_foundation_pilot_qa.json",
+      "learningLibrarySha256": "6cb2061ec2abd43ae12d876f05ee027d0105c30cfa3ea92fca6fb2833322a946",
+      "nativeQaSha256": "ef2840e6939e1257204163133aecab040cacf8fb4219ffeec212c5127a21343d"
+    },
+    {
+      "id": "comptia-cloud-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA Cloud+ (CV0-004) — Vendor-Neutral Cloud Architecture, Security, DevOps & Operations Suite",
+      "shortTitle": "CompTIA Cloud+",
+      "description": "Independent 300-item CompTIA Cloud+ (CV0-004) vendor-neutral practice bank and native study library covering Cloud Architecture & Design, Cloud Security & Governance, DevOps & Automation (IaC/CI-CD/GitOps), and Operations, Observability & Troubleshooting.",
+      "disclaimer": "Independent, unofficial CompTIA Cloud+ (CV0-004) exam preparation. Not affiliated with or endorsed by CompTIA. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "CompTIA (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CompTIA Cloud+ (CV0-004) Vendor-Neutral Cloud Engineering Blueprint",
+      "blueprintEffective": "CompTIA Cloud+ CV0-004 Exam Objectives",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/cloud",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "vendor-neutral-cloud-operations-scenario"
+      ],
+      "packUrl": "./test_prep/comptia_cloud_plus_foundation_pilot.json",
+      "sha256": "aba48ee38f42f395ecf38f654d881aa66880863e8f0ab7199a71eef50e927519",
+      "learningLibraryUrl": "./test_prep/comptia_cloud_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_cloud_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "1ffd9b5750bd21855f63d68246a453790e2a846f2252f8cf886a8b10757a988c",
+      "nativeQaSha256": "052b7ae693182c6606801e61179ae16a235e5fd761cb6aff90f83fdaf8e06256"
+    },
+    {
+      "id": "cna-nursing-assistant-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Certified Nursing Assistant (CNA / NNAAP) — Patient Care, Infection Control, Safety & Resident Rights Suite",
+      "shortTitle": "CNA / NNAAP",
+      "description": "Independent 300-item Certified Nursing Assistant (CNA / NNAAP) practice bank and native study library covering ADLs and skin integrity, vital signs and restorative mobility, CDC/OSHA infection control and safety, and OBRA '87 resident rights, dementia care, hospice support, and HIPAA documentation.",
+      "disclaimer": "Independent, unofficial Certified Nursing Assistant (CNA / NNAAP) exam preparation. Not affiliated with or endorsed by NCSBN, NNAAP, Credentia, Prometric, Headmaster, or any State Nurse Aide Registry. Practice results are not official competency exam scores or clinical authorization.",
+      "credentialOwner": "NCSBN / NNAAP & State Nurse Aide Registries (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NNAAP / OBRA '87 Certified Nursing Assistant Foundations",
+      "blueprintEffective": "Federal OBRA '87 Nurse Aide Standards & NNAAP Competency Outline",
+      "officialBlueprintUrl": "https://www.cms.gov/medicare/health-safety-standards/certification-compliance/nursing-homes",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "clinical-resident-care-scenario"
+      ],
+      "packUrl": "./test_prep/cna_nursing_assistant_foundation_pilot.json",
+      "sha256": "ce4313d3646becd97e56b2625f7262d23c0bdb0123eb690d108737932239d3b5",
+      "learningLibraryUrl": "./test_prep/cna_nursing_assistant_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/cna_nursing_assistant_foundation_pilot_qa.json",
+      "learningLibrarySha256": "faf3e2677e972a7b8dfe31328e4b7ad854ab4883b3566642744760aa507a4b8c",
+      "nativeQaSha256": "767fe0ae95c9f7a7f54a6569c759f37148918fe3ff5dfdb90d3455be67d129ee"
+    },
+    {
+      "id": "nec-journeyman-electrician-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Journeyman Electrician (NEC / NFPA 70) — Electrical Theory, Wiring Methods, Grounding & Load Calculations Suite",
+      "shortTitle": "Journeyman Electrician (NEC)",
+      "description": "Independent 300-item Journeyman Electrician practice bank and native study library covering DC/AC electrical theory, three-phase systems, NEC Articles 90–110, voltage drop, OSHA/NFPA 70E safety, branch circuits, dwelling load calculations, services, OCPD, grounding/bonding, ampacity derating, box/conduit fill, motors, transformers, and special occupancies.",
+      "disclaimer": "Independent, unofficial Journeyman Electrician exam preparation. Not affiliated with or endorsed by the National Fire Protection Association (NFPA), OSHA, or any state electrical licensing board. Practice results are not official licensing exam scores or code compliance determinations.",
+      "credentialOwner": "National Fire Protection Association (NFPA) / State Electrical Licensing Boards (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Journeyman Electrician State Licensing / NFPA 70 (NEC) Core Foundations",
+      "blueprintEffective": "2023 NFPA 70 (National Electrical Code), NFPA 70E & 29 CFR 1910 Subpart S",
+      "officialBlueprintUrl": "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "nec-code-calculation"
+      ],
+      "packUrl": "./test_prep/nec_journeyman_electrician_foundation_pilot.json",
+      "sha256": "e6f7cff3264217d57088e26f492dbfa466243cdd58e47304e988918c4ecc3289",
+      "learningLibraryUrl": "./test_prep/nec_journeyman_electrician_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nec_journeyman_electrician_foundation_pilot_qa.json",
+      "learningLibrarySha256": "35c2bcb105117c12567a717eb9bfbf6dd225d02c05fb952bc17c0ac66c879c1b",
+      "nativeQaSha256": "03742e98c022c7239f7d9701a860662b477ddce56ab08e5c4dda2181ae241aa2"
+    },
+    {
+      "id": "finra-series-7-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "FINRA Series 7 (General Securities Representative Top-Off) — Suitability, Municipal/Debt, Options & Margin Suite",
+      "shortTitle": "FINRA Series 7 Top-Off",
+      "description": "Independent 300-item FINRA Series 7 Top-Off practice bank and native learning library covering Reg BI suitability and customer accounts, municipal/corporate/MBS debt and advanced margin math, options hedging/spreads/straddles/Greeks, and packaged products, execution, fundamental/technical analysis, and investment taxation.",
+      "disclaimer": "Independent, unofficial FINRA Series 7 (General Securities Representative) exam preparation created natively for educational study. Not affiliated with, sponsored by, or endorsed by the Financial Industry Regulatory Authority (FINRA), the U.S. Securities and Exchange Commission (SEC), or the Municipal Securities Rulemaking Board (MSRB). Practice scores are not official licensing results and do not constitute investment, legal, or tax advice.",
+      "credentialOwner": "Financial Industry Regulatory Authority / FINRA Series 7 (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "FINRA Series 7 General Securities Representative (GS) Qualification Examination Top-Off Blueprint",
+      "blueprintEffective": "FINRA Series 7 Content Outline, SEC Reg BI, MSRB Rules & FINRA Rulebook Standards",
+      "officialBlueprintUrl": "https://www.finra.org/registration-exams-ce/qualification-exams/series7",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "securities-suitability-calculation-scenario"
+      ],
+      "packUrl": "./test_prep/finra_series_7_foundation_pilot.json",
+      "sha256": "fc517ee88b711f6154e364b4eae479e864e30d6948b5ff6756263feb4aad7b22",
+      "learningLibraryUrl": "./test_prep/finra_series_7_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/finra_series_7_foundation_pilot_qa.json",
+      "learningLibrarySha256": "c44c13a8ab8bf07a2c3cc2097634e48be944959da29beba0208e5f4cf3e74565",
+      "nativeQaSha256": "82d6b986f66535a3c65bd18166df17f26cb35ad9956aaf4c54a41019877e2276"
+    },
+    {
+      "id": "nremt-paramedic-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NREMT Paramedic (NRP) — Advanced Airway, Cardiology/12-Lead ECG, Trauma & Pharmacology Suite",
+      "shortTitle": "NREMT Paramedic",
+      "description": "Independent 300-item NREMT Paramedic (NRP) practice bank and native study library covering advanced airway management, waveform capnography, RSI/mechanical ventilation, 12-lead ECG and ACLS resuscitation, multisystem trauma, OB/pediatrics, EMS pharmacology, toxicology, ABG acid-base analysis, and field operations.",
+      "disclaimer": "Independent, unofficial NREMT Paramedic (NRP) exam preparation. Not affiliated with, endorsed by, or sponsored by the National Registry of Emergency Medical Technicians (NREMT). Practice results are not official certification scores, medical direction, or clinical treatment protocols.",
+      "credentialOwner": "National Registry of Emergency Medical Technicians (NREMT — Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "National EMS Education Standards — Paramedic (NRP) Advanced Life Support Foundations",
+      "blueprintEffective": "2025 NREMT Paramedic Certification & National EMS Education Standards",
+      "officialBlueprintUrl": "https://www.nremt.org/Paramedic/Certification",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-adaptive-selected-response",
+        "als-clinical-scenario"
+      ],
+      "packUrl": "./test_prep/nremt_paramedic_foundation_pilot.json",
+      "sha256": "9f59f092620d83f869a4f299eb9257d124376ef054210aaaf20246ec2a5e7aa8",
+      "learningLibraryUrl": "./test_prep/nremt_paramedic_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nremt_paramedic_foundation_pilot_qa.json",
+      "learningLibrarySha256": "5377a1a3a81e071bb880518f95de70a1aacd3d75d39dad55c68968466815848b",
+      "nativeQaSha256": "3240d7aa5ea240a4c0e0d7f26fa900a3dbd4b6e2fa37bdd4ab42e7eba2239e4a"
+    },
+    {
+      "id": "comptia-pentest-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA PenTest+ (PT0-003) — Penetration Testing, Reconnaissance, Exploitation & Reporting Suite",
+      "shortTitle": "CompTIA PenTest+",
+      "description": "Independent 300-item CompTIA PenTest+ (PT0-003) practice bank and native study library covering Engagement Management & Reconnaissance, Network/AD/Wireless/Cloud/Physical Testing, Web/API/Specialized Target Analysis, and Post-Exploitation Concepts, Script Analysis, Cleanup & Reporting.",
+      "disclaimer": "Independent, unofficial CompTIA PenTest+ (PT0-003) exam preparation. Not affiliated with or endorsed by CompTIA. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "CompTIA (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CompTIA PenTest+ (PT0-003) Penetration Testing & Vulnerability Management Blueprint",
+      "blueprintEffective": "CompTIA PenTest+ PT0-003 Exam Objectives",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/pentest",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "authorized-penetration-testing-scenario"
+      ],
+      "packUrl": "./test_prep/comptia_pentest_plus_foundation_pilot.json",
+      "sha256": "838e9cfb497ed3d2c34eab1d1e8ea97137fde21ea82537775a53cab1dd790331",
+      "learningLibraryUrl": "./test_prep/comptia_pentest_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_pentest_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "a4abb4172a61cba4aec44a69f980a1a099f5c309370dcc316a25197200be82a2",
+      "nativeQaSha256": "f99a2291c6f1b62d519d08dc53cfa5d967ca78dfeffe92dc959c17c7367157cc"
+    },
+    {
+      "id": "state-insurance-producer-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "State Insurance Producer (Life, Health, Property & Casualty) — Licensure Practice & Study Suite",
+      "shortTitle": "State Insurance Producer",
+      "description": "Independent 300-item State Insurance Producer licensure practice bank and native study library covering insurance principles, contract law, NAIC unfair trade practices, life insurance & annuities, accident/health/disability/LTC/Medicare/COBRA, and personal & commercial property/casualty lines.",
+      "disclaimer": "Independent, unofficial State Insurance Producer exam preparation. Not affiliated with or endorsed by the NAIC, any State Department of Insurance, Prometric, Pearson VUE, or PSI. Practice results are not official licensing scores or legal/coverage determinations.",
+      "credentialOwner": "State Departments of Insurance / NAIC Uniform Producer Licensing (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NAIC Producer Licensing Model Act & Multi-Line Insurance Foundations (Life, Health, P&C)",
+      "blueprintEffective": "NAIC Model Acts, CMS Medicare/ACA, DOL COBRA & ISO Homeowners/Auto/Commercial Standards",
+      "officialBlueprintUrl": "https://content.naic.org/consumer.htm",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "insurance-producer-scenario"
+      ],
+      "packUrl": "./test_prep/state_insurance_producer_foundation_pilot.json",
+      "sha256": "3cc0e7ba42629698ad96d2e274c9369fb8cf7f788e4dfd6724e52d08f3f1db2a",
+      "learningLibraryUrl": "./test_prep/state_insurance_producer_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/state_insurance_producer_foundation_pilot_qa.json",
+      "learningLibrarySha256": "e71f1835b046d4968efa81b133c1d07b76512bdd9192cdda87c08a8e284cd7f7",
+      "nativeQaSha256": "3958661f7338ea7006551961430b2ec97281c2979247e6d9158a36f8ac372af5"
+    },
+    {
+      "id": "nha-cet-ekg-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NHA CET (Certified EKG Technician) — Cardiac Anatomy, 12-Lead Acquisition, Rhythm Interpretation & Clinical Safety Suite",
+      "shortTitle": "NHA CET (EKG)",
+      "description": "Independent 300-item Certified EKG Technician (NHA CET) practice bank and native study library covering cardiac anatomy and conduction physiology, patient safety and skin preparation, 12-lead and modified electrode placement, artifact resolution, ambulatory and stress testing, systematic waveform and supraventricular/AV block interpretation, ventricular and lethal arrhythmias, acute coronary syndromes, pacemakers, cardiac pharmacology, and emergency escalation.",
+      "disclaimer": "Independent, unofficial Certified EKG Technician (NHA CET) exam preparation. Not affiliated with or endorsed by the National Healthcareer Association (NHA) or Assessment Technologies Institute (ATI). Practice results are not official certification exam scores, clinical diagnoses, or medical authorization.",
+      "credentialOwner": "National Healthcareer Association / NHA (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NHA CET Certified EKG Technician Foundations (4-Domain Blueprint)",
+      "blueprintEffective": "NHA CET Exam Content Outline & Clinical Electrocardiography Standards",
+      "officialBlueprintUrl": "https://www.nhlbi.nih.gov/health/electrocardiogram",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "clinical-ekg-interpretation-scenario"
+      ],
+      "packUrl": "./test_prep/nha_cet_ekg_foundation_pilot.json",
+      "sha256": "918ec8ca4f1aa679b225252b6fdd5c323183d68415c2f7d943238a38794cdb0f",
+      "learningLibraryUrl": "./test_prep/nha_cet_ekg_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nha_cet_ekg_foundation_pilot_qa.json",
+      "learningLibrarySha256": "980fda748546f5c25d71e68527b8cce2748502c931afe843d911f28e4bae15c2",
+      "nativeQaSha256": "a52620bef39b9a51a29c5cbdd4b8f0ff2c65169f655f36c6d98ef7b525df2d56"
+    },
+    {
+      "id": "comptia-project-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA Project+ (PK0-005) — IT Project Management, Agile/Predictive Governance, Risk & Change Control Suite",
+      "shortTitle": "CompTIA Project+",
+      "description": "Independent 300-item CompTIA Project+ (PK0-005) IT project management practice bank and native study library covering Project Concepts & Methodologies, Constraints, Risk & Communication Management, Tools, Documentation, Schedules & Earned Value, and IT Governance, Environments & Change Control.",
+      "disclaimer": "Independent, unofficial CompTIA Project+ (PK0-005) exam preparation. Not affiliated with or endorsed by CompTIA. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "CompTIA (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CompTIA Project+ (PK0-005) IT Project Management & Governance Blueprint",
+      "blueprintEffective": "CompTIA Project+ PK0-005 Exam Objectives",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/project",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "it-project-governance-scenario"
+      ],
+      "packUrl": "./test_prep/comptia_project_plus_foundation_pilot.json",
+      "sha256": "320370f7fec8655fd4a1297ca9700fba529aaa1be8ae5147d32eb7c553db91c5",
+      "learningLibraryUrl": "./test_prep/comptia_project_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_project_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "17bdd8ffc09c4fe9f04b77ac4b73f3fcb2d8304387dd5dddbe9cb27280543bec",
+      "nativeQaSha256": "a7bba5d2ea89e61cdb81a8e801da570e7dfe7e0fbce65eb71e71da23efdbc461"
+    },
+    {
+      "id": "nasm-cpt-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NASM CPT (Certified Personal Trainer) — Exercise Science, Assessments, OPT Program Design & Coaching Suite",
+      "shortTitle": "NASM CPT",
+      "description": "Independent 300-item Certified Personal Trainer (NASM CPT) practice bank and native study library covering basic and applied exercise science, biomechanics, energy systems, macronutrients, hydration, client intake and PAR-Q+ screening, physiological and postural assessments, overhead squat movement compensations, cardiorespiratory and performance testing, the 5-phase Optimum Performance Training (OPT) model, special populations, behavioral coaching, exercise technique and spotting, business risk management, and professional ethics.",
+      "disclaimer": "Independent, unofficial Certified Personal Trainer (NASM CPT) exam preparation. Not affiliated with or endorsed by the National Academy of Sports Medicine (NASM) or Ascend Learning. Practice results are not official certification exam scores, medical advice, or clinical clearance.",
+      "credentialOwner": "National Academy of Sports Medicine / NASM (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NASM CPT Certified Personal Trainer Foundations (4-Domain Blueprint)",
+      "blueprintEffective": "NASM Certified Personal Trainer (CPT) Exam Content Outline & OPT Model Standards",
+      "officialBlueprintUrl": "https://www.nasm.org/become-a-personal-trainer",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "applied-training-scenario"
+      ],
+      "packUrl": "./test_prep/nasm_cpt_foundation_pilot.json",
+      "sha256": "c3ea92d77a91b828cc7675349151e825f87419cf8fe26789840417ac64149d08",
+      "learningLibraryUrl": "./test_prep/nasm_cpt_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nasm_cpt_foundation_pilot_qa.json",
+      "learningLibrarySha256": "f8d343fb42349a37fd9902b77eb81958a8847e7908f98b9c56254d17f71edbc7",
+      "nativeQaSha256": "74127170f6ff9e5d6d0604c46ead838c6b1ee16db49d5607815fd547f6ee4bad"
+    },
+    {
+      "id": "aws-dva-c02-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "AWS Certified Developer — Associate (DVA-C02) — Serverless, Security, CI/CD & Observability Suite",
+      "shortTitle": "AWS Developer (DVA-C02)",
+      "description": "Independent 300-item AWS Certified Developer — Associate (DVA-C02) exam preparation bank and native study library covering Development with AWS Services, Security, Authentication & Encryption, Deployment, CI/CD & Infrastructure as Code, and Troubleshooting, Monitoring & Optimization.",
+      "disclaimer": "Independent, unofficial AWS Certified Developer — Associate (DVA-C02) exam preparation. Not affiliated with or endorsed by Amazon Web Services (AWS). Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "Amazon Web Services (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AWS Certified Developer — Associate (DVA-C02) Cloud Application Development Blueprint",
+      "blueprintEffective": "AWS Certified Developer - Associate (DVA-C02) Exam Guide",
+      "officialBlueprintUrl": "https://aws.amazon.com/certification/certified-developer-associate/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "aws-developer-architecture-scenario"
+      ],
+      "packUrl": "./test_prep/aws_dva_c02_foundation_pilot.json",
+      "sha256": "4535dbcd398277a1e7950abe46e70cac39c992859b826c166373926467314fc9",
+      "learningLibraryUrl": "./test_prep/aws_dva_c02_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/aws_dva_c02_foundation_pilot_qa.json",
+      "learningLibrarySha256": "8f68545dc19560c0769dd9a5e2530c24f7a7808d8a3601380f4f86555c5f5381",
+      "nativeQaSha256": "0cbf0cd58757d4d9e1809f60ac7354a7196826318f6a59e58f76f0448077e9f4"
+    },
+    {
+      "id": "ase-automotive-master-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ASE A1–A8 Automotive Service Technician (Core Master Foundations) — Practice & Study Suite",
+      "shortTitle": "ASE A1–A8 Master Auto",
+      "description": "Independent 300-item ASE A1–A8 Automotive Service Technician practice bank and native study library covering Engine Repair & Performance (A1/A8), Electrical/Electronic Systems & CAN/HV Safety (A6), Brakes, Steering, Suspension & Alignment (A4/A5), and Heating/A/C Section 609 & Transmissions/Drivetrain (A2/A3/A7).",
+      "disclaimer": "Independent, unofficial ASE A1–A8 Automotive Service Technician exam preparation. Not affiliated with or endorsed by the National Institute for Automotive Service Excellence (ASE), Prometric, NHTSA, EPA, or OSHA. Practice results are not official certification scores or vehicle repair authorizations.",
+      "credentialOwner": "National Institute for Automotive Service Excellence — ASE (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ASE A1–A8 Master Automobile Technician Core Blueprint (Engine, Electrical, Chassis & HVAC/Drivetrain)",
+      "blueprintEffective": "ASE A1–A8 Task Lists, NHTSA FMVSS Brake/Chassis Standards, EPA Section 609/OBD-II & OSHA Auto Shop Safety",
+      "officialBlueprintUrl": "https://www.ase.com/test-series",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "ase-diagnostic-scenario"
+      ],
+      "packUrl": "./test_prep/ase_automotive_master_foundation_pilot.json",
+      "sha256": "ecf9b2c07175325c0a06c1575aad802141043461ecd702b3c38ac14ef92bfdef",
+      "learningLibraryUrl": "./test_prep/ase_automotive_master_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ase_automotive_master_foundation_pilot_qa.json",
+      "learningLibrarySha256": "5013832fbc4b5f9d45a98c3b1bbdbc04caee75c62d1bf1328cff93c54768fa3f",
+      "nativeQaSha256": "e242aa985503bd3d62f28409a47f56d61496bb702d4934d8790f5eec265f37b2"
+    },
+    {
+      "id": "nmls-safe-mlo-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NMLS SAFE MLO (Mortgage Loan Originator National Test) — Federal Laws, Loan Programs, Underwriting & Ethics Suite",
+      "shortTitle": "NMLS SAFE MLO",
+      "description": "Independent 300-item NMLS SAFE Mortgage Loan Originator (MLO) National Test practice bank and native study library covering federal mortgage-related laws (TILA/Reg Z, RESPA/Reg X, TRID integrated disclosures, ECOA/Reg B, Fair Housing, HMDA, FCRA/FACTA, GLBA, BSA/AML, E-SIGN, and MAP Rule), general mortgage knowledge (conventional conforming/jumbo, FHA, VA, USDA, fixed vs. ARM caps, buydowns, HECM reverse mortgages, amortization, discount points, PMI/HPA cancellation, and title/lien priority), loan origination and underwriting (URLA 1003, credit/income/asset qualification, front-end and back-end DTI, LTV/CLTV/HCLTV, appraisal approaches, ATR/QM standards, and closing prorations/per-diem interest), and ethics, fraud prevention, and Uniform State Content / SAFE Act licensing and enforcement.",
+      "disclaimer": "Independent, unofficial NMLS SAFE Mortgage Loan Originator (MLO) National Test exam preparation. Not affiliated with or endorsed by the Nationwide Multistate Licensing System & Registry (NMLS), CSBS, AARMR, or the CFPB. Practice results are not official licensing exam scores, legal advice, or underwriting approvals.",
+      "credentialOwner": "Nationwide Multistate Licensing System & Registry / CSBS & AARMR (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NMLS SAFE MLO National Test with Uniform State Content (4-Domain Blueprint)",
+      "blueprintEffective": "NMLS SAFE Mortgage Loan Originator National Test Content Outline & CFPB/Federal Mortgage Regulations",
+      "officialBlueprintUrl": "https://mortgage.nationwidelicensingsystem.org/profreq/testing/Pages/default.aspx",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "applied-origination-scenario"
+      ],
+      "packUrl": "./test_prep/nmls_safe_mlo_foundation_pilot.json",
+      "sha256": "1b55e36de5ec962685c60b476101247f4fe6e0545aa1a6d8089b4e86b4561c19",
+      "learningLibraryUrl": "./test_prep/nmls_safe_mlo_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nmls_safe_mlo_foundation_pilot_qa.json",
+      "learningLibrarySha256": "6cd6b6420628f415c9a6a7a94d610006eb40336409c604b76bd3a563e3b4640a",
+      "nativeQaSha256": "9cf583385682b1c3b949b0026a3b6c9e0d745632e65f95f084aa7daeba09a2df"
+    },
+    {
+      "id": "azure-az-104-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Microsoft Azure Administrator Associate (AZ-104) — Identities, Storage, Compute, Networking & Monitoring Suite",
+      "shortTitle": "Azure Admin (AZ-104)",
+      "description": "Independent 300-item Microsoft Azure Administrator Associate (AZ-104) exam preparation bank and native study library covering Manage Azure Identities & Governance, Implement & Manage Storage, Deploy & Manage Azure Compute Resources, and Implement & Manage Virtual Networking & Monitor/Maintain Resources.",
+      "disclaimer": "Independent, unofficial Microsoft Azure Administrator Associate (AZ-104) exam preparation. Not affiliated with or endorsed by Microsoft. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "Microsoft (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Microsoft Certified: Azure Administrator Associate (AZ-104) Infrastructure Administration Blueprint",
+      "blueprintEffective": "Microsoft Certified: Azure Administrator Associate (AZ-104) Study Guide",
+      "officialBlueprintUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "azure-administrator-operations-scenario"
+      ],
+      "packUrl": "./test_prep/azure_az_104_foundation_pilot.json",
+      "sha256": "976bf99f39f4a5c0e1e0e83a503de6fd5ac83dde8d55b1c38bfee260b911258e",
+      "learningLibraryUrl": "./test_prep/azure_az_104_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/azure_az_104_foundation_pilot_qa.json",
+      "learningLibrarySha256": "336e10e92c4d09ce1d338d3b9f39db82c39ae36135d414190f11bc6edb8db314",
+      "nativeQaSha256": "739ba02015c5ab7ecb018125bc57595b96c690a13db0bebacb359f05baf6a500"
+    },
+    {
+      "id": "nha-cbcs-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NHA CBCS (Certified Billing & Coding Specialist) — Practice & Study Suite",
+      "shortTitle": "NHA CBCS Billing & Coding",
+      "description": "Independent 300-item NHA CBCS Certified Billing & Coding Specialist practice bank and native study library covering Revenue Cycle & Regulatory Compliance, Insurance Eligibility, Payer Rules & Claim Submission, Coding Foundations & Medical Necessity for Billing, and Reimbursement Methodologies, Denials, Appeals & Patient Accounts.",
+      "disclaimer": "Independent, unofficial NHA CBCS Certified Billing & Coding Specialist exam preparation. Not affiliated with or endorsed by the National Healthcareer Association (NHA), PSI, CMS, HHS, OIG, CDC, or AMA. Practice results are not official certification scores, legal advice, or clinical billing determinations.",
+      "credentialOwner": "National Healthcareer Association — NHA (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NHA CBCS Certified Billing & Coding Specialist 4-Domain Blueprint (Revenue Cycle, Payers/Claims, Coding & Reimbursement/A/R)",
+      "blueprintEffective": "NHA CBCS Test Plan, CMS Medicare Claims Processing & RBRVS Rules, HHS HIPAA/HITECH, OIG Fraud/Abuse Guidance, ICD-10-CM & No Surprises Act",
+      "officialBlueprintUrl": "https://www.nhanow.com/certification/nha-certifications/certified-billing-and-coding-specialist-(cbcs)",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "cbcs-billing-scenario"
+      ],
+      "packUrl": "./test_prep/nha_cbcs_foundation_pilot.json",
+      "sha256": "79793142ed48a985d166b533b3b688cddee2360dfb651c0abe9685471a224d9d",
+      "learningLibraryUrl": "./test_prep/nha_cbcs_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nha_cbcs_foundation_pilot_qa.json",
+      "learningLibrarySha256": "7a3579bbbf1acd0d6e733cd4383fca52ba9ab10aece2ea98eef4c59d6fe49e11",
+      "nativeQaSha256": "d91a8d6c2864bb69ca3056f3bba4eb0a7c442c61e0314057cfbaef2a4f12714f"
+    },
+    {
+      "id": "faa-part-107-uas-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "FAA Part 107 Remote Pilot (Small UAS Commercial Drone) — Regulations, Airspace, Weather, Performance & Safety Suite",
+      "shortTitle": "FAA Part 107 Remote Pilot",
+      "description": "Independent 300-item FAA Part 107 Remote Pilot (Small UAS Commercial Drone / UAG) practice bank and native study library covering 14 CFR Part 107 regulations and the National Airspace System (applicability, 0.55–55 lb registration, Part 89 Remote ID, 24-month recurrent currency, 400 ft AGL/structure buffer, 87 kt/100 mph, VLOS, 3 SM night anti-collision lighting, Operations Over People Categories 1–4, Part 107.205 waivers, Class B/C/D/E/G airspace, Special Use Airspace, TFRs, sectional charts, LAANC, and NOTAMs), aviation weather and micrometeorology (METAR/SPECI/TAF decoding, AWOS/ASOS, Zulu time, altimeter/pressure/density altitude, stability, standard lapse rate, inversions, dew point, fog types, cloud-base estimation, thunderstorm stages, microbursts, icing, and 3 SM / 500 ft / 2,000 ft cloud clearances), loading, performance, and airport operations (weight and balance, CG shifts, bank-angle load factor, accelerated stall speed, traffic patterns, right-of-way, CTAF/UNICOM/MULTICOM radio procedures, runway markings, reciprocal headings, and magnetic variation), and maintenance, ADM, CRM, and emergency procedures (preflight, firmware/propellers, LiPo battery safety and watt-hours, PAVE/DECIDE/3P, Five Hazardous Attitudes, Visual Observer CRM, IMSAFE, hypoxia/alcohol 0.04%/8 hr, lost-link/flyaway emergencies, and 10-day/$500 accident reporting).",
+      "disclaimer": "Independent, unofficial FAA Part 107 Remote Pilot (Small UAS / UAG) exam preparation. Not affiliated with, endorsed by, or sponsored by the Federal Aviation Administration (FAA), U.S. Department of Transportation (DOT), or PSI Services. Practice scores are not official FAA Airman Knowledge Test results, airspace authorizations, or legal flight approvals.",
+      "credentialOwner": "Federal Aviation Administration (FAA) — Independent Unofficial Preparation",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "FAA Part 107 Unmanned Aircraft General – Small (UAG) Knowledge Test (4-Domain Blueprint)",
+      "blueprintEffective": "14 CFR Part 107, 14 CFR Part 89 Remote ID & FAA Airman Certification Standards (FAA-S-ACS-10B)",
+      "officialBlueprintUrl": "https://www.faa.gov/uas/commercial_operators",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "applied-flight-planning-scenario"
+      ],
+      "packUrl": "./test_prep/faa_part_107_uas_foundation_pilot.json",
+      "sha256": "77c4af2474dbebabe45c2a043cb749124cfba72a6822578797399ad28a3d3b98",
+      "learningLibraryUrl": "./test_prep/faa_part_107_uas_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/faa_part_107_uas_foundation_pilot_qa.json",
+      "learningLibrarySha256": "6ce4ae62157f76aa3ffec0b5d8395b68d61e44a1e70aaafe7cb97c6f700fee68",
+      "nativeQaSha256": "9e09d5d9d000d02563930f552b25ef3312344f20fa58f22dc7577cfadfad9fe4"
+    },
+    {
+      "id": "cncf-cka-kubernetes-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CNCF Certified Kubernetes Administrator (CKA) — Cluster Architecture, Workloads, Networking & Troubleshooting Suite",
+      "shortTitle": "Kubernetes Admin (CKA)",
+      "description": "Independent 300-item CNCF Certified Kubernetes Administrator (CKA) exam preparation bank and native study library covering Cluster Architecture, Installation & RBAC; Workloads, Scheduling & Storage; Services, Ingress & Cluster Networking; and Troubleshooting, Autoscaling & Security.",
+      "disclaimer": "Independent, unofficial CNCF Certified Kubernetes Administrator (CKA) exam preparation. Not affiliated with or endorsed by the Cloud Native Computing Foundation (CNCF) or The Linux Foundation. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "Cloud Native Computing Foundation (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CNCF Certified Kubernetes Administrator (CKA) Cluster Administration Blueprint",
+      "blueprintEffective": "CNCF Certified Kubernetes Administrator (CKA) Curriculum",
+      "officialBlueprintUrl": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "kubernetes-cluster-operations-scenario"
+      ],
+      "packUrl": "./test_prep/cncf_cka_kubernetes_foundation_pilot.json",
+      "sha256": "48754ff884647d5f7528e8765ccf41670e5fce4a572b836602a8890c86f8d0d2",
+      "learningLibraryUrl": "./test_prep/cncf_cka_kubernetes_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/cncf_cka_kubernetes_foundation_pilot_qa.json",
+      "learningLibrarySha256": "a0f9300b7c05f8703650c64b91563656a63478a458f9f5884601b29d6218a871",
+      "nativeQaSha256": "4474d2d21d4500bf0f91aa1d6ff0044069897241fdbdd4c41e13a6fa0ece6f85"
+    },
+    {
+      "id": "bacb-rbt-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "BACB RBT (Registered Behavior Technician) — Practice & Study Suite",
+      "shortTitle": "BACB RBT Behavior Tech",
+      "description": "Independent 300-item BACB RBT Registered Behavior Technician practice bank and native study library covering Measurement & Data Collection, Assessment & Skill Acquisition, Behavior Reduction & Reinforcement Systems, and Documentation, Reporting & Professional Conduct / RBT Ethics Code.",
+      "disclaimer": "Independent, unofficial BACB RBT Registered Behavior Technician exam preparation. Not affiliated with or endorsed by the Behavior Analyst Certification Board (BACB), Pearson VUE, CDC, HHS, U.S. Department of Education, NIMH, or Vanderbilt IRIS Center. Practice results are not official certification scores, clinical supervision, or behavioral treatment advice.",
+      "credentialOwner": "Behavior Analyst Certification Board — BACB (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "BACB RBT Registered Behavior Technician 4-Domain Blueprint (Measurement, Assessment/Skill Acquisition, Behavior Reduction/Reinforcement & Documentation/Ethics)",
+      "blueprintEffective": "BACB RBT Task List (2nd Ed.) / RBT Test Content Outline (3rd Ed.), RBT Ethics Code (2.0), RBT Ongoing Supervision Standards, IDEA/FERPA & HHS HIPAA Privacy Rules",
+      "officialBlueprintUrl": "https://www.bacb.com/rbt/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "rbt-aba-clinical-scenario"
+      ],
+      "packUrl": "./test_prep/bacb_rbt_foundation_pilot.json",
+      "sha256": "4f0164e2905ed47d0c4f8984f6d7078554abbd9a9ab0bc7ed190108ee9a7f4b7",
+      "learningLibraryUrl": "./test_prep/bacb_rbt_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/bacb_rbt_foundation_pilot_qa.json",
+      "learningLibrarySha256": "088cabae57e0171f4323a28d26f461889174edf66602c426fdd0596a115548e1",
+      "nativeQaSha256": "a68890b63379a6fd8e30a14eff613b1440ef9be967f7e936e23c71ac02dc4323"
+    },
+    {
+      "id": "hashicorp-terraform-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "HashiCorp Certified: Terraform Associate (003) — IaC Core Workflow, State, Modules & HCP Governance Suite",
+      "shortTitle": "Terraform Associate (003)",
+      "description": "Independent 300-item HashiCorp Certified: Terraform Associate (003) exam preparation bank and native study library covering IaC Concepts, Core Workflow & Providers; State Management, Remote Backends & Drift; Modules, Variables, Expressions & HCL Functions; and HCP Terraform, Workspaces & Enterprise Governance.",
+      "disclaimer": "Independent, unofficial HashiCorp Certified: Terraform Associate (003) exam preparation. Not affiliated with or endorsed by HashiCorp, Inc. or IBM. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "HashiCorp (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "HashiCorp Certified: Terraform Associate (003) Infrastructure as Code Blueprint",
+      "blueprintEffective": "HashiCorp Certified: Terraform Associate (003) Exam Objectives",
+      "officialBlueprintUrl": "https://developer.hashicorp.com/terraform/tutorials/certification-003/associate-review-003",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "terraform-iac-operations-scenario"
+      ],
+      "packUrl": "./test_prep/hashicorp_terraform_foundation_pilot.json",
+      "sha256": "3dbecae38484899c409ef848cec76d59d4dd6cf6d1fb828be81ee27f56f3a65e",
+      "learningLibraryUrl": "./test_prep/hashicorp_terraform_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/hashicorp_terraform_foundation_pilot_qa.json",
+      "learningLibrarySha256": "f4e886db4b0d58668b721dc9a781958603e4ba3be24a85764a2c7eab29471933",
+      "nativeQaSha256": "5f17929cec752924860a890e169ee16b59c29a74dd9cbf54aa225f5ac67770f5"
+    },
+    {
+      "id": "asq-six-sigma-green-belt-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ASQ Certified Six Sigma Green Belt (CSSGB) — DMAIC, Lean, MSA, Capability, FMEA, Hypothesis Testing, DOE & SPC Suite",
+      "shortTitle": "ASQ Six Sigma Green Belt",
+      "description": "Independent 300-item ASQ Certified Six Sigma Green Belt (CSSGB) practice bank and native study library covering Six Sigma overview, Define phase, and Lean foundations (DMAIC vs. DMADV, Champion/MBB/BB/GB/YB roles, Tuckman team stages, project charter, business case, scope creep, tollgates, VOC, Kano model, CTQ trees, QFD, SIPOC, stakeholders, COPQ prevention/appraisal/internal-external failure, VA vs. NVA, TIMWOODS eight wastes, 5S, Takt time, Little's Law, and Value Stream Mapping), Measure phase, data collection, MSA, and process capability (process mapping, operational definitions, sampling strategies, NOIR scales, descriptive statistics, histograms/boxplots/Pareto charts, Normal/Binomial/Poisson/CLT distributions, bias/linearity/stability, Gage R&R %StudyVar/%Tolerance/ndc, attribute agreement Kappa, Cp/Cpk, Pp/Ppk, sigma level, DPU/DPO/DPMO, FTY, and RTY), Analyze phase, root cause, regression, and hypothesis testing (multi-vari charts, fishbone diagrams, 5 Whys, stratification, FMEA Severity/Occurrence/Detection/RPN/Action Priority, correlation r, R², simple linear regression, residuals, alpha/beta/power, p-value, confidence intervals, sample size, 1/2-sample and paired t-tests, one-way ANOVA F-test, Chi-Square, and Mann-Whitney/Kruskal-Wallis), and Improve phase, DOE, Lean execution, and Control/SPC (factors/levels/blocking/randomization/replication, 2^k full and fractional factorials, main effects/interactions, Pugh matrix, pilots, Poka-Yoke, SMED, Pull/Kanban, TPM/OEE, Kaizen, common vs. special cause, X-bar/R, X-bar/S, I-MR, p/np/c/u control charts, Western Electric/Nelson rules, control plans, SOPs, visual management, OCAP, and closure).",
+      "disclaimer": "Independent, unofficial ASQ Certified Six Sigma Green Belt (CSSGB) exam preparation. Not affiliated with, endorsed by, or sponsored by the American Society for Quality (ASQ) or Prometric. Practice scores are not official ASQ CSSGB certification exam results or professional quality engineering credentials.",
+      "credentialOwner": "American Society for Quality (ASQ) — Independent Unofficial Preparation",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ASQ Certified Six Sigma Green Belt (CSSGB) Body of Knowledge (4-Domain DMAIC Blueprint)",
+      "blueprintEffective": "ASQ CSSGB Body of Knowledge (2022 BoK) & ISO 13053-1 Six Sigma DMAIC Standard",
+      "officialBlueprintUrl": "https://asq.org/cert/six-sigma-green-belt",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "applied-dmaic-case-scenario"
+      ],
+      "packUrl": "./test_prep/asq_six_sigma_green_belt_foundation_pilot.json",
+      "sha256": "f5eeacc43ceb38ff199c2a3c0360d57b5dedcab69f7f81b33262ecba406c286b",
+      "learningLibraryUrl": "./test_prep/asq_six_sigma_green_belt_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/asq_six_sigma_green_belt_foundation_pilot_qa.json",
+      "learningLibrarySha256": "107c51331ca3b3dc97575a885a32ca545e2c23540ef2a5fc6ba5e15a777d72de",
+      "nativeQaSha256": "ace5d19137913a741c6ccb974bc791d554745d0b66daf72b8c701070d7ec28f9"
+    },
+    {
+      "id": "danb-dental-assistant-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "DANB Dental Assisting (RHS & ICE) — Practice & Study Suite",
+      "shortTitle": "DANB Dental Assisting",
+      "description": "Independent 300-item DANB Dental Assisting (RHS Radiation Health & Safety + ICE Infection Control) practice bank and native study library covering Dental Radiography Physics & Image Receptors, Radiation Biology, ALARA Protection & Radiographic Technique, Infection Control, PPE & Instrument Reprocessing, and OSHA/CDC Compliance, Waterlines, Operatory Asepsis & Hazard Communication.",
+      "disclaimer": "Independent, unofficial DANB Dental Assisting (RHS & ICE) exam preparation. Not affiliated with or endorsed by the Dental Assisting National Board (DANB), Pearson VUE, CDC, OSHA, FDA, EPA, or the American Dental Association (ADA). Practice results are not official certification scores, radiation safety authorization, or clinical dental advice.",
+      "credentialOwner": "Dental Assisting National Board — DANB (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "DANB Dental Assisting 4-Domain Blueprint — RHS Radiation Health & Safety + ICE Infection Control (Physics/Receptors, Radiation Safety/Technique, Infection Control/Sterilization, OSHA/CDC Clinical Safety)",
+      "blueprintEffective": "DANB RHS (Radiation Health and Safety) & ICE (Infection Control) Exam Outlines, CDC Guidelines for Infection Control in Dental Health-Care Settings, OSHA 29 CFR 1910.1030 / 1910.1200, FDA 21 CFR 1020.30–31, EPA 40 CFR Part 441 & ADA Radiographic Selection Criteria",
+      "officialBlueprintUrl": "https://www.danb.org/exams/rhs",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "danb-rhs-ice-clinical-scenario"
+      ],
+      "packUrl": "./test_prep/danb_dental_assistant_foundation_pilot.json",
+      "sha256": "e4244140821e7db698ba88d0d73f9d55d28582ec8a1e80a6664925abb2914823",
+      "learningLibraryUrl": "./test_prep/danb_dental_assistant_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/danb_dental_assistant_foundation_pilot_qa.json",
+      "learningLibrarySha256": "8910484ffd4bbd730867a3bce0c77f9e0d97ac486d924c0f7ff1ed56ebb4e1dd",
+      "nativeQaSha256": "1a81b5fa366fa29e7b2c8d4ffe8af0eebc8369c5631792041bc5f2e30be0ffd3"
+    },
+    {
+      "id": "gcp-ace-cloud-engineer-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Google Cloud Associate Cloud Engineer (ACE) — Cloud Environment, Compute, Networking & Operations Suite",
+      "shortTitle": "Google Cloud ACE",
+      "description": "Independent 300-item Google Cloud Associate Cloud Engineer (ACE) exam preparation bank and native study library covering Setting Up a Cloud Solution Environment; Planning & Configuring Compute, Storage & Data Solutions; Deploying & Implementing Networking, Load Balancing & CI/CD; and Ensuring Successful Operations, Monitoring & Security.",
+      "disclaimer": "Independent, unofficial Google Cloud Associate Cloud Engineer (ACE) exam preparation. Not affiliated with or endorsed by Google LLC or Google Cloud. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "Google Cloud (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Google Cloud Associate Cloud Engineer (ACE) Cloud Operations & Architecture Blueprint",
+      "blueprintEffective": "Google Cloud Associate Cloud Engineer Exam Guide",
+      "officialBlueprintUrl": "https://cloud.google.com/learn/certification/guides/cloud-engineer",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "gcp-cloud-engineering-scenario"
+      ],
+      "packUrl": "./test_prep/gcp_ace_cloud_engineer_foundation_pilot.json",
+      "sha256": "77e03fc8e9c0a51d5eb3362706e5559ccbba64682f99cca2c04244c0a0e84eb3",
+      "learningLibraryUrl": "./test_prep/gcp_ace_cloud_engineer_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/gcp_ace_cloud_engineer_foundation_pilot_qa.json",
+      "learningLibrarySha256": "61fc4e034876fd66476059c23bd774a155861e52d7215f81f6edcfa3a155f003",
+      "nativeQaSha256": "11cde4945dd02f268b1b70cc5b7f5bc94e93b68e9d21e5808b5476919e3e4a93"
+    },
+    {
+      "id": "isaca-cism-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ISACA Certified Information Security Manager (CISM) — Governance, Risk Management, Program Development & Incident Resilience Suite",
+      "shortTitle": "ISACA CISM",
+      "description": "Independent 300-item ISACA Certified Information Security Manager (CISM) practice bank and native study library covering Information Security Governance (enterprise governance alignment, security strategy, charter, balanced scorecard, COBIT, ISO/IEC 27001/27002, NIST CSF, capability maturity models, GDPR/HIPAA/SOX/PCI-DSS and cross-border privacy obligations, steering committees, Three Lines Model, Data Owner vs. Custodian vs. CISO accountability, and policy/standard/baseline/guideline/procedure documentation hierarchy with formal exception management), Information Security Risk Management (asset classification, ownership, valuation, data lifecycle protection, threat and vulnerability identification, attack surface analysis, risk register governance, qualitative vs. quantitative risk math including AV/EF/SLE/ARO/ALE/ROSI and risk aggregation, risk treatment options—mitigate/transfer/avoid/accept—inherent vs. residual risk, risk appetite/tolerance, control selection, compensating controls, KRIs, third-party/supply-chain risk, and continuous monitoring), Information Security Program Development & Management (security program roadmap, business case, cost-benefit analysis, ROI and TCO, enterprise security architecture, Zero Trust, defense-in-depth, SDLC integration, KGIs/KPIs/KRIs, executive dashboards, audit readiness, security awareness, role-based training, phishing simulations, security culture, IAM governance, change/patch/vulnerability management, cloud/vendor SLAs, and right-to-audit clauses), and Incident Management & Resilience (incident management strategy, CSIRT roles, escalation criteria, playbooks, detection, triage, severity classification, containment, eradication, recovery, evidence preservation, chain of custody, forensic readiness, law enforcement coordination, regulatory breach notification, Business Impact Analysis, MTD/MTPD, RTO, WRT, RPO, hot/warm/cold/cloud recovery sites, five continuity test tiers, and post-incident review).",
+      "disclaimer": "Independent, unofficial ISACA Certified Information Security Manager (CISM) exam preparation. Not affiliated with, endorsed by, or sponsored by ISACA (Information Systems Audit and Control Association) or PSI Services. Practice scores are not official ISACA CISM certification exam results or professional information security management credentials.",
+      "credentialOwner": "ISACA (Information Systems Audit and Control Association) — Independent Unofficial Preparation",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ISACA Certified Information Security Manager (CISM) Job Practice Domains (4-Domain Blueprint)",
+      "blueprintEffective": "ISACA CISM Exam Content Outline (2022–2026), COBIT 2019, ISO/IEC 27001:2022 & NIST CSF 2.0",
+      "officialBlueprintUrl": "https://www.isaca.org/credentialing/cism",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "executive-governance-risk-scenario"
+      ],
+      "packUrl": "./test_prep/isaca_cism_foundation_pilot.json",
+      "sha256": "0c6e17a211bbfc6ae6cd4728130c2f025171bccd4a22294d49d822f385d2ee92",
+      "learningLibraryUrl": "./test_prep/isaca_cism_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/isaca_cism_foundation_pilot_qa.json",
+      "learningLibrarySha256": "db5113c309d48d663ca30848125b19d264784f3edc84385c600cf8e224c82ca5",
+      "nativeQaSha256": "d58dbc04dc849ba1b65cf120eab2301c3cd82b3ca78c03881b9b175219a072fd"
+    },
+    {
+      "id": "ascp-mlt-mls-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ASCP BOC MLT / MLS (Core Foundations) — Practice & Study Suite",
+      "shortTitle": "ASCP MLT / MLS Core",
+      "description": "Independent 300-item ASCP BOC Medical Laboratory Technician / Scientist (MLT/MLS Core Foundations) practice bank and native study library covering Clinical Chemistry & Urinalysis, Hematology, Hemostasis & Coagulation, Clinical Microbiology & Diagnostic Immunology, and Blood Bank (Immunohematology) & Laboratory Operations/QC.",
+      "disclaimer": "Independent, unofficial ASCP BOC Medical Laboratory Technician / Scientist (MLT/MLS) exam preparation. Not affiliated with or endorsed by the American Society for Clinical Pathology (ASCP), ASCP Board of Certification (BOC), Pearson VUE, AABB, CLSI, CDC, CMS, FDA, or OSHA. Practice results are not official certification scores or clinical diagnostic advice.",
+      "credentialOwner": "American Society for Clinical Pathology Board of Certification — ASCP BOC (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ASCP BOC MLT/MLS 4-Domain Core Blueprint — Clinical Chemistry & Urinalysis, Hematology & Hemostasis, Clinical Microbiology & Immunology, Blood Bank (Immunohematology) & Lab Operations/QC",
+      "blueprintEffective": "ASCP Board of Certification (BOC) MLT & MLS Examination Content Guidelines, CLSI Standards, CDC Biosafety & Clinical Laboratory Guidelines, CMS CLIA 42 CFR Part 493, FDA Blood Safety Regulations, AABB Standards & OSHA 29 CFR 1910.1030/1910.1450",
+      "officialBlueprintUrl": "https://www.ascp.org/content/board-of-certification/get-credentialed",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "ascp-boc-mlt-mls-clinical-lab-scenario"
+      ],
+      "packUrl": "./test_prep/ascp_mlt_mls_foundation_pilot.json",
+      "sha256": "be5a328f4eaef4474736381f33b8357f4b375ea405a0a045230e4b8f3b6c4591",
+      "learningLibraryUrl": "./test_prep/ascp_mlt_mls_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ascp_mlt_mls_foundation_pilot_qa.json",
+      "learningLibrarySha256": "0dcb916d081dd4e26008a5c07a54c933f77f9aadf112d78085ce61f928e7b5a1",
+      "nativeQaSha256": "d809b024b54b878a7639819ff99cec07cf72ebb08db83d6c2cf719f750070729"
+    },
+    {
+      "id": "cfa-level-1-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CFA Level I (Chartered Financial Analyst — Core Foundations) Comprehensive Preparation Suite",
+      "shortTitle": "CFA Level I",
+      "description": "Independent 300-item CFA Level I (Chartered Financial Analyst — Core Foundations) practice bank and native study library covering Quantitative Methods & Economics (time value of money, EAR, annuities, perpetuities, NPV, IRR, MWR vs. TWR, probability, conditional/Bayes, expected value, variance, covariance, 2-asset portfolio standard deviation, sampling, Central Limit Theorem, confidence intervals, hypothesis testing, simple linear regression, microeconomic elasticity, breakeven/shutdown, market structures, GDP, business cycles, monetary/fiscal policy, international trade, and FX cross-rates/forward points), Financial Statement Analysis & Corporate Issuers (income statement, revenue recognition, basic vs. diluted EPS, common-size analysis, balance sheet, direct vs. indirect cash flows, FCFF/FCFE, liquidity/activity/solvency/profitability ratios, Cash Conversion Cycle, 3- and 5-factor DuPont ROE, FIFO vs. LIFO inventories, long-lived asset depreciation/impairment, leases, deferred tax assets/liabilities, capital structure, WACC, capital allocation, working capital, and corporate governance), Equity, Fixed Income, Derivatives & Alternative Investments (market organization, price/equal/market-cap weighted indices, market efficiency, DDM/Gordon Growth/multiples, bond features, pricing, spot/forward rates, current yield, YTM, Macaulay/modified/effective duration, convexity, credit spreads, forwards, futures, swaps, option payoffs, no-arbitrage, put-call parity, private equity, real estate, infrastructure, hedge fund 2-and-20/hurdle/high-water mark fees, and commodities), and Portfolio Management & Ethical/Professional Standards (Modern Portfolio Theory, risk aversion, CAL, CML, efficient frontier, systematic vs. unsystematic risk, CAPM, beta, SML, Sharpe/Treynor/M-squared/Jensen alpha, Investment Policy Statement, behavioral finance biases, portfolio risk management, fintech, CFA Institute Code of Ethics, Standards I–VII, and GIPS Standards).",
+      "disclaimer": "Independent, unofficial CFA Level I (Chartered Financial Analyst) exam preparation. Not affiliated with, endorsed by, or sponsored by CFA Institute. CFA and Chartered Financial Analyst are registered trademarks owned by CFA Institute. Practice scores are not official CFA Program exam results or professional investment credentials.",
+      "credentialOwner": "CFA Institute — Independent Unofficial Preparation",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CFA Level I Program Curriculum Core Foundations (4-Domain Blueprint)",
+      "blueprintEffective": "CFA Program Level I Curriculum (2025–2026), US GAAP (FASB ASC), IFRS, & GIPS Standards",
+      "officialBlueprintUrl": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "applied-investment-analysis-vignette"
+      ],
+      "packUrl": "./test_prep/cfa_level_1_foundation_pilot.json",
+      "sha256": "2ba177e98048c5247ce88041aed9934f88f838162060425fa5bc176b9b5559f8",
+      "learningLibraryUrl": "./test_prep/cfa_level_1_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/cfa_level_1_foundation_pilot_qa.json",
+      "learningLibrarySha256": "8114d6f1623d02f2fbb22d482f2f0004d04aef8f3847999764de212f8d2067a2",
+      "nativeQaSha256": "3a96eb9758df313e2886b223df4f3d358b6b620d92ba97ddb8e038b6db14f23c"
+    },
+    {
+      "id": "isc2-ccsp-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ISC2 Certified Cloud Security Professional (CCSP) — Cloud Architecture, Infrastructure, Application & Operations Security Suite",
+      "shortTitle": "ISC2 CCSP",
+      "description": "Independent 300-item ISC2 Certified Cloud Security Professional (CCSP) exam preparation bank and native study library covering Cloud Concepts, Architecture & Data Security; Cloud Platform & Infrastructure Security; Cloud Application Security; and Cloud Security Operations, Legal, Risk & Compliance.",
+      "disclaimer": "Independent, unofficial ISC2 Certified Cloud Security Professional (CCSP) exam preparation. Not affiliated with or endorsed by ISC2, Inc. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "ISC2 (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ISC2 Certified Cloud Security Professional (CCSP) Cloud Security Architecture & Governance Blueprint",
+      "blueprintEffective": "ISC2 CCSP Exam Outline (6 Official Domains Mapped to 4 Integrated Study Units)",
+      "officialBlueprintUrl": "https://www.isc2.org/certifications/ccsp",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "ccsp-cloud-security-scenario"
+      ],
+      "packUrl": "./test_prep/isc2_ccsp_foundation_pilot.json",
+      "sha256": "6aeef5d6b538a57d2b5ae629dad77653800a289928c712e2f8528a0985d6e1bd",
+      "learningLibraryUrl": "./test_prep/isc2_ccsp_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/isc2_ccsp_foundation_pilot_qa.json",
+      "learningLibrarySha256": "083761c7a1c48e3d4fc4db7ea6f3b5e3d4e88e67f305e1bc03dcc3edbbb06115",
+      "nativeQaSha256": "6873c903840857a28b8c01d84ac7aea01387444a0edfac682e42a11855ce4cf7"
+    },
+    {
+      "id": "ardms-spi-ultrasound-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ARDMS SPI (Sonography Principles & Instrumentation) — Practice & Study Suite",
+      "shortTitle": "ARDMS SPI Ultrasound",
+      "description": "Independent 300-item ARDMS Sonography Principles & Instrumentation (SPI) practice bank and native study library covering Acoustic Physics, Pulsed Sound & Tissue Interaction, Ultrasound Transducers, Beam Geometry & Resolution, Pulse-Echo Instrumentation, Display Modes & Artifacts, and Doppler Hemodynamics, Quality Assurance & Bioeffects/ALARA.",
+      "disclaimer": "Independent, unofficial ARDMS Sonography Principles & Instrumentation (SPI) exam preparation. Not affiliated with or endorsed by the American Registry for Diagnostic Medical Sonography (ARDMS), Inteleos, Pearson VUE, AIUM, FDA, CDC, NIST, or OSHA. Practice results are not official certification scores or clinical diagnostic advice.",
+      "credentialOwner": "American Registry for Diagnostic Medical Sonography — ARDMS / Inteleos (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ARDMS SPI 4-Domain Core Blueprint — Acoustic Physics & Tissue Interaction, Ultrasound Transducers & Resolution, Pulse-Echo Instrumentation & Artifacts, Doppler Hemodynamics, QA & Bioeffects/ALARA",
+      "blueprintEffective": "ARDMS Sonography Principles & Instrumentation (SPI) Examination Content Outline, AIUM Acoustic Output & Quality Assurance Standards, FDA Diagnostic Ultrasound Marketing Clearance Guidance (510(k)), CDC Transducer Disinfection Guidelines, NIST Acoustic Metrology Standards & OSHA Workplace Safety Guidance",
+      "officialBlueprintUrl": "https://www.ardms.org/get-certified/spi/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "ardms-spi-ultrasound-physics-scenario"
+      ],
+      "packUrl": "./test_prep/ardms_spi_ultrasound_foundation_pilot.json",
+      "sha256": "4df9c5a45f78a5254b4ff26a886d7428c67b5a4730713d065a1c0e6497e63195",
+      "learningLibraryUrl": "./test_prep/ardms_spi_ultrasound_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ardms_spi_ultrasound_foundation_pilot_qa.json",
+      "learningLibrarySha256": "539308aca0aa75d1d44ca602d49e319d0366f7a2c4d88cbb54cebd245de74a7c",
+      "nativeQaSha256": "0e1a25741043a832adf165476e2b058c01da2815b5dc6e9856b84472a70ddb05"
+    },
+    {
+      "id": "ncees-fe-engineering-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NCEES FE Engineering (Fundamentals of Engineering — Core Foundations) Comprehensive Preparation Suite",
+      "shortTitle": "NCEES FE Engineering",
+      "description": "Independent 300-item NCEES FE Engineering (Fundamentals of Engineering — Core Foundations) practice bank and native study library covering Engineering Mathematics, Probability, Statistics & Ethics (analytic geometry, vectors, dot/cross products, lines/planes, differential and integral calculus, optimization, L'Hopital's rule, centroids, 1st/2nd-order differential equations, linear algebra matrices/determinants/eigenvalues, numerical methods, probability, combinatorics, normal/binomial/Poisson distributions, confidence intervals, linear regression, and NCEES engineering ethics/licensure), Engineering Economics, Statics, Dynamics & Mechanics of Materials (time value of money P/F/A factors, benefit-cost ratio, breakeven, inflation, straight-line/MACRS depreciation, 2D/3D equilibrium, moments, friction, trusses, frames, centroids, area moments of inertia, parallel-axis theorem, radius of gyration, kinematics, Newton's laws, work-energy, impulse-momentum, rotational kinetics, axial stress/strain, Poisson's ratio, torsion, beam shear/moment/bending, Euler column buckling, and Mohr's circle), Fluid Mechanics, Thermodynamics & Heat Transfer (hydrostatic pressure, manometers, submerged gates, buoyancy, continuity, Bernoulli's equation, momentum jet forces, Pitot/Venturi meters, Reynolds number, Darcy-Weisbach head loss, pump power, Manning's equation, first/second laws, ideal gas, Carnot efficiency, Rankine/Brayton/refrigeration cycles, Fourier conduction, thermal resistance networks, Newton convection, and Stefan-Boltzmann radiation), and Electrical Circuits, Materials Science & Civil/Environmental Core (DC Ohm's/Kirchhoff's/Thevenin/Norton/max power transfer, AC RC/RL time constants, impedance, phasors, power factor, three-phase power, stress-strain curves, crystal structures BCC/FCC/HCP, phase diagrams, heat treatment, corrosion, differential leveling, horizontal curves, effective stress, shear/moment envelopes, mass balance, BOD decay, hardness/pH, sedimentation overflow rate, and environmental standards).",
+      "disclaimer": "Independent, unofficial NCEES FE Engineering (Fundamentals of Engineering) exam preparation. Not affiliated with, endorsed by, or sponsored by the National Council of Examiners for Engineering and Surveying (NCEES). FE and NCEES are registered trademarks owned by NCEES. Practice scores are not official NCEES exam results or Engineer-in-Training (EIT/EI) certification credentials.",
+      "credentialOwner": "NCEES — Independent Unofficial Preparation",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NCEES Fundamentals of Engineering (FE) Core Foundations (4-Domain Blueprint)",
+      "blueprintEffective": "NCEES FE Reference Handbook & Exam Specifications (Other Disciplines / Civil / Mechanical Core)",
+      "officialBlueprintUrl": "https://ncees.org/exams/fe-exam/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "applied-engineering-handbook-problem"
+      ],
+      "packUrl": "./test_prep/ncees_fe_engineering_foundation_pilot.json",
+      "sha256": "78308daea2205375762352b1e8e346d6a301ddefc351ad983c38fec53242172e",
+      "learningLibraryUrl": "./test_prep/ncees_fe_engineering_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ncees_fe_engineering_foundation_pilot_qa.json",
+      "learningLibrarySha256": "2ca6894c442d39b45888aab83fac44de59ac20d11c290df23d5d2ef26259269b",
+      "nativeQaSha256": "19da62ec2cbe97d9659dbb1861a15cdd14cac27dab9b5f0edca2da89f70817f2"
+    },
+    {
+      "id": "isaca-cisa-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ISACA Certified Information Systems Auditor (CISA) — Auditing Process, Systems Acquisition, Operations Resilience & Asset Protection Suite",
+      "shortTitle": "ISACA CISA",
+      "description": "Independent 300-item ISACA Certified Information Systems Auditor (CISA) exam preparation bank and native study library covering Information Systems Auditing Process & IT Governance; Information Systems Acquisition, Development & Implementation; Information Systems Operations & Business Resilience; and Protection of Information Assets.",
+      "disclaimer": "Independent, unofficial ISACA Certified Information Systems Auditor (CISA) exam preparation. Not affiliated with, endorsed by, or sponsored by ISACA (Information Systems Audit and Control Association). Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "ISACA (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ISACA Certified Information Systems Auditor (CISA) IT Audit, Assurance & Governance Blueprint",
+      "blueprintEffective": "ISACA CISA Exam Content Outline (5 Official Domains Integrated into 4 Study Units), ISACA ITAF & COBIT 2019",
+      "officialBlueprintUrl": "https://www.isaca.org/credentialing/cisa",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "cisa-it-audit-assurance-scenario"
+      ],
+      "packUrl": "./test_prep/isaca_cisa_foundation_pilot.json",
+      "sha256": "7d17d1eada79963f8d40adee19ebec3efd36505eb4320223f021fb1e07b54b17",
+      "learningLibraryUrl": "./test_prep/isaca_cisa_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/isaca_cisa_foundation_pilot_qa.json",
+      "learningLibrarySha256": "12d7dec2eb730bfc67217090ed65a0dbfa4e4241da43e7c484acbc119d70bf2a",
+      "nativeQaSha256": "8ba61fa63654b184866cc3e4fbd3b8a75067b57b07e7ca7bb9a88acd82e346e9"
+    },
+    {
+      "id": "arrt-radiography-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "ARRT Radiography (R) — Radiologic Technologist Practice & Study Suite",
+      "shortTitle": "ARRT Radiography (R)",
+      "description": "Independent 300-item ARRT Radiography (R) practice bank and native study library covering Patient Care, Ethics & Contrast Administration, Radiation Physics, Radiobiology & Radiation Protection, Image Production, Exposure & Digital Equipment Operation, and Radiographic Procedures & Image Evaluation.",
+      "disclaimer": "Independent, unofficial ARRT Radiography (R) exam preparation. Not affiliated with or endorsed by the American Registry of Radiologic Technologists (ARRT), Pearson VUE, ASRT, ACR, FDA, CDC, OSHA, or NIST. Practice results are not official certification scores or clinical medical advice.",
+      "credentialOwner": "American Registry of Radiologic Technologists — ARRT (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "ARRT Radiography (R) 4-Domain Core Blueprint — Patient Care, Ethics & Contrast Administration, Radiation Physics, Radiobiology & Radiation Protection, Image Production, Exposure & Digital Equipment Operation, Radiographic Procedures & Image Evaluation",
+      "blueprintEffective": "ARRT Radiography Examination Content Specifications, ARRT Standards of Ethics, ASRT Practice Standards for Medical Imaging and Radiation Therapy, ACR Manual on Contrast Media & Practice Parameters, FDA Diagnostic X-Ray Performance Standards (21 CFR 1020), CDC Infection Control Guidelines, OSHA Ionizing Radiation & Bloodborne Pathogens Standards & NIST Radiation Metrology",
+      "officialBlueprintUrl": "https://www.arrt.org/pages/earn-arrt-credentials/credential-options/radiography",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "arrt-radiography-clinical-scenario"
+      ],
+      "packUrl": "./test_prep/arrt_radiography_foundation_pilot.json",
+      "sha256": "c2a9b09a09dc3722cdb4da889bc827c67209e00dc2a2b2a39f035b98e6659366",
+      "learningLibraryUrl": "./test_prep/arrt_radiography_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/arrt_radiography_foundation_pilot_qa.json",
+      "learningLibrarySha256": "fcb044a36effb6ff18dec4310ce343e7938d1e4aecae936181416fd5a0ae2635",
+      "nativeQaSha256": "d327c09bb89694c6722f99cc98136aef7d44eb2ed155d6c4c37ec96a4e2e32ed"
     }
   ]
 }

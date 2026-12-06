@@ -118,7 +118,9 @@ describe('protected Dynamic Assessment boundary', () => {
   it('requires deployment approval before creating an outbound AI review', async () => {
     const fixture = createDaWorkspaceFixture(React, { approved: false });
     const h = await adapter(fixture);
-    const createGate = vi.spyOn(window.AlloModules.IdentifierRedaction, 'createSensitivePromptGate');
+    // The redaction API is frozen, so it cannot be spied in place; swap in a wrapped copy (afterEach restores it).
+    const createGate = vi.fn(reviewApi.createSensitivePromptGate);
+    window.AlloModules.IdentifierRedaction = { ...reviewApi, createSensitivePromptGate: createGate };
     await expect(h.assessment.callGemini('Clinical observation')).rejects.toThrow('Deployment approval');
     expect(createGate).not.toHaveBeenCalled();
     expect(h.host.callGemini).not.toHaveBeenCalled();

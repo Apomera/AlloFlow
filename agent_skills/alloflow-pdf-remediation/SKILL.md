@@ -136,9 +136,11 @@ installed connector's local tools.
    correction then shows as a word of the reading to confirm before release.
    Wording of a born-digital PDF cannot change: a paragraph the person adds is left
    out of the PDF's tags, and reworded or shortened printed text makes the PDF fail
-   its own check, so none is delivered (put the printed wording back). Scans are
-   refused, and the result is always marked for review (the AI review is not repeated
-   on the edits). If the person does not approve, do not call `pdf_finalize_edited_html` at all.
+   its own check, so none is delivered (put the printed wording back). Scanned PDFs
+   without `report_path` (and its saved `<name>-scan-reading.json`) are refused; with
+   `report_path`, approved spelling corrections align onto the scan's word boxes. The
+   result is always marked for review (the AI review is not repeated on the edits). If
+   the person does not approve, do not call `pdf_finalize_edited_html` at all.
    If they marked up the PDF instead (highlights, sticky notes, text boxes), call
    `pdf_read_annotations` with the PDF and the accessible HTML (and `report_path` for a
    scan): it lists each comment, the words it marks and the element id. The comments are

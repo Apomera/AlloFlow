@@ -460,6 +460,7 @@ describe('Wave 64 — STEM Lab Balanced Forces & Simple Machines (stem_forces_le
     const bundleBytes = new Uint8Array(await downloads[downloads.length - 1].blob.arrayBuffer());
     const bundleFiles = readZipMap(bundleBytes);
     expect(Object.keys(bundleFiles).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
@@ -638,6 +639,7 @@ describe('Wave 64 — SEL Step-by-Step Task Breakdown / "Chunk It" Checklist (se
     const bundleBytes = new Uint8Array(await downloads[downloads.length - 1].blob.arrayBuffer());
     const bundleFiles = readZipMap(bundleBytes);
     expect(Object.keys(bundleFiles).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-SEL-Packet.html',
       '02-SEL-Handout-Printable.html',
       '03-SEL-Handout-Editable.docx',

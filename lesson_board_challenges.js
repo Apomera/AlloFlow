@@ -41,7 +41,9 @@ export function assignChallenge(node, value, item, destination) {
 }
 export function challengeFeedback(node, value) {
   if (!challengeValidValue(node, value)) return null;
-  const answer = node[challengeAnswerField(node)], entries = value.split(',').map((part, index) => ({ item: node.items[index], target: challengeTargets(node)[Number(part)], correct: Number(part) === answer[index] }));
+  const answer = node[challengeAnswerField(node)];
+  if (!Array.isArray(answer) || answer.length !== node.items?.length) return null;
+  const entries = value.split(',').map((part, index) => ({ item: node.items[index], target: challengeTargets(node)[Number(part)], correct: Number(part) === answer[index] }));
   return { entries, correct: entries.filter(entry => entry.correct).length, total: entries.length };
 }
 

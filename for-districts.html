@@ -51,6 +51,59 @@
       "audience": { "@type": "EducationalAudience", "educationalRole": "administrator" }
     }
     </script>
+    <style>
+        /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(header.section, main > section.section, main > .section, .jump-nav) {
+            background: var(--site-bg) !important;
+            background-image: none !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.jump-pill, main .card, main :is(div, p)[style*="background:#fff"], main :is(div, p)[style*="background: #fff"], main :is(div, p)[style*="background:#f8fafc"], main :is(div, p)[style*="background:#f1f5f9"], main :is(div, p)[style*="background:#eef2ff"], main :is(div, p)[style*="background:#ecfeff"], main :is(div, p)[style*="background:#fef3c7"], main :is(div, p)[style*="background:linear-gradient"], main table, main tbody td, main tbody th) {
+            background: var(--site-surface) !important;
+            background-image: none !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(main thead th, main code, main pre) {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(header.section h1, main h2, main h3, main h4, main .card h3, main .card strong, main li strong, main td strong, main p strong, main div[style*="color:#0f172a"], main div[style*="color:#1e293b"], main div[style*="color:#92400e"], main p[style*="color:#92400e"], main span[style*="color:#0f172a"], main span[style*="color:#1e293b"]) {
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(header.section p, main p, main li, main td, main span[style*="color:#475569"], main span[style*="color:#334155"]) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(header.section a:not(.btn-primary):not(.btn-secondary), main a:not(.btn-primary):not(.btn-secondary):not(.jump-pill), main div[style*="color:#047857"], main div[style*="color:#7c3aed"], main div[style*="color:#3730a3"], main div[style*="color:#0f766e"], main div[style*="color:#2563eb"], main div[style*="color:#db2777"], main div[style*="color:#1d4ed8"], main div[style*="color:#0e7490"], main span[style*="color:#047857"], main span[style*="color:#7c3aed"], main span[style*="color:#3730a3"], main span[style*="color:#0f766e"], main span[style*="color:#2563eb"], main span[style*="color:#db2777"], main span[style*="color:#1d4ed8"], main span[style*="color:#0e7490"], main p[style*="color:#047857"], main p[style*="color:#3730a3"], main p[style*="color:#0f766e"]) {
+            color: var(--site-link) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.btn-primary, main .btn-primary) {
+            background: var(--site-btn-bg) !important;
+            color: var(--site-btn-fg) !important;
+            border-color: var(--site-btn-bg) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.btn-secondary, header .btn-secondary, main .btn-secondary) {
+            background: var(--site-btn-sec-bg) !important;
+            color: var(--site-btn-sec-fg) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.jump-pill, main .card, main table, .btn-primary, .btn-secondary) {
+            border-width: 2px !important;
+            transition: none !important;
+        }
+        @media (prefers-contrast: more) {
+            .jump-pill, main .card, main table { border-width: 2px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .reveal, .jump-pill, .btn-primary, .btn-secondary { transition: none !important; animation: none !important; }
+        }
+        @media (forced-colors: active) {
+            .jump-pill, main .card, main table, .btn-primary, .btn-secondary { border-color: CanvasText; }
+            .jump-pill:focus-visible, main a:focus-visible, button:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
+    </style>
 </head>
 
 <body>

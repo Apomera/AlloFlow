@@ -53,6 +53,75 @@
       "about": { "@id": "https://apomera.github.io/AlloFlow/#software" }
     }
     </script>
+    <style>
+        /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-hero, .promo-section) {
+            background: var(--site-bg) !important;
+            background-image: none !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .pipeline li, .release-note) {
+            background: var(--site-surface) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.checksum, .status-chip, .status-ready, .status-future, .pipeline-note) {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(main h1, main h2, main h3, main h4, main strong, .promo-proof-list strong) {
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-hero-lede, .promo-proof-list li, .purpose-card p, .evidence-card p, .path-card p, .download-card p, .boundary-panel p, .boundary-panel li, .pipeline p, .promo-section-head p) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-kicker, main a:not(.promo-button):not(.promo-button-secondary):not(.btn-primary):not(.btn-secondary), main [style*="color:#0f766e"]) {
+            color: var(--site-link) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-button {
+            background: var(--site-btn-bg) !important;
+            color: var(--site-btn-fg) !important;
+            border-color: var(--site-btn-bg) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-button-secondary {
+            background: var(--site-btn-sec-bg) !important;
+            color: var(--site-btn-sec-fg) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .deadline-panel {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-top: 1px solid var(--site-border) !important;
+            border-bottom: 1px solid var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .deadline-date {
+            background: var(--site-surface) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.deadline-panel p, .deadline-date span, .deadline-date p) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.deadline-panel h2, .deadline-date strong) {
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .deadline-date, .status-chip, .promo-button, .promo-button-secondary) {
+            border-width: 2px !important;
+            transition: none !important;
+        }
+        @media (prefers-contrast: more) {
+            .promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .deadline-date { border-width: 2px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .promo-button, .promo-button-secondary { transition: none !important; }
+        }
+        @media (forced-colors: active) {
+            .promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .deadline-date { border-color: CanvasText; }
+            main a:focus-visible, button:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
+    </style>
 </head>
 
 <body class="promo-page">

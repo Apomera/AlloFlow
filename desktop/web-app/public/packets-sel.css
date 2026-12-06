@@ -66,6 +66,82 @@
   .starter-card, .paper-sel-fold > summary::before { transition: none; }
 }
 
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+html[data-theme="warm"] .paper-sel-fold,
+html[data-reading-theme="warm"] .paper-sel-fold,
+html[data-theme="sepia"] .paper-sel-fold,
+html[data-reading-theme="sepia"] .paper-sel-fold,
+html[data-theme="dim"] .paper-sel-fold,
+html[data-reading-theme="dim"] .paper-sel-fold,
+html[data-theme="dark"] .paper-sel-fold,
+html[data-reading-theme="dark"] .paper-sel-fold,
+html[class~="theme-dark"] .paper-sel-fold,
+html[data-theme="warm"] .paper-sel-sheet,
+html[data-reading-theme="warm"] .paper-sel-sheet,
+html[data-theme="sepia"] .paper-sel-sheet,
+html[data-reading-theme="sepia"] .paper-sel-sheet,
+html[data-theme="dim"] .paper-sel-sheet,
+html[data-reading-theme="dim"] .paper-sel-sheet,
+html[data-theme="dark"] .paper-sel-sheet,
+html[data-reading-theme="dark"] .paper-sel-sheet,
+html[class~="theme-dark"] .paper-sel-sheet,
+html[data-theme="dark"] .print-preview,
+html[data-reading-theme="dark"] .print-preview,
+html[class~="theme-dark"] .print-preview {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] .starter-tag,
+html[data-reading-theme="dark"] .starter-tag,
+html[class~="theme-dark"] .starter-tag {
+  background: var(--bg);
+  color: var(--accent);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="contrast"] .starter-card[aria-pressed="true"],
+html[data-reading-theme="highContrast"] .starter-card[aria-pressed="true"],
+html[class~="theme-contrast"] .starter-card[aria-pressed="true"] {
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+html[data-theme="contrast"] .starter-card:hover,
+html[data-reading-theme="highContrast"] .starter-card:hover,
+html[class~="theme-contrast"] .starter-card:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+html[data-theme="contrast"] .starter-tag,
+html[data-reading-theme="highContrast"] .starter-tag,
+html[class~="theme-contrast"] .starter-tag,
+html[data-theme="contrast"] .print-preview,
+html[data-reading-theme="highContrast"] .print-preview,
+html[class~="theme-contrast"] .print-preview,
+html[data-theme="contrast"] .print-preview-box,
+html[data-reading-theme="highContrast"] .print-preview-box,
+html[class~="theme-contrast"] .print-preview-box {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  .starter-card[aria-pressed="true"] {
+    border: 3px solid var(--accent);
+    box-shadow: none;
+  }
+  .starter-card, .print-preview, .print-preview-box, .paper-sel-fold, .paper-sel-sheet, .paper-sel-card, .paper-sel-ft-box, .paper-sel-box, .paper-sel-breath-step, .paper-sel-chips li {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+}
+
 @media (forced-colors: active) {
   .starter-card[aria-pressed="true"] { border: 2px solid Highlight; }
   .print-preview, .print-preview-box, .paper-sel-fold, .paper-sel-sheet, .paper-sel-card, .paper-sel-ft-box, .paper-sel-box, .paper-sel-breath-step, .paper-sel-chips li { border-color: CanvasText; }
@@ -80,6 +156,6 @@
   .sheet { border: 0; padding: 0; margin: 0; background: #ffffff; }
   .print-preview { border: 2px solid #000000; break-inside: avoid; }
   .paper-sel-sheet[data-ready="1"] { display: block !important; border: 0; padding: 0; margin: 0; background: #ffffff; color: #000000; }
-  .paper-sel-title, .paper-sel-fields, .paper-sel-cut-note, .paper-sel-card-title, .paper-sel-ft-kicker, .paper-sel-ft-val, .paper-sel-ft-arrow, .paper-sel-checklist, .paper-sel-breath-step, .paper-sel-chips li, .paper-sel-meta, .paper-sel-rounds { color: #000000 !important; }
+  .print-preview-kicker, .paper-sel-title, .paper-sel-fields, .paper-sel-cut-note, .paper-sel-card-title, .paper-sel-ft-kicker, .paper-sel-ft-val, .paper-sel-ft-arrow, .paper-sel-checklist, .paper-sel-breath-step, .paper-sel-chips li, .paper-sel-meta, .paper-sel-rounds { color: #000000 !important; }
   .paper-sel-header, .paper-sel-card, .paper-sel-ft-box, .paper-sel-box, .paper-sel-line, .paper-sel-breath-step, .paper-sel-chips li, .paper-sel-write-line { border-color: #000000; background: #ffffff; }
 }

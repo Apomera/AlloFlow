@@ -134,7 +134,7 @@ var AlloNarrationText = (() => {
       }
     });
   }
-  var _ALLO_TEACHER_ONLY_SEL = ".teacher-view, [data-allo-teacher-only], [data-teacher-only], .teacher-only, .answer-key, .alloflow-teacher-copy-banner, .alloflow-cs-answer-key, .alloflow-glossary-worksheet-key, .alloflow-math-solution, .alloflow-fluency-key, .alloflow-teacher-plan, .alloflow-teacher-annotations, .alloflow-teacher-annotations-by-resource, .alloflow-gm-check-btn, .alloflow-gm-feedback, .alloflow-match-check-btn, .alloflow-match-feedback, .alloflow-teacher-notes, .alloflow-rubric-key, .alloflow-model-answer, .alloflow-sample-response, .alloflow-scoring-guide, #alloflow-interactive-object-profile, [data-teacher-note], [data-answer-key]";
+  var _ALLO_TEACHER_ONLY_SEL = ".teacher-view, [data-allo-teacher-only], [data-teacher-only], .teacher-only, .answer-key, .alloflow-teacher-copy-banner, .alloflow-cs-answer-key, .alloflow-glossary-worksheet-key, .alloflow-venn-completed-reference, .alloflow-math-solution, .alloflow-fluency-key, .alloflow-teacher-plan, .alloflow-teacher-annotations, .alloflow-teacher-annotations-by-resource, .alloflow-quiz-feedback, .alloflow-quiz-explanation-reveal, .alloflow-qa-reveal, .memory-aid-coach-hint, .alloflow-dbq-thesis-starter, .alloflow-math-reveal-all, .alloflow-glossary-reveal-all, .alloflow-gm-check-btn, .alloflow-gm-feedback, .alloflow-match-check-btn, .alloflow-match-feedback, .alloflow-teacher-notes, .alloflow-rubric-key, .alloflow-model-answer, .alloflow-sample-response, .alloflow-scoring-guide, #alloflow-interactive-object-profile, [data-teacher-note], [data-answer-key]";
   function _alloLinearizeSpeechMath(mathEl) {
     if (!mathEl) return "";
     const cleanSp = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
@@ -357,7 +357,8 @@ var AlloNarrationText = (() => {
           }
           return;
         }
-        const say = capText || (isPres ? "" : alt);
+        const cleanAlt = isPres ? "" : alt;
+        const say = capText && cleanAlt && cleanAlt.replace(/\s+/g, " ").toLowerCase() !== capText.replace(/\s+/g, " ").toLowerCase() ? capText + ". " + cleanAlt : capText || cleanAlt;
         const replacement = doc.createTextNode(say ? "Image: " + say + ". " : "");
         if (cap) cap.remove();
         img.replaceWith(replacement);
@@ -401,6 +402,25 @@ var AlloNarrationText = (() => {
         span.textContent = (idx > 0 ? ", " : " ") + (btn.textContent || "").trim();
         btn.replaceWith(span);
       });
+    });
+    doc.querySelectorAll(".alloflow-cloze-wordbank, .alloflow-sf-wordbank, .alloflow-cloze-bank, .alloflow-sf-bank").forEach((wrap) => {
+      Array.from(wrap.querySelectorAll("button.alloflow-cloze-chip, button.alloflow-sf-chip")).forEach((btn, idx) => {
+        const span = doc.createElement("span");
+        span.className = "alloflow-wordbank-chip-text";
+        span.textContent = (idx > 0 ? ", " : "") + (btn.textContent || "").replace(/^\+\s*/, "").trim();
+        btn.replaceWith(span);
+      });
+    });
+    doc.querySelectorAll("button.alloflow-cloze-chip, button.alloflow-sf-chip").forEach((btn) => {
+      const span = doc.createElement("span");
+      span.className = "alloflow-wordbank-chip-text";
+      span.textContent = (btn.textContent || "").replace(/^\+\s*/, "").trim();
+      btn.replaceWith(span);
+    });
+    doc.querySelectorAll("button.alloflow-mindmap-toggle").forEach((btn) => {
+      const p = doc.createElement("p");
+      p.textContent = (btn.textContent || "").replace(/\s+/g, " ").trim();
+      btn.replaceWith(p);
     });
     doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
     doc.querySelectorAll("[style]").forEach((node) => {

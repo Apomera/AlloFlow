@@ -69,8 +69,8 @@
     return lesson;
   }
   function makeLesson(spec) {
-    var items = spec.practice.map(function (p, i) { return Object.assign({}, p, { id: spec.activity + '-p' + i, practice: true }); })
-      .concat(spec.problems.map(function (p, i) { return Object.assign({}, p, { id: spec.activity + '-' + i }); }));
+    var items = (Array.isArray(spec.practice) ? spec.practice : []).map(function (p, i) { return Object.assign({}, p, { id: spec.activity + '-p' + i, practice: true }); })
+      .concat((Array.isArray(spec.problems) ? spec.problems : []).map(function (p, i) { return Object.assign({}, p, { id: spec.activity + '-' + i }); }));
     var check = { measure: spec.measure, scoreUnit: spec.unit, scoringVersion: spec.scoringVersion, formVersion: spec.formVersion, allowSkip: !!spec.allowSkip };
     if (spec.grade) check.grade = spec.grade;
     // Untimed (an accommodation): the form's clock is taken away. usualTimeLimitS is the form's own limit, so the
@@ -143,7 +143,7 @@
       if (op === 'add') ans = target - num;
       else if (op === 'sub') ans = num - target;
       else if (op === 'mul') ans = num !== 0 && target % num === 0 ? target / num : null;
-      else if (op === 'div') ans = target !== 0 && num % target === 0 ? num / target : null;
+      else if (op === 'div') ans = num !== 0 && target !== 0 && num % target === 0 ? num / target : null;
     } else if (leftBlank) {
       op = OPS[leftBlank[1]];
       num = Number(leftBlank[2]);
@@ -356,7 +356,8 @@
     if (anyQd && !allQd) throw new Error('Do not mix Quantity Discrimination (e.g. 38 vs 83) with typed problems in the same check.');
     if (allQd) {
       var mQd = MEASURES.quantity_discrimination;
-      var qdPractice = o.practice === false ? [] : (Array.isArray(o.practice) ? practice : sampleFor(problems, 'quantity_discrimination'));
+      var qdSample = sampleFor(problems, 'quantity_discrimination');
+      var qdPractice = o.practice === false ? [] : (Array.isArray(o.practice) ? practice : (Array.isArray(qdSample) ? qdSample : (qdSample ? [qdSample] : [])));
       return makeLesson({ lessonId: 'qd-custom-' + fnv(JSON.stringify(problems)), title: text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Quantity Discrimination check', form: 'custom',
         activity: 'quantity_discrimination', name: mQd.name, measure: mQd.code, unit: mQd.unit, scoringVersion: mQd.scoringVersion, formVersion: 1,
         timeLimitS: limit, allowSkip: o.allowSkip === true, practice: qdPractice, problems: problems });
@@ -1201,7 +1202,9 @@
       'a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #000;outline-offset:2px}',
       '@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}',
       '@media(forced-colors:active){.cbm-badge,.cbm-dir,.ran-practice,.stim-cell,.ex-cue,.ex-table th,.ex-table td,.ex-legend,.ex-box,.ex-score,.ex-comp{border-color:CanvasText}}',
+      '.af-credit{max-width:185mm;margin:10px auto 0;padding-top:4px;border-top:1px solid #000;text-align:center;font-size:8.5pt;color:#000}',
     ].join('\n');
+    var includeAttribution = o.includeAttribution !== false;
 
     var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n'
@@ -1239,7 +1242,9 @@
       + '</div>\n'
       + '  <p class="ex-formula">' + scoreFormula + '</p>\n'
       + (compHtml ? '  ' + compHtml + '\n' : '')
-      + '</section>\n</body>\n</html>';
+      + '</section>\n'
+      + (includeAttribution ? '<footer class="af-credit" data-af-credit>Made free with AlloFlow &middot; make your own at alloflow.dev</footer>\n' : '')
+      + '</body>\n</html>';
 
     var gradeSlug = resolved.grade.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     var filename = 'cbm-' + k.toLowerCase() + '-g' + gradeSlug + '-' + resolved.form + '-examiner-sheet.html';
@@ -1293,7 +1298,9 @@
     if (attempted === 0 && k === 'RAN') attempted = totalCount;
     var correct = Math.max(0, attempted - errors);
     var elapsedRaw = Number(o.elapsedS);
-    var elapsedS = isFinite(elapsedRaw) && elapsedRaw > 0 ? Math.round(elapsedRaw) : (meta.timeLimitS || 60);
+    var elapsedS = isFinite(elapsedRaw) && elapsedRaw > 0
+      ? (k === 'RAN' ? Math.max(0.1, Math.round(elapsedRaw * 10) / 10) : Math.max(1, Math.round(elapsedRaw)))
+      : (meta.timeLimitS || 60);
     var accuracyPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
 
     var prorated = false;

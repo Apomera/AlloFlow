@@ -52,14 +52,14 @@
     splitLines(text).slice(0, 40).forEach(function (line) {
       var parts = line.split('|').map(function (p) { return p.trim(); });
       var en = parts[0] || '';
-      if (!en) return;
+      if (!en || en === '__proto__' || en === 'constructor' || en === 'prototype') return;
       var translations = {};
       parts.slice(1).forEach(function (pair) {
         var idx = pair.indexOf(':');
         if (idx > 0) {
           var code = pair.slice(0, idx).trim().toLowerCase();
           var val = pair.slice(idx + 1).trim();
-          if (code && val) translations[code] = val;
+          if (/^[a-z]{2,8}$/.test(code) && code !== '__proto__' && code !== 'constructor' && code !== 'prototype' && val) translations[code] = val;
         }
       });
       if (Object.keys(translations).length) out[en] = translations;
@@ -430,6 +430,7 @@
       wsEasier: false,
       wsFont: 'arial',
       wsPageSize: 'letter',
+      wsReflection: false,
       circuit: {
         topology: cir.items[0].topology,
         voltage: cir.items[0].voltage,
@@ -443,9 +444,11 @@
         unit: dat.unit || '',
         csvText: dat.datasetCsv || '',
         qsText: formatDataQuestions(dat.items),
+        stretchItems: dat.stretchItems || [],
       },
       geometry: {
         qsText: formatGeometryTasks(geo.items),
+        stretchItems: geo.stretchItems || [],
       },
       forces: {
         qsText: frc ? formatForcesTasks(frc.items) : '',
@@ -475,10 +478,12 @@
         unit: starter.unit || '',
         csvText: starter.datasetCsv || '',
         qsText: formatDataQuestions(starter.items),
+        stretchItems: Array.isArray(starter.stretchItems) ? starter.stretchItems.slice() : [],
       };
     } else if (starter.activity === 'stem_geometry_grid') {
       state.geometry = {
         qsText: formatGeometryTasks(starter.items),
+        stretchItems: Array.isArray(starter.stretchItems) ? starter.stretchItems.slice() : [],
       };
     } else if (starter.activity === 'stem_forces_lever') {
       state.forces = {
@@ -552,6 +557,7 @@
         wsEasier: !!parsed.wsEasier,
         wsFont: wsNormalizeFontFamily(parsed.wsFont),
         wsPageSize: wsNormalizePageSize(parsed.wsPageSize),
+        wsReflection: !!parsed.wsReflection,
         circuit: Object.assign(base.circuit, parsed.circuit || {}),
         data: Object.assign(base.data, parsed.data || {}),
         geometry: Object.assign(base.geometry, parsed.geometry || {}),
@@ -575,11 +581,13 @@
       extra.datasetCsv = state.data.csvText;
       extra.datasetTitle = state.data.datasetTitle || state.title;
       extra.unit = state.data.unit;
+      if (state.data.stretchItems && state.data.stretchItems.length) extra.stretchItems = state.data.stretchItems;
     } else if (act === 'stem_forces_lever') {
       items = parseForcesTasks(state.forces.qsText);
       if (state.forces.stretchItems && state.forces.stretchItems.length) extra.stretchItems = state.forces.stretchItems;
     } else {
       items = parseGeometryTasks(state.geometry.qsText);
+      if (state.geometry.stretchItems && state.geometry.stretchItems.length) extra.stretchItems = state.geometry.stretchItems;
     }
     var mins = Number(state.timeMin);
     var gloss = parseGlossaryText(state.glossaryText);
@@ -624,7 +632,7 @@
         if (String(p[0] || '').toLowerCase() !== 'ramp') continue;
         kind = String(p[2] || 'numeric').toLowerCase();
         ans = String(p[3] || '').trim();
-        choicesRaw = p[5] || '';
+        choicesRaw = p[4] || '';
       } else {
         continue;
       }
@@ -989,20 +997,24 @@
     if (s.indexOf('-') > 0) s = s.split('-')[0];
     return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
   }
-  function wsBilingualPack(langCode) {
+  function wsBilingualPack(langCode, isCheckArg) {
     var code = wsNormalizeBilingualLang(langCode);
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
     var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
     var str = src && src.strings ? src.strings : null;
+    var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
+    var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
     return {
       code: code,
       name: (src && src.name) || (fb && fb.name) || code,
       nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
       dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
       directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
-      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      directionsText: isCheck
+        ? (checkIntro || (fb && fb.directionsText) || '')
+        : ((str && str.intro) || (fb && fb.directionsText) || ''),
       familyNoteHeading: (str && str.family_note_heading) || (fb && fb.familyNoteHeading) || 'Family note',
       familyNote: (str && str.family_note) || (fb && fb.familyNote) || ''
     };
@@ -1086,11 +1098,13 @@
     var fontSel = $('f-ws-font');
     var pageSel = $('f-ws-page-size');
     var keyBox = $('f-paper-stem-key');
+    var reflectBox = $('f-ws-reflection');
     var form = wsNormalizeForm(o.form !== undefined ? o.form : (formSel ? formSel.value : (state && state.wsForm)));
     var easier = o.easier !== undefined ? !!o.easier : (easierBox ? !!easierBox.checked : !!(state && state.wsEasier));
     var fontId = wsNormalizeFontFamily(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.wsFont))));
     var pageSize = wsNormalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.wsPageSize)));
     var answerKey = o.answerKey !== undefined ? !!o.answerKey : (o.answerKeyOn !== undefined ? !!o.answerKeyOn : (!keyBox || !!keyBox.checked));
+    var selfReflection = o.selfReflection !== undefined ? !!o.selfReflection : (reflectBox ? !!reflectBox.checked : !!(state && state.wsReflection));
     var rawLangs = [];
     if (Array.isArray(o.homeLanguages)) rawLangs = o.homeLanguages.slice();
     else if (o.bilingualLang) rawLangs = [o.bilingualLang];
@@ -1101,7 +1115,9 @@
       var norm = wsNormalizeBilingualLang(c);
       if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
     });
-    var bilingualPacks = bilingualLangs.map(wsBilingualPack).filter(Boolean);
+    var resolvedMode = o.mode !== undefined ? o.mode : ((cfg && cfg.mode) || (state && state.mode) || 'practice');
+    var isCheckMode = resolvedMode === 'probe' || resolvedMode === 'check';
+    var bilingualPacks = bilingualLangs.map(function (c) { return wsBilingualPack(c, isCheckMode); }).filter(Boolean);
     var formSeed = o.formSeed != null && String(o.formSeed).trim() !== '' ? String(o.formSeed).trim() : (cfg && cfg.title ? cfg.title : 'stem');
     return {
       form: form,
@@ -1112,6 +1128,7 @@
       font: wsFontEntry(fontId),
       pageSize: pageSize,
       answerKey: answerKey,
+      selfReflection: selfReflection,
       bilingualLangs: bilingualLangs,
       bilingualPacks: bilingualPacks,
       bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
@@ -1394,11 +1411,45 @@
         sheet.appendChild(gWrap);
       }
 
+      function buildPaperAngleSvg(degRaw) {
+        var d = Math.max(5, Math.min(180, Math.round(Number(degRaw) || 45)));
+        var rad = (d * Math.PI) / 180;
+        var vx = 90, vy = 92, len = 66, rArc = 22;
+        var rx = (vx + len * Math.cos(rad)).toFixed(1);
+        var ry = (vy - len * Math.sin(rad)).toFixed(1);
+        var ax = (vx + rArc * Math.cos(rad)).toFixed(1);
+        var ay = (vy - rArc * Math.sin(rad)).toFixed(1);
+        var svgNs = ['http:', '', 'www.w3' + '.org', '2000', 'svg'].join('/');
+        var svg = document.createElementNS(svgNs, 'svg');
+        svg.setAttribute('viewBox', '0 0 180 110');
+        svg.setAttribute('width', '160');
+        svg.setAttribute('height', '98');
+        svg.setAttribute('class', 'paper-stem-angle-svg');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', 'Angle diagram with horizontal base ray and dashed vertical 90-degree reference corner.');
+        var addNode = function (tag, attrs) {
+          var n = document.createElementNS(svgNs, tag);
+          Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+          svg.appendChild(n);
+        };
+        addNode('rect', { x: 1, y: 1, width: 178, height: 108, rx: 6, fill: '#ffffff', stroke: '#808080', 'stroke-width': 1 });
+        addNode('line', { x1: vx, y1: vy, x2: vx, y2: 20, stroke: '#808080', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
+        addNode('rect', { x: vx, y: vy - 10, width: 10, height: 10, fill: 'none', stroke: '#808080', 'stroke-width': 1 });
+        addNode('line', { x1: vx, y1: vy, x2: vx + len, y2: vy, stroke: '#000000', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+        addNode('line', { x1: vx, y1: vy, x2: rx, y2: ry, stroke: '#000000', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+        addNode('path', { d: 'M ' + (vx + rArc) + ' ' + vy + ' A ' + rArc + ' ' + rArc + ' 0 0 0 ' + ax + ' ' + ay, fill: 'none', stroke: '#000000', 'stroke-width': 1.5 });
+        addNode('circle', { cx: vx, cy: vy, r: 3.5, fill: '#000000' });
+        return svg;
+      }
+
       var gqList = el('ol', 'paper-stem-qs');
       items.forEach(function (it, idx) {
         var li = el('li', 'paper-stem-q');
         li.appendChild(el('span', '', it.prompt || ''));
         if (it.geoMode === 'angle' && it.targetType === 'classify_angle') {
+          var diaWrap = el('div', 'paper-stem-angle');
+          diaWrap.appendChild(buildPaperAngleSvg(it.angleDeg));
+          li.appendChild(diaWrap);
           appendPaperChoices(li, it.printChoices || ANGLE_CLASS_CHOICES);
           keyEntries.push('Task ' + (idx + 1) + ': ' + (it.answer || stem.classifyAngleDeg(it.angleDeg)) + ' (' + it.angleDeg + ' deg)');
         } else if (it.geoMode === 'angle') {
@@ -1414,6 +1465,16 @@
         gqList.appendChild(li);
       });
       sheet.appendChild(gqList);
+    }
+
+    if (opts.selfReflection) {
+      var refBox = el('aside', 'ws-self-reflect');
+      refBox.setAttribute('data-self-reflection', 'true');
+      refBox.setAttribute('aria-label', 'Student self-reflection');
+      refBox.appendChild(el('p', 'paper-stem-sub', 'How did this feel?'));
+      refBox.appendChild(el('p', '', '\u2610 Felt confident   \u2610 Needed a little help   \u2610 Want more practice'));
+      refBox.appendChild(el('p', '', 'One thing I noticed or want to ask: ________________________________________'));
+      sheet.appendChild(refBox);
     }
 
     if (keyEntries.length && opts.answerKey) {
@@ -1445,6 +1506,7 @@
       : 'line-height: 1.45;';
     var css = [
       pageRule,
+      ':root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }',
       '* { box-sizing: border-box; }',
       'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
       '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
@@ -1477,8 +1539,15 @@
       '.ws-ans { margin: 6px 0 0; font-weight: 600; }',
       '.ws-key { break-before: page; page-break-before: always; padding-top: 4px; }',
       '.ws-key h2 { margin: 0 0 6px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
-      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #808080; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #000000; }',
       '.ws-key-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }',
+      '.ws-self-reflect { margin: 14px 0 10px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
+      '.ws-self-reflect-head { margin: 0 0 6px; font-size: 0.96em; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.92em; color: #000000; margin-bottom: 8px; }',
+      '.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }',
+      '.ws-checkbox { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #000000; background: #ffffff; }',
+      '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 0.9em; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
@@ -1621,10 +1690,30 @@
         for (var ci = 0; ci < 30; ci++) body.push('<div class="ws-cell"></div>');
         body.push('</div>');
       }
+      function buildAngleSvgString(degRaw) {
+        var d = Math.max(5, Math.min(180, Math.round(Number(degRaw) || 45)));
+        var rad = (d * Math.PI) / 180;
+        var vx = 90, vy = 92, len = 66, rArc = 22;
+        var rx = (vx + len * Math.cos(rad)).toFixed(1);
+        var ry = (vy - len * Math.sin(rad)).toFixed(1);
+        var ax = (vx + rArc * Math.cos(rad)).toFixed(1);
+        var ay = (vy - rArc * Math.sin(rad)).toFixed(1);
+        var svgNs = ['http:', '', 'www.w3' + '.org', '2000', 'svg'].join('/');
+        return '<svg xmlns="' + svgNs + '" viewBox="0 0 180 110" width="160" height="98" class="ws-angle-svg" role="img" aria-label="Angle diagram with horizontal base ray and dashed vertical 90-degree reference corner.">'
+          + '<rect x="1" y="1" width="178" height="108" rx="6" fill="#ffffff" stroke="#808080" stroke-width="1"/>'
+          + '<line x1="' + vx + '" y1="' + vy + '" x2="' + vx + '" y2="20" stroke="#808080" stroke-width="1.5" stroke-dasharray="4 3"/>'
+          + '<rect x="' + vx + '" y="' + (vy - 10) + '" width="10" height="10" fill="none" stroke="#808080" stroke-width="1"/>'
+          + '<line x1="' + vx + '" y1="' + vy + '" x2="' + (vx + len) + '" y2="' + vy + '" stroke="#000000" stroke-width="2.5" stroke-linecap="round"/>'
+          + '<line x1="' + vx + '" y1="' + vy + '" x2="' + rx + '" y2="' + ry + '" stroke="#000000" stroke-width="2.5" stroke-linecap="round"/>'
+          + '<path d="M ' + (vx + rArc) + ' ' + vy + ' A ' + rArc + ' ' + rArc + ' 0 0 0 ' + ax + ' ' + ay + '" fill="none" stroke="#000000" stroke-width="1.5"/>'
+          + '<circle cx="' + vx + '" cy="' + vy + '" r="3.5" fill="#000000"/>'
+          + '</svg>';
+      }
       body.push('<ol class="ws-qs">');
       items.forEach(function (it, idx) {
         body.push('<li class="ws-q"><span class="ws-q-prompt">' + wsEsc(it.prompt || '') + '</span>');
         if (it.geoMode === 'angle' && it.targetType === 'classify_angle') {
+          body.push('<div class="ws-angle-diagram">' + buildAngleSvgString(it.angleDeg) + '</div>');
           body.push(choicesHtml(it.printChoices || ANGLE_CLASS_CHOICES));
           keyEntries.push('Task ' + (idx + 1) + ': ' + (it.answer || stem.classifyAngleDeg(it.angleDeg)) + ' (' + it.angleDeg + ' deg)');
         } else if (it.geoMode === 'angle') {
@@ -1642,6 +1731,18 @@
       body.push('</ol>');
     }
 
+    if (opts.selfReflection) {
+      body.push('<aside class="ws-self-reflect" data-self-reflection="true" aria-label="Student self-reflection">'
+        + '<p class="ws-self-reflect-head">How did this feel?</p>'
+        + '<div class="ws-self-reflect-checks">'
+        + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Felt confident</span>'
+        + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Needed a little help</span>'
+        + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Want more practice</span>'
+        + '</div>'
+        + '<p class="ws-self-reflect-prompt">One thing I noticed or want to ask:</p>'
+        + '<div class="ws-self-reflect-line" aria-label="writing line"></div>'
+        + '</aside>');
+    }
     if (opts.answerKey && keyEntries.length) {
       body.push('<section class="ws-key"><h2>Teacher Answer Key \u2014 ' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</h2>');
       body.push('<p class="ws-key-note">For the teacher \u2014 keep apart from the student copy.</p><ul class="ws-key-list">');
@@ -1652,6 +1753,7 @@
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</title>\n'
       + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
@@ -1663,22 +1765,27 @@
     if (!document || typeof document.createElement !== 'function') return Promise.resolve(false);
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyScriptPromises[file];
+        if (!ok) {
+          delete lazyScriptPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = document.querySelector && document.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
           return;
         }
-        var sc = document.createElement('script');
+        sc = document.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -1723,7 +1830,8 @@
       pageSize: opts.pageSize,
       bilingualLang: opts.bilingualLang,
       bilingual: opts.bilingual,
-      bilingualGlossary: gloss && Object.keys(gloss).length ? gloss : undefined
+      bilingualGlossary: gloss && Object.keys(gloss).length ? gloss : undefined,
+      selfReflection: opts.selfReflection
     };
   }
 
@@ -1917,9 +2025,34 @@
           type: 'questions',
           items: items.map(function (it, idx) {
             if (it.geoMode === 'angle' && it.targetType === 'classify_angle') {
+              var ad = Math.max(5, Math.min(180, Math.round(Number(it.angleDeg) || 45)));
+              var arad = (ad * Math.PI) / 180;
+              var avx = 90, avy = 92, alen = 66, arArc = 22;
+              var arx = (avx + alen * Math.cos(arad)).toFixed(1);
+              var ary = (avy - alen * Math.sin(arad)).toFixed(1);
+              var aax = (avx + arArc * Math.cos(arad)).toFixed(1);
+              var aay = (avy - arArc * Math.sin(arad)).toFixed(1);
+              var svgNs = ['http:', '', 'www.w3' + '.org', '2000', 'svg'].join('/');
+              var angSvg = '<svg xmlns="' + svgNs + '" viewBox="0 0 180 110" width="180" height="110">'
+                + '<rect x="1" y="1" width="178" height="108" rx="6" fill="#ffffff" stroke="#808080" stroke-width="1"/>'
+                + '<line x1="' + avx + '" y1="' + avy + '" x2="' + avx + '" y2="20" stroke="#808080" stroke-width="1.5" stroke-dasharray="4 3"/>'
+                + '<rect x="' + avx + '" y="' + (avy - 10) + '" width="10" height="10" fill="none" stroke="#808080" stroke-width="1"/>'
+                + '<line x1="' + avx + '" y1="' + avy + '" x2="' + (avx + alen) + '" y2="' + avy + '" stroke="#000000" stroke-width="2.5" stroke-linecap="round"/>'
+                + '<line x1="' + avx + '" y1="' + avy + '" x2="' + arx + '" y2="' + ary + '" stroke="#000000" stroke-width="2.5" stroke-linecap="round"/>'
+                + '<path d="M ' + (avx + arArc) + ' ' + avy + ' A ' + arArc + ' ' + arArc + ' 0 0 0 ' + aax + ' ' + aay + '" fill="none" stroke="#000000" stroke-width="1.5"/>'
+                + '<circle cx="' + avx + '" cy="' + avy + '" r="3.5" fill="#000000"/>'
+                + '</svg>';
+              var angDesc = ad === 180
+                ? 'Base ray points toward 3 o\u2019clock; upper ray points toward 9 o\u2019clock in a flat line opposite the base ray.'
+                : ad === 90
+                  ? 'Base ray points toward 3 o\u2019clock; upper ray points directly upward (12 o\u2019clock) aligned with the dashed 90-degree reference corner.'
+                  : ad < 90
+                    ? 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 1\u20132 o\u2019clock, narrower than the dashed vertical 90-degree reference corner.'
+                    : 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 10\u201311 o\u2019clock, wider than the dashed vertical 90-degree reference corner.';
               keyEntries.push('Task ' + (idx + 1) + ': ' + (it.answer || stem.classifyAngleDeg(it.angleDeg)) + ' (' + it.angleDeg + ' deg)');
               return {
-                prompt: it.prompt || '',
+                prompt: (it.prompt || '') + ' [' + angDesc + ']',
+                imgUri: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(angSvg),
                 choices: (it.printChoices || ANGLE_CLASS_CHOICES).slice(),
               };
             }
@@ -1959,6 +2092,7 @@
       sections: sections,
       answerKey: keyEntries.length ? [{ heading: 'Lab Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
       answerKeyOn: opts.answerKey,
+      selfReflection: opts.selfReflection,
     };
   }
 
@@ -1992,14 +2126,17 @@
         announce('Could not load the Word lab handout builder. Load the page again.');
         return false;
       }
-      var res = docxLib.buildGeneralHandoutDocx(payload, buildStemDocxOptions(builtCfg));
-      if (docxLib.downloadDocx(res, window, document)) {
-        announce('Downloaded ' + res.filename + '.');
-        return true;
-      }
-      announce('This browser could not save the Word file.');
-      return false;
-    }, function () {
+      var prepP = typeof docxLib.prepareImagesAsync === 'function' ? docxLib.prepareImagesAsync(payload) : Promise.resolve(payload);
+      return prepP.then(function (readyPayload) {
+        var res = docxLib.buildGeneralHandoutDocx(readyPayload || payload, buildStemDocxOptions(builtCfg));
+        if (docxLib.downloadDocx(res, window, document)) {
+          announce('Downloaded ' + res.filename + '.');
+          return true;
+        }
+        announce('This browser could not save the Word file.');
+        return false;
+      });
+    }).catch(function () {
       announce('Could not create the Word lab handout.');
       return false;
     }).then(function (ok) {
@@ -2028,17 +2165,39 @@
         var studentHtml = buildPrintableStemHtml(builtCfg, { answerKey: false });
         var teacherHtml = buildPrintableStemHtml(builtCfg, { answerKey: true });
         var cerHtml = buildStemCerReportHtml(builtCfg);
+        var sOpts = getStemPrintOpts(builtCfg);
+        var bundleFiles = [
+          { name: '01-Interactive-Packet.html', role: 'Student digital', note: 'Offline interactive STEM Lab packet (open in any browser)' },
+          { name: '02-Worksheet-Student.html', role: 'Student paper', note: 'Printable lab recording sheet (no answer key)' },
+          { name: '03-Worksheet-With-Key.html', role: 'Teacher only', note: 'Printable lab sheet with Teacher Answer Key' },
+        ];
         zip.add('01-Interactive-Packet.html', enc.encode(built.html));
         zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
         zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
+          bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word lab recording sheet (.docx)' });
         }
         if (cerHtml) {
           zip.add('05-CER-Lab-Report.html', enc.encode(cerHtml));
+          bundleFiles.push({ name: '05-CER-Lab-Report.html', role: 'Student paper', note: 'Printable Claim-Evidence-Reasoning (CER) Lab Report' });
         }
         if (cerDocxEntry && cerDocxEntry.bytes) {
           zip.add(cerDocxEntry.name, cerDocxEntry.bytes);
+          bundleFiles.push({ name: cerDocxEntry.name, role: 'Editable Word', note: 'Editable Word CER Lab Report (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+          zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+            title: (builtCfg && builtCfg.title) || (state && state.title) || 'Mini-STEM Lab',
+            maker: 'Mini-STEM Interactive Labs Maker',
+            mode: (builtCfg && builtCfg.mode) || (state && state.mode) || 'practice',
+            fontFamily: sOpts && sOpts.font ? sOpts.font.docx : '',
+            pageSize: sOpts ? sOpts.pageSize : 'letter',
+            homeLanguages: (builtCfg && builtCfg.homeLanguages) || (state && state.homeLanguages),
+            selfReflection: !!(sOpts && sOpts.selfReflection),
+            stationMode: !!(state && state.stationMode),
+            files: bundleFiles,
+          })));
         }
         var parts = zip.finish();
         var slugBase = (built.plain ? built.plain.replace(/\.html$/i, '') : 'stem-lab');
@@ -2055,26 +2214,31 @@
       if (!docxLib) return finishBundle(null, null);
       var payload = buildStemDocxPayload(builtCfg);
       var docxOpts = Object.assign(buildStemDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
-      var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
-      var cerDocxRes = null;
-      if (typeof docxLib.buildCerLabReportDocx === 'function') {
-        var cerArgs = buildStemCerDocxArgs(builtCfg);
-        if (cerArgs) {
-          cerDocxRes = docxLib.buildCerLabReportDocx(cerArgs, {
-            zip: window.AlloPacketZip,
-            filename: '06-CER-Lab-Report.docx',
-            fontFamily: cerArgs.fontFamily,
-            pageSize: cerArgs.pageSize,
-            bilingualLang: cerArgs.bilingualLang,
-            selfReflection: cerArgs.selfReflection,
-          });
+      var prepP = (payload && typeof docxLib.prepareImagesAsync === 'function')
+        ? docxLib.prepareImagesAsync(payload)
+        : Promise.resolve(payload);
+      return prepP.then(function (readyPayload) {
+        var docxRes = readyPayload ? docxLib.buildGeneralHandoutDocx(readyPayload, docxOpts) : null;
+        var cerDocxRes = null;
+        if (typeof docxLib.buildCerLabReportDocx === 'function') {
+          var cerArgs = buildStemCerDocxArgs(builtCfg);
+          if (cerArgs) {
+            cerDocxRes = docxLib.buildCerLabReportDocx(cerArgs, {
+              zip: window.AlloPacketZip,
+              filename: '06-CER-Lab-Report.docx',
+              fontFamily: cerArgs.fontFamily,
+              pageSize: cerArgs.pageSize,
+              bilingualLang: cerArgs.bilingualLang,
+              selfReflection: cerArgs.selfReflection,
+            });
+          }
         }
-      }
-      return finishBundle(
-        docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null,
-        cerDocxRes && cerDocxRes.bytes ? { name: '06-CER-Lab-Report.docx', bytes: cerDocxRes.bytes } : null
-      );
-    }, function () {
+        return finishBundle(
+          docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null,
+          cerDocxRes && cerDocxRes.bytes ? { name: '06-CER-Lab-Report.docx', bytes: cerDocxRes.bytes } : null
+        );
+      });
+    }).catch(function () {
       return finishBundle(null, null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
@@ -2241,7 +2405,7 @@
       bilingualPacks: opts.bilingualPacks,
       bilingualGlossary: cerGloss && Object.keys(cerGloss).length ? cerGloss : undefined,
       workedExamples: cerExamples.length ? cerExamples : undefined,
-      selfReflection: !!extra.selfReflection,
+      selfReflection: extra.selfReflection !== undefined ? !!extra.selfReflection : !!opts.selfReflection,
     };
   }
 
@@ -2273,6 +2437,7 @@
 
     var css = [
       pageRule,
+      ':root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }',
       '* { box-sizing: border-box; }',
       'body { margin: 0 auto; max-width: 780px; padding: 14px 18px; font-family: ' + p.fontCss + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
       '.cer-head { border-bottom: 2px solid #000000; padding-bottom: 10px; margin-bottom: 12px; }',
@@ -2292,7 +2457,7 @@
       '.cer-scenario { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; font-size: 13px; break-inside: avoid; }',
       '.cer-section { margin: 12px 0; padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
       '.cer-section-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #000000; }',
-      '.cer-hint { margin: 0 0 6px; font-size: 12px; color: #808080; }',
+      '.cer-hint { margin: 0 0 6px; font-size: 12px; color: #000000; }',
       '.cer-starter { margin: 0 0 6px; font-size: 13px; font-style: italic; color: #000000; }',
       '.cer-question { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #000000; }',
       '.cer-line { height: 26px; border-bottom: 1.5px solid #000000; margin-bottom: 6px; }',
@@ -2412,6 +2577,7 @@
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(p.title) + ' \u2014 CER Lab Report</title>\n'
       + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
@@ -2467,7 +2633,7 @@
       }
       announce('This browser could not save the Word file.');
       return false;
-    }, function () {
+    }).catch(function () {
       announce('Could not create the CER Lab Report Word file.');
       return false;
     }).then(function (ok) {
@@ -2775,6 +2941,7 @@
       if ($('f-ws-easier')) $('f-ws-easier').checked = !!state.wsEasier;
       if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
       if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
+      if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
       buildNow();
     }
     if (focusHeading) {
@@ -2845,6 +3012,7 @@
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || {});
     state.stationMode = !!res.stationMode;
     state.qrPublicKey = typeof res.qrPublicKey === 'string' ? res.qrPublicKey : '';
+    var reopenedStretch = Array.isArray(res.stretchItems) ? res.stretchItems.slice() : [];
     if (res.activity === 'stem_circuit' && res.items.length) {
       var f = res.items[0];
       state.circuit = {
@@ -2853,7 +3021,7 @@
         r1: (f.bulbs && f.bulbs[0] && f.bulbs[0].resistance) || 3,
         r2: (f.bulbs && f.bulbs[1] && f.bulbs[1].resistance) || 3,
         qsText: formatCircuitQuestions(res.items),
-        stretchItems: [],
+        stretchItems: reopenedStretch,
       };
     } else if (res.activity === 'stem_data_explorer') {
       state.data = {
@@ -2861,11 +3029,12 @@
         unit: (res.items[0] && res.items[0].unit) || '',
         csvText: res.datasetCsv || state.data.csvText,
         qsText: formatDataQuestions(res.items),
+        stretchItems: reopenedStretch,
       };
     } else if (res.activity === 'stem_geometry_grid') {
-      state.geometry = { qsText: formatGeometryTasks(res.items) };
+      state.geometry = { qsText: formatGeometryTasks(res.items), stretchItems: reopenedStretch };
     } else if (res.activity === 'stem_forces_lever') {
-      state.forces = { qsText: formatForcesTasks(res.items), stretchItems: [] };
+      state.forces = { qsText: formatForcesTasks(res.items), stretchItems: reopenedStretch };
     }
     if ($('f-batch-names')) $('f-batch-names').value = res.learner || '';
     if ($('f-teacher-code')) $('f-teacher-code').value = '';
@@ -3054,10 +3223,11 @@
       if ($('f-ws-easier')) state.wsEasier = !!$('f-ws-easier').checked;
       if ($('f-ws-font')) state.wsFont = wsNormalizeFontFamily($('f-ws-font').value);
       if ($('f-ws-page-size')) state.wsPageSize = wsNormalizePageSize($('f-ws-page-size').value);
+      if ($('f-ws-reflection')) state.wsReflection = !!$('f-ws-reflection').checked;
       remember();
       if (built && builtCfg) drawPaperSheet(builtCfg, built);
     };
-    ['f-ws-form', 'f-ws-easier', 'f-ws-font', 'f-ws-page-size'].forEach(function (id) {
+    ['f-ws-form', 'f-ws-easier', 'f-ws-font', 'f-ws-page-size', 'f-ws-reflection'].forEach(function (id) {
       var ctrl = $(id);
       if (ctrl) ctrl.addEventListener('change', refreshPrintOpts);
     });
@@ -3149,8 +3319,10 @@
     if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
     if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
     if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
+    if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     drawBilingualPills();
     wireEvents();
+    window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);
     checkHandoff();
   }

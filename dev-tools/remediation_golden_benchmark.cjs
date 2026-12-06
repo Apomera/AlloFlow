@@ -36,7 +36,9 @@ const PORTABLE_ENGINE = path.join(ROOT, 'agent_skills', 'alloflow-portable-remed
 const DOC_PIPELINE_MODULE = path.join(ROOT, 'doc_pipeline_module.js');
 const DOC_BUILDER_MODULE = path.join(ROOT, 'doc_builder_renderer_module.js');
 const VIEW_PDF_AUDIT_MODULE = path.join(ROOT, 'view_pdf_audit_module.js');
+const VIEW_PDF_VALIDATOR_MODULE = path.join(ROOT, 'view_pdf_validator_module.js');
 const CHROMIUM_PDF_MODULE = path.join(ROOT, 'desktop', 'mcp', 'remediation_chromium_pdf.cjs');
+const NODE_EXPORTERS_MODULE = path.join(ROOT, 'desktop', 'mcp', 'remediation_node_exporters.cjs');
 const ZIP_WRITER_MODULE = path.join(ROOT, 'desktop', 'mcp', 'zip_writer.cjs');
 const PYTHON = process.env.ALLOFLOW_TEST_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 
@@ -135,6 +137,7 @@ function createOfflineRuntime() {
   vm.runInContext(docPipelineSrc, ctx, { filename: DOC_PIPELINE_MODULE });
   loadScript(DOC_BUILDER_MODULE);
   loadScript(VIEW_PDF_AUDIT_MODULE);
+  loadScript(VIEW_PDF_VALIDATOR_MODULE);
 
   const factory = win.AlloModules && win.AlloModules.createDocPipeline;
   if (typeof factory !== 'function') {
@@ -326,6 +329,69 @@ async function runPortableAndStage4Pdf(rt, fixturePath, failures) {
     unsupportedFilterRejected = /unsupported PDF stream filter: LZWDecode/.test(String(err && err.message));
   }
 
+  // Wave 13/14: Exercise real view_pdf_validator_module.js containment check (valid Table>TR>TH/TD vs invalid TR>P)
+  // plus PDF/UA-2 finalization markers via remediation_chromium_pdf.cjs.
+  const buildTaggedTablePdf = async (badRowChild) => {
+    const { PDFNumber, PDFArray, PDFString } = rt.win.PDFLib;
+    const mkArr = (items) => {
+      const a = PDFArray.withContext(doc.context);
+      for (const item of items) a.push(item);
+      return a;
+    };
+    const doc = await PDFDocument.create();
+    const page = doc.addPage();
+    page.drawText('Golden Table', { x: 40, y: 720, size: 12 });
+    const c = doc.context;
+    const h1 = c.obj({ Type: PDFName.of('StructElem'), S: PDFName.of('H1'), Pg: page.ref, K: PDFNumber.of(0) });
+    const h1Ref = c.register(h1);
+    const cellTag = badRowChild ? 'P' : 'TD';
+    const cell = c.obj({ Type: PDFName.of('StructElem'), S: PDFName.of(cellTag), Pg: page.ref, K: PDFNumber.of(1) });
+    const cellRef = c.register(cell);
+    const tr = c.obj({ Type: PDFName.of('StructElem'), S: PDFName.of('TR'), K: mkArr([cellRef]) });
+    const trRef = c.register(tr);
+    cell.set(PDFName.of('P'), trRef);
+    const tbl = c.obj({ Type: PDFName.of('StructElem'), S: PDFName.of('Table'), K: mkArr([trRef]) });
+    const tblRef = c.register(tbl);
+    tr.set(PDFName.of('P'), tblRef);
+    const docElem = c.obj({ Type: PDFName.of('StructElem'), S: PDFName.of('Document'), K: mkArr([h1Ref, tblRef]) });
+    const docRef = c.register(docElem);
+    h1.set(PDFName.of('P'), docRef);
+    tbl.set(PDFName.of('P'), docRef);
+    const stRoot = c.obj({
+      Type: PDFName.of('StructTreeRoot'),
+      K: docRef,
+      ParentTree: c.obj({ Nums: mkArr([PDFNumber.of(0), mkArr([h1Ref, cellRef])]) }),
+    });
+    const stRef = c.register(stRoot);
+    docElem.set(PDFName.of('P'), stRef);
+    doc.catalog.set(PDFName.of('StructTreeRoot'), stRef);
+    doc.catalog.set(PDFName.of('MarkInfo'), c.obj({ Marked: true }));
+    doc.catalog.set(PDFName.of('Lang'), PDFString.of('en'));
+    doc.setTitle('Golden Table Containment Test');
+    const saved = await doc.save({ useObjectStreams: false });
+    return Buffer.from(saved);
+  };
+  const pdfValidator = rt.win.AlloModules && rt.win.AlloModules.PdfValidator;
+  const mcpPdf = require(CHROMIUM_PDF_MODULE);
+  const validTableRaw = await buildTaggedTablePdf(false);
+  const badTableRaw = await buildTaggedTablePdf(true);
+  const finalizedUa2 = await mcpPdf.finalizeTaggedPdfBytes(validTableRaw, {
+    title: 'Golden Table Containment Test',
+    lang: 'en',
+    pdfuaId: 2,
+  });
+  const finalizedUa2Text = Buffer.from(finalizedUa2.bytes).toString('latin1');
+  const pdfUa2MarkersOk = (
+    finalizedUa2Text.includes('<pdfuaid:part>2</pdfuaid:part>')
+    && finalizedUa2Text.includes('<pdfuaid:rev>2024</pdfuaid:rev>')
+    && finalizedUa2Text.includes('/Version /2.0')
+  );
+  const validReport = await pdfValidator.validateExportedPdfBytes(validTableRaw, { pdfLib: rt.win.PDFLib });
+  const badReport = await pdfValidator.validateExportedPdfBytes(badTableRaw, { pdfLib: rt.win.PDFLib });
+  const containmentCheck = (rep) => (rep.checks || []).find((c) => /Table\/list containment/.test(c.rule));
+  const validatorContainmentPassOk = Boolean(containmentCheck(validReport) && containmentCheck(validReport).status === 'pass');
+  const validatorContainmentFailCaught = Boolean(containmentCheck(badReport) && containmentCheck(badReport).status === 'fail');
+
   const metrics = {
     portablePageCount: pyRes.page_count,
     portablePageOrderCorrect,
@@ -338,6 +404,9 @@ async function runPortableAndStage4Pdf(rt, fixturePath, failures) {
     stage4ChainedDecoded,
     stage4FormXobjInlined,
     stage4UnsupportedFilterRejected: unsupportedFilterRejected,
+    validatorContainmentPassOk,
+    validatorContainmentFailCaught,
+    pdfUa2MarkersOk,
   };
 
   assertCondition(metrics.portablePageCount === 2, 'portable PDF page count expected 2', failures);
@@ -349,6 +418,9 @@ async function runPortableAndStage4Pdf(rt, fixturePath, failures) {
     'portable PDF Indexed escaped literal palette mismatch',
     failures,
   );
+  assertCondition(metrics.validatorContainmentPassOk, 'view_pdf_validator_module failed valid Table>TR>TD containment', failures);
+  assertCondition(metrics.validatorContainmentFailCaught, 'view_pdf_validator_module missed invalid TR>P containment', failures);
+  assertCondition(metrics.pdfUa2MarkersOk, 'finalizeTaggedPdfBytes pdfuaId=2 missing pdfuaid:part=2, rev=2024, or /Version /2.0', failures);
   assertCondition(metrics.portableIndexedColorType === 3, 'portable PDF Indexed color_type expected 3', failures);
   assertCondition(metrics.stage4ChainedDecoded, 'Stage-4 chained ASCII85+Flate decode failed', failures);
   assertCondition(metrics.stage4FormXobjInlined, 'Stage-4 Form XObject inlining failed', failures);
@@ -614,6 +686,29 @@ async function runHtmlWcag22AndRtl(rt, fixturePath, failures) {
   const cleanFrame = buildLayoutFrame({ boxWidthPx: 300, clipped: false, buttonSizePx: 28 });
   const cleanLayout = rt.runWcag22LayoutChecks(cleanFrame.iframe, cleanFrame.iframeDoc);
 
+  // 7. Wave 13/14: Real acceptFixedHtmlDetailed gate via aiFixChunked (benign :focus accepted, hiding CSS rejected)
+  const guardBase = '<!DOCTYPE html><html lang="en"><head><title>Guard</title><style>.skip-link{position:absolute;left:-9999px;}</style></head><body><a class="skip-link" href="#main">Skip</a><main id="main"><h1 style="color:#777777">Course Overview</h1><p class="body-copy">Required syllabus text that must stay visible for students.</p></main></body></html>';
+  const guardBenignFocus = guardBase.replace('</style>', '.skip-link:focus{display:block;opacity:1;visibility:visible;left:1rem;}</style>').replace('color:#777777', 'color:#222222');
+  const guardHiddenCopy = guardBase.replace('</style>', '.body-copy{display:none;}</style>');
+  const runGuardCandidate = async (candidate) => {
+    const p = rt.factory({
+      callGemini: async () => candidate,
+      callGeminiVision: async () => '{}',
+      callImagen: async () => null,
+      addToast: () => {},
+      t: (k) => k,
+      isRtlLang: () => false,
+      updateExportPreview: () => {},
+      getDefaultTitle: () => 'Guard',
+      state: {},
+    });
+    return p.aiFixChunked(guardBase, 'Fix contrast');
+  };
+  const guardBenignOut = await runGuardCandidate(guardBenignFocus);
+  const guardHiddenOut = await runGuardCandidate(guardHiddenCopy);
+  const guardFocusAccepted = typeof guardBenignOut === 'string' && guardBenignOut.includes('.skip-link:focus');
+  const guardHidingRejected = typeof guardHiddenOut === 'string' && !guardHiddenOut.includes('.body-copy{display:none;}');
+
   const metrics = {
     rtlDetected,
     rtlScripts,
@@ -640,6 +735,8 @@ async function runHtmlWcag22AndRtl(rt, fixturePath, failures) {
       && cleanLayout.textSpacing.passed
       && cleanLayout.targetSize.passed,
     ),
+    guardFocusAccepted,
+    guardHidingRejected,
   };
 
   assertCondition(metrics.rtlDetected && metrics.rtlScripts.includes('Arabic'), 'RTL Arabic text was not detected', failures);
@@ -651,6 +748,8 @@ async function runHtmlWcag22AndRtl(rt, fixturePath, failures) {
   assertCondition(!metrics.wcag22DefectTextSpacingPassed && metrics.wcag22DefectTextSpacingClipped === 1, 'WCAG 2.2 text-spacing probe failed to catch clipped paragraph', failures);
   assertCondition(!metrics.wcag22DefectTargetSizePassed && metrics.wcag22DefectTargetUndersized === 1, 'WCAG 2.2 target-size probe failed to catch 16x16px button', failures);
   assertCondition(metrics.wcag22CleanAllPassed, 'WCAG 2.2 layout probe false-positived on clean frame', failures);
+  assertCondition(metrics.guardFocusAccepted, 'acceptFixedHtmlDetailed rejected benign :focus skip-link CSS', failures);
+  assertCondition(metrics.guardHidingRejected, 'acceptFixedHtmlDetailed failed to reject display:none hiding CSS', failures);
 
   return { metrics, durationMs: Math.round(performance.now() - t0) };
 }
@@ -738,7 +837,9 @@ async function runAltFormatExports(rt, fixturePath, mode, failures) {
     && epubZip.readUInt16LE(28) === 0
     && epubZip.subarray(38, 58).toString('latin1') === 'application/epub+zip'
   );
-  const epubNavEntries = (navXhtml.match(/<a\s/g) || []).length;
+  const tocNavMatch = /<nav\b[^>]*epub:type="toc"[^>]*>([\s\S]*?)<\/nav>/i.exec(navXhtml);
+  const epubNavEntries = ((tocNavMatch ? tocNavMatch[1] : navXhtml).match(/<a\s/g) || []).length;
+  const epubHasLandmarksNav = /<nav\b[^>]*epub:type="landmarks"/i.test(navXhtml);
 
   // 2. DAISY 3 package
   const daisyPkg = alt.daisy(html, { title, uid: 'urn:uuid:alloflow-golden-bench-0001' });
@@ -755,12 +856,35 @@ async function runAltFormatExports(rt, fixturePath, mode, failures) {
   const brfLinesOver40 = brfText.split('\r\n').filter((line) => line.length > 40).length;
   const brfHasNumber128 = brfText.includes('#ABH');
 
+  // 4. Wave 13/14: Real Node DOCX export via unified offline_export_shims.cjs
+  const nodeExporters = require(NODE_EXPORTERS_MODULE);
+  const docxExport = await nodeExporters.exportAccessibleOfficeNode({
+    html,
+    title,
+    format: 'docx',
+  });
+  const docxBuf = docxExport && docxExport.supported && typeof docxExport.b64 === 'string'
+    ? Buffer.from(docxExport.b64, 'base64')
+    : null;
+  let docxOoxmlValid = false;
+  if (Buffer.isBuffer(docxBuf) && docxBuf.length > 200) {
+    const docxZip = await JSZip.loadAsync(docxBuf);
+    const relsXml = await docxZip.file('_rels/.rels')?.async('string') || '';
+    const docXml = await docxZip.file('word/document.xml')?.async('string') || '';
+    docxOoxmlValid = (
+      relsXml.includes('http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties')
+      && docXml.includes('<w:tblLook ')
+      && docXml.includes('<w:tblHeader/>')
+    );
+  }
+
   const metrics = {
     epubValid: Boolean(epubValidation.valid),
     epubValidationErrorCount: epubErrors.length,
     epubRootXhtmlNamespaceOk: /^<\?xml[\s\S]*?<html[^>]*xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"|^<html[^>]*xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(contentXhtml),
     epubOpfDeclaresSvg: /id="content"[^>]*properties="[^"]*svg/.test(contentOpf),
     epubNavEntryCount: epubNavEntries,
+    epubHasLandmarksNav,
     epubMimetypeStoredAt38,
     daisyFileCount: daisyKeys.length,
     daisyHasRequiredFiles: JSON.stringify(daisyKeys) === JSON.stringify(['book.smil', 'dtbook.xml', 'navigation.ncx', 'package.opf']),
@@ -771,15 +895,18 @@ async function runAltFormatExports(rt, fixturePath, mode, failures) {
     brfAsciiOnly,
     brfLinesOver40,
     brfHasNumber128,
+    docxOoxmlValid,
   };
 
   assertCondition(metrics.epubValid && metrics.epubValidationErrorCount === 0, `EPUB3 validateEpub failed: ${JSON.stringify(epubErrors)}`, failures);
   assertCondition(metrics.epubRootXhtmlNamespaceOk, 'EPUB3 content.xhtml missing root XHTML namespace', failures);
   assertCondition(metrics.epubOpfDeclaresSvg, 'EPUB3 content.opf missing svg manifest property', failures);
   assertCondition(metrics.epubNavEntryCount === 5, `EPUB3 nav expected 5 heading entries, got ${metrics.epubNavEntryCount}`, failures);
+  assertCondition(metrics.epubHasLandmarksNav, 'EPUB3 nav.xhtml missing epub:type="landmarks" navigation', failures);
   assertCondition(metrics.epubMimetypeStoredAt38, 'EPUB3 OCF mimetype not STORED at byte 38', failures);
   assertCondition(metrics.daisyHasRequiredFiles && metrics.daisyHasTitleAndRtl && metrics.daisyNavPointCount >= 1 && metrics.daisyNcxHasLangEn, 'DAISY 3 export check failed', failures);
   assertCondition(metrics.brfGrade === 1 && metrics.brfAsciiOnly && metrics.brfLinesOver40 === 0 && metrics.brfHasNumber128, 'BRF ASCII braille export check failed', failures);
+  assertCondition(metrics.docxOoxmlValid, 'Node DOCX export missing valid OOXML core-properties relationship or table accessibility markup', failures);
 
   // Optional --mode pdfua pass: Chromium renderHtmlToTaggedPdf + finalizeTaggedPdfBytes + veraPDF probe.
   let pdfua = null;

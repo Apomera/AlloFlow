@@ -247,7 +247,7 @@
     var w = isObject(edits.words[key]) ? edits.words[key] : {};
     w.def = m.def;
     if (m.pos) w.pos = m.pos; else delete w.pos;
-    if (m.example) w.example = m.example;
+    if (m.example) w.example = m.example; else delete w.example;
     w.net = { def: m.def, source: SOURCE, license: found.result.license || '' };
     delete w.wrong; delete w.wrongFor;
     w.at = Date.now();

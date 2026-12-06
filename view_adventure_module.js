@@ -1511,7 +1511,10 @@ function AdventureEpisodeRecap({
       const body = rubricApi.renderAdventurePortfolioHtml(state, {
         isTeacher: false
       });
-      const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + docTitle + '</title><style>body{max-width:860px;margin:24px auto;padding:0 16px;background:#f8fafc}</style></head><body>' + body + '</body></html>';
+      const rawLang = String(typeof document !== 'undefined' && document.documentElement && document.documentElement.lang || 'en').trim();
+      const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+      const isRtl = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+      const html = '<!doctype html><html lang="' + safeLang + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + docTitle + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{max-width:860px;margin:24px auto;padding:0 16px;background:#ffffff;color:#1e293b}@media print{body{margin:0;padding:0;background:#ffffff}}</style></head><body><main>' + body + '</main></body></html>';
       const blob = new Blob([html], {
         type: 'text/html;charset=utf-8'
       });
@@ -1981,7 +1984,10 @@ function AdventureConsequenceCard({
   }, rating[2]), /*#__PURE__*/React.createElement("span", null, label(rating[0], rating[1]))), rubEval && Number.isFinite(Number(rubEval.weightedScore)) && /*#__PURE__*/React.createElement("span", {
     "data-adventure-debrief-rubric": true,
     className: "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-accent)] border border-[var(--av-accent)] tabular-nums"
-  }, Number(rubEval.weightedScore).toFixed(2), "/4 · ", rubEval.bandLabel || ''), !rubEval && choiceEval && choiceEval.tierLabel && /*#__PURE__*/React.createElement("span", {
+  }, Number(rubEval.weightedScore).toFixed(2), "/4 · ", rubEval.bandLabel || ''), !rubEval && consequence.needsTeacherReview === true && /*#__PURE__*/React.createElement("span", {
+    "data-adventure-needs-teacher-review": true,
+    className: "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-ink)] border border-[var(--av-accent)]"
+  }, "Needs teacher review · 0 XP"), !rubEval && choiceEval && choiceEval.tierLabel && /*#__PURE__*/React.createElement("span", {
     "data-adventure-debrief-choice-tier": choiceEval.tier || '',
     className: "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-accent)] border border-[var(--av-accent)]"
   }, choiceEval.tierLabel, choiceEval.readingAnchor ? ' · ' + choiceEval.readingAnchor : '')), typeof consequence.explanation === 'string' && consequence.explanation && /*#__PURE__*/React.createElement("p", {
@@ -2016,7 +2022,10 @@ function AdventureConsequenceCard({
       key: idx,
       className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] px-2.5 py-1.5"
     }, /*#__PURE__*/React.createElement("strong", null, evLabel, ec.paragraphRef ? ' (' + ec.paragraphRef + ')' : '', ":"), " ", ec.studentClaim, ec.note ? ' — ' + ec.note : '');
-  })), rubEval.verbatimCopyWarning && /*#__PURE__*/React.createElement("p", {
+  })), rubEval.sceneEchoWarning && /*#__PURE__*/React.createElement("p", {
+    "data-adventure-scene-echo-notice": true,
+    className: "text-xs rounded-lg border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"
+  }, /*#__PURE__*/React.createElement("strong", null, "Reading evidence needed:"), " Repeating or paraphrasing the story scene does not count as textual evidence. Cite a specific fact from the reading and explain why it supports your claim."), rubEval.verbatimCopyWarning && /*#__PURE__*/React.createElement("p", {
     className: "text-xs rounded-lg border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"
   }, /*#__PURE__*/React.createElement("strong", null, "Originality reminder:"), " Put short source quotes in quotation marks and explain the evidence in your own words to reach Proficient/Exemplary."), rubEval.draftComparison && /*#__PURE__*/React.createElement("p", {
     className: "text-xs rounded-lg border-l-2 border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"
@@ -3762,7 +3771,9 @@ function AdventureView(props) {
       className: "m-0 text-xs leading-relaxed text-[var(--av-ink)]"
     }, /*#__PURE__*/React.createElement("strong", null, "Strength:"), " ", pendingReview.evaluation.strength), /*#__PURE__*/React.createElement("p", {
       className: "m-0 text-xs leading-relaxed text-[var(--av-ink)]"
-    }, /*#__PURE__*/React.createElement("strong", null, "How to strengthen:"), " ", pendingReview.evaluation.revisionDirective), pendingReview.evaluation.draftComparison && /*#__PURE__*/React.createElement("p", {
+    }, /*#__PURE__*/React.createElement("strong", null, "How to strengthen:"), " ", pendingReview.evaluation.revisionDirective), (pendingReview.evaluation.band === 'developing' || pendingReview.evaluation.band === 'not_yet') && /*#__PURE__*/React.createElement("p", {
+      className: "m-0 text-xs font-semibold text-[var(--av-accent)]"
+    }, "Revise to reach Proficient (+50 XP) or Exemplary (+100 XP)."), pendingReview.evaluation.draftComparison && /*#__PURE__*/React.createElement("p", {
       className: "m-0 text-xs leading-relaxed text-[var(--av-muted)]"
     }, /*#__PURE__*/React.createElement("strong", null, "Compared to previous draft:"), " ", pendingReview.evaluation.draftComparison), Array.isArray(pendingReview.evaluation.criteria) && /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-1.5"
@@ -6817,6 +6828,92 @@ function AdventureOfflineReflection(props) {
     className: "m-0 text-sm font-semibold"
   }, saved ? offlineText(t, 'reflect_saved', 'Saved to your work.') : '')));
 }
+function _offlineEscapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function _offlineResolveLangDir(rawLang) {
+  var fallback = typeof document !== 'undefined' && document.documentElement && document.documentElement.lang ? document.documentElement.lang : 'en';
+  var raw = String(rawLang || fallback || 'en').trim();
+  var lower = raw.toLowerCase();
+  var langMap = {
+    english: 'en',
+    spanish: 'es',
+    french: 'fr',
+    german: 'de',
+    italian: 'it',
+    portuguese: 'pt',
+    arabic: 'ar',
+    hebrew: 'he',
+    persian: 'fa',
+    farsi: 'fa',
+    urdu: 'ur',
+    pashto: 'ps',
+    chinese: 'zh',
+    'chinese (simplified)': 'zh-Hans',
+    'chinese (traditional)': 'zh-Hant',
+    vietnamese: 'vi',
+    korean: 'ko',
+    japanese: 'ja',
+    russian: 'ru',
+    ukrainian: 'uk',
+    somali: 'so',
+    'haitian creole': 'ht',
+    swahili: 'sw',
+    tagalog: 'tl',
+    hindi: 'hi'
+  };
+  var code = langMap[lower] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(raw) ? raw : 'en');
+  var dir = /^(?:ar|he|iw|fa|ur|ps|yi|ku|sd|dv)(?:$|[-_])/i.test(code) ? 'rtl' : 'ltr';
+  return {
+    lang: code,
+    dir: dir
+  };
+}
+function _offlineSafeDataImage(raw) {
+  var s = String(raw || '').trim();
+  return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s) ? s : '';
+}
+function buildOfflineStoryHtml(story, opts) {
+  var norm = normalizeOfflineStory(story) || {
+    version: 1,
+    title: 'Offline Adventure',
+    start: '',
+    scenes: []
+  };
+  var o = opts || {};
+  var langInfo = _offlineResolveLangDir(o.lang || o.language);
+  var title = String(norm.title || 'Offline Adventure').trim() || 'Offline Adventure';
+  var scenes = Array.isArray(norm.scenes) ? norm.scenes : [];
+  var reflections = Array.isArray(o.reflections) ? o.reflections : [];
+  var indexById = {};
+  scenes.forEach(function (sc, idx) {
+    indexById[sc.id] = idx + 1;
+  });
+  var safeDomId = function (id) {
+    return 'scene-' + String(id || '').replace(/[^A-Za-z0-9_-]/g, '_');
+  };
+  var endingCount = scenes.filter(function (sc) {
+    return !!sc.ending;
+  }).length;
+  var studentLine = o.studentName ? '<p class="meta"><strong>Author / Reader:</strong> ' + _offlineEscapeHtml(o.studentName) + '</p>' : '';
+  var scenesHtml = scenes.map(function (sc, idx) {
+    var num = idx + 1;
+    var badges = [];
+    if (sc.id === norm.start) badges.push('<span class="badge badge-start">Start</span>');
+    if (sc.ending) badges.push('<span class="badge badge-end">Ending</span>');
+    var imgSrc = _offlineSafeDataImage(sc.sceneImage);
+    var imgHtml = imgSrc ? '<figure class="scene-fig"><img src="' + _offlineEscapeHtml(imgSrc) + '" alt="' + _offlineEscapeHtml(sc.sceneImageAlt || 'Illustration for Scene ' + num) + '"></figure>' : '';
+    var choicesHtml = !sc.ending && Array.isArray(sc.choices) && sc.choices.length ? '<div class="choices"><p class="choices-label">Choices</p><ol>' + sc.choices.map(function (c) {
+      var targetNum = indexById[c.to];
+      var targetSuffix = targetNum ? ' <span class="jump">→ Scene ' + targetNum + '</span>' : '';
+      return '<li><a href="#' + _offlineEscapeHtml(safeDomId(c.to)) + '">' + _offlineEscapeHtml(c.label) + targetSuffix + '</a></li>';
+    }).join('') + '</ol></div>' : '';
+    var reflText = sc.ending ? _offlineReflectionText(reflections, sc.id) : '';
+    var reflHtml = reflText ? '<aside class="reflection"><h3>Reader Reflection</h3><p>' + _offlineEscapeHtml(reflText) + '</p></aside>' : '';
+    return '<article id="' + _offlineEscapeHtml(safeDomId(sc.id)) + '" class="scene' + (sc.ending ? ' scene-ending' : '') + '">' + '<header class="scene-head"><h2>Scene ' + num + '</h2><div class="badges">' + badges.join('') + '</div></header>' + imgHtml + '<div class="scene-text">' + _offlineEscapeHtml(sc.text || '') + '</div>' + choicesHtml + reflHtml + '</article>';
+  }).join('\n');
+  return '<!DOCTYPE html>\n' + '<html lang="' + _offlineEscapeHtml(langInfo.lang) + '" dir="' + langInfo.dir + '">\n<head>\n' + '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';">\n' + '<meta name="referrer" content="no-referrer">\n' + '<title>' + _offlineEscapeHtml(title) + ' — Offline Adventure</title>\n<style>\n' + '@page{margin:14mm;}\n' + 'body{font-family:Georgia,"Times New Roman",serif;line-height:1.65;color:#1e293b;background:#f8fafc;max-width:780px;margin:0 auto;padding:28px 20px;}\n' + 'header.doc-head{border-bottom:2px solid #cbd5e1;padding-bottom:14px;margin-bottom:22px;font-family:system-ui,-apple-system,sans-serif;}\n' + 'h1{margin:0 0 6px;font-size:1.75em;color:#0f172a;}\n' + '.meta{margin:4px 0 0;color:#475569;font-size:0.9em;}\n' + '.scene{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px 20px;margin-bottom:16px;break-inside:avoid;page-break-inside:avoid;}\n' + '.scene-ending{border-color:#818cf8;background:#f8faff;}\n' + '.scene-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-family:system-ui,-apple-system,sans-serif;}\n' + '.scene-head h2{margin:0;font-size:1.05em;color:#1e293b;}\n' + '.badges{display:flex;gap:6px;}\n' + '.badge{font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 9px;border-radius:999px;}\n' + '.badge-start{background:#dcfce7;color:#166534;border:1px solid #86efac;}\n' + '.badge-end{background:#e0e7ff;color:#312e81;border:1px solid #a5b4fc;}\n' + '.scene-fig{margin:0 0 12px;}\n' + '.scene-fig img{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:0 auto;}\n' + '.scene-text{white-space:pre-wrap;font-size:1.02em;}\n' + '.choices{margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;font-family:system-ui,-apple-system,sans-serif;}\n' + '.choices-label{margin:0 0 6px;font-size:0.78em;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#475569;}\n' + '.choices ol{margin:0;padding-inline-start:20px;}\n' + '.choices li{margin:4px 0;}\n' + '.choices a{color:#1d4ed8;text-decoration:none;font-weight:600;}\n' + '.choices a:hover{text-decoration:underline;}\n' + '.jump{color:#475569;font-weight:700;font-size:0.88em;}\n' + '.reflection{margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-family:system-ui,-apple-system,sans-serif;}\n' + '.reflection h3{margin:0 0 4px;font-size:0.8em;text-transform:uppercase;letter-spacing:.05em;color:#92400e;}\n' + '.reflection p{margin:0;white-space:pre-wrap;font-size:0.95em;color:#1e293b;}\n' + '@media print{body{background:#fff;padding:0;}.scene{border-color:#94a3b8;box-shadow:none;}.choices a{color:#0f172a;}}\n' + '</style>\n</head>\n<body>\n' + '<header class="doc-head"><h1>' + _offlineEscapeHtml(title) + '</h1>' + '<p class="meta">' + scenes.length + ' scenes · ' + endingCount + (endingCount === 1 ? ' ending' : ' endings') + ' · Printable Branching Story</p>' + studentLine + '</header>\n<main>\n' + (scenesHtml || '<p>No scenes recorded.</p>') + '\n</main>\n</body>\n</html>';
+}
 
 // Student/preview player. Pure UI: no AI, no network.
 function AdventureOfflinePlayer(props) {
@@ -6979,7 +7076,43 @@ function AdventureOfflinePlayer(props) {
   }, /*#__PURE__*/React.createElement(RefreshCw, {
     size: 14,
     "aria-hidden": "true"
-  }), " ", scene.ending ? offlineText(t, 'play_again', 'Play again') : offlineText(t, 'restart', 'Start over')), typeof props.onExit === 'function' && /*#__PURE__*/React.createElement("button", {
+  }), " ", scene.ending ? offlineText(t, 'play_again', 'Play again') : offlineText(t, 'restart', 'Start over')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-offline-export-html": true,
+    onClick: function () {
+      var html = buildOfflineStoryHtml(story, {
+        reflections: props.reflections,
+        language: props.language || props.lang
+      });
+      var safeSlug = String(story.title || 'adventure').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'adventure';
+      var filename = 'offline-adventure-' + safeSlug + '.html';
+      try {
+        var blob = new Blob([html], {
+          type: 'text/html;charset=utf-8'
+        });
+        if (typeof window !== 'undefined' && typeof window.safeDownloadBlob === 'function') {
+          window.safeDownloadBlob(blob, filename);
+          return;
+        }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {}
+        }, 1000);
+      } catch (_) {}
+    },
+    className: OFFLINE_SECONDARY
+  }, /*#__PURE__*/React.createElement(Download, {
+    size: 14,
+    "aria-hidden": "true"
+  }), " ", offlineText(t, 'export_html', 'Export Story HTML')), typeof props.onExit === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: props.onExit,
     className: OFFLINE_SECONDARY
@@ -7880,6 +8013,7 @@ var AdventureOffline = {
   parseResponse: parseOfflineStoryResponse,
   generate: generateOfflineStory,
   outline: outlineOfflineStory,
+  buildStoryHtml: buildOfflineStoryHtml,
   Player: AdventureOfflinePlayer,
   Editor: AdventureOfflineEditor,
   Panel: AdventureOfflinePanel

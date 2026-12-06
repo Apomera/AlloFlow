@@ -15,7 +15,7 @@ if (!fs.existsSync(SOURCE)) {
 }
 
 const source = fs.readFileSync(SOURCE, 'utf-8');
-const entry = `/* global React */\n\n${source}\n\nwindow.__liveLessonRunExports = { buildLiveLessonSteps, resolveLiveLessonIndex, adjacentLiveLessonIndex, buildLiveLessonAudiences, resolveLiveLessonAudience, summarizeLiveLessonDelivery, normalizeLivePreparedCheckpoint, buildLivePollPresetFromCheckpoint, buildLivePreparedInteractionDescriptor, normalizeLivePresenterCue, sanitizeLivePresenterCuesByResourceId, upsertLivePresenterCue, liveLessonReadinessStatusLabel, buildLiveLessonReadiness, sanitizeLiveActivitySnapshot, upsertLiveActivitySnapshot, selectLiveActivityPulse, buildLiveActivityTimeline, buildLiveClassDebrief, buildLiveClassDebriefText, buildLiveClassDebriefHtml, buildLiveCompanionModel, buildLiveAttentionQueue, buildLiveAttentionCohorts, liveAttentionReasonLabel, liveAttentionSourceLabel, buildLiveQuizActivitySnapshot, liveActivityKindLabel, liveActivityPhaseLabel, LiveLessonRunPanel };\n`;
+const entry = `/* global React */\n\n${source}\n\nwindow.__liveLessonRunExports = { buildLiveLessonSteps, resolveLiveLessonIndex, adjacentLiveLessonIndex, buildWalkthroughSequence, buildWalkthroughTransitionNarration, buildWalkthroughReadinessSummary, buildLiveLessonAudiences, resolveLiveLessonAudience, summarizeLiveLessonDelivery, normalizeLivePreparedCheckpoint, buildLivePollPresetFromCheckpoint, buildLivePreparedInteractionDescriptor, normalizeLivePresenterCue, sanitizeLivePresenterCuesByResourceId, upsertLivePresenterCue, liveLessonReadinessStatusLabel, buildLiveLessonReadiness, sanitizeLiveActivitySnapshot, upsertLiveActivitySnapshot, selectLiveActivityPulse, buildLiveActivityTimeline, buildLiveClassDebrief, buildLiveClassDebriefText, buildLiveClassDebriefHtml, buildLiveCompanionModel, buildLiveAttentionQueue, buildLiveAttentionCohorts, liveAttentionReasonLabel, liveAttentionSourceLabel, buildLiveQuizActivitySnapshot, liveActivityKindLabel, liveActivityPhaseLabel, LiveLessonRunPanel, LessonWalkthroughStageBar };\n`;
 fs.writeFileSync(TMP, entry, 'utf-8');
 console.log('Compiling view_live_lesson_run_source.jsx with esbuild...');
 
@@ -59,6 +59,9 @@ ${compiled}
     buildLiveLessonSteps: buildLiveLessonSteps,
     resolveLiveLessonIndex: resolveLiveLessonIndex,
     adjacentLiveLessonIndex: adjacentLiveLessonIndex,
+    buildWalkthroughSequence: buildWalkthroughSequence,
+    buildWalkthroughTransitionNarration: buildWalkthroughTransitionNarration,
+    buildWalkthroughReadinessSummary: buildWalkthroughReadinessSummary,
     buildLiveLessonAudiences: buildLiveLessonAudiences,
     resolveLiveLessonAudience: resolveLiveLessonAudience,
     summarizeLiveLessonDelivery: summarizeLiveLessonDelivery,
@@ -86,7 +89,8 @@ ${compiled}
     buildLiveQuizActivitySnapshot: buildLiveQuizActivitySnapshot,
     liveActivityKindLabel: liveActivityKindLabel,
     liveActivityPhaseLabel: liveActivityPhaseLabel,
-    LiveLessonRunPanel: LiveLessonRunPanel
+    LiveLessonRunPanel: LiveLessonRunPanel,
+    LessonWalkthroughStageBar: LessonWalkthroughStageBar
   };
   console.log('[CDN] LiveLessonRun loaded');
 })();

@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "packId": "comptia-cloud-plus-foundation-pilot",
+  "libraryId": "comptia-cloud-plus-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "summary": {
+    "itemCount": 300,
+    "unitCount": 4,
+    "unitCounts": {
+      "cloudp-d1-architecture": 75,
+      "cloudp-d2-security": 75,
+      "cloudp-d3-devops-automation": 75,
+      "cloudp-d4-operations-troubleshooting": 75
+    },
+    "officialTopicCount": 20,
+    "coveredTopicCount": 20,
+    "bankCount": 60,
+    "chapterCount": 4,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "kcAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "kcTiedOrLongerCount": 0,
+    "kcTiedOrLongerRate": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "verifiedQuantitativeRoutineCount": 164,
+    "crossPackOverlapCount": 0,
+    "checkedPeers": [
+      "AWS SAA-C03(300):0",
+      "AWS Cloud Practitioner(320):0",
+      "Azure Fundamentals(320):0",
+      "GCP CDL(300):0",
+      "CompTIA Linux+(300):0",
+      "ISC2 CISSP(300):0"
+    ],
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "hardFindingCount": 0,
+    "totalFindingCount": 0
+  },
+  "assets": {
+    "packSha256": "aba48ee38f42f395ecf38f654d881aa66880863e8f0ab7199a71eef50e927519",
+    "librarySha256": "1ffd9b5750bd21855f63d68246a453790e2a846f2252f8cf886a8b10757a988c"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "aba48ee38f42f395ecf38f654d881aa66880863e8f0ab7199a71eef50e927519",
+      "deploySha256": "aba48ee38f42f395ecf38f654d881aa66880863e8f0ab7199a71eef50e927519"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "1ffd9b5750bd21855f63d68246a453790e2a846f2252f8cf886a8b10757a988c",
+      "deploySha256": "1ffd9b5750bd21855f63d68246a453790e2a846f2252f8cf886a8b10757a988c"
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 4 CompTIA Cloud+ (CV0-004) domains (75 each; 300 items), 60 banks, 20 topics, and 4 practices are covered.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and practice.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (4 ch, 20 sec, 20 KCs, 20 cards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and 4 unscored vendor-neutral cloud engineering workshops meet structural, accessibility, and uniqueness invariants.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (comptia.org, csrc.nist.gov, nist.gov, cisa.gov, kubernetes.io, cncf.io) and native-original provenance markers are complete.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Non-official CompTIA Cloud+ disclaimer, zero official exam items, and release gates remain closed pending review.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, handsFreeContentCompatible=true, and essentialVisual=false gates are declared.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "Programmatic Node verification of >= 120 Cloud+ SLA, CIDR, storage, scaling, error-budget, backup, and DR routines passes 100%.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within Cloud+ AND zero overlaps with AWS/Azure/GCP/Linux+/CISSP sibling packs.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass",
+      "findingCount": 0
+    }
+  ],
+  "findings": []
+}

@@ -19,19 +19,71 @@ const _cqExtractJsonObject = (raw) => {
   const last = stripped.lastIndexOf('}');
   return first !== -1 && last > first ? stripped.slice(first, last + 1) : stripped;
 };
+const _cqLocalHostKey = (appId, code, sessionId) => (appId && code && sessionId) ? `allo-cq-host:${appId}:${code}:${sessionId}` : '';
+const _cqReadLocalHost = (appId, code, sessionId) => {
+  const key = _cqLocalHostKey(appId, code, sessionId);
+  if (!key || typeof window === 'undefined') return null;
+  try {
+    const mem = window.__alloConceptQuestHostCache && window.__alloConceptQuestHostCache[key];
+    if (mem && mem.sessionId === sessionId) return mem;
+  } catch (_) {}
+  try {
+    const raw = window.sessionStorage?.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+    if (parsed && parsed.sessionId === sessionId) return parsed;
+  } catch (_) {}
+  return null;
+};
+const _cqSaveLocalHost = (appId, code, questObj) => {
+  const key = _cqLocalHostKey(appId, code, questObj?.sessionId);
+  if (!key || !questObj || typeof window === 'undefined') return;
+  try {
+    window.__alloConceptQuestHostCache = window.__alloConceptQuestHostCache || {};
+    window.__alloConceptQuestHostCache[key] = questObj;
+  } catch (_) {}
+  try { window.sessionStorage?.setItem(key, JSON.stringify(questObj)); } catch (_) {}
+};
 
 function _ensureConceptQuestTeacherA11yCss() {
   if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
   if (document.getElementById('allo-concept-quest-teacher-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-concept-quest-teacher-a11y-css';
+  const SC = '[data-concept-quest-teacher="true"]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map(p => `${p} ${SC}${suf}`).join(', ');
   style.textContent =
-    '[data-concept-quest-teacher="true"] button,[data-concept-quest-teacher="true"] a,[data-concept-quest-teacher="true"] summary,[data-concept-quest-teacher="true"] [role="button"],[data-concept-quest-teacher="true"] input,[data-concept-quest-teacher="true"] select,[data-concept-quest-teacher="true"] textarea,[data-concept-quest-teacher="true"] label{touch-action:manipulation}' +
-    '[data-concept-quest-teacher="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
-    '@media (forced-colors: active){[data-concept-quest-teacher="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
-    '@media (prefers-reduced-motion: reduce){[data-concept-quest-teacher="true"],[data-concept-quest-teacher="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    `${SC} button,${SC} a,${SC} summary,${SC} [role="button"],${SC} input,${SC} select,${SC} textarea,${SC} label{touch-action:manipulation}` +
+    `${SC} :focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important}` +
+    `@media (forced-colors: active){${SC}{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important}${SC} button,${SC} input,${SC} select,${SC} textarea{background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important}${SC} :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}` +
+    `@media (prefers-reduced-motion: reduce){${SC},${SC} *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}` +
+    `@media screen{` +
+    `${RT} ${SC}{background-color:var(--allo-rt-surface,#faf5eb) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` +
+    `${RT} ${SC} :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]){background-color:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` +
+    `${RT} ${SC} :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white){color:var(--allo-rt-fg,#1f2937) !important}` +
+    `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"])){background-color:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` +
+    `${on(DARK, '')}{background-color:#0f172a !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important;color-scheme:dark}` +
+    `${on(DARK, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"])')}{background-color:#1e293b !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important}` +
+    `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:#f1f5f9 !important}` +
+    `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#020617 !important;color:#f8fafc !important;border-color:#64748b !important}` +
+    `${on(DARK, ' :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]))')}{background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}` +
+    `${on(DARK, ' :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"])')}{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}` +
+    `${on(DARK, ' :is(button[class*="bg-emerald-6"],button[class*="bg-emerald-7"])')}{background-color:#047857 !important;color:#ffffff !important;border-color:#34d399 !important}` +
+    `${on(DARK, ' :is(button[class*="bg-red-6"],button[class*="bg-red-7"])')}{background-color:#b91c1c !important;color:#ffffff !important;border-color:#f87171 !important}` +
+    `${on(HC, '')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark}` +
+    `${on(HC, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"])')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border-color:#ffff00 !important}` +
+    `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary)')}{color:#ffffff !important}` +
+    `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important}` +
+    `${on(HC, ' button')}{background-color:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important}` +
+    `${on(HC, ' button *')}{color:#ffff00 !important}` +
+    `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important}` +
+    `}`;
   document.head.appendChild(style);
 }
+_ensureConceptQuestTeacherA11yCss();
 
 const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherControls(props) {
   React.useEffect(() => { _ensureConceptQuestTeacherA11yCss(); }, []);
@@ -54,13 +106,21 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
   const engine = window.AlloModules?.ConceptQuestEngine;
   const [hostQuest, setHostQuest] = React.useState(null);
   const [hostStatus, setHostStatus] = React.useState('idle');
-  const canUseHostDoc = (() => {
-    if (typeof setDoc !== 'function' || !db || !activeSessionCode || !appId) return false;
+  const [localHostQuest, setLocalHostQuest] = React.useState(() => _cqReadLocalHost(appId, activeSessionCode, rawQuest?.sessionId));
+  const transportFlags = (() => {
+    if (!db || !activeSessionCode || !appId) return { canUseHostDoc: false, isMailboxRef: false, isLanRef: false };
     try {
       const ref = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
-      return !!ref && !ref.__alloMbRef && !ref.__alloLanRef;
-    } catch (_) { return false; }
+      const isMailboxRef = !!(ref && ref.__alloMbRef);
+      const isLanRef = !!(ref && ref.__alloLanRef);
+      const canUseHostDoc = typeof setDoc === 'function' && !!ref && !isMailboxRef && !isLanRef;
+      return { canUseHostDoc, isMailboxRef, isLanRef };
+    } catch (_) { return { canUseHostDoc: false, isMailboxRef: false, isLanRef: false }; }
   })();
+  const { canUseHostDoc, isMailboxRef } = transportFlags;
+  React.useEffect(() => {
+    setLocalHostQuest(_cqReadLocalHost(appId, activeSessionCode, rawQuest?.sessionId));
+  }, [appId, activeSessionCode, rawQuest?.sessionId]);
   React.useEffect(() => {
     if (!canUseHostDoc || !rawQuest?.sessionId) { setHostQuest(null); setHostStatus('idle'); return undefined; }
     setHostQuest(null);
@@ -90,9 +150,10 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
   const rawLooksStripped = !!(rawQuest && Array.isArray(rawQuest.rooms) && rawQuest.rooms.some(r => r && (r.kind === 'battle' || r.kind === 'puzzle' || r.kind === 'boss') && (!Array.isArray(r.challenges) || !r.challenge || r.challenge.correctIndex === undefined)));
   const hostAhead = !!(canUseHostDoc && hostQuest && rawQuest && hostQuest.sessionId === rawQuest.sessionId && (hostQuest.gmRevision || 0) > (rawQuest.gmRevision || 0));
   const hostReady = !!(canUseHostDoc && hostQuest && rawQuest && hostQuest.sessionId === rawQuest.sessionId && (hostQuest.gmRevision || 0) === (rawQuest.gmRevision || 0));
-  const waitingForHost = !!(canUseHostDoc && rawLooksStripped && !hostReady);
+  const localHostReady = !!(localHostQuest && rawQuest && localHostQuest.sessionId === rawQuest.sessionId && (localHostQuest.gmRevision || 0) >= (rawQuest.gmRevision || 0));
+  const waitingForHost = !!(canUseHostDoc && rawLooksStripped && !hostReady && !localHostReady);
   const optimisticQuestRef = React.useRef({ scope: '', quest: null });
-  const baseQuest = hostReady ? hostQuest : rawQuest;
+  const baseQuest = hostReady ? hostQuest : localHostReady ? localHostQuest : rawQuest;
   const optScope = activeSessionCode + ':' + (baseQuest?.sessionId || '');
   const quest = (baseQuest && optimisticQuestRef.current.scope === optScope && optimisticQuestRef.current.quest && (optimisticQuestRef.current.quest.gmRevision || 0) > (baseQuest.gmRevision || 0))
     ? optimisticQuestRef.current.quest
@@ -273,6 +334,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     };
     syncRef.current = true; setSyncing(true); setSyncError('');
     let hostWritten = false;
+    let usedLocalHostFallback = false;
     let hostRef = null;
     try {
       if (canUseHostDoc && typeof engine.publicQuestState === 'function') {
@@ -283,8 +345,11 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
           publishedQuest = engine.publicQuestState(stampedQuest);
         } catch (hostErr) {
           const isPermissionDenied = hostErr && (hostErr.code === 'permission-denied' || /permission/i.test(String(hostErr.message || '')));
-          if (!hostQuest && !rawLooksStripped && isPermissionDenied) {
-            warnLog('Concept Quest private host write skipped:', hostErr);
+          if (isPermissionDenied) {
+            // Never fall back to leaking raw answer keys or FERPA learningTotals.learners into student-readable session docs.
+            warnLog('Concept Quest private host write denied; keeping authoritative state locally and publishing redacted student state:', hostErr);
+            publishedQuest = engine.publicQuestState(stampedQuest);
+            usedLocalHostFallback = true;
           } else {
             warnLog('Concept Quest private host write failed:', hostErr);
             if (mountedRef.current && latestScopeRef.current === requestScope) setSyncError(tr('sync_failed', 'Concept Quest could not sync.'));
@@ -292,6 +357,10 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
             return false;
           }
         }
+      } else if (isMailboxRef && typeof engine.publicQuestState === 'function') {
+        // Class Mailbox shares session payloads directly with participants; strip keys & FERPA learner records before writing.
+        publishedQuest = engine.publicQuestState(stampedQuest);
+        usedLocalHostFallback = true;
       }
       const updates = buildUpdates(publishedQuest);
       const signature = requestScope + ':' + (quest.gmRevision || 0) + ':' + JSON.stringify(updates);
@@ -305,7 +374,13 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
         await updateDoc(sessionRef(), updates);
         savedWriteRef.current = signature;
         optimisticQuestRef.current = { scope: activeSessionCode + ':' + stampedQuest.sessionId, quest: stampedQuest };
-        if (hostWritten && mountedRef.current) { setHostQuest(stampedQuest); setHostStatus('ready'); }
+        if (usedLocalHostFallback) {
+          _cqSaveLocalHost(appId, activeSessionCode, stampedQuest);
+          if (mountedRef.current) { setLocalHostQuest(stampedQuest); setHostStatus('local'); }
+        } else if (hostWritten && mountedRef.current) {
+          setHostQuest(stampedQuest);
+          setHostStatus('ready');
+        }
         return true;
       } catch (error) {
         if (hostWritten && hostRef) {
@@ -676,7 +751,59 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
         </section>
       </div>
 
-      <p className="mt-4 text-sm font-bold text-emerald-900">{debrief.completeHistory === false ? tr('available_evidence', 'Learning evidence · {count} available saved rounds', { count: debrief.rounds }) : tr('whole_quest_evidence', 'Learning evidence · whole quest · {count} rounds', { count: debrief.rounds })}</p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold text-emerald-900">{debrief.completeHistory === false ? tr('available_evidence', 'Learning evidence · {count} available saved rounds', { count: debrief.rounds }) : tr('whole_quest_evidence', 'Learning evidence · whole quest · {count} rounds', { count: debrief.rounds })}</p>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" data-cq-export-debrief-html="true" onClick={() => {
+            try {
+              const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+              const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+              const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+              const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+              const rosterObj = (sessionData && sessionData.roster) || {};
+              const uids = [...new Set([...Object.keys(rosterObj), ...(debrief.learnerEvidence || []).map(r => r.uid)])];
+              const learnerRows = uids.map(uid => {
+                const row = (debrief.learnerEvidence || []).find(e => e.uid === uid);
+                const learner = rosterObj[uid];
+                const name = (learner && (learner.displayName || learner.name || learner.nickname)) || 'Learner';
+                return '<tr><td><strong>' + esc(name) + '</strong></td><td>' + (row ? (row.firstCorrect + '/' + row.firstResponses) : '—') + '</td><td>' + (row ? (row.repeatCorrect + '/' + row.repeatResponses) : '—') + '</td><td>' + (row ? row.peerSupportReceived : '0') + '</td></tr>';
+              }).join('');
+              const conceptRows = (debrief.conceptBreakdown || []).map(c => '<tr><td><strong>' + esc(c.concept) + '</strong></td><td>' + esc(c.accuracy) + '%</td><td>' + esc(c.correct + '/' + c.total) + '</td><td>' + esc(c.rounds) + '</td></tr>').join('');
+              const missedRows = (debrief.missedQuestions || []).map(item => '<li><strong>' + esc(item.prompt) + '</strong> (' + esc(item.accuracy) + '%)' + (item.correctAnswer ? ' — <em>Answer:</em> ' + esc(item.correctAnswer) : '') + '</li>').join('');
+              const html = '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>Concept Quest Debrief</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.5}h1{font-size:1.35rem;border-bottom:2px solid #047857;padding-bottom:6px}h2{font-size:1.05rem;margin-top:18px}.stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.stat{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;background:#f8fafc;font-size:12px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}tr{break-inside:avoid}}</style></head><body><main><h1>Concept Quest — Teacher Learning Evidence</h1><div class="stats"><span class="stat"><strong>Accuracy:</strong> ' + esc(debrief.accuracy) + '%</span><span class="stat"><strong>Rounds:</strong> ' + esc(debrief.rounds) + '</span><span class="stat"><strong>Combos:</strong> ' + esc(debrief.combos) + '</span><span class="stat"><strong>Role Synergies:</strong> ' + esc(debrief.roleSynergies) + '</span><span class="stat"><strong>Peer Assists:</strong> ' + esc(debrief.peerAssists) + '</span><span class="stat"><strong>Puzzles:</strong> ' + esc(debrief.puzzlesSolved) + '</span></div>' + (conceptRows ? '<h2>Concept Mastery</h2><table><thead><tr><th scope="col">Concept</th><th scope="col">Accuracy</th><th scope="col">Checks</th><th scope="col">Rounds</th></tr></thead><tbody>' + conceptRows + '</tbody></table>' : '') + (missedRows ? '<h2>Items Below 70% to Reteach</h2><ul>' + missedRows + '</ul>' : '') + '<h2>Individual Participation Evidence</h2><table><thead><tr><th scope="col">Learner</th><th scope="col">First Responses</th><th scope="col">Repeat Responses</th><th scope="col">Peer Support Rounds</th></tr></thead><tbody>' + (learnerRows || '<tr><td colspan="4">No responses recorded.</td></tr>') + '</tbody></table></main><footer>Generated locally by AlloFlow Concept Quest.</footer></body></html>';
+              const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a'); a.href = url; a.download = 'CONFIDENTIAL-concept-quest-debrief.html';
+              document.body.appendChild(a);
+              try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+            } catch (_) {}
+          }} className="min-h-11 rounded-lg border border-emerald-300 bg-white px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-50">{tr('export_debrief_html', 'Export debrief (HTML)')}</button>
+          <button type="button" data-cq-export-debrief-csv="true" onClick={() => {
+            try {
+              const csvCell = (v) => {
+                const raw = v == null ? '' : String(v);
+                const s = (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(raw)) ? "'" + raw : raw;
+                return '"' + s.replace(/"/g, '""') + '"';
+              };
+              const rosterObj = (sessionData && sessionData.roster) || {};
+              const uids = [...new Set([...Object.keys(rosterObj), ...(debrief.learnerEvidence || []).map(r => r.uid)])];
+              const rows = [['Learner', 'First Correct', 'First Responses', 'Repeat Correct', 'Repeat Responses', 'Peer Support Rounds']];
+              uids.forEach(uid => {
+                const row = (debrief.learnerEvidence || []).find(e => e.uid === uid);
+                const learner = rosterObj[uid];
+                const name = (learner && (learner.displayName || learner.name || learner.nickname)) || 'Learner';
+                rows.push([name, row ? row.firstCorrect : 0, row ? row.firstResponses : 0, row ? row.repeatCorrect : 0, row ? row.repeatResponses : 0, row ? row.peerSupportReceived : 0]);
+              });
+              const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a'); a.href = url; a.download = 'CONFIDENTIAL-concept-quest-evidence.csv';
+              document.body.appendChild(a);
+              try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+            } catch (_) {}
+          }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 hover:bg-slate-100">{tr('export_evidence_csv', 'Export CSV')}</button>
+        </div>
+      </div>
       <details className="mt-3 rounded-xl border border-cyan-200 bg-cyan-50 p-3" data-quest-learner-evidence><summary className="flex min-h-11 cursor-pointer items-center rounded font-bold text-cyan-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('individual_evidence','Individual participation and practice evidence')}</summary><p className="mt-2 text-sm">{tr('individual_evidence_help','First responses and repeat responses are separate. Peer support counts game events; they do not establish whether an answer was independent or supported.')}</p>{!debrief.learnerHistoryComplete&&<p role="status" className="mt-2 text-sm text-amber-900">{tr('individual_history_limit','Earlier rounds did not record this detail. First responses below mean the first recorded response in the available evidence.')}</p>}<ul className="mt-3 space-y-2">{[...new Set([...Object.keys(sessionData?.roster||{}),...(debrief.learnerEvidence||[]).map(row=>row.uid)])].map(uid=>{const row=(debrief.learnerEvidence||[]).find(entry=>entry.uid===uid),learner=sessionData?.roster?.[uid];return <li key={uid} className="rounded-lg bg-white p-3"><strong>{learner?.displayName||learner?.name||learner?.nickname||tr('unnamed_learner','Learner')}</strong>{row?<p className="mt-1 text-sm">{tr('individual_counts','First responses: {firstCorrect}/{first} correct. Repeat responses: {repeatCorrect}/{repeat} correct. Peer support received in {supported} rounds.',{firstCorrect:row.firstCorrect,first:row.firstResponses,repeatCorrect:row.repeatCorrect,repeat:row.repeatResponses,supported:row.peerSupportReceived})}</p>:<p className="mt-1 text-sm">{tr('individual_no_response','No recorded responses in the available evidence.')}</p>}</li>;})}</ul></details>
       {debrief.completeHistory === false && <p data-concept-quest-history-limit className="mt-1 text-xs text-slate-700">{tr('history_limit', 'This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.')}</p>}
       <div role="group" className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center text-xs sm:grid-cols-6" aria-label={tr('campaign_summary_aria', 'Campaign evidence summary')}>

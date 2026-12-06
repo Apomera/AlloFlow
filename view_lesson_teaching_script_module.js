@@ -19,9 +19,10 @@ function _ensureTeachingScriptA11yCss() {
   if (document.getElementById('allo-teaching-script-a11y-css')) return;
   const st = document.createElement('style');
   st.id = 'allo-teaching-script-a11y-css';
-  st.textContent = '[data-teaching-script-plan] button,[data-teaching-script-plan] a,[data-teaching-script-plan] input,[data-teaching-script-plan] select,[data-teaching-script-plan] textarea,[data-teaching-script-plan] summary,[data-spoken-directions] button,[data-spoken-directions] a,[data-spoken-directions] input,[data-spoken-directions] select,[data-spoken-directions] textarea,[data-spoken-directions] summary{touch-action:manipulation;}' + '[data-teaching-script-plan] button:focus-visible,[data-teaching-script-plan] a:focus-visible,[data-teaching-script-plan] input:focus-visible,[data-teaching-script-plan] select:focus-visible,[data-teaching-script-plan] textarea:focus-visible,[data-teaching-script-plan] summary:focus-visible,[data-spoken-directions] button:focus-visible,[data-spoken-directions] a:focus-visible,[data-spoken-directions] input:focus-visible,[data-spoken-directions] select:focus-visible,[data-spoken-directions] textarea:focus-visible,[data-spoken-directions] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' + '@media (forced-colors: active){[data-teaching-script-plan] button:focus-visible,[data-teaching-script-plan] a:focus-visible,[data-teaching-script-plan] input:focus-visible,[data-teaching-script-plan] select:focus-visible,[data-teaching-script-plan] textarea:focus-visible,[data-teaching-script-plan] summary:focus-visible,[data-spoken-directions] button:focus-visible,[data-spoken-directions] a:focus-visible,[data-spoken-directions] input:focus-visible,[data-spoken-directions] select:focus-visible,[data-spoken-directions] textarea:focus-visible,[data-spoken-directions] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' + '@media (prefers-reduced-motion: reduce){[data-teaching-script-plan],[data-teaching-script-plan] *,[data-teaching-script-plan] *::before,[data-teaching-script-plan] *::after,[data-spoken-directions],[data-spoken-directions] *,[data-spoken-directions] *::before,[data-spoken-directions] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+  st.textContent = ['[data-teaching-script-plan] button,[data-teaching-script-plan] a,[data-teaching-script-plan] input,[data-teaching-script-plan] select,[data-teaching-script-plan] textarea,[data-teaching-script-plan] summary,[data-spoken-directions] button,[data-spoken-directions] a,[data-spoken-directions] input,[data-spoken-directions] select,[data-spoken-directions] textarea,[data-spoken-directions] summary{touch-action:manipulation;}', '[data-teaching-script-plan] button:focus-visible,[data-teaching-script-plan] a:focus-visible,[data-teaching-script-plan] input:focus-visible,[data-teaching-script-plan] select:focus-visible,[data-teaching-script-plan] textarea:focus-visible,[data-teaching-script-plan] summary:focus-visible,[data-spoken-directions] button:focus-visible,[data-spoken-directions] a:focus-visible,[data-spoken-directions] input:focus-visible,[data-spoken-directions] select:focus-visible,[data-spoken-directions] textarea:focus-visible,[data-spoken-directions] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}', '@media (forced-colors: active){[data-teaching-script-plan] :focus-visible,[data-spoken-directions] :focus-visible{outline:2px solid Highlight;outline-offset:2px;}}', '@media (prefers-reduced-motion: reduce){[data-teaching-script-plan],[data-teaching-script-plan] *,[data-teaching-script-plan] *::before,[data-teaching-script-plan] *::after,[data-spoken-directions],[data-spoken-directions] *,[data-spoken-directions] *::before,[data-spoken-directions] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}', '@media screen {', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where(div,section,article,aside,header,footer,details,li)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-amber-700"]):not([class*="bg-rose-700"]):not([class*="from-indigo-"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-emerald-50"],[class*="bg-amber-50"],[class*="bg-rose-50"],[class*="bg-teal-50"]):not(button):not(input):not(textarea):not(select) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div) { color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-teaching-script-plan],[data-spoken-directions]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-amber-700"]):not([class*="bg-rose-700"]):not([class*="from-indigo-"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-amber-700"],[class*="bg-rose-700"],[class*="from-indigo-"]), :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-amber-700"],[class*="bg-rose-700"],[class*="from-indigo-"]) * { color: #ffffff !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) { background-color: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; color-scheme: dark; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where(div,section,article,aside,header,footer,details,li)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-amber-700"]):not([class*="bg-rose-700"]):not([class*="from-indigo-"]) { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-emerald-50"],[class*="bg-amber-50"],[class*="bg-rose-50"],[class*="bg-teal-50"]):not(button):not(input):not(textarea):not(select) { background-color: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div) { color: #f1f5f9 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-"]) { background-color: #4338ca !important; background-image: none !important; border-color: #818cf8 !important; color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-amber-700"],[class*="bg-rose-700"],[class*="from-indigo-"]) * { color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-amber-700"]):not([class*="bg-rose-700"]):not([class*="from-indigo-"]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-amber-700"]):not([class*="bg-rose-700"]):not([class*="from-indigo-"]) * { color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-teaching-script-plan],[data-spoken-directions]) :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; color-scheme: dark; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where(div,section,article,aside,header,footer,details,li)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-amber-700"]):not([class*="bg-rose-700"]):not([class*="from-indigo-"]) { background-color: #000000 !important; background-image: none !important; border: 2px solid #ffffff !important; color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div) { color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) :where(h1,h2,h3,h4,summary) { color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-amber-700"],[class*="bg-rose-700"],[class*="from-indigo-"]) { background-color: #ffff00 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-amber-700"],[class*="bg-rose-700"],[class*="from-indigo-"]) * { color: #000000 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-amber-700"]):not([class*="bg-rose-700"]):not([class*="from-indigo-"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-amber-700"]):not([class*="bg-rose-700"]):not([class*="from-indigo-"]) * { color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teaching-script-plan],[data-spoken-directions]) :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '}'].join('\n');
   document.head.appendChild(st);
 }
+_ensureTeachingScriptA11yCss();
 function _ltsHardAiBlocked() {
   if (typeof window === 'undefined') return true;
   try {
@@ -50,6 +51,70 @@ function _ltsSafeJsonParse(raw) {
     return value;
   });
 }
+function _ltsInterpolate(template, params) {
+  let out = String(template == null ? '' : template);
+  if (params && typeof params === 'object') {
+    Object.keys(params).forEach(k => {
+      out = out.split('{' + k + '}').join(String(params[k] == null ? '' : params[k]));
+    });
+  }
+  return out;
+}
+function _ltsResolveLangTag(rawLang) {
+  const raw = String(rawLang || '').trim();
+  if (!raw) return 'en';
+  const map = {
+    english: 'en',
+    spanish: 'es',
+    french: 'fr',
+    german: 'de',
+    portuguese: 'pt',
+    italian: 'it',
+    arabic: 'ar',
+    hebrew: 'he',
+    persian: 'fa',
+    farsi: 'fa',
+    urdu: 'ur',
+    pashto: 'ps',
+    yiddish: 'yi',
+    chinese: 'zh',
+    'mandarin chinese': 'zh',
+    mandarin: 'zh',
+    cantonese: 'yue',
+    japanese: 'ja',
+    korean: 'ko',
+    russian: 'ru',
+    ukrainian: 'uk',
+    hindi: 'hi',
+    bengali: 'bn',
+    vietnamese: 'vi',
+    thai: 'th',
+    turkish: 'tr',
+    polish: 'pl',
+    dutch: 'nl',
+    tagalog: 'tl',
+    filipino: 'fil',
+    somali: 'so',
+    swahili: 'sw',
+    haitian: 'ht',
+    'haitian creole': 'ht',
+    khmer: 'km',
+    lao: 'lo',
+    burmese: 'my'
+  };
+  const lower = raw.toLowerCase();
+  if (map[lower]) return map[lower];
+  if (/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(raw)) return raw;
+  return 'en';
+}
+function _ltsIsRtl(langTag, sampleText) {
+  const primary = String(langTag || '').toLowerCase().split('-')[0];
+  if (['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'yi', 'dv', 'sd', 'ug', 'ku'].includes(primary)) return true;
+  const s = String(sampleText || '');
+  const rtl = (s.match(/[\u0590-\u08FF]/g) || []).length;
+  const ltr = (s.match(/[A-Za-z]/g) || []).length;
+  return rtl >= 6 && rtl > ltr;
+}
 function LessonSpokenDirections({
   planId,
   version,
@@ -64,9 +129,11 @@ function LessonSpokenDirections({
   initialStepIndex = 0,
   onStepChange
 }) {
-  const tr = (key, fallback) => {
-    const value = t?.('lesson_script.' + key);
-    return value && value !== 'lesson_script.' + key ? value : fallback;
+  const tr = (key, fallback, params) => {
+    const full = 'lesson_script.' + key;
+    const value = t?.(full, params);
+    const chosen = typeof value === 'string' && value && value !== full ? value : fallback;
+    return _ltsInterpolate(chosen, params);
   };
   const runtime = typeof window !== 'undefined' ? window.AlloModules?.LessonTeachingScript : null;
   const safeSteps = Array.isArray(version?.steps) ? version.steps : [];
@@ -388,7 +455,9 @@ function LessonSpokenDirections({
         return spoken.length ? '<section><h2 dir="auto">' + escape(index + 1 + '. ' + _ltsText(step?.title)) + '</h2>' + spoken.map(segment => '<p dir="auto">' + escape(segment.spokenText) + '</p>').join('') + '</section>' : '';
       }).join('');
       const safeVersionTitle = _ltsText(version.title);
-      popup.document.write('<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(safeVersionTitle) + '</title><style>*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{body{padding:0}main{max-width:none}}</style></head><body><main><h1 dir="auto">' + escape(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escape(draftLabel) + '</strong><br>' + escape(draftHint) + '</p>' : '') + sections + '</main></body></html>');
+      const printLang = _ltsResolveLangTag(audioLanguage || version?.inputSnapshot?.settings?.language || document.documentElement.lang);
+      const printDir = _ltsIsRtl(printLang, [safeVersionTitle].concat(exportSegments.map(s => s.spokenText)).join(' ')) ? 'rtl' : 'ltr';
+      popup.document.write('<!doctype html><html lang="' + escape(printLang) + '" dir="' + printDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(safeVersionTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body><main><h1 dir="auto">' + escape(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escape(draftLabel) + '</strong><br>' + escape(draftHint) + '</p>' : '') + sections + '</main></body></html>');
       popup.document.close();
       try {
         popup.focus();
@@ -403,6 +472,8 @@ function LessonSpokenDirections({
   const bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
   const bt = s => bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' ? window.__alloBionicReact(s) : s;
   const step = safeSteps[stepIndex];
+  const spokenLangTag = _ltsResolveLangTag(audioLanguage || version?.inputSnapshot?.settings?.language);
+  const spokenIsRtl = _ltsIsRtl(spokenLangTag, [_ltsText(version?.title), _ltsText(step?.teacherSays)].join(' '));
   const move = next => {
     if (!Number.isInteger(next) || next < 0 || next >= safeSteps.length) return;
     stop();
@@ -417,10 +488,12 @@ function LessonSpokenDirections({
     const tag = String(event.target?.tagName || '').toLowerCase();
     const isTextControl = tag === 'input' || tag === 'textarea' || tag === 'select' || event.target?.isContentEditable;
     if (isTextControl) return;
-    if (event.key === 'ArrowRight') {
+    const nextKey = spokenIsRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = spokenIsRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key === nextKey) {
       event.preventDefault();
       move(stepIndex + 1);
-    } else if (event.key === 'ArrowLeft') {
+    } else if (event.key === prevKey) {
       event.preventDefault();
       move(stepIndex - 1);
     } else if ((event.key === ' ' || event.key === 'Spacebar') && tag !== 'button' && tag !== 'a' && tag !== 'summary') {
@@ -844,9 +917,11 @@ function LessonTeachingScriptPanel(props) {
     onDiscardTeachingScriptRecovery,
     onRegenerateTeachingStep
   } = props;
-  const tr = (key, fallback) => {
-    const value = props.t?.('lesson_script.' + key);
-    return value && value !== 'lesson_script.' + key ? value : fallback;
+  const tr = (key, fallback, params) => {
+    const full = 'lesson_script.' + key;
+    const value = props.t?.(full, params);
+    const chosen = typeof value === 'string' && value && value !== full ? value : fallback;
+    return _ltsInterpolate(chosen, params);
   };
   const id = React.useId();
   const planId = String(plan.id);
@@ -1214,7 +1289,7 @@ function LessonTeachingScriptPanel(props) {
       } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const utter = new window.SpeechSynthesisUtterance(speechText);
-        if (typeof speechLang === 'string' && speechLang.trim()) utter.lang = speechLang.trim();
+        if (typeof speechLang === 'string' && speechLang.trim()) utter.lang = _ltsResolveLangTag(speechLang);
         const rawSpeed = Number(props.audioSpeed);
         if (Number.isFinite(rawSpeed) && rawSpeed > 0) utter.rate = Math.max(0.5, Math.min(2, rawSpeed));
         utter.volume = 1;
@@ -1675,8 +1750,6 @@ function LessonTeachingScriptPanel(props) {
         if (!copied) throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
         if (mounted.current) setNotice(tr('copied', 'Script text copied.'));
       } else if (kind === 'print') {
-        const popup = window.open('', '_blank', 'width=850,height=800');
-        if (!popup) throw new Error(tr('print_blocked', 'Allow the print window, then try again.'));
         const escape = value => String(value).replace(/[&<>"']/g, char => ({
           '&': '&amp;',
           '<': '&lt;',
@@ -1684,20 +1757,69 @@ function LessonTeachingScriptPanel(props) {
           '"': '&quot;',
           "'": '&#39;'
         })[char]);
-        try {
-          popup.opener = null;
-        } catch (_) {}
         const safePrintTitle = _ltsText(version.title) || tr('title', 'Teaching script');
-        popup.document.write('<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escape(safePrintTitle) + '</title><style>*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{body{padding:0}main{max-width:none}}</style></head><body><main><h1>' + escape(tr('print_title', 'Full teaching script')) + '</h1><pre dir="auto">' + escape(text) + '</pre></main></body></html>');
-        popup.document.close();
-        try {
-          popup.focus();
-          popup.print();
-        } catch (_) {}
-        if (mounted.current) setNotice(tr('print_opened', 'The script print view is open.'));
+        const printLang = _ltsResolveLangTag(version?.inputSnapshot?.settings?.language || typeof document !== 'undefined' && document.documentElement?.lang);
+        const printDir = _ltsIsRtl(printLang, text) ? 'rtl' : 'ltr';
+        const printHtml = '<!doctype html><html lang="' + escape(printLang || 'en') + '" dir="' + printDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escape(safePrintTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body><main><h1>' + escape(tr('print_title', 'Full teaching script')) + '</h1><pre dir="auto">' + escape(text) + '</pre></main></body></html>';
+        const popup = window.open('', '_blank', 'width=850,height=800');
+        if (popup) {
+          try {
+            popup.opener = null;
+          } catch (_) {}
+          popup.document.write(printHtml);
+          popup.document.close();
+          try {
+            popup.focus();
+            popup.print();
+          } catch (_) {}
+          if (mounted.current) setNotice(tr('print_opened', 'The script print view is open.'));
+        } else {
+          let framed = false;
+          try {
+            const frame = document.createElement('iframe');
+            frame.setAttribute('aria-hidden', 'true');
+            frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none';
+            frame.srcdoc = printHtml;
+            document.body.appendChild(frame);
+            frame.onload = () => {
+              try {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+              } catch (_) {}
+              setTimeout(() => {
+                try {
+                  if (frame.parentNode) frame.parentNode.removeChild(frame);
+                } catch (_) {}
+              }, 2000);
+            };
+            framed = true;
+          } catch (_) {}
+          if (!framed) {
+            const url = URL.createObjectURL(new Blob([printHtml], {
+              type: 'text/html;charset=utf-8'
+            }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'teaching-script-print.html';
+            document.body.appendChild(link);
+            try {
+              link.click();
+            } finally {
+              link.remove();
+            }
+            setTimeout(() => {
+              try {
+                URL.revokeObjectURL(url);
+              } catch (_) {}
+            }, 1500);
+          }
+          if (mounted.current) setNotice(tr('print_opened', 'The script print view is open.'));
+        }
       } else if (kind === 'html') {
+        const activeTheme = typeof document !== 'undefined' && document.documentElement?.getAttribute('data-reading-theme') || (typeof document !== 'undefined' && (document.body?.classList?.contains('theme-contrast') || document.documentElement?.classList?.contains('theme-contrast')) ? 'highContrast' : typeof document !== 'undefined' && (document.body?.classList?.contains('theme-dark') || document.documentElement?.classList?.contains('theme-dark') || document.documentElement?.classList?.contains('dark')) ? 'dark' : 'default');
         const html = _ltsBuildScriptHtml(exportVersion, {
-          isDraft: !!draft
+          isDraft: !!draft,
+          readingTheme: activeTheme
         });
         const url = URL.createObjectURL(new Blob([html], {
           type: 'text/html;charset=utf-8'
@@ -2737,18 +2859,228 @@ function LessonTeachingScriptPanel(props) {
 function _ltsEscapeHtml(value) {
   return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+function _ltsExportPalette(themeKey) {
+  const k = String(themeKey || 'default');
+  const map = {
+    default: {
+      scheme: 'light',
+      bg: '#f8fafc',
+      fg: '#0f172a',
+      h1: '#1e1b4b',
+      h2: '#312e81',
+      accent: '#4338ca',
+      muted: '#475569',
+      cardBg: '#ffffff',
+      border: '#cbd5e1',
+      headBorder: '#e2e8f0',
+      pillBg: '#eef2ff',
+      pillFg: '#3730a3',
+      pillBorder: '#c7d2fe',
+      label: '#334155',
+      draftBg: '#fffbeb',
+      draftBorder: '#d97706',
+      draftFg: '#78350f',
+      bw: '1px'
+    },
+    warm: {
+      scheme: 'light',
+      bg: '#fff1e6',
+      fg: '#432714',
+      h1: '#432714',
+      h2: '#5c3419',
+      accent: '#a85b2f',
+      muted: '#6b3f21',
+      cardBg: '#fffaf5',
+      border: '#a85b2f',
+      headBorder: '#d9a482',
+      pillBg: '#f6dcc9',
+      pillFg: '#432714',
+      pillBorder: '#a85b2f',
+      label: '#5c3419',
+      draftBg: '#f6dcc9',
+      draftBorder: '#a85b2f',
+      draftFg: '#432714',
+      bw: '1px'
+    },
+    sepia: {
+      scheme: 'light',
+      bg: '#f4ecd8',
+      fg: '#3d2c1e',
+      h1: '#3d2c1e',
+      h2: '#523b28',
+      accent: '#8c6b43',
+      muted: '#5c4632',
+      cardBg: '#faf5e8',
+      border: '#8c6b43',
+      headBorder: '#cbb58d',
+      pillBg: '#ebe0c6',
+      pillFg: '#3d2c1e',
+      pillBorder: '#8c6b43',
+      label: '#523b28',
+      draftBg: '#ebe0c6',
+      draftBorder: '#8c6b43',
+      draftFg: '#3d2c1e',
+      bw: '1px'
+    },
+    blue: {
+      scheme: 'light',
+      bg: '#eaf3ff',
+      fg: '#172947',
+      h1: '#172947',
+      h2: '#1e3a66',
+      accent: '#3b6ea5',
+      muted: '#2c476e',
+      cardBg: '#f7fbff',
+      border: '#3b6ea5',
+      headBorder: '#9cbde0',
+      pillBg: '#d8e8fc',
+      pillFg: '#172947',
+      pillBorder: '#3b6ea5',
+      label: '#1e3a66',
+      draftBg: '#d8e8fc',
+      draftBorder: '#3b6ea5',
+      draftFg: '#172947',
+      bw: '1px'
+    },
+    green: {
+      scheme: 'light',
+      bg: '#eaf7ee',
+      fg: '#163522',
+      h1: '#163522',
+      h2: '#1e4a2f',
+      accent: '#2f7a4d',
+      muted: '#28573a',
+      cardBg: '#f6fcf8',
+      border: '#2f7a4d',
+      headBorder: '#94c9a8',
+      pillBg: '#d6eedd',
+      pillFg: '#163522',
+      pillBorder: '#2f7a4d',
+      label: '#1e4a2f',
+      draftBg: '#d6eedd',
+      draftBorder: '#2f7a4d',
+      draftFg: '#163522',
+      bw: '1px'
+    },
+    rose: {
+      scheme: 'light',
+      bg: '#fff0f4',
+      fg: '#451a2b',
+      h1: '#451a2b',
+      h2: '#5e233b',
+      accent: '#a8476a',
+      muted: '#6b2c45',
+      cardBg: '#fff8fa',
+      border: '#a8476a',
+      headBorder: '#dea0b6',
+      pillBg: '#fadce6',
+      pillFg: '#451a2b',
+      pillBorder: '#a8476a',
+      label: '#5e233b',
+      draftBg: '#fadce6',
+      draftBorder: '#a8476a',
+      draftFg: '#451a2b',
+      bw: '1px'
+    },
+    dyslexia: {
+      scheme: 'light',
+      bg: '#fdf6e3',
+      fg: '#2b261d',
+      h1: '#2b261d',
+      h2: '#3f3829',
+      accent: '#8f7a4d',
+      muted: '#4f4635',
+      cardBg: '#fffdf5',
+      border: '#8f7a4d',
+      headBorder: '#d1c29e',
+      pillBg: '#f3e8ca',
+      pillFg: '#2b261d',
+      pillBorder: '#8f7a4d',
+      label: '#3f3829',
+      draftBg: '#f3e8ca',
+      draftBorder: '#8f7a4d',
+      draftFg: '#2b261d',
+      bw: '1px'
+    },
+    dim: {
+      scheme: 'light',
+      bg: '#e6e8ec',
+      fg: '#1c2026',
+      h1: '#1c2026',
+      h2: '#2a3038',
+      accent: '#525b68',
+      muted: '#3b424d',
+      cardBg: '#f1f3f5',
+      border: '#667080',
+      headBorder: '#b7c0cc',
+      pillBg: '#d8dde4',
+      pillFg: '#1c2026',
+      pillBorder: '#667080',
+      label: '#2a3038',
+      draftBg: '#d8dde4',
+      draftBorder: '#667080',
+      draftFg: '#1c2026',
+      bw: '1px'
+    },
+    dark: {
+      scheme: 'dark',
+      bg: '#0f172a',
+      fg: '#f1f5f9',
+      h1: '#e0e7ff',
+      h2: '#c7d2fe',
+      accent: '#818cf8',
+      muted: '#cbd5e1',
+      cardBg: '#1e293b',
+      border: '#475569',
+      headBorder: '#334155',
+      pillBg: '#312e81',
+      pillFg: '#e0e7ff',
+      pillBorder: '#818cf8',
+      label: '#cbd5e1',
+      draftBg: '#451a03',
+      draftBorder: '#f59e0b',
+      draftFg: '#fde68a',
+      bw: '1px'
+    },
+    highContrast: {
+      scheme: 'dark',
+      bg: '#000000',
+      fg: '#ffffff',
+      h1: '#ffff00',
+      h2: '#ffff00',
+      accent: '#ffff00',
+      muted: '#ffffff',
+      cardBg: '#000000',
+      border: '#ffffff',
+      headBorder: '#ffff00',
+      pillBg: '#000000',
+      pillFg: '#ffff00',
+      pillBorder: '#ffff00',
+      label: '#ffff00',
+      draftBg: '#000000',
+      draftBorder: '#ffff00',
+      draftFg: '#ffff00',
+      bw: '2px'
+    }
+  };
+  return map[k] || map.default;
+}
 function _ltsBuildScriptHtml(version, opts) {
   const v = version && typeof version === 'object' ? version : {};
   const cfg = opts && typeof opts === 'object' ? opts : {};
+  const p = _ltsExportPalette(cfg.readingTheme);
   const esc = _ltsEscapeHtml;
   const title = _ltsText(cfg.title || v.title) || 'Teaching Script';
   const steps = Array.isArray(v.steps) ? v.steps.filter(s => s && typeof s === 'object') : [];
   const totalMinutes = Number.isFinite(Number(v.durationMinutes)) ? Number(v.durationMinutes) : steps.reduce((sum, s) => sum + (Number.isFinite(Number(s.minutes)) ? Number(s.minutes) : 0), 0);
   const grade = _ltsText(cfg.grade || v.inputSnapshot?.settings?.grade);
   const subject = _ltsText(cfg.subject || v.inputSnapshot?.settings?.subject);
+  const langTag = _ltsResolveLangTag(cfg.language || v.inputSnapshot?.settings?.language || typeof document !== 'undefined' && document.documentElement?.lang);
+  const sampleText = [title].concat(steps.map(s => _ltsText(s.title) + ' ' + _ltsText(s.teacherSays))).join(' ');
+  const htmlDir = _ltsIsRtl(langTag, sampleText) ? 'rtl' : 'ltr';
   const exportedDate = (() => {
     try {
-      return new Date().toLocaleDateString('en-US', {
+      return new Date().toLocaleDateString(langTag || undefined, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
@@ -2760,9 +3092,9 @@ function _ltsBuildScriptHtml(version, opts) {
   const stepCards = steps.length > 0 ? steps.map((step, idx) => {
     const mins = Number.isFinite(Number(step.minutes)) ? `${Number(step.minutes)} min` : '';
     const rows = [['Teacher Says', step.teacherSays], ['Learners Do', step.studentDoes], ['Check for Understanding', step.checkQuestion], ['Possible Learner Response', step.possibleResponse], ['If Learners Need Support', step.ifStruggling], ['If Learners Are Ready to Go Further', step.ifReady]].filter(([, val]) => _ltsText(val).trim());
-    return `<article class="step">` + `<div class="step-head"><h2>${idx + 1}. ${esc(_ltsText(step.title) || 'Step ' + (idx + 1))}</h2>${mins ? `<span class="pill">${esc(mins)}</span>` : ''}</div>` + rows.map(([label, val]) => `<div class="field"><strong>${esc(label)}:</strong> <p>${esc(_ltsText(val))}</p></div>`).join('') + `</article>`;
+    return `<article class="step" dir="auto">` + `<div class="step-head"><h2 dir="auto">${idx + 1}. ${esc(_ltsText(step.title) || 'Step ' + (idx + 1))}</h2>${mins ? `<span class="pill">${esc(mins)}</span>` : ''}</div>` + rows.map(([label, val]) => `<div class="field" dir="auto"><strong>${esc(label)}:</strong> <p dir="auto">${esc(_ltsText(val))}</p></div>`).join('') + `</article>`;
   }).join('') : '<p class="muted">No script steps recorded.</p>';
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">` + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">` + `<title>${esc(title)}</title>` + `<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4338ca;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.draft{background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;margin-bottom:14px}.step{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:12px;page-break-inside:avoid}.step-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px}.step-head h2{margin:0;font-size:15px;color:#312e81}.pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.field{margin-bottom:6px;font-size:13px}.field strong{color:#334155;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}.field p{margin:2px 0 0;white-space:pre-wrap}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style>` + `</head><body>` + `<header><h1>${esc(title)}</h1><div class="meta">` + (totalMinutes > 0 ? `<span><strong>Total Time:</strong> ${totalMinutes} min</span>` : '') + `<span><strong>Steps:</strong> ${steps.length}</span>` + (grade ? `<span><strong>Grade:</strong> ${esc(grade)}</span>` : '') + (subject ? `<span><strong>Subject:</strong> ${esc(subject)}</span>` : '') + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : '') + `</div></header>` + (cfg.isDraft ? `<div class="draft">UNSAVED DRAFT — review and save inside AlloFlow before teaching.</div>` : '') + `<main>${stepCards}</main>` + `<footer>Generated by AlloFlow Teaching Script &bull; Offline-safe CSP HTML Export</footer>` + `</body></html>`;
+  return `<!DOCTYPE html><html lang="${esc(langTag)}" dir="${htmlDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">` + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer">` + `<title>${esc(title)}</title>` + `<style>:root{color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:${p.fg};line-height:1.55;background:${p.bg}}header{border-bottom:3px solid ${p.accent};padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:${p.h1}}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:${p.muted}}.draft{background:${p.draftBg};border:${p.bw} solid ${p.draftBorder};color:${p.draftFg};padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;margin-bottom:14px}.step{background:${p.cardBg};border:${p.bw} solid ${p.border};border-radius:10px;padding:14px 16px;margin-bottom:12px;page-break-inside:avoid;color:${p.fg}}.step-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid ${p.headBorder};padding-bottom:6px;margin-bottom:8px}.step-head h2{margin:0;font-size:15px;color:${p.h2}}.pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:${p.pillBg};color:${p.pillFg};border:${p.bw} solid ${p.pillBorder}}.field{margin-bottom:6px;font-size:13px}.field strong{color:${p.label};font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}.field p{margin:2px 0 0;white-space:pre-wrap;color:${p.fg}}.muted{color:${p.muted};font-style:italic}footer{margin-top:18px;font-size:11px;color:${p.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#ffffff!important;color:#0f172a!important;padding:0}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}.step{background:#ffffff!important;border:1px solid #cbd5e1!important;color:#0f172a!important}.step-head{border-bottom-color:#e2e8f0!important}.step-head h2{color:#312e81!important}.pill{background:#eef2ff!important;color:#3730a3!important;border:1px solid #c7d2fe!important}.field strong{color:#334155!important}.field p{color:#0f172a!important}.draft{background:#fffbeb!important;border:1px solid #d97706!important;color:#78350f!important}.meta,.muted,footer{color:#475569!important}}</style>` + `</head><body>` + `<header><h1>${esc(title)}</h1><div class="meta">` + (totalMinutes > 0 ? `<span><strong>Total Time:</strong> ${totalMinutes} min</span>` : '') + `<span><strong>Steps:</strong> ${steps.length}</span>` + (grade ? `<span><strong>Grade:</strong> ${esc(grade)}</span>` : '') + (subject ? `<span><strong>Subject:</strong> ${esc(subject)}</span>` : '') + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : '') + `</div></header>` + `<main>` + (cfg.isDraft ? `<div class="draft">UNSAVED DRAFT — review and save inside AlloFlow before teaching.</div>` : '') + `${stepCards}</main>` + `<footer>Generated by AlloFlow Teaching Script &bull; Offline-safe CSP HTML Export</footer>` + `</body></html>`;
 }
 LessonTeachingScriptView.helpers = Object.freeze({
   buildScriptHtml: _ltsBuildScriptHtml

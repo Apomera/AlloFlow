@@ -57,7 +57,19 @@
       "canonicalPath": "allopacks/current/energy_transfer_grade4.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "Next Generation Science Standards (NGSS)",
+        "url": "https://www.nextgenscience.org/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "PhET Interactive Simulations (CU Boulder)",
+        "url": "https://phet.colorado.edu/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Energy Transfer, Speed, Collisions, and Energy Conversion",
   "history": [

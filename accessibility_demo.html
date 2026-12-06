@@ -274,6 +274,107 @@ footer a { color: var(--purple); }
   .scan-bar { overflow-wrap: anywhere; }
   #strip-btns { flex-wrap: wrap; margin-left: 0 !important; }
 }
+
+/* Explicit Light / Reading-Theme (warm, sepia, dim) / Dark / High-Contrast / prefers-contrast parity */
+:root[data-theme="warm"], :root[data-reading-theme="warm"] {
+  --bg: #f6f0e2; --text: #221d14; --text-muted: #524530;
+  --card-bg: #fcf8ee; --card-border: #d8ccb3; --section-bg: #efe6d2;
+  --gray-50: #efe6d2; --gray-100: #e7dcc3; --gray-200: #d8ccb3;
+  --purple: #0d5c55; --purple-light: #e7dcc3; --purple-dark: #104943;
+  --focus-ring: #2b2780;
+}
+:root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+  --bg: #efe3c8; --text: #241b0e; --text-muted: #524026;
+  --card-bg: #f7eed9; --card-border: #cbb996; --section-bg: #e6d7b6;
+  --gray-50: #e6d7b6; --gray-100: #dcc9a3; --gray-200: #cbb996;
+  --purple: #0c544d; --purple-light: #dcc9a3; --purple-dark: #0e423d;
+  --focus-ring: #272276;
+}
+:root[data-theme="dim"], :root[data-reading-theme="dim"] {
+  --bg: #171e2b; --text: #edf2f7; --text-muted: #bcc8da;
+  --card-bg: #212a3b; --card-border: #3a4861; --section-bg: #1b2434;
+  --gray-50: #212a3b; --gray-100: #2a364b; --gray-200: #3a4861; --gray-800: #2a364b; --gray-900: #0f172a;
+  --purple: #5eead4; --purple-light: #1e3a3a; --purple-dark: #99f6e4;
+  --focus-ring: #facc15;
+}
+:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+  --bg: #0b1120; --text: #f8fafc; --text-muted: #cbd5e1;
+  --card-bg: #111827; --card-border: #334155; --section-bg: #0f172a;
+  --gray-50: #111827; --gray-100: #1e293b; --gray-200: #334155; --gray-800: #1e293b; --gray-900: #0b1120;
+  --purple: #5eead4; --purple-light: #134e4a; --purple-dark: #99f6e4;
+  --focus-ring: #facc15;
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) .hero {
+  background: linear-gradient(135deg, #0f172a, #134e4a, #1e1b4b);
+  color: #f8fafc;
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) .btn-purple {
+  background: #0d9488;
+  color: #031512;
+  border: 1px solid #5eead4;
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) .btn-dark {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #93c5fd;
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) .demo-header {
+  background: linear-gradient(135deg, #134e4a, #312e81);
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) .badge-green,
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) .check-pass {
+  background: #14532d;
+  color: #dcfce7;
+  border: 1px solid #4ade80;
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) :is(h2, .stat-num, footer a, main p a:not(.btn):not(.btn-primary):not(.btn-secondary), main li a:not(.btn):not(.btn-primary):not(.btn-secondary)) {
+  color: #5eead4;
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) .try-it {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #2dd4bf;
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) .badge-purple {
+  background: #134e4a;
+  color: #ccfbf1;
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) body:not(.hc) :is(kbd, code) {
+  background: #0f172a;
+  border-color: #64748b;
+  color: #f1f5f9;
+}
+:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+  --bg: #000000; --text: #ffffff; --text-muted: #f8fafc;
+  --card-bg: #000000; --card-border: #ffffff; --section-bg: #000000;
+  --gray-50: #000000; --gray-100: #111111; --gray-200: #ffffff; --gray-800: #000000; --gray-900: #000000;
+  --purple: #ffff00; --purple-light: #000000; --purple-dark: #ffff00;
+  --focus-ring: #ffff00;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(h1, h2, h3, .stat-num) { color: #ffff00; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.hero, .demo-header, .demo-board-wrap, .demo-strip, .scan-bar, .sr-panel, .sr-panel-header, .focus-inspector, .anchor-nav, section, .card) {
+  background: #000000 !important;
+  background-image: none !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .hero { border-bottom: 3px solid #ffffff !important; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.hero h1, .hero .subtitle, .demo-header h3, .demo-strip-placeholder, .anchor-nav a, .demo-cell .label) { color: #ffffff !important; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.btn-purple, .badge-purple) { background: #ffff00 !important; color: #000000 !important; border: 2px solid #ffffff !important; transition: none !important; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .btn-dark { background: #ffffff !important; color: #000000 !important; border: 2px solid #ffff00 !important; transition: none !important; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .btn-outline,
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .hero a.btn { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.badge-green, .check-pass) { background: #000000 !important; color: #86efac !important; border: 2px solid #86efac !important; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .try-it { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(main a:not(.btn):not(.btn-primary):not(.btn-secondary), footer a) { color: #ffff00 !important; text-decoration: underline; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .demo-cell { background: #000000 !important; border: 2px solid #ffffff !important; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(kbd, code) { background: #000000 !important; color: #ffff00 !important; border: 1px solid #ffffff !important; }
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) section[style*="background:"] {
+  background: var(--section-bg) !important;
+}
+@media (prefers-contrast: more) {
+  .card, .btn, .demo-board-wrap, .demo-cell, .try-it { border-width: 2px; }
+}
 </style>
     <link rel="icon" type="image/svg+xml" href="allobot.svg">
     <link rel="apple-touch-icon" href="allobot.png">

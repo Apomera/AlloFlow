@@ -1,4 +1,46 @@
 let _alloW2DTFn = null;
+function _ensureConceptPictionaryA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return;
+  if (document.getElementById('allo-concept-pictionary-a11y-css')) return;
+  try {
+    const st = document.createElement('style');
+    st.id = 'allo-concept-pictionary-a11y-css';
+    const SC = '[data-pictionary-surface]';
+    const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    const on = (ps, suf) => ps.map(p => `${p} ${SC}${suf}`).join(', ');
+    st.textContent = [
+      `${SC} :where(button:not([data-pictionary-backdrop]), a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }`,
+      `${SC} :where(button:not([data-pictionary-backdrop]), a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }`,
+      `@media (prefers-reduced-motion: reduce) { ${SC}, ${SC} * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }`,
+      `@media (forced-colors: active) { ${SC} > div:not([data-pictionary-backdrop]) { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ${SC} button:not([data-pictionary-backdrop]), ${SC} input, ${SC} select, ${SC} textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ${SC} [data-pictionary-timer-bar], ${SC} [data-pictionary-progress-fill] { background: Highlight !important; forced-color-adjust: none; } ${SC} :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }`,
+      `@media screen {`,
+      `${RT} ${SC} > div:not([data-pictionary-backdrop]) { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
+      `${RT} ${SC} :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]):not([data-pictionary-timer-bar]):not([data-pictionary-progress-fill]):not([data-pictionary-backdrop]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
+      `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, li, strong, summary):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }`,
+      `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`,
+      `${RT} ${SC} canvas { background-color: #ffffff !important; }`,
+      `${on(DARK, ' > div:not([data-pictionary-backdrop])')} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; color-scheme: dark; }`,
+      `${on(DARK, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]):not([data-pictionary-timer-bar]):not([data-pictionary-progress-fill]):not([data-pictionary-backdrop])')} { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }`,
+      `${on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, summary):not(.text-white)')} { color: #f1f5f9 !important; }`,
+      `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea)')} { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+      `${on(DARK, ' button:not([data-pictionary-backdrop]):not([aria-label*="Color"]):not([style*="background-color"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-rose-6"]):not([class*="bg-red-6"]):not([class*="bg-amber-6"])')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+      `${on(DARK, ' canvas')} { background-color: #ffffff !important; border: 2px solid #64748b !important; }`,
+      `${on(HC, ' > div:not([data-pictionary-backdrop])')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }`,
+      `${on(HC, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]):not([data-pictionary-timer-bar]):not([data-pictionary-progress-fill]):not([data-pictionary-backdrop])')} { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; }`,
+      `${on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, summary)')} { color: #ffffff !important; }`,
+      `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea)')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`,
+      `${on(HC, ' button:not([data-pictionary-backdrop]):not([aria-label*="Color"])')} { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
+      `${on(HC, ' button:not([data-pictionary-backdrop]):not([aria-label*="Color"]) *')} { color: #ffff00 !important; }`,
+      `${on(HC, ' canvas')} { background-color: #ffffff !important; border: 3px solid #ffff00 !important; }`,
+      `${on(HC, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
+      `}`
+    ].join('\n');
+    document.head.appendChild(st);
+  } catch (_) {}
+}
+_ensureConceptPictionaryA11yCss();
 function _alloW2DT(key, english, params) {
   const fn = typeof _alloW2DTFn === 'function'
     ? _alloW2DTFn
@@ -2125,6 +2167,7 @@ const DrawerToolbox = React.memo((props) => { if (typeof props?.t === 'function'
 
 // ── Sketch Response teacher gallery ───────────────────────────────────
 const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'function') _alloW2DTFn = props.t;
+  const projectorMode = Boolean(props.projectorMode);
   const participants = Array.isArray(props.participants) ? props.participants : [];
   const strokesByUid = props.strokesByUid && typeof props.strokesByUid === 'object' ? props.strokesByUid : {};
   const statuses = props.statuses && typeof props.statuses === 'object' ? props.statuses : {};
@@ -2282,7 +2325,8 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3" role="list" aria-label={_alloW2DT("pictionary.ui.private_sketch_response_gallery", "Private sketch response gallery")}>
-          {visibleParticipants.map((participant) => {
+          {visibleParticipants.map((participant, pIdx) => {
+            const displayParticipantName = projectorMode ? (`${_alloW2DT("pictionary.ui.student", "Student")} ${pIdx + 1}`) : participant.name;
             const strokes = Array.isArray(_cpOwnGet(strokesByUid, participant.uid)) ? _cpOwnGet(strokesByUid, participant.uid) : [];
             const status = _cpOwnGet(statuses, participant.uid) === 'submitted' ? 'submitted' : 'drawing';
             const modVal = _cpOwnGet(moderation, participant.uid);
@@ -2305,17 +2349,23 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
             return (
               <div key={participant.uid} role="listitem" className="p-2 bg-white border border-slate-200 rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
-                  <strong className="text-xs text-slate-800">{participant.name}</strong>
+                  <strong className="text-xs text-slate-800">{displayParticipantName}</strong>
                   <span className="ml-auto text-xs font-bold text-slate-600">
                     {status === 'submitted' ? (attempt > 1 ? _alloW2DT("pictionary.ui.revision_submitted", "✓ revision submitted") : _alloW2DT("pictionary.ui.submitted_2", "✓ submitted")) : strokes.length > 0 ? (attempt > 1 ? 'revising' : 'drawing') : 'waiting'}
                   </span>
                 </div>
-                <PictionaryCanvas
-                  strokes={strokes}
-                  drawingEnabled={false}
-                  showWatchingBadge={false}
-                  ariaLabel={'Private sketch response from ' + participant.name}
-                />
+                {projectorMode ? (
+                  <div data-pictionary-projector-mask="true" className="rounded-lg border border-dashed border-indigo-300 bg-indigo-50/70 p-4 text-center text-xs font-semibold text-indigo-950">
+                    🙈 {_alloW2DT("pictionary.ui.private_sketch_hidden_projector", "Private student sketch & notes hidden while Projector Mode is on. Exit Projector Mode to review or reveal anonymously.")}
+                  </div>
+                ) : (
+                  <PictionaryCanvas
+                    strokes={strokes}
+                    drawingEnabled={false}
+                    showWatchingBadge={false}
+                    ariaLabel={'Private sketch response from ' + displayParticipantName}
+                  />
+                )}
                 {result ? (
                   <div className="mt-2 rounded border border-violet-200 bg-violet-50 p-1.5 text-xs font-bold text-violet-900">{_alloW2DT("pictionary.ui.anonymous_vote", "Anonymous vote:")} {result.count} · {result.percent}%
                   </div>
@@ -2324,7 +2374,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
                   <select
                     value={review}
                     onChange={(event) => onModerationChange(participant.uid, event.target.value)}
-                    aria-label={(_alloW2DT("pictionary.ui.moderation_for", "Moderation for") + " ") + participant.name}
+                    aria-label={(_alloW2DT("pictionary.ui.moderation_for", "Moderation for") + " ") + displayParticipantName}
                     className="min-h-11 text-xs border border-slate-300 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   >
                     <option value="hold">{_alloW2DT("pictionary.ui.hold", "Hold")}</option>
@@ -2337,7 +2387,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
                     className={`px-3 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 ${galBtnFocus}`}
                   >{_alloW2DT("pictionary.ui.reveal_anonymously", "Reveal anonymously")}</button>
                 </div>
-                {status === 'submitted' ? (
+                {status === 'submitted' && !projectorMode ? (
                   <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2">
                     {feedback ? (
                       <div className="mb-2 rounded border border-emerald-200 bg-white p-1.5 text-xs text-emerald-950">
@@ -2367,7 +2417,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
                       onChange={(event) => onFeedbackDraftChange(participant.uid, event.target.value)}
                       maxLength={SKETCH_FEEDBACK_MAX_LENGTH}
                       rows={3}
-                      aria-label={(_alloW2DT("pictionary.ui.feedback_draft_for", "Feedback draft for") + " ") + participant.name}
+                      aria-label={(_alloW2DT("pictionary.ui.feedback_draft_for", "Feedback draft for") + " ") + displayParticipantName}
                       placeholder={_alloW2DT("pictionary.ui.teacher_observation_or_feedback", "Teacher observation or feedback…")}
                       className="w-full resize-y rounded border border-amber-300 bg-white p-2 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-600"
                     />
@@ -2778,8 +2828,35 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
       onGuess: (uid, codename, payload) => {
         if (_cpIsUnsafeKey(uid)) return;
         if (mutedGuessersRef.current[uid]) return;
+        const guessRaw = String((payload && payload.text) || '');
+        let quarantined = false;
+        try {
+          let checkedSel = false;
+          if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+            try {
+              const res = window.SelHub.safeRehearseCheck(guessRaw, { toolId: 'concept_pictionary_guess', onSafetyFlag: props.onSafetyFlag });
+              if (res && res.action) {
+                checkedSel = true;
+                if (res.action === 'block' || res.action === 'crisis') quarantined = true;
+              }
+            } catch (_) {}
+          }
+          if (!checkedSel && typeof window !== 'undefined') {
+            const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
+            if (checker && typeof checker.check === 'function') {
+              const flags = checker.check(guessRaw);
+              const hit = Array.isArray(flags) ? flags.find((f) => f && (f.severity === 'critical' || f.severity === 'high')) : (flags && (flags.isUnsafe || flags.severity === 'critical' || flags.severity === 'high') ? flags : null);
+              if (hit) {
+                quarantined = true;
+                if (typeof props.onSafetyFlag === 'function') {
+                  try { props.onSafetyFlag({ source: 'concept_pictionary_guess', student: codename, severity: hit.severity || 'critical', category: hit.category || 'safety', timestamp: Date.now() }); } catch (_) {}
+                }
+              }
+            }
+          }
+        } catch (_) {}
         setGuessFeed((prev) => prev.concat([{
-          id: _pic_genId('guess'), uid, codename, text: payload.text, ts: payload.timestamp || Date.now(), marked: null,
+          id: _pic_genId('guess'), uid, codename, text: guessRaw, ts: (payload && payload.timestamp) || Date.now(), marked: null, quarantined,
         }]).slice(-200));
       },
       onRoundAutoResolved: (info) => {
@@ -2903,10 +2980,13 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
     const activityId = _pic_genId('round');
     const effectiveDuration = durationMs > 0 ? durationMs : null;
     const trimmedConcept = concept.trim();
-    const wordBank = (activityMode === PICTIONARY_ACTIVITY_MODE && enableWordBank)
+    const rawWordBank = (activityMode === PICTIONARY_ACTIVITY_MODE && enableWordBank)
       ? Array.from(new Set([trimmedConcept].concat(conceptIdeas).map((x) => String(x || '').trim()).filter(Boolean)))
         .slice(0, 8)
-        .sort((a, b) => a.localeCompare(b))
+      : [];
+    // Never ship a 1- or 2-item word bank that exposes the secret answer; require >=3 distinct terms.
+    const wordBank = rawWordBank.length >= 3
+      ? rawWordBank.sort((a, b) => a.localeCompare(b))
       : [];
     activeActivityRef.current = {
       activityId,
@@ -3322,6 +3402,7 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
               </div>
               {activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? (
                 <SketchResponseGallery
+                  projectorMode={projectorMode}
                   participants={sketchParticipants}
                   strokesByUid={sketchStrokesByUid}
                   statuses={sketchStatuses}
@@ -3392,8 +3473,28 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                       ) : null}
                     </div>
                   ) : null}
-                  <div className="mt-2">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     <button type="button" onClick={handleResetForNextRound} className="min-h-11 px-3.5 py-2 text-xs font-bold rounded-full bg-emerald-700 text-white hover:bg-emerald-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.set_up_next_round", "Set up next round →")}</button>
+                    <button type="button" data-pictionary-export-debrief="true" onClick={() => {
+                      try {
+                        const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                        const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+                        const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+                        const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+                        const winnerLabel = roundResolved.winnerUid && roster[roundResolved.winnerUid] ? (projectorMode ? 'Student' : roster[roundResolved.winnerUid].name) : (roundResolved.reason === 'timeout' ? 'Time up' : 'None');
+                        const nmList = (Array.isArray(roundResolved.nearMisses) ? roundResolved.nearMisses : []).map(nm => '<li>' + esc(nm) + '</li>').join('');
+                        const guessesHtml = (guessFeed || []).map(g => '<tr><td>' + esc(projectorMode ? 'Student' : (g.codename || 'Student')) + '</td><td>' + esc(g.text || '') + '</td></tr>').join('');
+                        const html = '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>Concept Pictionary Round Debrief</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:780px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.5}h1{font-size:1.3rem;border-bottom:2px solid #047857;padding-bottom:6px}h2{font-size:1rem;margin-top:16px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>Concept Pictionary — Round Debrief</h1><p><strong>' + (activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? 'Prompt:' : 'Concept:') + '</strong> ' + esc(roundResolved.concept || '(none)') + ' · <strong>Outcome:</strong> ' + esc(winnerLabel) + '</p>' + (nmList ? '<h2>Near-Misses to Contrast (Anonymous)</h2><ul>' + nmList + '</ul>' : '') + (guessesHtml ? '<h2>Submitted Guesses (' + guessFeed.length + ')</h2><table><thead><tr><th scope="col">Participant</th><th scope="col">Guess</th></tr></thead><tbody>' + guessesHtml + '</tbody></table>' : '') + '</main><footer>Generated locally by AlloFlow Concept Pictionary.</footer></body></html>';
+                        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a'); a.href = url; a.download = (!projectorMode && (guessFeed.length > 0 || roundResolved.winnerUid) ? 'CONFIDENTIAL-' : '') + 'concept-pictionary-debrief.html';
+                        document.body.appendChild(a);
+                        try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+                        if (typeof addToast === 'function') addToast(_alloW2DT("pictionary.ui.round_debrief_downloaded", "Round debrief HTML downloaded."), 'success');
+                      } catch (_) {
+                        if (typeof addToast === 'function') addToast(_alloW2DT("pictionary.ui.round_debrief_download_failed", "Could not download the round debrief."), 'error');
+                      }
+                    }} className="min-h-11 px-3.5 py-2 text-xs font-bold rounded-full border border-emerald-700 bg-white text-emerald-900 hover:bg-emerald-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.export_round_debrief_html", "Export debrief (HTML)")}</button>
                   </div>
                 </div>
               ) : null}
@@ -3428,14 +3529,15 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
               ) : (
                 <ul className="space-y-1 max-h-48 overflow-y-auto">
                   {guessFeed.slice().reverse().map((g) => {
-                    // Suggest-only highlight — the teacher stays the judge.
-                    const looksRight = roundActive && g.marked == null && _pic_guessLooksRight(g.text, concept);
+                    // Suggest-only highlight — the teacher stays the judge (hidden in Projector Mode so matches never leak).
+                    const looksRight = !projectorMode && !g.quarantined && roundActive && g.marked == null && _pic_guessLooksRight(g.text, concept);
                     const isNearMiss = flaggedNearMisses.includes(String(g.text || '').trim().slice(0, 100));
                     const displayCodename = projectorMode ? _alloW2DT("pictionary.ui.student", "Student") : g.codename;
+                    const displayGuessText = g.quarantined ? '⚠️ Held for private teacher safety review (hidden from class feed)' : g.text;
                     return (
-                    <li key={g.id} className={`flex items-center gap-2 p-2 rounded ${g.marked === 'correct' ? 'bg-emerald-50 border border-emerald-200' : looksRight ? 'bg-amber-50 border border-amber-300' : 'hover:bg-slate-50'}`}>
+                    <li key={g.id} className={`flex items-center gap-2 p-2 rounded ${g.quarantined ? 'bg-rose-50 border border-rose-300' : g.marked === 'correct' ? 'bg-emerald-50 border border-emerald-200' : looksRight ? 'bg-amber-50 border border-amber-300' : 'hover:bg-slate-50'}`}>
                       <span className="font-bold text-slate-700 text-xs flex-shrink-0">{displayCodename}:</span>
-                      <span className="flex-1 text-sm text-slate-800">{g.text}</span>
+                      <span className={`flex-1 text-sm ${g.quarantined ? 'font-bold text-rose-900' : 'text-slate-800'}`}>{displayGuessText}</span>
                       {looksRight && (
                         <span className="text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded px-1.5 py-0.5 flex-shrink-0" title={_alloW2DT("pictionary.ui.looks_like_the_concept_your_call", "Looks like the concept — your call")}>{_alloW2DT("pictionary.ui.match", "≈ match?")}</span>
                       )}
@@ -3543,15 +3645,27 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                           className="mt-1 w-full min-h-11 text-xs border border-slate-300 rounded px-2.5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-1"
                         />
                       </label>
-                      <label className="min-h-11 flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-                        <input
-                          type="checkbox"
-                          checked={enableWordBank}
-                          onChange={(e) => setEnableWordBank(e.target.checked)}
-                          className="w-4 h-4"
-                        />
-                        <span>{_alloW2DT("pictionary.ui.enable_word_bank", "Share lesson word bank with guessers (UDL support)")}</span>
-                      </label>
+                      {(() => {
+                        const distractorCount = conceptIdeas.filter((x) => String(x || '').trim() && String(x || '').trim().toLowerCase() !== concept.trim().toLowerCase()).length;
+                        const canShareWordBank = distractorCount >= 2;
+                        return (
+                          <div className="space-y-1">
+                            <label className={`min-h-11 flex items-center gap-2 text-xs font-semibold select-none ${canShareWordBank ? 'text-slate-700 cursor-pointer' : 'text-slate-500 cursor-not-allowed'}`}>
+                              <input
+                                type="checkbox"
+                                checked={canShareWordBank && enableWordBank}
+                                disabled={!canShareWordBank}
+                                onChange={(e) => setEnableWordBank(e.target.checked)}
+                                className="w-4 h-4 disabled:opacity-50"
+                              />
+                              <span>{_alloW2DT("pictionary.ui.enable_word_bank", "Share lesson word bank with guessers (UDL support)")}</span>
+                            </label>
+                            {!canShareWordBank && (
+                              <p className="text-[11px] text-amber-800">{_alloW2DT("pictionary.ui.word_bank_needs_distractors", "Generate or add at least 2 lesson concepts first so the word bank doesn't expose the answer.")}</p>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
                   ) : null}
                   {activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? (
@@ -4256,6 +4370,34 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
     const raw = typeof overrideText === 'string' ? overrideText : guessText;
     const t = String(raw || '').trim();
     if (!t || !guestRef.current) return;
+    // Crisis safety check before broadcasting any student-typed guess to the class.
+    try {
+      let blockedSafety = false;
+      let checkedSel = false;
+      if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+        try {
+          const res = window.SelHub.safeRehearseCheck(t, { toolId: 'concept_pictionary_guess', onSafetyFlag: props.onSafetyFlag });
+          if (res && res.action) {
+            checkedSel = true;
+            if (res.action === 'block' || res.action === 'crisis') blockedSafety = true;
+          }
+        } catch (_) {}
+      }
+      if (!checkedSel && typeof window !== 'undefined') {
+        const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
+        if (checker && typeof checker.check === 'function') {
+          const flags = checker.check(t);
+          const hit = Array.isArray(flags) ? flags.find((f) => f && f.severity === 'critical') : (flags && (flags.isUnsafe || flags.severity === 'critical' || flags.crisis) ? flags : null);
+          if (hit) blockedSafety = true;
+        }
+      }
+      if (blockedSafety) {
+        setGuessText('');
+        showTimedGuessNotice('Your wellbeing matters more than any game. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741.', 12000);
+        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Concept Pictionary', contentSnippet: t }); } catch (_) {}
+        return;
+      }
+    } catch (_) {}
     const now = Date.now();
     const waitMs = lastGuessAtRef.current + GUESS_COOLDOWN_MS - now;
     if (waitMs > 0) {

@@ -128,7 +128,7 @@ function generateLiveShareCode(length = 5) {
   return out;
 }
 
-function generateLiveShareSecret(length = 24) {
+function generateLiveShareSecret(length = 43) {
   const bytes = _lsRandomBytes(length);
   let out = '';
   for (let i = 0; i < length; i += 1) {
@@ -783,6 +783,129 @@ async function runLiveShareSelfTest(options = {}) {
   return result;
 }
 
+const _LS_BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const _LS_DELETE_SENTINEL = '__ALLO_LS_DELETE_FIELD__';
+const _LS_TEACHER_ONLY_TYPES = new Set([
+  'lesson-plan', 'udl-advice', 'alignment-report', 'video-ref',
+  'persona', 'persona-reflection', 'persona-summary', 'gemini-bridge', 'socratic-checkin'
+]);
+
+const _lsIsStudentSafeResource = (item) => {
+  if (!item || typeof item !== 'object' || !item.id) return false;
+  if (item.data && typeof item.data === 'object' && item.data.submissionCopy) return false;
+  const type = String(item.type || '').trim();
+  if (!type) return true;
+  if (type === 'lesson-plan') {
+    const mode = item.config && item.config.generationInputs && item.config.generationInputs.mode;
+    return mode === 'study' || mode === 'family';
+  }
+  if (_LS_TEACHER_ONLY_TYPES.has(type)) return false;
+  return true;
+};
+
+const _lsFilterStudentSafeResources = (items, getStudentSafeResources) => {
+  const raw = (Array.isArray(items) ? items : []).filter(item => item && typeof item === 'object' && item.id && !(item.data && typeof item.data === 'object' && item.data.submissionCopy));
+  if (typeof getStudentSafeResources === 'function') {
+    try {
+      const filtered = getStudentSafeResources(raw);
+      if (Array.isArray(filtered)) {
+        return filtered.filter(item => item && item.id && !(item.data && typeof item.data === 'object' && item.data.submissionCopy));
+      }
+    } catch (_) {}
+  }
+  return raw.filter(_lsIsStudentSafeResource);
+};
+
+const _lsSanitizeDocValue = (value, depth = 0) => {
+  if (depth > 16) return null;
+  if (value === null || value === undefined) return value;
+  if (typeof value === 'function' || typeof value === 'symbol') return undefined;
+  if (typeof value !== 'object') return value;
+  if (value._methodName === 'deleteField' || value.type === 'delete') return _LS_DELETE_SENTINEL;
+  if (value._methodName === 'serverTimestamp' || value.type === 'serverTimestamp') return Date.now();
+  if (value instanceof Date) return value.toISOString();
+  if (Array.isArray(value)) return value.map(v => _lsSanitizeDocValue(v, depth + 1)).filter(v => v !== undefined);
+  const out = {};
+  for (const key of Object.keys(value)) {
+    if (_LS_BLOCKED_KEYS.has(key)) continue;
+    const clean = _lsSanitizeDocValue(value[key], depth + 1);
+    if (clean !== undefined) out[key] = clean;
+  }
+  return out;
+};
+
+const _lsCloneClean = (value) => {
+  const sanitized = _lsSanitizeDocValue(value);
+  if (typeof structuredClone === 'function') {
+    try { return structuredClone(sanitized); } catch (_) {}
+  }
+  try { return JSON.parse(JSON.stringify(sanitized)); } catch (_) { return sanitized; }
+};
+
+const _lsMergeFirestorePatch = (prev, patch) => {
+  const base = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? _lsCloneClean(prev) : {};
+  const src = (patch && typeof patch === 'object' && !Array.isArray(patch)) ? _lsSanitizeDocValue(patch) : {};
+  const applyInto = (target, obj) => {
+    if (!obj || typeof obj !== 'object') return;
+    for (const rawKey of Object.keys(obj)) {
+      const val = obj[rawKey];
+      if (rawKey.includes('.')) {
+        const parts = rawKey.split('.').filter(Boolean);
+        if (!parts.length || parts.some(seg => _LS_BLOCKED_KEYS.has(seg))) continue;
+        let cur = target;
+        for (let i = 0; i < parts.length - 1; i += 1) {
+          const seg = parts[i];
+          if (!cur[seg] || typeof cur[seg] !== 'object' || Array.isArray(cur[seg])) {
+            cur[seg] = {};
+          }
+          cur = cur[seg];
+        }
+        const leaf = parts[parts.length - 1];
+        if (val === _LS_DELETE_SENTINEL) delete cur[leaf];
+        else cur[leaf] = val;
+      } else {
+        if (_LS_BLOCKED_KEYS.has(rawKey)) continue;
+        if (val === _LS_DELETE_SENTINEL) {
+          delete target[rawKey];
+        } else if (val && typeof val === 'object' && !Array.isArray(val) && target[rawKey] && typeof target[rawKey] === 'object' && !Array.isArray(target[rawKey])) {
+          applyInto(target[rawKey], val);
+        } else {
+          target[rawKey] = val;
+        }
+      }
+    }
+  };
+  applyInto(base, src);
+  return base;
+};
+
+const _lsScreenPulseTextSafety = (text) => {
+  const raw = String(text || '').trim();
+  if (!raw) return { flagged: false, crisis: false, result: null };
+  try {
+    const sel = typeof window !== 'undefined' && window.SelHub;
+    if (sel && typeof sel.safeRehearseCheck === 'function') {
+      const res = sel.safeRehearseCheck(raw);
+      if (res && (res.action === 'crisis' || res.action === 'block' || res.isCrisis)) {
+        return { flagged: true, crisis: res.action === 'crisis' || !!res.isCrisis, result: res };
+      }
+    }
+  } catch (_) {}
+  try {
+    const checker = typeof window !== 'undefined' && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker);
+    if (checker && typeof checker.check === 'function') {
+      const res = checker.check(raw);
+      const hit = Array.isArray(res)
+        ? res.find((f) => f && (f.severity === 'critical' || f.severity === 'high' || f.category === 'self_harm' || f.isUnsafe || f.flagged))
+        : (res && (res.isUnsafe || res.flagged || res.severity === 'critical' || res.severity === 'high') ? res : null);
+      if (hit) {
+        return { flagged: true, crisis: hit.severity === 'critical' || hit.category === 'self_harm' || !!hit.crisis, result: hit };
+      }
+    }
+  } catch (_) {}
+  return { flagged: false, crisis: false, result: null };
+};
+
 // ── Unified Single-Channel Session Adapter ──────────────────────────────────
 // Mirrors _applyMbSessionAdapter / _applyLanSessionAdapter so Live Polling,
 // Live Quiz, hand-raises, and roster sync ride directly on the SINGLE open
@@ -791,6 +914,8 @@ async function runLiveShareSelfTest(options = {}) {
 function createLiveShareSessionAdapter({ role, code, getDocStore, sendDocEnvelope, subscribeDocEnvelope }) {
   const listeners = new Map(); // path -> Set<fn>
   const cleanCode = String(code || '').toUpperCase();
+  const fallbackDocStore = new Map();
+  const resolveDocStore = typeof getDocStore === 'function' ? getDocStore : () => fallbackDocStore;
 
   const normalizeRefPath = (args) => {
     const flat = args
@@ -809,11 +934,11 @@ function createLiveShareSessionAdapter({ role, code, getDocStore, sendDocEnvelop
     id: ref.id || ref.path.split('/').pop(),
     ref,
     exists: () => data !== undefined && data !== null,
-    data: () => (data !== undefined && data !== null ? structuredClone(data) : undefined)
+    data: () => (data !== undefined && data !== null ? _lsCloneClean(data) : undefined)
   });
 
   const emitPath = (path) => {
-    const store = getDocStore();
+    const store = resolveDocStore();
     const val = store.get(path);
     const fns = listeners.get(path);
     if (fns) {
@@ -841,14 +966,14 @@ function createLiveShareSessionAdapter({ role, code, getDocStore, sendDocEnvelop
 
   const applyIncomingDoc = (envelope) => {
     if (!envelope || typeof envelope.path !== 'string') return;
-    const store = getDocStore();
+    const store = resolveDocStore();
     if (envelope.op === 'delete') {
       store.delete(envelope.path);
     } else if (envelope.op === 'merge') {
       const prev = store.get(envelope.path);
-      store.set(envelope.path, Object.assign({}, (prev && typeof prev === 'object') ? prev : {}, envelope.data || {}));
+      store.set(envelope.path, _lsMergeFirestorePatch(prev, envelope.data || {}));
     } else {
-      store.set(envelope.path, envelope.data);
+      store.set(envelope.path, _lsMergeFirestorePatch({}, envelope.data || {}));
     }
     emitPath(envelope.path);
   };
@@ -861,6 +986,18 @@ function createLiveShareSessionAdapter({ role, code, getDocStore, sendDocEnvelop
     role,
     code: cleanCode,
     applyIncomingDoc,
+    doc(...args) {
+      return this.refFromArgs(args);
+    },
+    collection(...args) {
+      return this.colFromArgs(args);
+    },
+    deleteField() {
+      return { _methodName: 'deleteField' };
+    },
+    serverTimestamp() {
+      return { _methodName: 'serverTimestamp' };
+    },
     refFromArgs(args) {
       const p = normalizeRefPath(args);
       if (!p) return null;
@@ -872,17 +1009,17 @@ function createLiveShareSessionAdapter({ role, code, getDocStore, sendDocEnvelop
       return { __alloLiveShareCol: true, path: p };
     },
     async getDoc(ref) {
-      const store = getDocStore();
+      const store = resolveDocStore();
       return makeSnap(ref, store.get(ref.path));
     },
     async setDoc(ref, data, opts = {}) {
       const op = opts && opts.merge ? 'merge' : 'set';
-      const env = { kind: 'doc', op, path: ref.path, data: structuredClone(data) };
+      const env = { kind: 'doc', op, path: ref.path, data: _lsCloneClean(data) };
       applyIncomingDoc(env);
       if (typeof sendDocEnvelope === 'function') sendDocEnvelope(env);
     },
     async updateDoc(ref, patch) {
-      const env = { kind: 'doc', op: 'merge', path: ref.path, data: structuredClone(patch) };
+      const env = { kind: 'doc', op: 'merge', path: ref.path, data: _lsCloneClean(patch) };
       applyIncomingDoc(env);
       if (typeof sendDocEnvelope === 'function') sendDocEnvelope(env);
     },
@@ -897,7 +1034,7 @@ function createLiveShareSessionAdapter({ role, code, getDocStore, sendDocEnvelop
       listeners.get(key).add(callback);
       // Fire initial snapshot asynchronously-safe
       if (target.__alloLiveShareCol) {
-        const store = getDocStore();
+        const store = resolveDocStore();
         const docs = [];
         for (const [k, v] of store.entries()) {
           if (k.startsWith(target.path + '/') && !k.slice(target.path.length + 1).includes('/') && v !== undefined && v !== null) {
@@ -907,7 +1044,7 @@ function createLiveShareSessionAdapter({ role, code, getDocStore, sendDocEnvelop
         }
         try { callback({ docs, empty: docs.length === 0, size: docs.length, forEach: (cb) => docs.forEach(cb) }); } catch (_) {}
       } else {
-        try { callback(makeSnap(target, getDocStore().get(target.path))); } catch (_) {}
+        try { callback(makeSnap(target, resolveDocStore().get(target.path))); } catch (_) {}
       }
       return () => {
         const set = listeners.get(key);
@@ -1006,6 +1143,76 @@ async function _lsUnsealSignalPayload(keyPromise, code, msg) {
     if (!inner || typeof inner !== 'object') return null;
     if (inner.type !== 'offer' && inner.type !== 'answer' && inner.type !== 'candidate') return null;
     return { ...inner, from: msg.from };
+  } catch (_) {
+    return null;
+  }
+}
+
+// ── Post-Quantum Application-Layer DataChannel E2EE (HKDF-SHA256 + AES-256-GCM) ──
+// Wraps every WebRTC DataChannel message under an AES-256-GCM key derived from
+// the out-of-band QR #hash secret (258 bits), giving browser-independent
+// post-quantum confidentiality even if a browser's WebRTC DTLS falls back to
+// classical ECDHE. Direction-bound AAD ('t2s' / 's2t') blocks reflection.
+async function _lsDeriveDataKey(code, secret) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle || typeof TextEncoder === 'undefined' || !secret) return null;
+    const enc = new TextEncoder();
+    const baseKey = await subtle.importKey('raw', enc.encode(String(secret)), 'HKDF', false, ['deriveKey']);
+    return await subtle.deriveKey(
+      {
+        name: 'HKDF',
+        hash: 'SHA-256',
+        salt: enc.encode('alloflow-live-share-dc-salt:' + String(code || '').toUpperCase()),
+        info: enc.encode('alloflow-live-share-dc-e2ee-v1')
+      },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+async function _lsSealDataPayload(keyPromise, code, dir, obj) {
+  try {
+    const key = await keyPromise;
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!key || !subtle || typeof TextEncoder === 'undefined') return null;
+    const iv = new Uint8Array(12);
+    crypto.getRandomValues(iv);
+    const enc = new TextEncoder();
+    const aad = enc.encode('AlloFlow|live-share-dc|v1|' + String(code || '').toUpperCase() + '|' + dir);
+    const ctBuf = await subtle.encrypt(
+      { name: 'AES-GCM', iv, tagLength: 128, additionalData: aad },
+      key,
+      enc.encode(JSON.stringify(obj))
+    );
+    return { kind: 'pqc-sealed', v: 1, iv: _lsBytesToB64(iv), ct: _lsBytesToB64(new Uint8Array(ctBuf)) };
+  } catch (_) {
+    return null;
+  }
+}
+
+async function _lsUnsealDataPayload(keyPromise, code, expectedDir, msg) {
+  try {
+    if (!msg || msg.kind !== 'pqc-sealed' || msg.v !== 1 || typeof msg.ct !== 'string' || typeof msg.iv !== 'string') return null;
+    const key = await keyPromise;
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!key || !subtle || typeof TextEncoder === 'undefined' || typeof TextDecoder === 'undefined') return null;
+    const iv = _lsB64ToBytes(msg.iv);
+    if (iv.byteLength !== 12) return null;
+    const enc = new TextEncoder();
+    const aad = enc.encode('AlloFlow|live-share-dc|v1|' + String(code || '').toUpperCase() + '|' + expectedDir);
+    const plainBuf = await subtle.decrypt(
+      { name: 'AES-GCM', iv, tagLength: 128, additionalData: aad },
+      key,
+      _lsB64ToBytes(msg.ct)
+    );
+    const inner = _lsSafeJsonParse(new TextDecoder().decode(plainBuf));
+    return (inner && typeof inner === 'object' && !Array.isArray(inner)) ? inner : null;
   } catch (_) {
     return null;
   }
@@ -1246,7 +1453,9 @@ function createLiveShareTeacherHub(options = {}) {
     initialHostToken = '',
     reconnectBaseMs = 1200,
     onStateChange = () => {},
-    onResponse = () => {}
+    onResponse = () => {},
+    onSafetyFlag = null,
+    getStudentSafeResources = null
   } = options;
 
   let ws = null;
@@ -1289,7 +1498,7 @@ function createLiveShareTeacherHub(options = {}) {
     const replies = [];
     for (const [peerId, rec] of activePulse.replies.entries()) {
       if (!isText && rec.choice in counts) counts[rec.choice] += 1;
-      replies.push({ peerId, codename: rec.codename, choice: rec.choice, at: rec.at });
+      replies.push({ peerId, codename: rec.codename, choice: rec.choice, at: rec.at, safetyFlag: !!rec.safetyFlag, quarantined: !!rec.quarantined });
     }
     return {
       id: activePulse.id,
@@ -1341,6 +1550,7 @@ function createLiveShareTeacherHub(options = {}) {
 
   let sealedSupported = false;
   const signalKeyPromise = _lsDeriveSignalKey(code, secret);
+  const dataKeyPromise = _lsDeriveDataKey(code, secret);
 
   const sendSignal = (obj) => {
     if (!ws || ws.readyState !== 1) return false;
@@ -1361,13 +1571,18 @@ function createLiveShareTeacherHub(options = {}) {
   };
 
   const sendToPeer = (peer, obj) => {
-    if (!peer || !peer.dc || peer.dc.readyState !== 'open') return false;
-    try {
-      peer.dc.send(JSON.stringify(obj));
-      return true;
-    } catch (_) {
-      return false;
-    }
+    if (!peer || peer._closing || !peer.dc || peer.dc.readyState !== 'open') return false;
+    const targetDc = peer.dc;
+    const prev = peer._sendChain || Promise.resolve();
+    peer._sendChain = prev.catch(() => {}).then(async () => {
+      if (!targetDc || targetDc.readyState !== 'open') return;
+      const key = await dataKeyPromise;
+      const wire = key ? await _lsSealDataPayload(dataKeyPromise, code, 't2s', obj) : obj;
+      if (key && !wire) return;
+      if (!targetDc || targetDc.readyState !== 'open') return;
+      try { targetDc.send(JSON.stringify(wire)); } catch (_) {}
+    });
+    return true;
   };
 
   const broadcastDoc = (envelope) => {
@@ -1378,9 +1593,9 @@ function createLiveShareTeacherHub(options = {}) {
         teacherDocStore.delete(envelope.path);
       } else if (envelope.op === 'merge') {
         const prev = teacherDocStore.get(envelope.path);
-        teacherDocStore.set(envelope.path, Object.assign({}, (prev && typeof prev === 'object') ? prev : {}, envelope.data || {}));
+        teacherDocStore.set(envelope.path, _lsMergeFirestorePatch(prev, envelope.data || {}));
       } else {
-        teacherDocStore.set(envelope.path, envelope.data);
+        teacherDocStore.set(envelope.path, _lsMergeFirestorePatch({}, envelope.data || {}));
       }
     }
     for (const peer of peers.values()) {
@@ -1452,11 +1667,26 @@ function createLiveShareTeacherHub(options = {}) {
   });
 
   const handlePeerDataMessage = (peer, raw) => {
-    let msg;
-    try {
-      msg = JSON.parse(String(raw || ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
-    } catch (_) { return; }
-    if (!msg || typeof msg !== 'object') return;
+    const prev = peer._recvChain || Promise.resolve();
+    peer._recvChain = prev.catch(() => {}).then(async () => {
+      let msg;
+      try {
+        msg = JSON.parse(String(raw || ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
+      } catch (_) { return; }
+      if (!msg || typeof msg !== 'object') return;
+      const dataKey = await dataKeyPromise;
+      if (dataKey) {
+        if (msg.kind !== 'pqc-sealed') return;
+        msg = await _lsUnsealDataPayload(dataKeyPromise, code, 's2t', msg);
+        if (!msg) return;
+      } else if (msg.kind === 'pqc-sealed') {
+        return;
+      }
+      _processPeerDataMessage(peer, msg);
+    });
+  };
+
+  const _processPeerDataMessage = (peer, msg) => {
 
     if (msg.kind === 'hello') {
       if (roomLocked && !peer.verified) {
@@ -1545,18 +1775,50 @@ function createLiveShareTeacherHub(options = {}) {
       const choice = String(msg.choice || '').trim().slice(0, isText ? 240 : 60);
       if (choice && (isText || activePulse.options.includes(choice))) {
         const now = Date.now();
-        activePulse.replies.set(peer.peerId, { codename: peer.codename, choice, at: now });
+        const safety = isText ? _lsScreenPulseTextSafety(choice) : { flagged: false, crisis: false, result: null };
+        const hadPriorReply = activePulse.replies.has(peer.peerId);
+        activePulse.replies.set(peer.peerId, {
+          codename: peer.codename,
+          choice: safety.flagged ? '[Held for private teacher safety review]' : choice,
+          at: now,
+          safetyFlag: safety.flagged,
+          quarantined: safety.flagged
+        });
         const entry = {
           id: 'pls_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          pulseId: activePulse.id,
           peerId: peer.peerId,
           codename: peer.codename,
           resourceId: `pulse:${activePulse.question.slice(0, 40)}`,
-          payload: isText ? { answer: choice } : { choice },
+          payload: isText
+            ? { answer: safety.flagged ? '[Held for private teacher safety review]' : choice, safetyFlag: safety.flagged, quarantined: safety.flagged }
+            : { choice },
+          safetyFlag: safety.flagged,
+          quarantined: safety.flagged,
           at: now,
           receivedAt: now
         };
-        responses.push(entry);
-        peer.answerCount = (peer.answerCount || 0) + 1;
+        const existingIdx = responses.findIndex(r => r && r.pulseId === activePulse.id && r.peerId === peer.peerId);
+        if (existingIdx >= 0) {
+          responses[existingIdx] = Object.assign({}, responses[existingIdx], entry, { id: responses[existingIdx].id });
+        } else {
+          responses.push(entry);
+        }
+        if (!hadPriorReply) {
+          peer.answerCount = (peer.answerCount || 0) + 1;
+        }
+        if (safety.flagged && typeof onSafetyFlag === 'function') {
+          try {
+            onSafetyFlag({
+              source: 'live-share-pulse',
+              student: peer.codename,
+              text: choice,
+              crisis: safety.crisis,
+              result: safety.result
+            });
+          } catch (_) {}
+        }
+        try { onResponse(entry); } catch (_) {}
         notify();
       }
       return;
@@ -1620,7 +1882,10 @@ function createLiveShareTeacherHub(options = {}) {
       handRaised: false,
       answerCount: 0,
       lastResourceTitle: '',
-      joinedAt: Date.now()
+      joinedAt: Date.now(),
+      _closing: false,
+      _sendChain: Promise.resolve(),
+      _recvChain: Promise.resolve()
     };
     peers.set(peerId, peer);
     notify();
@@ -1689,17 +1954,24 @@ function createLiveShareTeacherHub(options = {}) {
     if (!peer) return;
     if (peer.closeTimer) { clearTimeout(peer.closeTimer); peer.closeTimer = null; }
     try { sendToPeer(peer, { kind: 'kicked', reason }); } catch (_) {}
+    peer._closing = true;
+    const pendingSend = peer._sendChain || Promise.resolve();
+    const closingDc = peer.dc;
+    const closingPc = peer.pc;
     try { sendSignal({ type: 'bye', to: peerId, reason }); } catch (_) {}
-    try { peer.dc && peer.dc.close(); } catch (_) {}
-    try { peer.pc && peer.pc.close(); } catch (_) {}
+    pendingSend.catch(() => {}).finally(() => {
+      try { closingDc && closingDc.close(); } catch (_) {}
+      try { closingPc && closingPc.close(); } catch (_) {}
+    });
     peers.delete(peerId);
     notify();
   };
 
   const pushResourceToSinglePeer = async (peer, item, encoded, parts, rid, flags) => {
-    if (!peer || !peer.dc || peer.dc.readyState !== 'open') return false;
+    if (!peer || peer._closing || !peer.dc || peer.dc.readyState !== 'open') return false;
+    const dataKey = await dataKeyPromise;
     for (let i = 0; i < parts.length; i += 1) {
-      await drainSend(peer.dc, JSON.stringify({
+      const chunkObj = {
         kind: 'res',
         rid,
         part: i + 1,
@@ -1707,7 +1979,14 @@ function createLiveShareTeacherHub(options = {}) {
         data: parts[i],
         open: flags.open !== false,
         quiet: flags.quiet === true
-      }));
+      };
+      const wire = dataKey ? await _lsSealDataPayload(dataKeyPromise, code, 't2s', chunkObj) : chunkObj;
+      if (dataKey && !wire) throw new Error('Failed to seal DataChannel resource chunk');
+      const serialized = JSON.stringify(wire);
+      const prev = peer._sendChain || Promise.resolve();
+      const step = prev.catch(() => {}).then(() => drainSend(peer.dc, serialized));
+      peer._sendChain = step.catch(() => {});
+      await step;
     }
     if (flags.open !== false && item && (item.title || item.type)) {
       peer.lastResourceTitle = String(item.title || item.type).slice(0, 48);
@@ -1717,6 +1996,9 @@ function createLiveShareTeacherHub(options = {}) {
 
   const pushResource = async (item, opts = {}) => {
     if (!item || !item.id) return { delivered: 0, failed: 0, total: 0 };
+    if (_lsFilterStudentSafeResources([item], getStudentSafeResources).length === 0) {
+      return { delivered: 0, failed: 0, total: 0, blocked: true, reason: 'teacher_or_private_resource' };
+    }
     const encoded = await encodePack(item);
     const parts = splitChunks(encoded);
     const rid = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1761,8 +2043,8 @@ function createLiveShareTeacherHub(options = {}) {
   };
 
   const pushAllResources = async (items = [], opts = {}) => {
-    const valid = (Array.isArray(items) ? items : []).filter(it => it && it.id);
-    if (valid.length === 0) return { itemsSent: 0, delivered: 0, failed: 0, total: 0 };
+    const valid = _lsFilterStudentSafeResources(items, getStudentSafeResources);
+    if (valid.length === 0) return { itemsSent: 0, delivered: 0, failed: 0, total: 0, blockedCount: (Array.isArray(items) ? items.length : 0) };
     const openId = opts.openId || valid[valid.length - 1].id;
     let totalDelivered = 0;
     let totalFailed = 0;
@@ -2157,8 +2439,14 @@ function createLiveShareTeacherHub(options = {}) {
     for (const peer of peers.values()) {
       if (peer.closeTimer) { clearTimeout(peer.closeTimer); peer.closeTimer = null; }
       try { sendToPeer(peer, { kind: 'session-ended' }); } catch (_) {}
-      try { peer.dc && peer.dc.close(); } catch (_) {}
-      try { peer.pc && peer.pc.close(); } catch (_) {}
+      peer._closing = true;
+      const pendingSend = peer._sendChain || Promise.resolve();
+      const closingDc = peer.dc;
+      const closingPc = peer.pc;
+      pendingSend.catch(() => {}).finally(() => {
+        try { closingDc && closingDc.close(); } catch (_) {}
+        try { closingPc && closingPc.close(); } catch (_) {}
+      });
     }
     peers.clear();
     try { sendSignal({ type: 'bye', reason: 'session_ended' }); } catch (_) {}
@@ -2279,6 +2567,9 @@ function createLiveShareStudentClient(options = {}) {
 
   let sealedSupported = false;
   const signalKeyPromise = _lsDeriveSignalKey(code, secret);
+  const dataKeyPromise = _lsDeriveDataKey(code, secret);
+  let dcSendChain = Promise.resolve();
+  let dcRecvChain = Promise.resolve();
 
   const sendSignal = (obj) => {
     if (!ws || ws.readyState !== 1) return false;
@@ -2295,7 +2586,16 @@ function createLiveShareStudentClient(options = {}) {
 
   const sendData = (obj) => {
     if (!dc || dc.readyState !== 'open') return false;
-    try { dc.send(JSON.stringify(obj)); return true; } catch (_) { return false; }
+    const targetDc = dc;
+    dcSendChain = dcSendChain.catch(() => {}).then(async () => {
+      if (!targetDc || targetDc.readyState !== 'open') return;
+      const key = await dataKeyPromise;
+      const wire = key ? await _lsSealDataPayload(dataKeyPromise, code, 's2t', obj) : obj;
+      if (key && !wire) return;
+      if (!targetDc || targetDc.readyState !== 'open') return;
+      try { targetDc.send(JSON.stringify(wire)); } catch (_) {}
+    });
+    return true;
   };
 
   const sessionAdapter = createLiveShareSessionAdapter({
@@ -2309,12 +2609,26 @@ function createLiveShareStudentClient(options = {}) {
     }
   });
 
-  const handleDataMessage = async (raw) => {
-    let msg;
-    try {
-      msg = JSON.parse(String(raw || ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
-    } catch (_) { return; }
-    if (!msg || typeof msg !== 'object') return;
+  const handleDataMessage = (raw) => {
+    dcRecvChain = dcRecvChain.catch(() => {}).then(async () => {
+      let msg;
+      try {
+        msg = JSON.parse(String(raw || ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
+      } catch (_) { return; }
+      if (!msg || typeof msg !== 'object') return;
+      const dataKey = await dataKeyPromise;
+      if (dataKey) {
+        if (msg.kind !== 'pqc-sealed') return;
+        msg = await _lsUnsealDataPayload(dataKeyPromise, code, 't2s', msg);
+        if (!msg) return;
+      } else if (msg.kind === 'pqc-sealed') {
+        return;
+      }
+      await _processDataMessage(msg);
+    });
+  };
+
+  const _processDataMessage = async (msg) => {
 
     if (msg.kind === 'welcome-p2p') {
       clearTimer();
@@ -2734,7 +3048,20 @@ function createLiveShareStudentClient(options = {}) {
     activeTimer = null;
     try { sendData({ kind: 'student-left' }); } catch (_) {}
     try { sendSignal({ type: 'bye', reason: 'student_left' }); } catch (_) {}
-    cleanupTransport();
+    clearTimer();
+    if (signalReleaseTimer) { clearTimeout(signalReleaseTimer); signalReleaseTimer = null; }
+    const pendingSend = dcSendChain;
+    const closingDc = dc;
+    const closingPc = pc;
+    const closingWs = ws;
+    dc = null;
+    pc = null;
+    ws = null;
+    pendingSend.catch(() => {}).finally(() => {
+      try { closingDc && closingDc.close(); } catch (_) {}
+      try { closingPc && closingPc.close(); } catch (_) {}
+      try { closingWs && closingWs.close(); } catch (_) {}
+    });
     sessionAdapter.destroy();
     if (registerGlobalAdapter && typeof window !== 'undefined' && window.__alloActiveLiveShareAdapter === sessionAdapter) {
       window.__alloActiveLiveShareAdapter = null;
@@ -2895,6 +3222,8 @@ function LiveSharePanel(props) {
     onExportLessonFile = null,
     onOpenMailbox = null,
     addToast = () => {},
+    getStudentSafeResources = null,
+    onSafetyFlag = null,
     createHub = createLiveShareTeacherHub,
     selfTestRunner = runLiveShareSelfTest,
     t = () => ''
@@ -2949,20 +3278,37 @@ function LiveSharePanel(props) {
   }, [hubState?.activeTimer?.endsAt]);
 
   const safeHistory = React.useMemo(
-    () => (Array.isArray(history) ? history.filter(item => item && item.id) : []),
-    [history]
+    () => _lsFilterStudentSafeResources(history, getStudentSafeResources),
+    [history, getStudentSafeResources]
   );
+
+  const safeActiveResource = React.useMemo(() => {
+    if (!activeResource || !activeResource.id) return null;
+    const ok = _lsFilterStudentSafeResources([activeResource], getStudentSafeResources);
+    return ok.length ? ok[0] : null;
+  }, [activeResource, getStudentSafeResources]);
 
   const targetResource = React.useMemo(() => {
     if (selectedResourceId) {
       const found = safeHistory.find(item => item.id === selectedResourceId);
       if (found) return found;
     }
-    if (activeResource && activeResource.id) return activeResource;
+    if (safeActiveResource && safeActiveResource.id) return safeActiveResource;
     return safeHistory.length ? safeHistory[safeHistory.length - 1] : null;
-  }, [selectedResourceId, safeHistory, activeResource]);
+  }, [selectedResourceId, safeHistory, safeActiveResource]);
 
   const isLive = Boolean(hubState && (hubState.status === 'live' || hubState.status === 'connecting'));
+
+  React.useEffect(() => {
+    if (!isLive || !Array.isArray(hubState?.responses) || hubState.responses.length === 0) return undefined;
+    const onBeforeUnload = (ev) => {
+      ev.preventDefault();
+      ev.returnValue = '';
+      return '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isLive, hubState?.responses?.length]);
   const joinUrl = hubState && hubRef.current ? hubRef.current.buildJoinUrl() : '';
 
   React.useEffect(() => {
@@ -3066,8 +3412,15 @@ function LiveSharePanel(props) {
       allowFirstNames,
       matchmakerUrl: cleanMm,
       rtcConfig: getLiveShareRtcConfig(turnInput),
+      getStudentSafeResources,
+      onSafetyFlag,
       onStateChange: (snap) => setHubState(snap),
-      onResponse: (entry) => addToast(`${entry.codename} submitted a response`, 'info')
+      onResponse: (entry) => addToast(
+        entry.safetyFlag
+          ? `⚠️ Safety review needed: a response from ${entry.codename} was held privately.`
+          : `${entry.codename} submitted a response`,
+        entry.safetyFlag ? 'warning' : 'info'
+      )
     });
     hubRef.current = hub;
     setSavedRoom(null);
@@ -3091,8 +3444,15 @@ function LiveSharePanel(props) {
       allowFirstNames: !!savedRoom.allowFirstNames,
       matchmakerUrl: savedRoom.matchmakerUrl,
       rtcConfig: getLiveShareRtcConfig(turnInput),
+      getStudentSafeResources,
+      onSafetyFlag,
       onStateChange: (snap) => setHubState(snap),
-      onResponse: (entry) => addToast(`${entry.codename} submitted a response`, 'info')
+      onResponse: (entry) => addToast(
+        entry.safetyFlag
+          ? `⚠️ Safety review needed: a response from ${entry.codename} was held privately.`
+          : `${entry.codename} submitted a response`,
+        entry.safetyFlag ? 'warning' : 'info'
+      )
     });
     hubRef.current = hub;
     setSavedRoom(null);
@@ -3100,6 +3460,7 @@ function LiveSharePanel(props) {
     setHidePulseNames(Boolean(savedRoom.allowFirstNames));
     setHubState(hub.getSnapshot());
     await hub.start();
+    addToast(tx('live_share.resumed_ram_notice', 'Reconnected room code. Earlier responses from before reload are not stored on the server — re-push lesson items if needed.'), 'info');
   };
 
   const handleLaunchPulse = (preset) => {
@@ -3142,6 +3503,11 @@ function LiveSharePanel(props) {
     if (!hubRef.current || !targetResource) return;
     setPushStatus('Sending directly to students…');
     const res = await hubRef.current.pushResource(targetResource, { open: true });
+    if (res && res.blocked) {
+      addToast(tx('live_share.blocked_teacher_resource', 'Teacher-only guides and private student submissions cannot be broadcast to students.'), 'warning');
+      setPushStatus('Blocked teacher-only or private submission item from student broadcast.');
+      return;
+    }
     setPushStatus(`Sent "${targetResource.title || 'lesson'}" directly to ${res.delivered} of ${res.total} device(s).`);
   };
 
@@ -4107,11 +4473,13 @@ function LiveSharePanel(props) {
                         ) : (
                           <ul className="max-h-40 space-y-1.5 overflow-y-auto">
                             {hubState.activePulse.replies.slice().reverse().map((rep, rIdx, arr) => (
-                              <li key={rep.peerId || rep.codename || rIdx} className="allo-live-share-card rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs">
+                              <li key={rep.peerId || rep.codename || rIdx} className={`allo-live-share-card rounded-lg border px-2.5 py-1.5 text-xs ${rep.quarantined ? 'border-rose-300 bg-rose-50' : 'border-indigo-200 bg-white'}`}>
                                 <strong className="text-indigo-950">
                                   {hidePulseNames ? `${tx('live_share.anon_student', 'Student')} #${arr.length - rIdx}` : rep.codename}:
                                 </strong>{' '}
-                                <span className="text-slate-800">{rep.choice}</span>
+                                <span className={rep.quarantined ? 'font-bold text-rose-900' : 'text-slate-800'}>
+                                  {rep.quarantined ? '⚠️ Held for private teacher safety review (hidden from shared screen)' : rep.choice}
+                                </span>
                               </li>
                             ))}
                           </ul>

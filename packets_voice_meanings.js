@@ -108,7 +108,11 @@
       if (clip) add('Play', 'Play the recording of meaning', function () { play(text); });
       if (clip && state.ready) add('Make again', 'Make the recording again of meaning', function () { make([text]); });
       if (clip) add('Remove', 'Remove the recording of meaning', function () {
-        myWords.putMeaningClip(text, null).then(refresh).then(draw).then(function () { setText('meanings-said', 'The recording of meaning ' + (i + 1) + ' is removed.'); });
+        myWords.putMeaningClip(text, null).then(refresh).then(draw).then(function () {
+          setText('meanings-said', 'The recording of meaning ' + (i + 1) + ' is removed.');
+        }).catch(function (error) {
+          setText('meanings-problem', (error && error.message) || 'The recording could not be removed.');
+        });
       });
       list.appendChild(row);
     });
@@ -133,24 +137,35 @@
     var words = $('stop');
     if (words && !words.hidden) { setText('meanings-problem', 'Wait for the word recordings to finish first.'); return; }
     var stop = typeof win.AbortController === 'function' ? new win.AbortController() : { signal: { aborted: false }, abort: function () { this.signal.aborted = true; } };
+    var notifyMeaningsState = function () {
+      try { doc.dispatchEvent(new (win.Event || Event)('alloflow-meanings-state')); } catch (_) {}
+    };
     state.making = true; state.stop = stop;
     doc.body.setAttribute('data-making-meanings', '1');
+    notifyMeaningsState();
     setText('meanings-problem', '');
     draw();
     var done = 0, failed = 0, problem = '';
     var step = function (i) {
       if (i >= texts.length || stop.signal.aborted) return Promise.resolve();
       setText('meanings-said', 'Making ' + (i + 1) + ' of ' + texts.length + '.');
-      return makeOne(texts[i], stop.signal).then(function () { done++; }, function (e) { if (!stop.signal.aborted) { failed++; problem = (e && e.message) || ''; } })
-        .then(refresh).then(draw).then(function () { return step(i + 1); });
+      return Promise.resolve().then(function () { return makeOne(texts[i], stop.signal); }).then(function () {
+        done++;
+      }).catch(function (e) {
+        if (!stop.signal.aborted) { failed++; problem = (e && e.message) || ''; }
+      }).then(function () { return Promise.resolve().then(refresh).catch(function () {}); })
+        .then(function () { try { draw(); } catch (_) {} return step(i + 1); });
     };
-    step(0).then(function () {
+    var finishMeanings = function (unexpectedErr) {
       state.making = false; state.stop = null;
       doc.body.removeAttribute('data-making-meanings');
-      draw();
+      notifyMeaningsState();
+      try { draw(); } catch (_) {}
       setText('meanings-said', (stop.signal.aborted ? 'Stopped. ' : '') + count(done, 'recording') + ' made and kept in My words on this device.' + (done ? ' The vocabulary maker uses them the next time it makes the file, by itself.' : ''));
       if (failed) setText('meanings-problem', count(failed, 'meaning') + ' could not be made. ' + problem);
-    });
+      else if (unexpectedErr) setText('meanings-problem', 'Meaning recordings stopped unexpectedly. Try again.');
+    };
+    step(0).then(function () { finishMeanings(null); }, function (err) { finishMeanings(err); });
   }
   function start() {
     state.list = handed(win.location.hash);

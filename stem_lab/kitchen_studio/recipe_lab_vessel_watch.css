@@ -23,3 +23,40 @@
 @media(forced-colors:active){#sceneVesselWatch,.vessel-watch-card,.vessel-watch-card .vessel-watch-attention,#sceneVesselWatch[data-attention=true]>summary{background:Canvas;color:CanvasText;border-color:CanvasText}.vessel-watch-check{border-color:CanvasText}#watchModeCaption,.vessel-watch-reminder[data-status=none],.vessel-watch-card .vessel-watch-route-hint{color:CanvasText}.vessel-watch-actions button,.vessel-watch-actions button[data-watch-route=native]{background:ButtonFace;color:ButtonText;border-color:ButtonText}.vessel-watch-card[data-attention=true]{border:2px solid Highlight}#sceneVesselWatch[data-attention=true]>summary{outline:2px solid Highlight;outline-offset:-3px}.vessel-watch-art svg{forced-color-adjust:none}#sceneVesselWatch summary:focus-visible,.vessel-watch-actions button:focus-visible{outline-color:Highlight}}
 @media(prefers-reduced-motion:reduce){#sceneVesselWatch,.vessel-watch-card,.vessel-watch-art{animation:none;transition:none;scroll-behavior:auto}}
 @media print{#sceneClockOptions,#sceneVesselWatch{display:none!important}#sceneWorkspaceClock{position:static!important}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneVesselWatch, .vessel-watch-actions button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .vessel-watch-card {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneVesselWatch[data-attention="true"] > summary, .vessel-watch-card .vessel-watch-attention) {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .vessel-watch-card[data-attention="true"] {
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#watchModeCaption, .vessel-watch-reminder[data-status="none"], .vessel-watch-card .vessel-watch-route-hint) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .vessel-watch-check {
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .vessel-watch-actions button[data-watch-route="native"] {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneVesselWatch, .vessel-watch-card, .vessel-watch-actions button) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  #sceneVesselWatch, .vessel-watch-card, .vessel-watch-actions button { border-width: 2px; }
+}

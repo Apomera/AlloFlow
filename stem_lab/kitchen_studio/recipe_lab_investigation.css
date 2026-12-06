@@ -16,3 +16,182 @@ body.investigation-page{margin:0;background:radial-gradient(ellipse at top left,
 @media(forced-colors:active){.bench-inspection-controls,.bench-reference,.bench-reference thead th{background:Canvas;color:CanvasText;border-color:CanvasText}.sauce-investigation .bench-inspection-controls button[aria-pressed="true"]{background:Highlight;color:HighlightText;border-color:Highlight}.bench-reference th,.bench-reference td,.bench-observation-details{border-color:CanvasText}.bench-reference>p:last-child{color:CanvasText}}
 @media print{.bench-inspection-controls,.bench-pin-controls,#benchUseReference{display:none!important}.bench-observation-details>summary{display:none}.bench-observation-details::details-content{display:block}.bench-observation-details>.bench-cues{display:block!important}.bench-reference-pair{break-inside:avoid}}
 :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}
+
+/* Theme, reading-theme, dark, and high-contrast parity */
+:root[data-theme="light"],
+:root[data-reading-theme="default"] {
+  color-scheme: light;
+}
+
+:root[data-theme="warm"],
+:root[data-reading-theme="warm"] {
+  color-scheme: light;
+  --inv-bg: #f7f2e4;
+  --inv-surface: #fffdf7;
+  --inv-tint: #efe8d5;
+  --inv-tint-2: #f4eedc;
+  --inv-ink: #241f15;
+  --inv-muted: #524530;
+  --inv-line: #cbbca0;
+  --inv-green: #1f5439;
+  --inv-on-green: #ffffff;
+  --inv-link: #1f5439;
+  --inv-warn-bg: #f6ead0;
+  --inv-warn-ink: #3c2e12;
+  --inv-warn-border: #8d6b26;
+  --inv-focus: #8c4009;
+}
+
+:root[data-theme="sepia"],
+:root[data-reading-theme="sepia"] {
+  color-scheme: light;
+  --inv-bg: #f1e6d0;
+  --inv-surface: #faf3e3;
+  --inv-tint: #e8dabf;
+  --inv-tint-2: #eee2ca;
+  --inv-ink: #291f14;
+  --inv-muted: #574430;
+  --inv-line: #bfa984;
+  --inv-green: #1e5036;
+  --inv-on-green: #ffffff;
+  --inv-link: #1e5036;
+  --inv-warn-bg: #eedfc0;
+  --inv-warn-ink: #382810;
+  --inv-warn-border: #846022;
+  --inv-focus: #853b08;
+}
+
+:root[data-theme="dim"],
+:root[data-reading-theme="dim"] {
+  color-scheme: dark;
+  --inv-bg: #19212c;
+  --inv-surface: #222c3b;
+  --inv-tint: #283548;
+  --inv-tint-2: #243042;
+  --inv-ink: #ebf1f8;
+  --inv-muted: #bac7d8;
+  --inv-line: #44546b;
+  --inv-green: #1b6342;
+  --inv-on-green: #ffffff;
+  --inv-link: #6ee7b7;
+  --inv-warn-bg: #362e1c;
+  --inv-warn-ink: #fde68a;
+  --inv-warn-border: #d97706;
+  --inv-focus: #fbbf24;
+}
+
+:root[data-theme="dark"],
+:root[data-reading-theme="dark"],
+html.dark,
+html.theme-dark {
+  color-scheme: dark;
+  --inv-bg: #0c121b;
+  --inv-surface: #131c29;
+  --inv-tint: #1b2738;
+  --inv-tint-2: #172231;
+  --inv-ink: #f1f5f9;
+  --inv-muted: #cbd5e1;
+  --inv-line: #37475e;
+  --inv-green: #166534;
+  --inv-on-green: #ffffff;
+  --inv-link: #6ee7b7;
+  --inv-warn-bg: #2e2412;
+  --inv-warn-ink: #fde68a;
+  --inv-warn-border: #f59e0b;
+  --inv-focus: #fbbf24;
+}
+
+:root[data-theme="contrast"],
+:root[data-reading-theme="highContrast"],
+html.theme-contrast {
+  color-scheme: dark;
+  --inv-bg: #000000;
+  --inv-surface: #000000;
+  --inv-tint: #000000;
+  --inv-tint-2: #000000;
+  --inv-ink: #ffffff;
+  --inv-muted: #ffffff;
+  --inv-line: #ffffff;
+  --inv-green: #ffff00;
+  --inv-on-green: #000000;
+  --inv-link: #ffff00;
+  --inv-warn-bg: #000000;
+  --inv-warn-ink: #ffff00;
+  --inv-warn-border: #ffff00;
+  --inv-focus: #ffff00;
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) body.investigation-page {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sauce-investigation {
+  --bench-ink: var(--inv-ink);
+  --bench-muted: var(--inv-muted);
+  --bench-green: var(--inv-green);
+  --bench-line: var(--inv-line);
+  --bench-paper: var(--inv-surface);
+  color: var(--inv-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.investigation-page nav a, .investigation-page footer a, .bench-status) {
+  color: var(--inv-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.investigation-page header > p:first-child, .investigation-page header > p:last-child, .investigation-page footer, .sauce-investigation .bench-eyebrow, .bench-setup p, .sauce-investigation .bench-arm-source, .bench-reference > p:last-child) {
+  color: var(--inv-muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.bench-plan, .bench-arm, .bench-chart, .bench-chart-track, .bench-json, .bench-limits, .bench-reference, .sauce-investigation .bench-touch-help, .investigation-page .skip-link, .sauce-investigation select, .sauce-investigation textarea, .sauce-investigation button) {
+  background: var(--inv-surface);
+  color: var(--inv-ink);
+  border-color: var(--inv-line);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.bench-validity, .bench-stage-controls, .bench-outcome-label, .bench-reflection, .bench-history button[aria-current="true"], .bench-scene, .bench-compare-note, .bench-focus, .bench-inspection-controls, .bench-reference thead th) {
+  background: var(--inv-tint);
+  color: var(--inv-ink);
+  border-color: var(--inv-line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.bench-setup, .bench-notice, .bench-validity[data-valid="false"]) {
+  background: var(--inv-warn-bg);
+  color: var(--inv-warn-ink);
+  border-color: var(--inv-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .bench-setup p {
+  color: var(--inv-warn-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-investigation button.bench-primary, .sauce-investigation .bench-inspection-controls button[aria-pressed="true"]) {
+  background: var(--inv-green);
+  color: var(--inv-on-green);
+  border-color: var(--inv-green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sauce-investigation button:hover:not(:disabled) {
+  background: var(--inv-tint);
+  border-color: var(--inv-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sauce-investigation button:disabled {
+  background: var(--inv-tint-2);
+  color: var(--inv-muted);
+  border-color: var(--inv-line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.bench-cues > div, .bench-history, .bench-observation-details, .bench-reference th, .bench-reference td) {
+  border-color: var(--inv-line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :focus-visible {
+  outline: 3px solid var(--inv-focus);
+  outline-offset: 3px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.bench-plan, .bench-arm, .bench-chart, .bench-setup, .bench-validity, .bench-stage-controls, .bench-reflection, .bench-reference, .sauce-investigation button, .sauce-investigation select, .sauce-investigation textarea) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sauce-investigation button:disabled {
+  opacity: 1;
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  .bench-plan, .bench-arm, .bench-chart, .bench-setup, .bench-validity, .bench-stage-controls, .sauce-investigation button {
+    border-width: 2px;
+  }
+  .sauce-investigation button:disabled {
+    opacity: 1;
+    border-style: dashed;
+  }
+}

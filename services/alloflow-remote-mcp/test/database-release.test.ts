@@ -27,12 +27,15 @@ function databaseWithAll(
 }
 
 describe("database release readiness", () => {
-  it("probes lease, checkpoint, verification, and admission columns before reporting schema 7", async () => {
+  it("probes lease, checkpoint, verification, html review, and admission columns before reporting schema 8", async () => {
     for (const column of [
       "attempt_id",
       "lease_expires_at",
       "throttle_wait_until",
       "verification_state",
+      "html_key",
+      "html_size_bytes",
+      "html_sha256",
       "checkpoint_key",
       "checkpoint_engine_sha256",
       "checkpoint_created_at",
@@ -46,7 +49,7 @@ describe("database release readiness", () => {
     const database = databaseWithAll({ results: [] });
     await expect(checkDatabaseReleaseReadiness(database)).resolves.toEqual({
       ok: true,
-      schema: 7,
+      schema: 8,
       admissionsOpen: true,
       issues: [],
     });
@@ -88,7 +91,7 @@ describe("database release readiness", () => {
     });
     await expect(checkDatabaseReleaseReadiness(paused)).resolves.toEqual({
       ok: true,
-      schema: 7,
+      schema: 8,
       admissionsOpen: false,
       issues: [],
     });

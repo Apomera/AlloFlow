@@ -679,16 +679,22 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           copy.removeAttribute('tabindex');
           var heading = root.querySelector('h2');
           if (heading && heading.textContent.trim()) title = heading.textContent.trim();
+          var titleEl = document.createElement('title');
+          titleEl.textContent = title;
+          var printDocHtml = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^a-z0-9-]/gi, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">' + titleEl.outerHTML +
+            '<style>html{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:16px;font:14px/1.5 Georgia,serif;background:#ffffff;color:#1a1410}' +
+            'body *:not(svg):not(svg *){background:transparent!important;color:#1a1410!important;box-shadow:none!important;text-shadow:none!important;border-color:#8a7a5a!important}' +
+            'a{color:#7c2d12!important}button,input,textarea,select{display:none!important}*{animation:none!important;transition:none!important}' +
+            '@page{margin:12mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>' + copy.outerHTML + '</body></html>';
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var resPp = window.StemLab.openSafePopup(printDocHtml, 'printingpress-view.html', { autoPrint: true, printDelayMs: 150 });
+            if (resPp && resPp.opened) { announce(__alloT('stem.printingpress.sr_print_window_opened', 'Print view opened in a new window.')); return; }
+            if (resPp && resPp.downloaded) { announce('Pop-up blocked — downloaded printable HTML view instead.'); return; }
+          }
           var popup = window.open('', '_blank');
           if (!popup) throw new Error('popup');
           popup.opener = null;
-          var titleEl = document.createElement('title');
-          titleEl.textContent = title;
-          popup.document.write('<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^a-z0-9-]/gi, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">' + titleEl.outerHTML +
-            '<style>html{color-scheme:light}body{margin:16px;font:14px/1.5 Georgia,serif}' +
-            'body *:not(svg):not(svg *){background:transparent!important;color:#1a1410!important;box-shadow:none!important;text-shadow:none!important;border-color:#8a7a5a!important}' +
-            'a{color:#7c2d12!important}button,input,textarea,select{display:none!important}*{animation:none!important;transition:none!important}' +
-            '@page{margin:12mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>' + copy.outerHTML + '</body></html>');
+          popup.document.write(printDocHtml);
           popup.document.close();
           popup.focus();
           popup.print();
@@ -11248,13 +11254,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           sheet.style.boxShadow = 'none';
           var title = document.createElement('title');
           title.textContent = content.split('\n')[0] || 'My broadside';
-          return '<!doctype html><html lang="' + (document.documentElement.lang || 'en').replace(/[^a-z0-9-]/gi, '') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + title.outerHTML +
+          return '<!doctype html><html lang="' + (document.documentElement.lang || 'en').replace(/[^a-z0-9-]/gi, '') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">' + title.outerHTML +
             '<style>html{color-scheme:light}body{margin:24px auto;max-width:720px;padding:0 12px}*{box-sizing:border-box}@page{margin:12mm}@media print{body{margin:0;padding:0;max-width:none}body>div{border-radius:0!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>' + sheet.outerHTML + '</body></html>';
         }
         function exportBroadside(printOnly) {
           try {
             var html = broadsideDocument();
             if (printOnly) {
+              if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+                var resSheet = window.StemLab.openSafePopup(html, 'printingpress-sheet.html', { autoPrint: true, printDelayMs: 150 });
+                if (resSheet && (resSheet.opened || resSheet.downloaded)) return;
+              }
               var popup = window.open('', '_blank');
               if (!popup) throw new Error('popup');
               popup.opener = null;
@@ -12996,12 +13006,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   earned && h('button', { type: 'button',
                     onClick: function() {
                       try {
-                        var cert = window.open('', '_blank', 'width=800,height=600');
-                        try { if (cert) cert.opener = null; } catch (_) {}
-                        if (!cert) { addToast(__alloT('stem.printingpress.pop_up_blocked_allow_pop_ups_to_print', 'Pop-up blocked. Allow pop-ups to print the certificate.'), 'warn'); return; }
                         var date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-                        var html = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>Certificate of Mastery — PrintingPress</title>' +
+                        var html = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Certificate of Mastery — PrintingPress</title>' +
                           '<style>' +
+                          ':root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
                           '@page { size: letter landscape; margin: 0.5in; }' +
                           'body { font-family: Georgia, "Times New Roman", serif; background: #f5e8c8; color: #1a1410; margin: 0; padding: 40px; min-height: 100vh; box-sizing: border-box; }' +
                           '.cert { background: radial-gradient(ellipse at 8% 12%, rgba(180,140,80,0.18) 0%, transparent 30%), radial-gradient(ellipse at 92% 88%, rgba(180,140,80,0.18) 0%, transparent 30%), #f5e8c8; padding: 60px; border: 4px double #7c2d12; box-shadow: inset 0 0 60px rgba(120,90,40,0.1); text-align: center; max-width: 900px; margin: 0 auto; position: relative; }' +
@@ -13034,6 +13042,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           '<p class="motto">festina lente — make haste slowly</p>' +
                           '<p class="date-line">Conferred · ' + date + '</p>' +
                           '</div><script>window.onload = function() { setTimeout(function() { window.print(); }, 300); };</script></body></html>';
+                        if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+                          var resCert = window.StemLab.openSafePopup(html, 'printingpress-certificate.html', { features: 'width=800,height=600' });
+                          if (resCert && !resCert.opened && resCert.downloaded) {
+                            addToast('Pop-up blocked — downloaded printable HTML certificate instead.', 'info');
+                            return;
+                          }
+                          if (resCert && resCert.opened) return;
+                        }
+                        var cert = window.open('', '_blank', 'width=800,height=600');
+                        try { if (cert) cert.opener = null; } catch (_) {}
+                        if (!cert) { addToast(__alloT('stem.printingpress.pop_up_blocked_allow_pop_ups_to_print', 'Pop-up blocked. Allow pop-ups to print the certificate.'), 'warn'); return; }
                         cert.document.write(html);
                         cert.document.close();
                       } catch (e) {

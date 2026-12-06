@@ -250,8 +250,8 @@
 
     function normalizeToken(value) {
         var text = boundedText(value, 500).toLowerCase();
-        if (text.normalize) text = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-        return text.replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+        if (text.normalize) text = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
+        return text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
     }
 
     function stableHash(value) {
@@ -1872,14 +1872,54 @@
     function stripIdentifiersForHandoff(text, namesToStrip) {
         var out = boundedText(text, 4000);
         if (!out) return '';
-        (Array.isArray(namesToStrip) ? namesToStrip : []).forEach(function (rawName) {
-            var nm = boundedText(rawName, 160);
+        var nameCandidates = [];
+        var seenNames = Object.create(null);
+        var addCandidate = function (raw) {
+            var nm = boundedText(raw, 160);
             if (!nm || nm.length < 2) return;
-            var escaped = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            out = out.replace(new RegExp(escaped, 'gi'), '[Student]');
+            var key = nm.toLowerCase();
+            if (seenNames[key]) return;
+            seenNames[key] = true;
+            nameCandidates.push(nm);
+        };
+        (Array.isArray(namesToStrip) ? namesToStrip : []).forEach(function (rawName) {
+            var full = boundedText(rawName, 160);
+            if (!full) return;
+            addCandidate(full);
+            full.split(/[\s,;/]+/).forEach(function (part) {
+                var cleanPart = part.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+                if (cleanPart.length >= 2) addCandidate(cleanPart);
+            });
         });
-        out = out.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, '[DATE]');
+        nameCandidates.sort(function (a, b) { return b.length - a.length; });
+        try {
+            var redactor = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.IdentifierRedaction;
+            if (redactor && typeof redactor.scrubIdentifiers === 'function') {
+                var res = redactor.scrubIdentifiers(out, {
+                    names: nameCandidates,
+                    studentName: nameCandidates[0] || '',
+                    studentPlaceholder: '[Student]'
+                });
+                if (typeof res === 'string') out = res;
+                else if (res && typeof res.text === 'string') out = res.text;
+            }
+        } catch (_) {}
+        nameCandidates.forEach(function (nm) {
+            var escaped = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            var nonSpaced = /[\u3040-\u30FF\u3400-\u9FFF\u0E00-\u0E7F\u0E80-\u0EFF\u1780-\u17FF]/.test(nm);
+            var re = nonSpaced
+                ? new RegExp(escaped, 'giu')
+                : new RegExp('(?<![\\p{L}\\p{N}_])' + escaped + '(?![\\p{L}\\p{N}_])', 'giu');
+            out = out.replace(re, '[Student]');
+        });
         out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[EMAIL]');
+        out = out.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]');
+        out = out.replace(/(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/g, '[PHONE]');
+        out = out.replace(/\b\d{4}-\d{1,2}-\d{1,2}\b/g, '[DATE]');
+        out = out.replace(/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/g, '[DATE]');
+        out = out.replace(/\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,\s*\d{2,4})?\b/gi, '[DATE]');
+        out = out.replace(/\b(?:student|pupil|state|iep|ssid)\s*(?:id|#)?\s*[:#-]?\s*[A-Z0-9-]{4,18}\b/gi, '[ID]');
+        out = out.replace(/\b\d{1,5}\s+[A-Za-z0-9.\s]{2,32}\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Ln|Lane|Blvd|Ct|Court|Way|Pl|Place)\b/gi, '[ADDRESS]');
         return out;
     }
 
@@ -1974,7 +2014,7 @@
             secLines.push('Behavioral Goals: ' + strip(doc.goals.map(function (g) { return g.text; }).join('; ')) + '.');
         }
         if (doc.reviewDate) {
-            secLines.push('Planned Review Date: ' + doc.reviewDate + '.');
+            secLines.push('Planned Review Date: ' + strip(doc.reviewDate) + '.');
         }
 
         return {

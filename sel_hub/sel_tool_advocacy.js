@@ -7341,7 +7341,39 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                   })
                 ) : hh('span'),
                 hh('div', { style: { display: 'flex', gap: 4 } },
-                  advBtn('📋 Copy', function() { try { window.SelHub.copyText(s.script).then(function(ok) { if (!ok) if (typeof addToast === 'function') addToast(window.SelHub.COPY_UNAVAILABLE, 'info'); }); } catch(e) {} }, 'ghost', { padding: '4px 8px', fontSize: 9 }),
+                  advBtn('📋 Copy', function() {
+                    var copyOk = function() { if (typeof addToast === 'function') addToast('Script copied to clipboard.', 'success'); };
+                    var copyFail = function() { if (typeof addToast === 'function') addToast((window.SelHub && window.SelHub.COPY_UNAVAILABLE) || 'Copy unavailable — select and copy the script text.', 'info'); };
+                    var execFallback = function() {
+                      try {
+                        var ta = document.createElement('textarea');
+                        ta.value = String(s.script || '');
+                        ta.readOnly = true;
+                        ta.setAttribute('aria-hidden', 'true');
+                        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        var ok = !!document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        return ok;
+                      } catch (_) { return false; }
+                    };
+                    if (window.SelHub && typeof window.SelHub.copyText === 'function') {
+                      Promise.resolve(window.SelHub.copyText(s.script)).then(function(ok) {
+                        if (ok !== false) copyOk();
+                        else if (execFallback()) copyOk();
+                        else copyFail();
+                      }, function() { if (execFallback()) copyOk(); else copyFail(); });
+                      return;
+                    }
+                    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                      Promise.resolve(navigator.clipboard.writeText(String(s.script || ''))).then(copyOk, function() {
+                        if (execFallback()) copyOk(); else copyFail();
+                      });
+                      return;
+                    }
+                    if (execFallback()) copyOk(); else copyFail();
+                  }, 'ghost', { padding: '4px 8px', fontSize: 9 }),
                   advBtn('+1 used', function() { markUsed(s.id); }, 'good', { padding: '4px 10px', fontSize: 9 })
                 )
               )

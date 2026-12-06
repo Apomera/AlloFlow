@@ -89,6 +89,7 @@ var DELIVER_CONVERT_TARGETS = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'application/vnd.google-apps.document',
   'text/html': 'application/vnd.google-apps.document',
   'text/plain': 'application/vnd.google-apps.document',
+  'text/markdown': 'application/vnd.google-apps.document',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'application/vnd.google-apps.presentation',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'application/vnd.google-apps.spreadsheet',
   'text/csv': 'application/vnd.google-apps.spreadsheet'
@@ -2992,7 +2993,7 @@ function putSubmission(cache, props, p, admin) {
         || typeof payload.studentName !== 'string' || payload.studentName.length > 80
         || !validateJsonValue(payload, 0)) return out({ ok: false, e: 'bad-data' });
     payload.mailboxReceipt = { sourceKind: sourceKind, sourceId: sourceId, receivedAt: new Date().toISOString() };
-    var safeName = String(payload.studentName || 'Student').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 48) || 'Student';
+    var safeName = String(payload.studentName || 'Student').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'Student';
     var stamp = Utilities.formatDate ? Utilities.formatDate(new Date(), 'UTC', 'yyyyMMdd-HHmmss') : String(Date.now());
     var filename = 'submission-' + safeName + '-' + stamp + '-' + sid.slice(-8) + '.json';
     var createdSubFile = packFolder().createFile(filename, JSON.stringify(payload, null, 2), 'application/json');
@@ -3365,9 +3366,57 @@ function deliveryFolder() {
 }
 
 function safeFileName(value, fallback) {
-  var name = String(value || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
+  var name = String(value || '')
+    .replace(/[\u202A-\u202E\u2066-\u2069\u200E\u200F\u007F-\u009F]/g, '')
+    .replace(/[\\\/:*?"<>|\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^\.+|\.+$/g, '')
+    .trim();
   if (!name) name = fallback || 'AlloFlow document';
+  if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(name)) name = '_' + name;
   return name.slice(0, 120);
+}
+
+// Neutralize CSV formula triggers (=, +, -, @, |, tab, CR, including after leading whitespace/BOM)
+// before uploading or converting to Google Sheets so student-authored strings cannot execute formulas.
+function mbNeutralizeCsvText_(text) {
+  var src = String(text == null ? '' : text);
+  if (src.charCodeAt(0) === 0xFEFF) src = src.slice(1);
+  var rows = [];
+  var row = [];
+  var cell = '';
+  var inQuotes = false;
+  for (var i = 0; i < src.length; i++) {
+    var ch = src.charAt(i);
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src.charAt(i + 1) === '"') { cell += '"'; i++; }
+        else inQuotes = false;
+      } else cell += ch;
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell); cell = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && src.charAt(i + 1) === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  var outRows = rows.map(function (r) {
+    return r.map(function (c) {
+      var val = String(c == null ? '' : c);
+      var trimmed = val.trim();
+      var isNumeric = trimmed !== '' && /^-?\d+(?:\.\d+)?$/.test(trimmed);
+      if (!isNumeric && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(val)) {
+        val = "'" + val;
+      }
+      return /[",\r\n]/.test(val) ? '"' + val.replace(/"/g, '""') + '"' : val;
+    }).join(',');
+  });
+  return '\uFEFF' + outRows.join('\r\n');
 }
 
 function decodeDeliveryBytes(p) {
@@ -3392,8 +3441,9 @@ function decodeDeliveryBytes(p) {
 function driveCreateConverted(bytes, sourceMime, name, targetMime, folderId) {
   var boundary = 'alloflow-' + Utilities.getUuid();
   var meta = { name: name, mimeType: targetMime, parents: [folderId] };
+  var contentMime = /^text\//i.test(sourceMime) && sourceMime.indexOf('charset=') === -1 ? (sourceMime + '; charset=UTF-8') : sourceMime;
   var head = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
-    + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: ' + sourceMime + '\r\n\r\n';
+    + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: ' + contentMime + '\r\n\r\n';
   var tail = '\r\n--' + boundary + '--\r\n';
   var payload = Utilities.newBlob(head).getBytes().concat(bytes, Utilities.newBlob(tail).getBytes());
   var res;
@@ -3430,14 +3480,21 @@ function deliverDocument(p) {
   }
   var decoded = decodeDeliveryBytes(p);
   if (decoded.e) return out({ ok: false, e: decoded.e });
-  if (decoded.bytes.length > DELIVER_MAX_BYTES) return out({ ok: false, e: 'too-large' });
+  var deliveryBytes = decoded.bytes;
+  if (mime === 'text/csv') {
+    try {
+      var csvText = typeof p.text === 'string' && p.text ? p.text : Utilities.newBlob(deliveryBytes, 'text/csv; charset=UTF-8', 'x').getDataAsString('UTF-8');
+      deliveryBytes = Utilities.newBlob(mbNeutralizeCsvText_(csvText), 'text/csv; charset=UTF-8', 'x').getBytes();
+    } catch (csvErr) {}
+  }
+  if (deliveryBytes.length > DELIVER_MAX_BYTES) return out({ ok: false, e: 'too-large' });
   var name = safeFileName(p.name, 'AlloFlow document');
   var folder;
   try { folder = deliveryFolder(); } catch (err) {
     return out({ ok: false, e: 'drive-error', d: String((err && err.message) || err).slice(0, 200) });
   }
   if (target) {
-    var made = driveCreateConverted(decoded.bytes, mime, name, target, folder.getId());
+    var made = driveCreateConverted(deliveryBytes, mime, name, target, folder.getId());
     if (made.e) return out({ ok: false, e: made.e, d: made.d, status: made.status });
     try {
       if (typeof DriveApp !== 'undefined' && typeof DriveApp.getFileById === 'function') {
@@ -3447,7 +3504,8 @@ function deliverDocument(p) {
     return out({ ok: true, id: made.id, url: made.url, name: name, mime: made.mime, converted: true, t: Date.now() });
   }
   try {
-    var file = folder.createFile(Utilities.newBlob(decoded.bytes, mime, name));
+    var blobMime = /^text\//i.test(mime) ? (mime + '; charset=UTF-8') : mime;
+    var file = folder.createFile(Utilities.newBlob(deliveryBytes, blobMime, name));
     mbMakeDriveItemPrivate_(file);
     return out({ ok: true, id: file.getId(), url: file.getUrl(), name: name, mime: mime, converted: false, t: Date.now() });
   } catch (err2) {
@@ -3483,19 +3541,30 @@ function deliverForm(p) {
       var type = String(item.type || 'mc');
       var prompt = String(item.prompt || item.question || '').trim().slice(0, 500);
       if (!prompt) return;
-      var points = Math.max(0, Math.min(100, parseInt(item.points, 10) || (isQuiz ? 1 : 0)));
+      var parsedPoints = parseInt(item.points, 10);
+      var points = Math.max(0, Math.min(100, Number.isFinite(parsedPoints) ? parsedPoints : (isQuiz ? 1 : 0)));
       if (type === 'section') {
         form.addSectionHeaderItem().setTitle(prompt).setHelpText(String(item.help || '').slice(0, 1000));
         built++;
         return;
       }
       if (type === 'mc' || type === 'checkbox') {
-        var options = (Array.isArray(item.options) ? item.options : []).map(formChoiceText).filter(Boolean).slice(0, MAX_FORM_CHOICES);
+        var rawOptions = (Array.isArray(item.options) ? item.options : []).map(formChoiceText).filter(Boolean).slice(0, MAX_FORM_CHOICES);
+        var options = [];
+        var seenOpt = {};
+        var origToDedup = {};
+        rawOptions.forEach(function (optText, origIdx) {
+          if (!Object.prototype.hasOwnProperty.call(seenOpt, optText)) {
+            seenOpt[optText] = options.length;
+            options.push(optText);
+          }
+          origToDedup[origIdx] = seenOpt[optText];
+        });
         if (options.length < 2) return;
         var answers = Array.isArray(item.answer) ? item.answer : [item.answer];
         var correct = {};
         answers.forEach(function (ans) {
-          if (typeof ans === 'number' && options[ans] !== undefined) correct[ans] = 1;
+          if (typeof ans === 'number' && origToDedup[ans] !== undefined) correct[origToDedup[ans]] = 1;
           else if (typeof ans === 'string') {
             var idx = options.indexOf(formChoiceText(ans));
             if (idx >= 0) correct[idx] = 1;
@@ -3514,7 +3583,8 @@ function deliverForm(p) {
       t.setTitle(prompt);
       if (item.help) t.setHelpText(String(item.help).slice(0, 1000));
       if (isQuiz && points) t.setPoints(points);
-      if (isQuiz && typeof item.answer === 'string' && item.answer) {
+      var hasAnswer = (typeof item.answer === 'string' && item.answer.trim()) || typeof item.answer === 'number' || typeof item.answer === 'boolean';
+      if (isQuiz && hasAnswer) {
         // Forms cannot auto-grade free text from a script; keep the expected
         // answer as feedback so the teacher grades it in one glance.
         t.setGeneralFeedback(FormApp.createFeedback().setText('Expected: ' + String(item.answer).slice(0, 500)).build());
@@ -3522,11 +3592,16 @@ function deliverForm(p) {
       if (item.required) t.setRequired(true);
       built++;
     });
+    if (built === 0) {
+      try { DriveApp.getFileById(form.getId()).setTrashed(true); } catch (trashErr0) {}
+      return out({ ok: false, e: 'bad-request', d: 'No valid form items to build.', dropped: items.length });
+    }
   } catch (err3) {
-    return out({ ok: false, e: 'form-error', d: String((err3 && err3.message) || err3).slice(0, 200), id: form.getId() });
+    try { DriveApp.getFileById(form.getId()).setTrashed(true); } catch (trashErr) {}
+    return out({ ok: false, e: 'form-error', d: String((err3 && err3.message) || err3).slice(0, 200) });
   }
   try { DriveApp.getFileById(form.getId()).moveTo(deliveryFolder()); } catch (err4) { /* stays in My Drive root */ }
-  return out({ ok: true, id: form.getId(), editUrl: form.getEditUrl(), url: form.getPublishedUrl(), items: built, quiz: isQuiz, t: Date.now() });
+  return out({ ok: true, id: form.getId(), editUrl: form.getEditUrl(), url: form.getPublishedUrl(), items: built, dropped: Math.max(0, items.length - built), quiz: isQuiz, t: Date.now() });
 }
 
 function fetchPageBlockedIpv4Parts_(parts) {
@@ -3694,7 +3769,8 @@ function htmlToPlainText(html) {
     .replace(/<\/(td|th)>/gi, '\t')
     .replace(/<[^>]+>/g, ' ');
   s = decodeHtmlEntities(s)
-    .replace(/[ \t\u00a0]+/g, ' ')
+    .replace(/[ \u00a0]+/g, ' ')
+    .replace(/ *\t */g, '\t')
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();

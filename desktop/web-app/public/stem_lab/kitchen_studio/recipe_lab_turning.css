@@ -21,3 +21,29 @@
 @media(max-width:420px){.turn-reading-panel{padding:.8rem}.turn-reading-panel .turn-faces{gap:.4rem}.turn-face-card dt{font-size:.7rem}.turn-reading-panel button{width:100%;margin:.25rem 0}}
 @media(prefers-reduced-motion:reduce){.turn-reading-panel,.turn-reading-panel *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.turn-reading-panel,.turn-reading-panel .turn-face-card,.turn-reading-panel .turn-phase,.turn-reading-panel .turn-forecast{background:Canvas;color:CanvasText;border-color:CanvasText}.turn-face-card dt{color:CanvasText}.turn-face-art{forced-color-adjust:none}.turn-reading-panel button:focus-visible{outline-color:Highlight}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .turn-reading-panel {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.turn-reading-panel .turn-face-card, .turn-reading-panel .turn-phase) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .turn-reading-panel .turn-forecast {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.turn-reading-panel .turn-eyebrow, .turn-face-card dt) {
+  color: var(--muted);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.turn-reading-panel, .turn-reading-panel .turn-face-card, .turn-reading-panel .turn-forecast) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .turn-reading-panel, .turn-reading-panel .turn-face-card, .turn-reading-panel .turn-forecast { border-width: 2px; }
+}

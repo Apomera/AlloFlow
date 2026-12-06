@@ -1335,7 +1335,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     // Spreadsheet programs execute cells beginning with these characters as a
     // formula. Journal labels are currently authored data, but neutralising the
     // prefix here keeps future student-entered notes safe too.
-    if (typeof value === 'string' && /^[\t\r\n ]*[=+\-@]/.test(cellText)) cellText = "'" + cellText;
+    if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cellText)) cellText = "'" + cellText;
     return '"' + cellText.replace(/"/g, '""') + '"';
   }
   function serializeCoreJournalCsv(history, options) {

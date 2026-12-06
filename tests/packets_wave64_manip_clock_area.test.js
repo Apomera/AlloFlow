@@ -536,6 +536,7 @@ describe('Wave 64 — Maker UI, Print/DOCX/Bundle, Reopen & Static Invariants', 
       expect(downloads.length).toBe(beforeBundle + 1);
       const bundleMap = parseZipToMap(new Uint8Array(await downloads.at(-1).blob.arrayBuffer()));
       expect(Object.keys(bundleMap).sort()).toEqual([
+        '00-README.txt',
         '01-Interactive-Packet.html',
         '02-Worksheet-Student.html',
         '03-Worksheet-With-Key.html',

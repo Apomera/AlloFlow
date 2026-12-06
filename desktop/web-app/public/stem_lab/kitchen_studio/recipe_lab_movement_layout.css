@@ -12,3 +12,19 @@
 #sceneGestureCoach[data-mode="receipt"] #gestureDetail{font-size:.8125rem}
 @media(prefers-reduced-motion:reduce){#sceneGestureCoach,#sceneGestureCoach *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){#sceneGestureCoach,#sceneGestureCoach[data-mode="receipt"]{background:Canvas;color:CanvasText;border-color:CanvasText}#sceneGestureCoach #gestureDetail,#sceneGestureCoach .gesture-clock,#sceneGestureCoach .gesture-exit{color:CanvasText}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#sceneGestureCoach, #sceneGestureCoach[data-layout="below"]) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneGestureCoach :is(.gesture-clock, #gestureDetail, .gesture-exit) {
+  color: var(--muted);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneGestureCoach {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  #sceneGestureCoach { border-width: 2px; }
+}

@@ -138,12 +138,16 @@ describe('Wave 27 (2026-11-21) — 4-way mirrors, 3-host SRI, and SSR parity', (
 });
 
 describe('Wave 27 — Pass 1 Core & Classroom Modules behavioral hardening', () => {
-  it('submission_crypto_module rejects RFC 7518 oth private param and malformed unwrap envelopes', async () => {
+  it('submission_crypto_module rejects private params (priv/d/oth) and malformed unwrap envelopes', async () => {
     const sb = loadBrowserModule('submission_crypto_module.js');
     const api = sb.window.AlloModules.SubmissionCrypto;
     expect(api).toBeTruthy();
-    expect(api.INLINE_ENCRYPT_SCRIPT).toContain('publicJwk.oth !== undefined');
+    const inlineSrc = fs.readFileSync(path.join(ROOT, 'submission_crypto_inline_entry.js'), 'utf8');
+    expect(inlineSrc).toContain('publicJwk.oth !== undefined');
+    expect(inlineSrc).toContain('publicJwk.priv !== undefined');
+    expect(api.INLINE_ENCRYPT_SCRIPT).toContain('private key parameters must not be supplied');
     await expect(api.encryptSubmission({ a: 1 }, { kty: 'RSA', n: 'abc', e: 'AQAB', oth: [{ r: 'x', d: 'y', t: 'z' }] })).rejects.toThrow();
+    await expect(api.encryptSubmission({ a: 1 }, { kty: 'AKP', alg: 'X-Wing', pub: 'A'.repeat(1622), priv: 'B'.repeat(43) })).rejects.toThrow();
     await expect(api.decryptSubmission(null, {})).rejects.toThrow();
     await expect(api.decryptSubmission({ wrappedKey: 'AA==', iv: 'AA==', ciphertext: 'AA==' }, {})).rejects.toThrow();
   });

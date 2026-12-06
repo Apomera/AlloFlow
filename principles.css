@@ -621,6 +621,72 @@
     }
 }
 
+/* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-hero, .principles-jump, .principles-section--tint) {
+    background: var(--site-surface-alt);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-section, .principles-test-card, .principles-panel, .principles-rationale-card) {
+    background: var(--site-surface);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+    box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-commitments li, .principles-status-note, .principles-callout) {
+    background: var(--site-callout-bg);
+    color: var(--site-ink);
+    border-color: var(--site-callout-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-hero h1, .principles-section h2, .principles-subhead, .principles-test-card h4, .principles-commitments h4, .principles-panel h3, .principles-list strong, .principles-callout h3, .principles-rationale-card h3) {
+    color: var(--site-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-hero__body p, .principles-updated, .principles-jump__label, .principles-section-lede, .principles-test-card p, .principles-status-note, .principles-commitments p, .principles-list, .principles-callout p, .principles-callout ul, .principles-rationale-card p, .principles-next p) {
+    color: var(--site-muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-promise, .principles-eyebrow, .principles-jump a, .principles-section a:not(.btn-primary):not(.btn-secondary)) {
+    color: var(--site-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-test-badge, .principles-commitment-num, .principles-actions .btn-primary) {
+    background: var(--site-btn-bg);
+    color: var(--site-btn-fg);
+    border-color: var(--site-btn-bg);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-print-btn, .principles-actions .btn-secondary) {
+    background: var(--site-btn-sec-bg);
+    color: var(--site-btn-sec-fg);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .principles-section--dark {
+    background: var(--site-dark-bg);
+    color: var(--site-dark-ink);
+    border-top: 1px solid var(--site-border);
+    border-bottom: 1px solid var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .principles-section--dark :is(h2, h3, p, .principles-section-lede) {
+    color: var(--site-dark-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .principles-section--dark :is(.principles-eyebrow, a:not(.btn-primary):not(.btn-secondary)) {
+    color: var(--site-dark-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .principles-dark-grid {
+    background: var(--site-border);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .principles-dark-grid article {
+    background: var(--site-dark-card);
+    color: var(--site-dark-ink);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.principles-test-card, .principles-commitments li, .principles-panel, .principles-callout, .principles-rationale-card, .principles-dark-grid, .principles-print-btn, .principles-actions .btn-primary, .principles-actions .btn-secondary) {
+    border-width: 2px;
+    transition: none;
+}
+@media (prefers-contrast: more) {
+    .principles-test-card, .principles-commitments li, .principles-panel, .principles-callout, .principles-rationale-card {
+        border-width: 2px;
+    }
+}
+
 @media print {
     .principles-hero,
     .principles-section,

@@ -19,3 +19,43 @@
 @media(max-width:480px){.quest-choices{grid-template-columns:1fr}.quest-choices button{flex-direction:row;align-items:center;justify-content:space-between}.quest-body{padding:0 10px 12px}.quest-content{padding:12px}.quest-actions button{flex:1 1 140px}.skill-quests>summary{padding:13px 12px}}
 @media(prefers-reduced-motion:reduce){.skill-quests,.skill-quests *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.skill-quests,.quest-choices button,.quest-content,.quest-step-mark,.quest-notice{border:1px solid CanvasText}.quest-choices button,.quest-actions button{forced-color-adjust:none;background:ButtonFace;color:ButtonText;border-color:ButtonText}.quest-choices button[aria-pressed=true]{background:Highlight;color:HighlightText;border:2px solid Highlight}.quest-actions button:first-child{background:Highlight;color:HighlightText;border-color:Highlight}.quest-actions button:disabled{background:ButtonFace;color:GrayText;border-color:GrayText;opacity:1}.quest-step-done .quest-step-mark{border:2px solid Highlight}.skill-quests :focus-visible{outline-color:Highlight}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.skill-quests, .quest-choices button, .quest-content, .quest-actions button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .quest-step-mark {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.quest-choices button[aria-pressed="true"], .quest-step-done .quest-step-mark, .quest-actions button:first-child) {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .quest-notice {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-left-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.skill-quests > summary span, .quest-mark, .quest-steps li, .quest-status) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .quest-actions button:disabled {
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+  opacity: 1;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.skill-quests, .quest-choices button, .quest-content, .quest-actions button, .quest-step-mark) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .quest-actions button:disabled {
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  .skill-quests, .quest-choices button, .quest-content, .quest-actions button { border-width: 2px; }
+}

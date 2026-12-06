@@ -866,63 +866,70 @@ var _lazyIcon = function (name) {
       var priority = d.status === 'Not Aligned' ? 1 : 2;
       var label = Object.prototype.hasOwnProperty.call(dimLabel, dim) ? dimLabel[dim] : dim;
       if (Array.isArray(d.recommendations)) d.recommendations.forEach(function (r) {
-        if (typeof r === 'string') all.push({
+        var recTxt = auditText(r);
+        if (recTxt) all.push({
           priority: priority,
           dimension: label,
           dimensionKey: dim,
-          text: r
+          text: recTxt
         });
       });
       if (d.llmReview) {
         if (Array.isArray(d.llmReview.fixes)) d.llmReview.fixes.forEach(function (r) {
-          if (typeof r === 'string') all.push({
+          var recTxt = auditText(r);
+          if (recTxt) all.push({
             priority: priority,
             dimension: label,
             dimensionKey: dim,
-            text: r
+            text: recTxt
           });
         });
         if (Array.isArray(d.llmReview.formatGaps)) d.llmReview.formatGaps.forEach(function (r) {
-          if (typeof r === 'string') all.push({
+          var recTxt = auditText(r);
+          if (recTxt) all.push({
             priority: priority,
             dimension: label,
             dimensionKey: dim,
-            text: r
+            text: recTxt
           });
         });
         if (Array.isArray(d.llmReview.recommendations)) d.llmReview.recommendations.forEach(function (r) {
-          if (typeof r === 'string') all.push({
+          var recTxt = auditText(r);
+          if (recTxt) all.push({
             priority: priority + 0.5,
             dimension: label,
             dimensionKey: dim,
-            text: 'Add Tier 2 word: "' + r + '"'
+            text: 'Add Tier 2 word: "' + recTxt + '"'
           });
         });
         // Plan R+ new-dimension fields
         if (Array.isArray(d.llmReview.priorityAdditions)) d.llmReview.priorityAdditions.forEach(function (r) {
-          if (typeof r === 'string') all.push({
+          var recTxt = auditText(r);
+          if (recTxt) all.push({
             priority: priority,
             dimension: label,
             dimensionKey: dim,
-            text: r
+            text: recTxt
           });
         });
         if (Array.isArray(d.llmReview.specificAdjustments)) d.llmReview.specificAdjustments.forEach(function (r) {
-          if (typeof r === 'string') all.push({
+          var recTxt = auditText(r);
+          if (recTxt) all.push({
             priority: priority,
             dimension: label,
             dimensionKey: dim,
-            text: r
+            text: recTxt
           });
         });
       }
       // Cultural responsiveness stores additions at the dimension top level (not under llmReview)
       if (dim === 'culturalResponsiveness' && Array.isArray(d.additions)) d.additions.forEach(function (r) {
-        if (typeof r === 'string') all.push({
+        var recTxt = auditText(r);
+        if (recTxt) all.push({
           priority: priority,
           dimension: label,
           dimensionKey: dim,
-          text: r
+          text: recTxt
         });
       });
     });
@@ -1084,16 +1091,42 @@ var _lazyIcon = function (name) {
       }
     };
     var handlePrintAuditSummary = function () {
-      if (typeof window === 'undefined' || typeof window.open !== 'function') return;
+      if (typeof window === 'undefined') return;
       var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
-      var popup = window.open('', '_blank', 'width=850,height=700');
-      if (!popup) return;
-      try { popup.opener = null; } catch (_) {}
       var reportLang = resolveAuditLanguageTag(c);
-      var summaryHtml = buildAdminSummaryText().split('\n').map(function (line) { return '<p style="margin:4px 0">' + esc(line) + '</p>'; }).join('');
-      popup.document.write('<!doctype html><html lang="' + esc(reportLang && reportLang !== 'und' ? reportLang : 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>Curriculum Audit Summary</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;line-height:1.5}h1{font-size:20px;border-bottom:2px solid #4f46e5;padding-bottom:8px}</style></head><body><main><h1>Curriculum Audit Summary</h1>' + summaryHtml + '</main></body></html>');
-      popup.document.close();
-      try { popup.focus(); popup.print(); } catch (_) {}
+      var summaryRaw = buildAdminSummaryText();
+      var langPrimary = String(reportLang || '').toLowerCase().split('-')[0];
+      var isPrintRtl = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'yi', 'dv', 'sd', 'ug', 'ku', 'ckb'].indexOf(langPrimary) !== -1 || /[\u0590-\u08FF]/.test(summaryRaw);
+      var summaryHtml = summaryRaw.split('\n').map(function (line) { return '<p dir="auto" style="margin:4px 0">' + esc(line) + '</p>'; }).join('');
+      var docHtml = '<!doctype html><html lang="' + esc(reportLang && reportLang !== 'und' ? reportLang : 'en') + '" dir="' + (isPrintRtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>Curriculum Audit Summary</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;line-height:1.5}h1{font-size:20px;border-bottom:2px solid #4f46e5;padding-bottom:8px}</style></head><body><main><h1>Curriculum Audit Summary</h1>' + summaryHtml + '</main></body></html>';
+      var popup = typeof window.open === 'function' ? window.open('', '_blank', 'width=850,height=700') : null;
+      if (popup) {
+        try { popup.opener = null; } catch (_) {}
+        popup.document.write(docHtml);
+        popup.document.close();
+        try { popup.focus(); popup.print(); } catch (_) {}
+        return;
+      }
+      try {
+        var frame = document.createElement('iframe');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none';
+        frame.srcdoc = docHtml;
+        document.body.appendChild(frame);
+        frame.onload = function () {
+          try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) {}
+          setTimeout(function () { try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (_) {} }, 2000);
+        };
+      } catch (_) {
+        if (canDownloadAuditHtml) {
+          var b = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+          var u = URL.createObjectURL(b);
+          var a = document.createElement('a');
+          a.href = u; a.download = 'curriculum-audit-summary.html';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1500);
+        }
+      }
     };
     var canDownloadAuditHtml = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
     var handleDownloadAuditHtml = function () {
@@ -1511,6 +1544,19 @@ var _lazyIcon = function (name) {
     var showAiNotice = (_arHardAiBlocked() || !!(textDoor && textDoor.disabled)) && typeof window !== 'undefined' && window.AlloAiSetupNotice;
     // All-chrome empty state: follows the page language when its strings are translated.
     var emptyTranslated = typeof t === 'function' && typeof t('audit_report.unavailable_title') === 'string' && t('audit_report.unavailable_title') !== 'audit_report.unavailable_title';
+    if (!comprehensive && reports.length > 0) {
+      var legacyPass = reports.filter(function (r) { return r && r.overallDetermination === 'Pass'; }).length;
+      var legacyRevise = reports.filter(function (r) { return r && r.overallDetermination && r.overallDetermination !== 'Pass' && r.overallDetermination !== 'Not evaluated'; }).length;
+      var legacyStatus = legacyRevise > 0 ? 'Needs Attention' : (legacyPass > 0 ? 'Aligned' : 'Not evaluated');
+      var legacyStandards = {
+        totalStandards: reports.length,
+        passCount: legacyPass,
+        reviseCount: legacyRevise,
+        status: legacyStatus,
+        perStandard: reports
+      };
+      return <section data-help-key="alignment_report_panel" data-alignment-legacy-reports="true" className="curriculum-audit-report space-y-6 max-w-4xl mx-auto h-full overflow-y-auto p-6" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0}><h1 id="curriculum-audit-report-heading" className="text-xl font-black text-slate-800">{atr('report_title', 'Curriculum audit report')}</h1><div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3"><span>{atr('legacy_notice', 'Showing saved standards alignment findings from an earlier audit format. Rerun the audit to compute all nine comprehensive evidence dimensions.')}</span>{typeof props.onRerunAudit === 'function' && <button type="button" onClick={props.onRerunAudit} disabled={!!props.isProcessing} className="min-h-11 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{atr('rerun_audit', 'Rerun full audit')}</button>}</div><StandardsSection standards={legacyStandards} /></section>;
+    }
     if (!comprehensive) return <section data-help-key="alignment_report_panel" className="curriculum-audit-report max-w-4xl mx-auto h-full overflow-y-auto p-6" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={emptyTranslated ? undefined : 'en'}><h1 id="curriculum-audit-report-heading" className="text-xl font-black text-slate-800">{atr('report_title', 'Curriculum audit report')}</h1><div role="status" className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4"><h2 className="font-bold text-slate-800">{atr('unavailable_title', 'Audit details are unavailable')}</h2><p className="mt-1 text-sm text-slate-700">{atr('unavailable_body', 'This saved resource does not contain the comprehensive audit data needed to render the report. Regenerate the curriculum audit to restore all nine evidence dimensions.')}</p></div></section>;
     return <section data-help-key="alignment_report_panel" className="curriculum-audit-report space-y-8 max-w-4xl mx-auto h-full overflow-y-auto pr-2 pb-10 print:h-auto print:overflow-visible print:pr-0" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={resolveAuditLanguageTag(comprehensive)}><h1 id="curriculum-audit-report-heading" className="sr-only">{atr('report_title', 'Curriculum audit report')}</h1>{
       showAiNotice ? React.createElement(window.AlloAiSetupNotice, { t: t, kind: 'text' }) : null}{
@@ -1528,34 +1574,43 @@ var _lazyIcon = function (name) {
     var c = (comp && typeof comp === 'object') ? comp : {};
     var cfg = (opts && typeof opts === 'object') ? opts : {};
     var overall = (c.overall && typeof c.overall === 'object') ? c.overall : {};
-    var score = typeof overall.score === 'number' && isFinite(overall.score) ? Math.round(overall.score) : null;
-    var label = auditText(overall.label) || (score !== null ? score + ' / 100' : 'Curriculum Audit');
+    var rawScore = typeof overall.score === 'number' && isFinite(overall.score)
+      ? overall.score
+      : (typeof overall.provisionalScore === 'number' && isFinite(overall.provisionalScore) ? overall.provisionalScore : null);
+    var score = rawScore !== null ? Math.round(rawScore) : null;
+    var isProvisional = typeof overall.score !== 'number' && typeof overall.provisionalScore === 'number' && isFinite(overall.provisionalScore);
+    var label = auditText(overall.label) || (score !== null ? score + ' / 100' + (isProvisional ? ' (Provisional)' : '') : 'Curriculum Audit');
     var dims = [];
     Object.keys(AUDIT_DIMENSION_FALLBACKS).forEach(function (key) {
       var entry = c[key];
       if (!entry || typeof entry !== 'object') return;
       var status = String(entry.status || entry.rating || '').trim();
-      var summary = auditText(entry.summary || entry.reason || entry.overview || '');
+      var summary = auditText(entry.overallNarrative || entry.narrative || entry.notes || entry.summary || entry.reason || entry.overview || '');
       dims.push({ key: key, label: dimLabel(key), status: status || 'Evaluated', summary: summary });
     });
-    var perStandard = (c.standards && Array.isArray(c.standards.perStandard)) ? c.standards.perStandard : [];
+    var perStandard = (c.standards && Array.isArray(c.standards.perStandard) && c.standards.perStandard.length)
+      ? c.standards.perStandard
+      : (Array.isArray(cfg.reports) ? cfg.reports : []);
     var standards = perStandard.filter(function (s) { return s && typeof s === 'object'; }).map(function (s) {
       return {
-        code: String(s.code || s.standardCode || s.id || '').trim(),
-        status: String(s.status || s.alignment || s.rating || '').trim(),
-        summary: auditText(s.summary || s.evidence || s.reason || ''),
+        code: String(s.standard || s.code || s.standardCode || s.id || '').trim(),
+        status: String(s.overallDetermination || s.status || s.alignment || s.rating || '').trim(),
+        summary: auditText(s.adminRecommendation || s.summary || (s.analysis && s.analysis.textAlignment && s.analysis.textAlignment.evidence) || s.evidence || s.reason || ''),
       };
     });
     var standardsCount = Number.isFinite(cfg.standardsReportCount) ? cfg.standardsReportCount : (standards.length || (c.standards && typeof c.standards.totalStandards === 'number' ? c.standards.totalStandards : 0));
     var topRecs = Array.isArray(cfg.topRecs) ? cfg.topRecs : (Array.isArray(overall.topRecommendations) ? overall.topRecommendations : []);
+    var blockingIssues = Array.isArray(overall.blockingIssues) ? overall.blockingIssues.filter(Boolean) : [];
     return {
       score: score,
+      isProvisional: isProvisional,
       label: label,
       dimensions: dims,
       dimensionCount: dims.length,
       standards: standards,
       standardsCount: standardsCount,
       topRecs: topRecs.filter(Boolean),
+      blockingIssues: blockingIssues,
     };
   }
   function alignmentBuildReportHtml(comp, opts) {
@@ -1563,8 +1618,16 @@ var _lazyIcon = function (name) {
     var esc = alignmentEscapeHtml;
     var audit = alignmentAuditSummary(comp, cfg);
     var title = String(cfg.title || 'Curriculum Alignment & Readiness Brief').trim() || 'Curriculum Alignment & Readiness Brief';
+    var reportLang = resolveAuditLanguageTag(comp) || 'en';
+    var reportDir = /^(ar|he|fa|ur|yi|ps|dv)\b/i.test(reportLang) ? 'rtl' : 'ltr';
     var exportedDate = '';
-    try { exportedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) {}
+    try { exportedDate = new Date().toLocaleDateString((reportLang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) {}
+    var blockingHtml = audit.blockingIssues && audit.blockingIssues.length
+      ? '<section class="card"><h2>Blocking Issues (' + audit.blockingIssues.length + ')</h2><ul>' + audit.blockingIssues.map(function (b) {
+          var txt = typeof b === 'string' ? b : auditText(b.issue || b.message || b.text || b.title || b);
+          return '<li>' + esc(txt) + '</li>';
+        }).join('') + '</ul></section>'
+      : '';
     var recsHtml = audit.topRecs.length
       ? '<section class="card"><h2>Priority Recommendations</h2><ol>' + audit.topRecs.map(function (r) {
           var dim = typeof r === 'object' && r.dimension ? '<strong>[' + esc(r.dimension) + ']</strong> ' : '';
@@ -1599,10 +1662,10 @@ var _lazyIcon = function (name) {
     };
     var pal = palettes[readingTheme] || { bg: '#f8fafc', fg: '#0f172a', cardBg: '#ffffff', thBg: '#eef2ff', border: '#cbd5e1', accent: '#4f46e5', title: '#1e1b4b', heading: '#4338ca', muted: '#475569', scheme: 'light' };
     var bw = readingTheme === 'highContrast' ? '2px' : '1px';
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">'
+    return '<!DOCTYPE html><html lang="' + esc(reportLang) + '" dir="' + reportDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">'
       + '<title>' + esc(title) + '</title>'
-      + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.55;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:' + bw + ' solid ' + pal.border + ';padding:7px 9px;text-align:left;vertical-align:top;color:' + pal.fg + '}thead th{background:' + pal.thBg + ';color:' + pal.heading + '}ol{margin:0;padding-left:18px}li{margin:4px 0;font-size:13px}footer{margin-top:16px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.stat,.card{background:#fff;border:1px solid #cbd5e1}h2{color:#4338ca}th,td{border:1px solid #cbd5e1;color:#0f172a}thead th{background:#eef2ff;color:#312e81}.meta,.stat-lbl,footer{color:#475569}}</style>'
+      + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.55;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}table{width:100%;border-collapse:collapse;font-size:12.5px;page-break-inside:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:' + bw + ' solid ' + pal.border + ';padding:7px 9px;text-align:start;vertical-align:top;color:' + pal.fg + '}thead th{background:' + pal.thBg + ';color:' + pal.heading + '}ol,ul{margin:0;padding-inline-start:18px}li{margin:4px 0;font-size:13px}footer{margin-top:16px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.stat,.card{background:#fff;border:1px solid #cbd5e1}h2{color:#4338ca}th,td{border:1px solid #cbd5e1;color:#0f172a}thead th{background:#eef2ff;color:#312e81}.meta,.stat-lbl,footer{color:#475569}}</style>'
       + '</head><body>'
       + '<header><h1>' + esc(title) + '</h1><div class="meta">'
       + '<span><strong>Readiness:</strong> ' + esc(audit.label) + '</span>'
@@ -1610,11 +1673,11 @@ var _lazyIcon = function (name) {
       + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '')
       + '</div></header><main>'
       + '<div class="stats">'
-      + '<div class="stat"><div class="stat-val">' + (audit.score !== null ? audit.score + '/100' : '—') + '</div><div class="stat-lbl">Readiness Score</div></div>'
+      + '<div class="stat"><div class="stat-val">' + (audit.score !== null ? audit.score + '/100' + (audit.isProvisional ? '*' : '') : '—') + '</div><div class="stat-lbl">Readiness Score</div></div>'
       + '<div class="stat"><div class="stat-val">' + audit.standardsCount + '</div><div class="stat-lbl">Standards</div></div>'
       + '<div class="stat"><div class="stat-val">' + audit.dimensionCount + '</div><div class="stat-lbl">Dimensions</div></div>'
       + '</div>'
-      + recsHtml + stdHtml + dimsHtml + summaryLinesHtml
+      + blockingHtml + recsHtml + stdHtml + dimsHtml + summaryLinesHtml
       + '</main><footer>Generated by AlloFlow Curriculum Alignment Audit &bull; Offline-safe CSP HTML Export</footer>'
       + '</body></html>';
   }

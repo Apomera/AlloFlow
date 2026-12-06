@@ -53,12 +53,12 @@
   }
 
   function extractIcons(list, keyProp) {
-    var map = {};
+    var map = Object.create(null);
     (Array.isArray(list) ? list : []).forEach(function (entry) {
       if (!entry || typeof entry !== 'object') return;
       var k = String(entry[keyProp] || '').trim().toLowerCase();
       var ic = String(entry.icon || '').trim();
-      if (k && ic) map[k] = ic;
+      if (k && k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && ic) map[k] = ic;
     });
     return map;
   }
@@ -153,14 +153,14 @@
     splitLines(text).slice(0, 40).forEach(function (line) {
       var parts = line.split('|').map(function (p) { return p.trim(); });
       var en = parts[0] || '';
-      if (!en) return;
+      if (!en || en === '__proto__' || en === 'constructor' || en === 'prototype') return;
       var translations = {};
       parts.slice(1).forEach(function (pair) {
         var idx = pair.indexOf(':');
         if (idx > 0) {
           var code = pair.slice(0, idx).trim().toLowerCase();
           var val = pair.slice(idx + 1).trim();
-          if (code && val) translations[code] = val;
+          if (/^[a-z]{2,8}$/.test(code) && code !== '__proto__' && code !== 'constructor' && code !== 'prototype' && val) translations[code] = val;
         }
       });
       if (Object.keys(translations).length) out[en] = translations;
@@ -614,12 +614,18 @@
       if (cats.length < 2) return 'Enter at least 2 categories (one per line).';
       if (cards.length < 2) return 'Enter at least 2 cards with matching categories.';
     } else if (act === 'sequence_order') {
+      if (String(state.seq.stepsText || '').trim().indexOf('?') === 0) {
+        return 'Check files strip the true step order. Put the steps in order from first to last and remove the leading ? before making the file.';
+      }
       var steps = parseStepsText(state.seq.stepsText);
       if (steps.length < 3) return 'Enter at least 3 ordered steps (one per line).';
     } else if (act === 'tiered_writing') {
       if (!String(state.write.prompt || '').trim()) return 'Enter a writing prompt.';
       if (!splitLines(state.write.framesText).length) return 'Enter at least 1 Level 1 sentence frame.';
     } else if (act === 'choice_board') {
+      if (state.choice.enabled.sequence_order && String((state.choice.seq && state.choice.seq.stepsText) || '').trim().indexOf('?') === 0) {
+        return 'Check files strip the true step order in the Sequence pathway. Put the steps in order and remove the leading ? before making the file.';
+      }
       var chosen = Object.keys(state.choice.enabled).filter(function (k) { return state.choice.enabled[k]; });
       if (chosen.length < 2 || chosen.length > 3) return 'Select 2 or 3 pathways for the Choice Board.';
       var cfg = buildLessonConfig();
@@ -1020,22 +1026,26 @@
     if (s.indexOf('-') > 0) s = s.split('-')[0];
     return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
   }
-  function wsBilingualPack(langCode) {
+  function wsBilingualPack(langCode, isCheckArg) {
     var code = wsNormalizeBilingualLang(langCode);
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
     var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
     var str = src && src.strings ? src.strings : null;
+    var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
+    var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
     return {
       code: code,
       name: (src && src.name) || (fb && fb.name) || code,
       nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
       dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
       directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
-      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      directionsText: isCheck
+        ? (checkIntro || (fb && fb.directionsText) || '')
+        : ((str && str.intro) || (fb && fb.directionsText) || ''),
       familyNoteHeading: (str && str.family_note_heading) || (fb && fb.familyNoteHeading) || 'Family note',
-      familyNote: (str && str.family_note) || (fb && fb.familyNote) || ''
+      familyNote: isCheck ? '' : ((str && str.family_note) || (fb && fb.familyNote) || '')
     };
   }
   function fnv1a32(text) {
@@ -1137,7 +1147,9 @@
       var norm = wsNormalizeBilingualLang(c);
       if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
     });
-    var bilingualPacks = bilingualLangs.map(wsBilingualPack).filter(Boolean);
+    var resolvedMode = o.mode !== undefined ? o.mode : ((cfg && cfg.mode) || (state && state.mode) || 'practice');
+    var isCheckMode = resolvedMode === 'probe' || resolvedMode === 'check';
+    var bilingualPacks = bilingualLangs.map(function (c) { return wsBilingualPack(c, isCheckMode); }).filter(Boolean);
     var formSeed = o.formSeed != null && String(o.formSeed).trim() !== '' ? String(o.formSeed).trim() : (cfg && cfg.title ? cfg.title : 'choice');
     return {
       form: form,
@@ -1673,7 +1685,7 @@
       '.ws-goal { margin: 8px 0; padding: 6px 10px; border-left: 3px solid #000000; background: #ffffff; color: #000000; }',
       '.ws-prompt { margin: 8px 0 6px; font-weight: 700; color: #000000; }',
       '.ws-sub { margin: 0 0 4px; font-weight: 700; font-size: 0.95em; color: #000000; }',
-      '.ws-note { margin: 4px 0; font-size: 0.88em; color: #808080; }',
+      '.ws-note { margin: 4px 0; font-size: 0.88em; color: #000000; }',
       '.ws-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }',
       '.ws-cat-box { padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
       '.ws-bank { margin-top: 10px; padding: 8px 10px; border: 1.5px dashed #000000; background: #ffffff; break-inside: avoid; }',
@@ -1694,7 +1706,7 @@
       '.ws-option-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding-bottom: 6px; border-bottom: 1px solid #808080; }',
       '.ws-key { break-before: page; page-break-before: always; padding-top: 4px; }',
       '.ws-key h2 { margin: 0 0 6px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
-      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #808080; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #000000; }',
       '.ws-key-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }',
       '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
       '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }',
@@ -1892,22 +1904,27 @@
     if (!document || typeof document.createElement !== 'function') return Promise.resolve(false);
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyScriptPromises[file];
+        if (!ok) {
+          delete lazyScriptPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = document.querySelector && document.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
           return;
         }
-        var sc = document.createElement('script');
+        sc = document.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -1962,12 +1979,9 @@
     var opts = getChoicePrintOpts(cfg, overrides);
     var prep = prepareChoicePrintData(cfg, opts);
     if (!prep) return null;
-    var biDirSuffix = opts.bilingualPacks.length
-      ? ('  |  ' + opts.bilingualPacks.map(function (p) { return p.directionsHeading + ': ' + p.directionsText; }).join('  |  '))
-      : '';
     var choiceDocxMode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
     var choiceDocxExamples = [];
-    if (choiceDocxMode !== 'probe' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
+    if (choiceDocxMode !== 'probe' && choiceDocxMode !== 'check' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function') {
       var rawChoiceDocxItem = cfg && Array.isArray(cfg.items) ? cfg.items[0] : null;
       var rawChoiceExList = [];
       if (rawChoiceDocxItem && rawChoiceDocxItem.workedExample) rawChoiceExList.push({ label: rawChoiceDocxItem.word || prep.title, text: rawChoiceDocxItem.workedExample });
@@ -2000,7 +2014,7 @@
       return Object.assign(common, {
         activity: 'concept_sort',
         prompt: prep.data.prompt || '',
-        directions: 'Write each card from the bank into the matching category box below, or cut and sort.' + biDirSuffix,
+        directions: 'Write each card from the bank into the matching category box below, or cut and sort.',
         categories: prep.data.categories,
         cards: prep.data.bankCards.map(function (c) {
           var extra = Array.isArray(c.easierChoices) && c.easierChoices.length === 2 ? (' [Choose: ' + c.easierChoices.join(' / ') + ']') : '';
@@ -2012,7 +2026,7 @@
       return Object.assign(common, {
         activity: 'sequence_order',
         prompt: prep.data.prompt || '',
-        directions: 'Write the correct order number (1, 2, 3...) in the box beside each step.' + biDirSuffix,
+        directions: 'Write the correct order number (1, 2, 3...) in the box beside each step.',
         steps: prep.data.bankSteps,
       });
     }
@@ -2020,7 +2034,7 @@
       return Object.assign(common, {
         activity: 'tiered_writing',
         prompt: prep.data.prompt || '',
-        directions: 'Read the writing prompt carefully. Use the sentence supports and word bank as needed.' + biDirSuffix,
+        directions: 'Read the writing prompt carefully. Use the sentence supports and word bank as needed.',
         passageTitle: prep.data.passageTitle || '',
         passage: prep.data.passage || '',
         minWords: prep.data.minWords || 0,
@@ -2073,7 +2087,7 @@
         activity: 'choice_board',
         goal: prep.goal || '',
         prompt: prep.prompt || '',
-        directions: 'Choose one option below to show what you learned. Check the box beside the option you choose.' + biDirSuffix,
+        directions: 'Choose one option below to show what you learned. Check the box beside the option you choose.',
         pathways: pathways,
       });
     }
@@ -2118,7 +2132,7 @@
       }
       announce('This browser could not save the Word file.');
       return false;
-    }, function () {
+    }).catch(function () {
       announce('Could not create the Word worksheet.');
       return false;
     }).then(function (ok) {
@@ -2146,11 +2160,30 @@
         var enc = new TextEncoder();
         var studentHtml = buildPrintableChoiceHtml(builtCfg, { answerKey: false });
         var teacherHtml = buildPrintableChoiceHtml(builtCfg, { answerKey: true });
+        var chOpts = getChoicePrintOpts(builtCfg);
+        var bundleFiles = [
+          { name: '01-Interactive-Packet.html', role: 'Student digital', note: 'Offline interactive packet (open in any browser)' },
+          { name: '02-Worksheet-Student.html', role: 'Student paper', note: 'Printable student worksheet (no answer key)' },
+          { name: '03-Worksheet-With-Key.html', role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' },
+        ];
         zip.add('01-Interactive-Packet.html', enc.encode(built.html));
         zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
         zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
+          bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word worksheet (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+          zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+            title: (builtCfg && builtCfg.title) || (state && state.title) || 'Choice & Activities Packet',
+            maker: 'Choice Boards, Sorts, Timelines & Writing Maker',
+            mode: (builtCfg && builtCfg.mode) || (state && state.mode) || 'practice',
+            fontFamily: chOpts && chOpts.font ? chOpts.font.docx : '',
+            pageSize: chOpts ? chOpts.pageSize : 'letter',
+            homeLanguages: (builtCfg && builtCfg.homeLanguages) || (state && state.homeLanguages),
+            stationMode: !!(state && state.stationMode),
+            files: bundleFiles,
+          })));
         }
         var parts = zip.finish();
         var slugBase = (built.plain ? built.plain.replace(/\.html$/i, '') : 'choice-packet');
@@ -2169,7 +2202,7 @@
       var docxOpts = Object.assign(buildChoiceDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
       var docxRes = payload ? docxLib.buildChoiceWorksheetDocx(payload, docxOpts) : null;
       return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
-    }, function () {
+    }).catch(function () {
       return finishBundle(null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
@@ -2540,13 +2573,18 @@
           cardIcons: extractIcons(first.cards, 'text'),
         };
       } else if (res.activity === 'sequence_order') {
+        var rawSeqText = formatStepsText(first.steps);
+        var isUnorderedCheck = res.mode === 'probe' && rawSeqText.length > 0;
         state.seq = {
           topic: first.word || res.title,
           prompt: first.prompt || '',
           hint: first.hint || '',
           workedExample: first.workedExample || '',
-          stepsText: formatStepsText(first.steps),
+          stepsText: isUnorderedCheck ? ('? ' + rawSeqText) : rawSeqText,
         };
+        if (isUnorderedCheck && Array.isArray(res.notes)) {
+          res.notes.push('Check files strip the true step order. Put the steps in order and remove the leading ? before saving.');
+        }
       } else if (res.activity === 'tiered_writing') {
         state.write = {
           topic: first.word || res.title,
@@ -2565,6 +2603,12 @@
       } else if (res.activity === 'choice_board') {
         applyTemplate({ id: '', activity: 'choice_board', title: res.title, item: first });
         state.mode = res.mode || 'practice';
+        if (res.mode === 'probe' && state.choice && state.choice.enabled && state.choice.enabled.sequence_order && state.choice.seq && state.choice.seq.stepsText) {
+          state.choice.seq.stepsText = '? ' + state.choice.seq.stepsText;
+          if (Array.isArray(res.notes)) {
+            res.notes.push('Check files strip the true step order in the Sequence pathway. Put the steps in order and remove the leading ? before saving.');
+          }
+        }
       }
     }
     if ($('f-batch-names')) $('f-batch-names').value = res.learner || '';
@@ -2937,6 +2981,7 @@
     if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     drawBilingualPills();
     wireEvents();
+    window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);
     checkHandoff();
   }

@@ -519,7 +519,7 @@ function _safeLimit(raw, fallback) {
     if (wanted.voice && (!stored.voice || _safeStr(stored.voice).toLowerCase() !== _safeStr(wanted.voice).toLowerCase())) return false;
     // Earlier readers could save a fallback under the requested Kokoro voice.
     // Retain those takes for review, but never replay a known different engine.
-    if (/^[ab][fm]_/i.test(wanted.voice || '') && stored.engine && !/kokoro/i.test(stored.engine)) return false;
+    if (/^(?:af|am|bf|bm|ef|em|ff|hf|hm|if|im|jf|jm|pf|pm|zf|zm)_/i.test(wanted.voice || '') && stored.engine && !/kokoro/i.test(stored.engine)) return false;
     var provenanceKeys = ['provider', 'engine', 'engineVersion', 'model', 'modelVersion'];
     for (var i = 0; i < provenanceKeys.length; i++) {
       var provenanceKey = provenanceKeys[i];

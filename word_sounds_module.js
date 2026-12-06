@@ -2001,9 +2001,11 @@ function createWordSoundsCore(options = {}) {
     const targetWord = normalize(word);
     const count = resolveSyllableCount(targetWord, { language });
     const hints = isSyllableLanguageSupported(language) && Object.prototype.hasOwnProperty.call(SYLLABLE_RECORDING_HINTS, targetWord) && SYLLABLE_RECORDING_HINTS[targetWord];
-    return { targetWord, reviewRequired: true, syllables: hints ? [...hints] : [],
-      count: count.count || hints?.length || null, stressPatterns: count.stressPatterns,
-      source: hints ? 'recording_hints' : count.source };
+    const ortho = !hints && isSyllableLanguageSupported(language) ? syllableOrthoParts(targetWord) : null;
+    const orthoMatches = ortho && ortho.length >= 2 && (!count.count || ortho.length === count.count) ? ortho : null;
+    return { targetWord, reviewRequired: true, syllables: hints ? [...hints] : (orthoMatches ? [...orthoMatches] : []),
+      count: count.count || hints?.length || orthoMatches?.length || null, stressPatterns: count.stressPatterns,
+      source: hints ? 'recording_hints' : (orthoMatches ? 'syllable_table' : count.source) };
   };
   const syllableAssetSource = asset => {
     if (!asset || !/^audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm|mp4|x-m4a|aac)$/i.test(asset.mime || '') ||
@@ -2071,7 +2073,155 @@ function createWordSoundsCore(options = {}) {
       supported: false, contentStatus: 'syllable_recording_draft', reviewRequired: true,
       syllables: [...task.syllables], audioUnits: task.audioUnits.map(unit => ({ ...unit, asset: { ...unit.asset } })) };
   };
-  const resolveSyllableTask = (word, prepared, language) => {
+  const PURE_VOWEL_PHONEME_KEYS = new Set([
+    'a', 'e', 'i', 'o', 'u', 'ay', 'ee', 'ie', 'oa', 'oo', 'oo_short',
+    'oy', 'ow', 'aw', 'ar', 'or', 'er', 'air', 'ear', 'schwa',
+  ]);
+  const SYLLABLE_BANK_VOWELS = new Set([...PURE_VOWEL_PHONEME_KEYS, 'ir', 'ur']);
+  // Strict short lax vowels in US English do not end a clean open spoken syllable.
+  // Keeping the following consonant as coda prevents TTS vowel lowering (e.g. sih -> seh),
+  // unless orthography explicitly marks an open syllable before a consonant onset (be|gin).
+  const STRICT_LAX_VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'oo_short']);
+  const SYLLABLE_BANK_ONSETS = new Set([
+    'p', 'b', 't', 'd', 'k', 'g', 'f', 'v', 'th', 'dh', 's', 'z', 'sh', 'zh', 'h', 'ch', 'j', 'm', 'n', 'l', 'r', 'w', 'y',
+    'p_l', 'p_r', 'b_l', 'b_r', 't_r', 't_w', 'd_r', 'd_w', 'k_l', 'k_r', 'k_w', 'g_l', 'g_r', 'g_w', 'f_l', 'f_r',
+    'th_r', 'th_w', 'sh_r', 's_p', 's_t', 's_k', 's_f', 's_m', 's_n', 's_l', 's_w', 's_p_l', 's_p_r', 's_t_r', 's_k_l', 's_k_r', 's_k_w',
+  ]);
+  const syllableOrthoInfo = word => {
+    const root = typeof globalThis !== 'undefined' ? globalThis : null;
+    const table = root?.AlloModules?.SyllableTableEn;
+    if (!table || typeof table.lookup !== 'function') return null;
+    const entry = table.lookup(normalize(word));
+    if (!entry) return null;
+    const parts = Array.isArray(entry.parts) && entry.parts.length >= 2 ? entry.parts : null;
+    const count = Number.isInteger(entry.count) ? entry.count : (Array.isArray(entry.parts) ? entry.parts.length : null);
+    return { count, parts };
+  };
+  const syllableOrthoParts = word => syllableOrthoInfo(word)?.parts || null;
+  const syllableBankKeySet = explicit => {
+    if (explicit instanceof Set) return explicit;
+    if (Array.isArray(explicit)) return new Set(explicit.filter(k => typeof k === 'string' && k));
+    if (explicit && typeof explicit === 'object') return new Set(Object.keys(explicit).filter(k => explicit[k]));
+    const root = typeof globalThis !== 'undefined' ? globalThis : null;
+    const cache = root && root._CACHE_SYLLABLE_AUDIO_BANK;
+    return cache && typeof cache === 'object' ? new Set(Object.keys(cache)) : null;
+  };
+  const hasDoubledOrthoBoundary = (leftPart, rightPart) => {
+    const l = normalize(leftPart), r = normalize(rightPart);
+    if (!l || !r) return false;
+    const last = l[l.length - 1], first = r[0];
+    // Doubled consonant (rab|bit, but|ter, lit|tle, mid|dle, ap|ple) or C-le onset after matching stop.
+    return /[bcdfghjklmnpqrstvwxz]/.test(last) && (last === first || (/^[bcdfgkpstz]le$/.test(r) && last === first));
+  };
+  // Deterministic closed-lax spoken syllable splitter over Orton-Gillingham phonemes.
+  // Returns { sylKeys: string[], displayParts: string[] } or null for single-syllable / invalid input.
+  const syllabifyPhonemesForBlending = (word, phonemes, orthoParts) => {
+    const targetWord = normalize(word);
+    if (!targetWord || !Array.isArray(phonemes) || phonemes.length < 2) return null;
+    const normPh = phonemes.map(p => {
+      const k = soundKey(p);
+      return (k === 'ir' || k === 'ur') ? 'er' : k;
+    }).filter(Boolean);
+    if (normPh.length !== phonemes.length) return null;
+    const vIdx = [];
+    normPh.forEach((p, idx) => { if (SYLLABLE_BANK_VOWELS.has(p)) vIdx.push(idx); });
+    if (vIdx.length < 2) return null;
+    const cleanOrtho = Array.isArray(orthoParts) && orthoParts.length === vIdx.length
+      ? orthoParts.map(part => String(part || '').trim()).filter(Boolean) : null;
+    const matchedOrtho = cleanOrtho && cleanOrtho.length === vIdx.length ? cleanOrtho : null;
+    const sylArrays = Array.from({ length: vIdx.length }, () => []);
+    // Push leading onset + first vowel.
+    for (let i = 0; i <= vIdx[0]; i++) sylArrays[0].push(normPh[i]);
+    for (let k = 0; k < vIdx.length - 1; k++) {
+      const a = vIdx[k], b = vIdx[k + 1];
+      const cluster = normPh.slice(a + 1, b);
+      let splitInCluster = cluster.length;
+      for (let j = 0; j <= cluster.length; j++) {
+        const onset = cluster.slice(j).join('_');
+        if (j === cluster.length || SYLLABLE_BANK_ONSETS.has(onset)) { splitInCluster = j; break; }
+      }
+      let coda = cluster.slice(0, splitInCluster);
+      let onset = cluster.slice(splitInCluster);
+      const openOrthoBeforeConsonant = matchedOrtho
+        && /[aeiouy]$/.test(normalize(matchedOrtho[k]))
+        && /^[bcdfghjklmnpqrstvwxz]/.test(normalize(matchedOrtho[k + 1]));
+      if (STRICT_LAX_VOWELS.has(normPh[a]) && cluster.length >= 1 && splitInCluster === 0 && !openOrthoBeforeConsonant) {
+        if (cluster.length === 1 && matchedOrtho && hasDoubledOrthoBoundary(matchedOrtho[k], matchedOrtho[k + 1])) {
+          // Ambisyllabic boundary (rab|bit -> r_a_b + b_i_t, lit|tle -> l_i_t + t_schwa_l).
+          coda = [cluster[0]];
+          onset = [cluster[0]];
+        } else {
+          coda = [cluster[0]];
+          onset = cluster.slice(1);
+        }
+      }
+      coda.forEach(p => sylArrays[k].push(p));
+      onset.forEach(p => sylArrays[k + 1].push(p));
+      sylArrays[k + 1].push(normPh[b]);
+    }
+    // Push final coda after last vowel.
+    for (let i = vIdx[vIdx.length - 1] + 1; i < normPh.length; i++) sylArrays[vIdx.length - 1].push(normPh[i]);
+    const sylKeys = sylArrays.map(arr => arr.join('_'));
+    if (sylKeys.some(k => !k || !/^[a-z0-9_]+$/.test(k))) return null;
+    const displayParts = matchedOrtho ? matchedOrtho.slice() : sylKeys.map(k => k.replace(/_/g, ''));
+    return { sylKeys, displayParts };
+  };
+  const syllableBankReady = task => {
+    if (!task || task.supported !== true || task.version !== 1 || task.contentStatus !== 'syllable_bank') return false;
+    if (!task.targetWord || task.targetWord !== normalize(task.targetWord)) return false;
+    if (!Array.isArray(task.syllables) || task.syllables.length < 2 || task.syllables.length > 8) return false;
+    if (!Array.isArray(task.audioUnits) || task.audioUnits.length !== task.syllables.length) return false;
+    return task.audioUnits.every((unit, i) => (
+      unit && typeof unit.sylKey === 'string' && /^[a-z0-9_]+$/.test(unit.sylKey) &&
+      (unit.bankSource === 'syllables' || unit.bankSource === 'phonemes') &&
+      unit.key === 'syl:' + unit.sylKey && typeof unit.text === 'string' && unit.text === task.syllables[i]
+    ));
+  };
+  const resolveSyllableBankTask = (word, options = {}) => {
+    const targetWord = normalize(word);
+    if (!targetWord || !/[aeiouy]/.test(targetWord) || !isSyllableLanguageSupported(options.language)) return null;
+    const sylSet = syllableBankKeySet(options.syllableBank);
+    if (!sylSet || !sylSet.size) return null;
+    const phSet = options.phonemeBank instanceof Set ? options.phonemeBank
+      : Array.isArray(options.phonemeBank) ? new Set(options.phonemeBank) : PURE_VOWEL_PHONEME_KEYS;
+    const orthoInfo = !Array.isArray(options.orthoParts) ? syllableOrthoInfo(targetWord) : null;
+    if (orthoInfo && orthoInfo.count === 1) return null;
+    const orthoParts = Array.isArray(options.orthoParts) ? options.orthoParts : (orthoInfo?.parts || null);
+    if (Array.isArray(options.orthoParts) && options.orthoParts.length === 1) return null;
+    const dictEntry = !Array.isArray(options.phonemes) ? dictionarySounds(targetWord) : null;
+    const forms = Array.isArray(options.phonemes) ? [options.phonemes]
+      : dictEntry ? [dictEntry.sounds, ...(dictEntry.alternates || [])] : [];
+    for (const form of forms) {
+      const split = syllabifyPhonemesForBlending(targetWord, form, orthoParts);
+      if (!split) continue;
+      const units = [];
+      let allCovered = true;
+      for (let i = 0; i < split.sylKeys.length; i++) {
+        const sylKey = split.sylKeys[i];
+        const text = split.displayParts[i];
+        if (sylSet.has(sylKey)) {
+          units.push({ key: 'syl:' + sylKey, sylKey, text, bankSource: 'syllables' });
+        } else if (PURE_VOWEL_PHONEME_KEYS.has(sylKey) && phSet.has(sylKey)) {
+          units.push({ key: 'syl:' + sylKey, sylKey, text, bankSource: 'phonemes' });
+        } else {
+          allCovered = false;
+          break;
+        }
+      }
+      if (allCovered && units.length >= 2) {
+        return {
+          version: 1,
+          supported: true,
+          contentStatus: 'syllable_bank',
+          targetWord,
+          syllables: [...split.displayParts],
+          audioUnits: units,
+        };
+      }
+    }
+    return null;
+  };
+  const resolveSyllableTask = (word, prepared, language, options) => {
     const targetWord = normalize(word);
     const needsRecording = () => ({ version: 1, supported: false, contentStatus: 'syllable_audio_required', targetWord,
       syllables: [], audioUnits: [], reason: 'Use a syllable bank word or add and review recordings for each syllable in Word Sounds.' });
@@ -2085,12 +2235,22 @@ function createWordSoundsCore(options = {}) {
       return { ...needsRecording(), ...(reviewedSyllableReady(prepared) && prepared.targetWord === targetWord ? { reason: 'recording_locale_review_required', recoverable: true } : {}) };
     }
     const parts = isSyllableLanguageSupported(language) && compoundParts(targetWord);
-    if (!parts) return needsRecording();
-    return { version: 1, supported: true, contentStatus: 'curated_compound', targetWord,
-      syllables: [...parts], audioUnits: parts.map(text => ({ key: text, text })) };
+    if (parts) {
+      return { version: 1, supported: true, contentStatus: 'curated_compound', targetWord,
+        syllables: [...parts], audioUnits: parts.map(text => ({ key: text, text })) };
+    }
+    if (prepared?.contentStatus === 'syllable_bank' && isSyllableLanguageSupported(language) && syllableBankReady(prepared) && prepared.targetWord === targetWord) {
+      return { ...prepared, syllables: [...prepared.syllables], audioUnits: prepared.audioUnits.map(unit => ({ ...unit })) };
+    }
+    const bankTask = isSyllableLanguageSupported(language)
+      ? resolveSyllableBankTask(targetWord, { ...(options && typeof options === 'object' ? options : {}), language })
+      : null;
+    if (bankTask) return bankTask;
+    return needsRecording();
   };
   const syllableReady = task => {
     if (task?.contentStatus === 'teacher_recorded') return reviewedSyllableReady(task) && !(task.version === 2 && task.language === 'en');
+    if (task?.contentStatus === 'syllable_bank') return syllableBankReady(task);
     if (!task || task.supported !== true || task.version !== 1 || task.contentStatus !== 'curated_compound') return false;
     const expected = resolveSyllableTask(task.targetWord, null, 'en');
     return expected.supported && Array.isArray(task.syllables) && Array.isArray(task.audioUnits) &&
@@ -2260,6 +2420,7 @@ function createWordSoundsCore(options = {}) {
           list(board.audioUnits).forEach((unit, index) => {
             if (!unit) return;
             if (board.contentStatus === 'teacher_recorded') recordings.push({ key: unit.key, text: (item.targetWord || item.word || item.term) + ' · syllable ' + (index + 1), asset: unit.asset, present: portablePackAsset(unit.asset), label: syllableReady(board) && (!language || resolveSyllableTask(item.targetWord || item.word || item.term, board, language).supported) ? 'Teacher-reviewed recording' : 'Syllable recording · needs review', mismatch: false, unknown: false, regeneratable: false });
+            else if (board.contentStatus === 'syllable_bank') return;
             else if (!unit.asset && syllableReady(board)) add(unit.text);
           });
           add('Listen to the syllables and blend them together');
@@ -2283,7 +2444,7 @@ function createWordSoundsCore(options = {}) {
             add('What is the ' + (index + 1) + (index === 0 ? 'st' : index === 1 ? 'nd' : index === 2 ? 'rd' : 'th') + ' sound?');
           });
         }
-        if (id === 'manipulation' && board.task) String(board.task.instruction || '').split(/(\/[^\s/]{1,4}\/)/g).map(s => s.trim()).filter(s => s && /[a-z0-9]/i.test(s) && !/^\/[^/]+\/$/.test(s)).forEach(add);
+        if (id === 'manipulation' && board.task) String(board.task.instruction || '').split(/(\/[^\s/]{1,4}\/)/g).map(s => s.trim()).filter(s => s && /[\p{L}\p{N}]/u.test(s) && !/^\/[^/]+\/$/.test(s)).forEach(add);
       });
     });
     list(canonicalEntries).forEach(entry => { if (entry && entry.category === 'speech' && (!fragmentKeys.has(packAudioKey(entry.key)) || required.has(packAudioKey(entry.key)))) add(entry.label || entry.key); });
@@ -2390,7 +2551,7 @@ function createWordSoundsCore(options = {}) {
         'blendingDistractors', 'orthographyDistractors', 'syllableBlendingOptions']
         .forEach(field => protect(item[field]));
       String(item.manipulationTask?.instruction || '').split(/(\/[^\s/]{1,4}\/)/g)
-        .map(part => part.trim()).filter(part => part && /[a-z0-9]/i.test(part) && !/^\/[^/]+\/$/.test(part))
+        .map(part => part.trim()).filter(part => part && /[\p{L}\p{N}]/u.test(part) && !/^\/[^/]+\/$/.test(part))
         .forEach(protect);
     });
     words.forEach(item => Object.entries(item && item.activityItems || {}).forEach(([activity, board]) => {
@@ -2717,9 +2878,27 @@ function createWordSoundsCore(options = {}) {
   const RTL_LANGUAGES = ['ar', 'he', 'fa', 'prs', 'ur', 'ps', 'sd', 'ug', 'dv', 'ku'];
   const ENGLISH_ONLY_ACTIVITIES = ['sound_sort', 'word_families', 'letter_tracing', 'read_sentence', 'read_passage', 'sentence_match'];
   const LETTER_TILE_ACTIVITIES = ['orthography', 'spelling_bee', 'word_scramble', 'missing_letter'];
+  const ACTIVITY_EXTRA_LANGUAGE_NAMES = {
+    tibetan: 'bo', dzongkha: 'dz', uyghur: 'ug', uighur: 'ug', sindhi: 'sd', dhivehi: 'dv', divehi: 'dv',
+    assamese: 'as', odia: 'or', oriya: 'or', arabic: 'ar', hebrew: 'he', persian: 'fa', farsi: 'fa',
+    dari: 'prs', urdu: 'ur', pashto: 'ps', kurdish: 'ku', hindi: 'hi', bengali: 'bn', marathi: 'mr',
+    nepali: 'ne', gujarati: 'gu', punjabi: 'pa', tamil: 'ta', telugu: 'te', kannada: 'kn', malayalam: 'ml',
+    sinhala: 'si', thai: 'th', lao: 'lo', khmer: 'km', burmese: 'my', myanmar: 'my', chinese: 'zh',
+    mandarin: 'zh', cantonese: 'yue', japanese: 'ja', korean: 'ko', amharic: 'am', tigrinya: 'ti',
+  };
   const activityRunsInLanguage = (id, language) => {
-    if (!language || String(language).toLowerCase().indexOf('en') === 0) return true;
-    const primary = String(language).toLowerCase().split(/[-_]/)[0];
+    if (!language) return true;
+    const rawTrimmed = String(language).trim().toLowerCase();
+    if (!rawTrimmed || rawTrimmed === 'en' || rawTrimmed === 'english' || /^en[-_]/.test(rawTrimmed)) return true;
+    const key = packAudioLanguageKey(language);
+    let primary = '';
+    if (key && !key.startsWith('name:')) {
+      primary = key.split(/[-_\u241f]/)[0];
+    } else {
+      const bare = rawTrimmed.replace(/\s*\([^()]*\)\s*$/, '').trim();
+      primary = ACTIVITY_EXTRA_LANGUAGE_NAMES[bare] || bare.split(/[-_\s]/)[0];
+    }
+    if (!primary || primary === 'en') return true;
     if (ENGLISH_ONLY_ACTIVITIES.includes(id)) return false;
     if (LETTER_TILE_ACTIVITIES.includes(id)) return !NON_LETTER_TILE_LANGUAGES.includes(primary);
     if (id === 'mapping') return !NON_LETTER_TILE_LANGUAGES.includes(primary) && !RTL_LANGUAGES.includes(primary);
@@ -3230,7 +3409,7 @@ function createWordSoundsCore(options = {}) {
       orthographyDistractors: misspellings(target, { sounds, isRealWord: real }) };
   };
   // END WORD SOUNDS SOUND DICTIONARY
-  return {OG_CONVENTIONS,SOUND_SOURCES,arpabetToSounds,arpabetEntry,loadPhonemeDictionary,dictionarySounds,alignGraphemes,soundAnalysis,mappingChipSpans,soundsNeedGlance,misspellings,derivedAnswerSets,LESSON_STARTING_POINTS,LESSON_LENGTHS,LESSON_LENGTH_DEFAULT,startingPoints,startingPointLabel,startingPointPlan,startingPointStatus,matchStartingPoint,suggestStartingPoint,scaleLessonCounts,lessonLengthOf,lessonPlanItems,lessonPlanMinutes,activityRunsInLanguage,activityBlockedBy,ACTIVITY_NEEDS,SYLLABLE_ACTIVITY_IDS,SYLLABLE_PLAN_DEFAULT_COUNT,isTopUpItem,lessonOwnItems,topUpItems,packItemPlaysIn,wordsForActivity,syllableActivityHasWords,syllableActivityPlan,compoundPartWords,ACTIVITY_SKILLS,SKILL_STRANDS,BIG5_NAMES,activityIds,activityEnglishName,activityLabel,activitySkillLabel,activityStrand,activityBig5,strandOrder,strandLabel,strandBig5,big5Label,strandBig5Label,groupActivitiesByStrand,soundAnswerMatches,phonemeBankCandidates,PHONEME_BANK_SPECIAL,PHONEME_BANK_MATCHES,lessonItemCeiling,PLAN_EXTENSION,planExtensionDecision,preparedSentenceParts,loadSyllablePronunciations,resolveSyllableCount,isTeacherSpokenSyllableCount,createReviewedSyllableCount,createSyllableCountAudioContext,selectSyllableCountAudio,recoverSyllableRecordingDraft,syllableCountWords,syllableRecordingTemplate,normalizeRecordedSyllableDependencies,packAudioLanguageKey,packAudioKey,packAudioAssets,portablePackAsset,packAudioProvenance,packAudioProfileStatus,packAudioInventory,planPackRepair,replacePackAssets,createReviewedSyllableTask,reviewedSyllableReady,syllableAssetSource,resolveSyllableTask,syllableReady,validSyllableBoard,syllableWords,isSyllableLanguageSupported,SYLLABLE_COMPOUNDS_VETTED,compoundWords,longerSyllableWords,READY_LIST_FIRST,readyMadeListGroups,readyListIdsFromDraft,defaultTickOffers,defaultTickedWords,mergeTickedWords,sampleReadyListWords,reviewedRhymeEdit,rhymePairStatus,createRhymeSession,buildSessionRhymeBoard,buildRhymeBoard,resolveManipulationTask,manipulationReady,VERSION,phonemeToken,phonemeLabel,soundKey,edgeSound,validSoundBoard,buildSoundSort,validWordFamilyBoard,wordFamilyInstruction,difficultyDecision,choiceLimit,soundCloseness,wordCloseness,trimChoices,countingChoices,isolationPositions,textEvidence,phonemeLabels,responseEvidence,profileCheck,knownWords:Object.keys(EDGES).filter(w=>!NOT_OFFERED.has(w)),edgeWords:Object.keys(EDGES)};
+  return {PURE_VOWEL_PHONEME_KEYS,syllabifyPhonemesForBlending,resolveSyllableBankTask,OG_CONVENTIONS,SOUND_SOURCES,arpabetToSounds,arpabetEntry,loadPhonemeDictionary,dictionarySounds,alignGraphemes,soundAnalysis,mappingChipSpans,soundsNeedGlance,misspellings,derivedAnswerSets,LESSON_STARTING_POINTS,LESSON_LENGTHS,LESSON_LENGTH_DEFAULT,startingPoints,startingPointLabel,startingPointPlan,startingPointStatus,matchStartingPoint,suggestStartingPoint,scaleLessonCounts,lessonLengthOf,lessonPlanItems,lessonPlanMinutes,activityRunsInLanguage,activityBlockedBy,ACTIVITY_NEEDS,SYLLABLE_ACTIVITY_IDS,SYLLABLE_PLAN_DEFAULT_COUNT,isTopUpItem,lessonOwnItems,topUpItems,packItemPlaysIn,wordsForActivity,syllableActivityHasWords,syllableActivityPlan,compoundPartWords,ACTIVITY_SKILLS,SKILL_STRANDS,BIG5_NAMES,activityIds,activityEnglishName,activityLabel,activitySkillLabel,activityStrand,activityBig5,strandOrder,strandLabel,strandBig5,big5Label,strandBig5Label,groupActivitiesByStrand,soundAnswerMatches,phonemeBankCandidates,PHONEME_BANK_SPECIAL,PHONEME_BANK_MATCHES,lessonItemCeiling,PLAN_EXTENSION,planExtensionDecision,preparedSentenceParts,loadSyllablePronunciations,resolveSyllableCount,isTeacherSpokenSyllableCount,createReviewedSyllableCount,createSyllableCountAudioContext,selectSyllableCountAudio,recoverSyllableRecordingDraft,syllableCountWords,syllableRecordingTemplate,normalizeRecordedSyllableDependencies,packAudioLanguageKey,packAudioKey,packAudioAssets,portablePackAsset,packAudioProvenance,packAudioProfileStatus,packAudioInventory,planPackRepair,replacePackAssets,createReviewedSyllableTask,reviewedSyllableReady,syllableAssetSource,resolveSyllableTask,syllableReady,validSyllableBoard,syllableWords,isSyllableLanguageSupported,SYLLABLE_COMPOUNDS_VETTED,compoundWords,longerSyllableWords,READY_LIST_FIRST,readyMadeListGroups,readyListIdsFromDraft,defaultTickOffers,defaultTickedWords,mergeTickedWords,sampleReadyListWords,reviewedRhymeEdit,rhymePairStatus,createRhymeSession,buildSessionRhymeBoard,buildRhymeBoard,resolveManipulationTask,manipulationReady,VERSION,phonemeToken,phonemeLabel,soundKey,edgeSound,validSoundBoard,buildSoundSort,validWordFamilyBoard,wordFamilyInstruction,difficultyDecision,choiceLimit,soundCloseness,wordCloseness,trimChoices,countingChoices,isolationPositions,textEvidence,phonemeLabels,responseEvidence,profileCheck,knownWords:Object.keys(EDGES).filter(w=>!NOT_OFFERED.has(w)),edgeWords:Object.keys(EDGES)};
 }
 const WS_CORE = createWordSoundsCore();
 // END GENERATED WORD SOUNDS CORE
@@ -3639,6 +3818,105 @@ const WS_CORE = createWordSoundsCore();
       return out;
     };
 
+    // Canonical English articulatory teach lines (matches packets_sound_teach_lines_en.js
+    // verbatim; audio_bank_teach.json ships 94/94 ear-verified Gemini Aoede clips for them).
+    const WS_SOUND_TEACH_LINES = Object.freeze({
+      a: { say: "Open your mouth wide.", key: "apple" },
+      e: { say: "Open your mouth a little and smile a bit.", key: "egg" },
+      i: { say: "Smile a little and keep it short.", key: "igloo" },
+      o: { say: "Open your mouth tall and round.", key: "octopus" },
+      u: { say: "Relax your mouth and make a short, low sound.", key: "up" },
+      ay: { say: "Say the name of the letter A.", key: "cake" },
+      ee: { say: "Smile wide and say the name of the letter E.", key: "tree" },
+      ie: { say: "Say the name of the letter I.", key: "kite" },
+      oa: { say: "Round your lips and say the name of the letter O.", key: "boat" },
+      oo: { say: "Push your lips out, small and round.", key: "moon" },
+      oo_short: { say: "Round your lips a little and keep it short.", key: "book" },
+      oy: { say: "Start with aw, then slide to ee.", key: "boy" },
+      ow: { say: "Open wide, then close your lips round, like you bumped your toe.", key: "cow" },
+      aw: { say: "Drop your jaw and open your mouth long.", key: "saw" },
+      ar: { say: "Open wide, then pull your tongue back for the r.", key: "car" },
+      or: { say: "Round your lips, then pull your tongue back for the r.", key: "corn" },
+      er: { say: "Pull your tongue back and make a little growl.", key: "her" },
+      ir: { say: "Pull your tongue back and make a little growl.", key: "bird" },
+      ur: { say: "Pull your tongue back and make a little growl.", key: "turn" },
+      air: { say: "Start with eh, then pull your tongue back for the r.", key: "chair" },
+      ear: { say: "Start with ee, then pull your tongue back for the r.", key: "ear" },
+      schwa: { say: "Relax everything and say a tiny uh.", key: "sofa" },
+      b: { say: "Lips together, then pop them open. Turn your voice on.", key: "ball" },
+      ch: { say: "Lips forward, then a quick push of air.", key: "chip" },
+      d: { say: "Tap your tongue behind your top teeth. Turn your voice on.", key: "dog" },
+      dh: { say: "Tongue between your teeth. Turn your voice on so it buzzes.", key: "this" },
+      f: { say: "Top teeth on your bottom lip. Blow air.", key: "fish" },
+      g: { say: "Lift the back of your tongue. Turn your voice on.", key: "gum" },
+      h: { say: "Open your mouth and breathe out, like fogging a window.", key: "hat" },
+      j: { say: "Lips forward, then a quick push. Turn your voice on.", key: "jam" },
+      k: { say: "Lift the back of your tongue, then a puff of air. No voice.", key: "kite" },
+      l: { say: "Put the tip of your tongue up behind your top teeth.", key: "leg" },
+      m: { say: "Lips together and hum.", key: "map" },
+      n: { say: "Tongue up behind your top teeth. Hum through your nose.", key: "net" },
+      ng: { say: "Lift the back of your tongue. Hum through your nose.", key: "ring" },
+      p: { say: "Lips together, then pop them open with a puff of air.", key: "pig" },
+      r: { say: "Round your lips a little and pull your tongue back.", key: "red" },
+      s: { say: "Teeth close together. Hiss like a snake.", key: "sun" },
+      sh: { say: "Lips forward. Make a quiet sound, like you are shushing.", key: "ship" },
+      t: { say: "Tap your tongue behind your top teeth. A puff of air, no voice.", key: "top" },
+      th: { say: "Tongue between your teeth. Blow air, no voice.", key: "thumb" },
+      v: { say: "Top teeth on your bottom lip. Turn your voice on so it buzzes.", key: "van" },
+      w: { say: "Make your lips small and round, then open them.", key: "web" },
+      y: { say: "Smile and push the middle of your tongue up.", key: "yes" },
+      z: { say: "Teeth close together. Buzz like a bee.", key: "zoo" },
+      zh: { say: "Lips forward like shushing, and turn your voice on.", key: "treasure" },
+    });
+    const WS_TEACH_LABEL_ALIASES = Object.freeze({
+      c: "k", ck: "k", q: "k", ph: "f", wh: "w", ai: "ay", ou: "ow", ea: "ee", oi: "oy", oo_long: "oo", ue: "oo",
+    });
+    function resolveTeachSoundEntry(target) {
+      const raw = String(target == null ? "" : target).toLowerCase().replace(/[\/\[\]\s]/g, "");
+      if (!raw) return null;
+      const lines = (typeof window !== "undefined" && window.AlloSoundTeachLines && window.AlloSoundTeachLines.LINES)
+        ? window.AlloSoundTeachLines.LINES : WS_SOUND_TEACH_LINES;
+      const label = lines[raw] ? raw : (WS_TEACH_LABEL_ALIASES[raw] && lines[WS_TEACH_LABEL_ALIASES[raw]] ? WS_TEACH_LABEL_ALIASES[raw] : null);
+      if (!label || !lines[label]) return null;
+      return { label: label, say: lines[label].say, key: lines[label].key };
+    }
+    async function runSoundTeachCoachSequence(target, play, stale, wait, options) {
+      const entry = resolveTeachSoundEntry(target);
+      if (!entry || typeof play !== "function" || stale()) return false;
+      if (typeof window !== "undefined" && !window._CACHE_TEACH_AUDIO_BANK && typeof window.loadTeachAudioBank === "function") {
+        try { await window.loadTeachAudioBank(); } catch (_) {}
+      }
+      if (stale()) return false;
+      const soundSrc = (typeof window !== "undefined" && typeof window.getAudio === "function" && window.getAudio("phonemes", entry.label))
+        || (typeof window !== "undefined" && window.__ALLO_PHONEME_AUDIO_BANK && window.__ALLO_PHONEME_AUDIO_BANK[entry.label])
+        || null;
+      const getTeach = typeof window !== "undefined" && typeof window.getTeachAudio === "function" ? window.getTeachAudio : null;
+      const saySrc = getTeach ? getTeach(entry.say) : null;
+      const likeSrc = getTeach ? getTeach("like") : null;
+      const keySrc = getTeach ? getTeach(entry.key) : null;
+      const steps = [];
+      if (soundSrc) steps.push({ audioSrc: soundSrc, pauseAfter: saySrc ? 260 : 0 });
+      if (saySrc) steps.push({ audioSrc: saySrc, pauseAfter: likeSrc && keySrc ? 200 : 0 });
+      if (saySrc && likeSrc && keySrc) {
+        steps.push({ audioSrc: likeSrc, pauseAfter: 110 });
+        steps.push({ audioSrc: keySrc, pauseAfter: 0 });
+      }
+      if (!steps.length) return false;
+      const requestedRate = Number(options && options.playbackRate);
+      const playbackRate = Number.isFinite(requestedRate) && requestedRate >= 0.25 && requestedRate <= 4 ? requestedRate : undefined;
+      const pause = typeof wait === "function" ? wait : (ms) => new Promise((r) => setTimeout(r, ms));
+      for (let i = 0; i < steps.length; i++) {
+        if (stale()) return false;
+        const clip = playbackRate !== undefined && playbackRate !== 1
+          ? { audioSrc: steps[i].audioSrc, playbackRate: playbackRate }
+          : { audioSrc: steps[i].audioSrc };
+        const result = await play(clip);
+        if (stale() || !result || result.ok === false) return false;
+        if (i < steps.length - 1 && steps[i].pauseAfter > 0) await pause(steps[i].pauseAfter);
+      }
+      return !stale();
+    }
+
     // Render the persistent anchor strip above an activity drill.
     // Props:
     //   target     — grapheme/letter to anchor (e.g. "m", "sh", "ai")
@@ -3673,6 +3951,10 @@ const WS_CORE = createWordSoundsCore();
       const handlePlay = () => {
         if (typeof props.onPlaySound === "function") props.onPlaySound(((anchor.graphemes && anchor.graphemes[0]) || target), anchor.keyWord);
       };
+      const teachEntry = typeof props.onTeachSound === "function" ? resolveTeachSoundEntry(target) : null;
+      const handleTeach = () => {
+        if (teachEntry && typeof props.onTeachSound === "function") props.onTeachSound(teachEntry.label, teachEntry);
+      };
       const hasMultiSpellings = (anchor.graphemes || []).length > 1;
       const primaryGrapheme = (anchor.graphemes && anchor.graphemes[0]) || target;
       // ── COMPACT MODE ──
@@ -3704,6 +3986,19 @@ const WS_CORE = createWordSoundsCore();
             },
             "🔊",
           ),
+          teachEntry ? React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: handleTeach,
+              "data-ws-anchor-teach": "true",
+              "aria-pressed": !!props.isTeachingSound,
+              "aria-label": (ts("word_sounds.say_sound") || "Say the sound") + ": " + teachEntry.say,
+              title: teachEntry.say,
+              className: "p-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400" + (props.isTeachingSound ? " ring-2 ring-amber-500" : ""),
+            },
+            "🗣️",
+          ) : null,
           props.lockMode ? null : React.createElement(
             "button",
             {
@@ -3819,6 +4114,19 @@ const WS_CORE = createWordSoundsCore();
                 "🔊 ",
                 React.createElement("span", { className: "font-mono" }, "/" + anchor.ipa + "/"),
               ),
+              teachEntry ? React.createElement(
+                "button",
+                {
+                  type: "button",
+                  onClick: handleTeach,
+                  "data-ws-anchor-teach": "true",
+                  "aria-pressed": !!props.isTeachingSound,
+                  "aria-label": (ts("word_sounds.say_sound") || "Say the sound") + ": " + teachEntry.say,
+                  className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-amber-300 hover:bg-amber-100 hover:ring-2 hover:ring-amber-400 text-amber-900 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" + (props.isTeachingSound ? " ring-2 ring-amber-500 bg-amber-100" : ""),
+                },
+                "🗣️ ",
+                ts("word_sounds.say_sound") || "Say the sound",
+              ) : null,
             ),
             React.createElement(
               "p",
@@ -3834,6 +4142,14 @@ const WS_CORE = createWordSoundsCore();
               ),
               sampleAfter,
             ),
+            teachEntry
+              ? React.createElement(
+                  "div",
+                  { "data-ws-anchor-teach-tip": "true", className: "text-xs text-amber-900 bg-white border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5" },
+                  React.createElement("span", { "aria-hidden": "true" }, "🗣️"),
+                  React.createElement("span", null, teachEntry.say),
+                )
+              : null,
             anchor.rule
               ? React.createElement(
                   "div",
@@ -3870,7 +4186,7 @@ const WS_CORE = createWordSoundsCore();
       );
     }
     // Expose for external use (teacher dashboard, parent mode, future tools)
-    window.__alloAnchor = { getAnchor: getAnchor, anchorKeyForSound: anchorKeyForSound, spellAlign: wsSpellAlign, spellSame: wsSpellSame, GRAPHOPHONEME_ANCHORS: GRAPHOPHONEME_ANCHORS, GRAPHEME_RULE_PAIRS: GRAPHEME_RULE_PAIRS };
+    window.__alloAnchor = { getAnchor: getAnchor, anchorKeyForSound: anchorKeyForSound, spellAlign: wsSpellAlign, spellSame: wsSpellSame, GRAPHOPHONEME_ANCHORS: GRAPHOPHONEME_ANCHORS, GRAPHEME_RULE_PAIRS: GRAPHEME_RULE_PAIRS, WS_SOUND_TEACH_LINES: WS_SOUND_TEACH_LINES, resolveTeachSoundEntry: resolveTeachSoundEntry, runSoundTeachCoachSequence: runSoundTeachCoachSequence };
     // ── HOMOPHONE GUARD ──
     // Blend-Sounds / Syllable-Blending presents the target word spoken and then
     // asks students to pick the matching written word. If a distractor SOUNDS
@@ -5792,7 +6108,7 @@ function createWordSoundsReviewedLibrary(core, indexedDb) {
   const parseSet = (text, word, language) => {
     checkSetText(text);
     let data;
-    try { data = JSON.parse(text); } catch (_) { throw fail('invalid', 'This is not a valid recording set. Choose a Word Sounds recording set downloaded from a lesson.', 'word_sounds.syllable_library_set_invalid'); }
+    try { data = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v)); } catch (_) { throw fail('invalid', 'This is not a valid recording set. Choose a Word Sounds recording set downloaded from a lesson.', 'word_sounds.syllable_library_set_invalid'); }
     if (!data || data.format !== 'alloflow.word-sounds-recordings' || data.version !== 1) throw fail('invalid', 'This recording set format is not supported. Choose a Word Sounds recording set downloaded from a lesson.', 'word_sounds.syllable_library_set_format');
     const match = identity(word, language);
     if (data.word !== match.targetWord) throw fail('invalid', 'This recording set is for a different word. Open the matching word to import it.', 'word_sounds.syllable_library_set_other_word');
@@ -6153,6 +6469,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
   };
   const resolved = WS_CORE.resolveSyllableTask(word, board, language);
   const savedTask = resolved.supported && resolved.contentStatus === 'teacher_recorded' ? resolved : null;
+  const bankTask = !savedTask && resolved.supported && resolved.contentStatus === 'syllable_bank' ? resolved : null;
   const recoveredDraft = !savedTask && WS_CORE.recoverSyllableRecordingDraft(word, board);
   const template = WS_CORE.syllableRecordingTemplate(word, language);
   const draftKey = React.useMemo(() => wordSoundsSyllableRecordingDraftKey(word, language, board), [word, language, board]);
@@ -6302,7 +6619,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
     let url, link;
     try {
       const text = library.exportSet(board, word, language);
-      url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      url = URL.createObjectURL(new Blob([text], { type: 'application/json;charset=utf-8' }));
       link = document.createElement('a'); link.href = url;
       // Language in the name, and letters in any script kept: "мама" and
       // "مرحبا" both used to download as "syllables--.json".
@@ -6312,7 +6629,13 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
       link.hidden = true; document.body.appendChild(link); link.click();
       setLibraryStatus(tr('word_sounds.syllable_library_download_ready', 'Download prepared from the recordings saved in this lesson. Import the file for the same word and recording language on another device.'));
     } catch (error) { setLibraryStatus(errorText(error, 'word_sounds.syllable_library_download_failed', 'The recording set could not be downloaded. Save reviewed syllables first and try again.')); }
-    finally { link?.remove(); if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    finally {
+      const linkRef = link, urlRef = url;
+      setTimeout(() => {
+        try { linkRef?.remove(); } catch (_) {}
+        if (urlRef) { try { URL.revokeObjectURL(urlRef); } catch (_) {} }
+      }, 1500);
+    }
   };
   const importSet = async file => {
     if (!file) return;
@@ -6427,6 +6750,44 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
     } catch (error) { if (current()) { setHeard(false); setConfirmed(false); setStatus(errorText(error, 'word_sounds.syllable_rec_preview_failed', 'Preview failed.')); } }
     finally { if (current()) { audio.current = null; setBusy(false); setOperation(null); } }
   };
+  const previewBank = async () => {
+    if (!bankTask || !Array.isArray(bankTask.audioUnits) || !bankTask.audioUnits.length) return;
+    if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute))) {
+      setStatus(tr('word_sounds.app_sound_muted', 'App sound is muted. Unmute sound to hear recordings.'));
+      return;
+    }
+    ownPlayback(); const token = epoch.current; setBusy(true); setStatus(tr('word_sounds.syllable_rec_playing', 'Playing recordings…')); setOperation('preview');
+    const context = libraryContext.current;
+    const current = () => live.current && epoch.current === token && libraryContext.current === context;
+    try {
+      if (typeof window !== 'undefined' && !window._CACHE_SYLLABLE_AUDIO_BANK && typeof window.loadSyllableAudioBank === 'function') {
+        await window.loadSyllableAudioBank();
+      }
+      for (let idx = 0; idx < bankTask.audioUnits.length; idx++) {
+        if (!current()) return;
+        const unit = bankTask.audioUnits[idx];
+        const rawSrc = unit.bankSource === 'syllables'
+          ? (typeof window !== 'undefined' && typeof window.getSyllableAudio === 'function' ? window.getSyllableAudio(unit.sylKey) : null)
+          : (typeof window !== 'undefined' && typeof window.getAudio === 'function' ? window.getAudio('phonemes', unit.sylKey) : null);
+        if (!rawSrc) throw new Error(tr('word_sounds.syllable_rec_preview_failed', 'Preview failed.'));
+        const playableSrc = (typeof window !== 'undefined' && typeof window.ensurePlayableAudioUrl === 'function' && /^data:audio\/webm/i.test(rawSrc))
+          ? await window.ensurePlayableAudioUrl(rawSrc) : rawSrc;
+        if (!current()) return;
+        await new Promise((resolve, reject) => {
+          const clip = new Audio(playableSrc || rawSrc); audio.current = clip;
+          const timer = setTimeout(() => { clip.pause(); reject(new Error(tr('word_sounds.syllable_rec_play_timeout', 'This recording did not finish playing. Try another file.'))); }, 12000);
+          const finish = error => { clearTimeout(timer); clip.onended = null; clip.onerror = null; clip.onpause = null; error ? reject(error) : resolve(); };
+          clip.onended = () => finish(); clip.onerror = () => finish(new Error(tr('word_sounds.syllable_rec_play_error', 'This recording could not play. Try another file.')));
+          clip.onpause = () => { if (!clip.ended) finish(new Error(tr('word_sounds.syllable_rec_preview_stopped', 'Preview stopped.'))); };
+          Promise.resolve(clip.play()).catch(error => finish(error));
+        });
+        if (idx < bankTask.audioUnits.length - 1) await new Promise(resolve => setTimeout(resolve, 350));
+      }
+      if (!current()) return;
+      setStatus(tr('word_sounds.syllable_rec_preview_complete', 'Preview complete. Check that each clip is one spoken syllable and the sequence blends into “{word}”.', { word }));
+    } catch (error) { if (current()) setStatus(errorText(error, 'word_sounds.syllable_rec_preview_failed', 'Preview failed.')); }
+    finally { if (current()) { audio.current = null; setBusy(false); setOperation(null); } }
+  };
   const missingLabels = [], missingClips = [];
   units.forEach((unit, index) => {
     if (!unit.label.trim()) missingLabels.push(index + 1);
@@ -6478,6 +6839,9 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
     stop(); setBusy(false); setRecording(null); setHeard(false); setConfirmed(false);
   } },
     h('summary', { className: 'font-bold text-violet-900 cursor-pointer' }, draftState),
+    bankTask ? h('div', { 'data-ws-syllable-bank-preview': 'true', className: 'my-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900' },
+      h('span', { className: 'font-semibold' }, tr('word_sounds.count_source_curated', 'Reviewed word bank'), ': ', h('span', { className: 'font-mono font-bold' }, bankTask.syllables.join(' · '))),
+      h('button', { type: 'button', className: buttonClass, disabled: busy || libraryBusy, onClick: previewBank }, tr('word_sounds.play_syllables', '▶ Play Syllables'))) : null,
     recoveredDraft ? h('p', { role: 'status', className: 'text-sm my-2 text-amber-900' }, tr('word_sounds.syllable_rec_draft_kept', 'Your saved clips are kept as a draft. Listen to the full sequence and confirm it for {language} before using these recordings.', { language })) : null,
     h('p', { className: 'text-sm my-2' }, tr('word_sounds.syllable_rec_intro', 'Add 2 to 8 spoken syllables in order. Record or upload each syllable as it sounds in this word, including its natural vowel and stress. Starter labels are written hints to review, not pronunciation instructions; they are never sent to a speech generator.')),
     template.stressPatterns.length ? h('p', { className: 'text-sm my-2' }, tr('word_sounds.syllable_rec_stress_guide', 'Dictionary stress guide (US English): {patterns}. Check this against the pronunciation you are teaching.', { patterns: template.stressPatterns.map(pattern => [...pattern].map(stress => stress === '1' ? tr('word_sounds.syllable_rec_stress_strong', 'strong') : stress === '2' ? tr('word_sounds.syllable_rec_stress_secondary', 'secondary') : tr('word_sounds.syllable_rec_stress_unstressed', 'unstressed')).join(' / ')).reduce((first, second) => tr('word_sounds.syllable_rec_stress_either', '{first} or {second}', { first, second })) })) : null,
@@ -6832,43 +7196,112 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
     }
     // END WORD SOUNDS PREPARED PICTURE CACHE
 
-    async function runSyllableSequence(task, play, highlight, stale, wait) {
+    async function resolveSyllableBankUnitSource(unit) {
+      if (!unit || !unit.sylKey) return null;
+      if (unit.bankSource === 'syllables') {
+        if (typeof window !== 'undefined' && !window._CACHE_SYLLABLE_AUDIO_BANK && typeof window.loadSyllableAudioBank === 'function') {
+          try { await window.loadSyllableAudioBank(); } catch (_) {}
+        }
+        const uri = typeof window !== 'undefined' && typeof window.getSyllableAudio === 'function'
+          ? window.getSyllableAudio(unit.sylKey) : null;
+        return uri ? { audioSrc: uri } : null;
+      }
+      if (unit.bankSource === 'phonemes') {
+        const uri = typeof window !== 'undefined' && typeof window.getAudio === 'function'
+          ? window.getAudio('phonemes', unit.sylKey) : null;
+        return uri ? { audioSrc: uri } : '/' + unit.sylKey + '/';
+      }
+      return null;
+    }
+
+    async function runSyllableSequence(task, play, highlight, stale, wait, options) {
       const units = task?.audioUnits || [];
       if (!task?.supported || units.length < 2 || units.length !== task?.syllables?.length) return false;
+      const requestedGap = Number(options && options.gapMs);
+      const gapMs = Number.isFinite(requestedGap) && requestedGap >= 0 ? requestedGap : 350;
+      const requestedRate = Number(options && options.playbackRate);
+      const playbackRate = Number.isFinite(requestedRate) && requestedRate >= 0.25 && requestedRate <= 4 ? requestedRate : undefined;
       try {
         for (let i = 0; i < units.length; i++) {
           if (stale()) return false;
           highlight(i);
-          const source = task.contentStatus === 'teacher_recorded'
-            ? WS_CORE.syllableAssetSource(units[i].asset) : units[i].audio || units[i].key || units[i].text;
-          if (!source) return false;
+          let source = task.contentStatus === 'teacher_recorded'
+            ? WS_CORE.syllableAssetSource(units[i].asset)
+            : task.contentStatus === 'syllable_bank'
+              ? await resolveSyllableBankUnitSource(units[i])
+              : units[i].audio || units[i].key || units[i].text;
+          if (stale() || !source) return false;
+          if (playbackRate !== undefined && playbackRate !== 1) {
+            if (typeof source === 'object') source = { ...source, playbackRate };
+            else if (typeof source === 'string' && !/^\/.+\/$/.test(source)) source = { word: source, playbackRate };
+          }
           const result = await play(source);
           if (stale() || !result || result.ok === false) return false;
-          if (i < units.length - 1) await wait(350);
+          if (i < units.length - 1) await wait(gapMs);
         }
         return !stale();
       } finally {
         if (!stale()) highlight(null);
       }
     }
+    async function runSingleSyllable(task, index, play, highlight, stale, options) {
+      const units = task?.audioUnits || [];
+      if (!task?.supported || !Number.isInteger(index) || index < 0 || index >= units.length) return false;
+      const requestedRate = Number(options && options.playbackRate);
+      const playbackRate = Number.isFinite(requestedRate) && requestedRate >= 0.25 && requestedRate <= 4 ? requestedRate : undefined;
+      try {
+        if (stale()) return false;
+        highlight(index);
+        let source = task.contentStatus === 'teacher_recorded'
+          ? WS_CORE.syllableAssetSource(units[index].asset)
+          : task.contentStatus === 'syllable_bank'
+            ? await resolveSyllableBankUnitSource(units[index])
+            : units[index].audio || units[index].key || units[index].text;
+        if (stale() || !source) return false;
+        if (playbackRate !== undefined && playbackRate !== 1) {
+          if (typeof source === 'object') source = { ...source, playbackRate };
+          else if (typeof source === 'string' && !/^\/.+\/$/.test(source)) source = { word: source, playbackRate };
+        }
+        const result = await play(source);
+        return !stale() && !!result && result.ok !== false;
+      } finally {
+        if (!stale()) highlight(null);
+      }
+    }
     const SyllableBlendingView = React.memo(({
       wordDir, data, isLoading, highlightedSyllableIndex, highlightedOptionIndex,
-      showLetterHints, onPlayAudio, onPlaySyllables, isEditing,
+      showLetterHints, onPlayAudio, onPlaySyllables, onPlaySyllable, isEditing,
       onUpdateOption, isAudioBusy, canAnswer, optionImages, onCheckAnswer, cards, t, ts,
     }) => {
       if (isLoading && !data) return React.createElement("p", { role: "status", className: "text-center text-slate-600 py-8" }, ts("word_sounds.building_syllable_activity") || "Building syllable activity…");
       if (!data?.supported || !data?.blendingOptions?.length) return React.createElement("p", {
         role: "status", "data-ws-syllable-blend-card": "true", className: "text-center text-slate-700 bg-sky-50 border border-sky-200 rounded-2xl p-6",
       }, ts("word_sounds.syllable_needs_review") || "This word needs checked syllable audio. Choose another word to keep practicing.");
+      const interactivePills = typeof onPlaySyllable === "function";
       return React.createElement("div", { className: "flex flex-col gap-5" },
         React.createElement("div", { "data-ws-syllable-blend-card": "true", className: "bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-col gap-3" },
           React.createElement("p", { className: "text-center font-semibold text-sky-700" }, ts("word_sounds.syllable_blending_prompt") || "Listen to the syllables and blend them together"),
-          React.createElement("div", { dir: wordDir, className: "flex flex-wrap justify-center gap-2", "aria-hidden": !showLetterHints },
-            ...data.syllables.map((syllable, i) => React.createElement("div", {
-              key: i,
-              "data-ws-syllable-pill": highlightedSyllableIndex === i ? "active" : "idle",
-              className: "px-4 py-2 rounded-xl text-xl font-bold " + (highlightedSyllableIndex === i ? "bg-sky-700 text-white scale-110" : "bg-white border-2 border-sky-200 text-sky-700"),
-            }, showLetterHints ? syllable : "●"))),
+          React.createElement("div", { dir: wordDir, className: "flex flex-wrap justify-center gap-2", "aria-hidden": interactivePills ? undefined : !showLetterHints },
+            ...data.syllables.map((syllable, i) => {
+              const pillLabel = (ts("word_sounds.syllable_rec_hear_n", { n: i + 1 }) || ("Hear syllable " + (i + 1)));
+              const pillClass = "px-4 py-2 rounded-xl text-xl font-bold transition-transform " + (highlightedSyllableIndex === i ? "bg-sky-700 text-white scale-110" : "bg-white border-2 border-sky-200 text-sky-700");
+              return interactivePills
+                ? React.createElement("button", {
+                  key: i,
+                  type: "button",
+                  onClick: () => onPlaySyllable(i),
+                  disabled: isAudioBusy,
+                  "aria-label": pillLabel,
+                  title: pillLabel,
+                  "data-ws-syllable-pill": highlightedSyllableIndex === i ? "active" : "idle",
+                  className: pillClass + " cursor-pointer hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-60",
+                }, showLetterHints ? syllable : "●")
+                : React.createElement("div", {
+                  key: i,
+                  "data-ws-syllable-pill": highlightedSyllableIndex === i ? "active" : "idle",
+                  className: pillClass,
+                }, showLetterHints ? syllable : "●");
+            })),
           React.createElement("button", {
             type: "button", onClick: onPlaySyllables, disabled: isAudioBusy,
             className: "mx-auto px-4 py-2 bg-sky-100 hover:bg-sky-200 text-sky-700 rounded-full font-semibold disabled:opacity-50",
@@ -8411,7 +8844,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
     const WS_DI_DELIVERY_MODES = ["app", "present", "paper", "oral", "mixed"];
     const WS_DI_DELIVERY_STORE = "allo_ws_di_delivery";
     const WS_DI_DELIVERY_LABELS = { app: "In the app", present: "With Present to class", paper: "On paper", oral: "Out loud only", mixed: "Mixed" };
-    const WordSoundsDiScriptPanel = ({ script, onClose, onCopy, onPrint, copyState, ts, dialogRef, onDialogKeyDown, onPlaySound, onEditSound, delivery, onDelivery }) => {
+    const WordSoundsDiScriptPanel = ({ script, onClose, onCopy, onPrint, copyState, ts, dialogRef, onDialogKeyDown, onPlaySound, onTeachSound, onEditSound, delivery, onDelivery }) => {
       const label = (key, fallback) => {
         try { return (ts && ts(key)) || fallback; } catch (_) { return fallback; }
       };
@@ -8551,35 +8984,47 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             ),
           ),
         ),
-        soundPop ? /*#__PURE__*/ React.createElement(
-          "div",
-          {
-            ref: popRef,
-            role: "dialog",
-            "aria-label": label("word_sounds.di_sound_popup", "Sound {{sound}}").replace("{{sound}}", "/" + soundPop.sound + "/").replace("{sound}", "/" + soundPop.sound + "/"),
-            "data-ws-di-sound-popup": soundPop.sound,
-            className: "ws-di-no-print fixed z-[60] w-64 rounded-2xl border border-slate-300 bg-white p-4 text-slate-900 shadow-2xl",
-            style: { top: soundPop.top, left: soundPop.left },
-            onKeyDown: (event) => { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closePop(); } },
-          },
-          /*#__PURE__*/ React.createElement("p", { className: "text-center text-3xl font-black" }, "/" + soundPop.sound + "/"),
-          /*#__PURE__*/ React.createElement(
+        soundPop ? (() => {
+          const popTeach = typeof onTeachSound === "function" ? resolveTeachSoundEntry(soundPop.sound) : null;
+          return /*#__PURE__*/ React.createElement(
             "div",
-            { className: "mt-3 flex flex-col gap-2" },
-            /*#__PURE__*/ React.createElement("button", {
-              type: "button", "data-ws-di-sound-play": "true", onClick: () => onPlaySound(soundPop.sound),
-              className: "min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2",
-            }, label("word_sounds.di_sound_play", "Play the sound")),
-            typeof onEditSound === "function" ? /*#__PURE__*/ React.createElement("button", {
-              type: "button", "data-ws-di-sound-edit": "true", onClick: () => onEditSound(soundPop.sound),
-              className: "min-h-11 rounded-lg border-2 border-indigo-300 bg-white px-4 py-2 font-bold text-indigo-900 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
-            }, label("word_sounds.di_sound_edit", "Edit in voice pack")) : null,
-            /*#__PURE__*/ React.createElement("button", {
-              type: "button", onClick: closePop,
-              className: "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
-            }, label("common.close", "Close")),
-          ),
-        ) : null,
+            {
+              ref: popRef,
+              role: "dialog",
+              "aria-label": label("word_sounds.di_sound_popup", "Sound {{sound}}").replace("{{sound}}", "/" + soundPop.sound + "/").replace("{sound}", "/" + soundPop.sound + "/"),
+              "data-ws-di-sound-popup": soundPop.sound,
+              className: "ws-di-no-print fixed z-[60] w-64 rounded-2xl border border-slate-300 bg-white p-4 text-slate-900 shadow-2xl",
+              style: { top: soundPop.top, left: soundPop.left },
+              onKeyDown: (event) => { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closePop(); } },
+            },
+            /*#__PURE__*/ React.createElement("p", { className: "text-center text-3xl font-black" }, "/" + soundPop.sound + "/"),
+            popTeach ? /*#__PURE__*/ React.createElement("p", {
+              "data-ws-di-sound-teach-tip": "true",
+              className: "mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-center text-xs text-slate-800",
+            }, popTeach.say) : null,
+            /*#__PURE__*/ React.createElement(
+              "div",
+              { className: "mt-3 flex flex-col gap-2" },
+              /*#__PURE__*/ React.createElement("button", {
+                type: "button", "data-ws-di-sound-play": "true", onClick: () => onPlaySound(soundPop.sound),
+                className: "min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2",
+              }, label("word_sounds.di_sound_play", "Play the sound")),
+              popTeach ? /*#__PURE__*/ React.createElement("button", {
+                type: "button", "data-ws-di-sound-teach": "true", onClick: () => onTeachSound(popTeach.label),
+                "aria-label": label("word_sounds.say_sound", "Say the sound") + ": " + popTeach.say,
+                className: "min-h-11 rounded-lg border-2 border-amber-300 bg-amber-50 px-4 py-2 font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600",
+              }, "🗣️ " + label("word_sounds.say_sound", "Say the sound")) : null,
+              typeof onEditSound === "function" ? /*#__PURE__*/ React.createElement("button", {
+                type: "button", "data-ws-di-sound-edit": "true", onClick: () => onEditSound(soundPop.sound),
+                className: "min-h-11 rounded-lg border-2 border-indigo-300 bg-white px-4 py-2 font-bold text-indigo-900 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+              }, label("word_sounds.di_sound_edit", "Edit in voice pack")) : null,
+              /*#__PURE__*/ React.createElement("button", {
+                type: "button", onClick: closePop,
+                className: "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+              }, label("common.close", "Close")),
+            ),
+          );
+        })() : null,
         /*#__PURE__*/ React.createElement(
           "div",
           {
@@ -9181,8 +9626,14 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             if (!task || !task.supported || !Array.isArray(task.audioUnits) || task.audioUnits.length < 2) break;
             if (board && !WS_CORE.validSyllableBoard(board)) break;
             const steps = task.audioUnits.map((unit) => {
-              const src = unit && unit.asset ? WS_CORE.syllableAssetSource(unit.asset) : null;
-              return src ? { src } : { text: String((unit && (unit.text || unit.key)) || "") };
+              let src = unit && unit.asset ? WS_CORE.syllableAssetSource(unit.asset) : null;
+              if (!src && task.contentStatus === 'syllable_bank' && unit && unit.sylKey && typeof window !== 'undefined') {
+                src = unit.bankSource === 'syllables'
+                  ? (typeof window.getSyllableAudio === 'function' ? window.getSyllableAudio(unit.sylKey) : null)
+                  : (typeof window.getAudio === 'function' ? window.getAudio('phonemes', unit.sylKey) : null);
+              }
+              const sayText = String((unit && unit.text) || "").trim();
+              return src ? { src, ...(sayText ? { sayText } : {}) } : { text: String((unit && (unit.text || unit.key)) || "") };
             }).filter((step) => step.src || step.text);
             if (steps.length !== task.audioUnits.length) break;
             item = {
@@ -9374,7 +9825,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
     // "Present offline": a single page that needs nothing but a browser. The player is plain script.
     const WS_PRESENT_OFFLINE_PLAYER = "(function () {\n  var data = JSON.parse(document.getElementById('ws-data').textContent);\n  var S = data.strings, acts = data.activities, clips = data.clips, pics = data.images;\n  var UI = data.ui || {};\n  var a = 0, i = 0, revealed = false, picked = [], finished = false, token = 0, begun = false;\n  // The order on screen: the file's order until Start again mixes it.\n  var view = acts.map(function (x) { return x.items; });\n  var $ = function (id) { return document.getElementById(id); };\n  var el = function (tag, attrs, kids) {\n    var n = document.createElement(tag);\n    Object.keys(attrs || {}).forEach(function (k) { if (attrs[k] == null) return; if (k === 'text') n.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]); else n.setAttribute(k, attrs[k]); });\n    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });\n    return n;\n  };\n  var ui = function (attrs) { attrs = attrs || {}; if (UI.lang) attrs.lang = UI.lang; if (UI.dir && attrs.dir == null) attrs.dir = UI.dir; return attrs; };\n  var fill = function (s, p) { return String(s).replace(/\\{\\{?(\\w+)\\}?\\}/g, function (m, k) { return p && p[k] != null ? p[k] : m; }); };\n  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };\n  var store = {\n    get: function (k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },\n    set: function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (_) {} }\n  };\n  // One audio element for every clip: iPads and iPhones unlock it once, on Begin.\n  var au = null;\n  var silent = function () {\n    var b = new Uint8Array(46), v = new DataView(b.buffer), tag = function (at, t) { for (var k = 0; k < t.length; k++) b[at + k] = t.charCodeAt(k); };\n    tag(0, 'RIFF'); v.setUint32(4, 38, true); tag(8, 'WAVE'); tag(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);\n    v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tag(36, 'data'); v.setUint32(40, 2, true);\n    return 'data:audio/wav;base64,' + btoa(String.fromCharCode.apply(null, b));\n  };\n  var unlock = function () {\n    try { au = new Audio(); au.src = silent(); var p = au.play(); if (p && p.catch) p.catch(function () {}); } catch (_) { au = null; }\n    try { if (window.speechSynthesis && window.SpeechSynthesisUtterance) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } } catch (_) {}\n  };\n  var hasOwn = Object.prototype.hasOwnProperty;\n  var playOne = function (step) {\n    return new Promise(function (resolve) {\n      var src = step.clip && clips && hasOwn.call(clips, step.clip) ? clips[step.clip] : null;\n      if (src) {\n        try {\n          if (!au) au = new Audio();\n          au.onended = resolve; au.onerror = resolve; au.src = src; au.playbackRate = data.speed || 1;\n          var p = au.play(); if (p && p.catch) p.catch(resolve);\n        } catch (_) { resolve(); }\n        return;\n      }\n      if (step.text && !/^\\/.*\\/$/.test(step.text) && window.speechSynthesis) {\n        var u = new SpeechSynthesisUtterance(step.text); u.lang = data.lang || 'en'; u.rate = data.speed || 1; u.onend = resolve; u.onerror = resolve;\n        window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); return;\n      }\n      resolve();\n    });\n  };\n  var play = function (steps) {\n    var mine = ++token;\n    return (steps || []).reduce(function (p, s, n) { return p.then(function () { if (mine !== token) return; return playOne(s).then(function () { if (n < steps.length - 1 && mine === token) return wait(data.gap * 1000); }); }); }, Promise.resolve())\n      .then(function () { return mine === token; });\n  };\n  var act = function () { return acts[a]; };\n  var list = function () { return view[a]; };\n  var item = function () { return list()[Math.min(i, list().length - 1)]; };\n  var isRight = function (v) { return item().correct.some(function (c) { return c.toLowerCase() === String(v).toLowerCase(); }); };\n  var img = function (id, alt, cls) { return id && pics && hasOwn.call(pics, id) && pics[id] ? el('img', { src: pics[id], alt: alt || '', class: cls || '' }) : null; };\n  // Start again: a new order of the items and of each item's choices (number choices stay in order).\n  var mix = function (values) { var out = values.slice(); for (var k = out.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = out[k]; out[k] = out[j]; out[j] = t; } return out; };\n  var same = function (x, y) { return x.length === y.length && x.every(function (v, k) { return v === y[k]; }); };\n  var reshuffle = function (items, id) {\n    var order = mix(items);\n    if (order.length > 1 && same(order, items)) order = order.slice(1).concat(order[0]);\n    return order.map(function (it) {\n      var next = Object.assign({}, it);\n      if (it.choices.length > 1 && id !== 'counting' && id !== 'syllable_counting') next.choices = mix(it.choices);\n      var d = it.display;\n      if (d && d.kind === 'tiles' && d.tiles.length > 1) {\n        var tiles = mix(d.tiles);\n        if (tiles.join('').toLowerCase() === String(it.word || '').toLowerCase()) tiles = tiles.slice(1).concat(tiles[0]);\n        next.display = Object.assign({}, d, { tiles: tiles });\n      }\n      return next;\n    });\n  };\n  // Think time: counts down after the prompt has played.\n  var saved = store.get('allo_ws_offline_think'), think = saved == null || saved === '' ? NaN : Number(saved);\n  if ((data.think || []).indexOf(think) < 0) think = data.thinkDefault || 0;\n  var tick = null, left = 0;\n  var showTimer = function () { var t = $('timer'); t.hidden = false; t.textContent = String(left); t.setAttribute('aria-label', fill(S.thinkLeft, { n: left })); };\n  var stopThink = function () { if (tick) clearInterval(tick); tick = null; $('timer').hidden = true; };\n  var startThink = function () {\n    stopThink(); if (!think || revealed || finished) return;\n    left = think; showTimer();\n    tick = setInterval(function () { left = Math.max(0, left - 1); showTimer(); if (!left) { clearInterval(tick); tick = null; } }, 1000);\n  };\n  var playPrompt = function () { stopThink(); var it = item(); play(it.audio).then(function (done) { if (done && it === item()) startThink(); }); };\n  var boxes = function (vals, count, plain) { return el('div', { class: 'row' }, Array.apply(null, Array(count)).map(function (_, k) { return el('span', { class: 'box', text: vals && vals[k] ? (plain ? vals[k] : '/' + vals[k] + '/') : '' }); })); };\n  var display = function (it) {\n    var d = it.display; if (!d) return null;\n    if (d.kind === 'sounds' || d.kind === 'parts') return el('div', { class: 'row' }, d.steps.map(function (s, k) { return el('button', ui({ class: 'soft', onclick: function () { play([s]); }, text: fill(d.kind === 'sounds' ? S.sound : S.part, { n: k + 1 }) })); }));\n    if (d.kind === 'boxes') return boxes(revealed ? it.answer.sounds : null, d.count);\n    if (d.kind === 'letters') return boxes(revealed ? it.answer.letters : null, d.count, true);\n    if (d.kind === 'word') return el('p', { class: 'word', text: d.text });\n    if (d.kind === 'blank_word') return el('p', { class: 'word', text: d.letters.map(function (l, k) { return k === d.hidden && !revealed ? '_' : l; }).join('') });\n    if (d.kind === 'tiles') return el('div', { class: 'row' }, d.tiles.map(function (t) { return el('span', { class: 'box', text: t }); }));\n    if (d.kind === 'map') { var at = 0; return el('div', { class: 'row' }, d.letters.map(function (l, g) { var n = (d.spans && d.spans[g]) || 1, first = at; at += n; var btns = []; for (var k = first; k < first + n; k++) (function (k) { var s = d.sounds[k]; btns.push(el('button', { class: 'soft', text: '/' + s + '/', onclick: function () { play([{ text: '/' + s + '/', clip: d.clips && d.clips[k] }]); } })); })(k); return n > 1 ? el('div', { class: 'col', 'data-span': String(n) }, [el('div', { class: 'row' }, btns), el('span', { class: 'box', style: 'width:auto;align-self:stretch', text: revealed ? l : '' })]) : el('div', { class: 'col' }, [btns[0], el('span', { class: 'box', text: revealed ? l : '' })]); })); }\n    if (d.kind === 'text') return el('p', { class: 'text' }, d.parts.map(function (p) { return p.text != null ? document.createTextNode(p.text + ' ') : el('span', {}, [document.createTextNode(p.before + ' '), el('b', { class: revealed ? 'filled' : '', text: revealed ? (p.answer || it.word) : '______' }), document.createTextNode(' ' + p.after + ' ')]); }));\n    return null;\n  };\n  var paintBegin = function () {\n    var stage = $('stage'); stage.innerHTML = '';\n    $('act').value = String(a);\n    $('count').textContent = fill(S.itemOf, { n: 1, total: list().length });\n    stage.appendChild(el('div', ui({ class: 'begin' }), [\n      el('h1', { text: document.title }),\n      el('p', { class: 'big', text: act().label }),\n      el('button', { type: 'button', id: 'begin', class: 'accent huge', text: S.begin, onclick: begin }),\n      el('p', { class: 'muted', text: S.beginHelp })]));\n  };\n  var paint = function () {\n    var stage = $('stage'); stage.innerHTML = '';\n    $('act').value = String(a);\n    var it = item(), n = Math.min(i, list().length - 1);\n    $('count').textContent = fill(S.itemOf, { n: n + 1, total: list().length });\n    $('reveal').disabled = finished; $('reveal').textContent = revealed ? S.playAnswer : S.reveal;\n    $('play').hidden = finished || !it.audio.length;\n    if (finished) {\n      var next = acts[a + 1];\n      stage.appendChild(el('h2', ui({ text: fill(S.done, { activity: act().label }) })));\n      stage.appendChild(el('div', ui({ class: 'row' }), [\n        next ? el('button', { class: 'accent big', 'data-k': 'next-act', text: fill(S.nextActivity, { activity: next.label }), onclick: function () { go2(a + 1); } }) : null,\n        el('button', { class: 'plain big', 'data-k': 'again', 'data-again': 'true', text: S.again, onclick: again })]));\n      $('status').textContent = fill(S.done, { activity: act().label });\n      return;\n    }\n    stage.appendChild(el('h2', it.uiPrompt ? ui({ text: it.prompt, dir: 'auto' }) : { text: it.prompt, dir: 'auto' }));\n    var shown = display(it); if (shown) stage.appendChild(shown);\n    if (it.choices.length) stage.appendChild(el('div', { class: 'row', role: 'group', 'aria-label': S.choices }, it.choices.map(function (c, ci) {\n      var right = revealed && isRight(c.value), on = picked.indexOf(c.value) >= 0, pic = c.image && pics && hasOwn.call(pics, c.image) && pics[c.image];\n      return el('button', { class: 'choice' + (right ? ' right' : on ? ' picked' : ''), 'aria-pressed': String(on), 'data-k': 'c' + ci, 'data-choice': c.value, onclick: function () { choose(c.value); } },\n        [pic ? img(c.image, c.label, 'pic') : document.createTextNode(c.label), right ? el('span', { text: ' ✓' }) : null]);\n    })));\n    if (revealed) {\n      var ans = el('div', { class: 'answer' }, [img(it.answer.image, fill(S.pictureOf, { word: /^[\\p{L}\\p{M}'’ -]+$/u.test(String(it.answer.label || '')) ? it.answer.label : it.word || it.answer.label }), 'apic'),\n        it.answer.sounds && (!it.display || it.display.kind !== 'boxes') ? boxes(it.answer.sounds, it.answer.sounds.length) : null,\n        el('p', { class: 'alabel', text: it.answer.label }), it.answer.parts && it.answer.parts.length ? el('p', { class: 'muted', text: it.answer.parts.join(' · ') }) : null]);\n      stage.appendChild(ans);\n    }\n  };\n  var render = function () {\n    var stage = $('stage'), had = document.activeElement, keep = had && had !== stage && stage.contains(had) ? had.getAttribute('data-k') || '-' : null;\n    paint();\n    if (keep == null) return;\n    var back = [].filter.call(stage.querySelectorAll('[data-k]'), function (b) { return b.getAttribute('data-k') === keep; })[0] || stage.querySelector('h2');\n    if (back) { if (back.tagName === 'H2') back.setAttribute('tabindex', '-1'); back.focus(); }\n  };\n  var choose = function (value) {\n    if (finished) return;\n    var it = item(), on = picked.indexOf(value) >= 0;\n    picked = it.multi ? (on ? picked.filter(function (v) { return v !== value; }) : picked.concat(value)) : (on ? [] : [value]);\n    render();\n  };\n  var fresh = function () { revealed = false; picked = []; render(); $('status').textContent = fill(S.itemOf, { n: i + 1, total: list().length }); if (!finished) playPrompt(); else stopThink(); };\n  var go = function (d) {\n    if (finished) { if (d < 0) { finished = false; render(); } else if (acts[a + 1]) go2(a + 1); return; }\n    if (d > 0 && i >= list().length - 1) { finished = true; token++; stopThink(); render(); return; }\n    var t = Math.max(0, Math.min(list().length - 1, i + d)); if (t === i) return; i = t; fresh();\n  };\n  var go2 = function (k) { a = k; i = 0; finished = false; view[k] = acts[k].items; if (!begun) { paintBegin(); return; } fresh(); };\n  var again = function () { view[a] = reshuffle(acts[a].items, acts[a].id); i = 0; finished = false; fresh(); var h = $('stage').querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };\n  var reveal = function () { if (finished) return; revealed = true; stopThink(); render(); $('status').textContent = fill(S.answerIs, { answer: item().answer.label }); play(item().answer.audio); };\n  var begin = function () {\n    if (begun) return;\n    begun = true; document.body.classList.remove('pre');\n    unlock();\n    fresh();\n    var h = $('stage').querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }\n  };\n  acts.forEach(function (x, k) { $('act').appendChild(el('option', { value: String(k), text: x.label })); });\n  $('act').addEventListener('change', function (e) { go2(Number(e.target.value)); });\n  $('prev').addEventListener('click', function () { go(-1); });\n  $('next').addEventListener('click', function () { go(1); });\n  $('reveal').addEventListener('click', reveal);\n  $('play').addEventListener('click', playPrompt);\n  // Think time menu.\n  (data.think || []).forEach(function (s) { $('think').appendChild(el('option', { value: String(s), text: s ? fill(S.thinkSec, { n: s }) : S.thinkOff })); });\n  $('think').value = String(think);\n  $('think').addEventListener('change', function (e) { think = Number(e.target.value) || 0; store.set('allo_ws_offline_think', think); if (!think) stopThink(); });\n  // Text size, remembered on this device.\n  var SIZES = [0.75, 0.875, 1, 1.25, 1.5, 1.75, 2];\n  var size = SIZES.indexOf(Number(store.get('allo_ws_offline_ps'))); if (size < 0) size = 2;\n  var applySize = function () {\n    document.documentElement.style.setProperty('--ws-ps', String(SIZES[size]));\n    $('smaller').disabled = size === 0; $('larger').disabled = size === SIZES.length - 1;\n  };\n  $('smaller').addEventListener('click', function () { if (size > 0) { size--; store.set('allo_ws_offline_ps', SIZES[size]); applySize(); } });\n  $('larger').addEventListener('click', function () { if (size < SIZES.length - 1) { size++; store.set('allo_ws_offline_ps', SIZES[size]); applySize(); } });\n  applySize();\n  // Full screen where the browser allows it (not on iPhone).\n  var root = document.documentElement;\n  var canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen) && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;\n  var isFull = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };\n  var fullLabel = function () { $('full').textContent = isFull() ? S.fullExit : S.full; };\n  if (canFull) {\n    $('full').hidden = false; fullLabel();\n    $('full').addEventListener('click', function () {\n      try {\n        if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }\n        var p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (p && p.catch) p.catch(function () {});\n      } catch (_) {}\n    });\n    document.addEventListener('fullscreenchange', fullLabel); document.addEventListener('webkitfullscreenchange', fullLabel);\n  }\n  // Pick a student: numbers 1 to N, each once a round. Nothing about the class is in this file.\n  var count = Math.round(Number(store.get('allo_ws_present_picker_n')));\n  if (!(count >= 1 && count <= 99)) count = 20;\n  var pool = [];\n  var refill = function () { pool = []; for (var k = 1; k <= count; k++) pool.push(k); };\n  var pickLeft = function (note) { $('pickleft').textContent = note || (pool.length ? fill(S.pickLeft, { n: pool.length }) : S.pickRoundDone); };\n  refill();\n  $('pickn').value = String(count);\n  $('pickn').addEventListener('change', function (e) {\n    var n = Math.round(Number(e.target.value));\n    if (!(n >= 1 && n <= 99)) { e.target.value = String(count); return; }\n    count = n; store.set('allo_ws_present_picker_n', count); refill(); $('pickout').textContent = ''; pickLeft();\n  });\n  $('pick').addEventListener('click', function () {\n    if (!pool.length) refill();\n    var k = Math.floor(Math.random() * pool.length), n = pool.splice(k, 1)[0];\n    $('pickout').textContent = fill(S.pickNumber, { n: n });\n    pickLeft();\n  });\n  $('pickreset').addEventListener('click', function () { refill(); $('pickout').textContent = ''; pickLeft(); });\n  var openPicker = function (open) { if (open) { try { $('picker').style.top = Math.round(document.querySelector('header').getBoundingClientRect().bottom + 8) + 'px'; } catch (_) {} } $('picker').hidden = !open; $('pickbtn').setAttribute('aria-expanded', String(open)); if (open) $('pick').focus(); else $('pickbtn').focus(); };\n  $('pickbtn').addEventListener('click', function () { openPicker($('picker').hidden); });\n  $('pickclose').addEventListener('click', function () { openPicker(false); });\n  pickLeft();\n  document.addEventListener('keydown', function (e) {\n    var t = e.target;\n    if ((e.key === 'Escape' || e.key === 'Esc') && !$('picker').hidden) { openPicker(false); return; }\n    if (!begun) return;\n    if (t && t.closest && t.closest('select, input, textarea, [contenteditable]')) return;\n    if (e.altKey || e.ctrlKey || e.metaKey) return;\n    var space = e.key === ' ' || e.key === 'Spacebar';\n    if (t && t.closest && (space || e.key === 'Enter') && t.closest('button')) return;\n    var code = e.code || '', digit = /^(?:Digit|Numpad)([1-9])$/.exec(code), n = digit ? Number(digit[1]) : !code && /^[1-9]$/.test(e.key) ? Number(e.key) : 0;\n    if (e.key === 'ArrowRight' || e.key === 'PageDown' || space) { e.preventDefault(); go(1); }\n    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }\n    else if (n && !e.shiftKey) { var c = !finished && item().choices[n - 1]; if (c) { e.preventDefault(); choose(c.value); } }\n    else if (e.key === 'r' || e.key === 'R' || code === 'KeyR') { e.preventDefault(); reveal(); }\n    else if (e.key === 'p' || e.key === 'P' || code === 'KeyP') { e.preventDefault(); if (!finished) playPrompt(); }\n  });\n  paintBegin();\n  try { $('begin').focus(); } catch (_) {}\n})();\n";
     const wsPresentOfflineHtml = ({ title, lang, dir, uiLang, uiDir, palette, fontFamily, fontCss, payload, chrome }) => {
-      const esc = (value) => String(value == null ? "" : value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
       const vars = Object.keys(palette).map((name) => "--" + name + ":" + palette[name]).join(";");
       const darkScheme = (() => {
         const m = /^#([0-9a-f]{6})$/i.exec(String(palette && palette.bg || "").trim());
@@ -9402,9 +9853,9 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         "#timer{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:4px solid var(--accent);font-size:1.5rem;font-weight:900}#timer[hidden]{display:none}" +
         "@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}" +
         "@media (forced-colors:active){.choice.picked,.choice.right,.box,.accent,.good{border:2px solid CanvasText}.choice.picked,.choice.right{outline:3px solid Highlight}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid Highlight!important}}";
-      const json = JSON.stringify(payload).replace(/</g, "\\u003c");
+      const json = JSON.stringify(payload).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       const ui = (uiLang ? " lang=\"" + esc(uiLang) + "\"" : "") + (uiDir ? " dir=\"" + esc(uiDir) + "\"" : "");
-      return "<!DOCTYPE html><html lang=\"" + esc(lang || "en") + "\" dir=\"" + esc(dir || "auto") + "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + esc(title) + "</title><style>" + css.replace(/<\/style/gi, "<\\/style") + "</style></head><body class=\"pre\">" +
+      return "<!DOCTYPE html><html lang=\"" + esc(lang || "en") + "\" dir=\"" + esc(dir || "auto") + "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none';\"><meta name=\"referrer\" content=\"no-referrer\"><title>" + esc(title) + "</title><style>" + css.replace(/<\/style/gi, "<\\/style") + "</style></head><body class=\"pre\">" +
         "<header" + ui + "><label for=\"act\" class=\"sr\">" + esc(chrome.activity) + "</label><select id=\"act\"></select><span id=\"count\" class=\"muted\"></span><span class=\"grow\"></span>" +
         "<span class=\"tools\"><label>" + esc(chrome.think) + " <select id=\"think\"></select></label>" +
         "<span role=\"group\" class=\"tools\" aria-label=\"" + esc(chrome.textSize) + "\"><button type=\"button\" id=\"smaller\" class=\"plain\" aria-label=\"" + esc(chrome.smaller) + "\" title=\"" + esc(chrome.smaller) + "\">A−</button>" +
@@ -10469,7 +10920,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
     // What the teacher reads for a blending item: its sounds, or its syllables when known (recorded parts carry no text).
     const wsPrintSayParts = (item) => {
       if (item.activity !== "blending" && item.activity !== "syllable_blending") return [];
-      const texts = (item.audio || []).map((step) => String((step && step.text) || "").trim());
+      const texts = (item.audio || []).map((step) => String((step && (step.text || step.sayText)) || "").trim());
       if (texts.length && texts.every(Boolean)) return texts;
       const known = item.entry && Array.isArray(item.entry.syllables) ? item.entry.syllables.map((s) => String(s == null ? "" : s).trim()).filter(Boolean) : [];
       return item.activity === "syllable_blending" && known.length > 1 && known.length === texts.length ? known : [];
@@ -10589,7 +11040,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       const student = wsPrintStudent(text.studentAttrs, sheet);
       if (mode === "last") return student + keyPage("ws-ws-key");
       if (mode === "none") return student + sayPage("ws-ws-teacher ws-ws-newpage");
-      return student + '<template id="ws-key-doc" data-title="' + esc(text.keyTitle) + form + '"><div class="print-bar"><button type="button" onclick="window.print()">' +
+      return student + '<template id="ws-key-doc" data-title="' + esc(text.keyTitle) + form + '"><div class="print-bar"><button type="button" data-ws-print-now>' +
         esc(text.print || "Print") + "</button></div>" + wsPrintPage(keyPage("ws-ws-teacher") + sayPage("ws-ws-teacher")) + "</template>";
     };
     // One activity's worksheet (key: see wsPrintSheets).
@@ -10604,13 +11055,35 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       if (!/\bhref\s*=\s*(?:"https:\/\/[^"<>\s]+"|'https:\/\/[^'<>\s]+')/i.test(trimmed)) return "";
       return trimmed;
     };
-    const wsPrintDocument = ({ title, docAttrs, bar, body, head, css }) =>
-      "<!DOCTYPE html><html" + docAttrs + '><head><meta charset="utf-8"><title>' + wsPrintEsc(title) + "</title>" +
-      wsPrintSafeHeadLink(head) + "<style>" + WS_PRINT_CSS + String(css || "").replace(/<\/style/gi, "<\\/style") +
-      "</style></head><body>" + bar + wsPrintPage(body) + WS_PRINT_EDIT_SCRIPT + "</body></html>";
+    const wsPrintDocument = ({ title, docAttrs, bar, body, head, css }) => {
+      const safeHead = wsPrintSafeHeadLink(head);
+      const fontPolicy = safeHead ? " https://fonts.googleapis.com" : "";
+      const fontSrc = safeHead ? " font-src data: https://fonts.gstatic.com;" : " font-src data:;";
+      const cspMeta = '<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'' + fontPolicy + '; img-src data: blob: https:;' + fontSrc + ' connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">';
+      return "<!DOCTYPE html><html" + docAttrs + '><head><meta charset="utf-8">' + cspMeta + '<title>' + wsPrintEsc(title) + "</title>" +
+        safeHead + "<style>" + WS_PRINT_CSS + String(css || "").replace(/<\/style/gi, "<\\/style") +
+        "</style></head><body>" + bar + wsPrintPage(body) + WS_PRINT_EDIT_SCRIPT + "</body></html>";
+    };
     // False when no window could be written (pop-ups blocked). Pictures
     // decode after the write, so printing waits for them (or 2.5 s); with
     // fonts, for the font stylesheet and the faces too (or 5 s).
+    const wsDownloadPrintHtml = (html, filename) => {
+      try {
+        const cleanName = String(filename || "word-sounds-printable.html").replace(/[\\/:*?"<>|\x00-\x1f]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "word-sounds-printable.html";
+        const blob = new Blob([String(html || "")], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = /\.html?$/i.test(cleanName) ? cleanName : (cleanName + ".html");
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+          try { URL.revokeObjectURL(url); } catch (_) {}
+        }, 1500);
+        return true;
+      } catch (_) { return false; }
+    };
     const wsPrintOpen = (html, fonts) => {
       let win = null;
       try { win = window.open("", "_blank"); if (win) { try { win.opener = null; } catch (_) {} } } catch (_) { win = null; }
@@ -11470,10 +11943,15 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       const incomingTtsSpeed = validTtsSpeed(runtimeSessionConfig.wordSoundsTtsSpeed)
         ?? validTtsSpeed(runtimeSessionConfig.ttsSpeed) ?? validTtsSpeed(wordSoundsTtsSpeed) ?? 1;
       const [ttsSpeed, setTtsSpeed] = React.useState(incomingTtsSpeed);
+      const ttsSpeedRef = React.useRef(incomingTtsSpeed);
+      ttsSpeedRef.current = ttsSpeed;
       // 2026-11-17: space between a word's sounds in blending (Some 500 ms, More 800, Less 250).
       const [soundSpace, setSoundSpace] = React.useState(() => { try { const v = localStorage.getItem('allo_ws_sound_space'); return v === 'more' || v === 'less' ? v : 'some'; } catch (_) { return 'some'; } });
       const soundGapRef = React.useRef(500);
       soundGapRef.current = isFixedForm ? 500 : soundSpace === 'more' ? 800 : soundSpace === 'less' ? 250 : 500;
+      // Space between spoken syllables in Syllable Blending (Some 350 ms, More 650 ms, Less 180 ms).
+      const syllableGapRef = React.useRef(350);
+      syllableGapRef.current = isFixedForm ? 350 : soundSpace === 'more' ? 650 : soundSpace === 'less' ? 180 : 350;
       const changeSoundSpace = value => {
         const v = value === 'more' || value === 'less' ? value : 'some';
         setSoundSpace(v);
@@ -12107,9 +12585,16 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       const handleOpenDiScript = React.useCallback(async () => {
         setDiScriptState("loading");
         try {
+          const diLoads = [];
           if (!window.AlloWordSoundsDI && typeof window.__alloLoadPlugin === "function") {
-            await window.__alloLoadPlugin("word_sounds_di_loader.js");
+            diLoads.push(window.__alloLoadPlugin("word_sounds_di_loader.js"));
           }
+          if (WS_CORE.isSyllableLanguageSupported(wordSoundsLanguage)) {
+            if (!window._CACHE_SYLLABLE_AUDIO_BANK && typeof window.loadSyllableAudioBank === "function") diLoads.push(window.loadSyllableAudioBank());
+            if (!window.AlloModules?.SyllableTableEn && typeof window.__alloLoadPlugin === "function") diLoads.push(window.__alloLoadPlugin("syllable_table_en.js"));
+            if (diLoads.length && typeof WS_CORE.loadPhonemeDictionary === "function") diLoads.push(WS_CORE.loadPhonemeDictionary());
+          }
+          if (diLoads.length) await Promise.allSettled(diLoads);
           const DI = window.AlloWordSoundsDI;
           if (!DI || typeof DI.buildLessonScript !== "function") {
             addToast?.(
@@ -12186,14 +12671,15 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       const handlePrintDiScript = React.useCallback(() => {
         const sheet = typeof document !== "undefined" ? document.getElementById("ws-di-print") : null;
         if (!sheet) return;
-        const esc = (value) => String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+        const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
         const title = (diScript && diScript.title) || ts("word_sounds.di_script_title") || "Lesson script";
         // Each innermost block of text can be edited before printing.
         const copy = sheet.cloneNode(true);
+        copy.querySelectorAll("script, iframe, object, embed").forEach((el) => el.remove());
         copy.querySelectorAll("button[data-ws-di-sound]").forEach((link) => link.replaceWith(document.createTextNode(link.textContent)));
         copy.querySelectorAll("h1,h2,h3,p,li,td,th").forEach((el) => { if (!el.querySelector("h1,h2,h3,p,li,td,th")) el.setAttribute("data-ws-edit", ""); });
-        const html = '<!DOCTYPE html><html' + wsPrintLangAttrs(document.documentElement.lang || "en") + '><head><meta charset="utf-8"><title>' +
-          esc(title) + "</title><style>" + WS_DI_PRINT_CSS + WS_PRINT_MARGIN_CSS + '</style></head><body><div class="print-bar"><button type="button" onclick="window.print()">' +
+        const html = '<!DOCTYPE html><html' + wsPrintLangAttrs(document.documentElement.lang || "en") + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob: https:; font-src data:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' +
+          esc(title) + "</title><style>" + WS_DI_PRINT_CSS + WS_PRINT_MARGIN_CSS + '</style></head><body><div class="print-bar"><button type="button" data-ws-print-now>' +
           esc(ts("word_sounds.di_script_print_button") || "Print") + "</button><span>" +
           esc(ts("word_sounds.di_script_print_hint") || "If the print dialog does not open, press Ctrl+P (or Cmd+P on a Mac).") + "</span>" +
           wsPrintEditTools({
@@ -12219,7 +12705,11 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         try { window.print(); } catch (_) {}
         window.removeEventListener("beforeprint", onBefore);
         if (!fired) {
-          addToast?.(ts("word_sounds.di_script_print_blocked") || "Printing is blocked here. Allow pop-ups for this page, then press Print again.", "error");
+          if (wsDownloadPrintHtml(html, "word-sounds-lesson-script.html")) {
+            addToast?.(ts("word_sounds.di_script_print_downloaded") || "Printing was blocked here — downloaded printable HTML file instead.", "info");
+          } else {
+            addToast?.(ts("word_sounds.di_script_print_blocked") || "Printing is blocked here. Allow pop-ups for this page, then press Print again.", "error");
+          }
         }
       }, [diScript, t, addToast]);
       const hasStartedFromReview = React.useRef(false);
@@ -12430,7 +12920,22 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           if (wordSoundsActivity === "syllable_blending") {
         const packMatchesWord = String(wordSoundsPhonemes?.word || wordSoundsPhonemes?.targetWord || "").trim().toLowerCase() === String(word).trim().toLowerCase();
         const prepared = packMatchesWord ? wordSoundsPhonemes?.activityItems?.syllable_blending : null;
-        const task = WS_CORE.resolveSyllableTask(word, prepared, wordSoundsLanguage);
+        let task = WS_CORE.resolveSyllableTask(word, prepared, wordSoundsLanguage);
+        const needsSyllableAssets = WS_CORE.isSyllableLanguageSupported(wordSoundsLanguage) && typeof window !== "undefined" && (
+          (!task.supported && typeof window.loadSyllableAudioBank === "function") ||
+          (task.contentStatus === "syllable_bank" && !window.AlloModules?.SyllableTableEn && typeof window.__alloLoadPlugin === "function")
+        );
+        if (needsSyllableAssets) {
+          try {
+            await Promise.all([
+              !window._CACHE_SYLLABLE_AUDIO_BANK && typeof window.loadSyllableAudioBank === "function" ? window.loadSyllableAudioBank() : Promise.resolve(),
+              typeof WS_CORE.loadPhonemeDictionary === "function" ? WS_CORE.loadPhonemeDictionary() : Promise.resolve(),
+              !window.AlloModules?.SyllableTableEn && typeof window.__alloLoadPlugin === "function" ? window.__alloLoadPlugin("syllable_table_en.js") : Promise.resolve(),
+            ]);
+          } catch (_) {}
+          if (!isMountedRef.current) return;
+          task = WS_CORE.resolveSyllableTask(word, prepared, wordSoundsLanguage);
+        }
         const matchingChoices = WS_CORE.validSyllableBoard(prepared) &&
           WS_CORE.packAudioKey(prepared.targetWord) === WS_CORE.packAudioKey(word) ? prepared.options : [];
         const choicePool = [...preloadedWords.map(item => item.targetWord || item.word || item.term),
@@ -13024,7 +13529,11 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             if (!playImmediately) return;
             setIsPlayingAudio(true);
             try {
-              const audio = new Audio(source);
+              const playableSource = (typeof window !== "undefined" && typeof window.ensurePlayableAudioUrl === "function" && /^data:audio\/webm/i.test(source))
+                ? await window.ensurePlayableAudioUrl(source)
+                : source;
+              if (playbackStale()) return { ok: false, status: "cancelled" };
+              const audio = new Audio(playableSource || source);
               const rate = Number(input.playbackRate);
               if (Number.isFinite(rate) && rate >= 0.25 && rate <= 4) audio.playbackRate = rate;
               const outcome = await playClip(audio);
@@ -13696,7 +14205,11 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         setIsSyllableSequenceBusy(true);
         try {
           const completed = await runSyllableSequence(data, handleAudio, setHighlightedSyllableIndex, stale,
-            (ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+            (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+            {
+              gapMs: typeof syllableGapRef !== "undefined" ? syllableGapRef.current : 350,
+              playbackRate: typeof ttsSpeedRef !== "undefined" ? ttsSpeedRef.current : 1,
+            });
           if (completed && !stale()) {
             syllableDeliveredRef.current = data;
             setSyllableDelivered(true);
@@ -13716,6 +14229,53 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         setIsSyllableSequenceBusy(false);
         setHighlightedSyllableIndex(null);
       }, [currentWordSoundsWord, wordSoundsActivity]);
+      const [isTeachCoachBusy, setIsTeachCoachBusy] = React.useState(false);
+      const englishAnchorTeach = !wordSoundsLanguage || /^en(?:glish)?(?:[-_\s(]|$)/i.test(String(wordSoundsLanguage).trim());
+      const handleAnchorTeach = React.useCallback(async (soundLabel) => {
+        if (!englishAnchorTeach || !soundLabel) return false;
+        audioRunIdRef.current++;
+        const run = audioRunIdRef.current;
+        pauseResponseAudio();
+        audioCancelledRef.current = false;
+        const stale = () => !isMountedRef.current || audioCancelledRef.current || audioRunIdRef.current !== run;
+        setIsTeachCoachBusy(true);
+        try {
+          return await runSoundTeachCoachSequence(
+            soundLabel,
+            handleAudio,
+            stale,
+            (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+            { playbackRate: ttsSpeedRef.current },
+          );
+        } finally {
+          if (isMountedRef.current && audioRunIdRef.current === run) setIsTeachCoachBusy(false);
+        }
+      }, [englishAnchorTeach, handleAudio, pauseResponseAudio]);
+      React.useEffect(() => {
+        setIsTeachCoachBusy(false);
+      }, [currentWordSoundsWord, wordSoundsActivity]);
+      const playSingleSyllable = React.useCallback(async (index) => {
+        const data = syllableDataRef.current;
+        if (!WS_CORE.syllableReady(data)) return false;
+        audioRunIdRef.current++;
+        const run = audioRunIdRef.current;
+        pauseResponseAudio();
+        audioCancelledRef.current = false;
+        const sequence = {};
+        syllableSequenceRef.current = sequence;
+        const stale = () => !isMountedRef.current || audioCancelledRef.current || audioRunIdRef.current !== run || syllableDataRef.current !== data || syllableSequenceRef.current !== sequence;
+        setIsSyllableSequenceBusy(true);
+        try {
+          return await runSingleSyllable(data, index, handleAudio, setHighlightedSyllableIndex, stale,
+            { playbackRate: typeof ttsSpeedRef !== "undefined" ? ttsSpeedRef.current : 1 });
+        } finally {
+          if (syllableSequenceRef.current === sequence && isMountedRef.current) {
+            syllableSequenceRef.current = null;
+            setHighlightedSyllableIndex(null);
+            setIsSyllableSequenceBusy(false);
+          }
+        }
+      }, [handleAudio, pauseResponseAudio]);
       const retryLastAudio = React.useCallback(async () => {
         clearAudioNotice();
         if (wordSoundsActivity === 'syllable_counting') return handleAudio(currentWordSoundsWord || wordSoundsPhonemes?.word);
@@ -15357,18 +15917,24 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           const stamp = endedAt.getFullYear() + "-" + pad(endedAt.getMonth() + 1) + "-" + pad(endedAt.getDate()) +
             "_" + pad(endedAt.getHours()) + pad(endedAt.getMinutes());
           const part = (value) => String(value == null ? "" : value).replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = ["Probe", part(effectiveProbeGrade), part(wordSoundsActivity), part(effectiveProbeForm), stamp]
-            .filter(Boolean)
-            .join("_") + ".csv";
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          // Revoking in the same tick can cancel the download in some browsers.
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          try { window.alloAnnounce?.(ts("word_sounds.probe_csv_downloaded") || "Probe results downloaded."); } catch (_) {}
+          try {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = ["CONFIDENTIAL", "Probe", part(effectiveProbeGrade), part(wordSoundsActivity), part(effectiveProbeForm), stamp]
+              .filter(Boolean)
+              .join("_") + ".csv";
+            document.body.appendChild(link);
+            link.click();
+            // Revoking in the same tick can cancel the download in some browsers.
+            setTimeout(() => {
+              try { if (link.parentNode) document.body.removeChild(link); } catch (_) {}
+              try { URL.revokeObjectURL(url); } catch (_) {}
+            }, 1500);
+            try { window.alloAnnounce?.(ts("word_sounds.probe_csv_downloaded") || "Probe results downloaded."); } catch (_) {}
+          } catch (_) {
+            addToast?.(ts("word_sounds.probe_csv_failed") || "Could not download probe CSV in this browser.", "error");
+          }
         };
         const finishProbe = () => {
           emitProbeComplete(wordSoundsScore);
@@ -25102,6 +25668,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   lastPlayedWord.current = currentWordSoundsWord + "-" + wordSoundsActivity;
                   return playSyllables();
                 },
+                onPlaySyllable: isFixedForm ? undefined : playSingleSyllable,
                 isEditing: isEditing,
                 onUpdateOption: handleOptionUpdate,
                 isAudioBusy: isPlayingAudio || isSyllableSequenceBusy,
@@ -26256,6 +26823,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         if (button && button.isConnected) { try { button.focus(); } catch (_) {} }
       }, [isPresenting]);
       React.useEffect(() => () => { wsPresentHoldRef.current.on = false; wsPresentHoldRef.current.held.clear(); }, []);
+      const [presentSyllableBankEpoch, setPresentSyllableBankEpoch] = React.useState(0);
       const presentItemOptions = React.useMemo(() => ({
         language: wordSoundsLanguage || "en",
         images: preparedImageLibrary,
@@ -26265,7 +26833,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
           recordedTask: entry.activityItems && entry.activityItems.syllable_blending,
           audioContext: syllableCountAudioFor(word, wordSoundsLanguage, entry, preloadedWords, wordSoundsAudioLibrary, selectedVoice).context,
         }),
-      }), [wordSoundsLanguage, preparedImageLibrary, preloadedWords, wordSoundsAudioLibrary, selectedVoice]);
+      }), [wordSoundsLanguage, preparedImageLibrary, preloadedWords, wordSoundsAudioLibrary, selectedVoice, presentSyllableBankEpoch]);
       const presentActivities = React.useMemo(
         () => ALL_ACTIVITIES.filter((a) => wsActivityAvailableForLang(a.id)).map((a) => ({ id: a.id, label: a.label, icon: a.icon })),
         [t, wsActivityAvailableForLang],
@@ -26291,6 +26859,15 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
       // onProgress gets a status line while sounds are converted.
       const downloadPresentOffline = async (lookOverride, onProgress) => {
         const progress = (text) => { if (typeof onProgress === "function") { try { onProgress(text); } catch (_) {} } };
+        if (WS_CORE.isSyllableLanguageSupported(wordSoundsLanguage) && typeof window !== "undefined") {
+          const preload = [];
+          if (!window._CACHE_SYLLABLE_AUDIO_BANK && typeof window.loadSyllableAudioBank === "function") preload.push(window.loadSyllableAudioBank());
+          if (!window.AlloModules?.SyllableTableEn && typeof window.__alloLoadPlugin === "function") preload.push(window.__alloLoadPlugin("syllable_table_en.js"));
+          if (preload.length) {
+            if (typeof WS_CORE.loadPhonemeDictionary === "function") preload.push(WS_CORE.loadPhonemeDictionary());
+            try { await Promise.allSettled(preload); } catch (_) {}
+          }
+        }
         const look = lookOverride || wsPresentLoadLook();
         const palette = look.theme === "custom" && look.custom ? wsPresentCustomTheme(look.custom)
           : WS_PRESENT_THEMES[look.theme === "auto" ? "classic" : look.theme] || WS_PRESENT_THEMES.classic;
@@ -26540,6 +27117,20 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         }
       }, [printMenuOpen]);
       React.useEffect(() => { if (!printAllowed && printMenuOpen) setPrintMenuOpen(false); }, [printAllowed, printMenuOpen]);
+      React.useEffect(() => {
+        if ((!isPresenting && !printMenuOpen) || !WS_CORE.isSyllableLanguageSupported(wordSoundsLanguage) || typeof window === "undefined") return undefined;
+        let active = true;
+        const bump = () => { if (active) setPresentSyllableBankEpoch((v) => v + 1); };
+        window.addEventListener("syllable_audio_bank_loaded", bump);
+        const tasks = [];
+        if (!window._CACHE_SYLLABLE_AUDIO_BANK && typeof window.loadSyllableAudioBank === "function") tasks.push(window.loadSyllableAudioBank());
+        if (!window.AlloModules?.SyllableTableEn && typeof window.__alloLoadPlugin === "function") tasks.push(window.__alloLoadPlugin("syllable_table_en.js"));
+        if (tasks.length) {
+          if (typeof WS_CORE.loadPhonemeDictionary === "function") tasks.push(WS_CORE.loadPhonemeDictionary());
+          Promise.allSettled(tasks).then(bump);
+        }
+        return () => { active = false; window.removeEventListener("syllable_audio_bank_loaded", bump); };
+      }, [isPresenting, printMenuOpen, wordSoundsLanguage]);
       // Take-home file: a self-contained Find Sounds activity for one lesson,
       // plus reading the results files students hand back. Teacher-only, like
       // printing. English only: the sound recordings it embeds are English.
@@ -27236,10 +27827,18 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             hint: printTr("word_sounds.print_edit_hint_outlined", "Click outlined text to change it. Changes print, but they are not saved in the lesson, and the answer key does not change with them."),
             how: printTr("word_sounds.print_edit_how", "To change any text first, close the print dialog, choose Edit text, then Print."),
           }) + "</div>";
-        if (wsPrintOpen(wsPrintDocument({ title, docAttrs, bar, body, head, css }), !!(head || face.css))) {
+        const printDocHtml = wsPrintDocument({ title, docAttrs, bar, body, head, css });
+        if (wsPrintOpen(printDocHtml, !!(head || face.css))) {
           setPrintStatus(separateKey
             ? printTr("word_sounds.print_key_separate_opened", "{name} opened in a new window. Print the answer key from the button at the top of that window.", { name: title })
             : printTr("word_sounds.print_opened", "{name} opened in a new window.", { name: title }));
+          return;
+        }
+        const slugTitle = String(title || "word-sounds").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "word-sounds";
+        if (wsDownloadPrintHtml(printDocHtml, slugTitle + "-printable.html")) {
+          const dlMsg = printTr("word_sounds.print_popup_downloaded", "Pop-ups were blocked — downloaded printable HTML file instead.");
+          setPrintStatus(dlMsg);
+          addToast?.(dlMsg, "info");
           return;
         }
         setPrintStatus(blocked);
@@ -28195,6 +28794,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             onDialogKeyDown: (event) => { if (voicePackSound == null) handleDialogKeyDown(event, closeDiScript); },
             onClose: closeDiScript,
             onPlaySound: (sound) => handleAudio("/" + sound + "/"),
+            onTeachSound: englishAnchorTeach ? handleAnchorTeach : null,
             onEditSound: typeof VoicePackEditor === "function" && isTeacherMode ? (sound) => setVoicePackSound(sound) : null,
             delivery: diDelivery,
             onDelivery: handleDiDelivery,
@@ -28473,6 +29073,8 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             });
           },
           onPlayAudio: handleReviewPlayAudio,
+          onTeachSound: englishAnchorTeach ? handleAnchorTeach : undefined,
+          isTeachingSound: isTeachCoachBusy,
           onDeleteWord: handleDeleteWord,
           t: t,
           imageVisibilityMode: imageVisibilityMode,
@@ -29342,6 +29944,8 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               lockMode: true,
               onModeChange: updateAnchorMode,
               onPlaySound: handleAnchorPlay,
+              onTeachSound: englishAnchorTeach ? handleAnchorTeach : undefined,
+              isTeachingSound: isTeachCoachBusy,
               ts: ts,
             })
             : null,
@@ -29990,6 +30594,8 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   mode: anchorView.mode,
                   onModeChange: updateAnchorMode,
                   onPlaySound: handleAnchorPlay,
+                  onTeachSound: englishAnchorTeach ? handleAnchorTeach : undefined,
+                  isTeachingSound: isTeachCoachBusy,
                   errorFlash: anchorErrorFlash,
                   showTeacherNote: !!isTeacherMode,
                   ts: ts,
@@ -30000,7 +30606,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 { className: "mx-auto mb-3 max-w-xl text-center", "data-ws-adaptive-info": "true" },
                 React.createElement(
                   "summary",
-                  { className: "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 transition-colors" },
+                  { className: "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 transition-colors" },
                   React.createElement("span", null, ts("word_sounds.adaptive_summary_pill", { count: adaptiveDifficulty.items, words: adaptiveDifficulty.distinctWords }) || `Auto support · ${adaptiveDifficulty.items} recent`),
                   React.createElement("span", { "aria-hidden": "true", className: "text-[10px]" }, "▾"),
                 ),

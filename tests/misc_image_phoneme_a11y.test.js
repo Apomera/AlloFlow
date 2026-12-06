@@ -19,8 +19,9 @@ describe('shared image and phoneme control accessibility', () => {
   it('provides named non-drag phoneme reorder controls', () => {
     expect(source).toContain('handlePhonemeReorder(idx, i, i - 1)');
     expect(source).toContain('handlePhonemeReorder(idx, i, i + 1)');
-    expect(source).toContain("aria-label={`Move ${phonemeLabel(p) || 'phoneme'} earlier`}");
-    expect(source).toContain("aria-label={`Move ${phonemeLabel(p) || 'phoneme'} later`}");
+    // The names are translated since the 2026-12-01 main-UI i18n wrap, with the English name as the fallback.
+    expect(source).toContain("aria-label={t('word_sounds.move_phoneme_earlier_aria', { phoneme: phonemeLabel(p) || 'phoneme' }) || `Move ${phonemeLabel(p) || 'phoneme'} earlier`}");
+    expect(source).toContain("aria-label={t('word_sounds.move_phoneme_later_aria', { phoneme: phonemeLabel(p) || 'phoneme' }) || `Move ${phonemeLabel(p) || 'phoneme'} later`}");
     expect(source).toContain('role="group" aria-label={`${phonemeLabel(p)');
   });
 });

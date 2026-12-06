@@ -6,14 +6,15 @@ const path = require('path');
 const crypto = require('crypto');
 const Planner = require('./remediation_narration_plan.cjs');
 const EpubValidation = require('./remediation_epub_validation.cjs');
+const { OFFLINE_REACT_STUB } = require('./offline_export_shims.cjs');
+const { CHROMIUM_PRIVACY_ARGS } = require('./remediation_pdf_core.cjs');
 const { zipFileMap } = require('./zip_writer.cjs');
 const ASSETS = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js',
   'doc_pipeline_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js',
   'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js',
   'document_narration_text_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js'];
+// React/ReactDOM are satisfied offline by OFFLINE_REACT_STUB; only lamejs is loaded for MP3 synthesis.
 const DEPENDENCIES = [
-  'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
-  'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
   'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js',
 ];
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -147,11 +148,17 @@ function narrationRuntimeHash(assetsRoot){return hash(ASSETS.map(f=>hash(fs.read
 async function preflight(o) {
   if(hash(fs.readFileSync(__filename))!==IMPLEMENTATION_HASH || hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')))!==PLAN_HASH)throw Error('Narration adapter changed; restart the MCP server');
   if(o.signal?.aborted)throw Error('Narration cancelled');
-  const res=o.resolveChromium();if(!res.installed)throw Error('Chromium is not installed; run remediation_setup');
-  const browser=await res.chromium.launch({headless:true});
-  const rows=[];const abort=()=>browser.close().catch(()=>{});o.signal?.addEventListener('abort',abort,{once:true});
+  let browser=null,ownsBrowser=false,context=null;
+  if(typeof o.getBrowser==='function'){
+    browser=await o.getBrowser(o.signal);
+  }else{
+    const res=o.resolveChromium();if(!res.installed)throw Error('Chromium is not installed; run remediation_setup');
+    browser=await res.chromium.launch({headless:true,args:CHROMIUM_PRIVACY_ARGS.slice()});
+    ownsBrowser=true;
+  }
+  const rows=[];const abort=()=>{(ownsBrowser?browser?.close():context?.close())?.catch(()=>{});};o.signal?.addEventListener('abort',abort,{once:true});
   try {
-    const context=await browser.newContext({serviceWorkers:'block'});await context.route('**/*',route=>route.abort());
+    context=await browser.newContext({serviceWorkers:'block'});await context.route('**/*',route=>route.abort());
     const page=await context.newPage();await page.goto('about:blank');
     for(const file of ['accessibility_evidence_module.js','verification_policy_module.js','doc_builder_renderer_module.js','doc_pipeline_module.js','document_narration_text_module.js'])await page.addScriptTag({path:path.join(o.assetsRoot,file)});
     const catalog=Planner.voiceCatalog(o.assetsRoot),voices=Planner.kokoroVoiceIds(o.assetsRoot),runtimeHash=o.stateDir?narrationRuntimeHash(o.assetsRoot):null;
@@ -167,7 +174,7 @@ async function preflight(o) {
       }catch(error){if(o.signal?.aborted)throw Error('Narration cancelled');rows.push({file,ready:false,error:error.message||String(error),modelsTested:false});}
     }
     return {epubVerification:EpubValidation.capabilities(),files:rows,total:rows.length,ready:rows.filter(row=>row.ready).length,blocked:rows.filter(row=>!row.ready).length,note:'Local planning only: no model downloads, synthesis or accessibility certification. Language selection relies on document metadata, not automatic language detection. Processing time is not estimated.'};
-  }finally{o.signal?.removeEventListener('abort',abort);await browser.close().catch(()=>{});}
+  }finally{o.signal?.removeEventListener('abort',abort);if(context)await context.close().catch(()=>{});if(ownsBrowser&&browser)await browser.close().catch(()=>{});}
 }
 // Runs in Chromium. Web Audio resamples each provider's PCM to a common rate.
 async function normalizeClip(base64) {
@@ -212,17 +219,22 @@ async function narrate(o) {
   const res=o.resolveChromium();
   if(!res.installed) throw Error('Chromium is not installed; run remediation_setup');
   const needsSynthesis=plan.segments.some((seg,idx)=>!readClipCache(clipCachePath(o.stateDir,runtimeHash,mode,seg,routing.routes[idx])));
-  let browser=null,context=null;
+  let browser=null,ownsBrowser=false,context=null;
   if(needsSynthesis){
     const profile=path.join(o.stateDir,'kokoro-browser'); fs.mkdirSync(profile,{recursive:true});
-    context=await res.chromium.launchPersistentContext(profile,{headless:true,serviceWorkers:'block',args:['--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+    context=await res.chromium.launchPersistentContext(profile,{headless:true,serviceWorkers:'block',args:CHROMIUM_PRIVACY_ARGS.slice()});
   }else{
     // All clips already hit the verified local cache: skip persistent profile and remote CDN dependencies.
-    browser=await res.chromium.launch({headless:true});
+    if(typeof o.getBrowser==='function'){
+      browser=await o.getBrowser(o.signal);
+    }else{
+      browser=await res.chromium.launch({headless:true,args:CHROMIUM_PRIVACY_ARGS.slice()});
+      ownsBrowser=true;
+    }
     context=await browser.newContext({serviceWorkers:'block'});
   }
   const wallController=typeof AbortController==='function'?new AbortController():null;
-  const abort=()=>{try{wallController?.abort();}catch(_){}(browser?browser.close():context.close()).catch(()=>{});};
+  const abort=()=>{try{wallController?.abort();}catch(_){}(ownsBrowser&&browser?browser.close():context.close()).catch(()=>{});};
   o.signal?.addEventListener('abort',abort,{once:true});
   const wallTimer=setTimeout(abort,Math.min(180,Math.max(1,Number(o.maxRunMinutes)||180))*60000);wallTimer.unref?.();
   try {
@@ -244,6 +256,7 @@ async function narrate(o) {
     const page=await context.newPage();
     page.on('requestfailed',request=>{let origin;try{origin=new URL(request.url()).origin;}catch(_){origin='dependency';}log('narration: dependency request failed at '+origin+': '+(request.failure()?.errorText||'unknown'));});
     await page.goto(boot);
+    await page.addScriptTag({content:OFFLINE_REACT_STUB});
     if(needsSynthesis){
       for(const url of DEPENDENCIES) await page.addScriptTag({url});
       for(const asset of ASSETS) await page.addScriptTag({path:path.join(o.assetsRoot,asset)});
@@ -378,13 +391,13 @@ async function narrate(o) {
     }
     // Release synthesis models before starting another browser/JVM for verification.
     await context.close();
-    if(browser){await browser.close().catch(()=>{});browser=null;}
+    if(ownsBrowser&&browser){await browser.close().catch(()=>{});browser=null;}
     const epubValidation=files.readalongEpub?await EpubValidation.validate(files.readalongEpub,{stateDir:o.stateDir,resolveChromium:o.resolveChromium,claimPath:o.claimPath,onLog:o.onLog,signal:wallController?wallController.signal:o.signal}):undefined;
     if(epubValidation)Object.assign(files,epubValidation.files);
     const result={status:'completed',deliveryStatus:epubValidation?.status||'complete-for-tested-scope',reviewRequired:epubValidation?.reviewRequired||false,audioAuditVerified:false,sourceCoverage:o.sourceCoverage||null,contentCoverage:plan.contentCoverage,reusedSections:coverage.filter(section=>section.reused).length,generatedSections:coverage.filter(section=>!section.reused).length,provider:provider==='mixed-local'?provider:provider+'-browser',mode,voice,language:plan.lang,languages:plan.languages,voices:selected,sampleRate:24000,coverage,warnings:plan.warnings,sourceSha256:sourceHash,totalSections:plan.segments.length,completedSections:completed.length,durationSeconds:duration,files,epubValidation};
     files.narrationReport=o.claimPath(title+'-'+mode+'-narration.json');
     result.artifacts=Object.entries(files).filter(([role])=>role!=='narrationReport').map(([role,file])=>({role,path:file,sizeBytes:fs.statSync(file).size,sha256:hashFile(file)}));
     atomic(files.narrationReport,JSON.stringify(result,null,2));if(completionFile)saveCompletion(completionFile,fingerprint,result);return result;
-  } finally {clearTimeout(wallTimer);o.signal?.removeEventListener('abort',abort);await context.close().catch(()=>{});if(browser)await browser.close().catch(()=>{});}
+  } finally {clearTimeout(wallTimer);o.signal?.removeEventListener('abort',abort);await context.close().catch(()=>{});if(ownsBrowser&&browser)await browser.close().catch(()=>{});}
 }
 module.exports={narrate,preflight,clipCachePath,readClipCache,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,mergeWavs,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};

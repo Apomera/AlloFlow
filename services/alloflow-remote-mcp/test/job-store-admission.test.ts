@@ -180,6 +180,12 @@ function testDatabase(): {
       "utf8",
     ),
   );
+  sqlite.exec(
+    readFileSync(
+      `${migrationDirectory}0008_review_html_artifact.sql`,
+      "utf8",
+    ),
+  );
   databases.push(sqlite);
   const db = new SqliteD1Database(sqlite);
   return {

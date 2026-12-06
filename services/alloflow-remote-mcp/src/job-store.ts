@@ -91,9 +91,12 @@ export type JobRow = {
   input_key: string | null;
   result_key: string | null;
   report_key: string | null;
+  html_key?: string | null;
   result_content_type: string | null;
   result_size_bytes: number | null;
   result_sha256: string | null;
+  html_size_bytes?: number | null;
+  html_sha256?: string | null;
   before_score: number | null;
   after_score: number | null;
   target_score: number;
@@ -133,8 +136,10 @@ export type JobRow = {
 };
 
 export type RunnerResult = {
-  resultSizeBytes: number;
-  resultSha256: string;
+  resultSizeBytes: number | null;
+  resultSha256: string | null;
+  htmlSizeBytes?: number | null;
+  htmlSha256?: string | null;
   autoContinueRoundsRun: number;
   reportSizeBytes: number;
   reportSha256: string;
@@ -190,6 +195,7 @@ export function completionNeedsReview(
 export type JobArtifactKeys = {
   resultKey: string;
   reportKey: string;
+  htmlKey: string;
 };
 
 type ArtifactKeyJob = Pick<JobRow, "id" | "institution_id">;
@@ -222,6 +228,7 @@ export function jobArtifactKeysForAttempt(
   return {
     resultKey: `${prefix}/tagged.pdf`,
     reportKey: `${prefix}/report.json`,
+    htmlKey: `${prefix}/accessible.html`,
   };
 }
 
@@ -940,6 +947,7 @@ export async function claimJobAttempt(
            attempt_number = ?,
            result_key = ?,
            report_key = ?,
+           html_key = ?,
            heartbeat_at = ?,
            lease_expires_at = ?,
            throttle_wait_until = NULL,
@@ -964,6 +972,7 @@ export async function claimJobAttempt(
       attemptNumber,
       keys.resultKey,
       keys.reportKey,
+      keys.htmlKey,
       now,
       now + RUNNING_JOB_LEASE_SECONDS,
       now,
@@ -988,11 +997,12 @@ export async function claimJobAttempt(
   const supersededArtifactKeys =
     previous.attempt_id === attemptId
       ? []
-      : [previous.result_key, previous.report_key].filter(
+      : [previous.result_key, previous.report_key, previous.html_key].filter(
           (key): key is string =>
             Boolean(key) &&
             key !== keys.resultKey &&
-            key !== keys.reportKey,
+            key !== keys.reportKey &&
+            key !== keys.htmlKey,
         );
   return { job, supersededArtifactKeys };
 }
@@ -1271,7 +1281,36 @@ export async function completeJob(
     throw new PilotError("invalid_job_attempt", 500);
   }
   const currentBeforeCompletion = await getInternalJob(env, jobId);
+  const hasPdf =
+    result.resultSizeBytes !== null || result.resultSha256 !== null;
+  const pdfValid =
+    !hasPdf ||
+    (
+      typeof result.resultSizeBytes === "number" &&
+      Number.isSafeInteger(result.resultSizeBytes) &&
+      result.resultSizeBytes >= 5 &&
+      typeof result.resultSha256 === "string" &&
+      /^[0-9a-f]{64}$/u.test(result.resultSha256)
+    );
+  const htmlSizeBytes = result.htmlSizeBytes ?? null;
+  const htmlSha256 = result.htmlSha256 ?? null;
+  const hasHtml = htmlSizeBytes !== null || htmlSha256 !== null;
+  const htmlValid =
+    !hasHtml ||
+    (
+      typeof htmlSizeBytes === "number" &&
+      Number.isSafeInteger(htmlSizeBytes) &&
+      htmlSizeBytes >= 5 &&
+      typeof htmlSha256 === "string" &&
+      /^[0-9a-f]{64}$/u.test(htmlSha256)
+    );
+  const deliverableValid =
+    hasPdf ||
+    (result.verificationState === "review-required" && hasHtml);
   if (
+    !pdfValid ||
+    !htmlValid ||
+    !deliverableValid ||
     !Number.isSafeInteger(result.autoContinueRoundsRun) ||
     result.autoContinueRoundsRun < 0 ||
     result.autoContinueRoundsRun >
@@ -1283,6 +1322,9 @@ export async function completeJob(
   ) {
     throw new PilotError("invalid_runner_result", 502);
   }
+  const resultContentType = hasPdf
+    ? "application/pdf"
+    : "text/html; charset=utf-8";
   const now = nowSeconds();
   const db = database(env);
   const [changed] = await db.batch([
@@ -1290,9 +1332,13 @@ export async function completeJob(
       .prepare(
         `UPDATE jobs
        SET status = 'completed',
-           result_content_type = 'application/pdf',
+           result_key = CASE WHEN ? IS NULL THEN NULL ELSE result_key END,
+           result_content_type = ?,
            result_size_bytes = ?,
            result_sha256 = ?,
+           html_key = CASE WHEN ? IS NULL THEN NULL ELSE html_key END,
+           html_size_bytes = ?,
+           html_sha256 = ?,
            auto_continue_rounds_run = ?,
            report_size_bytes = ?,
            report_sha256 = ?,
@@ -1313,8 +1359,13 @@ export async function completeJob(
            AND deleted_at IS NULL`,
       )
       .bind(
+        result.resultSha256,
+        resultContentType,
         result.resultSizeBytes,
         result.resultSha256,
+        htmlSha256,
+        htmlSizeBytes,
+        htmlSha256,
         result.autoContinueRoundsRun,
         result.reportSizeBytes,
         result.reportSha256,
@@ -1348,9 +1399,11 @@ export async function completeJob(
     const replayMatches =
       current.status === "completed" &&
       current.attempt_id === attemptId &&
-      current.result_content_type === "application/pdf" &&
+      current.result_content_type === resultContentType &&
       current.result_size_bytes === result.resultSizeBytes &&
       current.result_sha256 === result.resultSha256 &&
+      (current.html_size_bytes ?? null) === htmlSizeBytes &&
+      (current.html_sha256 ?? null) === htmlSha256 &&
       current.auto_continue_rounds_run === result.autoContinueRoundsRun &&
       current.report_size_bytes === result.reportSizeBytes &&
       current.report_sha256 === result.reportSha256 &&
@@ -1521,16 +1574,28 @@ export async function createDownloadGrant(
   config: PilotConfig,
   principal: PilotPrincipal,
   jobId: string,
+  requiredFormat?: "pdf" | "html",
 ): Promise<{ job: JobRow; grant: string; expiresAt: number }> {
   const job = await getJobForOwner(env, jobId, principal);
   const now = nowSeconds();
+  const hasPdf = Boolean(job.result_key && job.result_sha256 && job.result_size_bytes);
+  const hasHtml = Boolean(job.html_key && job.html_sha256 && job.html_size_bytes);
   if (
     job.status !== "completed" ||
-    !job.result_key ||
+    (!hasPdf && !hasHtml) ||
     !job.output_expires_at ||
     job.output_expires_at <= now
   ) {
     throw new PilotError("result_not_ready", 409);
+  }
+  if (requiredFormat === "pdf" && !hasPdf) {
+    throw new PilotError(
+      hasHtml ? "pdf_withheld_for_review" : "result_not_ready",
+      409,
+    );
+  }
+  if (requiredFormat === "html" && !hasHtml) {
+    throw new PilotError("html_result_not_available", 409);
   }
   const grant = randomToken();
   const hash = await sha256Base64Url(grant);
@@ -1650,6 +1715,9 @@ export async function finalizeCancel(
              input_key = NULL,
              result_key = NULL,
              report_key = NULL,
+             html_key = NULL,
+             html_size_bytes = NULL,
+             html_sha256 = NULL,
              report_size_bytes = NULL,
              report_sha256 = NULL,
              checkpoint_seq = NULL,
@@ -1737,9 +1805,12 @@ export async function finalizeDelete(
              input_key = NULL,
              result_key = NULL,
              report_key = NULL,
+             html_key = NULL,
              result_content_type = NULL,
              result_size_bytes = NULL,
              result_sha256 = NULL,
+             html_size_bytes = NULL,
+             html_sha256 = NULL,
              report_size_bytes = NULL,
              report_sha256 = NULL,
              download_grant_hash = NULL,
@@ -1804,9 +1875,12 @@ export async function clearTerminalArtifacts(
          SET input_key = NULL,
              result_key = NULL,
              report_key = NULL,
+             html_key = NULL,
              result_content_type = NULL,
              result_size_bytes = NULL,
              result_sha256 = NULL,
+             html_size_bytes = NULL,
+             html_sha256 = NULL,
              report_size_bytes = NULL,
              report_sha256 = NULL,
              download_grant_hash = NULL,
@@ -1920,6 +1994,7 @@ export async function listCleanupJobs(
              input_key IS NOT NULL
              OR result_key IS NOT NULL
              OR report_key IS NOT NULL
+             OR html_key IS NOT NULL
              OR checkpoint_key IS NOT NULL
            )
          )
@@ -2072,6 +2147,7 @@ export async function purgeOldMetadata(
          AND input_key IS NULL
          AND result_key IS NULL
          AND report_key IS NULL
+         AND html_key IS NULL
          AND (
            (deleted_at IS NOT NULL AND deleted_at <= ?)
            OR (

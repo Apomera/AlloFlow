@@ -39,9 +39,44 @@ const _ensureSessionModalA11yCss = () => {
   if (document.getElementById("allo-session-modal-a11y-css")) return;
   const style = document.createElement("style");
   style.id = "allo-session-modal-a11y-css";
-  style.textContent = '[data-session-modal="true"] button,[data-session-modal="true"] a,[data-session-modal="true"] summary,[data-session-modal="true"] [role="switch"],[data-session-modal="true"] [role="button"],[data-session-modal="true"] input,[data-session-modal="true"] select,[data-session-modal="true"] textarea{touch-action:manipulation}[data-session-modal="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){[data-session-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-session-modal="true"],[data-session-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  style.textContent = [
+    '[data-session-modal="true"] button,[data-session-modal="true"] a,[data-session-modal="true"] summary,[data-session-modal="true"] [role="switch"],[data-session-modal="true"] [role="button"],[data-session-modal="true"] input,[data-session-modal="true"] select,[data-session-modal="true"] textarea{touch-action:manipulation}',
+    '[data-session-modal="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}',
+    '@media (forced-colors: active){[data-session-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}',
+    '@media (prefers-reduced-motion: reduce){[data-session-modal="true"],[data-session-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}',
+    "@media screen {",
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-session-modal="true"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-session-modal="true"] :where(div,section,article,aside,details,li,span,label)[class*="bg-"]:not([data-allo-qr-preserve="true"]):not(.qr):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-session-modal="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div,code) { color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-session-modal="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-session-modal="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"],[class*="bg-amber-700"],[class*="from-indigo-"]), :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-session-modal="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"],[class*="bg-amber-700"],[class*="from-indigo-"]) * { color: #ffffff !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-session-modal="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; color-scheme: dark; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] :where(div,section,article,aside,details,li,span,label)[class*="bg-"]:not([data-allo-qr-preserve="true"]):not(.qr):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]) { background-color: #0f172a !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div,code) { color: #f1f5f9 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-"]) { background-color: #4338ca !important; background-image: none !important; border-color: #818cf8 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"],[class*="bg-amber-700"],[class*="from-indigo-"]) * { color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]) * { color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-session-modal="true"] :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; color-scheme: dark; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] :where(div,section,article,aside,details,li,span,label)[class*="bg-"]:not([data-allo-qr-preserve="true"]):not(.qr):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]) { background-color: #000000 !important; background-image: none !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div,code) { color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] :where(h1,h2,h3,h4,summary) { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"],[class*="bg-amber-700"],[class*="from-indigo-"]) { background-color: #ffff00 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"],[class*="bg-amber-700"],[class*="from-indigo-"]) * { color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]) * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-session-modal="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '  [data-session-modal="true"] :is([data-allo-qr-preserve="true"],.qr) { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }',
+    '  [data-session-modal="true"] :is([data-allo-qr-preserve="true"],.qr) * { color: #0f172a !important; }',
+    "}"
+  ].join("\n");
   document.head.appendChild(style);
 };
+_ensureSessionModalA11yCss();
 const _smHasOwn = (obj, key) => !!obj && typeof obj === "object" && !_smBlockedKey(key) && Object.prototype.hasOwnProperty.call(obj, key);
 const _smSafeJoinUrl = (raw) => {
   if (typeof raw !== "string") return "";
@@ -736,9 +771,52 @@ function SessionModal({
       notify(tr("session.wait_qr_load", "Wait for the QR code to finish loading before printing."), "info");
       return;
     }
+    const escapeHtml = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const sanitizeSvgGraph = (svg) => _smSanitizeQrSvg(svg);
+    const safeCode = String(activeSessionCode || "").replace(/[^A-Z0-9-]/gi, "");
+    const lang = String(document.documentElement?.lang || "en").replace(/[^\w-]/g, "") || "en";
+    const docHtml = `<!doctype html><html lang="${escapeHtml(lang)}"${document.documentElement?.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>AlloFlow live session ${escapeHtml(safeCode)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#0f172a;text-align:center;padding:40px}h1{font-size:28px;margin:0 0 8px;color:#0f172a}.mode{font-weight:700;color:#0e7490;margin-bottom:24px}.qr{width:360px;height:360px;margin:0 auto 24px;background:#ffffff;padding:8px;border-radius:12px}.qr svg{width:100%;height:100%}.code{font:900 54px/1.1 monospace;letter-spacing:.18em;margin:12px 0;color:#0f172a;direction:ltr;unicode-bidi:bidi-override}.note{font-size:15px;color:#475569;margin-top:18px}@media print{:root{color-scheme:light}body{background:#ffffff!important;color:#0f172a!important;padding:20px}}</style></head><body><main><h1>AlloFlow live session</h1><div class="mode">${isMailboxSession ? "Class Mailbox QR join" : "Student QR join"} \xB7 ${escapeHtml(studentAiLabel)}</div><div class="qr">${sanitizeSvgGraph(safeSvg)}</div><div>Fallback class code</div><div class="code" dir="ltr">${escapeHtml(safeCode)}</div><div class="note">Scan the QR code to join. This invitation works only while the teacher session is active.</div></main></body></html>`;
     const popup = window.open("", "_blank", "width=720,height=900");
     if (!popup) {
-      notify(tr("session.allow_popups_print_qr", "Allow pop-ups to print this QR code."), "info");
+      try {
+        const frame = document.createElement("iframe");
+        frame.setAttribute("aria-hidden", "true");
+        frame.style.cssText = "position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none";
+        frame.srcdoc = docHtml;
+        document.body.appendChild(frame);
+        frame.onload = () => {
+          try {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+          } catch (_) {
+          }
+          setTimeout(() => {
+            try {
+              if (frame.parentNode) frame.parentNode.removeChild(frame);
+            } catch (_) {
+            }
+          }, 2e3);
+        };
+      } catch (_) {
+        try {
+          const url = URL.createObjectURL(new Blob([docHtml], { type: "text/html;charset=utf-8" }));
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "alloflow-live-qr-" + (safeCode || "session") + ".html";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => {
+            try {
+              URL.revokeObjectURL(url);
+            } catch (_2) {
+            }
+          }, 1500);
+          notify("Pop-up blocked \u2014 downloaded printable QR poster HTML instead.", "info");
+        } catch (__) {
+          notify(tr("session.allow_popups_print_qr", "Allow pop-ups to print this QR code."), "info");
+        }
+      }
       return;
     }
     try {
@@ -746,16 +824,8 @@ function SessionModal({
     } catch (_) {
     }
     try {
-      popup.opener = null;
-    } catch (_) {
-    }
-    const escapeHtml = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    const sanitizeSvgGraph = (svg) => _smSanitizeQrSvg(svg);
-    const safeCode = String(activeSessionCode || "").replace(/[^A-Z0-9-]/gi, "");
-    const lang = String(document.documentElement?.lang || "en").replace(/[^\w-]/g, "") || "en";
-    try {
       popup.document.open();
-      popup.document.write(`<!doctype html><html lang="${escapeHtml(lang)}"${document.documentElement?.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>AlloFlow live session ${escapeHtml(safeCode)}</title><style>body{font-family:Arial,sans-serif;color:#172033;text-align:center;padding:40px}h1{font-size:28px;margin:0 0 8px}.mode{font-weight:700;color:#0e7490;margin-bottom:24px}.qr{width:360px;height:360px;margin:0 auto 24px}.qr svg{width:100%;height:100%}.code{font:900 54px/1.1 monospace;letter-spacing:.18em;margin:12px 0}.note{font-size:15px;color:#475569;margin-top:18px}@media print{body{padding:20px}}</style></head><body><h1>AlloFlow live session</h1><div class="mode">${isMailboxSession ? "Class Mailbox QR join" : "Student QR join"} \xB7 ${escapeHtml(studentAiLabel)}</div><div class="qr">${sanitizeSvgGraph(safeSvg)}</div><div>Fallback class code</div><div class="code">${escapeHtml(safeCode)}</div><div class="note">Scan the QR code to join. This invitation works only while the teacher session is active.</div></body></html>`);
+      popup.document.write(docHtml);
       popup.document.close();
     } catch (_) {
       return;
@@ -782,7 +852,7 @@ function SessionModal({
     },
     /* @__PURE__ */ React.createElement("div", { className: `font-black text-indigo-600 tracking-[0.16em] sm:tracking-widest font-mono ${isProjectionMode ? "text-6xl sm:text-8xl" : "text-5xl sm:text-7xl"}` }, activeSessionCode),
     /* @__PURE__ */ React.createElement("div", { className: `absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest transition-opacity flex items-center gap-1 ${copiedTarget === "code" ? "opacity-100 text-emerald-800" : "opacity-0 text-indigo-600 group-hover:opacity-100 group-focus-within:opacity-100"}` }, copiedTarget === "code" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2713 ", tr("common.copied", "Copied!")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Copy, { size: 10, "aria-hidden": "true" }), " ", tr("session.click_to_copy", "Click to copy")))
-  ), liveJoinUrl && !isCanvasManagedBackend && /* @__PURE__ */ React.createElement("div", { className: `bg-cyan-50 rounded-xl border border-cyan-200 text-left ${isProjectionMode ? "mx-auto max-w-5xl p-5 mb-3" : "p-4 mb-6"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-cyan-700 font-bold uppercase tracking-wider mb-2 text-center" }, isMailboxSession ? _alloS2T("session_modal.ui.class_mailbox_qr_join", "Class Mailbox QR join") : _alloS2T("session_modal.ui.student_qr_join", "Student QR join")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center mb-3" }, /* @__PURE__ */ React.createElement("div", { className: `bg-white border border-cyan-200 rounded-lg p-2 flex items-center justify-center shadow-sm ${isProjectionMode ? "w-[min(52vh,72vw)] h-[min(52vh,72vw)]" : "w-40 h-40"}` }, liveQrSvg ? /* @__PURE__ */ React.createElement("div", { className: "w-full h-full [&_svg]:w-full [&_svg]:h-full", role: "img", "aria-label": _alloS2T("session_modal.ui.alloflow_student_join_qr", "AlloFlow student join QR"), dangerouslySetInnerHTML: { __html: liveQrSvg } }) : /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-cyan-700 text-center" }, liveQrError ? _alloS2T("session_modal.ui.copy_link_below", "Copy link below") : qrStatusText))), /* @__PURE__ */ React.createElement("ul", { className: "mb-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3", "aria-label": _alloS2T("session_modal.ui.live_session_readiness", "Live session readiness") }, /* @__PURE__ */ React.createElement("li", { className: "flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 14, "aria-hidden": "true" }), " ", _alloS2T("session_modal.ui.session_active", "Session active")), /* @__PURE__ */ React.createElement("li", { className: "flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 14, "aria-hidden": "true" }), " ", _alloS2T("session_modal.ui.student_link_ready", "Student link ready")), /* @__PURE__ */ React.createElement("li", { className: "flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800" }, liveQrSvg && /* @__PURE__ */ React.createElement(CheckCircle2, { size: 14, "aria-hidden": "true" }), " ", /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, qrStatusText))), /* @__PURE__ */ React.createElement(
+  ), liveJoinUrl && !isCanvasManagedBackend && /* @__PURE__ */ React.createElement("div", { className: `bg-cyan-50 rounded-xl border border-cyan-200 text-left ${isProjectionMode ? "mx-auto max-w-5xl p-5 mb-3" : "p-4 mb-6"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-cyan-700 font-bold uppercase tracking-wider mb-2 text-center" }, isMailboxSession ? _alloS2T("session_modal.ui.class_mailbox_qr_join", "Class Mailbox QR join") : _alloS2T("session_modal.ui.student_qr_join", "Student QR join")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center mb-3" }, /* @__PURE__ */ React.createElement("div", { "data-allo-qr-preserve": "true", className: `bg-white border border-cyan-200 rounded-lg p-2 flex items-center justify-center shadow-sm ${isProjectionMode ? "w-[min(52vh,72vw)] h-[min(52vh,72vw)]" : "w-40 h-40"}` }, liveQrSvg ? /* @__PURE__ */ React.createElement("div", { className: "w-full h-full [&_svg]:w-full [&_svg]:h-full", role: "img", "aria-label": _alloS2T("session_modal.ui.alloflow_student_join_qr", "AlloFlow student join QR"), dangerouslySetInnerHTML: { __html: liveQrSvg } }) : /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-cyan-700 text-center" }, liveQrError ? _alloS2T("session_modal.ui.copy_link_below", "Copy link below") : qrStatusText))), /* @__PURE__ */ React.createElement("ul", { className: "mb-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3", "aria-label": _alloS2T("session_modal.ui.live_session_readiness", "Live session readiness") }, /* @__PURE__ */ React.createElement("li", { className: "flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 14, "aria-hidden": "true" }), " ", _alloS2T("session_modal.ui.session_active", "Session active")), /* @__PURE__ */ React.createElement("li", { className: "flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 14, "aria-hidden": "true" }), " ", _alloS2T("session_modal.ui.student_link_ready", "Student link ready")), /* @__PURE__ */ React.createElement("li", { className: "flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800" }, liveQrSvg && /* @__PURE__ */ React.createElement(CheckCircle2, { size: 14, "aria-hidden": "true" }), " ", /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, qrStatusText))), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",

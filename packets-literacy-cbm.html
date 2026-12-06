@@ -109,7 +109,7 @@
             <option value="ORF" selected>Oral Reading Fluency (ORF — WCPM)</option>
             <option value="NWF">Nonsense Word Fluency (NWF — CLS / WWR)</option>
             <option value="LNF">Letter Naming Fluency (LNF — LPM)</option>
-            <option value="RAN">Rapid Automatized Naming (RAN — items/min)</option>
+            <option value="RAN">Rapid Automatized Naming (RAN — seconds, lower = faster)</option>
           </select>
           <label for="f-lit-grade">Grade</label>
           <select id="f-lit-grade"></select>
@@ -141,7 +141,8 @@
         <p class="kicker">Step 2 of 3</p>
         <h2 id="cbm-step-2-title">Live examiner tap-to-score companion</h2>
         <div class="quick" id="lit-cbm-timer-bar">
-          <p id="lit-cbm-timer-display" class="result-line" role="timer" aria-live="off">01:00</p>
+          <p id="lit-cbm-timer-display" class="result-line" role="timer" aria-live="off" data-timer-state="ready">01:00</p>
+          <p id="lit-cbm-timer-status" class="sr-only" role="status" aria-live="polite"></p>
           <p id="lit-cbm-timer-hint" class="hint">Start the 60-second timer when the student begins. Click any missed item, or use Set Last Item (or right-click) to record the last item reached.</p>
           <div class="ws-ie-toolbar">
             <button type="button" class="btn btn-small btn-primary" id="lit-cbm-timer-start">Start</button>
@@ -224,7 +225,7 @@
       <summary>About this page</summary>
       <div class="about-body">
         <h2 id="keeps-title">What this page keeps</h2>
-        <p>Nothing on this page is stored after you close the tab. Student names, scores, and miscues stay in tab memory only until you download a JSON result file or press Open in Add up results.</p>
+        <p>Only your mute-chime preference is kept in this browser so the timer opens the way you left it. Student names, scores, and miscues are never stored in browser storage &mdash; they stay in tab memory only until you download a JSON result file or press Open in Add up results.</p>
         <h2 id="sources-title">Where the forms come from</h2>
         <ul>
           <li>ORF passages (Kindergarten to Grade 8, Forms A, B, and C) and NWF, LNF, and RAN stimulus sheets come from the offline open-source probe banks bundled with this site.</li>

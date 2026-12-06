@@ -64,6 +64,63 @@
             .pa-tier { padding: 8px 10px; }
             .pa-notice { padding: 8px 10px; margin-bottom: 10px; font-size: 8.5pt; }
         }
+        /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pa-hero {
+            background: var(--site-surface-alt) !important;
+            background-image: none !important;
+            border-bottom-color: var(--site-border) !important;
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pa-hero h1, .pa-section h2, .pa-tier h3, .pa-notice strong, .pa-table th, .pa-list strong) {
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pa-lede, .pa-list, .pa-table td, .pa-tier p, .pa-foot-meta, .pa-notice) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pa-kicker, .pa-wrap a) {
+            color: var(--site-link) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pa-notice, .pa-table-wrap, .pa-tier, .pa-tier--rec) {
+            background: var(--site-surface) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pa-table th, .pa-table tr:nth-child(even) td, .pa-wrap code) {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pa-table td {
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pa-btn:not(.pa-btn--soft) {
+            background: var(--site-btn-bg) !important;
+            color: var(--site-btn-fg) !important;
+            border-color: var(--site-btn-bg) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pa-btn--soft {
+            background: var(--site-btn-sec-bg) !important;
+            color: var(--site-btn-sec-fg) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pa-notice, .pa-table-wrap, .pa-tier, .pa-btn) {
+            border-width: 2px;
+            transition: none;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pa-notice {
+            border-left-width: 4px;
+            border-left-color: #ffff00 !important;
+        }
+        @media (prefers-contrast: more) {
+            .pa-notice, .pa-table-wrap, .pa-tier, .pa-btn { border-width: 2px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pa-btn { transition: none !important; }
+        }
+        @media (forced-colors: active) {
+            .pa-notice, .pa-table-wrap, .pa-tier, .pa-btn { border-color: CanvasText; }
+            .pa-btn:focus-visible, .pa-wrap a:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
     </style>
 </head>
 <body>

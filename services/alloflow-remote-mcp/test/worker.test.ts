@@ -241,7 +241,7 @@ describe("AlloFlow remote MCP gateway", () => {
       remediationCoverage: {
         effortProfiles: ["standard", "thorough"],
         privacySafeReportTool: true,
-        independentPdfUaValidation: false,
+        independentPdfUaValidation: true,
       },
       admissionControl:
         "d1-backed-owner-and-institution-quotas",

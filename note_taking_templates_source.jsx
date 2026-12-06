@@ -330,6 +330,70 @@ function _serializeTemplateForFeedback(templateType, data) {
   return parts.join('\n\n');
 }
 
+// Extract ONLY student-authored prose across all 6 note-taking templates,
+// excluding teacher-supplied stems/prompts and intentional verbatim quote fields
+// (Double-Entry Journal's left-column quote, Reading Response's favoriteLine).
+function _extractStudentAuthoredNoteProse(templateType, data) {
+  if (!data || typeof data !== 'object') return '';
+  const parts = [];
+  const push = (val) => {
+    const s = String(val == null ? '' : val).trim();
+    if (s) parts.push(s);
+  };
+  if (templateType === 'cornell-notes') {
+    (Array.isArray(data.notes) ? data.notes : []).forEach(n => push(n && n.text));
+    push(data.summary);
+  } else if (templateType === 'lab-report') {
+    push(data.hypothesis);
+    push(data.data);
+    push(data.observations);
+    push(data.analysis);
+    push(data.conclusion);
+  } else if (templateType === 'reading-response') {
+    push(data.thinkings);
+    if (data.connection && typeof data.connection === 'object') push(data.connection.text);
+    push(data.question);
+  } else if (templateType === 'double-entry') {
+    (Array.isArray(data.entries) ? data.entries : []).forEach(en => push(en && en.response));
+  } else if (templateType === 'guided-notes') {
+    (Array.isArray(data.blanks) ? data.blanks : []).forEach(b => push(b && b.studentAnswer));
+    push(data.notesExtra);
+  } else if (templateType === 'q-and-a') {
+    (Array.isArray(data.pairs) ? data.pairs : []).forEach(p => push(p && p.answer));
+  } else {
+    push(_serializeTemplateForFeedback(templateType, data));
+  }
+  push(data.connections);
+  return parts.join(' ').trim();
+}
+
+const _NT_FILLER_PHRASE_RE = /^(?:idk|i\s*don'?t\s*know|i\s*dont\s*know|dunno|no\s*idea|i\s*have\s*no\s*idea|not\s*sure|nothing|none|n\/?a|nope|nah|pass|skip|blank|whatever|idk\s*bro|idk\s*tbh|ok|okay|k|yes|no|yep|hi|hello|test|testing|asdf+|qwerty+|zxcv+|blah+|lol|lmao|bruh|hmm+|[\W_]+)$/i;
+const _NT_FILLER_TOKEN_RE = /^(?:idk|dunno|nothing|none|n\/?a|nope|nah|pass|skip|blank|whatever|ok|okay|k|yes|no|yep|hi|hello|test|testing|asdf+|qwerty+|zxcv+|blah+|lol|lmao|bruh|hmm+|[\W_]+)$/i;
+
+function _notesIsNonEffort(text) {
+  const raw = String(text == null ? '' : text).trim();
+  if (!raw) return true;
+  const nonAsciiLetters = (raw.match(/\p{L}/gu) || []).filter(ch => ch.charCodeAt(0) > 0x7f).length;
+  if (nonAsciiLetters >= 3) return false;
+  const cleanedPhrase = raw.replace(/[.!?,\-_;:]+$/g, '').trim();
+  if (!cleanedPhrase) return true;
+  if (_NT_FILLER_PHRASE_RE.test(cleanedPhrase)) return true;
+  const nonSpace = raw.replace(/\s+/g, '');
+  if (/(.)\1{5,}/.test(nonSpace) && new Set(nonSpace.toLowerCase()).size <= 2) return true;
+  const tokens = raw.split(/\s+/).filter(Boolean);
+  if (tokens.length > 0 && tokens.length <= 8 && tokens.every(tok => _NT_FILLER_TOKEN_RE.test(tok.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '') || tok))) {
+    return true;
+  }
+  const asciiLetters = (raw.match(/[a-zA-Z]/g) || []).length;
+  const digits = (raw.match(/\d/g) || []).length;
+  if (asciiLetters < 3 && digits < 2) return true;
+  const alphaWords = raw.toLowerCase().match(/[a-z]+/g) || [];
+  if (alphaWords.length > 0 && digits === 0 && alphaWords.every(w => w.length >= 6 && !/[aeiouy]/.test(w))) {
+    return true;
+  }
+  return false;
+}
+
 // Detect whether the student filled in enough to warrant feedback. Returns
 // { ok: bool, reason: string } — if not ok, we skip the AI call entirely.
 function _checkTemplateReadyForFeedback(templateType, data) {
@@ -357,6 +421,10 @@ function _checkTemplateReadyForFeedback(templateType, data) {
   } else if (templateType === 'q-and-a') {
     const complete = (Array.isArray(data.pairs) ? data.pairs : []).filter(p => p && (p.question || '').trim() && (p.answer || '').trim());
     if (complete.length < 2) return { ok: false, reason: 'qanda_needs_pairs' };
+  }
+  const studentProse = _extractStudentAuthoredNoteProse(templateType, data);
+  if (_notesIsNonEffort(studentProse)) {
+    return { ok: false, reason: 'non_effort' };
   }
   return { ok: true, reason: '' };
 }
@@ -403,6 +471,8 @@ You are NOT a grader. The student does not see a numeric score. You provide rubr
 
 UDL CONVENTIONS POLICY: Apply 0% weight and 0% penalty for spelling, grammar, punctuation, capitalization, or writing mechanics. Focus exclusively on conceptual understanding, evidence, synthesis, and connections.
 
+SEPARATE SCORE FROM TONE: Keep your written strength and growthNudge warm, encouraging, and strengths-first. However, calibrate the internal JSON rubric scores strictly on actual conceptual evidence — do NOT inflate completion, quality, or alignment out of politeness. If the student copied source text without quotation marks or own-words synthesis (excluding intentional quote columns in Double-Entry Journals or Favorite Line boxes), score quality <= 4 and nudge them toward summarizing in their own words. If they cite a paragraph number that does not exist in the supplied source text, score alignment <= 1.
+
 Quality dimensions for ${templateLabel}:
 ${meta.strengthsFocus.map(s => `- ${s}`).join('\n')}
 
@@ -432,13 +502,15 @@ Return ONLY JSON:
 // XP calc: completion floor + quality ceiling + source bonus + first-time bonus.
 // Returns the candidate "current score" to pass to handleScoreUpdate (which
 // awards only the delta above the student's previous best on this resource).
-function _calculateNotesXPScore(rubric, isFirstTime) {
+function _calculateNotesXPScore(rubric, isFirstTime, opts) {
   if (!rubric) return 0;
   const completion = Math.max(0, Math.min(3, Math.round(rubric.completion || 0)));
   const quality = Math.max(0, Math.min(15, Math.round(rubric.quality || 0)));
   const alignment = Math.max(0, Math.min(5, Math.round(rubric.alignment || 0)));
-  const firstTime = isFirstTime ? 5 : 0;
-  return completion + quality + alignment + firstTime;
+  const base = completion + quality + alignment;
+  const blockFirstTime = base === 0 || !!(opts && opts.verbatimCopyWarning);
+  const firstTime = (isFirstTime && !blockFirstTime) ? 5 : 0;
+  return base + firstTime;
 }
 
 function _normalizeNotesFeedback(value) {
@@ -455,16 +527,76 @@ function _normalizeNotesFeedback(value) {
 
 const _NT_STOP_WORDS = new Set(['about', 'above', 'after', 'again', 'against', 'because', 'before', 'between', 'could', 'during', 'every', 'first', 'found', 'great', 'large', 'might', 'never', 'other', 'place', 'point', 'right', 'should', 'since', 'small', 'still', 'study', 'their', 'there', 'these', 'thing', 'think', 'those', 'three', 'through', 'under', 'where', 'which', 'while', 'without', 'world', 'would', 'write']);
 
+function _notesDetectCopyOverlap(templateType, data, sourceText) {
+  const src = String(sourceText || '').trim();
+  const prose = _extractStudentAuthoredNoteProse(templateType, data || {});
+  if (!src || !prose) {
+    return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0, unquotedWordCount: 0 };
+  }
+  const unquoted = prose
+    .replace(/"[^"\n]{3,}"/g, ' ')
+    .replace(/\u201c[^\u201d\n]{3,}\u201d/g, ' ')
+    .replace(/(^|\s)'[^'\n]{15,}'(?=\s|[.,;!?]|$)/g, ' ');
+  const tokenize = (s) => (String(s || '').toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) || []);
+  const srcWords = tokenize(src);
+  const stuWords = tokenize(unquoted);
+  if (srcWords.length < 10 || stuWords.length < 10) {
+    return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0, unquotedWordCount: stuWords.length };
+  }
+  const K = 5;
+  const srcShingles = new Set();
+  for (let i = 0; i <= srcWords.length - K; i++) {
+    srcShingles.add(srcWords.slice(i, i + K).join(' '));
+  }
+  const totalShingles = Math.max(0, stuWords.length - K + 1);
+  if (totalShingles === 0) {
+    return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0, unquotedWordCount: stuWords.length };
+  }
+  let matchedShingles = 0;
+  let currentRun = 0;
+  let bestRun = 0;
+  for (let i = 0; i <= stuWords.length - K; i++) {
+    const sh = stuWords.slice(i, i + K).join(' ');
+    if (srcShingles.has(sh)) {
+      matchedShingles += 1;
+      currentRun += 1;
+      if (currentRun > bestRun) bestRun = currentRun;
+    } else {
+      currentRun = 0;
+    }
+  }
+  const overlapRatio = matchedShingles / totalShingles;
+  const maxConsecutiveCopied = bestRun > 0 ? bestRun + K - 1 : 0;
+  const isExcessiveCopy = stuWords.length >= 10 && (overlapRatio >= 0.55 || maxConsecutiveCopied >= 18);
+  return {
+    isExcessiveCopy,
+    overlapRatio: Number(overlapRatio.toFixed(3)),
+    maxConsecutiveCopied,
+    unquotedWordCount: stuWords.length
+  };
+}
+
 function _notesAnalyzeSourceGrounding(templateType, data, sourceText) {
   const noteText = _serializeTemplateForFeedback(templateType, data || {});
   const src = String(sourceText || '');
   const normSrc = src.toLowerCase().replace(/\s+/g, ' ');
+  const rawParas = src.trim() ? src.trim().split(/\n\s*\n+/).filter(p => p.trim().length > 0) : [];
+  const sourceParagraphCount = rawParas.length === 1 && src.includes('\n')
+    ? src.trim().split(/\n+/).filter(p => p.trim().length > 0).length
+    : rawParas.length;
   const citedParagraphs = [];
+  const outOfRangeParagraphs = [];
   const pRe = /\[?(?:\u00b6|para(?:graph)?\.?\s*)(\d{1,3})\]?/gi;
   let pm;
   while ((pm = pRe.exec(noteText)) !== null) {
     const num = Number(pm[1]);
-    if (num > 0 && citedParagraphs.indexOf(num) === -1) citedParagraphs.push(num);
+    if (num > 0) {
+      if (sourceParagraphCount > 0 && num > sourceParagraphCount) {
+        if (outOfRangeParagraphs.indexOf(num) === -1) outOfRangeParagraphs.push(num);
+      } else if (citedParagraphs.indexOf(num) === -1) {
+        citedParagraphs.push(num);
+      }
+    }
   }
   const matchedQuotes = [];
   const qRe = /["\u201c]([^"\u201d\n]{8,220})["\u201d]/g;
@@ -489,11 +621,45 @@ function _notesAnalyzeSourceGrounding(templateType, data, sourceText) {
       }
     }
   }
+  const copyOverlap = _notesDetectCopyOverlap(templateType, data || {}, src);
   return {
     citedParagraphs,
+    outOfRangeParagraphs,
+    sourceParagraphCount,
     matchedQuotes: matchedQuotes.slice(0, 4),
     matchedLessonTerms,
-    hasGroundedEvidence: citedParagraphs.length > 0 || matchedQuotes.length > 0 || matchedLessonTerms.length >= 2
+    copyOverlap,
+    verbatimCopyWarning: copyOverlap.isExcessiveCopy,
+    hasGroundedEvidence: !copyOverlap.isExcessiveCopy && (citedParagraphs.length > 0 || matchedQuotes.length > 0 || matchedLessonTerms.length >= 2)
+  };
+}
+
+function _lockNotesFeedback(rawFeedback, opts) {
+  const normalized = _normalizeNotesFeedback(rawFeedback);
+  if (!normalized) return null;
+  const cfg = (opts && typeof opts === 'object') ? opts : {};
+  const grounding = _notesAnalyzeSourceGrounding(cfg.templateType || 'cornell-notes', cfg.data || {}, cfg.sourceText || '');
+  const rubric = { ...normalized.rubric };
+  const capsApplied = [];
+  let growthNudge = normalized.growthNudge;
+  if (grounding.verbatimCopyWarning) {
+    if (rubric.quality > 4) rubric.quality = 4;
+    capsApplied.push('verbatim_source_copy_cap');
+    if (!/own words|paraphras|quotation marks|quote/i.test(growthNudge)) {
+      growthNudge = (growthNudge + ' Next time, try putting the lesson ideas into your own words or using quotation marks around borrowed lines.').slice(0, 1200);
+    }
+  }
+  if (grounding.outOfRangeParagraphs.length > 0) {
+    if (rubric.alignment > 1) rubric.alignment = 1;
+    capsApplied.push('out_of_range_citation_cap');
+  }
+  return {
+    ...normalized,
+    growthNudge,
+    rubric,
+    grounding,
+    verbatimCopyWarning: grounding.verbatimCopyWarning,
+    capsApplied
   };
 }
 
@@ -539,7 +705,7 @@ const _NotesFeedbackPanel = ({ feedback, xpEarned, onDismiss, t, earlierDraft, e
               <div className="text-sm text-slate-700 leading-relaxed">{bt(feedback.sourceAlignment.message)}</div>
             </div>
           ) : null}
-          {feedback.grounding && (feedback.grounding.hasGroundedEvidence || (feedback.grounding.citedParagraphs && feedback.grounding.citedParagraphs.length > 0)) ? (
+          {feedback.grounding && !feedback.verbatimCopyWarning && (feedback.grounding.hasGroundedEvidence || (feedback.grounding.citedParagraphs && feedback.grounding.citedParagraphs.length > 0)) ? (
             <div data-notes-grounding-badge className="flex flex-wrap items-center gap-1.5 rounded-md border border-teal-200 bg-teal-50/80 px-3 py-2 text-xs text-teal-900">
               <span className="font-bold">✓ {t('notes_feedback.source_grounded') || 'Grounded in lesson text'}</span>
               {Array.isArray(feedback.grounding.citedParagraphs) && feedback.grounding.citedParagraphs.length > 0 && (
@@ -556,6 +722,22 @@ const _NotesFeedbackPanel = ({ feedback, xpEarned, onDismiss, t, earlierDraft, e
                 <span className="text-teal-800">
                   Terms: {feedback.grounding.matchedLessonTerms.slice(0, 5).join(', ')}
                 </span>
+              )}
+            </div>
+          ) : null}
+          {(feedback.verbatimCopyWarning || (Array.isArray(feedback.grounding?.outOfRangeParagraphs) && feedback.grounding.outOfRangeParagraphs.length > 0)) ? (
+            <div data-testid="notes-feedback-integrity-notice" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 space-y-1">
+              {feedback.verbatimCopyWarning && (
+                <div>
+                  <span className="font-bold">⚠️ Originality check:</span>{' '}
+                  {_noteText(t, 'notes_feedback.verbatim_copy_notice', 'A large share of your notes matches the source text word-for-word without quotation marks. Summarize key ideas in your own words (or put quotes in quotation marks) to earn full note quality XP.')}
+                </div>
+              )}
+              {Array.isArray(feedback.grounding?.outOfRangeParagraphs) && feedback.grounding.outOfRangeParagraphs.length > 0 && (
+                <div>
+                  <span className="font-bold">⚠️ Citation check:</span>{' '}
+                  {`Paragraph reference${feedback.grounding.outOfRangeParagraphs.length === 1 ? '' : 's'} ${feedback.grounding.outOfRangeParagraphs.map(n => `¶${n}`).join(', ')} could not be matched to the supplied source text.`}
+                </div>
               )}
             </div>
           ) : null}
@@ -618,6 +800,7 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
         double_entry_needs_response: t('notes_feedback.double_entry_needs_response') || 'Respond to at least one quote before asking for feedback.',
         guided_needs_blanks: t('notes_feedback.guided_needs_blanks') || 'Fill in at least half the blanks (or add your own notes) before asking for feedback.',
         qanda_needs_pairs: t('notes_feedback.qanda_needs_pairs') || 'Write at least 2 complete question-and-answer pairs before asking for feedback.',
+        non_effort: _noteText(props.t, 'notes_feedback.non_effort', 'Add a few real ideas from the lesson in your own words before asking for feedback.'),
         empty: t('notes_feedback.empty') || 'Fill in some of the template before asking for feedback.',
       })[ready.reason] || (t('notes_feedback.empty') || 'Fill in some of the template before asking for feedback.');
       addToast(reasonMsg, 'info');
@@ -663,16 +846,15 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
     try {
       const prompt = _buildNotesFeedbackPrompt(templateType, data, inputText);
       const raw = await callGemini(prompt, true);
-      const parsed = _normalizeNotesFeedback(JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
-      if (!parsed) throw new Error('Notes feedback did not include usable strengths and next steps');
+      const locked = _lockNotesFeedback(JSON.parse((window.__alloUtils && window.__alloUtils.cleanJson ? window.__alloUtils.cleanJson(raw) : raw), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), { templateType, data, sourceText: inputText });
+      if (!locked) throw new Error('Notes feedback did not include usable strengths and next steps');
       if (!requestIsCurrent()) return;
-      const grounding = _notesAnalyzeSourceGrounding(templateType, data, inputText);
-      props.handleNoteUpdate?.('feedback', { ...parsed, grounding, sourceScope:request.sourceScope, draftFingerprint: request.draft, createdAt:new Date().toISOString() });
+      props.handleNoteUpdate?.('feedback', { ...locked, sourceScope:request.sourceScope, draftFingerprint: request.draft, createdAt:new Date().toISOString() });
       // XP wiring — first-time bonus uses the resource's prior max via the
       // handleScoreUpdate delta calc, but we also check whether THIS template
       // type has any feedback history yet for the +5 first-time bonus.
       const isFirstTime = !((generatedContent && generatedContent.data && generatedContent.data.feedbackCount) || 0);
-      const score = _calculateNotesXPScore(parsed.rubric, isFirstTime);
+      const score = _calculateNotesXPScore(locked.rubric, isFirstTime, { verbatimCopyWarning: locked.verbatimCopyWarning });
       const resourceId = (generatedContent && generatedContent.id) || null;
       const activityName = ({
         'cornell-notes': 'Cornell Notes Feedback',
@@ -702,7 +884,7 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
     } catch (e) {
       if (!requestIsCurrent()) return;
       console.warn('[NotesFeedback] failed', e);
-      addToast(t('notes_feedback.error') || 'Could not generate feedback right now. Try again in a moment.', 'error');
+      addToast(_noteText(props.t, 'notes_feedback.error', 'Could not generate feedback right now. Try again in a moment.'), 'error');
     } finally {
       if (mounted.current && feedbackRequest.current === request.serial) setIsLoading(false);
     }
@@ -2251,9 +2433,23 @@ function _notebookEntryPrintHtml(entry, t) {
   } else if (kind === 'anchor-chart') {
     body += list(data.sections).map((s) => '<h3>' + _ntEsc(_ntStr(s.label)) + '</h3>' + items(list(s.bullets).map(_ntStr).filter((b) => b.trim()), 'ul')).join('');
   } else if (kind === 'memory-aid') {
-    body += list(data.cards).map((c) => '<h3>' + _ntEsc(_ntStr(c.target)) + '</h3>' + para(c.studentDraft)).join('');
+    body += list(data.cards).map((c) => {
+      const cueTxt = _ntStr(c.customCue || c.cue || c.mnemonic || '').trim();
+      const facts = list(c.essentialFacts).map(_ntStr).filter((f) => f.trim());
+      return '<h3>' + _ntEsc(_ntStr(c.target)) + '</h3>'
+        + (cueTxt ? '<p class="guide"><strong>Cue:</strong> ' + _ntEsc(cueTxt) + '</p>' : '')
+        + (facts.length ? items(facts, 'ul') : '')
+        + (_ntStr(c.mapping).trim() ? para(c.mapping) : '')
+        + (_ntStr(c.studentDraft).trim() ? field('My recall / notes', c.studentDraft) : '');
+    }).join('');
   } else if (kind === 'applied-challenge') {
-    body += para(data.brief && data.brief.drivingQuestion) + para(data.workspace && data.workspace.response);
+    const criteria = list(data.brief && data.brief.criteria).map(_ntStr).filter((x) => x.trim());
+    const ledger = list(data.workspace && data.workspace.ledger).filter(Boolean);
+    body += (data.brief && _ntStr(data.brief.drivingQuestion).trim() ? field('Driving Question', data.brief.drivingQuestion) : '')
+      + (data.brief && _ntStr(data.brief.context).trim() ? field('Context', data.brief.context) : '')
+      + (criteria.length ? '<h3>Criteria</h3>' + items(criteria, 'ul') : '')
+      + (ledger.length ? '<h3>Evidence Ledger</h3><table><thead><tr><th scope="col">Claim</th><th scope="col">Evidence</th><th scope="col">Tradeoff</th></tr></thead><tbody>' + ledger.map((row) => '<tr><td>' + _ntEsc(_ntStr(row.claim)) + '</td><td>' + _ntEsc(_ntStr(row.evidence || row.fact)) + '</td><td>' + _ntEsc(_ntStr(row.tradeoff)) + '</td></tr>').join('') + '</tbody></table>' : '')
+      + field('My Response', data.workspace && data.workspace.response);
   }
   if (_ntStr(data.connections).trim()) body += field(_ntEsc(_noteText(t, 'notes_connections.title', 'Connections & Memory Hooks')), data.connections);
   return '<section class="entry"><div class="kind">' + _ntEsc(meta.label) + '</div><h2>' + _ntEsc(_entryTitle(entry)) + '</h2>' + body + '</section>';
@@ -2262,7 +2458,7 @@ function _notebookPrintDocument(entries, t) {
   const title = _ntEsc(_noteText(t, 'notebook.print_doc_title', 'My Notebook'));
   const lang = (typeof document !== 'undefined' && String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')) || 'en';
   const dir = typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '';
-  return '<!doctype html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + title + '</title>'
+  return '<!doctype html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + title + '</title>'
     + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font:14px/1.5 system-ui,sans-serif;color:#111;background:#fff;margin:24px}h1{font-size:22px}h2{font-size:18px;margin:4px 0 8px}h3{font-size:14px;margin:12px 0 4px}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#334155}.meta{color:#334155}.txt{white-space:pre-wrap;margin:0}.empty{color:#475569;margin:0}.guide{color:#334155;font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid #111;padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%}th,td{border:1px solid #64748b;padding:6px;vertical-align:top;text-align:start;white-space:pre-wrap}.entry{border-top:2px solid #333;padding-top:12px;margin-top:20px;break-inside:auto}.entry+.entry{break-before:page}</style>'
     + '</head><body><main><h1>' + title + '</h1>' + entries.map((e) => _notebookEntryPrintHtml(e, t)).join('')
     + '</main></body></html>';
@@ -2280,7 +2476,7 @@ function _notebookStudyPacketHtml(entries, opts) {
   const lang = (typeof document !== 'undefined' && String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')) || 'en';
   const dir = typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '';
   let dateLabel = '';
-  try { dateLabel = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { dateLabel = ''; }
+  try { dateLabel = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { dateLabel = ''; }
 
   const renderEntryWithCoaching = (entry) => {
     const baseHtml = _notebookEntryPrintHtml(entry, t);
@@ -2290,7 +2486,7 @@ function _notebookStudyPacketHtml(entries, opts) {
       ? '<div class="coach">'
         + (fb.strength ? '<p><strong>What you did well:</strong> ' + _ntEsc(fb.strength) + '</p>' : '')
         + (fb.growthNudge ? '<p><strong>Next step:</strong> ' + _ntEsc(fb.growthNudge) + '</p>' : '')
-        + (fb.grounding && fb.grounding.hasGroundedEvidence ? '<p class="ground">&#10003; Grounded in lesson text' + (Array.isArray(fb.grounding.citedParagraphs) && fb.grounding.citedParagraphs.length ? ' (' + fb.grounding.citedParagraphs.map(n => '&#182;' + n).join(', ') + ')' : '') + '</p>' : '')
+        + (fb.grounding && fb.grounding.hasGroundedEvidence ? '<p class="ground">&#10003; Grounded in lesson text' + (Array.isArray(fb.grounding.citedParagraphs) && fb.grounding.citedParagraphs.length ? ' (' + fb.grounding.citedParagraphs.map(n => '&#182;' + _ntEsc(n)).join(', ') + ')' : '') + '</p>' : '')
         + '</div>'
       : '';
     const comments = teacherCommentsById && entry && entry.id && Array.isArray(teacherCommentsById[entry.id]) ? teacherCommentsById[entry.id] : [];
@@ -2315,11 +2511,11 @@ function _notebookStudyPacketHtml(entries, opts) {
   const pal = palettes[readingTheme] || { bg: '#ffffff', fg: '#0f172a', cardBg: '#ffffff', thBg: '#f1f5f9', border: '#cbd5e1', accent: '#4338ca', title: '#1e1b4b', h3: '#334155', muted: '#475569', coachBg: '#ecfdf5', coachBorder: '#a7f3d0', coachFg: '#065f46', ground: '#0f766e', noteBg: '#fffbeb', noteBorder: '#fde68a', noteFg: '#78350f', scheme: 'light' };
   const bw = readingTheme === 'highContrast' ? '2px' : '1px';
 
-  return '<!DOCTYPE html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+  return '<!DOCTYPE html><html lang="' + lang + '"' + dir + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
     + '<meta name="referrer" content="no-referrer">'
     + '<title>' + title + '</title>'
-    + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font:14px/1.55 system-ui,-apple-system,sans-serif;color:' + pal.fg + ';max-width:840px;margin:0 auto;padding:24px;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:18px}h1{font-size:22px;margin:0 0 4px;color:' + pal.title + '}.sub{font-size:12px;color:' + pal.muted + ';margin:0}h2{font-size:17px;margin:4px 0 8px;color:' + pal.fg + '}h3{font-size:13px;margin:12px 0 4px;color:' + pal.h3 + '}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.accent + ';font-weight:700}.meta{color:' + pal.muted + ';font-size:12px}.txt{white-space:pre-wrap;margin:0}.empty{color:' + pal.muted + ';margin:0}.guide{color:' + pal.muted + ';font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid ' + pal.fg + ';padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:' + bw + ' solid ' + pal.border + ';padding:7px;vertical-align:top;text-align:start;white-space:pre-wrap}thead th{background:' + pal.thBg + ';color:' + pal.fg + '}.entry{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:18px;break-inside:avoid}.entry+.entry{break-before:page}.coach{margin-top:10px;padding:8px 10px;border-radius:8px;background:' + pal.coachBg + ';border:' + bw + ' solid ' + pal.coachBorder + ';font-size:12px;color:' + pal.coachFg + '}.coach p{margin:3px 0}.ground{color:' + pal.ground + ';font-weight:700}.tnotes{margin-top:8px;padding:8px 10px;border-radius:8px;background:' + pal.noteBg + ';border:' + bw + ' solid ' + pal.noteBorder + ';font-size:12px;color:' + pal.noteFg + '}.tnotes ul{margin:4px 0 0;padding-left:18px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#fff;color:#0f172a}header{border-bottom-color:#4338ca}h1{color:#1e1b4b}h2{color:#0f172a}h3{color:#334155}.kind{color:#4338ca}.entry{background:#fff;border:1px solid #cbd5e1}thead th{background:#f1f5f9;color:#0f172a}.coach{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}.tnotes{background:#fffbeb;border:1px solid #fde68a;color:#78350f}.sub,.meta,.empty,.guide,footer{color:#475569}}</style>'
+    + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font:14px/1.55 system-ui,-apple-system,sans-serif;color:' + pal.fg + ';max-width:840px;margin:0 auto;padding:24px;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:18px}h1{font-size:22px;margin:0 0 4px;color:' + pal.title + '}.sub{font-size:12px;color:' + pal.muted + ';margin:0}h2{font-size:17px;margin:4px 0 8px;color:' + pal.fg + '}h3{font-size:13px;margin:12px 0 4px;color:' + pal.h3 + '}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.accent + ';font-weight:700}.meta{color:' + pal.muted + ';font-size:12px}.txt{white-space:pre-wrap;margin:0}.empty{color:' + pal.muted + ';margin:0}.guide{color:' + pal.muted + ';font-style:italic;margin-bottom:4px;white-space:pre-wrap}.blank{border-bottom:1px solid ' + pal.fg + ';padding:0 4px;font-weight:600}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:' + bw + ' solid ' + pal.border + ';padding:7px;vertical-align:top;text-align:start;white-space:pre-wrap}thead th{background:' + pal.thBg + ';color:' + pal.fg + '}.entry{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:18px;break-inside:avoid}.entry+.entry{break-before:page}.coach{margin-top:10px;padding:8px 10px;border-radius:8px;background:' + pal.coachBg + ';border:' + bw + ' solid ' + pal.coachBorder + ';font-size:12px;color:' + pal.coachFg + '}.coach p{margin:3px 0}.ground{color:' + pal.ground + ';font-weight:700}.tnotes{margin-top:8px;padding:8px 10px;border-radius:8px;background:' + pal.noteBg + ';border:' + bw + ' solid ' + pal.noteBorder + ';font-size:12px;color:' + pal.noteFg + '}.tnotes ul{margin:4px 0 0;padding-inline-start:18px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#fff !important;color:#0f172a !important}header{border-bottom-color:#4338ca !important}h1{color:#1e1b4b !important}h2{color:#0f172a !important}h3{color:#334155 !important}.kind{color:#4338ca !important}.blank{border-bottom-color:#0f172a !important}.entry{background:#fff !important;border:1px solid #cbd5e1 !important}th,td{border:1px solid #cbd5e1 !important;color:#0f172a !important}thead th{background:#f1f5f9 !important;color:#0f172a !important}.coach{background:#ecfdf5 !important;border:1px solid #a7f3d0 !important;color:#065f46 !important}.ground{color:#0f766e !important}.tnotes{background:#fffbeb !important;border:1px solid #fde68a !important;color:#78350f !important}.sub,.meta,.empty,.guide,footer{color:#475569 !important}}</style>'
     + '</head><body><header><h1>&#128211; ' + title + '</h1><p class="sub">'
     + (studentName ? '<strong>Student:</strong> ' + _ntEsc(studentName) + ' &bull; ' : '')
     + list.length + ' ' + (list.length === 1 ? 'entry' : 'entries')
@@ -2334,7 +2530,14 @@ if (typeof window !== 'undefined') {
   window.AlloModules.NoteTakingHelpers = {
     analyzeSourceGrounding: _notesAnalyzeSourceGrounding,
     buildStudyPacketHtml: _notebookStudyPacketHtml,
-    buildNotesFeedbackPrompt: _buildNotesFeedbackPrompt
+    buildNotesFeedbackPrompt: _buildNotesFeedbackPrompt,
+    extractStudentAuthoredProse: _extractStudentAuthoredNoteProse,
+    isNonEffort: _notesIsNonEffort,
+    checkTemplateReadyForFeedback: _checkTemplateReadyForFeedback,
+    detectCopyOverlap: _notesDetectCopyOverlap,
+    normalizeNotesFeedback: _normalizeNotesFeedback,
+    lockNotesFeedback: _lockNotesFeedback,
+    calculateNotesXPScore: _calculateNotesXPScore
   };
 }
 
@@ -2643,7 +2846,16 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       const html = _notebookPrintDocument(filtered, t);
       const popup = window.open('', '_blank');
       if (!popup || !popup.document) {
-        addToast(_noteText(t, 'notebook.print_popup_blocked', 'The print window was blocked. Allow pop-ups for this page, then try again.'), 'error');
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `notebook-print-${new Date().toISOString().split('T')[0]}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        addToast(_noteText(t, 'notebook.print_fallback_downloaded', 'Pop-up blocked — downloaded printable notebook HTML instead.'), 'info');
         return;
       }
       try { popup.opener = null; } catch (_) {}

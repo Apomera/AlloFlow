@@ -1304,9 +1304,11 @@
         click: function () {
           exVisible = !exVisible;
           exBox.hidden = !exVisible;
+          exBox.setAttribute('role', 'status');
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? (L.cir_ex_hide || 'Hide worked example') : (L.cir_ex_show || 'See worked example');
-          if (exVisible && ctx.support) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: L.cir_ex_show || 'See worked example',
@@ -1339,7 +1341,17 @@
               if (locked || (!isCheck && triedMc[ci])) return;
               showMsg('');
               if (isCheck) {
-                var r = ctx.answer(ch);
+                var subVal = String(ch == null ? '' : ch).trim();
+                if (subVal.length > 72) {
+                  var lc = subVal.toLowerCase();
+                  var f = function (s, seed) {
+                    var h = seed >>> 0;
+                    for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                    return ('00000000' + h.toString(16)).slice(-8);
+                  };
+                  subVal = 'h:' + f(lc, 2166136261) + f('s2|' + lc, 3735928559);
+                }
+                var r = ctx.answer(subVal);
                 if (r === 'recorded' || r === 'correct' || r === 'missed') {
                   locked = true;
                   mcButtons.forEach(function (x) { x.disabled = true; });
@@ -1465,7 +1477,18 @@
         return { correct: Math.abs(g - w) <= tol, digitsCorrect: null, digitsPossible: null };
       }
     }
-    return { correct: got.toLowerCase() === want.toLowerCase(), digitsCorrect: null, digitsPossible: null };
+    var wantLc = want.toLowerCase();
+    var gotLc = got.toLowerCase();
+    if (gotLc === wantLc) return { correct: true, digitsCorrect: null, digitsPossible: null };
+    if (gotLc.indexOf('h:') === 0) {
+      var f = function (s, seed) {
+        var h = seed >>> 0;
+        for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+        return ('00000000' + h.toString(16)).slice(-8);
+      };
+      return { correct: gotLc === ('h:' + f(wantLc, 2166136261) + f('s2|' + wantLc, 3735928559)), digitsCorrect: null, digitsPossible: null };
+    }
+    return { correct: false, digitsCorrect: null, digitsPossible: null };
   }
 
   // ---------------------------------------------------------------------------
@@ -1708,9 +1731,11 @@
         click: function () {
           exVisible = !exVisible;
           exBox.hidden = !exVisible;
+          exBox.setAttribute('role', 'status');
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? (L.dat_ex_hide || 'Hide worked example') : (L.dat_ex_show || 'See worked example');
-          if (exVisible && ctx.support) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: L.dat_ex_show || 'See worked example',
@@ -1736,7 +1761,17 @@
               if (locked || (!isCheck && triedMc[ci])) return;
               showMsg('');
               if (isCheck) {
-                var r = ctx.answer(ch);
+                var subVal = String(ch == null ? '' : ch).trim();
+                if (subVal.length > 72) {
+                  var lc = subVal.toLowerCase();
+                  var f = function (s, seed) {
+                    var h = seed >>> 0;
+                    for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                    return ('00000000' + h.toString(16)).slice(-8);
+                  };
+                  subVal = 'h:' + f(lc, 2166136261) + f('s2|' + lc, 3735928559);
+                }
+                var r = ctx.answer(subVal);
                 if (r === 'recorded' || r === 'correct' || r === 'missed') {
                   locked = true; mcButtons.forEach(function (x) { x.disabled = true; });
                 }
@@ -1864,7 +1899,18 @@
         return { correct: Math.abs(g - w) <= tol, digitsCorrect: null, digitsPossible: null };
       }
     }
-    return { correct: got.toLowerCase() === want.toLowerCase(), digitsCorrect: null, digitsPossible: null };
+    var wantLc = want.toLowerCase();
+    var gotLc = got.toLowerCase();
+    if (gotLc === wantLc) return { correct: true, digitsCorrect: null, digitsPossible: null };
+    if (gotLc.indexOf('h:') === 0) {
+      var f = function (s, seed) {
+        var h = seed >>> 0;
+        for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+        return ('00000000' + h.toString(16)).slice(-8);
+      };
+      return { correct: gotLc === ('h:' + f(wantLc, 2166136261) + f('s2|' + wantLc, 3735928559)), digitsCorrect: null, digitsPossible: null };
+    }
+    return { correct: false, digitsCorrect: null, digitsPossible: null };
   }
 
   // ---------------------------------------------------------------------------
@@ -1917,9 +1963,11 @@
         click: function () {
           exVisible = !exVisible;
           exBox.hidden = !exVisible;
+          exBox.setAttribute('role', 'status');
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? (L.geo_ex_hide || 'Hide worked example') : (L.geo_ex_show || 'See worked example');
-          if (exVisible && ctx.support) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: L.geo_ex_show || 'See worked example',
@@ -2061,7 +2109,7 @@
             var m = measure();
             if (m.area <= 0) { showMsg(L.geo_empty_grid || 'Shade at least 1 tile first.'); return; }
             showMsg('');
-            var resp = 'a=' + m.area + ';p=' + m.perimeter;
+            var resp = 'a=' + m.area + ';p=' + m.perimeter + ';c=' + (m.contiguous ? 1 : 0);
             if (isCheck) {
               var res = ctx.answer(resp);
               if (res === 'recorded' || res === 'correct' || res === 'missed') {
@@ -2214,6 +2262,12 @@
       stageBox.appendChild(degLabel);
 
       var angleClassOf = function (d) { return d === 180 ? 'straight' : d === 90 ? 'right' : d < 90 ? 'acute' : 'obtuse'; };
+      var angleVisualDesc = function (d) {
+        if (d === 180) return 'Horizontal base ray points toward 3 o\u2019clock and top ray points directly toward 9 o\u2019clock in a flat line opposite the base ray, with a dashed vertical 90-degree reference line pointing upward.';
+        if (d === 90) return 'Horizontal base ray points toward 3 o\u2019clock and top ray points directly upward (12 o\u2019clock), aligned with the dashed vertical 90-degree reference line.';
+        if (d < 90) return 'Horizontal base ray points toward 3 o\u2019clock and top ray tilts upward toward 1 to 2 o\u2019clock, narrower than the dashed vertical 90-degree reference line.';
+        return 'Horizontal base ray points toward 3 o\u2019clock and top ray tilts upward toward 10 to 11 o\u2019clock, wider than the dashed vertical 90-degree reference line.';
+      };
       // 2026-11-29: in "build this angle" the measured angle IS the answer, so the badge, the readout and the picture's
       // label no longer say it while the ray is being turned (before, a check hid it only when the prompt said
       // "estimate", and practice never did). A check never shows it. Practice shows it from the first press of
@@ -2227,7 +2281,7 @@
           if (hideBuildDeg) {
             degLabel.hidden = true;
             degLabel.textContent = '';
-            stageBox.setAttribute('aria-label', 'Angle diagram with a horizontal base ray, a movable top ray, and a dashed 90-degree reference corner.');
+            stageBox.setAttribute('aria-label', 'Angle diagram. ' + angleVisualDesc(deg));
             var turnLine = isCheck
               ? 'Rotate the ray to match the target angle.'
               : (L.geo_angle_after_check || 'Rotate the ray to match the target angle. The measure shows after you press Check work.');
@@ -2246,7 +2300,7 @@
         } else {
           degLabel.hidden = true;
           degLabel.textContent = '';
-          stageBox.setAttribute('aria-label', 'Angle diagram showing a horizontal base ray and a rotated ray from the vertex, with a dashed 90-degree reference corner.');
+          stageBox.setAttribute('aria-label', 'Angle diagram. ' + angleVisualDesc(deg));
           readout.textContent = 'Observe the angle opening and choose acute, right, obtuse, or straight.';
         }
         if (decBtn) decBtn.disabled = locked || deg <= 5;
@@ -2261,8 +2315,21 @@
       if (isBuild) {
         var stepAngle = function (delta, btn, fallbackBtn) {
           if (locked) return;
+          var prev = deg;
           deg = Math.max(5, Math.min(180, deg + delta));
+          var actualDelta = deg - prev;
           paintAngle();
+          if (typeof ctx.announce === 'function') {
+            var hideNow = isCheck || !angleChecked;
+            if (hideNow) {
+              var stepLabel = actualDelta === 0
+                ? 'Ray at limit.'
+                : ('Rotated ray ' + (actualDelta > 0 ? '+' : '') + actualDelta + ' degrees.');
+              ctx.announce(stepLabel + ' ' + angleVisualDesc(deg));
+            } else {
+              ctx.announce('Current angle: ' + deg + ' degrees.');
+            }
+          }
           if (btn && btn.disabled && fallbackBtn && !fallbackBtn.disabled && typeof fallbackBtn.focus === 'function') fallbackBtn.focus();
         };
         decBtn = el('button', { type: 'button', class: 'stem-btn-sm', 'data-geo-angle-dec': '15', on: { click: function () { stepAngle(-15, decBtn, incFineBtn); } }, text: '-15 deg' });
@@ -2382,7 +2449,10 @@
         locked = true;
         if (submitBtn) submitBtn.disabled = true;
         var allB = root.querySelectorAll('button');
-        for (var i = 0; i < allB.length; i++) allB[i].disabled = true;
+        for (var i = 0; i < allB.length; i++) {
+          if (allB[i].hasAttribute('data-read-aloud-btn') || allB[i].hasAttribute('data-geo-hint-btn') || allB[i].hasAttribute('data-geo-example-btn')) continue;
+          allB[i].disabled = true;
+        }
         if (typeof revealReadout === 'function') revealReadout();
       },
     };
@@ -2392,19 +2462,17 @@
     var want = String(answer == null ? '' : answer).trim().toLowerCase();
     var got = String(response == null ? '' : response).trim().toLowerCase();
     if (!want || !got) return { correct: false, digitsCorrect: null, digitsPossible: null };
-    if (want.indexOf('area:') === 0) {
+    if (want.indexOf('area:') === 0 || want.indexOf('perim:') === 0) {
       var aM = /a=([0-9.]+)/.exec(got);
       var pM = /p=([0-9.]+)/.exec(got);
+      var cM = /c=([01])/.exec(got);
       var wA = /area:([0-9.]+)/.exec(want);
       var wP = /perim:([0-9.]+)/.exec(want);
       var okA = !wA || (aM && Math.abs(Number(aM[1]) - Number(wA[1])) <= 0.01);
       var okP = !wP || (pM && Math.abs(Number(pM[1]) - Number(wP[1])) <= 0.01);
-      return { correct: !!(okA && okP), digitsCorrect: null, digitsPossible: null };
-    }
-    if (want.indexOf('perim:') === 0) {
-      var pOnly = /p=([0-9.]+)/.exec(got);
-      var wpOnly = /perim:([0-9.]+)/.exec(want);
-      return { correct: !!(pOnly && wpOnly && Math.abs(Number(pOnly[1]) - Number(wpOnly[1])) <= 0.01), digitsCorrect: null, digitsPossible: null };
+      var requireContig = !(item && item.requireContiguous === false) && (!item || item.geoMode === 'tiles');
+      var okContig = !requireContig || !(aM && Number(aM[1]) > 1 && cM && cM[1] === '0');
+      return { correct: !!(okA && okP && okContig), digitsCorrect: null, digitsPossible: null };
     }
     if (want.indexOf('deg=') === 0) {
       return { correct: got === want, digitsCorrect: null, digitsPossible: null };
@@ -2463,9 +2531,11 @@
         click: function () {
           exVisible = !exVisible;
           exBox.hidden = !exVisible;
+          exBox.setAttribute('role', 'status');
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? (L.frc_ex_hide || 'Hide worked example') : (L.frc_ex_show || 'See worked example');
-          if (exVisible && ctx.support) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: L.frc_ex_show || 'See worked example',
@@ -2501,7 +2571,7 @@
       stage.appendChild(visual);
       stage.appendChild(controlsGrid);
 
-      var paintLever = function (focusSelector) {
+      var paintLever = function (focusSelector, fallbackSelector) {
         var lT = leftMass * leftDist;
         var rT = rightMass * rightDist;
         var net = rT - lT;
@@ -2602,7 +2672,10 @@
             if (locked || leftMassLocked) return;
             leftMass = Math.max(1, Math.min(10, leftMass + delta));
             if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_lever'); }
-            paintLever(delta < 0 ? '[data-frc-mass-dec="L"]' : '[data-frc-mass-inc="L"]');
+            paintLever(
+              delta < 0 ? '[data-frc-mass-dec="L"]' : '[data-frc-mass-inc="L"]',
+              delta < 0 ? '[data-frc-mass-inc="L"]' : '[data-frc-mass-dec="L"]'
+            );
           },
           function (notch) {
             if (locked || leftDistLocked) return;
@@ -2616,7 +2689,10 @@
             if (locked || rightMassLocked) return;
             rightMass = Math.max(1, Math.min(10, rightMass + delta));
             if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_lever'); }
-            paintLever(delta < 0 ? '[data-frc-mass-dec="R"]' : '[data-frc-mass-inc="R"]');
+            paintLever(
+              delta < 0 ? '[data-frc-mass-dec="R"]' : '[data-frc-mass-inc="R"]',
+              delta < 0 ? '[data-frc-mass-inc="R"]' : '[data-frc-mass-dec="R"]'
+            );
           },
           function (notch) {
             if (locked || rightDistLocked) return;
@@ -2637,6 +2713,8 @@
 
         if (focusSelector) {
           var fNode = controlsGrid.querySelector(focusSelector);
+          if ((!fNode || fNode.disabled) && fallbackSelector) fNode = controlsGrid.querySelector(fallbackSelector);
+          if ((!fNode || fNode.disabled) && !locked) fNode = controlsGrid.querySelector('button:not([disabled])') || submitBtn;
           if (fNode && !fNode.disabled && typeof fNode.focus === 'function') fNode.focus();
         }
       };
@@ -2692,7 +2770,7 @@
       stage.appendChild(rampVisual);
       stage.appendChild(rampCtrls);
 
-      var paintRamp = function (focusSelector) {
+      var paintRamp = function (focusSelector, fallbackSelector) {
         var ima = Math.round((rampLen / rampHt) * 100) / 100;
         var eff = Math.round((loadForce / ima) * 100) / 100;
         var hideComputed = (qKind === 'numeric' || isCheck) && (!locked || isCheck);
@@ -2741,13 +2819,19 @@
           if (locked) return;
           rampLen = Math.max(Math.max(2, rampHt), Math.min(12, rampLen + d));
           if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_ramp'); }
-          paintRamp(d < 0 ? '[data-frc-ramp-dec="length"]' : '[data-frc-ramp-inc="length"]');
+          paintRamp(
+            d < 0 ? '[data-frc-ramp-dec="length"]' : '[data-frc-ramp-inc="length"]',
+            d < 0 ? '[data-frc-ramp-inc="length"]' : '[data-frc-ramp-dec="length"]'
+          );
         });
         addRampStepper('height', 'Ramp Height', rampHt, 1, Math.min(6, rampLen), function (d) {
           if (locked) return;
           rampHt = Math.max(1, Math.min(Math.min(6, rampLen), rampHt + d));
           if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_ramp'); }
-          paintRamp(d < 0 ? '[data-frc-ramp-dec="height"]' : '[data-frc-ramp-inc="height"]');
+          paintRamp(
+            d < 0 ? '[data-frc-ramp-dec="height"]' : '[data-frc-ramp-inc="height"]',
+            d < 0 ? '[data-frc-ramp-inc="height"]' : '[data-frc-ramp-dec="height"]'
+          );
         });
 
         if (hideComputed) {
@@ -2758,6 +2842,8 @@
 
         if (focusSelector) {
           var fNode = rampCtrls.querySelector(focusSelector);
+          if ((!fNode || fNode.disabled) && fallbackSelector) fNode = rampCtrls.querySelector(fallbackSelector);
+          if ((!fNode || fNode.disabled) && !locked) fNode = rampCtrls.querySelector('button:not([disabled])') || submitBtn;
           if (fNode && !fNode.disabled && typeof fNode.focus === 'function') fNode.focus();
         }
       };
@@ -2777,7 +2863,17 @@
                 if (locked || (!isCheck && triedMc[ci])) return;
                 showMsg('');
                 if (isCheck) {
-                  var r = ctx.answer(ch);
+                  var subVal = String(ch == null ? '' : ch).trim();
+                  if (subVal.length > 72) {
+                    var lc = subVal.toLowerCase();
+                    var f = function (s, seed) {
+                      var h = seed >>> 0;
+                      for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                      return ('00000000' + h.toString(16)).slice(-8);
+                    };
+                    subVal = 'h:' + f(lc, 2166136261) + f('s2|' + lc, 3735928559);
+                  }
+                  var r = ctx.answer(subVal);
                   if (r === 'recorded' || r === 'correct' || r === 'missed') {
                     locked = true;
                     mcButtons.forEach(function (x) { x.disabled = true; });
@@ -2915,7 +3011,17 @@
         return { correct: Math.abs(g - w) <= tol, digitsCorrect: null, digitsPossible: null };
       }
     }
-    return { correct: got.toLowerCase() === want, digitsCorrect: null, digitsPossible: null };
+    var gotLc = got.toLowerCase();
+    if (gotLc === want) return { correct: true, digitsCorrect: null, digitsPossible: null };
+    if (gotLc.indexOf('h:') === 0) {
+      var f = function (s, seed) {
+        var h = seed >>> 0;
+        for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+        return ('00000000' + h.toString(16)).slice(-8);
+      };
+      return { correct: gotLc === ('h:' + f(want, 2166136261) + f('s2|' + want, 3735928559)), digitsCorrect: null, digitsPossible: null };
+    }
+    return { correct: false, digitsCorrect: null, digitsPossible: null };
   }
 
   // ---------------------------------------------------------------------------
@@ -2936,7 +3042,7 @@
         bulbs: clone(Array.isArray(r.bulbs) ? r.bulbs : []),
         questionKind: r.questionKind === 'mc' ? 'mc' : 'numeric',
         unit: str(r.unit, 20),
-        choices: Array.isArray(r.choices) ? r.choices.map(function (c) { return str(c, 120); }) : [],
+        choices: shuffleStemChoices(r.choices, (str(r.id, 40) || 'cir-1') + ':cir-check'),
         tolerance: Number(r.tolerance) >= 0 ? Number(r.tolerance) : 0.05,
         answer: ans,
       },
@@ -2958,7 +3064,7 @@
         unit: str(r.unit, 20),
         rows: clone(Array.isArray(r.rows) ? r.rows : []),
         questionKind: r.questionKind === 'mc' ? 'mc' : 'numeric',
-        choices: Array.isArray(r.choices) ? r.choices.map(function (c) { return str(c, 120); }) : [],
+        choices: shuffleStemChoices(r.choices, (str(r.id, 40) || 'dat-1') + ':dat-check'),
         tolerance: Number(r.tolerance) >= 0 ? Number(r.tolerance) : 0.1,
         answer: ans,
       },
@@ -2970,11 +3076,22 @@
     var geoMode = r.geoMode === 'dims' ? 'dims' : r.geoMode === 'angle' ? 'angle' : 'tiles';
     var answer = '';
     if (geoMode === 'tiles' || geoMode === 'dims') {
-      if (r.targetType === 'area_and_perimeter') answer = 'area:' + Number(r.targetArea) + ',perim:' + Number(r.targetPerimeter);
-      else if (r.targetType === 'perimeter') answer = 'perim:' + Number(r.targetPerimeter);
-      else answer = 'area:' + Number(r.targetArea);
+      var tA = r.targetArea != null && r.targetArea !== '' ? Number(r.targetArea) : NaN;
+      var tP = r.targetPerimeter != null && r.targetPerimeter !== '' ? Number(r.targetPerimeter) : NaN;
+      if (r.targetType === 'area_and_perimeter') {
+        if (!isFinite(tA) || !isFinite(tP)) return { item: null, missing: ['target'] };
+        answer = 'area:' + tA + ',perim:' + tP;
+      } else if (r.targetType === 'perimeter') {
+        if (!isFinite(tP)) return { item: null, missing: ['target'] };
+        answer = 'perim:' + tP;
+      } else {
+        if (!isFinite(tA)) return { item: null, missing: ['target'] };
+        answer = 'area:' + tA;
+      }
     } else if (r.targetType === 'build_angle') {
-      answer = 'deg=' + Number(r.targetDeg);
+      var tD = r.targetDeg != null && r.targetDeg !== '' ? Number(r.targetDeg) : NaN;
+      if (!isFinite(tD)) return { item: null, missing: ['target'] };
+      answer = 'deg=' + tD;
     } else {
       answer = str(r.answer || classifyAngleDeg(r.angleDeg), 20).toLowerCase();
     }
@@ -2992,6 +3109,7 @@
         startHeight: Number(r.startHeight) || 4,
         maxDim: Number(r.maxDim) || 10,
         targetType: str(r.targetType, 30),
+        requireContiguous: r.requireContiguous !== false,
         angleDeg: Number(r.angleDeg) || 45,
         startDeg: Number(r.startDeg) || 30,
         answer: answer,
@@ -3038,7 +3156,7 @@
         loadForce: Math.max(4, Math.min(120, Math.round(Number(r.loadForce) || 24))),
         questionKind: r.questionKind === 'mc' ? 'mc' : 'numeric',
         unit: str(r.unit, 20),
-        choices: Array.isArray(r.choices) ? r.choices.map(function (c) { return str(c, 120); }) : [],
+        choices: shuffleStemChoices(r.choices, (str(r.id, 40) || 'frc-r1') + ':frc-check'),
         tolerance: Number(r.tolerance) >= 0 ? Number(r.tolerance) : 0.05,
         answer: ans,
       },
@@ -3285,11 +3403,36 @@
     });
   }
 
+  function shuffleStemChoices(choices, seedText) {
+    var list = Array.isArray(choices) ? choices.map(function (c) { return str(c, 120); }).filter(Boolean) : [];
+    if (list.length < 2) return list;
+    var out = list.slice();
+    var st = parseInt(fnv1a(String(seedText || 'stem')), 16) >>> 0;
+    if (!st) st = 1;
+    var next = function () {
+      st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
+      return st / 4294967296;
+    };
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(next() * (i + 1));
+      var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    if (out[0] === list[0]) out.push(out.shift());
+    return out;
+  }
+
   function lessonFromStemLab(input) {
     var cfg = input && typeof input === 'object' ? input : {};
     var activity = ACTIVITY_IDS.indexOf(cfg.activity) >= 0 ? cfg.activity : 'stem_circuit';
     var mode = cfg.mode === 'probe' || cfg.mode === 'check' ? 'probe' : 'practice';
     var items = Array.isArray(cfg.items) ? clone(cfg.items) : [];
+    if (mode !== 'probe') {
+      items.forEach(function (it, idx) {
+        if (it && it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length >= 2) {
+          it.choices = shuffleStemChoices(it.choices, (it.id || (activity + '-' + (idx + 1))) + ':prac');
+        }
+      });
+    }
     if (activity === 'stem_data_explorer') {
       items = hydrateDataItems(items, cfg.datasetCsv, cfg.datasetTitle || cfg.title, cfg.unit);
       if (items.some(function (it) { return !Array.isArray(it.rows) || !it.rows.length; })) {
@@ -3503,6 +3646,9 @@
       form: str(lesson.form, 40) || 'Form A',
       timeLimitS: lesson.timeLimitS != null ? Number(lesson.timeLimitS) : null,
       items: items,
+      stretchItems: Array.isArray(lesson.stretchItems)
+        ? clone(lesson.stretchItems)
+        : (lesson.stretchItems && Array.isArray(lesson.stretchItems[activity]) ? clone(lesson.stretchItems[activity]) : []),
       datasetCsv: datasetCsv,
       adaptiveScaffold: !!lesson.adaptiveScaffold,
       homeLanguages: homeLanguages,

@@ -1,9 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const port = process.env.VOICE_LOCAL_PORT || '3002';
+
 export default defineConfig({
   testDir: '.',
   outputDir: 'test-results/voice-local',
-  testMatch: '38-voice-access-local-app.spec.ts',
+  testMatch: ['38-voice-access-local-app.spec.ts', '39-voice-access-creator-flow.spec.ts'],
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
@@ -12,7 +14,7 @@ export default defineConfig({
   expect: { timeout: 30_000 },
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: 'http://127.0.0.1:3002',
+    baseURL: `http://127.0.0.1:${port}`,
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -22,9 +24,9 @@ export default defineConfig({
   webServer: {
     // The full-app harness avoids CRA's premature-ready development port.
     command: 'node full-pack-app-server.cjs',
-    url: 'http://127.0.0.1:3002/__health',
+    url: `http://127.0.0.1:${port}/__health`,
     timeout: 1_200_000,
     reuseExistingServer: false,
-    env: { PORT: '3002', NODE_OPTIONS: '--max-old-space-size=8192' },
+    env: { PORT: port, NODE_OPTIONS: '--max-old-space-size=8192' },
   },
 });

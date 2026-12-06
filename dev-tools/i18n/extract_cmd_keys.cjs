@@ -18,13 +18,40 @@ const unescape = (s) => s
   .replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\\\/g, '\\');
 
 function parseMap(src, name) {
-  const re = new RegExp('const ' + name + '\\s*=\\s*\\{([^}]*)\\}', 'm');
-  const block = src.match(re);
+  const startRe = new RegExp('const\\s+' + name + '\\s*=\\s*\\{', 'm');
+  const startMatch = startRe.exec(src);
   const map = {};
-  if (block) {
-    const entryRe = /(\w+)\s*:\s*'((?:[^'\\]|\\.)*)'/g;
-    let e;
-    while ((e = entryRe.exec(block[1])) !== null) map[e[1]] = unescape(e[2]);
+  if (!startMatch) return map;
+  // Balanced brace scan so nested getter blocks `get foo() { return _alloS2T("k", "English"); }`
+  // are captured cleanly alongside plain `foo: 'English'` entries.
+  let i = startMatch.index + startMatch[0].length;
+  let depth = 1;
+  while (i < src.length && depth > 0) {
+    const ch = src[i];
+    if (ch === "'" || ch === '"') {
+      const q = ch;
+      i++;
+      while (i < src.length && src[i] !== q) {
+        if (src[i] === '\\') i++;
+        i++;
+      }
+    } else if (ch === '{') {
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 0) break;
+    }
+    i++;
+  }
+  const body = src.slice(startMatch.index + startMatch[0].length, i);
+  const getterRe = /\bget\s+(\w+)\s*\(\s*\)\s*\{\s*return\s+[A-Za-z_$][\w$]*\(\s*['"][^'"]*['"]\s*,\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*\)\s*;?\s*\}/g;
+  let e;
+  while ((e = getterRe.exec(body)) !== null) {
+    map[e[1]] = unescape(e[2] !== undefined ? e[2] : e[3]);
+  }
+  const entryRe = /(?:^|[,{\s])(\w+)\s*:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+  while ((e = entryRe.exec(body)) !== null) {
+    if (!(e[1] in map)) map[e[1]] = unescape(e[2] !== undefined ? e[2] : e[3]);
   }
   return map;
 }

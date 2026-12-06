@@ -52,3 +52,68 @@
 @media(prefers-reduced-motion:reduce){body,body *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(prefers-reduced-motion:reduce){body,body *{animation-iteration-count:1!important}}
 :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) body {
+  background: var(--paper) !important;
+  background-image: none !important;
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#recipeScene, #recipeFallback) {
+  background: var(--ks-scene-bg);
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.recipe-picker, .readouts, .local-status, #recipeResult, .stove-monitor, .recipe-replay, .bench-scale, .mix-panel, .rescue-launcher, .rescue-brief, .compare-empty, .compare-outcomes thead, .compare-next, .rescue-plan-suggestion, .rescue-plan-saved, .rescue-plan-review, #sceneWorkspaceClock, .scene-direct-tools > #sceneWeighReading, .kitchen-action-feedback, .kitchen-tool-groups button[aria-pressed="true"], .camera-row button[aria-pressed="true"]) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.bench-tools, .scale-display, .cut-board-panel, .pour-panel, .rescue-comparison > div, .rescue-comparison-workspace, .compare-attempt, .compare-outcomes tbody th, .sauce-chemistry-observation, .dilution-water-panel, .rescue-launcher textarea, .input-row input, .lab-nav .investigation-nav, .recipe-scene, .scene-heading, .scene-direct-tools, #sceneToolDrawer, #sceneToolDrawer .scene-direct-tools, #sceneToolTray, #sceneMoreViews, #sceneClockSettings, #sceneNotice, .scene-notice, .vessel-watch, #watchSummary, .recipe-camera-controls, .fold-studio, .kitchen-tool-current > span, .jug-reading-panel, .sauce-reading-panel, .oil-measure-panel, .turn-reading-panel, .kitchen-tool-cards button, .kitchen-target-hint, .kitchen-gesture-coach, .camera-row, .camera-row button, .time-controls, #expandedKitchen, .control-card, .ingredients-card, .evidence-card, .monitor-vessels > div, .timer-card, .skill-quests, .food-lens, .handwashing-lesson, .hands-shortcuts, .serving-studio, .recipe-scene details, .recipe-scene section, #timerWindingLesson, #timerWindingLesson > summary, #timerWindingSummary, #panChoiceLesson, #panChoiceLesson > summary, #panChoiceSummary, #handwashingLesson, #handwashingLesson > summary, #washSummary, #produceRinsing, #produceRinsing > summary, .timer-bench-summary, #benchTimerSummary, #cookingTimeNote, #panPowerHelp, main details > summary) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-tool-groups button:not([aria-pressed="true"]) {
+  background: transparent;
+  color: var(--muted);
+  border-color: transparent;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.readouts p, .readouts strong, .readouts label, .readouts .scene-heat-control, .readouts .cooking-surface-note, #kitchenTitle, #textView, #watchSummaryText, #watchModeCaption, #sceneClockSettings > summary, #sceneNotice, .recipe-camera-controls button, #skillQuests > summary > span, #knifeGestureStatus, #benchTimerSummary, main details > summary :is(strong, span)) {
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.readouts span, #sceneWorkspaceClock #clockStatus, .scene-direct-tools .kitchen-tool-context > p, .scene-direct-tools > details summary, .kitchen-tool-readiness, #foodLens > summary > small, #produceRinsing > summary small, summary[aria-describedby="lidInstruction"] small, #cookingTimeNote, #panPowerHelp, main details > summary small) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.readouts > div + div, .readouts .cooking-surface-note) {
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.guide, #monitorCues .attention) {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .timer-elapsed {
+  color: var(--ks-warn-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#qualityList .met, .dish-finding .next-practice, #benchActionFeedback, .rescue-launcher > summary, .compare-status, .pour-heading span) {
+  color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pour-panel > p, .mix-heading span) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.zone-tabs button[aria-pressed="true"], .bench-targets button[aria-pressed="true"], .prep-tools button[aria-pressed="true"], .scale-commit button:first-child, #mixOnce, #expandKitchen, #sceneRecordWeight, #sceneFinishServing, .time-controls #play, .kitchen-tool-cards button[aria-pressed="true"]) {
+  background: var(--green) !important;
+  color: var(--ks-on-green) !important;
+  border-color: var(--green) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.compare-outcomes th, .compare-outcomes td, .hero-note) {
+  border-color: var(--line);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.recipe-picker, .recipe-scene, .control-card, .ingredients-card, .evidence-card, .stove-monitor, .guide, .rescue-launcher, .compare-attempt, .lab-nav .investigation-nav) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .recipe-picker, .recipe-scene, .control-card, .ingredients-card, .evidence-card, .stove-monitor, .guide {
+    border-width: 2px;
+  }
+}

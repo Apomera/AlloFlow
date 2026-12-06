@@ -13080,14 +13080,31 @@ window.StemLab = window.StemLab || {
       function openInterviewPacketPrintView() {
         var packet = buildInterviewPrepPacket();
         try {
-          var printWin = window.open('', '_blank');
-          try { if (printWin) printWin.opener = null; } catch (_) {}
-          if (!printWin || !printWin.document) throw new Error('print window blocked');
-          printWin.document.write('<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>Interview Prep Packet</title><style>body{font-family:Arial,sans-serif;line-height:1.5;color:#0f172a;margin:32px;}pre{white-space:pre-wrap;font:14px/1.5 Arial,sans-serif;}button{padding:10px 14px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;font-weight:700;}@media print{button{display:none}}</style></head><body><button type="button" onclick="window.print()">Print packet</button><pre>' + escapeInterviewPacketHtml(packet) + '</pre></body></html>');
-          printWin.document.close();
-          updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Print-friendly packet opened.', interviewPacketSavedAt: Date.now() });
-          checkBadge('interviewPacketBuilder');
-          announceToSR(__alloT('stem.lifeskills.sr_print_friendly_interview_packet_opened', 'Print-friendly interview packet opened'));
+          var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Interview Prep Packet</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;line-height:1.5;color:#0f172a;background:#ffffff;margin:32px;}pre{white-space:pre-wrap;font:14px/1.5 Arial,sans-serif;}button{padding:10px 14px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;font-weight:700;cursor:pointer;}@media print{body{margin:0}button{display:none}}</style></head><body><button type="button" id="ls-print-btn">Print packet</button><main><pre>' + escapeInterviewPacketHtml(packet) + '</pre></main></body></html>';
+          var res = (window.StemLab && typeof window.StemLab.openSafePopup === 'function')
+            ? window.StemLab.openSafePopup(html, 'interview-prep-packet.html')
+            : (function () {
+                var w = window.open('', '_blank');
+                if (!w || !w.document) return { opened: false, downloaded: false, window: null };
+                try { w.opener = null; } catch (_) {}
+                w.document.write(html); w.document.close();
+                return { opened: true, downloaded: false, window: w };
+              })();
+          if (res.opened && res.window && res.window.document) {
+            try {
+              var pb = res.window.document.getElementById && res.window.document.getElementById('ls-print-btn');
+              if (pb) pb.addEventListener('click', function () { try { res.window.print(); } catch (_) {} });
+            } catch (_) {}
+            updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Print-friendly packet opened.', interviewPacketSavedAt: Date.now() });
+            checkBadge('interviewPacketBuilder');
+            announceToSR(__alloT('stem.lifeskills.sr_print_friendly_interview_packet_opened', 'Print-friendly interview packet opened'));
+          } else if (res.downloaded) {
+            updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Pop-ups were blocked — downloaded printable HTML packet instead.', interviewPacketSavedAt: Date.now() });
+            checkBadge('interviewPacketBuilder');
+            announceToSR(__alloT('stem.lifeskills.sr_print_friendly_interview_packet_opened', 'Print-friendly interview packet opened'));
+          } else {
+            throw new Error('print window blocked');
+          }
         } catch(e) {
           updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Print view was blocked. Download or copy the packet instead.', interviewPacketSavedAt: Date.now() });
           announceToSR(__alloT('stem.lifeskills.sr_print_view_blocked', 'Print view blocked'));

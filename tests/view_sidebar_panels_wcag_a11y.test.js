@@ -26,7 +26,7 @@ describe('Sidebar Panels WCAG 2.2 controls', () => {
 
   it('groups related choices with programmatic labels', () => {
     expect(source).toContain('role="group" aria-labelledby="simplified-standard-mode-label"');
-    expect(source).toContain('role="group" aria-labelledby="dbq-analysis-mode-label"');
+    expect(source).toMatch(/role="group" aria-labelledby=(?:"dbq-analysis-mode-label"|\{pfx \+ 'dbq-analysis-mode-label'\})/);
   });
 
   // The adventure resource-mode control used to be a pair of aria-pressed
@@ -50,9 +50,9 @@ describe('Sidebar Panels WCAG 2.2 controls', () => {
   });
 
   it('associates the upload and disclosure relationships', () => {
-    expect(source).toContain('htmlFor="dbq-import-image"');
-    expect(source).toContain('aria-controls="quiz-item-mix-panel"');
-    expect(source).toContain('id="quiz-item-mix-panel"');
+    expect(source).toMatch(/htmlFor=(?:"dbq-import-image"|\{pfx \+ 'dbq-import-image'\})/);
+    expect(source).toMatch(/aria-controls=(?:"quiz-item-mix-panel"|\{pfx \+ 'quiz-item-mix-panel'\})/);
+    expect(source).toMatch(/id=(?:"quiz-item-mix-panel"|\{pfx \+ 'quiz-item-mix-panel'\})/);
     expect(source).toContain("aria-current={activeView === 'persona' ? 'page' : undefined}");
   });
 

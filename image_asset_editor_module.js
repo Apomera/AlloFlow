@@ -400,9 +400,32 @@ function _ensureImageAssetEditorA11yCss() {
     '[data-image-asset-editor="true"] :where(button, a, summary, input, select, textarea, label), [data-image-asset-picker="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-image-asset-editor="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible, [data-image-asset-picker="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #a21caf; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-image-asset-editor="true"] :focus-visible, [data-image-asset-picker="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-    '@media (prefers-reduced-motion: reduce) { [data-image-asset-editor="true"], [data-image-asset-editor="true"] *, [data-image-asset-picker="true"], [data-image-asset-picker="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+    '@media (prefers-reduced-motion: reduce) { [data-image-asset-editor="true"], [data-image-asset-editor="true"] *, [data-image-asset-picker="true"], [data-image-asset-picker="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    "@media screen {",
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) { background-color: var(--allo-rt-surface, #faf3e0) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(div, section, p, span, label)[class*="bg-"]:not([class*="bg-fuchsia-7"]):not([class*="bg-indigo-7"]):not([class*="bg-slate-9"]) { background-color: var(--allo-rt-surface-raised, #f4ead1) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(h1, h2, h3, h4, p, span, label, strong, div):not(.text-white):not([class*="bg-fuchsia-7"]):not([class*="bg-indigo-7"]) { color: var(--allo-rt-fg, #1f2937) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(button:not([class*="bg-fuchsia-7"]):not([class*="bg-indigo-7"]), input, select, textarea) { background-color: var(--allo-rt-surface-raised, #f4ead1) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(div, section, p, span, label)[class*="bg-"]:not([class*="bg-fuchsia-7"]):not([class*="bg-indigo-7"]):not([class*="bg-slate-9"]) { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where([class*="text-slate-"], [class*="text-gray-"], [class*="text-fuchsia-"], [class*="text-indigo-"], [class*="text-amber-"], [class*="text-red-"]):not(.text-white) { color: #e2e8f0 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(button:not([class*="bg-fuchsia-7"]):not([class*="bg-indigo-7"])) { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(input, select, textarea) { background-color: #020617 !important; color: #f8fafc !important; border-color: #475569 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(div, section, p, span, label)[class*="bg-"] { background-color: #000000 !important; color: #ffffff !important; border-color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(h1, h2, h3, h4, p, span, label, strong, div) { color: #ffffff !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) button { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) button * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) button:is([aria-pressed="true"], [class*="bg-fuchsia-7"], [class*="bg-indigo-7"]) { background-color: #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) button:is([aria-pressed="true"], [class*="bg-fuchsia-7"], [class*="bg-indigo-7"]) * { color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(input, select, textarea) { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+    "}"
   ].join("\n");
   document.head.appendChild(style);
+}
+try {
+  _ensureImageAssetEditorA11yCss();
+} catch (_) {
 }
 let _iaePickerId = 0;
 function ImageAssetPicker(props) {
@@ -581,6 +604,69 @@ function ImageAssetEditor(props) {
     /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: apply, disabled: busy, className: "min-h-11 rounded-xl bg-fuchsia-700 px-4 py-2 text-sm font-black text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2" }, busy ? _alloW2T("image_editor.ui.preparing_image", "Preparing image\u2026") : _alloW2T("image_editor.ui.use_edited_image", "Use edited image")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => typeof props.onCancel === "function" && props.onCancel(), disabled: busy, className: "min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500" }, _alloW2T("image_editor.ui.cancel", "Cancel")))
   );
 }
+function _ensureResourceImageControlsA11yCss() {
+  if (typeof document === "undefined" || !document.head) return;
+  if (document.getElementById("allo-resource-image-controls-a11y-css")) return;
+  try {
+    const s = document.createElement("style");
+    s.id = "allo-resource-image-controls-a11y-css";
+    const SCOPES = ["[data-resource-images]", "[data-resource-image-input]"];
+    const RT_LIGHT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    const DARK_P = ["html.dark body", "html.theme-dark body", 'html[data-reading-theme="dark"] body', "html body.dark", "html body.theme-dark", 'html body[data-reading-theme="dark"]', "html body .dark", "html body .theme-dark", 'html body [data-reading-theme="dark"]'];
+    const HC_P = ["html.theme-contrast body", 'html[data-reading-theme="highContrast"] body', "html body.theme-contrast", 'html body[data-reading-theme="highContrast"]', "html body .theme-contrast", 'html body [data-reading-theme="highContrast"]'];
+    const on = (prefixes, suffix) => prefixes.map((p) => SCOPES.map((sc) => `${p} ${sc}${suffix}`).join(", ")).join(", ");
+    const selfOn = (prefixes, sel) => prefixes.map((p) => `${p} ${sel}`).join(", ");
+    s.textContent = `
+${SCOPES.map((sc) => `${sc} button, ${sc} textarea, ${sc} input`).join(", ")} { touch-action: manipulation; }
+${SCOPES.map((sc) => `${sc} button:focus-visible, ${sc} textarea:focus-visible, ${sc} input:focus-visible`).join(", ")} { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }
+@media (prefers-reduced-motion: reduce) {
+  ${SCOPES.map((sc) => `${sc}, ${sc} *`).join(", ")} { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media (forced-colors: active) {
+  [data-resource-images], [data-resource-image-input] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
+  ${SCOPES.map((sc) => `${sc} button, ${sc} textarea, ${sc} input`).join(", ")} { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
+  ${SCOPES.map((sc) => `${sc} :focus-visible`).join(", ")} { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+}
+@media screen {
+  ${RT_LIGHT} [data-resource-images] { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
+  ${RT_LIGHT} [data-resource-image-input] { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
+  ${RT_LIGHT} [data-resource-images] button,
+  ${RT_LIGHT} [data-resource-image-input] button,
+  ${RT_LIGHT} [data-resource-image-input] textarea,
+  ${RT_LIGHT} [data-resource-image-input] input { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }
+  ${RT_LIGHT} [data-resource-images] h4,
+  ${RT_LIGHT} [data-resource-images] label,
+  ${RT_LIGHT} [data-resource-images] p,
+  ${RT_LIGHT} [data-resource-images] .text-slate-600,
+  ${RT_LIGHT} [data-resource-images] .text-slate-700,
+  ${RT_LIGHT} [data-resource-image-input] .text-slate-600,
+  ${RT_LIGHT} [data-resource-image-input] .text-slate-700 { color: var(--allo-rt-fg, #1f2937) !important; }
+
+  ${selfOn(DARK_P, "[data-resource-images]")} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${selfOn(DARK_P, "[data-resource-image-input]")} { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${on(DARK_P, " button")} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' button[aria-expanded="true"]')} { background-color: #312e81 !important; color: #e0e7ff !important; border-color: #818cf8 !important; }
+  ${on(DARK_P, " button:hover:not(:disabled)")} { background-color: #334155 !important; }
+  ${on(DARK_P, " textarea")}, ${on(DARK_P, " input")} { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, " h4")}, ${on(DARK_P, " label")}, ${on(DARK_P, " p")} { color: #f1f5f9 !important; }
+  ${on(DARK_P, " .text-slate-600")}, ${on(DARK_P, " .text-slate-700")} { color: #cbd5e1 !important; }
+  ${on(DARK_P, ' [role="alert"]')}, ${on(DARK_P, " .text-red-700")} { color: #fca5a5 !important; }
+
+  ${selfOn(HC_P, "[data-resource-images]")},
+  ${selfOn(HC_P, "[data-resource-image-input]")} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, " button")} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+  ${on(HC_P, ' button[aria-expanded="true"]')} { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; box-shadow: inset 0 0 0 2px #ffff00 !important; }
+  ${on(HC_P, ' button[aria-expanded="true"] span')} { color: #ffff00 !important; }
+  ${on(HC_P, " textarea")}, ${on(HC_P, " input")} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, " h4")}, ${on(HC_P, " label")}, ${on(HC_P, " p")}, ${on(HC_P, " span")} { color: #ffffff !important; }
+  ${on(HC_P, ' [role="alert"]')}, ${on(HC_P, " .text-red-700")} { color: #ffff00 !important; }
+  ${on(HC_P, " :focus-visible")} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+}`;
+    document.head.appendChild(s);
+  } catch (_) {
+  }
+}
+_ensureResourceImageControlsA11yCss();
 const RESOURCE_IMAGE_FIELDS = /* @__PURE__ */ new Set(["image", "imageUrl", "iconUrl", "visualImage", "avatarUrl", "portrait", "sceneImage", "leftImageUrl", "rightImageUrl", "coverImage", "backgroundImage", "referenceImage", "imageSrc"]);
 function _riT(tProp, key, fallback, params) {
   const fn = typeof tProp === "function" ? tProp : typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null;

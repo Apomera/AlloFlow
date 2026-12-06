@@ -23,3 +23,64 @@
 @media(max-width:360px){.sauce-liquid-receipt{padding:.6rem}.sauce-liquid-receipt dl>div{grid-template-columns:1fr;gap:.1rem;padding:.4rem 0}}
 @media(forced-colors:active){.sauce-liquid-receipt{background:Canvas;color:CanvasText;border-color:CanvasText}.sauce-liquid-receipts h5,.sauce-liquid-receipt h6{color:CanvasText}}
 @media(forced-colors:active){.sauce-changes-ledger thead th{background:Canvas;color:CanvasText}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sauce-replay {
+  --sauce-ink: var(--ink);
+  --sauce-muted: var(--muted);
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-replay-selection, .sauce-replay-controls, .sauce-replay-card, .sauce-oil-distribution, .sauce-liquid-receipt, .sauce-water-budget, .sauce-starch-budget) {
+  background: var(--ks-tint);
+  background-image: none;
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-replay-selects select, .sauce-replay-selection button, .sauce-replay .sauce-replay-buttons button, .sauce-changes-ledger, .sauce-oil-track, .sauce-starch-snapshot) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-replay-selection button:disabled, .sauce-replay .sauce-replay-buttons button:disabled) {
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sauce-replay #sauceReplayPlay:not(:disabled) {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-replay-eyebrow, .sauce-replay-card h5, .sauce-replay-cues dt, .sauce-replay p.sauce-replay-observation, .sauce-replay p.sauce-replay-recorded, .sauce-changes-ledger thead th) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-replay-controls output, .sauce-replay p.sauce-replay-status) {
+  color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-replay p.sauce-replay-stale, .sauce-changes-ledger .sauce-changes-note, .sauce-starch-budget .sauce-starch-warning) {
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-changes-ledger th, .sauce-changes-ledger td, .sauce-changes-ledger .sauce-changes-prompt) {
+  border-color: var(--line);
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sauce-oil-distribution {
+  --oil-solid: var(--ks-link);
+  --oil-hatch: var(--ks-warn-ink);
+  --oil-paper: var(--card);
+}
+:is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sauce-water-budget {
+  --water-ink: var(--ink);
+  --water-paper: var(--card);
+  --water-saved: var(--ks-link);
+  --water-plain: #93c5fd;
+  --water-juice: #fbbf24;
+  --water-absorbed: #f59e0b;
+  --water-evaporated: #cbd5e1;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sauce-replay-selection, .sauce-replay-controls, .sauce-replay-card, .sauce-changes-ledger, .sauce-oil-distribution, .sauce-water-budget, .sauce-starch-budget, .sauce-liquid-receipt) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .sauce-replay-selection, .sauce-replay-controls, .sauce-replay-card, .sauce-changes-ledger, .sauce-water-budget { border-width: 2px; }
+}

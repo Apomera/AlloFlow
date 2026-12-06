@@ -1,4 +1,67 @@
 // Shared authoring controls address the fields consumed by views/exporters.
+function _ensureResourceImageControlsA11yCss() {
+  if (typeof document === 'undefined' || !document.head) return;
+  if (document.getElementById('allo-resource-image-controls-a11y-css')) return;
+  try {
+    const s = document.createElement('style');
+    s.id = 'allo-resource-image-controls-a11y-css';
+    const SCOPES = ['[data-resource-images]', '[data-resource-image-input]'];
+    const RT_LIGHT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    const DARK_P = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    const HC_P = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    const on = (prefixes, suffix) => prefixes.map(p => SCOPES.map(sc => `${p} ${sc}${suffix}`).join(', ')).join(', ');
+    const selfOn = (prefixes, sel) => prefixes.map(p => `${p} ${sel}`).join(', ');
+    s.textContent = `
+${SCOPES.map(sc => `${sc} button, ${sc} textarea, ${sc} input`).join(', ')} { touch-action: manipulation; }
+${SCOPES.map(sc => `${sc} button:focus-visible, ${sc} textarea:focus-visible, ${sc} input:focus-visible`).join(', ')} { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }
+@media (prefers-reduced-motion: reduce) {
+  ${SCOPES.map(sc => `${sc}, ${sc} *`).join(', ')} { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media (forced-colors: active) {
+  [data-resource-images], [data-resource-image-input] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
+  ${SCOPES.map(sc => `${sc} button, ${sc} textarea, ${sc} input`).join(', ')} { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
+  ${SCOPES.map(sc => `${sc} :focus-visible`).join(', ')} { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+}
+@media screen {
+  ${RT_LIGHT} [data-resource-images] { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
+  ${RT_LIGHT} [data-resource-image-input] { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
+  ${RT_LIGHT} [data-resource-images] button,
+  ${RT_LIGHT} [data-resource-image-input] button,
+  ${RT_LIGHT} [data-resource-image-input] textarea,
+  ${RT_LIGHT} [data-resource-image-input] input { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }
+  ${RT_LIGHT} [data-resource-images] h4,
+  ${RT_LIGHT} [data-resource-images] label,
+  ${RT_LIGHT} [data-resource-images] p,
+  ${RT_LIGHT} [data-resource-images] .text-slate-600,
+  ${RT_LIGHT} [data-resource-images] .text-slate-700,
+  ${RT_LIGHT} [data-resource-image-input] .text-slate-600,
+  ${RT_LIGHT} [data-resource-image-input] .text-slate-700 { color: var(--allo-rt-fg, #1f2937) !important; }
+
+  ${selfOn(DARK_P, '[data-resource-images]')} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${selfOn(DARK_P, '[data-resource-image-input]')} { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${on(DARK_P, ' button')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' button[aria-expanded="true"]')} { background-color: #312e81 !important; color: #e0e7ff !important; border-color: #818cf8 !important; }
+  ${on(DARK_P, ' button:hover:not(:disabled)')} { background-color: #334155 !important; }
+  ${on(DARK_P, ' textarea')}, ${on(DARK_P, ' input')} { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' h4')}, ${on(DARK_P, ' label')}, ${on(DARK_P, ' p')} { color: #f1f5f9 !important; }
+  ${on(DARK_P, ' .text-slate-600')}, ${on(DARK_P, ' .text-slate-700')} { color: #cbd5e1 !important; }
+  ${on(DARK_P, ' [role="alert"]')}, ${on(DARK_P, ' .text-red-700')} { color: #fca5a5 !important; }
+
+  ${selfOn(HC_P, '[data-resource-images]')},
+  ${selfOn(HC_P, '[data-resource-image-input]')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, ' button')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+  ${on(HC_P, ' button[aria-expanded="true"]')} { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; box-shadow: inset 0 0 0 2px #ffff00 !important; }
+  ${on(HC_P, ' button[aria-expanded="true"] span')} { color: #ffff00 !important; }
+  ${on(HC_P, ' textarea')}, ${on(HC_P, ' input')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, ' h4')}, ${on(HC_P, ' label')}, ${on(HC_P, ' p')}, ${on(HC_P, ' span')} { color: #ffffff !important; }
+  ${on(HC_P, ' [role="alert"]')}, ${on(HC_P, ' .text-red-700')} { color: #ffff00 !important; }
+  ${on(HC_P, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+}`;
+    document.head.appendChild(s);
+  } catch (_) {}
+}
+_ensureResourceImageControlsA11yCss();
+
 const RESOURCE_IMAGE_FIELDS = new Set(['image', 'imageUrl', 'iconUrl', 'visualImage', 'avatarUrl', 'portrait', 'sceneImage', 'leftImageUrl', 'rightImageUrl', 'coverImage', 'backgroundImage', 'referenceImage', 'imageSrc']);
 function _riT(tProp, key, fallback, params) {
   const fn = typeof tProp === 'function' ? tProp : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);

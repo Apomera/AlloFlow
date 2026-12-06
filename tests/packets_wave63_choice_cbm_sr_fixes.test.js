@@ -191,13 +191,29 @@ describe('1. Choice Board Check Integrity & Sort/Write UX', () => {
     clozeP.data.questions.forEach((q) => expect(q.answers).toBeUndefined());
 
     // Arbitrary 'mod:...' strings MUST NOT pass anymore!
+    // Check-mode cards/steps use opaque FNV-1a IDs (never raw sequential c1..c4 or s1..s3)
     const keyJson = JSON.stringify(prepared.checkKey);
-    expect(cbAdapter.score(prepared.item, keyJson, 'mod:anything').correct).toBe(false);
-    expect(cbAdapter.score(prepared.item, keyJson, 'mod:concept_sort | c1=liquid;c2=solid;c3=liquid;c4=solid').correct).toBe(false);
-    expect(cbAdapter.score(prepared.item, keyJson, 'mod:concept_sort | c1=solid;c2=liquid;c3=solid;c4=liquid').correct).toBe(true);
+    expect(sortP.data.cards.every((c) => /^k[a-z0-9]{3,6}$/.test(c.id))).toBe(true);
+    expect(seqP.data.steps.every((s) => /^k[a-z0-9]{3,6}$/.test(s.id))).toBe(true);
+    const idByCard = Object.fromEntries(sortP.data.cards.map((c) => [c.text, c.id]));
+    const rightSort = raw.pathways[0].data.cards
+      .map((c) => `${idByCard[c.text]}=${c.category}`)
+      .sort((a, b) => a.localeCompare(b))
+      .join(';');
+    const wrongSort = raw.pathways[0].data.cards
+      .map((c) => `${idByCard[c.text]}=${c.category === 'solid' ? 'liquid' : 'solid'}`)
+      .sort((a, b) => a.localeCompare(b))
+      .join(';');
+    const idByStep = Object.fromEntries(seqP.data.steps.map((s) => [s.text, s.id]));
+    const rightSeq = raw.pathways[1].data.steps.map((s) => idByStep[s.text]).join(',');
+    const wrongSeq = raw.pathways[1].data.steps.slice().reverse().map((s) => idByStep[s.text]).join(',');
 
-    expect(cbAdapter.score(prepared.item, keyJson, 'mod:sequence_order | s3,s2,s1').correct).toBe(false);
-    expect(cbAdapter.score(prepared.item, keyJson, 'mod:sequence_order | s1,s2,s3').correct).toBe(true);
+    expect(cbAdapter.score(prepared.item, keyJson, 'mod:anything').correct).toBe(false);
+    expect(cbAdapter.score(prepared.item, keyJson, `mod:concept_sort | ${wrongSort}`).correct).toBe(false);
+    expect(cbAdapter.score(prepared.item, keyJson, `mod:concept_sort | ${rightSort}`).correct).toBe(true);
+
+    expect(cbAdapter.score(prepared.item, keyJson, `mod:sequence_order | ${wrongSeq}`).correct).toBe(false);
+    expect(cbAdapter.score(prepared.item, keyJson, `mod:sequence_order | ${rightSeq}`).correct).toBe(true);
 
     expect(cbAdapter.score(prepared.item, keyJson, 'mod:cloze_short | ["wrong","nope"]').correct).toBe(false);
     expect(cbAdapter.score(prepared.item, keyJson, 'mod:cloze_short | ["clouds","precipitation"]').correct).toBe(true);

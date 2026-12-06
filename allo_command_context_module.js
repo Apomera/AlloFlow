@@ -398,6 +398,7 @@ function buildAlloCommandContext(deps) {
     setThroughlineSeedUnitId,
     setTourStep,
     setVoiceSpeed,
+    setVoiceVolume,
     showAIBackendModal,
     showAssessmentBuilder,
     showBehaviorLens,
@@ -459,7 +460,29 @@ function buildAlloCommandContext(deps) {
     user,
     voiceSpeed,
     voiceVolume,
-    writeToSession
+    writeToSession,
+    lessonMapMode,
+    lessonMapSurface,
+    setLessonMapMode,
+    setLessonMapSurface,
+    lessonMapVoiceSurfaceRef,
+    walkthroughActive,
+    startLessonWalkthrough,
+    exitLessonWalkthrough,
+    getWalkthroughVoiceState,
+    invokeWalkthroughVoiceAction,
+    showSessionStartOptions,
+    setShowSessionStartOptions,
+    showLiveLessonPrep,
+    setShowLiveLessonPrep,
+    showLiveSharePanel,
+    setShowLiveSharePanel,
+    confirmDialog,
+    promptDialog,
+    showStudyTimerModal,
+    showSourceGen,
+    showCloseConfirm,
+    showUrlInput
   } = deps;
   const __live = deps.__live;
   const commandAudience = isStudentLinkMode || !isTeacherMode ? 'student' : isIndependentMode ? 'independent' : isParentMode ? 'parent' : 'teacher';
@@ -756,9 +779,21 @@ function buildAlloCommandContext(deps) {
     const choice = String(role || '').toLowerCase();
     if (!['student', 'teacher', 'parent', 'independent'].includes(choice)) return false;
     if (_alloEducatorAccessCodeRequired() && ['teacher', 'parent', 'independent'].includes(choice)) {
+      if (!hasSelectedMode) {
+        setHasSelectedMode(true);
+        setGuidedMode(false);
+      }
       setPendingRole(choice);
       setIsGateOpen(true);
       return true;
+    }
+    if (!hasSelectedMode) {
+      setHasSelectedMode(true);
+      setGuidedMode(false);
+      if (['teacher', 'parent', 'independent'].includes(choice) && typeof setLessonMapMode === 'function') {
+        setLessonMapMode(true);
+        if (typeof setLessonMapSurface === 'function') setLessonMapSurface('map');
+      }
     }
     executeRoleSelect(choice);
     return true;
@@ -766,6 +801,9 @@ function buildAlloCommandContext(deps) {
   // @section VOICE_SEMANTIC_HOST
   // State-derived orientation: direct app state only, never simulated clicks.
   const describeCurrentScreen = () => {
+    if (confirmDialog) return _alloS2T("cmd_context.ui.confirm_dialog_is_open", "A confirmation dialog is open: ") + String(confirmDialog.message || confirmDialog.title || '') + ' ' + _alloS2T("cmd_context.ui.confirm_dialog_hint", "Say confirm or cancel.");
+    if (promptDialog) return _alloS2T("cmd_context.ui.prompt_dialog_is_open", "An input prompt is open: ") + String(promptDialog.message || promptDialog.title || '') + ' ' + _alloS2T("cmd_context.ui.prompt_dialog_hint", "Say enter followed by your answer, or cancel.");
+    if (showCloseConfirm) return _alloS2T("cmd_context.ui.audit_close_confirm_is_open", "Unsaved PDF remediation close guard is open. Say save and close, discard and close, or cancel.");
     if (showSaveModal) return saveType === 'student' ? _alloS2T("cmd_context.ui.save_my_work_is_open_review", "Save My Work is open. Review or edit the file name, save, or cancel.") : _alloS2T("cmd_context.ui.save_project_is_open_review_or", "Save Project is open. Review or edit the file name, save, or cancel.");
     if (showSubmitModal) return _alloS2T("cmd_context.ui.submit_work_is_open_review_the", "Submit Work is open. Review the submission details, submit, or cancel.");
     if (showStudentEntry && hasSelectedRole && !isTeacherMode) return _alloS2T("cmd_context.ui.student_entry_is_open_enter_the", "Student Entry is open. Enter the learner name or nickname, continue, or close the dialog.");
@@ -773,6 +811,7 @@ function buildAlloCommandContext(deps) {
     if (showAIBackendModal) return _alloS2T("cmd_context.ui.ai_setup_is_open_choose_a", "AI setup is open. Choose a provider and model, test the connection, or close the dialog.");
     if (showTextSettings) return _alloS2T("cmd_context.ui.text_settings_is_open_change_text", "Text Settings is open. Change text size, spacing, font, reading theme, or color support.");
     if (showVoiceSettings) return _alloS2T("cmd_context.ui.voice_audio_settings_is_open_choose", "Voice & Audio Settings is open. Choose voice input, spoken output, speed, or volume.");
+    if (showStudyTimerModal) return _alloS2T("cmd_context.ui.study_timer_is_open", "Study Timer is open. Say start timer, pause timer, set timer to 15 minutes, how much time is left, or close.");
     if (isTranslateModalOpen) return _alloS2T("cmd_context.ui.the_translation_dialog_is_open_choose", "The Translation dialog is open. Choose a language, translate the current resource, or close the dialog.");
     if (isGateOpen) return _alloS2T("cmd_context.ui.protected_educator_access_is_open_enter", "Protected educator access is open. Enter the access code or cancel. Voice commands will not speak or expose the code.");
     if (isProjectSettingsOpen) return _alloS2T("cmd_context.ui.project_settings_is_open_for_learner", "Project Settings is open for learner permissions, accessibility supports, and project options.");
@@ -784,13 +823,18 @@ function buildAlloCommandContext(deps) {
     if (showLiveDock) return _alloS2T("cmd_context.ui.the_live_dashboard_is_open_with", "The Live Dashboard is open with polls, understanding checks, groups, and classroom activities.");
     if (showExportPreview) return _alloS2T("cmd_context.ui.document_builder_is_open_for_reviewing", "Document Builder is open for reviewing, differentiating, and exporting the current resource.");
     if (showExportMenu) return _alloS2T("cmd_context.ui.the_export_menu_is_open_choose", "The Export Menu is open. Choose an available download or sharing format.");
+    if (showSessionStartOptions) return _alloS2T("cmd_context.ui.teach_live_options_open", "Teach live and share options are open for review. Nothing has been sent to students yet. Say prepare live lesson, share by QR, print or export, or cancel.");
+    if (showLiveLessonPrep) return _alloS2T("cmd_context.ui.prepare_live_lesson_open", "Prepare live lesson is open for private presenter cues and preview. Nothing has been sent to students yet. Say preview walkthrough, done, or close.");
+    if (showLiveSharePanel) return _alloS2T("cmd_context.ui.live_class_share_open", "Live Class Share is open. Review the QR code and controls or say close to return.");
     if (showSessionModal) return _alloS2T("cmd_context.ui.the_class_session_dialog_is_open", "The Class Session dialog is open for starting, joining, or managing a live class.");
     if (showRecentQrShares) return _alloS2T("cmd_context.ui.share_and_collect_is_open_with", "Share and Collect is open with recent links, polls, surveys, and response results.");
     if (isResearchSuiteOpen && !showClassAnalytics) return _alloS2T("cmd_context.ui.research_suite_is_open_with_study", "Research Suite is open with study design, consent provenance, instruments, fidelity logs, and research exports.");
     if (showClassAnalytics) return _alloS2T("cmd_context.ui.class_analytics_is_open_with_learner", "Class Analytics is open with learner progress and classroom evidence.");
     if (isAdminHubOpen) return _alloS2T("cmd_context.ui.leadership_hub_is_open_with_administrative", "Leadership Hub is open with administrative planning, coaching, and program tools.");
     if (showNotebook) return _alloS2T("cmd_context.ui.the_notebook_is_open_with_saved", "The Notebook is open with saved notes and entries.");
-    if (!hasSelectedMode) return _alloS2T("cmd_context.ui.alloflow_launch_pad_choose_full_platform", "AlloFlow launch pad. Choose Full Platform, Guided Setup, Learning Tools, or Educator Tools. You can also enable Voice Access.");
+    if (showSourceGen) return _alloS2T("cmd_context.ui.source_generator_is_open", "The Source Generator is open. Say set topic to, set level to, set length to, set tone to, generate passage, or close.");
+    if (showUrlInput) return _alloS2T("cmd_context.ui.url_source_is_open", "The Online Resource Finder is open. Say search for a topic, set url to an address, import url, or close.");
+    if (!hasSelectedMode) return _alloS2T("cmd_context.ui.alloflow_launch_pad_choose_full_platform", "AlloFlow launch pad. Say Teach a class, Help my child, Learn independently, or Student. You can also enable Voice Access.");
     if (!hasSelectedRole) return _alloS2T("cmd_context.ui.role_selection_choose_student_teacher_parent", "Role selection. Choose Student, Teacher, Parent, or Independent Learner. Protected roles may ask for an access code.");
     if (showReadThisPage) return _alloS2T("cmd_context.ui.read_this_page_is_open_read", "Read This Page is open. Read everything, move between items, pause or resume, stop, or close the reader.");
     if (isTestPrepHubOpen) return _alloS2T("cmd_context.ui.test_prep_hub_is_open_choose", "Test Prep Hub is open. Choose a practice set, study resource, or hands-free practice session.");
@@ -818,9 +862,32 @@ function buildAlloCommandContext(deps) {
     if (showSelHub) return _alloS2T("cmd_context.ui.sel_hub_is_open_for_social", "SEL Hub is open for social-emotional learning activities.");
     if (showLearningHub) return _alloS2T("cmd_context.ui.learning_hub_is_open_browse_learner", "Learning Hub is open. Browse learner tools and resources.");
     if (showEducatorHub) return _alloS2T("cmd_context.ui.educator_hub_is_open_browse_teaching", "Educator Hub is open. Browse teaching, accessibility, and classroom tools.");
+    if (walkthroughActive && typeof getWalkthroughVoiceState === 'function') {
+      const ws = getWalkthroughVoiceState() || {};
+      if (ws.active && ws.total > 0) {
+        return `Private lesson preview walkthrough, step ${(Number(ws.index) || 0) + 1} of ${ws.total}: ${ws.currentTitle || 'resource'}. Say read this, next step, previous step, or exit preview.`;
+      }
+    }
+    if (isTeacherMode && lessonMapMode && lessonMapSurface === 'map') {
+      const lm = lessonMapVoiceSurfaceRef && lessonMapVoiceSurfaceRef.current && typeof lessonMapVoiceSurfaceRef.current.getState === 'function' ? lessonMapVoiceSurfaceRef.current.getState() : null;
+      if (lm) {
+        if (lm.pendingBotPlan) {
+          return `Lesson Map with a draft plan ready to review: ${lm.pendingBotPlan.summary || 'plan ready'}. Say build it, change grade or language, or cancel plan.`;
+        }
+        const branchLabel = lm.branch === 'grab' ? 'Quick Single Tool' : lm.branch === 'packets' ? 'Take-Home and Offline Packets' : lm.branch === 'lesson' ? 'Connected Lesson' : 'Path Chooser';
+        const builtNote = lm.builtCount > 0 ? ` ${lm.builtCount} resource${lm.builtCount === 1 ? '' : 's'} built. Say preview my lesson to hear a walkthrough.` : ' Tell me what lesson you want to build and I will draft a plan for review.';
+        return `Lesson Map, ${branchLabel}.${builtNote}`;
+      }
+      return _alloS2T("cmd_context.ui.lesson_map_is_open", "Lesson Map is open. Tell me what lesson you want to build, choose a path, or open Full Workspace.");
+    }
     if (activeView === 'dashboard') return _alloS2T("cmd_context.ui.alloflow_dashboard_is_open", "AlloFlow dashboard is open.");
     if (activeView === 'input') return _alloS2T("cmd_context.ui.source_input_is_open", "Source input is open.");
     if (activeView === 'history' || activeSidebarTab === 'history' && !generatedContent) return _alloS2T("cmd_context.ui.history_is_open_with_saved_and", "History is open with saved and recent work.");
+    if (isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer' && generatedContent) {
+      const title = String(generatedContent.title || generatedContent.name || '').trim();
+      const type = String(generatedContent.type || 'resource').replace(/[-_]/g, ' ');
+      return (title ? title + '. ' : '') + 'Viewing this ' + type + ' from Lesson Map. Say read this page, preview my lesson, or back to lesson map.';
+    }
     if (generatedContent) {
       const title = String(generatedContent.title || generatedContent.name || '').trim();
       const type = String(generatedContent.type || 'resource').replace(/[-_]/g, ' ');
@@ -837,10 +904,38 @@ function buildAlloCommandContext(deps) {
       if (commandApi && typeof commandApi.listActiveCommandScopes === 'function') {
         const activeScopes = commandApi.listActiveCommandScopes(ctx);
         const preferredIds = [];
+        if (confirmDialog) preferredIds.push('confirm-dialog');
+        if (promptDialog) preferredIds.push('prompt-dialog');
+        if (showCloseConfirm) preferredIds.push('audit-close-confirm-dialog');
         if (showSaveModal && saveType === 'student') preferredIds.push('student-save-dialog');
+        if (showSubmitModal) preferredIds.push('student-submit-dialog');
+        if (showSaveModal && saveType !== 'student') preferredIds.push('creator-save-dialog');
+        if (showVoiceSettings) preferredIds.push('voice-settings-dialog');
+        if (showTextSettings) preferredIds.push('text-settings-dialog');
+        if (isTranslateModalOpen) preferredIds.push('translate-modal-dialog');
+        if (showSessionStartOptions || showLiveLessonPrep) preferredIds.push('delivery-review-dialog');
+        if (showStudyTimerModal) preferredIds.push('study-timer-dialog');
+        if (showNotebook) preferredIds.push('notebook-overlay-dialog');
+        if (showDirectionsComposer) preferredIds.push('directions-composer-dialog');
+        if (showSourceGen) preferredIds.push('source-generator-dialog');
+        if (showExportPreview) preferredIds.push('export-preview-dialog');
+        if (showExportMenu) preferredIds.push('export-menu-dialog');
+        if (showUrlInput) preferredIds.push('url-source-dialog');
+        if (showReadThisPage) preferredIds.push('read-this-page-dialog');
+        if (showStudentSignals) preferredIds.push('student-signals-dialog');
+        if (isProjectSettingsOpen) preferredIds.push('project-settings-dialog');
+        if (showAIBackendModal) preferredIds.push('ai-setup-dialog');
+        if (showStudentEntry && hasSelectedRole && !isTeacherMode) preferredIds.push('student-entry');
+        if (showUDLGuide && isTeacherMode) preferredIds.push('udl-guide-dialog');
+        if (showSessionModal && activeSessionCode) preferredIds.push('class-session-dialog');
+        if (showLearningHub) preferredIds.push('learning-hub-dialog');
+        if (showEducatorHub && isTeacherMode) preferredIds.push('educator-hub-dialog');
         if (runTour && tourRect) preferredIds.push('tutorial-surface');
         if (isTestPrepHubOpen) preferredIds.push('test-prep-practice', 'test-prep-setup');
         if (generatedContent && generatedContent.type === 'quiz') preferredIds.push('quiz');
+        if (walkthroughActive) preferredIds.push('lesson-walkthrough');
+        if (isTeacherMode && lessonMapMode && lessonMapSurface === 'map') preferredIds.push('lesson-map');
+        if (isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer' && !walkthroughActive) preferredIds.push('lesson-viewer');
         const currentResource = getCurrentLearnerResource();
         if (currentResource && currentResource.frontmost !== false || isLearnerResourceDiscoveryActive()) preferredIds.push('generated-resource');
         const capabilityByCommand = {
@@ -859,9 +954,27 @@ function buildAlloCommandContext(deps) {
           resource_feedback: 'feedback',
           resource_exit: 'exit'
         };
+        const spokenHelpScopes = new Set(['confirm-dialog', 'prompt-dialog', 'audit-close-confirm-dialog', 'voice-help-dialog', 'end-session-preview-dialog', 'creator-save-dialog', 'student-submit-dialog', 'voice-settings-dialog', 'text-settings-dialog', 'translate-modal-dialog', 'delivery-review-dialog', 'study-timer-dialog', 'notebook-overlay-dialog', 'directions-composer-dialog', 'source-generator-dialog', 'export-preview-dialog', 'export-menu-dialog', 'url-source-dialog', 'read-this-page-dialog', 'student-signals-dialog', 'project-settings-dialog', 'ai-setup-dialog', 'hints-notifications-dialog', 'info-modal-dialog', 'visual-supports-dialog', 'xp-progress-dialog', 'udl-guide-dialog', 'class-session-dialog', 'learning-hub-dialog', 'educator-hub-dialog', 'group-session-dialog', 'storybook-export-dialog', 'lesson-walkthrough', 'lesson-map', 'lesson-viewer']);
+        for (const activeEntry of activeScopes) {
+          if (!activeEntry || !spokenHelpScopes.has(activeEntry.id) || Number(activeEntry.priority || 0) < 112) continue;
+          if (!preferredIds.includes(activeEntry.id)) preferredIds.unshift(activeEntry.id);
+        }
+        preferredIds.sort((a, b) => {
+          const sa = activeScopes.find(entry => entry && entry.id === a);
+          const sb = activeScopes.find(entry => entry && entry.id === b);
+          const pa = sa && Number.isFinite(Number(sa.priority)) ? Number(sa.priority) : 0;
+          const pb = sb && Number.isFinite(Number(sb.priority)) ? Number(sb.priority) : 0;
+          return pb - pa;
+        });
         for (const scopeId of preferredIds) {
           const scope = activeScopes.find(entry => entry && entry.id === scopeId);
           if (!scope || typeof scope.getCommands !== 'function') continue;
+          if (spokenHelpScopes.has(scopeId) && typeof scope.help === 'function') {
+            try {
+              const examples = scope.help(ctx);
+              if (Array.isArray(examples) && examples.length) return examples.slice(0, 6);
+            } catch (_) {}
+          }
           let capabilities = {};
           try {
             capabilities = typeof scope.getCapabilities === 'function' ? scope.getCapabilities(ctx) || {} : {};
@@ -879,10 +992,10 @@ function buildAlloCommandContext(deps) {
           ids = ['font_bigger', 'font_smaller', 'line_spacing_more', 'line_spacing_less', 'cycle_reading_theme', 'close_current_surface', 'repeat_last_response'];
         } else if (showVoiceSettings) {
           ids = ['voice_speed_up', 'voice_speed_down', 'close_current_surface', 'repeat_last_response'];
-        } else if (isTranslateModalOpen || isGateOpen || isProjectSettingsOpen || showDirectionsComposer || showAssessmentBuilder || showUDLGuide || showLivePollingPanel || showStudentSignals || showLiveDock || showExportPreview || showExportMenu || showSessionModal || showRecentQrShares || showClassAnalytics || isResearchSuiteOpen || isAdminHubOpen || showNotebook) {
+        } else if (isTranslateModalOpen || isGateOpen || isProjectSettingsOpen || showDirectionsComposer || showAssessmentBuilder || showUDLGuide || showLivePollingPanel || showStudentSignals || showLiveDock || showExportPreview || showExportMenu || showSessionStartOptions || showLiveLessonPrep || showLiveSharePanel || showSessionModal || showRecentQrShares || showClassAnalytics || isResearchSuiteOpen || isAdminHubOpen || showNotebook) {
           ids = ['describe_current_screen', 'close_current_surface', 'repeat_last_response'];
         } else if (!hasSelectedMode) {
-          ids = ['onboarding_full_platform', 'onboarding_guided_setup', 'onboarding_learning_tools', 'onboarding_educator_tools'];
+          ids = ['onboarding_teacher_role', 'onboarding_parent_role', 'onboarding_independent_role', 'onboarding_student_role'];
         } else if (!hasSelectedRole) {
           ids = ['onboarding_student_role', 'onboarding_teacher_role', 'onboarding_parent_role', 'onboarding_independent_role', 'go_back'];
         } else if (showReadThisPage) {
@@ -924,7 +1037,7 @@ function buildAlloCommandContext(deps) {
     if (showLivePollingPanel) return [_alloS2T("cmd_context.ui.review_the_poll", "review the poll"), _alloS2T("cmd_context.ui.broadcast_the_poll", "broadcast the poll"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
     if (showStudentSignals) return [_alloS2T("cmd_context.ui.send_a_help_signal", "send a help signal"), _alloS2T("cmd_context.ui.ask_for_more_time", "ask for more time"), _alloS2T("cmd_context.ui.send_a_ready_signal", "send a ready signal"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
     if (showReadThisPage) return [_alloS2T("cmd_context.ui.read_everything", "read everything"), _alloS2T("cmd_context.ui.next_reading_item", "next reading item"), _alloS2T("cmd_context.ui.previous_reading_item", "previous reading item"), _alloS2T("cmd_context.ui.repeat_this_item", "repeat this item"), _alloS2T("cmd_context.ui.pause_reading", "pause reading"), _alloS2T("cmd_context.ui.resume_reading", "resume reading"), _alloS2T("cmd_context.ui.stop_reading", "stop reading"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
-    if (!hasSelectedMode) return [_alloS2T("cmd_context.ui.choose_full_platform", "choose Full Platform"), _alloS2T("cmd_context.ui.choose_guided_setup", "choose Guided Setup"), _alloS2T("cmd_context.ui.choose_learning_tools", "choose Learning Tools"), _alloS2T("cmd_context.ui.choose_educator_tools", "choose Educator Tools"), _alloS2T("cmd_context.ui.enable_voice_access", "enable Voice Access")];
+    if (!hasSelectedMode) return ['Teach a class', 'Help my child', 'Learn independently', _alloS2T("cmd_context.ui.choose_student", "choose Student"), _alloS2T("cmd_context.ui.enable_voice_access", "enable Voice Access")];
     if (!hasSelectedRole) return [_alloS2T("cmd_context.ui.choose_student", "choose Student"), _alloS2T("cmd_context.ui.choose_teacher", "choose Teacher"), _alloS2T("cmd_context.ui.choose_parent", "choose Parent"), _alloS2T("cmd_context.ui.choose_independent_learner", "choose Independent Learner"), _alloS2T("cmd_context.ui.enable_voice_access", "enable Voice Access")];
     if (isTestPrepHubOpen) return [_alloS2T("cmd_context.ui.choose_a_practice_set", "choose a practice set"), _alloS2T("cmd_context.ui.start_hands_free_practice", "start hands-free practice"), _alloS2T("cmd_context.ui.open_progress", "open progress"), _alloS2T("cmd_context.ui.describe_the_current_screen", "describe the current screen"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
     if (showLearningHub) return [_alloS2T("cmd_context.ui.open_test_prep_hub", "open Test Prep Hub"), _alloS2T("cmd_context.ui.open_reading_library", "open Reading Library"), _alloS2T("cmd_context.ui.open_steam_lab", "open STEAM Lab"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
@@ -1025,6 +1138,18 @@ function buildAlloCommandContext(deps) {
       setShowExportMenu(false);
       return 'Export Menu closed.';
     }
+    if (showSessionStartOptions && typeof setShowSessionStartOptions === 'function') {
+      setShowSessionStartOptions(false);
+      return 'Teach live options closed.';
+    }
+    if (showLiveLessonPrep && typeof setShowLiveLessonPrep === 'function') {
+      setShowLiveLessonPrep(false);
+      return 'Prepare live lesson closed.';
+    }
+    if (showLiveSharePanel && typeof setShowLiveSharePanel === 'function') {
+      setShowLiveSharePanel(false);
+      return 'Live Class Share closed.';
+    }
     if (showSessionModal) {
       setShowSessionModal(false);
       return 'Class Session closed.';
@@ -1048,6 +1173,14 @@ function buildAlloCommandContext(deps) {
     if (showNotebook) {
       setShowNotebook(false);
       return 'Notebook closed.';
+    }
+    if (showSourceGen) {
+      setShowSourceGen(false);
+      return 'Source Generator closed.';
+    }
+    if (showUrlInput) {
+      setShowUrlInput(false);
+      return 'Online Resource Finder closed.';
     }
     if (!hasSelectedMode || !hasSelectedRole) return 'This required setup screen cannot be closed. Say list available actions to hear your choices.';
     if (showReadThisPage) {
@@ -1154,6 +1287,15 @@ function buildAlloCommandContext(deps) {
     if (showEducatorHub) {
       setShowEducatorHub(false);
       return 'Educator Hub closed.';
+    }
+    if (walkthroughActive && typeof exitLessonWalkthrough === 'function') {
+      return exitLessonWalkthrough({
+        returnToMap: true
+      }) || 'Exited lesson preview.';
+    }
+    if (isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer') {
+      setLessonMapSurface('map');
+      return 'Returned to Lesson Map.';
     }
     if (activeView !== 'dashboard') {
       handleSetActiveViewToDashboard();
@@ -2158,17 +2300,28 @@ function buildAlloCommandContext(deps) {
         addToast(t('toasts.voice_module_missing') || 'Voice control is still loading — try again in a moment.', 'info');
         return;
       }
-      try {
-        if (!window.__alloVoiceLoop) window.__alloVoiceLoop = AC.createVoiceLoop(() => _alloCmdCtxRef.current || _alloCmdCtx(), {
-          voiceService: window.AlloFlowVoice
-        });
-        const started = window.__alloVoiceLoop.start();
-        return started !== false && !!(window.__alloVoiceLoop.isActive && window.__alloVoiceLoop.isActive());
-      } catch (error) {
-        setAlloVoiceActive(false);
-        addToast(error && error.message || t('toasts.voice_start_failed') || 'Voice control could not start.', 'error');
-        return false;
+      const startNow = () => {
+        try {
+          if (window.AlloFlowVoice && typeof window.AlloFlowVoice.stopActiveDictation === 'function') {
+            try {
+              window.AlloFlowVoice.stopActiveDictation('voice-access-start');
+            } catch (_) {}
+          }
+          if (!window.__alloVoiceLoop) window.__alloVoiceLoop = AC.createVoiceLoop(() => _alloCmdCtxRef.current || _alloCmdCtx(), {
+            voiceService: window.AlloFlowVoice
+          });
+          const started = window.__alloVoiceLoop.start();
+          return started !== false && !!(window.__alloVoiceLoop.isActive && window.__alloVoiceLoop.isActive());
+        } catch (error) {
+          setAlloVoiceActive(false);
+          addToast(error && error.message || t('toasts.voice_start_failed') || 'Voice control could not start.', 'error');
+          return false;
+        }
+      };
+      if (!window.AlloFlowVoice && typeof window.__alloEnsureLazyModule === 'function' && typeof window.__alloPromoteModule === 'function') {
+        return Promise.resolve(window.__alloEnsureLazyModule('Voice', () => window.__alloPromoteModule('Voice'), 'Voice')).catch(() => {}).then(() => startNow());
       }
+      return startNow();
     },
     stopVoiceLoop: () => {
       try {
@@ -2641,6 +2794,12 @@ function buildAlloCommandContext(deps) {
       setVoiceSpeed(next);
       return next;
     },
+    adjustVoiceVolume: delta => {
+      const base = Number.isFinite(Number(voiceVolume)) ? Number(voiceVolume) : 1;
+      const next = Math.round(Math.max(0.1, Math.min(1, base + (Number(delta) || 0))) * 100) / 100;
+      if (typeof setVoiceVolume === 'function') setVoiceVolume(next);
+      return next;
+    },
     startCrosswordGame: () => {
       try {
         setActiveView('glossary');
@@ -2809,7 +2968,23 @@ function buildAlloCommandContext(deps) {
       } catch (_) {
         return false;
       }
-    }
+    },
+    lessonMapMode: !!lessonMapMode,
+    lessonMapSurface: lessonMapSurface || 'map',
+    openLessonMap: () => {
+      if (walkthroughActive && typeof exitLessonWalkthrough === 'function') exitLessonWalkthrough({
+        returnToMap: true
+      });
+      setLessonMapMode(true);
+      setLessonMapSurface('map');
+      setGuidedMode(false);
+      return true;
+    },
+    walkthroughActive: !!walkthroughActive,
+    startLessonWalkthrough,
+    exitLessonWalkthrough,
+    getWalkthroughVoiceState,
+    invokeWalkthroughVoiceAction
   };
   _alloCmdCtxRef.current = ctx;
   return ctx;

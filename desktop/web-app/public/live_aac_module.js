@@ -50,29 +50,63 @@ const ALLO_AAC_MAX_AUDIO_CHARS = 256 * 1024;
 const ALLO_AAC_PACK_AUDIO_ITEM_CHARS = 1024 * 1024;
 const ALLO_AAC_PACK_AUDIO_CHARS = 1024 * 1024;
 const _alloAacText = (value, max = 240) => String(value == null ? String() : value).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-// Student AI off: callTTS returns no cloud voice; a cell with no recording uses the device voice.
-const _alloAacStudentDeviceVoice = (text, locale) => {
-  if (typeof window === 'undefined' || window.__alloStudentAiDisabled !== true) return false;
+// Device-speech fallback when no recording or cloud/host voice played the phrase.
+const _alloAacStudentDeviceVoice = (text, locale, onDone) => {
+  const finish = () => {
+    if (typeof onDone === 'function') {
+      try {
+        onDone();
+      } catch (_) {}
+    }
+  };
+  if (typeof window === 'undefined') {
+    finish();
+    return false;
+  }
   try {
-    if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) return false;
+    if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) {
+      finish();
+      return false;
+    }
   } catch (_) {}
   try {
     if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) {
       return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-    }).ttsProvider === 'off') return false;
+    }).ttsProvider === 'off') {
+      finish();
+      return false;
+    }
   } catch (_) {}
   const synth = window.speechSynthesis;
   const phrase = String(text == null ? '' : text).trim();
-  if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) {
+    finish();
+    return false;
+  }
   try {
     const u = new SpeechSynthesisUtterance(phrase);
     u.rate = Math.max(0.5, Math.min(2, Number(window.__alloPlaybackRate) || 1));
     if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
     if (locale && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(locale))) u.lang = String(locale);
+    let settled = false;
+    let fallbackTimer = null;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      finish();
+    };
+    u.onend = settle;
+    u.onerror = settle;
+    fallbackTimer = setTimeout(settle, 15000);
     synth.cancel();
     synth.speak(u);
     return true;
   } catch (_) {
+    finish();
     return false;
   }
 };
@@ -886,10 +920,36 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
   const gradedOptionFields = ['isCorrect', 'correct', 'isAnswer', 'feedback', 'explanation', 'rationale'];
   // Sequence Sense items in their displayed order: canonical order is the key.
   // Mirrors QuizLiveAggregators.sequenceDisplayForm.
+  const deterministicSequenceFallbackOrder = question => {
+    const items = question && Array.isArray(question.items) ? question.items : null;
+    if (!items || items.length < 2) return null;
+    const seedStr = String(question.id || question.question || items.map(v => String(v == null ? '' : v)).join('|'));
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    const perm = items.map((_, idx) => idx);
+    for (let i = perm.length - 1; i > 0; i--) {
+      h = Math.imul(h, 1664525) + 1013904223 >>> 0;
+      const j = h % (i + 1);
+      const tmp = perm[i];
+      perm[i] = perm[j];
+      perm[j] = tmp;
+    }
+    if (perm.every((val, idx) => val === idx)) perm.push(perm.shift());
+    return perm;
+  };
   const sequenceDisplayOrder = question => {
     const items = (question.type || question.itemType) === 'sequence-sense' && Array.isArray(question.items) ? question.items : null;
-    const order = question.presentedOrder;
-    if (!items || !Array.isArray(order) || order.length !== items.length || new Set(order).size !== items.length || !order.every(value => Number.isInteger(value) && value >= 0 && value < items.length)) return question;
+    if (!items || items.length < 2) return question;
+    let order = question.presentedOrder;
+    const valid = Array.isArray(order) && order.length === items.length && new Set(order).size === items.length && order.every(value => Number.isInteger(value) && value >= 0 && value < items.length);
+    if (!valid) {
+      if (question.itemsInDisplayOrder === true) return question;
+      order = deterministicSequenceFallbackOrder(question);
+      if (!order) return question;
+    }
     const out = {
       ...question,
       presentedOrder: order.map((_, index) => index),
@@ -1356,14 +1416,21 @@ function _ensureLiveAacA11yCss() {
   if (document.getElementById(LIVE_AAC_A11Y_CSS_ID)) return;
   const style = document.createElement('style');
   style.id = LIVE_AAC_A11Y_CSS_ID;
-  style.textContent = ['[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '.theme-contrast [data-live-aac="true"] :focus-visible, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '[data-live-aac="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }', '.theme-dark [data-live-aac="true"] [data-aac-cell="true"] { border-color: rgba(148,163,184,0.45) !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"], [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] { background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"] span, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] span { color: #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #1e293b !important; color: #f8fafc !important; border-color: #94a3b8 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #e2e8f0 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #ffff00 !important; }', '@media (forced-colors: active) {', '  [data-live-aac="true"][role="dialog"] > div { border: 2px solid CanvasText !important; }', '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-live-aac="true"], [data-live-aac="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
+  const SC = '[data-live-aac="true"]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map(p => `${p} ${SC}${suf}`).join(', ');
+  style.textContent = ['[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5 !important; outline-offset: 2px !important; }', '.theme-contrast [data-live-aac="true"] :focus-visible, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '[data-live-aac="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }', '.theme-dark [data-live-aac="true"] [data-aac-cell="true"] { border-color: rgba(148,163,184,0.45) !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"], [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] { background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"] span, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] span { color: #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #1e293b !important; color: #f8fafc !important; border-color: #94a3b8 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #e2e8f0 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #ffff00 !important; }', '@media (forced-colors: active) {', '  [data-live-aac="true"][role="dialog"] > div, [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }', '  [data-live-aac="true"] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }', '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-live-aac="true"], [data-live-aac="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}', '@media screen {', `${RT} ${SC} .allo-docsuite, ${RT} ${SC}[data-aac-mailbox-monitor="true"], ${RT} ${SC} :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"]):not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`, `${RT} ${SC} [data-aac-cell="true"] { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white):not(button[class*="bg-indigo-"] *):not(button[class*="bg-emerald-7"] *):not(button[class*="bg-teal-7"] *) { color: var(--allo-rt-fg, #1f2937) !important; }`, `${RT} ${SC}[data-aac-mailbox-status="true"] { color: var(--allo-rt-fg, #1f2937) !important; }`, `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} button:not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"]):not([class*="bg-slate-9"]) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-slate-9"]), ${RT} ${SC} button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-slate-9"]) * { background-color: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }`, `${RT} ${SC} button:is([class*="bg-emerald-7"], [class*="bg-teal-7"]), ${RT} ${SC} button:is([class*="bg-emerald-7"], [class*="bg-teal-7"]) * { background-color: #047857 !important; color: #ffffff !important; border-color: #065f46 !important; }`, `${on(DARK, ' .allo-docsuite')}, ${on(DARK, '[data-aac-mailbox-monitor="true"]')} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; color-scheme: dark; }`, `${on(DARK, ' :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"]):not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"])')} { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }`, `${on(DARK, ' [data-aac-cell="true"]')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white)')}, ${on(DARK, '[data-aac-mailbox-status="true"]')} { color: #f1f5f9 !important; }`, `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' button:not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"])')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"])')} { background-color: #4338ca !important; color: #ffffff !important; border-color: #818cf8 !important; }`, `${on(DARK, ' button:is([class*="bg-emerald-7"], [class*="bg-teal-7"])')} { background-color: #047857 !important; color: #ffffff !important; border-color: #34d399 !important; }`, `${on(HC, ' .allo-docsuite')}, ${on(HC, '[data-aac-mailbox-monitor="true"]')}, ${on(HC, ' :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"])')} { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }`, `${on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)')}, ${on(HC, '[data-aac-mailbox-status="true"]')} { color: #ffffff !important; }`, `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`, `${on(HC, ' button')}, ${on(HC, ' [data-aac-cell="true"]')} { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`, `${on(HC, ' button *')}, ${on(HC, ' [data-aac-cell="true"] *')} { color: #ffff00 !important; }`, `${on(HC, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`, '}'].join('\n');
   document.head.appendChild(style);
 }
+_ensureLiveAacA11yCss();
 const LiveAacBoardDialog = ({
   payload,
   onDismiss,
   onSpeak,
-  t
+  t,
+  addToast
 }) => {
   if (typeof t === 'function') _alloW2DTFn = t;
   const portable = payload && payload.package;
@@ -1479,36 +1546,48 @@ const LiveAacBoardDialog = ({
       }
     };
     if (typeof onSpeak !== 'function') {
-      _alloAacStudentDeviceVoice(phrase, locale);
-      finishSentence();
+      if (!_alloAacStudentDeviceVoice(phrase, locale, finishSentence)) finishSentence();
       return;
     }
     try {
       const result = onSpeak(phrase, cell || null);
       if (result && typeof result.then === 'function') {
         result.then(played => {
-          if (!played && tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
+          if (!played && tap === speakTapRef.current) {
+            if (!_alloAacStudentDeviceVoice(phrase, locale, finishSentence)) finishSentence();
+            return;
+          }
           finishSentence();
         }, () => {
-          if (tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
+          if (tap === speakTapRef.current) {
+            if (!_alloAacStudentDeviceVoice(phrase, locale, finishSentence)) finishSentence();
+            return;
+          }
           finishSentence();
         });
       } else if (result === false) {
-        _alloAacStudentDeviceVoice(phrase, locale);
-        finishSentence();
+        if (!_alloAacStudentDeviceVoice(phrase, locale, finishSentence)) finishSentence();
       } else {
         finishSentence();
       }
     } catch (_) {
-      if (tap === speakTapRef.current) _alloAacStudentDeviceVoice(phrase, locale);
-      finishSentence();
+      if (tap === speakTapRef.current) {
+        if (!_alloAacStudentDeviceVoice(phrase, locale, finishSentence)) finishSentence();
+      } else {
+        finishSentence();
+      }
     }
   }, [onSpeak, locale]);
   const activateCell = React.useCallback(cell => {
     if (!cell) return;
     const phrase = cell.vocalLabel || cell.displayLabel || cell.originalLabel;
     if (!phrase) return;
-    setSentence(previous => previous.concat([_alloAacText(cell.displayLabel || phrase, 160)]).slice(-24));
+    const display = _alloAacText(cell.displayLabel || phrase, 160);
+    const vocal = _alloAacText(phrase, 240);
+    setSentence(previous => previous.concat([{
+      display,
+      vocal
+    }]).slice(-24));
     speak(phrase, cell);
   }, [speak]);
   useEffect(() => {
@@ -1685,7 +1764,9 @@ const LiveAacBoardDialog = ({
       }
       if (kb.scanning && (event.key === 'Enter' || event.key === ' ') && !(event.target && event.target.closest && event.target.closest('button:not([data-aac-cell="true"]), a[href], summary, [role="button"]:not([data-aac-cell="true"])'))) {
         event.preventDefault();
-        kb.activateCell(kb.interactiveCells[kb.scanIndex % Math.max(1, kb.interactiveCells.length)]);
+        event.stopPropagation();
+        const activeScanned = kb.interactiveCells[kb.scanIndex % Math.max(1, kb.interactiveCells.length)];
+        if (activeScanned) kb.activateCell(activeScanned);
         return;
       }
       if (/^[1-9]$/.test(event.key)) {
@@ -1724,7 +1805,58 @@ const LiveAacBoardDialog = ({
       }
     };
   }, []);
-  const sentenceText = sentence.join(' ');
+  const sentenceSpeakText = sentence.map(item => typeof item === 'string' ? item : item && (item.vocal || item.display) || '').filter(Boolean).join(' ');
+  const activeScannedCell = scanning && interactiveCells.length > 0 ? interactiveCells[scanIndex % interactiveCells.length] : null;
+  const activeScanAnnouncement = activeScannedCell ? tr('live_aac.scanning_current', 'Scanning:') + ' ' + (activeScannedCell.displayLabel || activeScannedCell.vocalLabel || tr('live_aac.symbol', 'Symbol')) : '';
+  const exportBoardPrintableHtml = () => {
+    try {
+      const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const boardTitle = portable && portable.board && portable.board.title || tr('live_aac.default_title', 'AAC Board');
+      const safeLocale = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(locale || '')) ? String(locale) : 'en';
+      const safeDir = direction === 'rtl' ? 'rtl' : 'ltr';
+      const bgMap = {
+        noun: '#fef9c3',
+        verb: '#dcfce7',
+        adjective: '#dbeafe',
+        other: '#f1f5f9'
+      };
+      const exportPages = pages.length ? pages : page ? [page] : [];
+      if (!exportPages.length) return;
+      const pagesHtml = exportPages.map((pg, pgIdx) => {
+        const cols = Math.max(1, Math.min(12, Number(pg && pg.cols) || 4));
+        const pgCells = Array.isArray(pg && pg.cells) ? pg.cells : [];
+        const tiles = pgCells.map(c => {
+          if (!c) return '<div class="cell empty"></div>';
+          const bg = bgMap[c.category] || bgMap[c.pos] || bgMap.other;
+          const imgSrc = typeof c.image === 'string' && /^(?:data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=\s]+|https:\/\/[^\s"'<>]+)$/i.test(c.image.trim()) ? c.image.trim() : '';
+          const label = c.displayLabel || c.vocalLabel || c.originalLabel || '';
+          if (!label && !imgSrc) return '<div class="cell empty"></div>';
+          return '<div class="cell" style="background:' + bg + '">' + (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + (label ? '' : esc(boardTitle)) + '"' + (label ? ' aria-hidden="true"' : '') + ' />' : '') + (label ? '<div class="lbl">' + esc(label) + '</div>' : '') + (c.vocalLabel && c.vocalLabel !== label ? '<div class="sub">' + esc(c.vocalLabel) + '</div>' : '') + '</div>';
+        }).join('');
+        return '<section class="board-page">' + (exportPages.length > 1 ? '<h2>' + esc(pg && pg.title || 'Page ' + (pgIdx + 1)) + '</h2>' : '') + '<div class="grid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + tiles + '</div></section>';
+      }).join('');
+      const html = '<!DOCTYPE html><html lang="' + esc(safeLocale) + '" dir="' + safeDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(boardTitle) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:16px auto;max-width:1040px;padding:0 12px;color:#0f172a;background:#ffffff}h1{font-size:1.3rem;margin:0 0 8px;border-bottom:2px solid #4338ca;padding-bottom:6px}h2{font-size:1rem;margin:12px 0 8px}.board-page{page-break-after:always;margin-bottom:20px}.board-page:last-child{page-break-after:auto}.grid{display:grid;gap:8px}.cell{border:2px solid #475569;border-radius:10px;padding:8px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}.cell.empty{border-style:dashed;border-color:#cbd5e1;background:#ffffff}.cell img{max-width:56px;max-height:56px;object-fit:contain;margin-bottom:4px}.lbl{font-size:14px;font-weight:800}.sub{font-size:11px;color:#475569;margin-top:2px}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>' + esc(boardTitle) + '</h1>' + pagesHtml + '</main></body></html>';
+      const slug = (String(boardTitle || 'aac-board').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'aac-board').slice(0, 60);
+      const blob = new Blob([html], {
+        type: 'text/html;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = slug + '-printable.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1500);
+      if (typeof addToast === 'function') addToast(tr('live_aac.printable_downloaded', 'Printable AAC board HTML downloaded.'), 'success');
+    } catch (_) {
+      if (typeof addToast === 'function') addToast(tr('live_aac.printable_failed', 'Could not export printable AAC board.'), 'error');
+    }
+  };
   const cellClasses = {
     noun: 'bg-yellow-100 text-slate-900',
     verb: 'bg-green-100 text-slate-900',
@@ -1795,7 +1927,22 @@ const LiveAacBoardDialog = ({
       alignItems: 'center',
       gap: 6
     }
-  }, rsReady && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-live-aac-export-html": "true",
+    onClick: exportBoardPrintableHtml,
+    "aria-label": tr('live_aac.download_printable_board', 'Download printable AAC board (HTML)'),
+    title: tr('live_aac.download_printable_board', 'Download printable AAC board (HTML)'),
+    className: "rounded-lg border border-slate-300 bg-white text-slate-800 font-bold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+    style: {
+      minHeight: 44,
+      padding: '0 10px',
+      cursor: 'pointer',
+      fontSize: 12
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\uD83D\uDDA8\uFE0F "), tr('live_aac.print_html', 'HTML')), rsReady && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-aac-reading-settings": "true",
     "aria-haspopup": "dialog",
@@ -1904,7 +2051,7 @@ const LiveAacBoardDialog = ({
     key: wordIdx
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-sm font-extrabold text-slate-900 shadow-sm"
-  }, word), wordIdx < sentence.length - 1 ? ' ' : '')) : bt(tr('live_aac.select_symbols_prompt', 'Select symbols to build a sentence.'))), /*#__PURE__*/React.createElement("div", {
+  }, typeof word === 'string' ? word : word && (word.display || word.vocal) || ''), wordIdx < sentence.length - 1 ? ' ' : '')) : bt(tr('live_aac.select_symbols_prompt', 'Select symbols to build a sentence.'))), /*#__PURE__*/React.createElement("div", {
     "data-help-key": "live_aac_controls",
     style: {
       display: 'flex',
@@ -1916,8 +2063,8 @@ const LiveAacBoardDialog = ({
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-pressed": isSpeakingSentence,
-    onClick: () => isSpeakingSentence ? stopAacSpeech() : speak(sentenceText, null, true),
-    disabled: !sentenceText && !isSpeakingSentence,
+    onClick: () => isSpeakingSentence ? stopAacSpeech() : speak(sentenceSpeakText, null, true),
+    disabled: !sentenceSpeakText && !isSpeakingSentence,
     className: "rounded-lg border border-indigo-600 bg-indigo-700 text-white font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:border-slate-300 disabled:bg-white disabled:text-slate-900 disabled:opacity-50",
     style: {
       minHeight: 44,
@@ -1947,9 +2094,20 @@ const LiveAacBoardDialog = ({
     }
   }, tr('live_aac.clear', 'Clear')), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-aac-scan-toggle": "true",
     "aria-pressed": scanning,
     disabled: interactiveCells.length === 0,
-    onClick: () => setScanning(current => !current),
+    onClick: () => {
+      setScanning(current => {
+        const next = !current;
+        if (next && dialogRef.current && typeof dialogRef.current.focus === 'function') {
+          try {
+            dialogRef.current.focus();
+          } catch (_) {}
+        }
+        return next;
+      });
+    },
     className: 'rounded-lg border font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50 ' + (scanning ? 'border-violet-700 bg-violet-700 text-white hover:bg-violet-800' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'),
     style: {
       minHeight: 44,
@@ -2072,7 +2230,13 @@ const LiveAacBoardDialog = ({
     style: {
       margin: '12px 0 0'
     }
-  }, bt(tr('live_aac.scan_hint', 'Press Enter or Space to choose the highlighted symbol.'))))));
+  }, bt(tr('live_aac.scan_hint', 'Press Enter or Space to choose the highlighted symbol.'))), /*#__PURE__*/React.createElement("div", {
+    "data-aac-scan-live": "true",
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    className: "sr-only"
+  }, activeScanAnnouncement))));
 };
 const MailboxImageDeliveryMonitor = ({
   resource,

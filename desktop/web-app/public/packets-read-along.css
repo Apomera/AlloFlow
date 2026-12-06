@@ -458,3 +458,27 @@
   border-radius: 10px;
   background: var(--accent-soft);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-card, .ra-card *, .ra-bar, .ra-bar *, #chk-drafts, #chk-drafts * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  #chk-drafts,
+  .ra-preset-row select,
+  .ra-preset-row input[type="text"],
+  .ra-card {
+    border-color: CanvasText;
+  }
+  .ra-card :focus-visible,
+  .ra-preset-row :focus-visible,
+  #chk-drafts :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

@@ -5076,11 +5076,16 @@
               if (addToast) addToast(t('stem.coding.toast_draw_something_first', 'Draw something first!'), 'info');
               return;
             }
+            var safeNum = function(v, fb) { var n = Number(v); return Number.isFinite(n) ? n : fb; };
+            var safeColor = function(c) {
+              var s = String(c == null ? '' : c).trim();
+              return /^#[0-9a-fA-F]{3,8}$|^(?:rgb|hsl)a?\([0-9.,%\s]+\)$|^[a-zA-Z]{1,32}$/.test(s) ? s : '#38bdf8';
+            };
             var svgLines = drawnLines.map(function(l) {
-              return '<line x1="' + l.x1 + '" y1="' + l.y1 + '" x2="' + l.x2 + '" y2="' + l.y2 + '" stroke="' + l.color + '" stroke-width="' + l.width + '" stroke-linecap="round"/>';
+              return '<line x1="' + safeNum(l.x1, 0) + '" y1="' + safeNum(l.y1, 0) + '" x2="' + safeNum(l.x2, 0) + '" y2="' + safeNum(l.y2, 0) + '" stroke="' + safeColor(l.color) + '" stroke-width="' + Math.max(0.5, safeNum(l.width, 2)) + '" stroke-linecap="round"/>';
             }).join('\n  ');
             var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" aria-hidden="true">\n  <rect width="500" height="500" fill="#0f172a"/>\n  ' + svgLines + '\n</svg>';
-            var blob = new Blob([svg], { type: 'image/svg+xml' });
+            var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
             var url = URL.createObjectURL(blob);
             var link = document.createElement('a');
             link.download = slugifyName(projectName) + '_' + Date.now() + '.svg';
@@ -5088,7 +5093,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             if (addToast) addToast(t('stem.coding.toast_svg_exported', '📥 SVG exported!'), 'success');
           }
 

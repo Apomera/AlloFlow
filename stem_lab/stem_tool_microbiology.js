@@ -927,7 +927,7 @@
       });
       function cell(value) {
         var text = String(value);
-        if (typeof value === 'string' && /^\s*[=+@-]/.test(text)) text = "'" + text;
+        if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
         return '"' + text.replace(/"/g, '""') + '"';
       }
       return rows.map(function(row) { return row.map(cell).join(','); }).join('\r\n');
@@ -976,7 +976,7 @@
         shared_total_alive: result.difference.totalAlive, shared_share_difference_percentage_points: share(result.difference.sharePercentagePoints) });
       function cell(value) {
         var text = value === undefined ? '' : String(value);
-        if (typeof value === 'string' && /^\s*[=+@-]/.test(text)) text = "'" + text;
+        if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
         return '"' + text.replace(/"/g, '""') + '"';
       }
       return [headers.map(cell).join(',')].concat(rows.map(function(row) {
@@ -2212,7 +2212,7 @@
       function cell(value) {
         var text = value === null ? '' : String(value);
         // Keep malformed draft text visible without letting a spreadsheet execute it.
-        if (typeof value === 'string' && /^\s*[=+@-]/.test(text)) text = "'" + text;
+        if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
         return '"' + text.replace(/"/g, '""') + '"';
       }
       return [headers.map(cell).join(',')].concat(rows.map(function(row) { return headers.map(function(key) { return cell(row[key]); }).join(','); })).join('\r\n');
@@ -3241,7 +3241,7 @@
       });
       function cell(value) {
         var text = String(value);
-        if (typeof value === 'string' && /^\s*[=+@-]/.test(text)) text = "'" + text;
+        if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
         return '"' + text.replace(/"/g, '""') + '"';
       }
       return rows.map(function(row) { return row.map(cell).join(','); }).join('\r\n');
@@ -3253,7 +3253,7 @@
         'modeled_outcome', 'control_population_at_24h', 'trial_population_at_24h', 'difference', 'hypothesis', 'explanation', 'model_note', 'cited_model_hours', 'cited_evidence_json'];
       function cell(value) {
         var result = String(value === null || value === undefined ? '' : value);
-        if (typeof value === 'string' && /^\s*[=+@-]/.test(result)) result = "'" + result;
+        if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(result)) result = "'" + result;
         return '"' + result.replace(/"/g, '""') + '"';
       }
       var rows = [headings];

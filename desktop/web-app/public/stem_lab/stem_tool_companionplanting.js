@@ -7921,7 +7921,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             rows.push(['Day', 'A maturity (%)', 'B maturity (%)', 'B minus A maturity (points)', 'A health', 'B health', 'A pests', 'B pests']);
             result.samples.forEach(function(sample) { rows.push([sample.day, sample.a.maturity, sample.b.maturity, sample.b.maturity - sample.a.maturity, sample.a.health, sample.b.health, sample.a.pests, sample.b.pests].map(function(value) { return typeof value === 'number' ? Math.round(value * 1000) / 1000 : value; })); });
             // Quote all fields and neutralize formula prefixes in learner-authored cells.
-            var csv = rows.map(function(row) { return row.map(function(value) { var text = String(value == null ? '' : value); if (typeof value === 'string' && /^[\t\r]|^[\s]*[=+@-]/.test(text)) text = "'" + text; return '"' + text.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+            var csv = rows.map(function(row) { return row.map(function(value) { var text = String(value == null ? '' : value); if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text; return '"' + text.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
             var url, link;
             try {
               url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -9938,13 +9938,6 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 cgSetEvidencePortfolioStatus('print-unavailable', 'Print view is unavailable in this environment.');
                 return;
               }
-              var printWindow = window.open('', '_blank'); if (printWindow) { try { printWindow.opener = null; } catch (_) {} }
-              if (!printWindow) {
-                cgSetEvidencePortfolioStatus('print-unavailable', 'The browser blocked the print view. Allow pop-ups, then try again.');
-                if (addToast) addToast('Print view was blocked by the browser.', 'warning');
-                return;
-              }
-              try { printWindow.opener = null; } catch (portfolioOpenerError) {}
               var printCells = cgGrid.map(function(cell, index) {
                 var plant = cell.plantId && CG_PLANTS[cell.plantId];
                 return '<div class="plot"><span>Plot ' + (index + 1) + '</span><strong>' + cgEscapePortfolioHtml(plant ? plant.emoji + ' ' + plant.label : 'Open') + '</strong></div>';
@@ -9958,7 +9951,27 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 ['Next test', cgPortfolioNextTestText],
                 ['Real-garden transfer', cgPortfolioTransferText]
               ].map(function(section) { return '<section><h2>' + cgEscapePortfolioHtml(section[0]) + '</h2><p>' + cgEscapePortfolioHtml(section[1]) + '</p></section>'; }).join('');
-              var reportHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Companion Planting Investigation Portfolio</title><style>body{font-family:Arial,sans-serif;color:#172033;margin:32px;line-height:1.45}header{border-bottom:4px solid #047857;padding-bottom:16px;margin-bottom:20px}.meta{color:#475569}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 24px}.plot{min-height:72px;border:2px solid #a7f3d0;border-radius:10px;padding:8px;background:#f0fdf4}.plot span{display:block;font-size:12px;font-weight:700;color:#475569}.plot strong{display:block;margin-top:8px}section{break-inside:avoid;border-top:1px solid #cbd5e1;padding:12px 0}h1{font-size:26px;margin:0}h2{font-size:16px;margin:0 0 5px}p{margin:0}.boundary{margin-top:20px;padding:12px;border:2px solid #f59e0b;background:#fffbeb}.actions{margin-bottom:20px}.actions button{min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:#065f46;color:white;font-weight:700}@media(max-width:600px){body{margin:16px}.grid{grid-template-columns:repeat(2,1fr)}}@media print{body{margin:0}.actions{display:none}}</style></head><body><div class="actions"><button type="button" onclick="window.print()">Print or save as PDF</button></div><header><h1>Companion Planting Investigation Portfolio</h1><p class="meta">' + cgEscapePortfolioHtml(cgPortfolioSeasonName + ', Year ' + cgYear + ', simulation day ' + cgDay + ' | ' + cgPortfolioReadyCount + ' of ' + cgPortfolioReadinessItems.length + ' portfolio parts ready') + '</p></header><h2>Garden design</h2><div class="grid" role="img" aria-label="Four by four garden layout">' + printCells + '</div>' + reportSections + '<p class="boundary"><strong>Model boundary:</strong> This simulation supports planning and hypothesis-building. It does not prove causation or guarantee a real-garden outcome.</p></body></html>';
+              var cgDocLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+              var cgDocDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(cgDocLang) ? 'rtl' : 'ltr';
+              var reportHtml = '<!doctype html><html lang="' + cgDocLang + '" dir="' + cgDocDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Companion Planting Investigation Portfolio</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#172033;margin:32px;line-height:1.45}header{border-bottom:4px solid #047857;padding-bottom:16px;margin-bottom:20px}.meta{color:#475569}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 24px}.plot{min-height:72px;border:2px solid #a7f3d0;border-radius:10px;padding:8px;background:#f0fdf4}.plot span{display:block;font-size:12px;font-weight:700;color:#475569}.plot strong{display:block;margin-top:8px}section{break-inside:avoid;border-top:1px solid #cbd5e1;padding:12px 0}h1{font-size:26px;margin:0}h2{font-size:16px;margin:0 0 5px}p{margin:0}.boundary{margin-top:20px;padding:12px;border:2px solid #f59e0b;background:#fffbeb}.actions{margin-bottom:20px}.actions button{min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:#065f46;color:white;font-weight:700}@media(max-width:600px){body{margin:16px}.grid{grid-template-columns:repeat(2,1fr)}}@media print{body{margin:0}.actions{display:none}}</style></head><body><div class="actions"><button type="button" onclick="window.print()">Print or save as PDF</button></div><header><h1>Companion Planting Investigation Portfolio</h1><p class="meta">' + cgEscapePortfolioHtml(cgPortfolioSeasonName + ', Year ' + cgYear + ', simulation day ' + cgDay + ' | ' + cgPortfolioReadyCount + ' of ' + cgPortfolioReadinessItems.length + ' portfolio parts ready') + '</p></header><h2>Garden design</h2><div class="grid" role="img" aria-label="Four by four garden layout">' + printCells + '</div>' + reportSections + '<p class="boundary"><strong>Model boundary:</strong> This simulation supports planning and hypothesis-building. It does not prove causation or guarantee a real-garden outcome.</p></body></html>';
+              if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+                var resPortfolio = window.StemLab.openSafePopup(reportHtml, 'companion-planting-portfolio.html');
+                if (resPortfolio && !resPortfolio.opened && resPortfolio.downloaded) {
+                  cgSetEvidencePortfolioStatus('print-downloaded', 'Pop-up blocked — downloaded printable HTML portfolio instead.');
+                  if (addToast) addToast('Pop-up blocked — downloaded printable portfolio HTML.', 'info');
+                  return;
+                }
+                if (resPortfolio && resPortfolio.opened) {
+                  cgSetEvidencePortfolioStatus('print-opened', 'Printable evidence portfolio opened in a new window.');
+                  return;
+                }
+              }
+              var printWindow = window.open('', '_blank'); if (printWindow) { try { printWindow.opener = null; } catch (_) {} }
+              if (!printWindow) {
+                cgSetEvidencePortfolioStatus('print-unavailable', 'The browser blocked the print view. Allow pop-ups, then try again.');
+                if (addToast) addToast('Print view was blocked by the browser.', 'warning');
+                return;
+              }
               printWindow.document.open();
               printWindow.document.write(reportHtml);
               printWindow.document.close();

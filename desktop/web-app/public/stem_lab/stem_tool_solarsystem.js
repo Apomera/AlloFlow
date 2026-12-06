@@ -873,7 +873,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }));
     return rows.map(function(row) { return row.map(function(value) {
       var text = String(value || '');
-      if (/^[\s\uFEFF]*[=+\-@]/.test(text)) text = "'" + text;
+      if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     }).join(','); }).join('\r\n') + '\r\n';
   }
@@ -14990,9 +14990,6 @@ var i = 0;
               React.createElement("span", { className: "px-2 py-0.5 text-[0.6875rem] font-bold rounded-full ml-1 " + (isDark ? 'bg-indigo-900 text-indigo-200' : 'bg-indigo-100 text-indigo-700') }, d.orreryMode ? "Orrery" : "3D")
             ),
 
-            buildActivityFinder(),
-            buildChallengeBoard(),
-            buildSolarMissionDashboard(),
             marsMission.active ? buildMarsMissionCard() : null,
 
             React.createElement("details", {
@@ -15031,6 +15028,165 @@ var i = 0;
                   })
                 )
               )
+            ),
+
+            // ═══ 3D CANVAS STAGE (above the fold in 3D mode) ═══
+            !d.orreryMode && React.createElement("div", { "data-solarsystem-canvas-shell": true, "data-solarsystem-chrome-collapsed": droneImmersive ? "true" : null, "aria-hidden": droneImmersive ? "true" : null,
+              // React 18 does not pass `inert` through, so set the property directly.
+              // display:none already removes the subtree from the tab order in every
+              // browser; inert is belt-and-braces for the hidden orrery canvas, which
+              // carries tabIndex=0 and its own key handlers.
+              ref: function (node) { if (node) { try { node.inert = !!droneImmersive; } catch (e) {} } },
+              className: "relative mb-4 rounded-2xl overflow-hidden border-2 border-indigo-800/40", style: { background: '#0a0e27', boxShadow: '0 0 30px rgba(79,70,229,0.1), 0 8px 32px rgba(0,0,0,0.4)', display: droneImmersive ? 'none' : undefined } },
+
+              d.webglError ? React.createElement("div", {
+                className: "flex flex-col items-center justify-center p-6 text-center text-white",
+                style: { height: '520px', background: 'rgba(15, 23, 42, 0.8)' }
+              },
+                React.createElement("span", { style: { fontSize: '48px', marginBottom: '16px' } }, "⚠"),
+                React.createElement("h4", { className: "text-lg font-bold text-red-400 mb-2" }, __alloT('stem.solarsystem.3d_mode_unresolved', "3D Mode Unresolved")),
+                React.createElement("p", { className: "text-xs text-slate-300 max-w-sm mb-6" }, __alloT('stem.solarsystem.webgl_failed_to_initialize_your_browse', "WebGL failed to initialize. Your browser or device might not support 3D hardware acceleration. You can still use the Orrery Lab mode or try again.")),
+                React.createElement("button", {
+                  onClick: function() {
+                    upd('webglError', false);
+                  },
+                  className: "px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition-colors"
+                }, __alloT('stem.solarsystem.retry_3d_mode', "Retry 3D Mode"))
+              ) : React.createElement("canvas", {
+
+                ref: canvasRef,
+
+                // role="application", not "img": this canvas takes keyboard input of
+                // its own, and a screen reader in browse mode claims the arrow keys
+                // for itself before the orbit handler ever sees them.
+                role: 'application',
+                'aria-label': (sel ? __alloFill(__alloT('stem.solarsystem.a11y_interactive_3d_solar_system_model_viewing', 'Interactive 3D solar system model. Viewing {name}. {fact}'), { name: sel.name, fact: sel.fact }) : __alloT('stem.solarsystem.a11y_interactive_3d_solar_system_model_showing_the_8_planets', 'Interactive 3D solar system model. Showing the 8 planets, Pluto, the main asteroid belt, the Kuiper Belt, and all four giant-planet ring systems. Click a planet to explore it.')),
+                'aria-describedby': 'solar3d-canvas-keys solar3d-model-note',
+                'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - PageUp PageDown Home R',
+                tabIndex: 0,
+
+                // Chrome's default focus ring here is a 1px near-black outline on a deep
+                // space background: measured invisible. Same treatment the Particle Lab
+                // canvas uses, with a NEGATIVE offset so the ring sits inside the canvas
+                // box instead of being clipped by the rounded container.
+                className: "solar3d-canvas w-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-cyan-300",
+
+                style: { height: '520px', display: 'block', cursor: 'grab' },
+
+                'data-speed': String(simSpeed),
+
+                'data-paused': String(paused),
+
+                'data-ephemeris-mode': String(!!d.ephemerisMode),
+
+                'data-ephemeris-date': typeof d.ephemerisDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.ephemerisDate) ? d.ephemerisDate : '',
+
+                'data-show-orbits': String(d.show3dOrbits !== false),
+
+                'data-show-belts': String(d.show3dBelts !== false),
+
+                'data-show-labels': String(d.show3dLabels !== false),
+
+                'data-show-dwarfs': String(!!d.show3dDwarfs),
+
+                'data-show-grid': String(!!d.show3dGrid),
+
+                'data-orbit-model': 'keplerian-j2000-compressed',
+
+                'data-distance-scale': 'compressed',
+
+                'data-region-model': 'asteroid-2-to-4-au-kuiper-30-to-50-au',
+
+                'data-selected': d.selectedPlanet || ''
+
+              }),
+              // The canvas is in the tab order, so a keyboard user lands on it and has
+              // to be told what it answers to. Planet SELECTION already has a keyboard
+              // route through the planet buttons above; this covers the camera.
+              React.createElement("p", { id: "solar3d-canvas-keys", className: "sr-only" },
+                __alloT('stem.solarsystem.canvas_keyboard_instructions',
+                  'When the model has focus: arrow keys orbit the camera, plus and minus zoom, Page Up and Page Down zoom faster, Home or R returns to the default view. Hold Shift for larger steps. Use the planet buttons above to choose a planet.')),
+
+              // WebXR "Enter VR" — overlay, shown only when a headset is present.
+              (!d.webglError && xrSupported) && React.createElement("button", {
+                onClick: function() { if (window._solarVR && window._solarVR.enterVR) window._solarVR.enterVR(); },
+                'aria-label': __alloT('vr.enter_title', 'Enter VR (needs a headset)'),
+                title: __alloT('vr.enter_title', 'Enter VR (needs a headset)'),
+                className: "absolute top-3 right-3 z-10 px-3 py-1.5 rounded-full text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md",
+                style: { boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }
+              }, '🥽 ' + __alloT('vr.enter', 'VR')),
+
+              // Floating planet labels
+
+              React.createElement("div", { className: "solar-labels", style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'hidden' } }),
+              React.createElement("div", { className: "solar-telemetry", style: { position: 'absolute', top: '10px', left: '10px', color: '#60a5fa', background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(8px)', padding: '8px 12px', borderRadius: '10px', fontSize: '12px', fontFamily: 'monospace', pointerEvents: 'none', border: '1px solid rgba(96,165,250,0.15)', boxShadow: '0 0 12px rgba(96,165,250,0.06), 0 4px 12px rgba(0,0,0,0.3)', zIndex: 10 } }),
+
+              React.createElement("div", { id: "solar3d-model-note", className: "solar-model-note", role: "note", "aria-label": __alloT('stem.solarsystem.a11y_scientific_model_scale_and_orbit_note', 'Scientific model scale and orbit note') },
+                React.createElement("strong", null, "Scientific model"),
+                React.createElement("span", null, "Eccentricity + inclination shown \u2022 Keplerian relative speeds \u2022 distances compressed \u2022 body sizes and debris density enlarged"),
+                React.createElement("span", { className: "solar-model-layers" }, "Visible layers: Main belt 2\u20134 AU \u2022 Kuiper Belt 30\u201350 AU \u2022 four giant-planet ring systems \u2022 lighting + atmospheric widths illustrative")
+              ),
+
+              // Controls overlay
+
+              React.createElement("div", { "data-solarsystem-canvas-controls": true, role: "group", "aria-label": __alloT('stem.solarsystem.three_d_model_controls', '3D model controls'), className: "solar-canvas-controls absolute bottom-3 left-3 right-3 flex items-center gap-2 pointer-events-auto", style: { background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(12px)', borderRadius: '12px', padding: '6px 10px', border: '1px solid rgba(255,255,255,0.1)' } },
+
+                React.createElement("button", { "aria-label": paused ? __alloT('stem.solarsystem.a11y_play_simulation', 'Play simulation') : __alloT('stem.solarsystem.a11y_pause_simulation', 'Pause simulation'),
+
+                  type: "button", "aria-pressed": !paused, "data-solarsystem-playback-toggle": true,
+
+                  onClick: () => upd('paused', !paused),
+
+                  className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (paused ? 'bg-gradient-to-r from-emerald-700 to-emerald-700 text-white shadow-lg shadow-emerald-500/30' : 'bg-white/15 text-white/90 hover:bg-white/25'),
+                  style: { border: 'none' }
+
+                }, paused ? "\u25B6 Play" : "\u23F8 Pause"),
+
+                React.createElement("div", { "data-solarsystem-speed-control": true, className: "solar-canvas-speed-control flex min-w-0 items-center gap-2 flex-1 max-w-[200px] bg-white/10 rounded-lg px-3 py-1.5", style: { border: '1px solid rgba(255,255,255,0.08)' } },
+
+                  React.createElement("span", { className: "text-[0.6875rem] text-white/50 font-bold whitespace-nowrap" }, "\u23F1"),
+
+                  React.createElement("input", { "data-solarsystem-speed-slider": true, type: "range", min: "0.1", max: "10", step: "0.1", value: simSpeed, 'aria-label': __alloT('stem.solarsystem.simulation_speed', 'Simulation speed'), onChange: e => upd('simSpeed', parseFloat(e.target.value)), className: "solar-canvas-speed-input min-w-0 flex-1 accent-indigo-400" }),
+
+                  React.createElement("span", { className: "text-[0.6875rem] text-indigo-300 font-bold min-w-[32px] flex-shrink-0 text-right", style: { fontFamily: 'monospace' } }, simSpeed.toFixed(1) + "x")
+
+                ),
+
+                React.createElement("button", { "aria-label": __alloT('stem.solarsystem.reset_view', "Reset View"),
+
+                  type: "button",
+
+                  onClick: () => { upd('selectedPlanet', null); stopPlanetAmbience(); const c = document.querySelector('.solar3d-canvas'); if (c) { c.dataset.resetCamera = 'true'; } },
+
+                  className: "px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-white/10 text-white/80 hover:bg-white/20 transition-all",
+                  style: { border: '1px solid rgba(255,255,255,0.1)' }
+
+                }, __alloT('stem.solarsystem.reset', "\uD83C\uDFE0 Reset")),
+
+                React.createElement("button", {
+                  type: "button",
+                  "data-3d-camera-preset": "topdown",
+                  "aria-label": t('stem.solarSystem.a11y_top_down_ecliptic_camera_view', "Top-down ecliptic camera view"),
+                  onClick: () => { upd('selectedPlanet', null); stopPlanetAmbience(); const c = document.querySelector('.solar3d-canvas'); if (c) { c.dataset.systemView = 'topdown'; } },
+                  className: "px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-white/10 text-cyan-200 hover:bg-white/20 transition-all",
+                  style: { border: '1px solid rgba(255,255,255,0.1)' }
+                }, "Top-Down"),
+
+                React.createElement("button", {
+                  type: "button",
+                  "data-3d-camera-preset": "edgeon",
+                  "aria-label": t('stem.solarSystem.a11y_edge_on_ecliptic_inclination_view', "Edge-on ecliptic inclination view"),
+                  onClick: () => { upd('selectedPlanet', null); stopPlanetAmbience(); const c = document.querySelector('.solar3d-canvas'); if (c) { c.dataset.systemView = 'edgeon'; } },
+                  className: "px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-white/10 text-amber-200 hover:bg-white/20 transition-all",
+                  style: { border: '1px solid rgba(255,255,255,0.1)' }
+                }, "Edge-On"),
+
+                React.createElement("span", { className: "text-[0.6875rem] text-white/60 ml-auto hidden sm:inline", style: { fontStyle: 'italic' } }, __alloT('stem.solarsystem.drag_scroll_click', "Drag \u2022 Scroll \u2022 Click")),
+                React.createElement("span", { className: "text-[0.6875rem] text-white/60 hidden sm:inline", style: { fontStyle: 'italic' } },
+                  ' \u2022 \u2190\u2192\u2191\u2193 ' + __alloT('stem.solarsystem.keys_orbit_zoom', 'orbit \u2022 +/- zoom \u2022 R reset'))
+
+              )
+
             ),
 
             // ═══ ORRERY MODE ═══
@@ -22397,165 +22553,6 @@ var i = 0;
 
             })() : null,
 
-            // 3D Canvas container (hidden in orrery mode)
-            !d.orreryMode && React.createElement("div", { "data-solarsystem-canvas-shell": true, "data-solarsystem-chrome-collapsed": droneImmersive ? "true" : null, "aria-hidden": droneImmersive ? "true" : null,
-              // React 18 does not pass `inert` through, so set the property directly.
-              // display:none already removes the subtree from the tab order in every
-              // browser; inert is belt-and-braces for the hidden orrery canvas, which
-              // carries tabIndex=0 and its own key handlers.
-              ref: function (node) { if (node) { try { node.inert = !!droneImmersive; } catch (e) {} } },
-              className: "relative rounded-2xl overflow-hidden border-2 border-indigo-800/40", style: { background: '#0a0e27', boxShadow: '0 0 30px rgba(79,70,229,0.1), 0 8px 32px rgba(0,0,0,0.4)', display: droneImmersive ? 'none' : undefined } },
-
-              d.webglError ? React.createElement("div", {
-                className: "flex flex-col items-center justify-center p-6 text-center text-white",
-                style: { height: '520px', background: 'rgba(15, 23, 42, 0.8)' }
-              },
-                React.createElement("span", { style: { fontSize: '48px', marginBottom: '16px' } }, "⚠"),
-                React.createElement("h4", { className: "text-lg font-bold text-red-400 mb-2" }, __alloT('stem.solarsystem.3d_mode_unresolved', "3D Mode Unresolved")),
-                React.createElement("p", { className: "text-xs text-slate-300 max-w-sm mb-6" }, __alloT('stem.solarsystem.webgl_failed_to_initialize_your_browse', "WebGL failed to initialize. Your browser or device might not support 3D hardware acceleration. You can still use the Orrery Lab mode or try again.")),
-                React.createElement("button", {
-                  onClick: function() {
-                    upd('webglError', false);
-                  },
-                  className: "px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition-colors"
-                }, __alloT('stem.solarsystem.retry_3d_mode', "Retry 3D Mode"))
-              ) : React.createElement("canvas", {
-
-                ref: canvasRef,
-
-                // role="application", not "img": this canvas takes keyboard input of
-                // its own, and a screen reader in browse mode claims the arrow keys
-                // for itself before the orbit handler ever sees them.
-                role: 'application',
-                'aria-label': (sel ? __alloFill(__alloT('stem.solarsystem.a11y_interactive_3d_solar_system_model_viewing', 'Interactive 3D solar system model. Viewing {name}. {fact}'), { name: sel.name, fact: sel.fact }) : __alloT('stem.solarsystem.a11y_interactive_3d_solar_system_model_showing_the_8_planets', 'Interactive 3D solar system model. Showing the 8 planets, Pluto, the main asteroid belt, the Kuiper Belt, and all four giant-planet ring systems. Click a planet to explore it.')),
-                'aria-describedby': 'solar3d-canvas-keys solar3d-model-note',
-                'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - PageUp PageDown Home R',
-                tabIndex: 0,
-
-                // Chrome's default focus ring here is a 1px near-black outline on a deep
-                // space background: measured invisible. Same treatment the Particle Lab
-                // canvas uses, with a NEGATIVE offset so the ring sits inside the canvas
-                // box instead of being clipped by the rounded container.
-                className: "solar3d-canvas w-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-cyan-300",
-
-                style: { height: '520px', display: 'block', cursor: 'grab' },
-
-                'data-speed': String(simSpeed),
-
-                'data-paused': String(paused),
-
-                'data-ephemeris-mode': String(!!d.ephemerisMode),
-
-                'data-ephemeris-date': typeof d.ephemerisDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.ephemerisDate) ? d.ephemerisDate : '',
-
-                'data-show-orbits': String(d.show3dOrbits !== false),
-
-                'data-show-belts': String(d.show3dBelts !== false),
-
-                'data-show-labels': String(d.show3dLabels !== false),
-
-                'data-show-dwarfs': String(!!d.show3dDwarfs),
-
-                'data-show-grid': String(!!d.show3dGrid),
-
-                'data-orbit-model': 'keplerian-j2000-compressed',
-
-                'data-distance-scale': 'compressed',
-
-                'data-region-model': 'asteroid-2-to-4-au-kuiper-30-to-50-au',
-
-                'data-selected': d.selectedPlanet || ''
-
-              }),
-              // The canvas is in the tab order, so a keyboard user lands on it and has
-              // to be told what it answers to. Planet SELECTION already has a keyboard
-              // route through the planet buttons above; this covers the camera.
-              React.createElement("p", { id: "solar3d-canvas-keys", className: "sr-only" },
-                __alloT('stem.solarsystem.canvas_keyboard_instructions',
-                  'When the model has focus: arrow keys orbit the camera, plus and minus zoom, Page Up and Page Down zoom faster, Home or R returns to the default view. Hold Shift for larger steps. Use the planet buttons above to choose a planet.')),
-
-              // WebXR "Enter VR" — overlay, shown only when a headset is present.
-              (!d.webglError && xrSupported) && React.createElement("button", {
-                onClick: function() { if (window._solarVR && window._solarVR.enterVR) window._solarVR.enterVR(); },
-                'aria-label': __alloT('vr.enter_title', 'Enter VR (needs a headset)'),
-                title: __alloT('vr.enter_title', 'Enter VR (needs a headset)'),
-                className: "absolute top-3 right-3 z-10 px-3 py-1.5 rounded-full text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md",
-                style: { boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }
-              }, '🥽 ' + __alloT('vr.enter', 'VR')),
-
-              // Floating planet labels
-
-              React.createElement("div", { className: "solar-labels", style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'hidden' } }),
-              React.createElement("div", { className: "solar-telemetry", style: { position: 'absolute', top: '10px', left: '10px', color: '#60a5fa', background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(8px)', padding: '8px 12px', borderRadius: '10px', fontSize: '12px', fontFamily: 'monospace', pointerEvents: 'none', border: '1px solid rgba(96,165,250,0.15)', boxShadow: '0 0 12px rgba(96,165,250,0.06), 0 4px 12px rgba(0,0,0,0.3)', zIndex: 10 } }),
-
-              React.createElement("div", { id: "solar3d-model-note", className: "solar-model-note", role: "note", "aria-label": __alloT('stem.solarsystem.a11y_scientific_model_scale_and_orbit_note', 'Scientific model scale and orbit note') },
-                React.createElement("strong", null, "Scientific model"),
-                React.createElement("span", null, "Eccentricity + inclination shown \u2022 Keplerian relative speeds \u2022 distances compressed \u2022 body sizes and debris density enlarged"),
-                React.createElement("span", { className: "solar-model-layers" }, "Visible layers: Main belt 2\u20134 AU \u2022 Kuiper Belt 30\u201350 AU \u2022 four giant-planet ring systems \u2022 lighting + atmospheric widths illustrative")
-              ),
-
-              // Controls overlay
-
-              React.createElement("div", { "data-solarsystem-canvas-controls": true, role: "group", "aria-label": __alloT('stem.solarsystem.three_d_model_controls', '3D model controls'), className: "solar-canvas-controls absolute bottom-3 left-3 right-3 flex items-center gap-2 pointer-events-auto", style: { background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(12px)', borderRadius: '12px', padding: '6px 10px', border: '1px solid rgba(255,255,255,0.1)' } },
-
-                React.createElement("button", { "aria-label": paused ? __alloT('stem.solarsystem.a11y_play_simulation', 'Play simulation') : __alloT('stem.solarsystem.a11y_pause_simulation', 'Pause simulation'),
-
-                  type: "button", "aria-pressed": !paused, "data-solarsystem-playback-toggle": true,
-
-                  onClick: () => upd('paused', !paused),
-
-                  className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (paused ? 'bg-gradient-to-r from-emerald-700 to-emerald-700 text-white shadow-lg shadow-emerald-500/30' : 'bg-white/15 text-white/90 hover:bg-white/25'),
-                  style: { border: 'none' }
-
-                }, paused ? "\u25B6 Play" : "\u23F8 Pause"),
-
-                React.createElement("div", { "data-solarsystem-speed-control": true, className: "solar-canvas-speed-control flex min-w-0 items-center gap-2 flex-1 max-w-[200px] bg-white/10 rounded-lg px-3 py-1.5", style: { border: '1px solid rgba(255,255,255,0.08)' } },
-
-                  React.createElement("span", { className: "text-[0.6875rem] text-white/50 font-bold whitespace-nowrap" }, "\u23F1"),
-
-                  React.createElement("input", { "data-solarsystem-speed-slider": true, type: "range", min: "0.1", max: "10", step: "0.1", value: simSpeed, 'aria-label': __alloT('stem.solarsystem.simulation_speed', 'Simulation speed'), onChange: e => upd('simSpeed', parseFloat(e.target.value)), className: "solar-canvas-speed-input min-w-0 flex-1 accent-indigo-400" }),
-
-                  React.createElement("span", { className: "text-[0.6875rem] text-indigo-300 font-bold min-w-[32px] flex-shrink-0 text-right", style: { fontFamily: 'monospace' } }, simSpeed.toFixed(1) + "x")
-
-                ),
-
-                React.createElement("button", { "aria-label": __alloT('stem.solarsystem.reset_view', "Reset View"),
-
-                  type: "button",
-
-                  onClick: () => { upd('selectedPlanet', null); stopPlanetAmbience(); const c = document.querySelector('.solar3d-canvas'); if (c) { c.dataset.resetCamera = 'true'; } },
-
-                  className: "px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-white/10 text-white/80 hover:bg-white/20 transition-all",
-                  style: { border: '1px solid rgba(255,255,255,0.1)' }
-
-                }, __alloT('stem.solarsystem.reset', "\uD83C\uDFE0 Reset")),
-
-                React.createElement("button", {
-                  type: "button",
-                  "data-3d-camera-preset": "topdown",
-                  "aria-label": t('stem.solarSystem.a11y_top_down_ecliptic_camera_view', "Top-down ecliptic camera view"),
-                  onClick: () => { upd('selectedPlanet', null); stopPlanetAmbience(); const c = document.querySelector('.solar3d-canvas'); if (c) { c.dataset.systemView = 'topdown'; } },
-                  className: "px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-white/10 text-cyan-200 hover:bg-white/20 transition-all",
-                  style: { border: '1px solid rgba(255,255,255,0.1)' }
-                }, "Top-Down"),
-
-                React.createElement("button", {
-                  type: "button",
-                  "data-3d-camera-preset": "edgeon",
-                  "aria-label": t('stem.solarSystem.a11y_edge_on_ecliptic_inclination_view', "Edge-on ecliptic inclination view"),
-                  onClick: () => { upd('selectedPlanet', null); stopPlanetAmbience(); const c = document.querySelector('.solar3d-canvas'); if (c) { c.dataset.systemView = 'edgeon'; } },
-                  className: "px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-white/10 text-amber-200 hover:bg-white/20 transition-all",
-                  style: { border: '1px solid rgba(255,255,255,0.1)' }
-                }, "Edge-On"),
-
-                React.createElement("span", { className: "text-[0.6875rem] text-white/60 ml-auto hidden sm:inline", style: { fontStyle: 'italic' } }, __alloT('stem.solarsystem.drag_scroll_click', "Drag \u2022 Scroll \u2022 Click")),
-                React.createElement("span", { className: "text-[0.6875rem] text-white/60 hidden sm:inline", style: { fontStyle: 'italic' } },
-                  ' \u2022 \u2190\u2192\u2191\u2193 ' + __alloT('stem.solarsystem.keys_orbit_zoom', 'orbit \u2022 +/- zoom \u2022 R reset'))
-
-              )
-
-            ),
-
             !d.orreryMode && !droneImmersive && (function() {
               var ephemOn = !!d.ephemerisMode;
               var todayIso = new Date().toISOString().slice(0, 10);
@@ -22786,6 +22783,12 @@ var i = 0;
                 React.createElement("span", { className: "solar-canvas-world-kind" }, PLANET_KINDS[p.key])
               ))
 
+            ),
+
+            React.createElement("div", { className: "mt-3" },
+              buildActivityFinder(),
+              buildChallengeBoard(),
+              buildSolarMissionDashboard()
             ),
 
             // â"€â"€ Scale Explanation Collapsible â"€â"€
@@ -30209,12 +30212,18 @@ var i = 0;
                               (entry.review ? '<div style="margin-top:6px;border-top:1px solid #34516a;padding-top:6px"><strong style="color:#a7f3d0">My observation</strong> ' + droneEscapeHtml(entry.review.observation) + '<br><strong style="color:#a7f3d0">Next question</strong> ' + droneEscapeHtml(entry.review.question) + '</div>' : '') +
                               '</div></article>';
                           }).join('');
-                          var docHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-                            '<title>' + droneEscapeHtml(sel.name) + ' field journal</title></head>' +
-                            '<body style="margin:0;padding:24px;background:#020617;color:#e2e8f0;font-family:system-ui,sans-serif;max-width:720px;margin-left:auto;margin-right:auto">' +
+                          var rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+                          var safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+                          var isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+                          var docHtml = '<!DOCTYPE html><html lang="' + droneEscapeHtml(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+                            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' +
+                            '<meta name="referrer" content="no-referrer">' +
+                            '<title>' + droneEscapeHtml(sel.name) + ' field journal</title>' +
+                            '<style>@page{margin:14mm}@media print{:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}html,body{background:#ffffff !important;color:#111827 !important;margin:0 !important;padding:0 !important;max-width:none !important}article{background:#ffffff !important;border-color:#94a3b8 !important;color:#111827 !important;break-inside:avoid}h1,h2,p,div,strong{color:#111827 !important}}</style></head>' +
+                            '<body style="margin:0;padding:24px;background:#020617;color:#e2e8f0;font-family:system-ui,sans-serif;max-width:720px;margin-left:auto;margin-right:auto"><main>' +
                             '<h1 style="margin:0 0 2px;font-size:20px;color:#86efac">\uD83D\uDCD3 ' + droneEscapeHtml(sel.name) + ' Field Journal</h1>' +
                             '<div style="font-size:11px;color:#94a3b8;margin-bottom:18px">' + droneEscapeHtml(modeLabel) + ' \u2022 exported ' + new Date().toLocaleString() + ' \u2022 ' + droneJournalEntries.length + ' field note' + (droneJournalEntries.length === 1 ? '' : 's') + '</div>' +
-                            entryHtml + '</body></html>';
+                            entryHtml + '</main></body></html>';
                           var journalBlob = new Blob([docHtml], { type: 'text/html' });
                           var journalUrl = URL.createObjectURL(journalBlob);
                           var journalLink = document.createElement('a');

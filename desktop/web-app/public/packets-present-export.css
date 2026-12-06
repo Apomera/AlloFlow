@@ -169,3 +169,11 @@
     border-color: CanvasText;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .pe-starters, .pe-starters *, .pe-control, .pe-control *, #present-export-host, #present-export-host * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

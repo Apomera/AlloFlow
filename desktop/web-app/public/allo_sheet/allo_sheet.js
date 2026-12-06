@@ -1726,13 +1726,22 @@
     }
   }
 
-  function safeLocalFileName(value) {
-    var base = Sheet.safeText(value || 'allosheet', 100)
+  function sanitizeUnicodeFileStem(value, fallback) {
+    var cleaned = Sheet.safeText(value || fallback || 'allosheet', 100)
       .replace(/\.csv$/i, '')
-      .replace(/[^A-Za-z0-9._-]+/g, '_')
-      .replace(/^\.+|\.+$/g, '')
-      .slice(0, 100) || 'allosheet';
-    return base + '.csv';
+      .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '');
+    try {
+      cleaned = cleaned.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '_');
+    } catch (_) {
+      cleaned = cleaned.replace(/[^A-Za-z0-9._-]+/g, '_');
+    }
+    cleaned = cleaned.replace(/^[_.-]+|[_.-]+$/g, '').slice(0, 100) || (fallback || 'allosheet');
+    if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i.test(cleaned)) cleaned = '_' + cleaned;
+    return cleaned;
+  }
+
+  function safeLocalFileName(value) {
+    return sanitizeUnicodeFileStem(value, 'allosheet') + '.csv';
   }
 
 
@@ -2117,9 +2126,11 @@
   }
 
   function downloadCanvasCsv() {
-    if (!state.canvasMode || !state.columns.length) return;
-    var original = String(state.canvasFileName || 'allosheet.csv').replace(/\.csv$/i, '');
-    var base = original.replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^\.+|\.+$/g, '').slice(0, 100) || 'allosheet';
+    if (!state.columns.length) return;
+    var original = state.canvasMode
+      ? String(state.canvasFileName || state.localWorkspaceTitle || 'allosheet.csv')
+      : String(currentTableId() || 'allosheet');
+    var base = sanitizeUnicodeFileStem(original, 'allosheet');
     var csvText = canvasCsvText();
     var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
@@ -2510,6 +2521,33 @@
     } else {
       renderBarAnalysis(model, visual);
     }
+    var svgNode = visual.querySelector && visual.querySelector('svg');
+    if (svgNode) {
+      var dlSvgBtn = make('button', 'Download chart (.svg)', 'secondary');
+      dlSvgBtn.type = 'button';
+      dlSvgBtn.style.marginTop = '0.5rem';
+      dlSvgBtn.addEventListener('click', function () {
+        try {
+          var clone = svgNode.cloneNode(true);
+          if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          var xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+          var rawTitle = state.canvasMode ? (state.canvasFileName || state.localWorkspaceTitle) : currentTableId();
+          var stem = sanitizeUnicodeFileStem(rawTitle, 'allosheet');
+          var blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = stem + '_chart.svg';
+          a.hidden = true;
+          document.body.appendChild(a);
+          a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+          window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          announce('Chart SVG downloaded.');
+        } catch (_) {}
+      });
+      visual.appendChild(dlSvgBtn);
+    }
   }
 
   function downloadAnalysisCsv() {
@@ -2536,11 +2574,7 @@
     var rawName = state.canvasMode
       ? (state.canvasFileName || state.localWorkspaceTitle)
       : currentTableId();
-    var base = Sheet.safeText(rawName || 'allosheet', 100)
-      .replace(/\.csv$/i, '')
-      .replace(/[^A-Za-z0-9._-]+/g, '_')
-      .replace(/^\.+|\.+$/g, '')
-      .slice(0, 100) || 'allosheet';
+    var base = sanitizeUnicodeFileStem(rawName, 'allosheet');
     var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var link = document.createElement('a');

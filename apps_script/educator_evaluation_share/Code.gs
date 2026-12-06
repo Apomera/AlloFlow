@@ -539,6 +539,9 @@ function eeSafePacket_(value) {
   };
 }
 
+var EE_PACKET_RESPONSE_SCRIPT_SHA256 = 'sha256-fTDVGfIgM4iAWN0OFFNZZm98W3S8XztTHfqdb11Wu0E=';
+var EE_ALLOWED_CSP_META_ = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'' + EE_PACKET_RESPONSE_SCRIPT_SHA256 + '\'; style-src \'unsafe-inline\'; img-src data:; object-src \'none\'; frame-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">';
+
 function eePacketPayload_(html) {
   var source = eeString_(html, EE_MAX_HTML_BYTES, 'Packet');
   var open = '<script type="application/json" id="' + EE_PACKET_SCRIPT_ID + '">';
@@ -557,12 +560,17 @@ function eePacketPayload_(html) {
     throw new Error('The packet contains untrusted executable content. Export a fresh packet from AlloFlow.');
   }
   if (executable.length) remainder = remainder.replace(executable[0], '');
+  // Exempt ONLY the exact pinned-hash CSP <meta> emitted by AlloFlow's packet exporter
+  // and rebuilt by this share helper; any other http-equiv <meta> (e.g. refresh or weaker CSP) fails closed.
+  if (remainder.indexOf(EE_ALLOWED_CSP_META_) !== -1) {
+    remainder = remainder.replace(EE_ALLOWED_CSP_META_, '');
+  }
   if (/<\/?script\b/i.test(remainder)
-      || /[\s"'\/]on[a-z0-9_-]+\s*=/i.test(remainder)
-      || /javascript\s*:/i.test(remainder)
+      || /<[^>]*[\s"'\/]on[a-z0-9_-]+\s*=/i.test(remainder)
+      || /<[^>]*javascript\s*:/i.test(remainder)
       || /<\s*(?:iframe|frame|frameset|object|embed|base|link|form|svg|math|template|noscript)\b/i.test(remainder)
       || /<meta\b[^>]*http-equiv\s*=/i.test(remainder)
-      || /[\s"'\/]style\s*=/i.test(remainder)) {
+      || /<[^>]*[\s"'\/]style\s*=/i.test(remainder)) {
     throw new Error('The packet contains untrusted active markup. Export a fresh packet from AlloFlow.');
   }
 
@@ -742,9 +750,10 @@ function eeRenderPacketHtml_(packet) {
     ? 'This packet includes profile/display names and released free text.'
     : '<strong>Profile/display names were replaced with the educator code and role labels.</strong> Free-text evidence, comments, statements, and reflections were not de-identified and may still name or identify people.';
 
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'
-    + '<title>Your evaluation</title><style>body{font:16px/1.6 system-ui,sans-serif;color:#172033;background:#f6f8fb;max-width:900px;margin:0 auto;padding:24px}h1{color:#173e70;font-size:1.7rem}h2{color:#173e70;font-size:1.25rem;margin-top:28px}h3{color:#173e70;font-size:1.05rem;margin:0 0 8px}h4{margin:14px 0 5px}.card{background:#fff;border:1px solid #d7dee8;border-radius:10px;padding:18px;margin:16px 0}.notice{background:#eef6ff;border:1px solid #93b8e8}.warning{background:#fff8e8;border-color:#e5bd59}.evidence{white-space:pre-wrap;background:#f8fafc;border-left:4px solid #93b8e8;padding:10px 12px}.field{margin:12px 0}.meta,.fine{font-size:.9rem;color:#475569}.tags{font-size:.92rem}.receipt{background:#edf9f2;border:1px solid #86c9a5;padding:9px 11px}.comment{border-top:1px solid #d7dee8;padding-top:8px;margin-top:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;border:1px solid #cbd5e1;padding:8px}th{background:#f1f5f9}.lbl{display:block;font-weight:600;margin:12px 0 6px}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border:1px solid #94a3b8;border-radius:8px;min-height:96px}.ackrow{display:flex;align-items:flex-start;gap:12px;margin:14px 0}.ackrow input{width:24px;height:24px;flex:0 0 auto;margin:0}button{font:inherit;font-weight:700;min-height:48px;padding:12px 20px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;cursor:pointer}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #b45309;outline-offset:2px}.done{margin-top:12px;font-weight:600;color:#14532d}</style></head><body>'
+  return '<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    + EE_ALLOWED_CSP_META_
+    + '<meta name="referrer" content="no-referrer">'
+    + '<title>Your evaluation</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:16mm}body{font:16px/1.6 system-ui,sans-serif;color:#172033;background:#f6f8fb;max-width:900px;margin:0 auto;padding:24px}h1{color:#173e70;font-size:1.7rem}h2{color:#173e70;font-size:1.25rem;margin-top:28px}h3{color:#173e70;font-size:1.05rem;margin:0 0 8px}h4{margin:14px 0 5px}.card{background:#fff;border:1px solid #d7dee8;border-radius:10px;padding:18px;margin:16px 0}.notice{background:#eef6ff;border:1px solid #93b8e8}.warning{background:#fff8e8;border-color:#e5bd59}.evidence{white-space:pre-wrap;background:#f8fafc;border-inline-start:4px solid #93b8e8;padding:10px 12px}.field{margin:12px 0}.meta,.fine{font-size:.9rem;color:#475569}.tags{font-size:.92rem}.receipt{background:#edf9f2;border:1px solid #86c9a5;padding:9px 11px}.comment{border-top:1px solid #d7dee8;padding-top:8px;margin-top:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:start;vertical-align:top;border:1px solid #cbd5e1;padding:8px}th{background:#f1f5f9}.lbl{display:block;font-weight:600;margin:12px 0 6px}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border:1px solid #94a3b8;border-radius:8px;min-height:96px;background:#ffffff;color:#172033}.ackrow{display:flex;align-items:flex-start;gap:12px;margin:14px 0}.ackrow input{width:24px;height:24px;flex:0 0 auto;margin:0}button{font:inherit;font-weight:700;min-height:48px;padding:12px 20px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;cursor:pointer}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #b45309;outline-offset:2px}.done{margin-top:12px;font-weight:600;color:#14532d}@media print{body{background:#fff;padding:0;max-width:none}.card{break-inside:avoid}button,#ae-status{display:none}}</style></head><body><main>'
     + '<h1>Your evaluation</h1><p><strong>' + eeHtml_(who) + '</strong> · ' + eeHtml_(packet.config.organization || '') + ' · ' + eeHtml_(packet.config.academicYear) + '</p>'
     + '<div class="card notice"><p><strong>This filed copy was rebuilt by the share helper from allowlisted packet fields.</strong> Caller-supplied markup and scripts were not copied.</p><p>This validates structure and limits active content; it is not a cryptographic signature of the evaluation data.</p><p>If you respond below, this page creates a response file on your device. Nothing is uploaded from this page.</p></div>'
     + '<p class="card warning">' + nameNotice + ' Review this attachment and use only a district-authorized channel.</p>'
@@ -754,7 +763,7 @@ function eeRenderPacketHtml_(packet) {
     + comments + '<h2>Add your response</h2><div class="card">' + statementControl
     + '<p class="fine">Reflection and acknowledgement controls appear with the individual eligible records above.</p>'
     + '<button type="button" id="ae-send">Download my response</button><p class="done" id="ae-status" role="status"></p></div>'
-    + '<p>Issued ' + eeHtml_(packet.issuedAt) + '.</p><script type="application/json" id="' + EE_PACKET_SCRIPT_ID + '">'
+    + '<p>Issued ' + eeHtml_(packet.issuedAt) + '.</p></main><script type="application/json" id="' + EE_PACKET_SCRIPT_ID + '">'
     + eePacketJson_(packet) + '</script><script>' + EE_PACKET_RESPONSE_SCRIPT + '</script></body></html>';
 }
 
@@ -908,7 +917,7 @@ function shareEvaluationPacketLocked_(request) {
   var stamp = Utilities.formatDate(new Date(), timeZone, 'yyyy-MM-dd-HHmmss');
   var safePacketId = packetMeta.packetId.replace(/[^A-Za-z0-9_-]/g, '').slice(-48) || 'packet';
   var renderedHtml = eeRenderPacketHtml_(packetMeta.packet);
-  var file = folder.createFile('Evaluation packet ' + stamp + ' ' + safePacketId + '.html', '', 'text/html');
+  var file = folder.createFile('CONFIDENTIAL - Evaluation packet ' + stamp + ' ' + safePacketId + '.html', '', 'text/html');
   var permission = null;
   try {
     file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);

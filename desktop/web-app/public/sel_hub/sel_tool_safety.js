@@ -2353,8 +2353,8 @@ window.SelHub = window.SelHub || {
               ),
               (safetyPlanStep1.trim() || safetyPlanPlace.trim()) && h('button', { 'aria-label': __alloT('sel.safety.export_safety_plan_aria', 'Export safety plan'),
                 onClick: function() {
-                  var planText = 'MY SAFETY PLAN\n' +
-                    '==============\n\n' +
+                  var planText = 'CONFIDENTIAL — MY PERSONAL SAFETY PLAN\n' +
+                    '======================================\n\n' +
                     '1. If I feel unsafe, I will: ' + (safetyPlanStep1 || '(not filled in)') + '\n' +
                     '2. Then I will: ' + (safetyPlanStep2 || '(not filled in)') + '\n' +
                     '3. If that does not work: ' + (safetyPlanStep3 || '(not filled in)') + '\n\n' +
@@ -2368,12 +2368,12 @@ window.SelHub = window.SelHub || {
                     'Childhelp Hotline: 1-800-422-4453\n\n' +
                     'Remember: You are NEVER alone. It is NEVER your fault.\n';
                   try {
-                    var blob = new Blob([planText], { type: 'text/plain' });
+                    var blob = new Blob([planText], { type: 'text/plain;charset=utf-8' });
                     var url = URL.createObjectURL(blob);
                     var a = document.createElement('a');
-                    a.href = url; a.download = 'My_Safety_Plan.txt';
+                    a.href = url; a.download = 'CONFIDENTIAL_My_Safety_Plan.txt';
                     document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
+                    setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                     addToast('\uD83D\uDCBE Safety Plan downloaded!', 'success');
                   } catch(e) {
                     // Fallback: copy to clipboard
@@ -2546,16 +2546,25 @@ window.SelHub = window.SelHub || {
           (function() {
             var buildTxt = function() {
               var lines = [
-                'Safety Plan Studio — Personal Safety Plan Summary',
+                'CONFIDENTIAL — Safety Plan Studio — Personal Safety Plan Summary',
                 'Immediate help: Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in immediate danger.',
                 'Current tab: ' + (typeof activeTab === 'string' ? activeTab : 'plan')
               ];
               var plan = (d && typeof d === 'object') ? d : {};
-              ['warningSigns', 'copingStrategies', 'distractions', 'supportContacts', 'professionals', 'safeEnvironment', 'reasonsToLive'].forEach(function(k) {
-                var v = plan[k];
-                if (Array.isArray(v) && v.length) lines.push('- ' + k + ': ' + v.filter(Boolean).join(', '));
-                else if (typeof v === 'string' && v.trim()) lines.push('- ' + k + ': ' + v.trim());
+              var stepFields = [
+                ['Step 1 (If I feel unsafe)', plan.safetyPlanStep1],
+                ['Step 2 (Then I will)', plan.safetyPlanStep2],
+                ['Step 3 (If that does not work)', plan.safetyPlanStep3],
+                ['My safe place', plan.safetyPlanPlace],
+                ['My code word', plan.safetyPlanCode],
+                ['Emergency numbers', plan.safetyPlanNums]
+              ];
+              stepFields.forEach(function(pair) {
+                if (typeof pair[1] === 'string' && pair[1].trim()) lines.push('- ' + pair[0] + ': ' + pair[1].trim());
               });
+              if (Array.isArray(plan.trustedAdults) && plan.trustedAdults.length) {
+                lines.push('- Trusted adults: ' + plan.trustedAdults.map(function(a) { return typeof a === 'string' ? a : (a && a.name ? (a.name + (a.role ? ' (' + a.role + ')' : '')) : ''); }).filter(Boolean).join(', '));
+              }
               return lines.join('\n');
             };
             var toast = (ctx && typeof ctx.addToast === 'function') ? ctx.addToast : function() {};

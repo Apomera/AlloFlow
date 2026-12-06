@@ -29,14 +29,14 @@ describe('Header popover semantics and dismissal', () => {
     expect(source).not.toContain(`document.querySelector('[data-help-key="header_session_join"]')`);
   });
 
-  it('uses dialog semantics and viewport-bounded scrolling for mixed Documents controls', () => {
+  it('uses dialog semantics and viewport-bounded scrolling for Documents export controls', () => {
     const start = source.indexOf('aria-labelledby="header-documents-dialog-title"');
     const end = source.indexOf('<div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}>', start);
     expect(end).toBeGreaterThan(start);
     const documents = source.slice(start, end);
-    expect(documents).toContain('fixed top-4 right-4 bottom-4');
+    expect(documents).toContain('fixed top-4 right-4 max-h-[calc(100vh-2rem)]');
     expect(documents).toContain('overflow-y-auto overscroll-contain');
-    expect(documents).toContain('id="homework-qr-expiry"');
+    expect(documents).not.toContain('id="homework-qr-expiry"');
     expect(documents).not.toContain('role="menuitem"');
     expect(source).not.toContain('aria-haspopup="menu"');
     expect(source).not.toContain('role="menu"');

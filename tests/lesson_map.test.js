@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -313,15 +313,17 @@ describe('LessonMapView progressive disclosure, Grab-and-Go, Packets, and AlloBo
     expect(setSourceTopic).toHaveBeenCalledWith('');
   });
 
-  it('hides AlloBot, disables Write with AI, and shows inline Connect AI hint in Step 3 when AI is unavailable', () => {
+  it('keeps AlloBot visible as an offline planner, disables Write with AI, and avoids AI bait-and-switch when AI is unavailable', () => {
     const onOpenAiSettings = vi.fn();
+    const callGemini = vi.fn();
     mount(Mod.LessonMapView, {
       inputText: 'Photosynthesis is the process plants use to turn sunlight into food.',
-      callGemini: vi.fn(),
+      callGemini,
       onOpenAiSettings,
       aiTextAvailable: false,
     });
-    expect(host.querySelector('[data-lesson-map-allobot]')).toBeNull();
+    expect(host.querySelector('[data-lesson-map-allobot]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-allobot-offline-badge]')).toBeTruthy();
     const step3Hint = host.querySelector('[data-lesson-map-step3-ai-hint]');
     expect(step3Hint).toBeTruthy();
     act(() => step3Hint.querySelector('[data-lesson-map-connect-ai]').click());
@@ -329,6 +331,38 @@ describe('LessonMapView progressive disclosure, Grab-and-Go, Packets, and AlloBo
     act(() => host.querySelector('[data-lesson-map-edit-source]').click());
     expect(host.querySelector('[data-lesson-map-source="write_ai"]').disabled).toBe(true);
     expect(host.querySelector('[data-lesson-map-source="paste"]').disabled).toBe(false);
+    expect(callGemini).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on unknown AI capability, detects Arabic and English bilingual pairs, and wires See a finished lesson', async () => {
+    const prevCap = window.__alloResolveAiCapability;
+    const prevUsable = window.__alloAiUsable;
+    delete window.__alloResolveAiCapability;
+    delete window.__alloAiUsable;
+    try {
+      const onLoadFinishedExample = vi.fn().mockResolvedValue(undefined);
+      mount(Mod.LessonMapView, {
+        inputText: '',
+        onLoadFinishedExample,
+      });
+      // Fail-closed: unknown AI shows offline badge rather than assuming AI is available
+      expect(host.querySelector('[data-lesson-map-allobot-offline-badge]')).toBeTruthy();
+      const exBtn = host.querySelector('[data-lesson-map-finished-example]');
+      expect(exBtn).toBeTruthy();
+      await act(async () => { exBtn.click(); });
+      expect(onLoadFinishedExample).toHaveBeenCalledOnce();
+
+      // Bilingual pair detection for "Arabic and English"
+      const parsed = Mod.parseLessonMapIntent(
+        { branch: 'lesson', language: 'Arabic and English', boxes: ['simplified'], summary: 'Bilingual lesson' },
+        { userQuery: '5th grade water cycle in Arabic and English' }
+      );
+      expect(parsed.language).toBe('Arabic');
+      expect(parsed.packAction).toBe('bilingual-pair');
+    } finally {
+      if (prevCap !== undefined) window.__alloResolveAiCapability = prevCap;
+      if (prevUsable !== undefined) window.__alloAiUsable = prevUsable;
+    }
   });
 
   it('tunes boxes for Family mode and hides teacher-only Teach Live', () => {
@@ -908,6 +942,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       gradeLevel: '3rd Grade',
       textFormat: 'Narrative',
       studentInterests: ['soccer', 'Minecraft'],
+      toolOptions: { dokLevel: 'Level 2: Skill/Concept' },
       history: [v1, v2],
       aiTextAvailable: true,
     });
@@ -917,7 +952,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     expect(gapPill).toBeTruthy();
     expect(gapPill.textContent).toContain('→ 3rd');
 
-    // 2. Step 2 More options button surfaces "(3 active)" badge even while collapsed
+    // 2. Step 2 More options button surfaces "(3 active)" badge (1 DOK + 2 interests; Reading format lives on Step 3 card)
     const extraBadge = host.querySelector('[data-lesson-map-extra-active]');
     expect(extraBadge).toBeTruthy();
     expect(extraBadge.textContent).toContain('3 active');
@@ -1150,7 +1185,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     const botInput = host.querySelector('#lesson-map-bot-input');
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(botInput, '3rd grade Spanish story');
+      setter.call(botInput, '3rd grade Spanish story connected to Space');
       botInput.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(host.querySelector('[data-lesson-map-bot-clear]')).toBeTruthy();
@@ -1505,6 +1540,8 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     host.remove();
     const setTextFormat = vi.fn();
     const setStudentInterests = vi.fn();
+    const setDokLevel = vi.fn();
+    const setUniversalImageStyle = vi.fn();
     mount(Mod.LessonMapView, {
       inputText: passage,
       gradeLevel: '4th Grade',
@@ -1512,6 +1549,12 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       studentInterests: ['Space'],
       setTextFormat,
       setStudentInterests,
+      toolOptions: {
+        dokLevel: 'Level 2: Skill/Concept',
+        setDokLevel,
+        universalImageStyle: 'Watercolor',
+        setUniversalImageStyle,
+      },
       history: [
         { id: 'v1', type: 'simplified', title: 'Reading', gradeLevel: '3rd Grade', language: 'Spanish' },
         { id: 'v2', type: 'simplified', title: 'Reading', gradeLevel: '5th Grade', language: 'English' }
@@ -1526,7 +1569,9 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     const resetExtrasBtn = host.querySelector('[data-lesson-map-reset-extras]');
     expect(resetExtrasBtn).toBeTruthy();
     act(() => resetExtrasBtn.click());
-    expect(setTextFormat).toHaveBeenCalledWith('Standard Text');
+    expect(setTextFormat).not.toHaveBeenCalled();
+    expect(setDokLevel).toHaveBeenCalledWith('');
+    expect(setUniversalImageStyle).toHaveBeenCalledWith('');
     expect(setStudentInterests).toHaveBeenCalledWith([]);
 
     act(() => host.querySelector('[data-lesson-map-edit-source]').click());
@@ -1930,7 +1975,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     expect(host.querySelector('[data-lesson-map-subtype="note-taking"]').options.length).toBe(6);
     expect(host.querySelector('[data-lesson-map-subtype="anchor-chart"]').options.length).toBe(12);
     expect(host.querySelector('[data-lesson-map-subtype="brainstorm"]').options.length).toBe(4);
-    expect(host.querySelector('[data-lesson-map-subtype="quiz"]').options.length).toBe(5);
+    expect(host.querySelector('[data-lesson-map-subtype="quiz"]').options.length).toBe(6);
     expect(host.querySelector('[data-lesson-map-subtype="sentence-frames"]').options.length).toBe(3);
     expect(host.querySelector('[data-lesson-map-subtype="math"]').options.length).toBe(8);
     expect(host.querySelector('[data-lesson-map-subtype="memory-aid"]').options.length).toBe(9);
@@ -3223,5 +3268,687 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
       summary: 'Opening original passage with reading supports.',
     }));
     expect(parsed.followUpAction).toBe('read-original');
+  });
+
+  it('keeps Step 2 More options strictly lesson-wide (DOK depth + Universal image style, no Reading format) and scopes AlloBot format picker to Adapted Reading', async () => {
+    const passage = 'Plate tectonics explain how Earth’s rigid lithosphere moves across the slower-flowing asthenosphere below.';
+    const setDokLevel = vi.fn();
+    const setUniversalImageStyle = vi.fn();
+    const setTextFormat = vi.fn();
+    const handleGenerate = vi.fn(async () => {});
+    const callGemini = vi.fn(async () => JSON.stringify({
+      branch: 'lesson',
+      sourceMode: 'keep',
+      gradeLevel: '6th Grade',
+      language: 'English',
+      boxes: ['glossary', 'quiz'],
+      summary: 'Ready to build vocabulary and comprehension check.',
+    }));
+
+    mount(Mod.LessonMapView, {
+      inputText: passage,
+      gradeLevel: '6th Grade',
+      textFormat: 'Standard Text',
+      setTextFormat,
+      handleGenerate,
+      callGemini,
+      toolOptions: {
+        dokLevel: 'DOK 3', // legacy shorthand should normalize to canonical UniversalSettingsPanel value
+        setDokLevel,
+        universalImageStyle: '',
+        setUniversalImageStyle,
+      },
+      aiTextAvailable: true,
+    });
+
+    // 1. Step 2 More options contains canonical DOK + Universal image style, and NO Reading format dropdown
+    act(() => host.querySelector('[data-lesson-map-more-tune]').click());
+    const morePanel = host.querySelector('[data-lesson-map-more-tune-panel]');
+    expect(morePanel).toBeTruthy();
+    expect(morePanel.textContent).not.toMatch(/reading format/i);
+    const dokSel = morePanel.querySelector('[data-lesson-map-step2-dok]');
+    expect(dokSel).toBeTruthy();
+    expect(dokSel.value).toBe('Level 3: Strategic Thinking');
+    const styleInput = morePanel.querySelector('[data-lesson-map-step2-image-style]');
+    expect(styleInput).toBeTruthy();
+
+    act(() => {
+      const selSet = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      selSet.call(dokSel, 'Level 4: Extended Thinking');
+      dokSel.dispatchEvent(new Event('change', { bubbles: true }));
+      const inpSet = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      inpSet.call(styleInput, 'Watercolor botanical');
+      styleInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(setDokLevel).toHaveBeenCalledWith('Level 4: Extended Thinking');
+    expect(setUniversalImageStyle).toHaveBeenCalledWith('Watercolor botanical');
+
+    // 2. Reading format lives directly on Step 3 Adapted Reading card
+    const readingFmtSel = host.querySelector('[data-lesson-map-box="simplified"] [data-lesson-map-subtype="simplified"]');
+    expect(readingFmtSel).toBeTruthy();
+    act(() => {
+      const selSet = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      selSet.call(readingFmtSel, 'Podcast Script');
+      readingFmtSel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(setTextFormat).toHaveBeenCalledWith('Podcast Script');
+
+    // 3. AlloBot plan tweak bar hides Adjust reading format when simplified is NOT in boxes
+    const botInput = host.querySelector('#lesson-map-bot-input');
+    act(() => {
+      const inpSet = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      inpSet.call(botInput, 'Build vocab and quiz');
+      botInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => { host.querySelector('[data-lesson-map-bot-submit]').click(); });
+    expect(host.querySelector('[data-lesson-map-bot-format-select]')).toBeNull();
+
+    // 4. Step 3 Customize expands card full-width (col-span-full) and Pack selection keeps cards calm until Customize is clicked
+    const quizBox = host.querySelector('[data-lesson-map-box="quiz"]');
+    const quizToggle = host.querySelector('[data-lesson-map-options-toggle="quiz"]');
+    expect(quizToggle.textContent).toContain('Customize');
+    expect(quizBox.getAttribute('data-lesson-map-box-expanded')).toBeNull();
+    act(() => quizToggle.click());
+    expect(quizBox.getAttribute('data-lesson-map-box-expanded')).toBe('true');
+    expect(quizBox.className).toContain('lg:col-span-3');
+    expect(quizToggle.textContent).toContain('Done');
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(quizBox.getAttribute('data-lesson-map-box-expanded')).toBeNull();
+
+    // Switch to Pack mode: boxes remain collapsed at rest (no auto-expanding wall)
+    act(() => host.querySelector('[data-lesson-map-mode="pack"]').click());
+    expect(host.querySelector('[data-lesson-map-box-expanded="true"]')).toBeNull();
+  });
+});
+
+describe('LessonMapView full left-panel customization integration (zero drift & scoped IDs)', () => {
+  const savedModules = {};
+  const loadedKeys = [
+    'QuizModeStrategies', 'ViewSidebarPanelsModule', 'SidebarPanels',
+    'AdventurePanel', 'SimplifiedPanel', 'ReadingSourceChoice', 'UniversalSettingsPanel',
+    'MathPanel', 'DbqPanel', 'SourceInputPanel', 'GlossaryPanel', 'QuizPanel',
+    'TimelinePanel', 'ConceptSortPanel', 'BrainstormPanel', 'ImagePanel', 'PersonaPanel',
+    'OutlinePanel', 'NoteTakingPanel', 'AnchorChartPanel', 'FaqPanel',
+    'SentenceFramesPanel', 'LessonPlanPanel', 'AnalysisPanel', 'UiToolWordsoundsPanel',
+    'ToolCatalogControls', 'SurpriseMeEngine', 'SurpriseMeCompare',
+    'MemoryAidModule', 'MemoryAidPanel', 'AppliedChallengeModule', 'AppliedChallengePanel',
+  ];
+
+  beforeAll(() => {
+    window.AlloModules = window.AlloModules || {};
+    loadedKeys.forEach((k) => { savedModules[k] = window.AlloModules[k]; });
+    loadAlloModule('quiz_mode_strategies.js');
+    loadAlloModule('view_sidebar_panels_module.js');
+    loadAlloModule('memory_aid_module.js');
+    loadAlloModule('applied_challenge_module.js');
+  });
+
+  afterAll(() => {
+    loadedKeys.forEach((k) => {
+      if (savedModules[k] === undefined) delete window.AlloModules[k];
+      else window.AlloModules[k] = savedModules[k];
+    });
+  });
+
+  const setNativeSelect = (el, val) => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+    setter.call(el, val);
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const setNativeInput = (el, val) => {
+    const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+    setter.call(el, val);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  it('embeds real QuizPanel inside expanded full-width Step 3 card, syncs Scoring Policy & Item Mix into single-box and Pack generation, and avoids duplicate IDs with hidden sidebar', async () => {
+    const passage = 'Cellular respiration converts glucose and oxygen into ATP, water, and carbon dioxide inside mitochondria.';
+    const handleGenerate = vi.fn(async () => {});
+    const onOpenViewer = vi.fn();
+
+    // Also mount a hidden Full Workspace QuizPanel & SimplifiedPanel simultaneously to assert zero DOM id collisions
+    const hiddenSidebarHost = document.createElement('div');
+    hiddenSidebarHost.style.display = 'none';
+    document.body.append(hiddenSidebarHost);
+    const hiddenRoot = createRoot(hiddenSidebarHost);
+    act(() => {
+      hiddenRoot.render(React.createElement(React.Fragment, null,
+        React.createElement(window.AlloModules.QuizPanel, {
+          expandedTools: ['quiz'], quizMode: 'exit-ticket', quizMcqCount: 3, quizReflectionCount: 1,
+          mcqVisualMode: 'none', quizCustomInstructions: '', dokLevel: '', imageStyle: '',
+          history: [], hasSourceOrAnalysis: true, isProcessing: false,
+          setQuizMode: vi.fn(), setQuizMcqCount: vi.fn(), setQuizReflectionCount: vi.fn(),
+          setQuizItemTypeMix: vi.fn(), setMcqVisualMode: vi.fn(), setQuizCustomInstructions: vi.fn(),
+          setDokLevel: vi.fn(), setImageStyle: vi.fn(), handleGenerate: vi.fn(), t: (k) => k,
+        }),
+        React.createElement(window.AlloModules.SimplifiedPanel, {
+          expandedTools: ['simplified'], textFormat: 'Standard Text', leveledTextLength: 'Same as Source',
+          keepCitations: true, includeCharts: false, leveledTextCustomInstructions: '',
+          hasSourceOrAnalysis: true, isProcessing: false,
+          setTextFormat: vi.fn(), setLeveledTextLength: vi.fn(), setKeepCitations: vi.fn(),
+          setIncludeCharts: vi.fn(), setLeveledTextCustomInstructions: vi.fn(), handleGenerate: vi.fn(), t: (k) => k,
+        })
+      ));
+    });
+
+    try {
+      mount(Mod.LessonMapView, {
+        inputText: passage,
+        gradeLevel: '7th Grade',
+        handleGenerate,
+        onOpenViewer,
+        aiTextAvailable: true,
+      });
+
+      // Expand Quiz card -> renders real QuizPanel inside full-width box without duplicate Generate CTA
+      act(() => host.querySelector('[data-lesson-map-options-toggle="quiz"]').click());
+      const quizPanel = host.querySelector('[data-lesson-map-full-panel="quiz"]');
+      expect(quizPanel).toBeTruthy();
+      expect(host.querySelector('[data-lesson-map-box="quiz"]').getAttribute('data-lesson-map-box-expanded')).toBe('true');
+      expect(quizPanel.querySelector('[data-help-key="quiz_generate_button"]')).toBeNull();
+      expect(quizPanel.querySelector('#lm-quiz-mode-select')).toBeTruthy();
+
+      // Open Scoring & Feedback section inside embedded QuizPanel and tweak policy
+      act(() => quizPanel.querySelector('[data-help-key="quiz_scoring_section"]').click());
+      act(() => setNativeSelect(quizPanel.querySelector('#lm-quiz-live-response-policy'), 'confidence'));
+      act(() => setNativeSelect(quizPanel.querySelector('#lm-quiz-conventions-policy'), 'strict_35'));
+
+      // Verify zero duplicate DOM IDs across hidden sidebar + expanded Lesson Map panel
+      const allIds = Array.from(document.querySelectorAll('[id]')).map(el => el.id).filter(Boolean);
+      expect(new Set(allIds).size).toBe(allIds.length);
+
+      // Collapse via Done button and build single box -> forwards scoringPolicy & itemTypes!
+      act(() => host.querySelector('[data-lesson-map-options-done="quiz"]').click());
+      expect(host.querySelector('[data-lesson-map-box="quiz"]').getAttribute('data-lesson-map-box-expanded')).toBeNull();
+
+      await act(async () => {
+        host.querySelector('[data-lesson-map-generate="quiz"]').click();
+      });
+      expect(handleGenerate).toHaveBeenCalled();
+      const quizCall = handleGenerate.mock.calls.find(c => c[0] === 'quiz');
+      expect(quizCall).toBeTruthy();
+      expect(quizCall[4].scoringPolicy).toMatchObject({
+        confidence: true,
+        conventionsPolicy: 'strict_35',
+      });
+      expect(quizCall[4].itemTypes).toBeTruthy();
+
+      // Switch to Pack mode and build pack -> Quiz still forwards the exact customized scoringPolicy!
+      handleGenerate.mockClear();
+      act(() => host.querySelector('[data-lesson-map-mode="pack"]').click());
+      await act(async () => {
+        host.querySelector('[data-lesson-map-build-pack]').click();
+      });
+      const packQuizCall = handleGenerate.mock.calls.find(c => c[0] === 'quiz');
+      expect(packQuizCall).toBeTruthy();
+      expect(packQuizCall[4].scoringPolicy).toMatchObject({
+        confidence: true,
+        conventionsPolicy: 'strict_35',
+      });
+    } finally {
+      act(() => hiddenRoot.unmount());
+      hiddenSidebarHost.remove();
+    }
+  });
+
+  it('embeds real full left-panel customization across Simplified, Math, Glossary, DBQ, Memory Aid, Applied Challenge, and Adventure cards and forwards rich options', async () => {
+    const passage = 'Photosynthesis transforms sunlight, water, and carbon dioxide into glucose and oxygen in plant chloroplasts.';
+    const handleGenerate = vi.fn(async () => {});
+    const onReadOriginal = vi.fn();
+    const openMathCreate = vi.fn();
+
+    mount(Mod.LessonMapView, {
+      inputText: passage,
+      gradeLevel: '6th Grade',
+      handleGenerate,
+      onReadOriginal,
+      toolOptions: { openMathCreate },
+      aiTextAvailable: true,
+    });
+
+    // Show all tools so math, dbq, memory-aid, applied-challenge, adventure are all visible in Step 3
+    act(() => host.querySelector('[data-lesson-map-more-activities-toggle]').click());
+    act(() => host.querySelector('[data-lesson-map-purpose-filter="all"]').click());
+
+    // 1. Simplified: full panel renders Read Original shortcut, hides duplicate Create CTA, supports custom 800-word preset
+    act(() => host.querySelector('[data-lesson-map-options-toggle="simplified"]').click());
+    const simpPanel = host.querySelector('[data-lesson-map-full-panel="simplified"]');
+    expect(simpPanel).toBeTruthy();
+    expect(simpPanel.querySelector('[data-create-adapted]')).toBeNull();
+    expect(simpPanel.querySelector('[data-read-original]')).toBeTruthy();
+    act(() => simpPanel.querySelector('[data-read-original]').click());
+    expect(onReadOriginal).toHaveBeenCalledOnce();
+    act(() => setNativeSelect(simpPanel.querySelector('[data-lesson-map-opt-input="simplified-length"]'), '__custom__'));
+    act(() => simpPanel.querySelector('[data-lesson-map-simplified-length-preset="800"]').click());
+
+    // 2. Math: renders Quantity, Graph, Manipulatives, Math Studio button, and forwards mathQuantity + isMathGraphEnabled
+    act(() => host.querySelector('[data-lesson-map-options-toggle="math"]').click());
+    const mathPanel = host.querySelector('[data-lesson-map-full-panel="math"]');
+    expect(mathPanel).toBeTruthy();
+    expect(mathPanel.querySelector('[data-help-key="math_generate_button"]')).toBeNull();
+    expect(mathPanel.querySelector('[data-help-key="math_open_studio"]')).toBeTruthy();
+    act(() => mathPanel.querySelector('[data-help-key="math_open_studio"]').click());
+    expect(openMathCreate).toHaveBeenCalledOnce();
+    act(() => setNativeInput(mathPanel.querySelector('#lm-math-quantity-input'), '7'));
+    act(() => mathPanel.querySelector('#lm-mathGraph').click());
+    await act(async () => { host.querySelector('[data-lesson-map-generate="math"]').click(); });
+    const mathCall = handleGenerate.mock.calls.find(c => c[0] === 'math');
+    expect(mathCall[4]).toMatchObject({ mathQuantity: 7, isMathGraphEnabled: true });
+
+    // 3. Glossary: renders Auto-remove toggle and forwards autoRemoveWords
+    act(() => host.querySelector('[data-lesson-map-options-toggle="glossary"]').click());
+    const glossPanel = host.querySelector('[data-lesson-map-full-panel="glossary"]');
+    expect(glossPanel).toBeTruthy();
+    const autoRemoveChk = glossPanel.querySelector('[data-help-key="glossary_auto_remove"] input[type="checkbox"]');
+    expect(autoRemoveChk).toBeTruthy();
+    act(() => autoRemoveChk.click());
+    await act(async () => { host.querySelector('[data-lesson-map-generate="glossary"]').click(); });
+    const glossCall = handleGenerate.mock.calls.find(c => c[0] === 'glossary');
+    expect(glossCall[4]).toMatchObject({ autoRemoveWords: true });
+
+    // 4. DBQ: renders mode buttons, Teacher Docs OCR/URL import + essay focus, scoped IDs, and forwards dbqCustomEssayFocus
+    act(() => host.querySelector('[data-lesson-map-options-toggle="dbq"]').click());
+    const dbqPanel = host.querySelector('[data-lesson-map-full-panel="dbq"]');
+    expect(dbqPanel).toBeTruthy();
+    expect(dbqPanel.querySelector('[data-help-key="dbq_generate_button"]')).toBeNull();
+    act(() => dbqPanel.querySelector('[data-help-key="dbq_mode_custom"]').click());
+    expect(dbqPanel.querySelector('#lm-dbq-custom-docs')).toBeTruthy();
+    act(() => setNativeInput(dbqPanel.querySelector('#lm-dbq-custom-essay-focus'), 'How do plants sustain ecosystems?'));
+    await act(async () => { host.querySelector('[data-lesson-map-generate="dbq"]').click(); });
+    const dbqCall = handleGenerate.mock.calls.find(c => c[0] === 'dbq');
+    expect(dbqCall[4]).toMatchObject({ dbqMode: 'custom', dbqCustomEssayFocus: 'How do plants sustain ecosystems?' });
+
+    // 5. Applied Challenge: renders full planner (Lesson idea to apply + Available time) and forwards appliedChallengePlan
+    act(() => host.querySelector('[data-lesson-map-options-toggle="applied-challenge"]').click());
+    const acPanel = host.querySelector('[data-lesson-map-full-panel="applied-challenge"]');
+    expect(acPanel).toBeTruthy();
+    const targetTa = acPanel.querySelector('textarea');
+    expect(targetTa).toBeTruthy();
+    act(() => setNativeInput(targetTa, 'Design a greenhouse light optimization test'));
+    await act(async () => { host.querySelector('[data-lesson-map-generate="applied-challenge"]').click(); });
+    const acCall = handleGenerate.mock.calls.find(c => c[0] === 'applied-challenge');
+    expect(acCall[4].appliedChallengePlan?.learningTarget).toBe('Design a greenhouse light optimization test');
+
+    // 6. Memory Aid & Adventure: mount cleanly without throwing and hide duplicate Generate CTAs
+    act(() => host.querySelector('[data-lesson-map-options-toggle="memory-aid"]').click());
+    const maPanel = host.querySelector('[data-lesson-map-full-panel="memory-aid"]');
+    expect(maPanel).toBeTruthy();
+    expect(maPanel.querySelector('[data-help-key="memory_aid_generate_button"]')).toBeNull();
+
+    act(() => host.querySelector('[data-lesson-map-options-toggle="adventure"]').click());
+    const advPanel = host.querySelector('[data-lesson-map-full-panel="adventure"]');
+    expect(advPanel).toBeTruthy();
+    expect(advPanel.querySelector('[data-help-key="adventure_start_btn"]')).toBeNull();
+  });
+});
+
+describe('Track A — Lesson Map dispatch parity, pack hardening, Step 2 controls & collapsed summary pills', () => {
+  let host;
+  let root;
+
+  function mountView(props = {}) {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => {
+      root.render(React.createElement(Mod.LessonMapView, {
+        t: (k) => k,
+        addToast: vi.fn(),
+        isTeacherMode: true,
+        inputText: 'Photosynthesis converts sunlight, water, and carbon dioxide into glucose and oxygen inside plant chloroplasts.',
+        setInputText: vi.fn(),
+        sourceTopic: 'Photosynthesis',
+        setSourceTopic: vi.fn(),
+        gradeLevel: '5th Grade',
+        setGradeLevel: vi.fn(),
+        leveledTextLanguage: 'English',
+        setLeveledTextLanguage: vi.fn(),
+        selectedLanguages: ['English'],
+        setSelectedLanguages: vi.fn(),
+        textFormat: 'Keep Source Format and Tone',
+        setTextFormat: vi.fn(),
+        studentInterests: [],
+        setStudentInterests: vi.fn(),
+        history: [],
+        handleGenerate: vi.fn(async () => {}),
+        handleRestoreView: vi.fn(),
+        onOpenViewer: vi.fn(),
+        aiTextAvailable: true,
+        ...props,
+      }));
+    });
+  }
+
+  function setSelect(el, val) {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+    setter.call(el, val);
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function setInput(el, val) {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    setter.call(el, val);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  afterEach(() => {
+    if (root) act(() => root.unmount());
+    if (host && host.parentNode) host.remove();
+    root = null;
+    host = null;
+    try { localStorage.clear(); } catch (_) {}
+  });
+
+  it('delegates single-box Adventure and Persona to canonical host launchers, while forwarding full rigor & language settings in Pack mode', async () => {
+    const handleGenerate = vi.fn(async () => {});
+    const handleStartAdventure = vi.fn(async () => {});
+    const handleGeneratePersonas = vi.fn(async () => {});
+    const onOpenViewer = vi.fn();
+
+    mountView({
+      handleGenerate,
+      onOpenViewer,
+      toolOptions: {
+        handleStartAdventure,
+        handleGeneratePersonas,
+        personaRigorLevel: 'honors',
+        personaConventionsPolicy: 'rubric_10',
+        personaChoiceCoachingMode: 'inline',
+        isPersonaFreeResponse: false,
+        adventureLanguageMode: 'Spanish',
+        adventureInputMode: 'debate',
+        adventureFreeResponseEnabled: true,
+        adventureChanceMode: true,
+        adventureConsistentCharacters: true,
+      },
+    });
+
+    act(() => host.querySelector('[data-lesson-map-more-activities-toggle]').click());
+    act(() => host.querySelector('[data-lesson-map-purpose-filter="all"]').click());
+
+    // Collapsed summary pills display customized settings at a glance
+    expect(host.querySelector('[data-lesson-map-card-summary="persona"]')?.textContent).toContain('Rigor: honors');
+    expect(host.querySelector('[data-lesson-map-card-summary="adventure"]')?.textContent).toContain('debate');
+
+    // Single-box Adventure delegates to handleStartAdventure
+    await act(async () => { host.querySelector('[data-lesson-map-generate="adventure"]').click(); });
+    expect(handleStartAdventure).toHaveBeenCalledOnce();
+    expect(handleGenerate).not.toHaveBeenCalled();
+
+    // Single-box Persona delegates to handleGeneratePersonas
+    await act(async () => { host.querySelector('[data-lesson-map-generate="persona"]').click(); });
+    expect(handleGeneratePersonas).toHaveBeenCalledOnce();
+    expect(handleGenerate).not.toHaveBeenCalled();
+
+    // In Pack mode, both run via handleGenerate with complete rigor & adventure config forwarded
+    act(() => host.querySelector('[data-lesson-map-mode="pack"]').click());
+    act(() => host.querySelector('[data-lesson-map-pack-clear]').click());
+    act(() => host.querySelector('[data-lesson-map-box="persona"] button[aria-pressed]').click());
+    act(() => host.querySelector('[data-lesson-map-box="adventure"] button[aria-pressed]').click());
+    await act(async () => { host.querySelector('[data-lesson-map-build-pack]').click(); });
+
+    const personaCall = handleGenerate.mock.calls.find(c => c[0] === 'persona');
+    expect(personaCall).toBeTruthy();
+    expect(personaCall[4]).toMatchObject({
+      isPersonaFreeResponse: false,
+      personaRigorLevel: 'honors',
+      personaConventionsPolicy: 'rubric_10',
+      personaChoiceCoachingMode: 'inline',
+    });
+
+    const advCall = handleGenerate.mock.calls.find(c => c[0] === 'adventure');
+    expect(advCall).toBeTruthy();
+    expect(advCall[4]).toMatchObject({
+      adventureInputMode: 'debate',
+      adventureFreeResponseEnabled: true,
+      adventureChanceMode: true,
+      adventureConsistentCharacters: true,
+      adventureLanguageMode: 'Spanish',
+    });
+  });
+
+  it('forwards buildToolConfig(simplified) in Tiered & Bilingual packs, respects textFormat in skip checks, and retries failed tiers cleanly', async () => {
+    let failOnce = true;
+    const handleGenerate = vi.fn(async (_type, _lang, _keep, _text, cfg) => {
+      if (failOnce && cfg?.grade === '7th Grade') {
+        failOnce = false;
+        throw new Error('transient');
+      }
+    });
+    const addToast = vi.fn();
+
+    mountView({
+      gradeLevel: '5th Grade',
+      leveledTextLanguage: 'Spanish',
+      selectedLanguages: ['English', 'Spanish'],
+      textFormat: 'Podcast Script',
+      handleGenerate,
+      addToast,
+      history: [
+        // Existing readings are default format, NOT Podcast Script -> must NOT be falsely skipped!
+        { id: 's1', type: 'simplified', gradeLevel: '3rd Grade', language: 'Spanish', config: { grade: '3rd Grade', language: 'Spanish', textFormat: 'Keep Source Format and Tone' } },
+        { id: 's2', type: 'simplified', gradeLevel: '5th Grade', language: 'Spanish', config: { grade: '5th Grade', language: 'Spanish', textFormat: 'Keep Source Format and Tone' } },
+        { id: 's3', type: 'simplified', gradeLevel: '7th Grade', language: 'Spanish', config: { grade: '7th Grade', language: 'Spanish', textFormat: 'Keep Source Format and Tone' } },
+      ],
+      toolOptions: {
+        leveledTextLength: '50% Shorter',
+        includeCharts: true,
+        keepCitations: false,
+        dokLevel: 'Level 3: Strategic Thinking',
+        universalImageStyle: 'Botanical ink',
+      },
+    });
+
+    // Collapsed Adapted Reading card renders summary pills
+    const simpSummary = host.querySelector('[data-lesson-map-card-summary="simplified"]');
+    expect(simpSummary?.textContent).toContain('50% Shorter');
+    expect(simpSummary?.textContent).toContain('Charts');
+
+    await act(async () => { host.querySelector('[data-lesson-map-tiered-reading]').click(); });
+    // All 3 tiers attempted (not skipped) with full simplified config!
+    expect(handleGenerate).toHaveBeenCalledTimes(3);
+    handleGenerate.mock.calls.forEach(call => {
+      expect(call[0]).toBe('simplified');
+      expect(call[4]).toMatchObject({
+        leveledTextLength: '50% Shorter',
+        includeCharts: true,
+        keepCitations: false,
+        dokLevel: 'Level 3: Strategic Thinking',
+        universalImageStyle: 'Botanical ink',
+      });
+    });
+
+    // Failed tier (7th Grade) preserved in retry banner and retried individually!
+    const retryBtn = Array.from(host.querySelectorAll('button')).find(b => /retry/i.test(b.textContent));
+    expect(retryBtn).toBeTruthy();
+    handleGenerate.mockClear();
+    await act(async () => { retryBtn.click(); });
+    expect(handleGenerate).toHaveBeenCalledTimes(1);
+    expect(handleGenerate.mock.calls[0][4]).toMatchObject({ grade: '7th Grade', leveledTextLength: '50% Shorter', includeCharts: true });
+
+    // Bilingual pair pack also forwards simplified config
+    handleGenerate.mockClear();
+    await act(async () => { host.querySelector('[data-lesson-map-bilingual-pair="Spanish"]').click(); });
+    expect(handleGenerate).toHaveBeenCalledTimes(2);
+    expect(handleGenerate.mock.calls[0][4]).toMatchObject({ leveledTextLength: '50% Shorter', includeCharts: true });
+  });
+
+  it('syncs Quiz mode defaults on collapsed dropdown change (Poll sets 0 MCQ / 3 open, includes Summative) and resets passage-scoped extras on passage switch', async () => {
+    const handleGenerate = vi.fn(async () => {});
+    const origQuizStrat = window.AlloModules?.QuizModeStrategies;
+    window.AlloModules = window.AlloModules || {};
+    window.AlloModules.QuizModeStrategies = {
+      getStrategy: (mode) => mode === 'poll'
+        ? { defaultMcqCount: 0, defaultReflectionCount: 3, scoringPolicy: { graded: false } }
+        : { defaultMcqCount: 3, defaultReflectionCount: 1, scoringPolicy: { graded: true } },
+    };
+
+    try {
+      const baseProps = {
+        t: (k) => k,
+        addToast: vi.fn(),
+        isTeacherMode: true,
+        inputText: 'Passage A explains photosynthesis in plant chloroplasts with sunlight and carbon dioxide.',
+        setInputText: vi.fn(),
+        sourceTopic: 'Photosynthesis',
+        setSourceTopic: vi.fn(),
+        gradeLevel: '6th Grade',
+        setGradeLevel: vi.fn(),
+        leveledTextLanguage: 'English',
+        setLeveledTextLanguage: vi.fn(),
+        selectedLanguages: ['English'],
+        setSelectedLanguages: vi.fn(),
+        textFormat: 'Keep Source Format and Tone',
+        setTextFormat: vi.fn(),
+        studentInterests: [],
+        setStudentInterests: vi.fn(),
+        history: [],
+        handleGenerate,
+        handleRestoreView: vi.fn(),
+        onOpenViewer: vi.fn(),
+        aiTextAvailable: true,
+      };
+      host = document.createElement('div');
+      document.body.appendChild(host);
+      root = createRoot(host);
+      act(() => { root.render(React.createElement(Mod.LessonMapView, baseProps)); });
+
+      const quizSel = host.querySelector('[data-lesson-map-subtype="quiz"]');
+      expect(Array.from(quizSel.options).some(o => o.value === 'summative')).toBe(true);
+
+      // Switching collapsed Quiz dropdown to Poll syncs counts to 0 MCQ / 3 reflection
+      act(() => setSelect(quizSel, 'poll'));
+      await act(async () => { host.querySelector('[data-lesson-map-generate="quiz"]').click(); });
+      const pollCall = handleGenerate.mock.calls.find(c => c[0] === 'quiz');
+      expect(pollCall[4]).toMatchObject({ quizMode: 'poll', quizMcqCount: 0, quizReflectionCount: 3 });
+
+      // Simulate Passage A Memory Aid target selection via embedded panel mock, then switch to Passage B -> targets cleared!
+      let capturedMaConfigCb = null;
+      const origMaPanel = window.AlloModules.MemoryAidStudioPanel;
+      window.AlloModules.MemoryAidStudioPanel = (p) => {
+        capturedMaConfigCb = p.onConfigChange;
+        return React.createElement('div', { 'data-mock-ma-panel': 'true' });
+      };
+      try {
+        act(() => host.querySelector('[data-lesson-map-more-activities-toggle]').click());
+        act(() => host.querySelector('[data-lesson-map-purpose-filter="all"]').click());
+        act(() => host.querySelector('[data-lesson-map-options-toggle="memory-aid"]').click());
+        act(() => { capturedMaConfigCb?.({ memoryAidTargets: ['Chloroplast', 'Stomata'] }); });
+        expect(host.querySelector('[data-lesson-map-options-toggle="memory-aid"]')).toBeTruthy();
+
+        // Re-render with Passage B -> clears stale Passage A targets
+        act(() => {
+          root.render(React.createElement(Mod.LessonMapView, {
+            ...baseProps,
+            inputText: 'Passage B discusses tectonic plates, earthquakes, and volcanic arcs along the Ring of Fire.',
+          }));
+        });
+        handleGenerate.mockClear();
+        await act(async () => { host.querySelector('[data-lesson-map-generate="memory-aid"]').click(); });
+        const maCall = handleGenerate.mock.calls.find(c => c[0] === 'memory-aid');
+        expect(maCall[4].memoryAidTargets).toBeUndefined();
+      } finally {
+        window.AlloModules.MemoryAidStudioPanel = origMaPanel;
+      }
+    } finally {
+      window.AlloModules.QuizModeStrategies = origQuizStrat;
+    }
+  });
+
+  it('wires lessonMapGenerateRef for LessonMapRail, renders Step 2 ReadingSourceChoice/diff guard/toggles, supports offline packs, saves full routine subtypes, and guards missing openExportPreview', async () => {
+    const lessonMapGenerateRef = { current: null };
+    const setUseEmojis = vi.fn();
+    const setTranslationMode = vi.fn();
+    const setDifferentiationRange = vi.fn();
+    const onLaunchMathFluency = vi.fn();
+    const addToast = vi.fn();
+    const handleGenerate = vi.fn(async () => {});
+
+    const origReadingChoice = window.AlloModules?.ReadingSourceChoice;
+    window.AlloModules = window.AlloModules || {};
+    window.AlloModules.ReadingSourceChoice = (p) => React.createElement(
+      'select',
+      { id: (p.idPrefix || '') + 'reading-activity-source', 'data-mock-reading-source': 'true' }
+    );
+
+    try {
+      mountView({
+        lessonMapGenerateRef,
+        leveledTextLanguage: 'Spanish',
+        selectedLanguages: ['English', 'Spanish'],
+        useEmojis: true,
+        setUseEmojis,
+        translationMode: 'off',
+        setTranslationMode,
+        differentiationRange: 'Both',
+        setDifferentiationRange,
+        onLaunchMathFluency,
+        addToast,
+        handleGenerate,
+        openExportPreview: null,
+        history: [{ id: 'g1', type: 'glossary', title: 'Terms' }],
+        aiTextAvailable: false,
+      });
+
+      // Top shelf Print / Share is safely disabled when openExportPreview is omitted
+      const shelfDeliver = host.querySelector('[data-lesson-map-shelf-deliver]');
+      expect(shelfDeliver.disabled).toBe(true);
+
+      // Step 2 renders ReadingSourceChoice with scoped idPrefix and Differentiation guard pill
+      expect(host.querySelector('#lm-reading-activity-source')).toBeTruthy();
+      expect(host.querySelector('[data-lesson-map-diff-active]')).toBeTruthy();
+      act(() => host.querySelector('[data-lesson-map-diff-reset]').click());
+      expect(setDifferentiationRange).toHaveBeenCalledWith('None');
+
+      // Step 2 More options shows Use emojis & Translation glosses and resets them cleanly
+      act(() => host.querySelector('[data-lesson-map-more-tune]').click());
+      expect(host.querySelector('[data-lesson-map-step2-emojis]').checked).toBe(true);
+      expect(host.querySelector('[data-lesson-map-step2-translation-mode]').value).toBe('off');
+      act(() => host.querySelector('[data-lesson-map-reset-extras]').click());
+      expect(setUseEmojis).toHaveBeenCalledWith(false);
+      expect(setTranslationMode).toHaveBeenCalledWith('auto');
+
+      // Offline-capable pack (Built-in Dictionary + Math Fluency Probes) builds cleanly even when aiTextAvailable is false!
+      act(() => host.querySelector('[data-lesson-map-more-activities-toggle]').click());
+      act(() => host.querySelector('[data-lesson-map-purpose-filter="all"]').click());
+      act(() => setSelect(host.querySelector('[data-lesson-map-subtype="glossary"]'), '__dict__'));
+      act(() => setSelect(host.querySelector('[data-lesson-map-subtype="math"]'), 'Fluency Probes'));
+      act(() => host.querySelector('[data-lesson-map-mode="pack"]').click());
+      act(() => host.querySelector('[data-lesson-map-pack-clear]').click());
+      act(() => host.querySelector('[data-lesson-map-box="glossary"] button[aria-pressed]').click());
+      act(() => host.querySelector('[data-lesson-map-box="math"] button[aria-pressed]').click());
+
+      // Save routine captures mathMode (not just outline/note-taking/quiz!)
+      act(() => host.querySelector('[data-lesson-map-save-routine]').click());
+      act(() => setInput(host.querySelector('[data-lesson-map-save-routine-input]'), 'Offline Kit'));
+      act(() => host.querySelector('[data-lesson-map-save-routine-confirm]').click());
+      const savedRaw = JSON.parse(localStorage.getItem('alloflow_lesson_map_custom_recipes') || '[]');
+      expect(savedRaw[0]?.subtypes?.mathMode).toBe('Fluency Probes');
+
+      const buildPackBtn = host.querySelector('[data-lesson-map-build-pack]');
+      expect(buildPackBtn.disabled).toBe(false);
+      await act(async () => { buildPackBtn.click(); });
+      expect(handleGenerate).toHaveBeenCalledWith('glossary', null, true, null, expect.objectContaining({ builtInDictionary: true }));
+      expect(onLaunchMathFluency).toHaveBeenCalledOnce();
+
+      // lessonMapGenerateRef invokes runSingleBox (preserving builtInDictionary even from LessonMapRail!)
+      handleGenerate.mockClear();
+      expect(typeof lessonMapGenerateRef.current).toBe('function');
+      await act(async () => { await lessonMapGenerateRef.current('glossary'); });
+      expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, expect.objectContaining({ builtInDictionary: true }));
+
+      // Ambiguous reading source error surfaces actionable message instead of generic error
+      const ambigErr = new Error('More than one reading is available.');
+      ambigErr.code = 'allo/source-ambiguous';
+      handleGenerate.mockRejectedValueOnce(ambigErr);
+      addToast.mockClear();
+      await act(async () => { await lessonMapGenerateRef.current('glossary'); });
+      expect(addToast).toHaveBeenCalledWith('More than one reading is available.', 'info');
+    } finally {
+      window.AlloModules.ReadingSourceChoice = origReadingChoice;
+    }
   });
 });

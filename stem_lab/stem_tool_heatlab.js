@@ -788,7 +788,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (typeof v === 'number') return isFinite(v) ? String(v) : '';
     if (typeof v === 'boolean') return v ? 'true' : 'false';
     var s = String(v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function heatLogToCsv(rows, columns) {
@@ -7658,7 +7658,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ids.forEach(function (id) { (HT_SECTION_WORDS[id] || []).forEach(function (w) { words[w] = true; }); });
         var pageLang = htEsc(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en');
         var pageDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') ? ' dir="rtl"' : '';
-        var out = ['<!doctype html><html lang="' + pageLang + '"' + pageDir + '><head><meta charset="utf-8"><title>' + htEsc(t('stem.heatlab.ws_title', 'Heat Lab worksheet')) + '</title>',
+        var out = ['<!doctype html><html lang="' + pageLang + '"' + pageDir + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + htEsc(t('stem.heatlab.ws_title', 'Heat Lab worksheet')) + '</title>',
           '<style>body{font:14px/1.5 system-ui,sans-serif;color:#111;max-width:46rem;margin:1.5rem auto;padding:0 1rem}h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:1.4rem;border-bottom:1px solid #999}li{margin:.3rem 0}.line{border-bottom:1px solid #777;height:1.6rem}@media print{button{display:none}}</style></head><body>',
           '<button type="button" onclick="window.print()">' + htEsc(t('stem.heatlab.ws_print', 'Print this worksheet')) + '</button>',
           '<h1>' + htEsc(t('stem.heatlab.ws_title', 'Heat Lab worksheet')) + '</h1>',

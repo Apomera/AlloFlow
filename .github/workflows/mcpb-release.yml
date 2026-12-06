@@ -8,7 +8,7 @@ on:
     tags:
       - 'mcpb-v*'
   pull_request:
-    branches: [main]
+    branches: [main, staging]
     paths:
       - '.github/workflows/mcpb-release.yml'
       - 'desktop/mcp/**'
@@ -25,8 +25,10 @@ on:
       - 'runtime_graph_host.js'
       - 'runtime_assets/document/**'
       - 'tests/mcp_document_runtime_assets.test.js'
+      - 'accessibility_evidence_module.js'
       - 'verification_policy_module.js'
       - 'doc_builder_renderer_module.js'
+      - 'remediation_modules/**'
       - 'doc_pipeline_source.jsx'
       - 'doc_pipeline_module.js'
       - '_build_doc_pipeline_module.js'
@@ -86,6 +88,13 @@ on:
       - 'tests/mcp_call_cli.test.js'
       - 'tests/mcpb_release_workflow.test.js'
       - 'tests/mcp_checkpoint_extraction_contract.test.js'
+      - 'dev-tools/remediation_golden_benchmark.cjs'
+      - 'dev-tools/build_remediation_golden_fixtures.cjs'
+      - 'tests/fixtures/remediation_golden/golden_baseline.json'
+      - 'tests/remediation_golden_benchmark.test.js'
+      - 'tests/remediation_wave12_pipeline_fixes.test.js'
+      - 'tests/remediation_wave12_mcp_hardening.test.js'
+      - 'tests/remediation_wave13_upgrades.test.js'
       - 'package.json'
       - 'package-lock.json'
 
@@ -116,6 +125,12 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify fail-closed packaged audit handling and source parity
         run: node --test tests/mcp_bundle_audit_security.test.cjs tests/mcp_artifact_source_bytes.test.cjs
+      - name: Verify remediation source-bundle parity
+        run: |
+          node _build_doc_pipeline_module.js --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node _build_view_pdf_audit_module.js --check
+          exit $LASTEXITCODE
       - name: Verify MCP security boundaries and shared policies
         run: npm run verify:mcp-security
       - name: Install Chromium for app-to-MCP parity
@@ -156,8 +171,14 @@ jobs:
           tests/semantic_list_marker_coverage.test.js
           tests/mcp_content_coverage.test.js
           tests/mcp_narration_languages.test.js
+          tests/remediation_golden_benchmark.test.js
+          tests/remediation_wave12_pipeline_fixes.test.js
+          tests/remediation_wave12_mcp_hardening.test.js
+          tests/remediation_wave13_upgrades.test.js
           --maxWorkers=1
           --testTimeout=70000
+      - name: Run offline real-code remediation golden benchmark
+        run: node dev-tools/remediation_golden_benchmark.cjs --mode offline
       - name: Require release tag to match the MCPB manifest version
         if: startsWith(github.ref, 'refs/tags/mcpb-v')
         shell: pwsh
@@ -171,11 +192,11 @@ jobs:
           }
       - name: Build, officially validate, extract, and boot-check the exact MCPB
         run: node desktop/mcp/build_mcpb.cjs
-      # Fails on any high/critical advisory in the staged bundle that is not listed, with a written
+      # Fails on any low+ advisory in the staged bundle that is not listed, with a written
       # justification and an expiry, in desktop/mcp/audit_allowlist.json. Accepted advisories are
       # printed here so the release log carries the disclosure; expired or stale entries also fail.
       - name: Audit the dependencies actually bundled
-        run: node desktop/mcp/audit_bundle_dependencies.cjs --prefix desktop/dist/mcpb/staging --level high
+        run: node desktop/mcp/audit_bundle_dependencies.cjs --prefix desktop/dist/mcpb/staging --level low
       - name: Write checksums, dependency SBOM, and vendor evidence
         shell: pwsh
         run: |

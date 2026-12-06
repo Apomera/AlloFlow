@@ -64,6 +64,7 @@ const ADMIN_HUB_VAULT_FEATURES = [
   { prefix: 'allo_mtss_', feature: 'mtss-triage' },
   { prefix: 'allo_sped_', feature: 'sped-timelines' },
   { prefix: 'allo_educator_evaluation_', feature: 'educator-evaluation' },
+  { prefix: 'allo_meetdocs_', feature: 'meeting-docs' },
 ];
 
 function _adminHubVaultInfo() {
@@ -86,13 +87,18 @@ function _adminHubVaultFeatureFor(key) {
 function _adminHubCollectBackup() {
   const keys = {};
   let count = 0;
+  const skippedVaultFeatures = [];
   const vault = _adminHubVaultInfo();
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!_adminHubKeyAllowed(key)) continue;
       // Never leak SensitiveWorkspace-protected prefixes out of plaintext localStorage while the vault is active.
-      if (vault.active && _adminHubVaultFeatureFor(key)) continue;
+      const vaultFeat = _adminHubVaultFeatureFor(key);
+      if (vault.active && vaultFeat) {
+        if (skippedVaultFeatures.indexOf(vaultFeat) === -1) skippedVaultFeatures.push(vaultFeat);
+        continue;
+      }
       if (key === 'allo_educator_evaluation_real_stash_v1' && _adminHubEvalInSampleMode()) continue;
       let value = localStorage.getItem(key);
       if (typeof value !== 'string') continue;
@@ -110,7 +116,8 @@ function _adminHubCollectBackup() {
       keys[key] = value; count++;
     }
   } catch (_) {}
-  return { format: ADMIN_HUB_BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), keyCount: count, keys };
+  const hasSensitive = Object.keys(keys).some((k) => /^(?:allo_sped_|allo_mtss_|allo_educator_evaluation_|allo_meetdocs_)/.test(k));
+  return { format: ADMIN_HUB_BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), keyCount: count, hasSensitive, skippedVaultFeatures, keys };
 }
 
 /**
@@ -372,9 +379,32 @@ function _ensureAdminHubA11yCss() {
     '@media (prefers-reduced-motion: reduce) {',
     '  [data-admin-hub="true"], [data-admin-hub="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     '}',
+    '@media screen {',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-admin-hub="true"] .allo-docsuite { background: var(--allo-rt-surface, #faf3e0) !important; color: var(--allo-rt-fg, #1f2937) !important; border: 1px solid var(--allo-rt-border, #d6cbb3) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-admin-hub="true"] :where([data-hub-id], [data-help-key="adminhub_backup_section"], div, section, span, p)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) { background-color: var(--allo-rt-surface-raised, #f4ead1) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-admin-hub="true"] :where(h1, h2, h3, h4, p, span, strong, label, a):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) { color: var(--allo-rt-fg, #1f2937) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-admin-hub="true"] :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"])) { background-color: var(--allo-rt-surface-raised, #f4ead1) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important; }',
+    '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-admin-hub="true"] :where(input, select, textarea) { background: var(--allo-rt-surface, #faf3e0) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-admin-hub="true"] .allo-docsuite { background: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-admin-hub="true"] :where([data-hub-id], [data-help-key="adminhub_backup_section"], div, section, span, p)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-admin-hub="true"] :where([class*="text-slate-"], [class*="text-gray-"], [class*="text-indigo-"], [class*="text-violet-"], [class*="text-emerald-"], [class*="text-amber-"], [class*="text-teal-"], [class*="text-blue-"], [class*="text-rose-"]):not(.text-white) { color: #e2e8f0 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-admin-hub="true"] :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"])) { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-admin-hub="true"] :where(input, select, textarea) { background: #020617 !important; color: #f8fafc !important; border-color: #475569 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-admin-hub="true"] a { color: #93c5fd !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] .allo-docsuite { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] :where([data-hub-id], [data-help-key="adminhub_backup_section"], div, section, span, p)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] :where(h1, h2, h3, h4, p, span, strong, label, div) { color: #ffffff !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] a { color: #ffff00 !important; text-decoration: underline !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] button { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] button * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] button:is([aria-pressed="true"], [class*="bg-indigo-6"], [class*="bg-indigo-7"]) { background-color: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] button:is([aria-pressed="true"], [class*="bg-indigo-6"], [class*="bg-indigo-7"]) * { color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-admin-hub="true"] :where(input, select, textarea) { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+    '}',
   ].join('\n');
   document.head.appendChild(style);
 }
+try { _ensureAdminHubA11yCss(); } catch (_) {}
 
 function AdminHubPanel(props) {
   const { onClose, t, openTool = (() => {}), addToast = (() => {}), onOpenSchoolRewards } = props;
@@ -645,8 +675,8 @@ function AdminHubPanel(props) {
     },
     {
       id: 'maineSldPractice', category: 'sped', icon: '📂',
-      title: 'Maine SLD Case Lab',
-      desc: 'Practice with fictional Maine SLD cases: review the full score profile, weigh evidence, follow the form, distinguish SLD from the need for specially designed instruction, and compare your reasoning with a facilitator debrief.',
+      title: tt('adminhub.maine_sld_title', 'Maine SLD Case Lab'),
+      desc: tt('adminhub.maine_sld_desc', 'Practice with fictional Maine SLD cases: review the full score profile, weigh evidence, follow the form, distinguish SLD from the need for specially designed instruction, and compare your reasoning with a facilitator debrief.'),
       accent: 'from-sky-50 to-indigo-50 border-sky-700', titleCls: 'text-sky-900', descCls: 'text-sky-800',
     },
     {
@@ -716,6 +746,7 @@ function AdminHubPanel(props) {
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
         u.onend = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
         u.onerror = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
         window.speechSynthesis.speak(u);
@@ -863,15 +894,25 @@ function AdminHubPanel(props) {
                 onClick={() => {
                   try {
                     const backup = _adminHubCollectBackup();
-                    if (backup.keyCount === 0) { addToast(tt('adminhub.backup_empty', 'Nothing to back up yet — the hub tools have no saved data on this device.'), 'info'); return; }
-                    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                    if (backup.keyCount === 0) {
+                      const vaultNote = backup.skippedVaultFeatures && backup.skippedVaultFeatures.length
+                        ? ' Vault-protected tools (' + backup.skippedVaultFeatures.join(', ') + ') must be backed up inside Sensitive Workspace.'
+                        : '';
+                      addToast(tt('adminhub.backup_empty', 'Nothing to back up yet — the hub tools have no saved data on this device.') + vaultNote, 'info');
+                      return;
+                    }
+                    const payload = { format: backup.format, version: backup.version, exportedAt: backup.exportedAt, keyCount: backup.keyCount, keys: backup.keys };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = 'alloflow-leadership-hub-backup-' + backup.exportedAt.slice(0, 10) + '.json';
+                    a.download = 'alloflow-leadership-hub-backup-' + (backup.hasSensitive ? 'CONFIDENTIAL-' : '') + backup.exportedAt.slice(0, 10) + '.json';
                     document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
-                    addToast(tt('adminhub.backup_done', 'Backup downloaded ({count} saved items). Keep it where you keep confidential files.').replace('{count}', String(backup.keyCount)), 'success');
+                    const skippedMsg = backup.skippedVaultFeatures && backup.skippedVaultFeatures.length
+                      ? ' Note: vault-protected tools (' + backup.skippedVaultFeatures.join(', ') + ') were excluded — back them up from Sensitive Workspace.'
+                      : '';
+                    addToast(tt('adminhub.backup_done', 'Backup downloaded ({count} saved items). Keep it where you keep confidential files.').replace('{count}', String(backup.keyCount)) + skippedMsg, 'success');
                   } catch (err) { addToast(tt('adminhub.backup_failed', 'Backup failed: ') + String((err && err.message) || err), 'error'); }
                 }}
                 className="min-h-11 px-3 rounded-lg border border-indigo-300 bg-white text-xs font-bold text-indigo-800 hover:bg-indigo-50">

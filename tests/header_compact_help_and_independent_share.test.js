@@ -100,16 +100,18 @@ describe('Help in the compact header bar', () => {
 });
 const count = (s, a) => s.split(a).length - 1;
 
-describe('independent learners', () => {
-  it('do not see the class Student QR section; teachers and families still do', () => {
+describe('Documents menu stays focused on document export (no class Student QR clutter)', () => {
+  it('omits Student QR / Homework QR from the Documents popover for all roles', () => {
     const src = header();
-    const a = src.indexOf('{!isIndependentMode && (<>');
-    const heading = src.indexOf("{t('export_menu.section_student_qr') || 'Student QR'}");
-    const policy = src.indexOf("t('export_menu.share_policy_byok')");
-    const close = src.indexOf('</>)}', policy);
-    expect(a).toBeGreaterThan(0); expect(heading).toBeGreaterThan(a); expect(heading - a).toBeLessThan(200);
-    expect(close).toBeGreaterThan(policy); expect(close - policy).toBeLessThan(900);
-    expect(src.slice(a, close)).toContain("t('export_menu.homework_qr')");
-    expect(src.slice(a, close)).not.toContain('isParentMode');
+    const start = src.indexOf('aria-labelledby="header-documents-dialog-title"');
+    const end = src.indexOf('<div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}>', start);
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const docs = src.slice(start, end);
+    expect(docs).not.toContain("export_menu.section_student_qr");
+    expect(docs).not.toContain("export_menu.homework_qr");
+    expect(docs).toContain("export_menu.document_builder");
+    expect(docs).toContain("export_menu.section_print");
+    expect(docs).toContain("export_menu.section_digital");
   });
 });

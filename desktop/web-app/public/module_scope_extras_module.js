@@ -1490,7 +1490,148 @@ function createWordSoundsCore(options = {}) {
       supported: false, contentStatus: 'syllable_recording_draft', reviewRequired: true,
       syllables: [...task.syllables], audioUnits: task.audioUnits.map(unit => ({ ...unit, asset: { ...unit.asset } })) };
   };
-  const resolveSyllableTask = (word, prepared, language) => {
+  const PURE_VOWEL_PHONEME_KEYS = new Set([
+    'a', 'e', 'i', 'o', 'u', 'ay', 'ee', 'ie', 'oa', 'oo', 'oo_short',
+    'oy', 'ow', 'aw', 'ar', 'or', 'er', 'air', 'ear', 'schwa',
+  ]);
+  const SYLLABLE_BANK_VOWELS = new Set([...PURE_VOWEL_PHONEME_KEYS, 'ir', 'ur']);
+  // Strict short lax vowels in US English do not end a clean open spoken syllable.
+  // Keeping the following consonant as coda prevents TTS vowel lowering (e.g. sih -> seh),
+  // unless orthography explicitly marks an open syllable before a consonant onset (be|gin).
+  const STRICT_LAX_VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'oo_short']);
+  const SYLLABLE_BANK_ONSETS = new Set([
+    'p', 'b', 't', 'd', 'k', 'g', 'f', 'v', 'th', 'dh', 's', 'z', 'sh', 'zh', 'h', 'ch', 'j', 'm', 'n', 'l', 'r', 'w', 'y',
+    'p_l', 'p_r', 'b_l', 'b_r', 't_r', 't_w', 'd_r', 'd_w', 'k_l', 'k_r', 'k_w', 'g_l', 'g_r', 'g_w', 'f_l', 'f_r',
+    'th_r', 'th_w', 'sh_r', 's_p', 's_t', 's_k', 's_f', 's_m', 's_n', 's_l', 's_w', 's_p_l', 's_p_r', 's_t_r', 's_k_l', 's_k_r', 's_k_w',
+  ]);
+  const syllableOrthoParts = word => {
+    const root = typeof globalThis !== 'undefined' ? globalThis : null;
+    const table = root?.AlloModules?.SyllableTableEn;
+    if (!table || typeof table.lookup !== 'function') return null;
+    const entry = table.lookup(normalize(word));
+    return entry && Array.isArray(entry.parts) && entry.parts.length >= 2 ? entry.parts : null;
+  };
+  const syllableBankKeySet = explicit => {
+    if (explicit instanceof Set) return explicit;
+    if (Array.isArray(explicit)) return new Set(explicit.filter(k => typeof k === 'string' && k));
+    if (explicit && typeof explicit === 'object') return new Set(Object.keys(explicit).filter(k => explicit[k]));
+    const root = typeof globalThis !== 'undefined' ? globalThis : null;
+    const cache = root && root._CACHE_SYLLABLE_AUDIO_BANK;
+    return cache && typeof cache === 'object' ? new Set(Object.keys(cache)) : null;
+  };
+  const hasDoubledOrthoBoundary = (leftPart, rightPart) => {
+    const l = normalize(leftPart), r = normalize(rightPart);
+    if (!l || !r) return false;
+    const last = l[l.length - 1], first = r[0];
+    // Doubled consonant (rab|bit, but|ter, lit|tle, mid|dle, ap|ple) or C-le onset after matching stop.
+    return /[bcdfghjklmnpqrstvwxz]/.test(last) && (last === first || (/^[bcdfgkpstz]le$/.test(r) && last === first));
+  };
+  // Deterministic closed-lax spoken syllable splitter over Orton-Gillingham phonemes.
+  // Returns { sylKeys: string[], displayParts: string[] } or null for single-syllable / invalid input.
+  const syllabifyPhonemesForBlending = (word, phonemes, orthoParts) => {
+    const targetWord = normalize(word);
+    if (!targetWord || !Array.isArray(phonemes) || phonemes.length < 2) return null;
+    const normPh = phonemes.map(p => {
+      const k = soundKey(p);
+      return (k === 'ir' || k === 'ur') ? 'er' : k;
+    }).filter(Boolean);
+    if (normPh.length !== phonemes.length) return null;
+    const vIdx = [];
+    normPh.forEach((p, idx) => { if (SYLLABLE_BANK_VOWELS.has(p)) vIdx.push(idx); });
+    if (vIdx.length < 2) return null;
+    const cleanOrtho = Array.isArray(orthoParts) && orthoParts.length === vIdx.length
+      ? orthoParts.map(part => String(part || '').trim()).filter(Boolean) : null;
+    const matchedOrtho = cleanOrtho && cleanOrtho.length === vIdx.length ? cleanOrtho : null;
+    const sylArrays = Array.from({ length: vIdx.length }, () => []);
+    // Push leading onset + first vowel.
+    for (let i = 0; i <= vIdx[0]; i++) sylArrays[0].push(normPh[i]);
+    for (let k = 0; k < vIdx.length - 1; k++) {
+      const a = vIdx[k], b = vIdx[k + 1];
+      const cluster = normPh.slice(a + 1, b);
+      let splitInCluster = cluster.length;
+      for (let j = 0; j <= cluster.length; j++) {
+        const onset = cluster.slice(j).join('_');
+        if (j === cluster.length || SYLLABLE_BANK_ONSETS.has(onset)) { splitInCluster = j; break; }
+      }
+      let coda = cluster.slice(0, splitInCluster);
+      let onset = cluster.slice(splitInCluster);
+      const openOrthoBeforeConsonant = matchedOrtho
+        && /[aeiouy]$/.test(normalize(matchedOrtho[k]))
+        && /^[bcdfghjklmnpqrstvwxz]/.test(normalize(matchedOrtho[k + 1]));
+      if (STRICT_LAX_VOWELS.has(normPh[a]) && cluster.length >= 1 && splitInCluster === 0 && !openOrthoBeforeConsonant) {
+        if (cluster.length === 1 && matchedOrtho && hasDoubledOrthoBoundary(matchedOrtho[k], matchedOrtho[k + 1])) {
+          // Ambisyllabic boundary (rab|bit -> r_a_b + b_i_t, lit|tle -> l_i_t + t_schwa_l).
+          coda = [cluster[0]];
+          onset = [cluster[0]];
+        } else {
+          coda = [cluster[0]];
+          onset = cluster.slice(1);
+        }
+      }
+      coda.forEach(p => sylArrays[k].push(p));
+      onset.forEach(p => sylArrays[k + 1].push(p));
+      sylArrays[k + 1].push(normPh[b]);
+    }
+    // Push final coda after last vowel.
+    for (let i = vIdx[vIdx.length - 1] + 1; i < normPh.length; i++) sylArrays[vIdx.length - 1].push(normPh[i]);
+    const sylKeys = sylArrays.map(arr => arr.join('_'));
+    if (sylKeys.some(k => !k || !/^[a-z0-9_]+$/.test(k))) return null;
+    const displayParts = matchedOrtho ? matchedOrtho.slice() : sylKeys.map(k => k.replace(/_/g, ''));
+    return { sylKeys, displayParts };
+  };
+  const syllableBankReady = task => {
+    if (!task || task.supported !== true || task.version !== 1 || task.contentStatus !== 'syllable_bank') return false;
+    if (!task.targetWord || task.targetWord !== normalize(task.targetWord)) return false;
+    if (!Array.isArray(task.syllables) || task.syllables.length < 2 || task.syllables.length > 8) return false;
+    if (!Array.isArray(task.audioUnits) || task.audioUnits.length !== task.syllables.length) return false;
+    return task.audioUnits.every((unit, i) => (
+      unit && typeof unit.sylKey === 'string' && /^[a-z0-9_]+$/.test(unit.sylKey) &&
+      (unit.bankSource === 'syllables' || unit.bankSource === 'phonemes') &&
+      unit.key === 'syl:' + unit.sylKey && typeof unit.text === 'string' && unit.text === task.syllables[i]
+    ));
+  };
+  const resolveSyllableBankTask = (word, options = {}) => {
+    const targetWord = normalize(word);
+    if (!targetWord || !isSyllableLanguageSupported(options.language)) return null;
+    const sylSet = syllableBankKeySet(options.syllableBank);
+    if (!sylSet || !sylSet.size) return null;
+    const phSet = options.phonemeBank instanceof Set ? options.phonemeBank
+      : Array.isArray(options.phonemeBank) ? new Set(options.phonemeBank) : PURE_VOWEL_PHONEME_KEYS;
+    const orthoParts = Array.isArray(options.orthoParts) ? options.orthoParts : syllableOrthoParts(targetWord);
+    const dictEntry = !Array.isArray(options.phonemes) ? dictionarySounds(targetWord) : null;
+    const forms = Array.isArray(options.phonemes) ? [options.phonemes]
+      : dictEntry ? [dictEntry.sounds, ...(dictEntry.alternates || [])] : [];
+    for (const form of forms) {
+      const split = syllabifyPhonemesForBlending(targetWord, form, orthoParts);
+      if (!split) continue;
+      const units = [];
+      let allCovered = true;
+      for (let i = 0; i < split.sylKeys.length; i++) {
+        const sylKey = split.sylKeys[i];
+        const text = split.displayParts[i];
+        if (sylSet.has(sylKey)) {
+          units.push({ key: 'syl:' + sylKey, sylKey, text, bankSource: 'syllables' });
+        } else if (PURE_VOWEL_PHONEME_KEYS.has(sylKey) && phSet.has(sylKey)) {
+          units.push({ key: 'syl:' + sylKey, sylKey, text, bankSource: 'phonemes' });
+        } else {
+          allCovered = false;
+          break;
+        }
+      }
+      if (allCovered && units.length >= 2) {
+        return {
+          version: 1,
+          supported: true,
+          contentStatus: 'syllable_bank',
+          targetWord,
+          syllables: [...split.displayParts],
+          audioUnits: units,
+        };
+      }
+    }
+    return null;
+  };
+  const resolveSyllableTask = (word, prepared, language, options) => {
     const targetWord = normalize(word);
     const needsRecording = () => ({ version: 1, supported: false, contentStatus: 'syllable_audio_required', targetWord,
       syllables: [], audioUnits: [], reason: 'Use a syllable bank word or add and review recordings for each syllable in Word Sounds.' });
@@ -1504,12 +1645,22 @@ function createWordSoundsCore(options = {}) {
       return { ...needsRecording(), ...(reviewedSyllableReady(prepared) && prepared.targetWord === targetWord ? { reason: 'recording_locale_review_required', recoverable: true } : {}) };
     }
     const parts = isSyllableLanguageSupported(language) && compoundParts(targetWord);
-    if (!parts) return needsRecording();
-    return { version: 1, supported: true, contentStatus: 'curated_compound', targetWord,
-      syllables: [...parts], audioUnits: parts.map(text => ({ key: text, text })) };
+    if (parts) {
+      return { version: 1, supported: true, contentStatus: 'curated_compound', targetWord,
+        syllables: [...parts], audioUnits: parts.map(text => ({ key: text, text })) };
+    }
+    if (prepared?.contentStatus === 'syllable_bank' && isSyllableLanguageSupported(language) && syllableBankReady(prepared) && prepared.targetWord === targetWord) {
+      return { ...prepared, syllables: [...prepared.syllables], audioUnits: prepared.audioUnits.map(unit => ({ ...unit })) };
+    }
+    const bankTask = isSyllableLanguageSupported(language)
+      ? resolveSyllableBankTask(targetWord, { ...(options && typeof options === 'object' ? options : {}), language })
+      : null;
+    if (bankTask) return bankTask;
+    return needsRecording();
   };
   const syllableReady = task => {
     if (task?.contentStatus === 'teacher_recorded') return reviewedSyllableReady(task) && !(task.version === 2 && task.language === 'en');
+    if (task?.contentStatus === 'syllable_bank') return syllableBankReady(task);
     if (!task || task.supported !== true || task.version !== 1 || task.contentStatus !== 'curated_compound') return false;
     const expected = resolveSyllableTask(task.targetWord, null, 'en');
     return expected.supported && Array.isArray(task.syllables) && Array.isArray(task.audioUnits) &&
@@ -1679,6 +1830,7 @@ function createWordSoundsCore(options = {}) {
           list(board.audioUnits).forEach((unit, index) => {
             if (!unit) return;
             if (board.contentStatus === 'teacher_recorded') recordings.push({ key: unit.key, text: (item.targetWord || item.word || item.term) + ' · syllable ' + (index + 1), asset: unit.asset, present: portablePackAsset(unit.asset), label: syllableReady(board) && (!language || resolveSyllableTask(item.targetWord || item.word || item.term, board, language).supported) ? 'Teacher-reviewed recording' : 'Syllable recording · needs review', mismatch: false, unknown: false, regeneratable: false });
+            else if (board.contentStatus === 'syllable_bank') return;
             else if (!unit.asset && syllableReady(board)) add(unit.text);
           });
           add('Listen to the syllables and blend them together');
@@ -2649,7 +2801,7 @@ function createWordSoundsCore(options = {}) {
       orthographyDistractors: misspellings(target, { sounds, isRealWord: real }) };
   };
   // END WORD SOUNDS SOUND DICTIONARY
-  return {OG_CONVENTIONS,SOUND_SOURCES,arpabetToSounds,arpabetEntry,loadPhonemeDictionary,dictionarySounds,alignGraphemes,soundAnalysis,mappingChipSpans,soundsNeedGlance,misspellings,derivedAnswerSets,LESSON_STARTING_POINTS,LESSON_LENGTHS,LESSON_LENGTH_DEFAULT,startingPoints,startingPointLabel,startingPointPlan,startingPointStatus,matchStartingPoint,suggestStartingPoint,scaleLessonCounts,lessonLengthOf,lessonPlanItems,lessonPlanMinutes,activityRunsInLanguage,activityBlockedBy,ACTIVITY_NEEDS,SYLLABLE_ACTIVITY_IDS,SYLLABLE_PLAN_DEFAULT_COUNT,isTopUpItem,lessonOwnItems,topUpItems,packItemPlaysIn,wordsForActivity,syllableActivityHasWords,syllableActivityPlan,compoundPartWords,ACTIVITY_SKILLS,SKILL_STRANDS,BIG5_NAMES,activityIds,activityEnglishName,activityLabel,activitySkillLabel,activityStrand,activityBig5,strandOrder,strandLabel,strandBig5,big5Label,strandBig5Label,groupActivitiesByStrand,soundAnswerMatches,phonemeBankCandidates,PHONEME_BANK_SPECIAL,PHONEME_BANK_MATCHES,lessonItemCeiling,PLAN_EXTENSION,planExtensionDecision,preparedSentenceParts,loadSyllablePronunciations,resolveSyllableCount,isTeacherSpokenSyllableCount,createReviewedSyllableCount,createSyllableCountAudioContext,selectSyllableCountAudio,recoverSyllableRecordingDraft,syllableCountWords,syllableRecordingTemplate,normalizeRecordedSyllableDependencies,packAudioLanguageKey,packAudioKey,packAudioAssets,portablePackAsset,packAudioProvenance,packAudioProfileStatus,packAudioInventory,planPackRepair,replacePackAssets,createReviewedSyllableTask,reviewedSyllableReady,syllableAssetSource,resolveSyllableTask,syllableReady,validSyllableBoard,syllableWords,isSyllableLanguageSupported,SYLLABLE_COMPOUNDS_VETTED,compoundWords,longerSyllableWords,READY_LIST_FIRST,readyMadeListGroups,readyListIdsFromDraft,defaultTickOffers,defaultTickedWords,mergeTickedWords,sampleReadyListWords,reviewedRhymeEdit,rhymePairStatus,createRhymeSession,buildSessionRhymeBoard,buildRhymeBoard,resolveManipulationTask,manipulationReady,VERSION,phonemeToken,phonemeLabel,soundKey,edgeSound,validSoundBoard,buildSoundSort,validWordFamilyBoard,wordFamilyInstruction,difficultyDecision,choiceLimit,soundCloseness,wordCloseness,trimChoices,countingChoices,isolationPositions,textEvidence,phonemeLabels,responseEvidence,profileCheck,knownWords:Object.keys(EDGES).filter(w=>!NOT_OFFERED.has(w)),edgeWords:Object.keys(EDGES)};
+  return {PURE_VOWEL_PHONEME_KEYS,syllabifyPhonemesForBlending,resolveSyllableBankTask,OG_CONVENTIONS,SOUND_SOURCES,arpabetToSounds,arpabetEntry,loadPhonemeDictionary,dictionarySounds,alignGraphemes,soundAnalysis,mappingChipSpans,soundsNeedGlance,misspellings,derivedAnswerSets,LESSON_STARTING_POINTS,LESSON_LENGTHS,LESSON_LENGTH_DEFAULT,startingPoints,startingPointLabel,startingPointPlan,startingPointStatus,matchStartingPoint,suggestStartingPoint,scaleLessonCounts,lessonLengthOf,lessonPlanItems,lessonPlanMinutes,activityRunsInLanguage,activityBlockedBy,ACTIVITY_NEEDS,SYLLABLE_ACTIVITY_IDS,SYLLABLE_PLAN_DEFAULT_COUNT,isTopUpItem,lessonOwnItems,topUpItems,packItemPlaysIn,wordsForActivity,syllableActivityHasWords,syllableActivityPlan,compoundPartWords,ACTIVITY_SKILLS,SKILL_STRANDS,BIG5_NAMES,activityIds,activityEnglishName,activityLabel,activitySkillLabel,activityStrand,activityBig5,strandOrder,strandLabel,strandBig5,big5Label,strandBig5Label,groupActivitiesByStrand,soundAnswerMatches,phonemeBankCandidates,PHONEME_BANK_SPECIAL,PHONEME_BANK_MATCHES,lessonItemCeiling,PLAN_EXTENSION,planExtensionDecision,preparedSentenceParts,loadSyllablePronunciations,resolveSyllableCount,isTeacherSpokenSyllableCount,createReviewedSyllableCount,createSyllableCountAudioContext,selectSyllableCountAudio,recoverSyllableRecordingDraft,syllableCountWords,syllableRecordingTemplate,normalizeRecordedSyllableDependencies,packAudioLanguageKey,packAudioKey,packAudioAssets,portablePackAsset,packAudioProvenance,packAudioProfileStatus,packAudioInventory,planPackRepair,replacePackAssets,createReviewedSyllableTask,reviewedSyllableReady,syllableAssetSource,resolveSyllableTask,syllableReady,validSyllableBoard,syllableWords,isSyllableLanguageSupported,SYLLABLE_COMPOUNDS_VETTED,compoundWords,longerSyllableWords,READY_LIST_FIRST,readyMadeListGroups,readyListIdsFromDraft,defaultTickOffers,defaultTickedWords,mergeTickedWords,sampleReadyListWords,reviewedRhymeEdit,rhymePairStatus,createRhymeSession,buildSessionRhymeBoard,buildRhymeBoard,resolveManipulationTask,manipulationReady,VERSION,phonemeToken,phonemeLabel,soundKey,edgeSound,validSoundBoard,buildSoundSort,validWordFamilyBoard,wordFamilyInstruction,difficultyDecision,choiceLimit,soundCloseness,wordCloseness,trimChoices,countingChoices,isolationPositions,textEvidence,phonemeLabels,responseEvidence,profileCheck,knownWords:Object.keys(EDGES).filter(w=>!NOT_OFFERED.has(w)),edgeWords:Object.keys(EDGES)};
 }
 const WS_CORE = createWordSoundsCore();
 // END GENERATED WORD SOUNDS CORE
@@ -3280,9 +3432,15 @@ function _ensureErrorBoundaryA11yCss() {
   if (document.getElementById("allo-error-boundary-a11y-css")) return;
   const st = document.createElement("style");
   st.id = "allo-error-boundary-a11y-css";
-  st.textContent = "[data-allo-error-boundary] button,[data-allo-error-boundary] summary,[data-allo-error-boundary] a{touch-action:manipulation;}[data-allo-error-boundary] button:focus-visible,[data-allo-error-boundary] summary:focus-visible,[data-allo-error-boundary] a:focus-visible{outline:2px solid #b91c1c;outline-offset:2px;}@media (forced-colors: active){[data-allo-error-boundary] button:focus-visible,[data-allo-error-boundary] summary:focus-visible,[data-allo-error-boundary] a:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}@media (prefers-reduced-motion: reduce){[data-allo-error-boundary],[data-allo-error-boundary] *,[data-allo-error-boundary] *::before,[data-allo-error-boundary] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}";
+  const SC = "[data-allo-error-boundary]";
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ["html.dark body", "html.theme-dark body", 'html[data-reading-theme="dark"] body', "html body.dark", "html body.theme-dark", 'html body[data-reading-theme="dark"]', "html body .dark", "html body .theme-dark", 'html body [data-reading-theme="dark"]'];
+  const HC = ["html.theme-contrast body", 'html[data-reading-theme="highContrast"] body', "html body.theme-contrast", 'html body[data-reading-theme="highContrast"]', "html body .theme-contrast", 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(", ");
+  st.textContent = `[data-allo-error-boundary] button,[data-allo-error-boundary] summary,[data-allo-error-boundary] a{touch-action:manipulation;}[data-allo-error-boundary] button:focus-visible,[data-allo-error-boundary] summary:focus-visible,[data-allo-error-boundary] a:focus-visible{outline:2px solid #b91c1c !important;outline-offset:2px !important;}@media (forced-colors: active){[data-allo-error-boundary]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}[data-allo-error-boundary] button{background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}[data-allo-error-boundary] button:focus-visible,[data-allo-error-boundary] summary:focus-visible,[data-allo-error-boundary] a:focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}@media (prefers-reduced-motion: reduce){[data-allo-error-boundary],[data-allo-error-boundary] *,[data-allo-error-boundary] *::before,[data-allo-error-boundary] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}@media screen{${RT} ${SC}{background:var(--allo-rt-surface,#faf5eb) !important;background-color:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}${RT} ${SC} :where(div,details,pre):is([class*="bg-"],[style*="background"]){background:var(--allo-rt-surface-raised,#fffdf8) !important;background-color:var(--allo-rt-surface-raised,#fffdf8) !important;color:var(--allo-rt-fg,#1f2937) !important;}${RT} ${SC} :where(h1,h2,h3,p,span,summary,pre,div):not(button *){color:var(--allo-rt-fg,#1f2937) !important;}${RT} ${SC} button{background:#b91c1c !important;color:#ffffff !important;border:1px solid #991b1b !important;}${on(DARK, "")}{background:#0f172a !important;background-color:#0f172a !important;color:#f1f5f9 !important;border:2px solid #ef4444 !important;color-scheme:dark;}${on(DARK, " .bg-red-100")}{background:#450a0a !important;color:#fecaca !important;}${on(DARK, " :where(h1,h2,h3,p,span,summary,pre,div):not(button *)")}{color:#f1f5f9 !important;}${on(DARK, " button")}{background:#b91c1c !important;color:#ffffff !important;border:1px solid #f87171 !important;}${on(HC, "")},${on(HC, " .bg-red-100")}{background:#000000 !important;background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark;}${on(HC, " :where(h1,h2,h3,p,span,summary,pre,div)")}{color:#ffffff !important;}${on(HC, " button")}{background:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}${on(HC, " button *")}{color:#ffff00 !important;}${on(HC, " :focus-visible")}{outline:3px solid #ffff00 !important;outline-offset:2px !important;}}`;
   document.head.appendChild(st);
 }
+_ensureErrorBoundaryA11yCss();
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);

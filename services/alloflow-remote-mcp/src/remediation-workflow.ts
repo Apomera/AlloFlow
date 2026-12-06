@@ -768,21 +768,39 @@ function runnerResult(
   const pdfArtifact = body.artifacts?.find(
     (candidate) => candidate.kind === "tagged_pdf",
   );
+  const htmlArtifact = body.artifacts?.find(
+    (candidate) => candidate.kind === "accessible_html",
+  );
   const reportArtifact = body.artifacts?.find(
     (candidate) => candidate.kind === "report",
+  );
+  const pdfArtifactValid = Boolean(
+    pdfArtifact &&
+    pdfArtifact.contentType === "application/pdf" &&
+    typeof pdfArtifact.size === "number" &&
+    Number.isSafeInteger(pdfArtifact.size) &&
+    pdfArtifact.size >= 5 &&
+    typeof pdfArtifact.sha256 === "string" &&
+    /^[A-Fa-f0-9]{64}$/u.test(pdfArtifact.sha256),
+  );
+  const htmlArtifactValid = Boolean(
+    htmlArtifact &&
+    htmlArtifact.contentType?.split(";", 1)[0]?.trim().toLowerCase() ===
+      "text/html" &&
+    typeof htmlArtifact.size === "number" &&
+    Number.isSafeInteger(htmlArtifact.size) &&
+    htmlArtifact.size >= 5 &&
+    typeof htmlArtifact.sha256 === "string" &&
+    /^[A-Fa-f0-9]{64}$/u.test(htmlArtifact.sha256),
   );
   if (
     body.schema !== 1 ||
     body.jobId !== job.id ||
     body.status !== "succeeded" ||
-    !pdfArtifact ||
     !reportArtifact ||
-    pdfArtifact.contentType !== "application/pdf" ||
-    typeof pdfArtifact.size !== "number" ||
-    !Number.isSafeInteger(pdfArtifact.size) ||
-    pdfArtifact.size < 5 ||
-    typeof pdfArtifact.sha256 !== "string" ||
-    !/^[A-Fa-f0-9]{64}$/u.test(pdfArtifact.sha256) ||
+    (pdfArtifact && !pdfArtifactValid) ||
+    (htmlArtifact && !htmlArtifactValid) ||
+    (!pdfArtifactValid && !htmlArtifactValid) ||
     reportArtifact.contentType !== "application/json" ||
     typeof reportArtifact.size !== "number" ||
     !Number.isSafeInteger(reportArtifact.size) ||
@@ -801,6 +819,12 @@ function runnerResult(
       : undefined;
   const autoContinueRoundsRun =
     body.summary?.autoContinueRoundsRun;
+  const reviewOnlyHtmlAllowed =
+    !pdfArtifactValid &&
+    htmlArtifactValid &&
+    body.summary?.distributionLevel === "review" &&
+    body.summary?.verificationState === "review-required" &&
+    body.summary?.taggedPdfDelivery === "review-required";
   if (
     !body.summary ||
     body.summary.activeContentScanVerified !== true ||
@@ -812,6 +836,7 @@ function runnerResult(
     ) ||
     !isRunnerVerificationState(body.summary.verificationState) ||
     body.summary.verificationHtmlBound !== true ||
+    (!pdfArtifactValid && !reviewOnlyHtmlAllowed) ||
     (body.summary.taggedPdfDelivery !== "verified" &&
       !(body.summary.taggedPdfDelivery === "review-required" &&
         body.summary.distributionLevel === "review" &&
@@ -831,8 +856,14 @@ function runnerResult(
     throw new PilotError("runner_result_invalid", 502);
   }
   return {
-    resultSizeBytes: pdfArtifact.size,
-    resultSha256: pdfArtifact.sha256.toLowerCase(),
+    resultSizeBytes: pdfArtifactValid ? (pdfArtifact!.size as number) : null,
+    resultSha256: pdfArtifactValid
+      ? (pdfArtifact!.sha256 as string).toLowerCase()
+      : null,
+    htmlSizeBytes: htmlArtifactValid ? (htmlArtifact!.size as number) : null,
+    htmlSha256: htmlArtifactValid
+      ? (htmlArtifact!.sha256 as string).toLowerCase()
+      : null,
     reportSizeBytes: reportArtifact.size,
     reportSha256: reportArtifact.sha256.toLowerCase(),
     autoContinueRoundsRun: autoContinueRoundsRun as number,
@@ -1012,6 +1043,8 @@ export class RemediationWorkflow extends WorkflowEntrypoint<
                     "http://r2.internal/output/tagged.pdf",
                   reportUrl:
                     "http://r2.internal/output/report.json",
+                  accessibleHtmlUrl:
+                    "http://r2.internal/output/accessible.html",
                 },
                 checkpoint: {
                   readUrl: "http://r2.internal/checkpoint",
@@ -1118,24 +1151,45 @@ export class RemediationWorkflow extends WorkflowEntrypoint<
           }
           if (
             !this.env.DOCUMENTS ||
-            !current.result_key ||
-            !current.report_key
+            !current.report_key ||
+            (result.resultSha256 !== null && !current.result_key) ||
+            (result.htmlSha256 != null && !current.html_key) ||
+            (result.resultSha256 === null && result.htmlSha256 == null)
           ) {
             throw new PilotError("runner_output_missing", 502);
           }
-          const [pdf, report] = await Promise.all([
-            this.env.DOCUMENTS.head(current.result_key),
+          const [pdf, report, html] = await Promise.all([
+            result.resultSha256 !== null && current.result_key
+              ? this.env.DOCUMENTS.head(current.result_key)
+              : Promise.resolve(null),
             this.env.DOCUMENTS.head(current.report_key),
+            result.htmlSha256 != null && current.html_key
+              ? this.env.DOCUMENTS.head(current.html_key)
+              : Promise.resolve(null),
           ]);
+          const pdfMismatch =
+            result.resultSha256 !== null &&
+            (
+              !pdf ||
+              pdf.size !== result.resultSizeBytes ||
+              pdf.httpMetadata?.contentType !== "application/pdf" ||
+              checksumHex(pdf.checksums.sha256) !== result.resultSha256
+            );
+          const htmlMismatch =
+            result.htmlSha256 != null &&
+            (
+              !html ||
+              html.size !== result.htmlSizeBytes ||
+              html.httpMetadata?.contentType !== "text/html; charset=utf-8" ||
+              checksumHex(html.checksums.sha256) !== result.htmlSha256
+            );
           if (
-            !pdf ||
             !report ||
-            pdf.size !== result.resultSizeBytes ||
             report.size !== result.reportSizeBytes ||
-            pdf.httpMetadata?.contentType !== "application/pdf" ||
             report.httpMetadata?.contentType !== "application/json" ||
-            checksumHex(pdf.checksums.sha256) !== result.resultSha256 ||
-            checksumHex(report.checksums.sha256) !== result.reportSha256
+            checksumHex(report.checksums.sha256) !== result.reportSha256 ||
+            pdfMismatch ||
+            htmlMismatch
           ) {
             throw new PilotError("runner_output_invalid", 502);
           }
@@ -1301,6 +1355,7 @@ export class RemediationWorkflow extends WorkflowEntrypoint<
                   job.input_key,
                   job.result_key,
                   job.report_key,
+                  job.html_key,
                   job.checkpoint_key,
                 ].filter((key): key is string => Boolean(key)),
               );
@@ -1312,6 +1367,7 @@ export class RemediationWorkflow extends WorkflowEntrypoint<
                 const attemptKeys = jobArtifactKeysForAttempt(job, attempt);
                 keySet.add(attemptKeys.resultKey);
                 keySet.add(attemptKeys.reportKey);
+                keySet.add(attemptKeys.htmlKey);
               }
               const keys = [...keySet];
               if (keys.length > 0) {

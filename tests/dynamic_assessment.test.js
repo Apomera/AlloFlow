@@ -503,7 +503,13 @@ describe('interpretCohenD — Cohen (1988) bands', () => {
     expect(M.interpretCohenD(0.6).label).toBe('Medium');
     expect(M.interpretCohenD(1.0).label).toBe('Large');
   });
-  it('uses absolute value (negative d still classified by magnitude)', () => { expect(M.interpretCohenD(-0.9).label).toBe('Large'); });
+  it('classifies negative Cohen d as decline tiers rather than positive improvement', () => {
+    const res = M.interpretCohenD(-0.9);
+    expect(res.label).toBe('Large decline');
+    expect(res.color).toBe('#b91c1c');
+    expect(M.interpretCohenD(-0.6).label).toBe('Moderate decline');
+    expect(M.interpretCohenD(-0.3).label).toBe('Small decline');
+  });
 });
 
 describe('computeZpdProfile — learning-zone (ZPD) classification', () => {

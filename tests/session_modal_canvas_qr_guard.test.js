@@ -197,15 +197,18 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
     };
 
     const canvasText = renderChooser(true);
+    expect(canvasText).toContain('Share to students by QR');
+    expect(canvasText).toContain('Live Class Share');
+    expect(host.querySelector('[data-session-start-other-ways]')).toBeTruthy();
+    expect(host.querySelector('[data-session-start-other-ways]')?.hasAttribute('open')).toBe(false);
     expect(canvasText).toContain('Live inside Gemini Canvas');
     expect(canvasText).toContain('Canvas · Full Live');
     expect(canvasText).toContain('open AlloFlow in Gemini Canvas using the 5-letter class code');
-    expect(canvasText).toContain('Live Class Share (Direct P2P)');
     expect(canvasText).toContain('Class Mailbox QR session');
     expect(canvasText).not.toContain('My school has its own server');
 
     const nonCanvasText = renderChooser(false);
     expect(nonCanvasText).toContain('School server or local network');
-    expect(nonCanvasText).toContain('configured Firebase/district backend or the Desktop app');
+    expect(nonCanvasText).toContain('configured backend or the Desktop app');
   });
 });

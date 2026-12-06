@@ -1108,7 +1108,28 @@
     try { return String(value); } catch (_) { return ''; }
   }
   function optionText(value) { return text(value && typeof value === 'object' ? value.text != null ? value.text : value.label : value); }
-  function norm(value) { return optionText(value).normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function _foldUnicodeDigits(value) {
+    return text(value)
+      .replace(/[\u0660-\u0669]/g, function(ch) { return String(ch.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function(ch) { return String(ch.charCodeAt(0) - 0x06F0); })
+      .replace(/[\u0966-\u096F]/g, function(ch) { return String(ch.charCodeAt(0) - 0x0966); })
+      .replace(/[\uFF10-\uFF19]/g, function(ch) { return String(ch.charCodeAt(0) - 0xFF10); })
+      .replace(/\u066B|\uFF0E/g, '.')
+      .replace(/\u066C|\uFF0C/g, ',')
+      .replace(/[\u2212\uFF0D]/g, '-')
+      .replace(/\uFF0B/g, '+')
+      .replace(/\uFF0F/g, '/')
+      .replace(/[\uFF05\u066A]/g, '%');
+  }
+  function _foldDiacritics(value) {
+    return value.normalize('NFKC').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '').normalize('NFC');
+  }
+  function norm(value) { return _foldDiacritics(optionText(value)).trim().toLowerCase().replace(/\s+/g, ' '); }
+  function fillNorm(value) {
+    var base = norm(value);
+    var stripped = base.replace(/^["'\u201c\u201d\u2018\u2019\u00ab\u00bb\u300c\u300d\u300e\u300f]+|["'\u201c\u201d\u2018\u2019\u00ab\u00bb\u300c\u300d\u300e\u300f]+$/g, '').replace(/[.!?\u3002\uff01\uff1f\u060c\u061b]+$/g, '').trim();
+    return stripped || base;
+  }
   function copy(value, seen, depth) {
     if (value === null || typeof value !== 'object') return value;
     var d = depth || 0;
@@ -1294,10 +1315,10 @@
   }
   function validUnitSuffix(unit) {
     if (!unit) return true;
-    return /^[a-zA-Z%°µμ$€£¥\u00B2\u00B3\u2103\u2109'"\u00C0-\u024F\u0370-\u03FF]/u.test(unit) && !/[=+()]/.test(unit);
+    return /^[\p{L}\p{Sc}%°µμ\u00B2\u00B3\u2103\u2109'"]/u.test(unit) && !/[=+()]/.test(unit);
   }
   function parseNumeric(raw) {
-    var value = text(raw).trim().slice(0, 500).replace(/,/g, '');
+    var value = _foldUnicodeDigits(raw).trim().slice(0, 500).replace(/,/g, '');
     var fraction = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)(?:\s+(.+))?$/);
     if (fraction) {
       var denom = Number(fraction[2]);
@@ -1351,12 +1372,58 @@
     var nextEvent = Object.assign({}, outcome.quest.activeEvent, { description: clueDesc });
     return Object.assign({}, outcome, { quest: Object.assign({}, outcome.quest, { activeEvent: nextEvent }) });
   }
-  function unitNorm(value) { return norm(value).replace(/\./g, ''); }
+  function unitNorm(value) {
+    return norm(value)
+      .replace(/[µμ]/g, 'u')
+      .replace(/\u00b2/g, '2')
+      .replace(/\u00b3/g, '3')
+      .replace(/\u2103/g, '°c')
+      .replace(/\u2109/g, '°f')
+      .replace(/\./g, '')
+      .replace(/\s*\/\s*/g, '/')
+      .trim();
+  }
+  function isSubstantiveSoloResponse(rawText) {
+    var trimmed = text(rawText).normalize('NFC').trim();
+    if (!trimmed) return false;
+    var compact = trimmed.replace(/\s+/g, '');
+    if (/(.)\1{5,}/u.test(compact)) return false;
+    if (compact.length >= 4 && new Set(Array.from(compact.toLowerCase())).size <= 1) return false;
+    if (/^[\s\p{P}\p{S}]+$/u.test(trimmed)) return false;
+    var strippedForFiller = trimmed.replace(/[.!?\u3002\uff01\uff1f]+$/g, '').trim();
+    if (/^(?:i\s+don'?t\s+know|idk|dunno|none|nothing|n\/?a|no\s+idea|not\s+sure|yes|no|ok|okay|nope|nah|pass|skip|whatever|stuff|things|asdf+|qwerty+|zxcv+|test(?:ing)?|blah+|no\s+s[eé]|je\s+ne\s+sais\s+pas|wei[ßs]+\s+nicht|わからない|不知道|لا\s+أعرف|не\s+знаю|모르겠어요)$/iu.test(strippedForFiller)) return false;
+    var unspacedChars = trimmed.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/gu) || [];
+    if (unspacedChars.length >= 4 && new Set(unspacedChars).size >= 3) return true;
+    var tokens = trimmed.toLowerCase().match(/[\p{L}\p{M}\p{N}]+(?:['\u2019-][\p{L}\p{M}\p{N}]+)*/gu) || [];
+    if (!tokens.length) return false;
+    var filler = { idk: 1, dunno: 1, none: 1, nothing: 1, na: 1, yes: 1, no: 1, ok: 1, okay: 1, nope: 1, nah: 1, pass: 1, skip: 1, whatever: 1, stuff: 1, things: 1, blah: 1, test: 1, testing: 1, asdf: 1, qwerty: 1, the: 1, a: 1, an: 1, is: 1, it: 1, my: 1 };
+    var unique = {};
+    var meaningful = 0;
+    var hasSubstantiveWord = false;
+    var nonAsciiLetterCount = 0;
+    tokens.forEach(function(w) {
+      var clean = w.replace(/['\u2019-]/g, '');
+      var foldedAscii = _foldDiacritics(clean);
+      var hasNonAsciiLetter = Array.from(clean).some(function(ch) { return ch.charCodeAt(0) > 0x7f && /\p{L}/u.test(ch); });
+      if (hasNonAsciiLetter) nonAsciiLetterCount += Array.from(clean).filter(function(ch) { return /\p{L}/u.test(ch); }).length;
+      if (clean.length >= 2 && !filler[foldedAscii] && !unique[clean]) {
+        unique[clean] = true;
+        meaningful += 1;
+        if (hasNonAsciiLetter) {
+          if (clean.length >= 3) hasSubstantiveWord = true;
+        } else if (clean.length >= 4 && /[aeiouy]/.test(foldedAscii)) {
+          hasSubstantiveWord = true;
+        }
+      }
+    });
+    if (nonAsciiLetterCount >= 5 && new Set(Array.from(compact.toLowerCase())).size >= 4) return true;
+    return hasSubstantiveWord || meaningful >= 2;
+  }
   function grade(item, response) {
     if (!item || typeof item !== 'object') return incomplete('Choose an assessment item first.');
     response = response && typeof response === 'object' ? response : {};
     if (item.selfReviewRequired || isAnswerKeyDisputed(item) || ['short-answer', 'self-explanation'].indexOf(item.type) >= 0) {
-      if (!text(response.text).trim()) return incomplete('Write your response before comparing it with the guide.');
+      if (!isSubstantiveSoloResponse(response.text)) return incomplete('Write a complete thought in your own words (at least 3 meaningful words) before comparing with the guide.');
       if (response.guideRevealed !== true || ['understood', 'needs-practice'].indexOf(response.selfReview) < 0) return incomplete('Reveal the answer guide and record your self-review before continuing.');
       return { complete: true, correct: null, gradable: false, status: 'self-reviewed', score: null, maxScore: null, selfReview: response.selfReview };
     }
@@ -1378,7 +1445,7 @@
     if (item.type === 'fill-blank') {
       if (!norm(response.text)) return incomplete('Enter an answer for the blank.');
       var accepted = [item.expectedFill].concat(Array.isArray(item.acceptableAlternatives) ? item.acceptableAlternatives : []);
-      return result(item, accepted.some(function(answer) { return norm(answer) === norm(response.text); }) ? 1 : 0, 1);
+      return result(item, accepted.some(function(answer) { return norm(answer) === norm(response.text) || fillNorm(answer) === fillNorm(response.text); }) ? 1 : 0, 1);
     }
     if (item.type === 'numeric-response') {
       var parsed = parseNumeric(response.text);
@@ -2138,6 +2205,7 @@ function ConceptQuestSoloGM({
   onChange,
   enabled,
   onEnabledChange,
+  onSafetyFlag,
   paused = false,
   hidden = false
 }) {
@@ -2176,6 +2244,7 @@ function ConceptQuestSoloGM({
   const [failed, setFailed] = React.useState(false);
   const [intent, setIntent] = React.useState('investigate');
   const [draft, setDraft] = React.useState('');
+  const [safetyPauseMessage, setSafetyPauseMessage] = React.useState('');
   const requestRef = React.useRef({
     id: 0,
     timer: null
@@ -2273,11 +2342,69 @@ function ConceptQuestSoloGM({
     retryRef.current = null;
   }, [ctx.scope]);
   const shown = current && current.sceneKey === ctx.sceneKey ? current : helpers.fallback(ctx, current, null, tr);
+  const checkSoloGmSafety = rawText => {
+    const clean = String(rawText || '').trim();
+    if (!clean || typeof window === 'undefined') return false;
+    let blocked = false;
+    let checkedBySelHub = false;
+    const flagFn = typeof onSafetyFlag === 'function' ? onSafetyFlag : null;
+    if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+      try {
+        const res = window.SelHub.safeRehearseCheck(clean, {
+          toolId: 'concept_quest_solo_gm',
+          onSafetyFlag: flagFn
+        });
+        if (res && res.action) {
+          checkedBySelHub = true;
+          if (res.action === 'block' || res.action === 'crisis') blocked = true;
+        }
+      } catch (_) {}
+    }
+    if (!checkedBySelHub) {
+      const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || null;
+      if (checker && typeof checker.check === 'function') {
+        try {
+          const flags = checker.check(clean);
+          const hit = Array.isArray(flags) ? flags.find(f => f && f.severity === 'critical') : flags && (flags.severity === 'critical' || flags.isUnsafe || flags.crisis) ? flags : null;
+          if (hit) {
+            blocked = true;
+            if (flagFn) {
+              try {
+                flagFn({
+                  tool: 'concept_quest_solo_gm',
+                  severity: 'critical',
+                  category: hit.category || 'safety',
+                  timestamp: Date.now()
+                });
+              } catch (_) {}
+            }
+          }
+        } catch (_) {}
+      }
+    }
+    if (blocked) {
+      setSafetyPauseMessage('We paused the adventure guide here. Your wellbeing matters more than any game — please reach out to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).');
+      try {
+        if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({
+          toolName: 'Concept Quest Solo',
+          contentSnippet: clean
+        });
+      } catch (_) {}
+      return true;
+    }
+    return false;
+  };
   const send = action => {
     if (busy || !action?.text?.trim()) return;
+    const trimmed = action.text.trim().slice(0, helpers.LIMITS.input);
+    if (checkSoloGmSafety(trimmed)) {
+      setDraft('');
+      return;
+    }
+    setSafetyPauseMessage('');
     run({
       intent: action.intent,
-      text: action.text.trim().slice(0, helpers.LIMITS.input)
+      text: trimmed
     });
     setDraft('');
   };
@@ -2315,7 +2442,11 @@ function ConceptQuestSoloGM({
   })), busy && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "text-sm text-indigo-800"
-  }, tr('solo_gm_thinking', 'Your game master is thinking. You can keep playing while the story catches up.')), failed && /*#__PURE__*/React.createElement("div", {
+  }, tr('solo_gm_thinking', 'Your game master is thinking. You can keep playing while the story catches up.')), safetyPauseMessage && /*#__PURE__*/React.createElement("div", {
+    role: "alert",
+    "data-concept-quest-solo-gm-safety-pause": "true",
+    className: "rounded-lg border-2 border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-950"
+  }, safetyPauseMessage), failed && /*#__PURE__*/React.createElement("div", {
     className: "rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"
   }, /*#__PURE__*/React.createElement("p", {
     role: "status"
@@ -2915,9 +3046,16 @@ function _ensureConceptQuestSoloA11yCss() {
   if (document.getElementById('allo-concept-quest-solo-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-concept-quest-solo-a11y-css';
-  style.textContent = '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' + '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-concept-quest-solo="true"] [aria-pressed="true"],[data-concept-quest-solo-gm="true"] [aria-pressed="true"]{border-color:Highlight !important}[data-concept-quest-solo="true"] [role="progressbar"]>div{background-color:Highlight !important;forced-color-adjust:none}}' + '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  const SCOPES = ['[data-concept-quest-solo="true"]', '[data-concept-quest-solo-gm="true"]', '[data-targeted-practice]'];
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map(p => SCOPES.map(sc => `${p} ${sc}${suf}`).join(', ')).join(', ');
+  const rtOn = suf => SCOPES.map(sc => `${RT} ${sc}${suf}`).join(', ');
+  style.textContent = '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' + '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' + '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-concept-quest-solo="true"] [aria-pressed="true"],[data-concept-quest-solo-gm="true"] [aria-pressed="true"]{border-color:Highlight !important}[data-concept-quest-solo="true"] [role="progressbar"]>div{background-color:Highlight !important;forced-color-adjust:none}}' + '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' + '@media screen{' + `${rtOn('')}{background-color:var(--allo-rt-surface,#faf5eb) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` + `${rtOn(' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-amber-6"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"])')}{background-color:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` + `${rtOn(' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:var(--allo-rt-fg,#1f2937) !important}` + `${rtOn(' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]))')}{background-color:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` + `${on(DARK, '')}{background-color:#0f172a !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important;color-scheme:dark}` + `${on(DARK, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"])')}{background-color:#1e293b !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important}` + `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:#f1f5f9 !important}` + `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#020617 !important;color:#f8fafc !important;border-color:#64748b !important}` + `${on(DARK, ' :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]))')}{background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}` + `${on(DARK, ' :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"])')}{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}` + `${on(DARK, ' :is(button[class*="bg-emerald-6"],button[class*="bg-emerald-7"])')}{background-color:#047857 !important;color:#ffffff !important;border-color:#34d399 !important}` + `${on(HC, '')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark}` + `${on(HC, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *)')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border-color:#ffff00 !important}` + `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary)')}{color:#ffffff !important}` + `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important}` + `${on(HC, ' button')}{background-color:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important}` + `${on(HC, ' button *')}{color:#ffff00 !important}` + `${on(HC, ' button[aria-pressed="true"]')}{box-shadow:inset 0 0 0 2px #ffff00 !important}` + `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important}` + '}';
   document.head.appendChild(style);
 }
+_ensureConceptQuestSoloA11yCss();
 function createConceptQuestSoloSession(engine, generatedContent, translate) {
   return window.AlloModules.ConceptQuestSoloEngine.createSession(engine, generatedContent, translate);
 }
@@ -3090,7 +3228,8 @@ function ConceptQuestSolo({
   user,
   appId,
   t,
-  onClose
+  onClose,
+  onSafetyFlag
 }) {
   React.useEffect(() => {
     _ensureConceptQuestSoloA11yCss();
@@ -4122,6 +4261,7 @@ function ConceptQuestSolo({
     onEnabledChange: aiEnabled => updateRun({
       aiEnabled: aiEnabled && canUseAi
     }),
+    onSafetyFlag: onSafetyFlag,
     paused: !!active.recapOpen || !!confirmation,
     hidden: !!confirmation
   }), /*#__PURE__*/React.createElement("p", {

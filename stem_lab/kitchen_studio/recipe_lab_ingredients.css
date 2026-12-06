@@ -15,3 +15,50 @@
 @media(forced-colors:active){#ingredientList.ingredient-shelf button[aria-pressed=true]{outline:3px solid Highlight}.ingredient-field-note,.ingredient-reading{border:1px solid CanvasText}.ingredient-portrait,.ingredient-picture{forced-color-adjust:none}.ingredient-actions button:disabled{color:GrayText}#ingredientList.ingredient-shelf button:focus-visible,.ingredient-actions button:focus-visible,#meetIngredients:focus-visible{outline-color:Highlight}}
 
 @media(forced-colors:active){#ingredientHandle{background:ButtonFace;color:ButtonText;border-color:ButtonText}#ingredientHandle:disabled{color:GrayText}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#ingredientList.ingredient-shelf button, .ingredient-field-note) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#ingredientList.ingredient-shelf button:hover, #ingredientList.ingredient-shelf button[aria-pressed="true"], .ingredient-portrait, .ingredient-actions button) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #ingredientList.ingredient-shelf button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#ingredientList.ingredient-shelf button[aria-pressed="true"]::after, .ingredient-field-note .ingredient-wonder) {
+  color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#ingredientList.ingredient-shelf .ingredient-quantity, .ingredient-field-note .ingredient-eyebrow) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.ingredient-field-note .ingredient-reading, #meetIngredients) {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .ingredient-actions button:first-child {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .ingredient-actions button:disabled {
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+  opacity: 1;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#ingredientList.ingredient-shelf button, .ingredient-field-note, .ingredient-actions button, #meetIngredients) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .ingredient-actions button:disabled {
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  #ingredientList.ingredient-shelf button, .ingredient-field-note, .ingredient-actions button { border-width: 2px; }
+}

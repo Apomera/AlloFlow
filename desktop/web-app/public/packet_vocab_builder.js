@@ -942,10 +942,10 @@
     var rows = Array.isArray(o.rows) ? o.rows : [];
     var types = TYPES.map(function (t) { return t.id; }).filter(function (id) { return (o.types || []).indexOf(id) >= 0; });
     if (!types.length) throw new Error('Choose at least one kind of question.');
-    var check = o.mode === 'check';
+    var check = o.mode === 'check' || o.mode === 'probe';
     var q = questions(rows, types);
     var read = check
-      ? (o.allowReadAloudInCheck !== undefined ? o.allowReadAloudInCheck === true : o.readAloud !== false)
+      ? (o.allowReadAloudInCheck === true)
       : (o.readAloud !== false);
     var blocks = [], titles = {};
     var all = rows.map(function (r) { return r.key; }).join(',');
@@ -1096,7 +1096,11 @@
         if (id === 'word' || id === 'blank') { var voiced = choices.map(clipOf); if (voiced.some(Boolean)) raw.choiceAudio = voiced; }
         if (id === 'picture') {
           raw.word = item.row.word;
-          raw.choices = choices.map(function (w) { return { text: w, image: imageOf(w) }; });
+          var sealPicChoices = check && !item.sample;
+          raw.choices = choices.map(function (w, k) {
+            return { text: sealPicChoices ? ('Picture ' + (k + 1)) : w, image: imageOf(w) };
+          });
+          if (sealPicChoices) raw.answer = 'Picture ' + (choices.indexOf(item.answer) + 1);
           var named = clipOf(item.row.word); if (named) raw.askAudio = named;
         }
         if (id === 'picword') {
@@ -1251,7 +1255,8 @@
   // and the address of the license deed (written without "https://", so the file holds no web address), and a plain
   // line that the teacher may have changed the meanings. Nothing here says that a person reviewed a meaning.
   function bare(address) { return line(address, 200).replace(/^https?:\/\//i, '').replace(/^\/\//, ''); }
-  function creditLines(bank, rows) {
+  function creditLines(bank, rows, opts) {
+    var hideWords = !!(opts && opts.hideWords);
     var fromBank = (rows || []).some(function (r) { return r.inBank || (r.wrong || []).some(function (c) { return c.from === 'bank'; }); });
     var out = [];
     if (fromBank) (bank && Array.isArray(bank.credits) ? bank.credits : []).forEach(function (c) {
@@ -1262,20 +1267,35 @@
     if (out.length) out.push('The meanings were shortened and cleaned up by a program when the word list was prepared. The teacher who made this file may have changed some of them.');
     // How the meanings were checked, as the word list itself says (bank.checking: "Checked and corrected with AI assistance
     // ... Not reviewed by a person."), so the file says it the way it says where its voice came from. Only the words of this
-    // file that the word list marks checked and the teacher did not change are named. 2026-11-13 (teacher-journey R1).
+    // file that the word list marks checked and the teacher did not change are named (omitted in Check mode when words are answers).
     var listRows = (rows || []).filter(function (r) { return r.inBank && !r.own; });
     var checking = bank && typeof bank.checking === 'string' ? bank.checking : '';
     if (listRows.length && /\bAI\b/.test(checking) && /not reviewed by a person/i.test(checking)) {
       var aiChecked = listRows.filter(function (r) { return r.checked && !r.edited; }).map(function (r) { return r.word; });
-      out.push(aiChecked.length ? 'Meanings checked and corrected with AI help when the word list was prepared: ' + aiChecked.join(', ') + '. No person has read each one.'
-        + (aiChecked.length < listRows.length ? ' The other meanings from the word list were not checked.' : '')
-        : 'The meanings from the word list in this file have not been checked.');
+      if (hideWords) {
+        out.push(aiChecked.length ? 'Meanings checked and corrected with AI help when the word list was prepared (' + aiChecked.length + ' of ' + listRows.length + ' meanings). No person has read each one.'
+          + (aiChecked.length < listRows.length ? ' The other meanings from the word list were not checked.' : '')
+          : 'The meanings from the word list in this file have not been checked.');
+      } else {
+        out.push(aiChecked.length ? 'Meanings checked and corrected with AI help when the word list was prepared: ' + aiChecked.join(', ') + '. No person has read each one.'
+          + (aiChecked.length < listRows.length ? ' The other meanings from the word list were not checked.' : '')
+          : 'The meanings from the word list in this file have not been checked.');
+      }
     }
-    if ((rows || []).some(function (r) { return r.own && r.def && !r.net; })) out.push('Meanings written by the teacher: ' + rows.filter(function (r) { return r.own && r.def && !r.net; }).map(function (r) { return r.word; }).join(', ') + '.');
+    var teacherRows = (rows || []).filter(function (r) { return r.own && r.def && !r.net; });
+    if (teacherRows.length) {
+      out.push(hideWords
+        ? ('Meanings written by the teacher (' + teacherRows.length + (teacherRows.length === 1 ? ' word' : ' words') + ').')
+        : ('Meanings written by the teacher: ' + teacherRows.map(function (r) { return r.word; }).join(', ') + '.'));
+    }
     // Meanings the teacher found online (packets-vocab-lookup.html) and used as found.
     var found = (rows || []).filter(function (r) { return r.own && r.def && r.net; });
-    if (found.length) out.push('Meanings found on the internet and not checked: ' + found.map(function (r) { return r.word; }).join(', ') + ' (from '
-      + (found[0].net.source || 'Wiktionary, through the Free Dictionary API (dictionaryapi.dev)') + (found[0].net.license ? ', license ' + found[0].net.license : '') + ').');
+    if (found.length) {
+      var netTail = ' (from ' + (found[0].net.source || 'Wiktionary, through the Free Dictionary API (dictionaryapi.dev)') + (found[0].net.license ? ', license ' + found[0].net.license : '') + ').';
+      out.push(hideWords
+        ? ('Meanings found on the internet and not checked (' + found.length + (found.length === 1 ? ' word' : ' words') + ')' + netTail)
+        : ('Meanings found on the internet and not checked: ' + found.map(function (r) { return r.word; }).join(', ') + netTail));
+    }
     if (fromBank && (bank && Array.isArray(bank.credits) ? bank.credits : []).some(function (c) { return /\bSA\b/.test(text(c.license)); })) {
       out.push('The word meanings in this file may be shared and changed under the same share-alike license. That license covers the word meanings, not the program in this file.');
     }
@@ -1381,7 +1401,11 @@
       about_never: 'It never uses the microphone or the camera. It has no cookies and runs no AI. Read aloud uses the voice that is built into this device, and only a voice that runs on the device.',
     };
     var rows = Array.isArray(o.rows) ? o.rows : [];
-    var credits = creditLines(o.bank, rows);
+    var made = lesson.blocks.map(function (b) { return typeOf(b.activity).id; });
+    // Wave 152 (P0): when a Check file asks for target words as answers (meaning->word, fill-in-the-blank, picture->word),
+    // never leak target word lists in manifest.vocab.words, noPicture, or credit/attribution lines.
+    var hideWords = check && made.some(function (id) { return id === 'word' || id === 'blank' || id === 'picword'; });
+    var credits = creditLines(o.bank, rows, { hideWords: hideWords });
     var media = MEDIA.get(lesson) || { recorded: [], meanings: 0, pictured: [], art: null };
     var meaningsHeard = media.meanings || 0;
     var notices = [];
@@ -1393,26 +1417,47 @@
       var dg = media.pictured.filter(function (p) { return p.set === 'diagram'; }).map(function (p) { return p.word; });
       var ownEntries = media.pictured.filter(function (p) { return p.set === 'own'; });
       var mixedSets = om.length > 0 || dg.length > 0 || ownEntries.length > 0;
-      if (art && mb.length) { credits.push(mixedSets ? art.pictureCredit(mb) : art.pictureCredit()); notices.push({ id: 'mulberry', name: art.MULBERRY_CREDIT.set, text: mixedSets ? art.mulberryNotice(mb) : art.MULBERRY_NOTICE }); }
-      if (art && om.length) { credits.push(art.openMojiCredit(om)); notices.push({ id: 'openmoji', name: art.OPENMOJI_CREDIT.set, text: art.openMojiNotice(om, '') }); }
-      if (dg.length) credits.push('School concept diagrams from AlloFlow: AlloFlow Curriculum Diagrams (AGPL-3.0) (' + dg.join(', ') + ').');
+      if (art && mb.length) {
+        var mbList = hideWords ? null : (mixedSets ? mb : null);
+        credits.push(mbList ? art.pictureCredit(mbList) : art.pictureCredit());
+        notices.push({ id: 'mulberry', name: art.MULBERRY_CREDIT.set, text: mbList ? art.mulberryNotice(mbList) : art.MULBERRY_NOTICE });
+      }
+      if (art && om.length) {
+        var omList = hideWords ? [om.length + (om.length === 1 ? ' vocabulary picture' : ' vocabulary pictures')] : om;
+        credits.push(art.openMojiCredit(omList));
+        notices.push({ id: 'openmoji', name: art.OPENMOJI_CREDIT.set, text: art.openMojiNotice(omList, '') });
+      }
+      if (dg.length) {
+        credits.push(hideWords
+          ? ('School concept diagrams from AlloFlow: AlloFlow Curriculum Diagrams (AGPL-3.0) (' + dg.length + (dg.length === 1 ? ' diagram' : ' diagrams') + ').')
+          : ('School concept diagrams from AlloFlow: AlloFlow Curriculum Diagrams (AGPL-3.0) (' + dg.join(', ') + ').'));
+      }
       var teacherPics = [], creditedPics = [];
       ownEntries.forEach(function (p) {
         var cl = customCreditLine(p.credit);
         if (cl) creditedPics.push({ word: p.word, line: cl, shareAlike: /^CC BY-SA\b/i.test(line(p.credit && p.credit.license, 60)) });
         else teacherPics.push(p.word);
       });
-      if (teacherPics.length) credits.push('Pictures added by the teacher: ' + teacherPics.join(', ') + '.');
-      creditedPics.forEach(function (p) { credits.push('Picture for ' + p.word + ': ' + p.line); });
+      if (teacherPics.length) {
+        credits.push(hideWords
+          ? ('Pictures added by the teacher (' + teacherPics.length + (teacherPics.length === 1 ? ' picture' : ' pictures') + ').')
+          : ('Pictures added by the teacher: ' + teacherPics.join(', ') + '.'));
+      }
+      creditedPics.forEach(function (p, idx) {
+        credits.push(hideWords ? ('Vocabulary picture ' + (idx + 1) + ': ' + p.line) : ('Picture for ' + p.word + ': ' + p.line));
+      });
       var shareAlikePics = creditedPics.filter(function (p) { return p.shareAlike; });
-      if (shareAlikePics.length) notices.push({ id: 'share-alike', name: 'Pictures under a share-alike license', text: 'Some pictures in this file were chosen by the teacher and stay under their own CC BY-SA license as a separate work from the program in this file:\n' + shareAlikePics.map(function (p) { return p.word + ': ' + p.line; }).join('\n') });
-    }
-    if (media.recorded.length) credits.push('Recordings of ' + media.recorded.join(', ') + ': made ahead of time with Kokoro-82M text-to-speech (voice af_heart), a machine voice. They passed automatic checks; no person has listened to each one.');
-    if (meaningsHeard) credits.push('Recordings of ' + meaningsHeard + (meaningsHeard === 1 ? ' meaning' : ' meanings') + ': made ahead of time with Kokoro-82M text-to-speech (voice af_heart), a machine voice. They passed automatic checks; no person has listened to each one.');
-    if (media.recorded.length || meaningsHeard) {
-      labels.about_never = 'It never uses the microphone or the camera. It has no cookies and runs no AI. Read aloud plays a recording made ahead of time for some ' + (meaningsHeard ? (media.recorded.length ? 'words and meanings' : 'meanings') : 'words') + '. For the rest it uses the voice that is built into this device, and only a voice that runs on the device.';
+      if (shareAlikePics.length) {
+        notices.push({
+          id: 'share-alike',
+          name: 'Pictures under a share-alike license',
+          text: 'Some pictures in this file were chosen by the teacher and stay under their own CC BY-SA license as a separate work from the program in this file:\n'
+            + shareAlikePics.map(function (p, idx) { return (hideWords ? ('Picture ' + (idx + 1)) : p.word) + ': ' + p.line; }).join('\n'),
+        });
+      }
     }
     var sent = JSON.parse(JSON.stringify(lesson));
+    var suppressCheckAudio = false;
     if (check) {
       delete sent.sequence;
       sent.blocks.forEach(function (b) { (b.items || []).forEach(function (it) { delete it.hints; }); });
@@ -1420,9 +1465,31 @@
         sent.check = Object.assign({}, sent.check || MEASURE, { readAloudAccommodation: true });
         sent.blocks.forEach(function (b) { (b.items || []).forEach(function (it) { it.read = true; }); });
       } else if (o.allowReadAloudInCheck === false) {
+        suppressCheckAudio = true;
         if (sent.check) delete sent.check.readAloudAccommodation;
-        sent.blocks.forEach(function (b) { (b.items || []).forEach(function (it) { it.read = false; }); });
+        sent.audio = {};
+        sent.blocks.forEach(function (b) {
+          (b.items || []).forEach(function (it) {
+            it.read = false;
+            delete it.askAudio;
+            delete it.choiceAudio;
+            if (Array.isArray(it.choices)) {
+              it.choices.forEach(function (ch) { if (ch && typeof ch === 'object') delete ch.audio; });
+            }
+          });
+        });
       }
+    }
+    var recWordsCount = suppressCheckAudio ? 0 : media.recorded.length;
+    var recMeaningsCount = suppressCheckAudio ? 0 : meaningsHeard;
+    if (recWordsCount) {
+      credits.push(hideWords
+        ? ('Recordings of ' + recWordsCount + (recWordsCount === 1 ? ' vocabulary word' : ' vocabulary words') + ': made ahead of time with Kokoro-82M text-to-speech (voice af_heart), a machine voice. They passed automatic checks; no person has listened to each one.')
+        : ('Recordings of ' + media.recorded.join(', ') + ': made ahead of time with Kokoro-82M text-to-speech (voice af_heart), a machine voice. They passed automatic checks; no person has listened to each one.'));
+    }
+    if (recMeaningsCount) credits.push('Recordings of ' + recMeaningsCount + (recMeaningsCount === 1 ? ' meaning' : ' meanings') + ': made ahead of time with Kokoro-82M text-to-speech (voice af_heart), a machine voice. They passed automatic checks; no person has listened to each one.');
+    if (recWordsCount || recMeaningsCount) {
+      labels.about_never = 'It never uses the microphone or the camera. It has no cookies and runs no AI. Read aloud plays a recording made ahead of time for some ' + (recMeaningsCount ? (recWordsCount ? 'words and meanings' : 'meanings') : 'words') + '. For the rest it uses the voice that is built into this device, and only a voice that runs on the device.';
     }
     // 2026-11-30: the recordings of the Get ready lines (o.directions), only in a check whose lines all have one.
     var spoken = check && o.directions ? vocabDirections(sent, loader, o.directions, null) : null;
@@ -1443,15 +1510,19 @@
     var html = loader.buildHtml(sent, buildOpts);
     var read = sent.blocks.some(function (b) { return b.items.some(function (it) { return it.read === true; }); });
     // The kinds in the page's order (the file may ask them in another: see lessonFromVocab).
-    var made = lesson.blocks.map(function (b) { return typeOf(b.activity).id; });
-    var recipe = { builder: VERSION, types: TYPES.map(function (t) { return t.id; }).filter(function (id) { return made.indexOf(id) >= 0; }), mode: check ? 'check' : 'practice', readAloud: read,
-      words: rows.map(function (r) { return { word: r.word, sense: r.senseId }; }) };
-    if (media.recorded.length) recipe.recordings = media.recorded.length;
-    if (meaningsHeard) recipe.meaningRecordings = meaningsHeard;
+    var recipe = { builder: VERSION, types: TYPES.map(function (t) { return t.id; }).filter(function (id) { return made.indexOf(id) >= 0; }), mode: check ? 'check' : 'practice', readAloud: read };
+    if (hideWords) {
+      recipe.wordCount = rows.length;
+      recipe.wordsSealed = true;
+    } else {
+      recipe.words = rows.map(function (r) { return { word: r.word, sense: r.senseId }; });
+    }
+    if (recWordsCount) recipe.recordings = recWordsCount;
+    if (recMeaningsCount) recipe.meaningRecordings = recMeaningsCount;
     if (o.voices === false) recipe.voices = false;
     if (o.diagrams === true || media.pictured.some(function (p) { return p.set === 'diagram'; })) recipe.diagrams = true;
     var noPicture = rows.filter(function (r) { return r.pictureOff; }).map(function (r) { return r.word; });
-    if (noPicture.length) recipe.noPicture = noPicture;
+    if (noPicture.length && !hideWords) recipe.noPicture = noPicture;
     if (!check && o.repeatMissed === true) recipe.repeatMissed = true;
     if (!check) {
       var hasSeq = Array.isArray(lesson.sequence) && lesson.sequence.length > 0;
@@ -1468,9 +1539,9 @@
     if (!check) recipe.rows = rows.map(function (r) { return { word: r.word, sense: r.senseId, def: r.def, example: r.example, pos: r.pos || '', own: !!r.own, wrong: r.wrong.map(function (c) { return { id: c.id || '', word: c.word, def: c.def, from: c.from || '' }; }), blank: r.blank ? r.blank.wrong.slice() : [] }; });
     var speech = read ? { engine: 'speechSynthesis', when: 'only when the student presses Read aloud, Hear it or Hear all, or turns on Read the choices in the reading tools', voices: 'a voice that runs on this device (localService); none that needs the internet', sends: 'nothing' }
       : { engine: 'none', note: 'Read aloud is off in this file.' };
-    if (read && (media.recorded.length || meaningsHeard)) {
-      speech.recordings = { words: media.recorded.length, made: 'ahead of time, Kokoro-82M text-to-speech (voice af_heart), a machine voice', humanReviewed: false };
-      if (meaningsHeard) speech.recordings.meanings = meaningsHeard;
+    if (read && (recWordsCount || recMeaningsCount)) {
+      speech.recordings = { words: recWordsCount, made: 'ahead of time, Kokoro-82M text-to-speech (voice af_heart), a machine voice', humanReviewed: false };
+      if (recMeaningsCount) speech.recordings.meanings = recMeaningsCount;
     }
     if (spoken) speech.directions = { recordings: spoken.clips.length, made: 'ahead of time, with ' + spoken.voice, humanReviewed: false, when: 'only when Hear the directions is pressed' };
     var extra = { vocab: recipe, speech: speech };
@@ -1500,16 +1571,17 @@
     var rawGloss = isObject(lesson.bilingual) && isObject(lesson.bilingual.glossary) ? lesson.bilingual.glossary : (isObject(lesson.bilingualGlossary) ? lesson.bilingualGlossary : null);
     if (rawGloss) {
       Object.keys(rawGloss).slice(0, 60).forEach(function (term) {
-        if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+        var cleanTerm = line(term, 80);
+        if (!cleanTerm || cleanTerm === '__proto__' || cleanTerm === 'constructor' || cleanTerm === 'prototype') return;
         var map = rawGloss[term];
         if (!isObject(map)) return;
         var kept = {};
         Object.keys(map).slice(0, 12).forEach(function (code) {
           var lc = String(code || '').trim().toLowerCase();
           var val = typeof map[code] === 'string' ? line(map[code], 160) : '';
-          if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+          if (/^[a-z]{2,8}$/.test(lc) && lc !== '__proto__' && lc !== 'constructor' && lc !== 'prototype' && val) kept[lc] = val;
         });
-        if (Object.keys(kept).length) out.bilingualGlossary[line(term, 80)] = kept;
+        if (Object.keys(kept).length) out.bilingualGlossary[cleanTerm] = kept;
       });
     }
     out.voices = v.voices !== false;

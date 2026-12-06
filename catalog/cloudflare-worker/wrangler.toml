@@ -4,6 +4,8 @@ main = "src/index.js"
 # The file previously said 2026-04-01, which would have quietly rolled the
 # runtime back a month on the next deploy from this config.
 compatibility_date = "2026-05-04"
+# Enables FIPS 204 ML-DSA-65 in Cloudflare Workers Web Crypto for hybrid PQC PD credentials.
+compatibility_flags = ["webcrypto_modern_algorithms"]
 
 # Community intake no longer writes to GitHub or uses GITHUB_PAT/GITHUB_*.
 # Private community storage and shared intake protection below require the
@@ -18,6 +20,9 @@ compatibility_date = "2026-05-04"
 # PD_ISSUER_KEY_ID = "REPLACE_WITH_REVIEWED_KEY_ID"
 # secret: wrangler secret put PD_ISSUER_PRIVATE_KEY
 # secret: wrangler secret put PD_ISSUER_AUTH_TOKEN
+# Optional Post-Quantum hybrid dual-signing (Ed25519 + FIPS 204 ML-DSA-65):
+# PD_ISSUER_PQ_PUBLIC_KEY = "REPLACE_WITH_REVIEWED_MLDSA65_SPKI_BASE64"
+# secret: wrangler secret put PD_ISSUER_PQ_PRIVATE_KEY
 # Never ship either secret in browser code, module JSON, localStorage, or LMS URLs.
 # The Worker authenticates the review-service caller and validates internal bindings;
 # the upstream service remains responsible for identity, authorization, evidence,

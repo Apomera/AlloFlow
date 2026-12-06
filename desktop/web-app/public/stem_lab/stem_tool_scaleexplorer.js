@@ -5041,11 +5041,14 @@ var RIBOSOME_STRUCTURE = {"provenance":{"pdb":"4V5D","title":"Thermus thermophil
   function notebookReportHtml(title, sections, labels) {
     var escape = drawingXml, kinds = ['observation', 'investigation', 'scalingRecord', 'drawingRecord'];
     title = typeof title === 'string' ? title.slice(0, 160).trim() : '';
-    var parts = ['<!doctype html><html lang="' + escape(labels.lang || 'en') + '"><head><meta charset="utf-8">',
+    var seLang = String(labels.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en';
+    var seDir = labels.dir === 'rtl' || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(seLang) ? 'rtl' : 'ltr';
+    var parts = ['<!doctype html><html lang="' + escape(seLang) + '" dir="' + seDir + '"><head><meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
-      '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; object-src &#39;none&#39;">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + escape(title || labels.defaultTitle) + '</title><style>',
-      '*{box-sizing:border-box}html{color-scheme:light}body{margin:0 auto;max-width:900px;padding:36px 24px 48px;font:16px/1.6 system-ui,sans-serif;color:#172033;background:#fff;overflow-wrap:anywhere}',
+      '*{box-sizing:border-box}html{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0 auto;max-width:900px;padding:36px 24px 48px;font:16px/1.6 system-ui,sans-serif;color:#172033;background:#fff;overflow-wrap:anywhere}',
       'header{border-bottom:3px solid #196e85;padding-bottom:20px}h1{font-size:2rem;line-height:1.2;margin:8px 0 16px}h2{font-size:1.3rem;line-height:1.35;margin:5px 0 14px}',
       '.eyebrow,.record-kind{font-size:.8rem;font-weight:700;letter-spacing:.05em;color:#315c70;margin:0}.summary{font-weight:600}.scope,.print-guide{font-size:.9rem;color:#394960}',
       'article{padding:24px 0;border-bottom:1px solid #c9d3dd}article p{margin:8px 0;white-space:pre-wrap}a{color:#125f78;text-underline-offset:3px}a:focus-visible{outline:3px solid #196e85;outline-offset:3px}',

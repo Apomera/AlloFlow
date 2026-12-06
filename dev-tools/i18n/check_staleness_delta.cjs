@@ -48,14 +48,17 @@ const GUARDED = ['sidebar', 'tools', 'glossary', 'visuals', 'universal', 'launch
 
 const REL_UI = 'ui_strings.js';
 const REL_HELP = 'help_strings.js';
+const REL_BASELINE = 'dev-tools/i18n/lang_source_baseline.json';
 
 function git(args) {
-  return execFileSync('git', args, { cwd: L.ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  return execFileSync('git', args, { cwd: L.ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 // File content as of a git ref, or null when the path does not exist there.
 function showRef(ref, rel) {
-  try { return git(['show', ref + ':' + rel]); } catch (_) { return null; }
+  try {
+    return execFileSync('git', ['show', ref + ':' + rel], { cwd: L.ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch (_) { return null; }
 }
 
 // The version being committed: the staged blob by default, the working tree with --worktree.
@@ -112,15 +115,44 @@ if (!changed.length) {
 }
 
 // Only now, once a reword really happened, pay the ~8s cost of loading all 62 packs.
+let incomingBaseline = {};
+try {
+  const bTxt = loadIncoming(REL_BASELINE);
+  if (bTxt) incomingBaseline = JSON.parse(bTxt.replace(/^\uFEFF/, ''));
+} catch (_) { incomingBaseline = {}; }
+
+const basePackCache = new Map();
+function loadBaseCorePack(slug) {
+  if (basePackCache.has(slug)) return basePackCache.get(slug);
+  let out = {};
+  const coreTxt = showRef(BASE, 'lang/' + slug + '.js');
+  if (coreTxt) {
+    try { out = L.flatten(JSON.parse(coreTxt.replace(/^\uFEFF/, ''))); } catch (_) {}
+  }
+  basePackCache.set(slug, out);
+  return out;
+}
+
 const slugs = L.getLangSlugs();
 const delta = {};
+let resolvedInCommit = 0;
 for (const slug of slugs) {
   const pack = L.loadPack(slug);
   if (!pack) continue; // check_lang_json owns parse errors
   for (const k of changed) {
     const pv = pack[k];
     if (pv === undefined) continue;                  // not translated yet -> gap report's job
-    if (L.norm(pv) === L.norm(before[k])) continue;  // English passthrough -> gap report's job
+    if (L.norm(pv) === L.norm(before[k])) continue;  // old English passthrough -> gap report's job
+    if (L.norm(pv) === L.norm(after[k])) continue;   // new English passthrough -> gap report's job
+    // If this commit already re-translated the core pack AND blessed the new English in
+    // lang_source_baseline.json (HEAD commit-hook mode), the pack is current rather than stranded.
+    if (BASE === 'HEAD' && !k.startsWith('stem.') && incomingBaseline[k] === L.hashEn(after[k])) {
+      const basePack = loadBaseCorePack(slug);
+      if (basePack[k] !== undefined && L.norm(pv) !== L.norm(basePack[k])) {
+        resolvedInCommit++;
+        continue;
+      }
+    }
     (delta[k] = delta[k] || { english: after[k], packs: [] }).packs.push(slug);
   }
 }

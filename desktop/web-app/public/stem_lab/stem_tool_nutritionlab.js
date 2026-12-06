@@ -10791,7 +10791,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
     function cell(value) {
       var text = value == null ? '' : String(value);
       // A quoted CSV cell can still be evaluated as a spreadsheet formula.
-      if (/^[\s\uFEFF]*[=+@-]/.test(text)) text = "'" + text;
+      if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     }
     function addRow(tool, collection, index, value) {

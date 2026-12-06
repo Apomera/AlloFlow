@@ -28,7 +28,23 @@
   }
 
   function isSafeSvgDataUri(uri) {
-    return typeof uri === 'string' && /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+=*$/.test(uri) && uri.length <= 24000;
+    if (typeof uri !== 'string' || uri.length > 24000) return false;
+    var m = /^data:image\/svg\+xml;base64,([A-Za-z0-9+/]+=*)$/.exec(uri);
+    if (!m) return false;
+    var decoded = '';
+    try {
+      if (typeof atob === 'function') decoded = atob(m[1]);
+      else if (typeof Buffer === 'function') decoded = Buffer.from(m[1], 'base64').toString('utf8');
+      else return false;
+    } catch (_) {
+      return false;
+    }
+    if (!/<svg[\s>]/i.test(decoded)) return false;
+    if (/<(?:script|foreignobject|iframe|object|embed|set|animate|animatemotion|animatetransform|use|style)\b/i.test(decoded)) return false;
+    if (/[\s/]on[a-z]+\s*=/i.test(decoded)) return false;
+    if (/(?:javascript|vbscript):/i.test(decoded) || /&#/.test(decoded)) return false;
+    if (/(?:xlink:)?href\s*=\s*['"]?\s*(?:https?:|\/\/|data:)/i.test(decoded)) return false;
+    return true;
   }
 
   function cleanIcon(raw) {
@@ -76,7 +92,7 @@
   function normalizeConceptSortItem(raw, idx) {
     var r = raw && typeof raw === 'object' ? raw : {};
     var id = safeId(r.id, 'cs-' + ((idx || 0) + 1));
-    var rawCats = Array.isArray(r.categories) ? r.categories.slice(0, 4) : [];
+    var rawCats = Array.isArray(r.categories) ? r.categories.slice(0, 6) : [];
     var seenCat = Object.create(null);
     var categories = [];
     rawCats.forEach(function (c, ci) {
@@ -94,7 +110,7 @@
       });
     });
     var catIds = categories.map(function (c) { return c.id; });
-    var rawCards = Array.isArray(r.cards) ? r.cards.slice(0, 12) : [];
+    var rawCards = Array.isArray(r.cards) ? r.cards.slice(0, 24) : [];
     var seenCard = Object.create(null);
     var cards = [];
     rawCards.forEach(function (card, ci) {
@@ -104,10 +120,11 @@
       var cid = safeId(obj.id, 'c' + (ci + 1));
       if (seenCard[cid]) cid = 'c' + (ci + 1);
       seenCard[cid] = true;
-      var cat = safeId(obj.category || obj.group, '');
+      var rawCat = obj.category || obj.categoryId || obj.group;
+      var cat = safeId(rawCat, '');
       if (catIds.indexOf(cat) < 0) {
-        var byLabel = categories.filter(function (g) { return g.label.toLowerCase() === str(obj.category || obj.group, 48).toLowerCase(); })[0];
-        cat = byLabel ? byLabel.id : (catIds[0] || '');
+        var byLabel = categories.filter(function (g) { return g.label.toLowerCase() === str(rawCat, 48).toLowerCase(); })[0];
+        cat = byLabel ? byLabel.id : '';
       }
       if (!cat) return;
       cards.push({
@@ -134,7 +151,7 @@
   function normalizeSequenceOrderItem(raw, idx) {
     var r = raw && typeof raw === 'object' ? raw : {};
     var id = safeId(r.id, 'sq-' + ((idx || 0) + 1));
-    var rawSteps = Array.isArray(r.steps) ? r.steps.slice(0, 8) : [];
+    var rawSteps = Array.isArray(r.steps) ? r.steps.slice(0, 10) : [];
     var seen = Object.create(null);
     var steps = [];
     rawSteps.forEach(function (st, si) {
@@ -470,9 +487,11 @@
         click: function () {
           exVisible = !exVisible;
           exBox.hidden = !exVisible;
+          exBox.setAttribute('role', 'status');
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? 'Hide worked example' : 'See worked example';
-          if (exVisible && ctx.support) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: 'See worked example',
@@ -661,7 +680,15 @@
           if (isCheck) {
             var sortedCards = cards.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
             var canonical = sortedCards.map(function (c) { return c.id + '=' + placed[c.id]; }).join(';');
-            var res = ctx.answer(canonical);
+            var csHash = function (str) {
+              var f = function (s, seed) {
+                var h = seed >>> 0;
+                for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                return ('00000000' + h.toString(16)).slice(-8);
+              };
+              return 'h:' + f(str, 2166136261) + f('s2|' + str, 3735928559);
+            };
+            var res = ctx.answer(canonical.length <= 72 ? canonical : csHash(canonical));
             if (res === 'recorded' || res === 'correct' || res === 'missed') {
               locked = true;
               checkBtn.disabled = true;
@@ -744,7 +771,7 @@
           ctx.announce('Selection cleared.');
           return true;
         }
-        if (/^[1-4]$/.test(String(key))) {
+        if (/^[1-6]$/.test(String(key))) {
           var catIdx = Number(key) - 1;
           if (catIdx >= 0 && catIdx < categories.length) {
             assignCard(selectedId, categories[catIdx].id, 'btn');
@@ -786,7 +813,15 @@
   function scoreConceptSort(item, answer, response) {
     var want = String(answer == null ? '' : answer).trim();
     var got = String(response == null ? '' : response).trim();
-    return { correct: !!want && got === want, digitsCorrect: null, digitsPossible: null };
+    var csHash = function (str) {
+      var f = function (s, seed) {
+        var h = seed >>> 0;
+        for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+        return ('00000000' + h.toString(16)).slice(-8);
+      };
+      return 'h:' + f(str, 2166136261) + f('s2|' + str, 3735928559);
+    };
+    return { correct: !!want && (got === want || (got.indexOf('h:') === 0 && got === csHash(want))), digitsCorrect: null, digitsPossible: null };
   }
 
   function renderSequenceOrder(item, ctx) {
@@ -869,9 +904,11 @@
         click: function () {
           exVisible = !exVisible;
           exBox.hidden = !exVisible;
+          exBox.setAttribute('role', 'status');
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? 'Hide worked example' : 'See worked example';
-          if (exVisible && ctx.support) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: 'See worked example',
@@ -1489,9 +1526,11 @@
         click: function () {
           var show = exBox.hidden;
           exBox.hidden = !show;
+          exBox.setAttribute('role', 'status');
           exBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exBtn.textContent = show ? 'Hide worked example' : 'See worked example';
-          if (show && ctx.support) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+          if (show && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: 'See worked example',
@@ -1645,9 +1684,11 @@
             click: function () {
               exVisible = !exVisible;
               exBox.hidden = !exVisible;
+              exBox.setAttribute('role', 'status');
               exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
               exBtn.textContent = exVisible ? 'Hide worked example' : 'See worked example';
-              if (exVisible && subCtx.support) subCtx.support('workedExample');
+              if (typeof subCtx.announce === 'function') subCtx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+              if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (subCtx.support) subCtx.support('workedExample'); }
             },
           },
           text: 'See worked example',
@@ -1825,7 +1866,15 @@
             if (isSubCheck) {
               var sortedCards = cards.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
               var canonical = sortedCards.map(function (c) { return c.id + '=' + placed[c.id]; }).join(';');
-              var cRes = subCtx.answer(canonical);
+              var csHash = function (str) {
+                var f = function (s, seed) {
+                  var h = seed >>> 0;
+                  for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                  return ('00000000' + h.toString(16)).slice(-8);
+                };
+                return 'h:' + f(str, 2166136261) + f('s2|' + str, 3735928559);
+              };
+              var cRes = subCtx.answer(canonical.length <= 56 ? canonical : csHash(canonical));
               if (cRes === 'correct' || cRes === 'missed' || cRes === 'recorded') { locked = true; chk.disabled = true; }
               paint();
               return;
@@ -1865,7 +1914,7 @@
             if (subCtx.announce) subCtx.announce('Selection cleared.');
             return true;
           }
-          if (/^[1-4]$/.test(String(key))) {
+          if (/^[1-6]$/.test(String(key))) {
             var idx = Number(key) - 1;
             if (idx >= 0 && idx < cats.length) {
               assign(selectedId, cats[idx].id, 'btn');
@@ -1981,7 +2030,16 @@
             if (locked) return;
             if (isSubCheck) {
               var idsStr = cur.map(function (st) { return st.id; }).join(',');
-              var cRes = subCtx.answer(idsStr);
+              var payloadSq = idsStr;
+              if (payloadSq.length > 56) {
+                var fnvSq = function (s, seed) {
+                  var h = seed >>> 0;
+                  for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                  return ('00000000' + h.toString(16)).slice(-8);
+                };
+                payloadSq = 'h:' + fnvSq(idsStr, 2166136261) + fnvSq('s2|' + idsStr, 3735928559);
+              }
+              var cRes = subCtx.answer(payloadSq);
               if (cRes === 'correct' || cRes === 'missed' || cRes === 'recorded') { locked = true; chk.disabled = true; }
               paint();
               return;
@@ -2098,7 +2156,17 @@
             if (empty) { var m = L.cb_cloze_empty || 'Fill in every blank before checking.'; if (subCtx.feedback) subCtx.feedback(m); subCtx.announce(m); return; }
             if (isSubCheck) {
               var vals = inputs.map(function (i) { return String(i.value || '').replace(/\s+/g, ' ').trim().toLowerCase(); });
-              var cRes = subCtx.answer(JSON.stringify(vals));
+              var rawJson = JSON.stringify(vals);
+              var payloadCz = rawJson;
+              if (payloadCz.length > 58) {
+                var fnv6 = function (s) {
+                  var h = 2166136261 >>> 0;
+                  for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                  return ('00000000' + h.toString(16)).slice(-6);
+                };
+                payloadCz = 'b:' + vals.map(fnv6).join(',');
+              }
+              var cRes = subCtx.answer(payloadCz);
               if (cRes === 'correct' || cRes === 'missed' || cRes === 'recorded') {
                 locked = true; chk.disabled = true; inputs.forEach(function (i) { i.readOnly = true; });
               }
@@ -2318,6 +2386,10 @@
       else if (path.kind === 'cloze_short') subHandle = runClozePath(path.data || {}, wrapped);
       else if (path.kind === 'tiered_writing') subHandle = runWritingPath(path.data || {}, wrapped);
       ctx.announce('Started ' + path.title + '.');
+      var nextFocus = stageEl.querySelector('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex="0"]') || (!switchBtn.hidden ? switchBtn : null);
+      if (nextFocus && typeof nextFocus.focus === 'function') {
+        try { nextFocus.focus(); } catch (_) {}
+      }
     };
 
     var kindLabel = function (kind) {
@@ -2369,9 +2441,11 @@
             click: function () {
               boardExOpen = !boardExOpen;
               cbExBox.hidden = !boardExOpen;
+              cbExBox.setAttribute('role', 'status');
               cbExBtn.setAttribute('aria-expanded', boardExOpen ? 'true' : 'false');
               cbExBtn.textContent = boardExOpen ? 'Hide worked example' : 'See worked example';
-              if (boardExOpen && ctx.support) ctx.support('workedExample');
+              if (typeof ctx.announce === 'function') ctx.announce(boardExOpen ? ('Worked example shown. ' + cbExBox.textContent) : 'Worked example hidden.');
+              if (boardExOpen && !cbExBox._exLogged) { cbExBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
             },
           },
           text: 'See worked example',
@@ -2436,24 +2510,52 @@
     var expected = keyMap[kind];
     var isRight = false;
     if (kind === 'concept_sort' || kind === 'sequence_order') {
-      isRight = typeof expected === 'string' && expected.length > 0 && payload === expected;
+      var csHash = function (str) {
+        var f = function (s, seed) {
+          var h = seed >>> 0;
+          for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+          return ('00000000' + h.toString(16)).slice(-8);
+        };
+        return 'h:' + f(str, 2166136261) + f('s2|' + str, 3735928559);
+      };
+      isRight = typeof expected === 'string' && expected.length > 0 && (payload === expected || (payload.indexOf('h:') === 0 && payload === csHash(expected)));
     } else if (kind === 'cloze_short') {
       if (Array.isArray(expected) && expected.length > 0) {
-        var given = null;
-        try {
-          given = JSON.parse(payload);
-        } catch (_) {
-          given = null;
-        }
-        if (Array.isArray(given) && given.length === expected.length) {
-          isRight = expected.every(function (acceptedList, idx) {
-            var val = String(given[idx] == null ? '' : given[idx]).replace(/\s+/g, ' ').trim().toLowerCase();
-            if (!val) return false;
-            var list = Array.isArray(acceptedList) ? acceptedList : [acceptedList];
-            return list.some(function (a) {
-              return String(a == null ? '' : a).replace(/\s+/g, ' ').trim().toLowerCase() === val;
+        if (payload.indexOf('b:') === 0) {
+          var bTokens = payload.slice(2).split(',');
+          if (bTokens.length === expected.length) {
+            var fnv6 = function (s) {
+              var h = 2166136261 >>> 0;
+              for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+              return ('00000000' + h.toString(16)).slice(-6);
+            };
+            isRight = expected.every(function (acceptedList, idx) {
+              var tok = String(bTokens[idx] || '').trim().toLowerCase();
+              if (!tok) return false;
+              var list = Array.isArray(acceptedList) ? acceptedList : [acceptedList];
+              return list.some(function (a) {
+                var normA = String(a == null ? '' : a).replace(/\s+/g, ' ').trim().toLowerCase();
+                return normA.length > 0 && fnv6(normA) === tok;
+              });
             });
-          });
+          }
+        } else {
+          var given = null;
+          try {
+            given = JSON.parse(payload);
+          } catch (_) {
+            given = null;
+          }
+          if (Array.isArray(given) && given.length === expected.length) {
+            isRight = expected.every(function (acceptedList, idx) {
+              var val = String(given[idx] == null ? '' : given[idx]).replace(/\s+/g, ' ').trim().toLowerCase();
+              if (!val) return false;
+              var list = Array.isArray(acceptedList) ? acceptedList : [acceptedList];
+              return list.some(function (a) {
+                return String(a == null ? '' : a).replace(/\s+/g, ' ').trim().toLowerCase() === val;
+              });
+            });
+          }
         }
       }
     } else if (kind === 'tiered_writing') {
@@ -2497,14 +2599,33 @@
     });
   }
 
+  function opaqueCheckId(prefix, seed, seen) {
+    var h = hashSeed(seed).toString(36);
+    var id = prefix + ('000' + h).slice(-3);
+    var n = 1;
+    while (seen[id]) {
+      id = prefix + ('000' + hashSeed(seed + '#' + n).toString(36)).slice(-3);
+      n++;
+    }
+    seen[id] = true;
+    return id;
+  }
+
   function prepareConceptSortCheck(raw) {
     var norm = normalizeConceptSortItem(raw, 0);
     if (norm.categories.length < 2 || norm.cards.length < 2) {
       return { item: null, missing: ['at least 2 categories and 2 cards'] };
     }
-    var sorted = norm.cards.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+    var seenCardIds = Object.create(null);
+    var mapped = norm.cards.map(function (c, idx) {
+      return Object.assign({}, c, {
+        id: opaqueCheckId('k', norm.id + ':cs:' + idx + ':' + c.text, seenCardIds),
+      });
+    });
+    var sorted = mapped.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
     var answer = sorted.map(function (c) { return c.id + '=' + c.category; }).join(';');
-    var strippedCards = checkCards(norm.categories, norm.cards);
+    var shuffledCards = deterministicShuffle(mapped, norm.id + ':cards');
+    var strippedCards = checkCards(norm.categories, shuffledCards);
     return {
       item: {
         id: norm.id,
@@ -2522,10 +2643,16 @@
     if (norm.steps.length < 3) {
       return { item: null, missing: ['at least 3 ordered steps'] };
     }
-    var answer = norm.steps.map(function (s) { return s.id; }).join(',');
-    var shuffled = deterministicShuffle(norm.steps, norm.id).map(function (s) {
-      return { id: s.id, label: s.label, text: s.text };
+    var seenStepIds = Object.create(null);
+    var mapped = norm.steps.map(function (s, idx) {
+      return {
+        id: opaqueCheckId('k', norm.id + ':sq:' + idx + ':' + s.text, seenStepIds),
+        label: s.label,
+        text: s.text,
+      };
     });
+    var answer = mapped.map(function (s) { return s.id; }).join(',');
+    var shuffled = deterministicShuffle(mapped, norm.id);
     return {
       item: {
         id: norm.id,
@@ -2556,8 +2683,15 @@
     var strippedPathways = norm.pathways.map(function (p) {
       var d = p.data || {};
       if (p.kind === 'concept_sort') {
-        var sortedCards = (d.cards || []).slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+        var seenCs = Object.create(null);
+        var mappedCards = (d.cards || []).map(function (c, idx) {
+          return Object.assign({}, c, {
+            id: opaqueCheckId('k', String(d.id || norm.id || 'cs') + ':cb-cs:' + idx + ':' + c.text, seenCs),
+          });
+        });
+        var sortedCards = mappedCards.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
         checkKey.concept_sort = sortedCards.map(function (c) { return c.id + '=' + c.category; }).join(';');
+        var shuffledCs = deterministicShuffle(mappedCards, String(d.id || norm.id || 'cs') + ':cb-cards');
         return {
           id: p.id,
           kind: p.kind,
@@ -2568,16 +2702,21 @@
             word: d.word,
             prompt: d.prompt,
             categories: d.categories || [],
-            cards: checkCards(d.categories || [], d.cards || []),
+            cards: checkCards(d.categories || [], shuffledCs),
           },
         };
       }
       if (p.kind === 'sequence_order') {
-        var orderedSteps = (d.steps || []).slice();
-        checkKey.sequence_order = orderedSteps.map(function (s) { return s.id; }).join(',');
-        var shuffled = deterministicShuffle(orderedSteps, String(d.id || norm.id || 'sq')).map(function (s) {
-          return { id: s.id, label: s.label, text: s.text };
+        var seenSq = Object.create(null);
+        var orderedSteps = (d.steps || []).map(function (s, idx) {
+          return {
+            id: opaqueCheckId('k', String(d.id || norm.id || 'sq') + ':cb-sq:' + idx + ':' + s.text, seenSq),
+            label: s.label,
+            text: s.text,
+          };
         });
+        checkKey.sequence_order = orderedSteps.map(function (s) { return s.id; }).join(',');
+        var shuffled = deterministicShuffle(orderedSteps, String(d.id || norm.id || 'sq'));
         return {
           id: p.id,
           kind: p.kind,

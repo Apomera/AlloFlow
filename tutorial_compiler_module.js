@@ -110,30 +110,84 @@ if (window.AlloModules && window.AlloModules.TutorialCompilerModule) { console.l
     var only = Array.isArray(opts.only) ? opts.only : null;
     var wpm = opts.wpm;
     var mapObj = (tourMap && typeof tourMap === 'object') ? tourMap : null;
-    var steps = (Array.isArray(guidedSteps) ? guidedSteps.slice(0, MAX_STEPS) : [])
+    var steps = (Array.isArray(guidedSteps) ? guidedSteps : [])
       .filter(function (s) { return s && typeof s.id === 'string' && stripCtl(s.id).trim().length > 0 && (!only || only.indexOf(s.id) >= 0); })
+      .slice(0, MAX_STEPS)
       .map(function (s) {
         var beats = narrationForStep(s, tFn).map(function (b) {
           return { kind: b.kind, text: b.text, seconds: estimateNarrationSeconds(b.text, wpm) };
         });
         var seconds = beats.reduce(function (sum, b) { return sum + b.seconds; }, 0);
         var anchor = (mapObj && hasOwn.call(mapObj, s.id) && typeof mapObj[s.id] === 'string') ? stripCtl(mapObj[s.id]).slice(0, 160) : null;
+        var localizedLabel = (typeof tFn === 'function' && s.labelKey) ? tFn(s.labelKey) : '';
+        if (localizedLabel === s.labelKey) localizedLabel = '';
+        var rawLabel = localizedLabel || (typeof s.label === 'string' && s.label ? s.label : s.id);
         return {
           id: stripCtl(s.id).trim().slice(0, 120),
           anchorId: anchor,
-          label: stripCtl(typeof s.label === 'string' && s.label ? s.label : s.id).slice(0, 240),
+          label: stripCtl(rawLabel).slice(0, 240),
           beats: beats,
           seconds: seconds
         };
       })
       .filter(function (s) { return s.beats.length > 0; });
+    var manifestLang = (typeof opts.language === 'string' && opts.language.trim())
+      ? stripCtl(opts.language).trim().slice(0, 24)
+      : ((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en');
     return {
       generatedFrom: 'GUIDED_STEPS',
       version: 1,
+      language: manifestLang,
       stepCount: steps.length,
       totalSeconds: steps.reduce(function (sum, s) { return sum + s.seconds; }, 0),
       steps: steps
     };
+  }
+
+  function _formatVttTs(sec) {
+    var s = Math.max(0, Number(sec) || 0);
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var secs = Math.floor(s % 60);
+    var ms = Math.round((s - Math.floor(s)) * 1000);
+    if (ms === 1000) { ms = 0; secs += 1; if (secs === 60) { secs = 0; m += 1; if (m === 60) { m = 0; h += 1; } } }
+    var pad = function (n, w) { var r = String(n); while (r.length < w) r = '0' + r; return r; };
+    return pad(h, 2) + ':' + pad(m, 2) + ':' + pad(secs, 2) + '.' + pad(ms, 3);
+  }
+
+  function compileTutorialVtt(manifest) {
+    var out = ['WEBVTT', ''];
+    if (!manifest || typeof manifest !== 'object') return out.join('\n');
+    var entries = [];
+    if (Array.isArray(manifest.timeline) && manifest.timeline.length) {
+      manifest.timeline.forEach(function (ev) {
+        if (!ev || typeof ev !== 'object') return;
+        entries.push({ start: Number(ev.startSec), end: Number(ev.endSec), text: ev.text });
+      });
+    } else if (Array.isArray(manifest.steps)) {
+      var cursor = 0;
+      manifest.steps.forEach(function (step) {
+        (Array.isArray(step && step.beats) ? step.beats : []).forEach(function (beat) {
+          var dur = Math.max(0.5, Number(beat && beat.seconds) || 1.5);
+          entries.push({ start: cursor, end: cursor + dur, text: beat && beat.text });
+          cursor += dur;
+        });
+      });
+    }
+    var n = 0;
+    entries.forEach(function (e) {
+      var rawText = stripCtl(e.text == null ? '' : e.text).replace(/[\r\n]+/g, ' ').replace(/-->/g, '->').trim();
+      var text = rawText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (!text || !Number.isFinite(e.start) || !Number.isFinite(e.end)) return;
+      var start = Math.max(0, e.start);
+      var end = e.end <= start ? start + 0.5 : e.end;
+      n += 1;
+      out.push(String(n));
+      out.push(_formatVttTs(start) + ' --> ' + _formatVttTs(end));
+      out.push(text);
+      out.push('');
+    });
+    return out.join('\n');
   }
 
   // ── Pipeline adapter — capture → narrate/drive → composite ───────────────
@@ -217,8 +271,9 @@ if (window.AlloModules && window.AlloModules.TutorialCompilerModule) { console.l
     }
     if (pipelineError) throw pipelineError;
     var compiledManifest = safeCopy(manifest, { actualSeconds: actualSeconds, timeline: timeline });
-    if (typeof deps.composite === 'function') return await deps.composite(videoBlob, compiledManifest);
-    return { ok: true, videoBlob: videoBlob, manifest: compiledManifest, timeline: timeline };
+    var vtt = compileTutorialVtt(compiledManifest);
+    if (typeof deps.composite === 'function') return await deps.composite(videoBlob, compiledManifest, { vtt: vtt });
+    return { ok: true, videoBlob: videoBlob, manifest: compiledManifest, timeline: timeline, vtt: vtt };
   }
 
   window.AlloModules = window.AlloModules || {};
@@ -226,6 +281,7 @@ if (window.AlloModules && window.AlloModules.TutorialCompilerModule) { console.l
     narrationForStep: narrationForStep,
     estimateNarrationSeconds: estimateNarrationSeconds,
     buildTutorialManifest: buildTutorialManifest,
+    compileTutorialVtt: compileTutorialVtt,
     compileTutorial: compileTutorial
   });
   window.AlloModules.TutorialCompilerModule = true;

@@ -295,6 +295,26 @@ function mtssCsv(dataset) {
   return lines.join('\r\n');
 }
 
+function mtssEscHtml(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function mtssHtml(dataset) {
+  const esc = mtssEscHtml;
+  const board = mtssBoard(dataset);
+  const cp = (dataset && dataset.cutpoints) || {};
+  const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+  const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+  const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+  const tierLabels = { 3: 'Tier 3 (Intensive Risk Band)', 2: 'Tier 2 (Targeted Risk Band)', 1: 'Tier 1 (Universal / Benchmark)' };
+  const sections = [3, 2, 1].map((tier) => {
+    const list = board.tiers[tier] || [];
+    const rows = list.map((r) => '<tr><td><strong>' + esc(r.code) + '</strong></td><td>' + esc(String(r.score)) + '</td></tr>').join('');
+    return '<section class="tier"><h2>' + esc(tierLabels[tier]) + ' (' + list.length + ')</h2><table><thead><tr><th>Student Code</th><th>Score</th></tr></thead><tbody>' + (rows || '<tr><td colspan="2">None in this band</td></tr>') + '</tbody></table></section>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>MTSS Screening Triage — ' + esc((dataset && dataset.label) || 'Report') + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 6px}h2{font-size:1rem;margin:16px 0 6px;color:#1e293b}.meta{font-size:12px;color:#475569;margin-bottom:12px}.tier{break-inside:avoid;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9;font-weight:700}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>MTSS Screening Triage Report</h1><p class="meta">Measure: <strong>' + esc((dataset && dataset.label) || '—') + '</strong> · Window: <strong>' + esc((dataset && dataset.window) || '—') + '</strong> · Cutpoints: T2=' + esc(cp.tier2Cut ?? '') + ', T3=' + esc(cp.tier3Cut ?? '') + ' (' + (cp.higherBetter ? 'higher is better' : 'lower is better') + ') · Total: ' + board.total + '</p>' + sections + '</main><footer>Suggested tiers are risk bands from ONE screener against locally entered cut scores — the MTSS team places students using multiple data sources. Computed locally in AlloFlow.</footer></body></html>';
+}
+
 function mtssDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {
     const safeName = String(filename || 'mtss.csv').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, '-');
@@ -326,22 +346,48 @@ function _ensureMtssTriageA11yCss() {
   if (document.getElementById(MTSS_TRIAGE_A11Y_CSS_ID)) return;
   const style = document.createElement('style');
   style.id = MTSS_TRIAGE_A11Y_CSS_ID;
+  const SC = '[data-mtss-triage="true"]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(', ');
   style.textContent = [
     '[data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
-    '[data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '[data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5 !important; outline-offset: 2px !important; }',
     '.theme-contrast [data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #ffff00 !important; outline-offset: 2px !important; }',
     '[data-mtss-triage="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #f8fafc) !important; color: var(--allo-rt-fg, #0f172a) !important; font-family: var(--allo-font-family, inherit); line-height: var(--allo-line-height, inherit); letter-spacing: var(--allo-letter-spacing, inherit); }',
     '[data-mtss-triage="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50, [data-mtss-triage="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '@media (forced-colors: active) {',
-    '  [data-mtss-triage="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-mtss-triage="true"] [role="dialog"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }',
+    '  [data-mtss-triage="true"] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }',
     '  [data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
     '}',
     '@media (prefers-reduced-motion: reduce) {',
     '  [data-mtss-triage="true"], [data-mtss-triage="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     '}',
+    '@media screen {',
+    `${RT} ${SC} [role="dialog"], ${RT} ${SC} :where(div, section, article, aside, header, footer, table, thead, tbody, tr, th, td, details, li):is([class*="bg-"], [style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-rose-7"]) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
+    `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, li, strong, small, th, td, summary, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }`,
+    `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`,
+    `${RT} ${SC} button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-slate-9"]):not([class*="bg-rose-7"]) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`,
+    `${RT} ${SC} button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-slate-9"]) { background: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }`,
+    `${on(DARK, ' [role="dialog"]')} { background: #0f172a !important; background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }`,
+    `${on(DARK, ' :where(div, section, article, aside, header, footer, table, thead, tbody, tr, th, td, details, li):is([class*="bg-"], [style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-rose-7"])')} { background: #1e293b !important; background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }`,
+    `${on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, th, td, summary, div):not(.text-white)')} { color: #f1f5f9 !important; }`,
+    `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+    `${on(DARK, ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-rose-7"])')} { background: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+    `${on(DARK, ' button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"])')} { background: #4338ca !important; color: #ffffff !important; border-color: #818cf8 !important; }`,
+    `${on(HC, ' [role="dialog"]')}, ${on(HC, ' :where(div, section, article, aside, header, footer, table, thead, tbody, tr, th, td, details, li):is([class*="bg-"], [style*="background"])')} { background: #000000 !important; background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }`,
+    `${on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, th, td, summary, div)')} { color: #ffffff !important; }`,
+    `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`,
+    `${on(HC, ' button')} { background: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
+    `${on(HC, ' button *')} { color: #ffff00 !important; }`,
+    `${on(HC, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
+    '}',
   ].join('\n');
   document.head.appendChild(style);
 }
+_ensureMtssTriageA11yCss();
 
 const MTSS_TIER_META = {
   1: { label: 'Tier 1 — at/above benchmark', cls: 'bg-green-50 border-green-300 text-green-900' },
@@ -714,6 +760,7 @@ function MtssTriagePanel(props) {
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
         u.onend = () => { speakingRef.current = false; if (mtssMountedRef.current) setIsSpeaking(false); };
         u.onerror = () => { speakingRef.current = false; if (mtssMountedRef.current) setIsSpeaking(false); };
         window.speechSynthesis.speak(u);
@@ -861,8 +908,14 @@ function MtssTriagePanel(props) {
                       )}
                       <button type="button" onClick={() => mtssDownload('mtss-' + (active.window || 'window').replace(/\s+/g, '-') + '.csv', 'text/csv;charset=utf-8', '\uFEFF' + mtssCsv(active), addToast, tt('mtss.export_toast', 'Export started — check your downloads.'), tt('mtss.export_failed', 'Export failed: '))}
                         className="min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"><span aria-hidden="true">⬇️</span> {tt('mtss.export_csv', 'CSV')}</button>
+                      <button type="button" data-mtss-export-html="true" onClick={() => mtssDownload('mtss-' + (active.window || 'window').replace(/\s+/g, '-') + '.html', 'text/html;charset=utf-8', mtssHtml(active), addToast, tt('mtss.export_toast', 'Export started — check your downloads.'), tt('mtss.export_failed', 'Export failed: '))}
+                        className="min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"><span aria-hidden="true">🖨️</span> {tt('mtss.export_html', 'HTML')}</button>
                       <button type="button"
                         onClick={() => {
+                          if (mtssVaultBackend().mode === 'locked') {
+                            addToast(tt('mtss.vault_locked', 'Unlock the Sensitive Workspace vault before deleting screening windows.'), 'warning');
+                            return;
+                          }
                           if (armDelete === active.id) {
                             datasetsDirtyRef.current = true;
                             setDatasets((l) => l.filter((x) => x.id !== active.id));
@@ -997,6 +1050,10 @@ function MtssTriagePanel(props) {
                       <button type="button"
                         aria-label={(armDelete === g.id ? tt('mtss.delete_confirm', 'Tap again to delete') : tt('mtss.delete', 'Delete')) + ' ' + String(g.name || '')}
                         onClick={() => {
+                          if (mtssVaultBackend().mode === 'locked') {
+                            addToast(tt('mtss.vault_locked', 'Unlock the Sensitive Workspace vault before deleting intervention groups.'), 'warning');
+                            return;
+                          }
                           if (armDelete === g.id) { groupsDirtyRef.current = true; setGroups((l) => l.filter((x) => x.id !== g.id)); setArmDelete(null); addToast(tt('mtss.group_deleted', 'Group deleted.'), 'info'); }
                           else { setArmDelete(g.id); mtssAnnounce(tt('mtss.delete_group_arm_announce', 'Activate delete again to permanently remove this group.')); }
                         }}

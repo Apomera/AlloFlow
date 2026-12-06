@@ -24,11 +24,44 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-learning-web-a11y-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-learning-web-a11y-css';
+    var SC = '.learning-web-explorer';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + suf; }).join(', '); };
+    var RT_PALETTES = [
+      ['warm', '#fff3e8', '#fff8f0', '#2c241b', '#d9b99b'],
+      ['sepia', '#f3eadf', '#faf4ea', '#2d2219', '#c9b49a'],
+      ['blue', '#eff6ff', '#f8fbff', '#0f172a', '#93c5fd'],
+      ['green', '#f0fdf4', '#f7fee7', '#052e16', '#86efac'],
+      ['rose', '#fff1f2', '#fff7f8', '#3b0a1a', '#fda4af'],
+      ['dyslexia', '#faf4e4', '#fffdf5', '#1c1917', '#d6c7a1'],
+      ['dim', '#c2c8cf', '#d7dbe0', '#000000', '#64748b']
+    ];
+    var rtRules = RT_PALETTES.map(function (p) {
+      var sel = 'html[data-reading-theme="' + p[0] + '"] body ' + SC;
+      return sel + ', ' + sel + ' :where(section,div,aside,header,table,thead,tbody,tr,th,td)[style*="background"] { background-color: ' + p[1] + ' !important; color: ' + p[3] + ' !important; border-color: ' + p[4] + ' !important; }\n' +
+        sel + ' :where(h1,h2,h3,h4,p,span,label,th,td,dt,dd,li,strong,small) { color: ' + p[3] + ' !important; }\n' +
+        sel + ' :where(button,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { background-color: ' + p[2] + ' !important; color: ' + p[3] + ' !important; border-color: ' + p[4] + ' !important; }';
+    }).join('\n');
     st.textContent = [
-      '.learning-web-explorer :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
-      '.learning-web-explorer :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }',
-      '@media (forced-colors: active) { .learning-web-explorer :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-      '@media (prefers-reduced-motion: reduce) { .learning-web-explorer * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }'
+      SC + ' :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
+      SC + ' :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }',
+      '@media (forced-colors: active) { ' + SC + ' :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } ' + SC + ' button, ' + SC + ' input, ' + SC + ' select, ' + SC + ' table, ' + SC + ' th, ' + SC + ' td { border-color: CanvasText !important; } }',
+      '@media (prefers-reduced-motion: reduce) { ' + SC + ' * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
+      '@media screen {',
+      rtRules,
+      on(DARK, '') + ' { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
+      on(DARK, ' :where(section,div,aside,header,table,thead,tbody,tr,th,td)[style*="background"]') + ' { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      on(DARK, ' :where(h1,h2,h3,h4,p,span,label,th,td,dt,dd,li,strong,small)') + ' { color: #f1f5f9 !important; }',
+      on(DARK, ' :where(button,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button[aria-pressed="true"], ' + on(DARK, ' button[aria-selected="true"]')) + ' { background-color: #312e81 !important; color: #e0e7ff !important; border-color: #818cf8 !important; }',
+      on(HC, '') + ', ' + on(HC, ' :where(section,div,aside,header,table,thead,tbody,tr,th,td)[style*="background"]') + ' { background-color: #000000 !important; color: #ffffff !important; border-color: #ffff00 !important; }',
+      on(HC, ' :where(h1,h2,h3,h4,p,span,label,th,td,dt,dd,li,strong,small)') + ' { color: #ffffff !important; }',
+      on(HC, ' :where(button,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button[aria-pressed="true"], ' + on(HC, ' button[aria-selected="true"]')) + ' { box-shadow: inset 0 0 0 2px #ffff00 !important; }',
+      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
     ].join('\n');
     document.head.appendChild(st);
   })();

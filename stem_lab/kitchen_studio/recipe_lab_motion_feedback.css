@@ -15,3 +15,36 @@
 @media(forced-colors:active){.kitchen-gesture-coach[data-mode="receipt"],.kitchen-gesture-coach[data-mode="receipt"][data-outcome]{background:Canvas;color:CanvasText;border-color:CanvasText}.kitchen-gesture-coach[data-mode="receipt"] .gesture-clock,.kitchen-gesture-coach[data-mode="receipt"][data-outcome] .gesture-clock,.kitchen-gesture-coach[data-mode="receipt"] #gestureDetail{color:CanvasText}.kitchen-gesture-coach[data-mode="receipt"][data-outcome="completed"]{border-left-style:double}}
 @media(prefers-reduced-motion:reduce){.kitchen-gesture-coach[data-mode="receipt"],.kitchen-gesture-coach[data-mode="receipt"] *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{.kitchen-gesture-coach[data-mode="receipt"]{display:none}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-gesture-coach[data-mode="receipt"] {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-gesture-coach[data-mode="receipt"] :is(.gesture-clock, #gestureDetail) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-gesture-coach[data-mode="receipt"][data-outcome="stopped"], .kitchen-gesture-coach[data-mode="receipt"][data-outcome="kept"]) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-gesture-coach[data-mode="receipt"][data-outcome="kept"] {
+  border-left-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-gesture-coach[data-mode="receipt"][data-outcome="unfinished"] {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-gesture-coach[data-mode="receipt"][data-outcome="unfinished"] :is(.gesture-clock, #gestureDetail) {
+  color: var(--ks-warn-ink);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-gesture-coach[data-mode="receipt"] {
+  border-width: 2px;
+  border-left-width: 5px;
+}
+@media (prefers-contrast: more) {
+  .kitchen-gesture-coach[data-mode="receipt"] { border-width: 2px; border-left-width: 5px; }
+}

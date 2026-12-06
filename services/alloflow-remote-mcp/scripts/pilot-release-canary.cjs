@@ -23,12 +23,12 @@ const EXPECTED = Object.freeze({
   checkpointEngineAbi: 1,
 });
 
-async function expectedRunnerForModel(model) {
+async function expectedRunnerForModel(model, fallbackModel) {
   return {
     service: RUNNER_RELEASE_CONTRACT.service,
     version: RUNNER_RELEASE_CONTRACT.version,
     protocol: RUNNER_RELEASE_CONTRACT.protocol,
-    build: await expectedRunnerBuildForModel(model),
+    build: await expectedRunnerBuildForModel(model, fallbackModel),
   };
 }
 
@@ -259,6 +259,7 @@ async function main(argv) {
   }
   const expectedRunner = await expectedRunnerForModel(
     config.vars.GEMINI_MODEL,
+    config.vars.GEMINI_FALLBACK_MODEL || config.vars.GEMINI_MODEL,
   );
   const payload = await runReleaseCanary({
     origin: config.vars.PUBLIC_ORIGIN,

@@ -62,3 +62,33 @@ body.is-running { overflow: hidden; }
 @media (min-width: 40rem) {
   .run-said { flex: 0 1 auto; order: 0; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .opener, .opener *, .run, .run * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .drop, .found, .open-shelf, .open-progress, .shelf-row, .progress-row, .run-bar {
+    border-color: CanvasText;
+  }
+  .drop-over {
+    background: Canvas;
+    color: CanvasText;
+    border-color: Highlight;
+  }
+  .run-close.is-confirming {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .run-bar :focus-visible,
+  .opener :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

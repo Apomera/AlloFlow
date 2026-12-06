@@ -108,9 +108,41 @@ function _ensureBrandProfileEditorA11yCss() {
     '[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #ffffff) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit)}' +
     '[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white:not([data-brand-preview="true"]){background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
     '@media (forced-colors: active){[data-brand-profile-editor="true"][role="dialog"],[data-brand-profile-editor="true"][role="alertdialog"]{border:2px solid CanvasText !important}[data-brand-profile-editor="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
-    '@media (prefers-reduced-motion: reduce){[data-brand-profile-editor="true"],[data-brand-profile-editor="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    '@media (prefers-reduced-motion: reduce){[data-brand-profile-editor="true"],[data-brand-profile-editor="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '@media screen{' +
+    '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-brand-profile-editor="true"]{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
+    '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] :where(div,section,aside,header,footer,p,span,label)[class*="bg-"]:not([data-brand-preview="true"]):not([data-brand-preview="true"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
+    '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] :where(h1,h2,h3,h4,p,span,label,li,div):not([data-brand-preview="true"]):not([data-brand-preview="true"] *):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]){color:var(--allo-rt-fg,#1f2937)!important}' +
+    '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] :where(input:not([type="color"]),select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-brand-profile-editor="true"]{background-color:#0f172a!important;color:#f1f5f9!important;border:1px solid #334155!important}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-brand-profile-editor="true"] :where(div,section,aside,header,footer,p,span,label)[class*="bg-"]:not([data-brand-preview="true"]):not([data-brand-preview="true"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]){background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#334155!important}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-brand-profile-editor="true"] :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-indigo-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-amber-"],[class*="text-red-"]):not([data-brand-preview="true"]):not([data-brand-preview="true"] *):not(.text-white){color:#e2e8f0!important}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-brand-profile-editor="true"] :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"])){background-color:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-brand-profile-editor="true"] :where(input:not([type="color"]),select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-brand-profile-editor="true"] a:not([data-brand-preview="true"] *){color:#93c5fd!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-brand-profile-editor="true"]{background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] :where(div,section,aside,header,footer,p,span,label)[class*="bg-"]:not([data-brand-preview="true"]):not([data-brand-preview="true"] *){background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] :where(h1,h2,h3,h4,p,span,label,li,div):not([data-brand-preview="true"]):not([data-brand-preview="true"] *){color:#ffffff!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] button{background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] button *{color:#ffff00!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-blue-6"],[class*="bg-blue-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-blue-6"],[class*="bg-blue-7"]) *{color:#000000!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] :where(input:not([type="color"]),select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"]{background-color:var(--bp-bg,#ffffff)!important;background-image:none!important;color:var(--bp-body,#1f2937)!important;border-color:var(--bp-card-border,#cbd5e1)!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-header="true"]{background-color:var(--bp-heading,#1e3a8a)!important;color:var(--bp-bg,#ffffff)!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-header="true"] *{color:var(--bp-bg,#ffffff)!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-inner="true"]{background-color:var(--bp-bg,#ffffff)!important;color:var(--bp-body,#1f2937)!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-heading="true"]{color:var(--bp-heading,#1e3a8a)!important;background-color:transparent!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-body="true"]{color:var(--bp-body,#1f2937)!important;background-color:transparent!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-body="true"] > span{color:var(--bp-accent,#2563eb)!important;background-color:transparent!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-card="true"]{background-color:var(--bp-card-bg,#f8fafc)!important;border-color:var(--bp-card-border,#cbd5e1)!important;color:var(--bp-body,#1f2937)!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-card="true"] *{color:var(--bp-body,#1f2937)!important;background-color:transparent!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-footer="true"]{background-color:var(--bp-bg,#ffffff)!important;border-top-color:var(--bp-card-border,#cbd5e1)!important;color:var(--bp-body,#1f2937)!important}' +
+    'html body [data-brand-profile-editor="true"] [data-brand-preview="true"] [data-bp-footer="true"] *{color:var(--bp-body,#1f2937)!important;background-color:transparent!important}' +
+    '}';
   document.head.appendChild(style);
 }
+try { _ensureBrandProfileEditorA11yCss(); } catch (_) {}
 
 function BrandProfileEditor(props) {
   React.useEffect(function () { _ensureBrandProfileEditorA11yCss(); }, []);
@@ -872,22 +904,22 @@ function BrandProfileEditor(props) {
           <aside aria-label={t('brand.preview_panel', 'Live brand preview')} className="w-full lg:w-72 shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col">
             <div className="flex-1 overflow-y-auto p-3">
               <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.preview', 'Preview')}</span>
-              <div data-brand-preview="true" data-help-key="brand_editor_preview" className="mt-1 rounded-lg overflow-hidden border border-slate-200" style={{ background: c.bg, fontFamily: bodyFont }}>
+              <div data-brand-preview="true" data-help-key="brand_editor_preview" className="mt-1 rounded-lg overflow-hidden border border-slate-200" style={{ background: c.bg, fontFamily: bodyFont, '--bp-bg': c.bg, '--bp-heading': c.heading, '--bp-body': c.body, '--bp-accent': c.accent, '--bp-card-bg': c.cardBg, '--bp-card-border': c.cardBorder }}>
                 {(draft.header.text || (draft.header.showLogo && draft.logo && safeRasterLogoSrc(draft.logo.src))) && (
-                  <div style={{ background: c.heading, color: c.bg, padding: '8px 10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div data-bp-header="true" style={{ background: c.heading, color: c.bg, padding: '8px 10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {draft.header.showLogo && draft.logo && safeRasterLogoSrc(draft.logo.src) && <img src={safeRasterLogoSrc(draft.logo.src)} alt={draft.logo.alt || ''} style={{ maxHeight: '24px', width: 'auto' }} />}
                     <span style={{ fontSize: '12px', fontWeight: 700 }}>{draft.header.text}</span>
                   </div>
                 )}
-                <div style={{ padding: '10px' }}>
-                  <div style={{ color: c.heading, fontFamily: headingFont, fontWeight: 800, fontSize: '15px' }}>{t('brand.preview_heading', 'Sample Heading')}</div>
-                  <p style={{ color: c.body, fontSize: '12px', margin: '4px 0' }}>{t('brand.preview_body', 'Body text shows how readable your colors are.')} <span style={{ color: c.accent, textDecoration: 'underline' }}>{t('brand.preview_link', 'a link')}</span>.</p>
-                  <div style={{ background: c.cardBg, border: '1px solid ' + c.cardBorder, borderRadius: '6px', padding: '6px', marginTop: '4px' }}>
+                <div data-bp-inner="true" style={{ padding: '10px' }}>
+                  <div data-bp-heading="true" style={{ color: c.heading, fontFamily: headingFont, fontWeight: 800, fontSize: '15px' }}>{t('brand.preview_heading', 'Sample Heading')}</div>
+                  <p data-bp-body="true" style={{ color: c.body, fontSize: '12px', margin: '4px 0' }}>{t('brand.preview_body', 'Body text shows how readable your colors are.')} <span style={{ color: c.accent, textDecoration: 'underline' }}>{t('brand.preview_link', 'a link')}</span>.</p>
+                  <div data-bp-card="true" style={{ background: c.cardBg, border: '1px solid ' + c.cardBorder, borderRadius: '6px', padding: '6px', marginTop: '4px' }}>
                     <span style={{ color: c.body, fontSize: '12px' }}>{t('brand.preview_card', 'A card / callout box.')}</span>
                   </div>
                 </div>
                 {(draft.footer.text || draft.footer.showPageNumber) && (
-                  <div style={{ borderTop: '1px solid ' + c.cardBorder, color: c.body, padding: '6px 10px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                  <div data-bp-footer="true" style={{ borderTop: '1px solid ' + c.cardBorder, color: c.body, padding: '6px 10px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
                     <span>{draft.footer.text}</span>{draft.footer.showPageNumber && <span>{t('brand.preview_page', 'Page 1')}</span>}
                   </div>
                 )}

@@ -196,10 +196,10 @@
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).forEach(function (term) {
-      if (term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var t = String(term || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (!t || t === '__proto__' || t === 'constructor' || t === 'prototype') return;
       var entry = raw[term];
-      if (!t || !entry || typeof entry !== 'object') return;
+      if (!entry || typeof entry !== 'object') return;
       var map = {};
       Object.keys(entry).forEach(function (lc) {
         var code = String(lc || '').trim().toLowerCase();
@@ -898,14 +898,15 @@
     return id;
   }
 
-  function currentPool() {
+  function currentPool(picsOverride) {
     var modeId = modeSelect ? modeSelect.value : 'confusable_letters';
     var customVal = customInput ? customInput.value.trim() : '';
+    var pics = picsOverride !== undefined ? picsOverride : pictures;
     if (customVal && runnerCore) {
-      var parsed = runnerCore.parseCustomSymbols(customVal, pictures);
+      var parsed = runnerCore.parseCustomSymbols(customVal, pics);
       if (parsed.length >= 2) return parsed;
     }
-    return runnerCore ? runnerCore.buildModePool(modeId, customVal, pictures) : [];
+    return runnerCore ? runnerCore.buildModePool(modeId, customVal, pics) : [];
   }
 
   function creditFor(setName) {
@@ -1291,7 +1292,9 @@
         : pool.slice(0, Math.min(3, Math.max(1, pool.length - 3))).map(function (p) { return p.answer; });
     }
     var resolvedMode = customVal ? 'custom' : modeId;
-    var pool = currentPool();
+    var liveIsCheck = packetModeValue() === 'check';
+    var livePics = liveIsCheck ? {} : pictures;
+    var pool = currentPool(livePics);
     activeRunner = runnerCore.mountRunner(liveHost, {
       modeId: resolvedMode,
       customSymbols: customVal || undefined,
@@ -1302,7 +1305,7 @@
       enableVoice: false,
       voiceEnabled: false,
       focusAnswers: focus,
-      pictures: pictures,
+      pictures: livePics,
       phonemeAudio: phonemeAudio,
       letterAudio: letterAudio,
       wordAudio: mergedWordAudio(wordAudio),
@@ -1796,6 +1799,13 @@
   var preparedSig = '';
 
   function currentBuildSig() {
+    var picSig = Object.keys(pictures).sort().map(function (k) {
+      var p = pictures[k];
+      var s = p && typeof p.src === 'string' ? p.src : '';
+      return k + ':' + s.length + ':' + s.slice(-16);
+    }).join(',');
+    var qrOn = !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn());
+    var qrKey = ($('f-qr-key') && typeof $('f-qr-key').value === 'string') ? $('f-qr-key').value.trim() : '';
     return [
       modeSelect ? modeSelect.value : '',
       customInput ? customInput.value.trim() : '',
@@ -1812,7 +1822,9 @@
       stationModeCheck ? !!stationModeCheck.checked : false,
       selectedHomeLangs.join(','),
       formatGlossaryText(activeGlossaryObj()),
-      Object.keys(pictures).sort().join(','),
+      picSig,
+      qrOn ? 'qr1' : 'qr0',
+      qrKey,
       Object.keys(myWordAudio).sort().join(','),
     ].join('\x1f');
   }
@@ -2021,6 +2033,47 @@
     return '#000000';
   }
 
+  var SR_BILINGUAL_FALLBACK = {
+    es: { dir: 'ltr', heading: 'Instrucciones (Espa\u00f1ol)', text: 'Avanza fila por fila de izquierda a derecha y nombra o escribe cada s\u00edmbolo con claridad a un ritmo constante.' },
+    pt: { dir: 'ltr', heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Siga cada linha da esquerda para a direita e diga ou escreva cada s\u00edmbolo com clareza em ritmo constante.' },
+    fr: { dir: 'ltr', heading: 'Consignes (Fran\u00e7ais)', text: 'Avance ligne par ligne de gauche \u00e0 droite et nomme ou \u00e9cris chaque symbole clairement \u00e0 un rythme r\u00e9gulier.' },
+    ar: { dir: 'rtl', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u062a\u062d\u0631\u0651\u0643 \u0639\u0628\u0631 \u0643\u0644 \u0635\u0641 \u0645\u0646 \u0627\u0644\u064a\u0633\u0627\u0631 \u0625\u0644\u0649 \u0627\u0644\u064a\u0645\u064a\u0646 \u0648\u0627\u0646\u0637\u0642 \u0623\u0648 \u0627\u0643\u062a\u0628 \u0643\u0644 \u0631\u0645\u0632 \u0628\u0648\u0636\u0648\u062d \u0648\u0628\u0648\u062a\u064a\u0631\u0629 \u062b\u0627\u0628\u062a\u0629.' },
+    vi: { dir: 'ltr', heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: '\u0110i theo t\u1eebng h\u00e0ng t\u1eeb tr\u00e1i sang ph\u1ea3i v\u00e0 \u0111\u1ecdc ho\u1eb7c vi\u1ebft r\u00f5 t\u1eebng k\u00fd hi\u1ec7u v\u1edbi nh\u1ecbp \u0111\u1ed9 \u1ed5n \u0111\u1ecbnh.' },
+    zh: { dir: 'ltr', heading: '\u7b26\u53f7\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4ece\u5de6\u5230\u53f3\u9010\u884c\u8fdb\u884c\uff0c\u4ee5\u7a33\u5b9a\u8282\u594f\u6e05\u6670\u5730\u8bfb\u51fa\u6216\u5199\u51fa\u6bcf\u4e2a\u7b26\u53f7\u3002' },
+    so: { dir: 'ltr', heading: 'Tilmaamaha (Soomaali)', text: 'Safka kasta bidix ilaa midig u raac oo si cad oo joogto ah u sheeg ama u qor calaamad kasta.' },
+    ht: { dir: 'ltr', heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak liy soti ag\u00f2ch ale adwat epi nonmen oswa ekri chak senb\u00f2l kl\u00e8 ak yon ritm regilye.' },
+    sw: { dir: 'ltr', heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila mstari kutoka kushoto kwenda kulia na taja au andika kila alama kwa uwazi na kwa kasi ya kawaida.' },
+    fa: { dir: 'rtl', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0631 \u0647\u0631 \u0631\u062f\u06cc\u0641 \u0627\u0632 \u0686\u067e \u0628\u0647 \u0631\u0627\u0633\u062a \u062d\u0631\u06a9\u062a \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0646\u0645\u0627\u062f \u0631\u0627 \u0628\u0627 \u0631\u0648\u0646\u062f \u062b\u0627\u0628\u062a \u0648 \u0648\u0627\u0636\u062d \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' },
+  };
+
+  function srHtmlEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function srBilingualDirectionPacks(langs) {
+    var codes = cleanHomeLanguages(langs).slice(0, 2);
+    var modPacks = (root.AlloPacketStationBilingual && root.AlloPacketStationBilingual.LANGUAGES) || {};
+    var out = [];
+    for (var i = 0; i < codes.length; i++) {
+      var code = codes[i];
+      var fb = SR_BILINGUAL_FALLBACK[code];
+      if (!fb) continue;
+      var mp = modPacks[code] || null;
+      var str = mp && mp.strings ? mp.strings : null;
+      out.push({
+        code: code,
+        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa') ? 'rtl' : 'ltr'),
+        directionsHeading: (str && str.directions_heading) || fb.heading,
+        directionsText: fb.text || (str && str.intro) || '',
+      });
+    }
+    return out;
+  }
+
   function applySrPrintStyling(rawHtml, overrides, sheetKind) {
     if (!rawHtml) return '';
     var opts = getPrintOpts(overrides);
@@ -2034,6 +2087,10 @@
         .replace(/#[0-9a-fA-F]{3,8}\b/g, monochromeStyleHex);
       return '<style>\n' + pageRule + '\n'
         + 'body{font-family:' + opts.font.css + ';color:#000000;background:#ffffff;' + extraSpacing + '}\n'
+        + '.ws-bilingual-box{margin:8px 0 10px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}\n'
+        + '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}\n'
+        + '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:0.92em;color:#000000}\n'
+        + '.ws-bilingual-text{margin:0;font-size:0.92em;color:#000000}\n'
         + '.paper-glossary{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}\n'
         + '.paper-glossary-head{margin:0 0 4px;font-weight:700;font-size:0.92em}\n'
         + '.paper-glossary-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:0.9em}\n'
@@ -2044,14 +2101,24 @@
         + '.paper-examples-item{margin:0 0 4px;break-inside:avoid}\n'
         + mono.trim() + '\n</style>';
     });
-    out = out.replace(/<body>/i, '<body data-font="' + opts.fontId + '" data-page-size="' + opts.pageSize + '">');
     var o = overrides && typeof overrides === 'object' ? overrides : {};
-    var isCheckPrint = o.mode === 'check' || o.mode === 'probe' || packetModeValue() === 'check';
+    var srLangs = cleanHomeLanguages(Array.isArray(o.homeLanguages) ? o.homeLanguages : (o.bilingualLang ? [o.bilingualLang] : selectedHomeLangs));
+    var srBiPacks = srBilingualDirectionPacks(srLangs);
+    out = out.replace(/<body>/i, '<body data-font="' + opts.fontId + '" data-page-size="' + opts.pageSize + '"' + (srBiPacks.length ? (' data-bilingual-lang="' + srHtmlEsc(srBiPacks[0].code) + '"') : '') + '>');
+    var isCheckPrint = o.mode !== undefined
+      ? (o.mode === 'check' || o.mode === 'probe')
+      : (packetModeValue() === 'check');
     var srGloss = !isCheckPrint ? cleanGlossaryObj(o.bilingualGlossary || activeGlossaryObj()) : {};
     var injectBlocks = [];
+    srBiPacks.forEach(function (pack) {
+      injectBlocks.push('<div class="ws-bilingual-box" lang="' + srHtmlEsc(pack.code) + '" dir="' + srHtmlEsc(pack.dir) + '" data-bilingual-lang="' + srHtmlEsc(pack.code) + '">'
+        + '<p class="ws-bilingual-head">' + srHtmlEsc(pack.directionsHeading) + '</p>'
+        + '<p class="ws-bilingual-text">' + srHtmlEsc(pack.directionsText) + '</p>'
+        + '</div>');
+    });
     if (Object.keys(srGloss).length && root.AlloPacketHandoff && typeof root.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
       var glossHtml = root.AlloPacketHandoff.renderPaperGlossaryHtml(srGloss, {
-        homeLanguages: cleanHomeLanguages(o.homeLanguages || selectedHomeLangs),
+        homeLanguages: srLangs,
       });
       if (glossHtml) injectBlocks.push(glossHtml);
     }
@@ -2086,13 +2153,15 @@
 
   function buildPrintableRanHtml(overrides) {
     if (!runnerCore || typeof runnerCore.buildPrintableRanSheetHtml !== 'function') return '';
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var isCheckSheet = o.mode !== undefined ? (o.mode === 'check' || o.mode === 'probe') : (packetModeValue() === 'check');
     var modeId = modeSelect ? modeSelect.value : 'confusable_letters';
     var customVal = customInput ? customInput.value.trim() : '';
     var titleText = titleInput && titleInput.value.trim() ? titleInput.value.trim() : 'Rapid Naming 5x8 Matrix';
     var raw = runnerCore.buildPrintableRanSheetHtml({
       modeId: customVal ? 'custom' : modeId,
       customSymbols: customVal || undefined,
-      pictures: pictures,
+      pictures: isCheckSheet ? {} : pictures,
       title: titleText,
     });
     return applySrPrintStyling(raw, overrides, 'ran');
@@ -2100,13 +2169,15 @@
 
   function buildPrintableCardsHtml(overrides) {
     if (!runnerCore || typeof runnerCore.buildPrintableSymbolCardsHtml !== 'function') return '';
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var isCheckSheet = o.mode !== undefined ? (o.mode === 'check' || o.mode === 'probe') : (packetModeValue() === 'check');
     var modeId = modeSelect ? modeSelect.value : 'confusable_letters';
     var customVal = customInput ? customInput.value.trim() : '';
     var titleText = titleInput && titleInput.value.trim() ? titleInput.value.trim() : 'Symbol Runner Flashcards';
     var raw = runnerCore.buildPrintableSymbolCardsHtml({
       modeId: customVal ? 'custom' : modeId,
       customSymbols: customVal || undefined,
-      pictures: pictures,
+      pictures: isCheckSheet ? {} : pictures,
       title: titleText,
     });
     return applySrPrintStyling(raw, overrides, 'cards');
@@ -2114,13 +2185,15 @@
 
   function buildPrintableCccHtml(overrides) {
     if (!runnerCore || typeof runnerCore.buildPrintableCccSheetHtml !== 'function') return '';
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var isCheckSheet = o.mode !== undefined ? (o.mode === 'check' || o.mode === 'probe') : (packetModeValue() === 'check');
     var modeId = modeSelect ? modeSelect.value : 'confusable_letters';
     var customVal = customInput ? customInput.value.trim() : '';
     var titleText = titleInput && titleInput.value.trim() ? titleInput.value.trim() : 'Symbol Runner Cover, Copy, Compare';
     var raw = runnerCore.buildPrintableCccSheetHtml({
       modeId: customVal ? 'custom' : modeId,
       customSymbols: customVal || undefined,
-      pictures: pictures,
+      pictures: isCheckSheet ? {} : pictures,
       title: titleText,
     });
     return applySrPrintStyling(raw, overrides, 'ccc');
@@ -2166,22 +2239,27 @@
     if (!doc || typeof doc.createElement !== 'function') return Promise.resolve(false);
     lazyDocxPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyDocxPromises[file];
+        if (!ok) {
+          delete lazyDocxPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = doc.querySelector && doc.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof root.setTimeout === 'function') root.setTimeout(finish, 4000);
           return;
         }
-        var sc = doc.createElement('script');
+        sc = doc.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -2215,7 +2293,12 @@
 
   function buildSymbolRunnerDocxPayload(overrides) {
     if (!runnerCore) return null;
-    var pool = currentPool();
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var isCheckDocx = o.mode !== undefined
+      ? (o.mode === 'check' || o.mode === 'probe')
+      : (packetModeValue() === 'check');
+    var docxPics = isCheckDocx ? {} : pictures;
+    var pool = currentPool(docxPics);
     if (!pool.length) return null;
     var opts = getPrintOpts(overrides);
     var modeId = modeSelect ? modeSelect.value : 'confusable_letters';
@@ -2227,15 +2310,14 @@
       ? runnerCore.createScheduler({
           modeId: resolvedMode,
           customSymbols: customVal || undefined,
-          pictures: pictures,
+          pictures: docxPics,
           count: 40,
           seed: 'ran-print-' + resolvedMode,
         })
       : null;
     var ranItems = sch && typeof sch.peekQueue === 'function' ? sch.peekQueue().slice(0, 40) : [];
-    var o = overrides && typeof overrides === 'object' ? overrides : {};
-    var isCheckDocx = o.mode === 'check' || o.mode === 'probe' || packetModeValue() === 'check';
     var srDocxGloss = !isCheckDocx ? cleanGlossaryObj(o.bilingualGlossary || activeGlossaryObj()) : {};
+    var srDocxLangs = cleanHomeLanguages(Array.isArray(o.homeLanguages) ? o.homeLanguages : (o.bilingualLang ? [o.bilingualLang] : selectedHomeLangs));
     return {
       title: titleText,
       mode: resolvedMode,
@@ -2244,7 +2326,8 @@
       directions: (modeObj && modeObj.description) ? ('Name across each row from left to right as accurately and smoothly as you can. Rule: ' + modeObj.description) : undefined,
       items: pool,
       ranItems: ranItems,
-      homeLanguages: cleanHomeLanguages(o.homeLanguages || selectedHomeLangs),
+      homeLanguages: srDocxLangs,
+      bilingualLang: srDocxLangs[0] || undefined,
       bilingualGlossary: Object.keys(srDocxGloss).length ? srDocxGloss : undefined,
       workedExamples: isCheckDocx ? undefined : srWorkedExamplesForSheet('ran').concat([srWorkedExamplesForSheet('ccc')[0]]),
       fontFamily: opts.font.docx,
@@ -2277,7 +2360,7 @@
       return prep.then(function (readyModel) {
         var res = docxLib.buildSymbolRunnerDocx(readyModel, {
           zip: root.AlloPacketZip,
-          filename: slug(payload.title, 'symbol-runner') + '-practice.docx',
+          filename: slug(payload.title, 'symbol-runner') + (payload.packetMode === 'check' ? '-check.docx' : '-practice.docx'),
           fontFamily: opts.font.docx,
           pageSize: opts.pageSize,
         });
@@ -2362,12 +2445,40 @@
       var interactiveHtml = results[0];
       var docxEntry = results[1];
       var cardsHtml = buildPrintableCardsHtml(overrides);
+      var ranHtml = typeof buildPrintableRanHtml === 'function' ? buildPrintableRanHtml(overrides) : '';
+      var cccHtml = typeof buildPrintableCccHtml === 'function' ? buildPrintableCccHtml(overrides) : '';
       var zip = root.AlloPacketZip.create();
       var enc = typeof root.TextEncoder === 'function' ? new root.TextEncoder() : null;
+      var bundleFiles = [
+        { name: '01-Interactive-Packet.html', role: 'Student digital', note: 'Offline interactive Symbol Runner packet (open in any browser)' },
+        { name: '02-Symbol-Cards-Printable.html', role: 'Student paper', note: 'Cut-and-fold flashcards (.html)' },
+      ];
       zip.add('01-Interactive-Packet.html', enc ? enc.encode(interactiveHtml) : interactiveHtml);
       zip.add('02-Symbol-Cards-Printable.html', enc ? enc.encode(cardsHtml) : cardsHtml);
       if (docxEntry && docxEntry.bytes) {
         zip.add(docxEntry.name, docxEntry.bytes);
+        bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word RAN grid, flashcards, CCC sheet & key (.docx)' });
+      }
+      if (ranHtml) {
+        zip.add('04-RAN-Matrix.html', enc ? enc.encode(ranHtml) : ranHtml);
+        bundleFiles.push({ name: '04-RAN-Matrix.html', role: 'Student paper', note: 'Printable 5x8 Rapid Naming (RAN) matrix sheet' });
+      }
+      if (cccHtml) {
+        zip.add('05-Cover-Copy-Compare.html', enc ? enc.encode(cccHtml) : cccHtml);
+        bundleFiles.push({ name: '05-Cover-Copy-Compare.html', role: 'Student paper', note: 'Printable Cover, Copy, Compare (CCC) fluency sheet' });
+      }
+      if (root.AlloPacketHandoff && typeof root.AlloPacketHandoff.buildBundleReadme === 'function') {
+        var readmeTxt = root.AlloPacketHandoff.buildBundleReadme({
+          title: payload.title || 'Symbol Runner',
+          maker: 'Symbol Runner Fluency Maker',
+          mode: payload.packetMode || 'practice',
+          fontFamily: opts.font.docx,
+          pageSize: opts.pageSize,
+          homeLanguages: payload.homeLanguages || opts.bilingualLang,
+          stationMode: !!(stationModeCheck && stationModeCheck.checked),
+          files: bundleFiles,
+        });
+        zip.add('00-README.txt', enc ? enc.encode(readmeTxt) : readmeTxt);
       }
       var zipParts = zip.finish();
       var zipName = slug(payload.title, 'symbol-runner') + '-classroom-bundle.zip';
@@ -2484,7 +2595,7 @@
       rehearsalCheck.checked = !!back.rehearsal && nextPacketMode !== 'check';
     }
     if (includeAudioCheck) {
-      includeAudioCheck.checked = typeof back.includeAudio === 'boolean' ? back.includeAudio : true;
+      includeAudioCheck.checked = nextPacketMode === 'check' ? false : (typeof back.includeAudio === 'boolean' ? back.includeAudio : true);
     }
     if (audioModeSelect) {
       audioModeSelect.value = back.audioMode === 'name' || back.audioMode === 'sound' ? back.audioMode : 'auto';
@@ -2531,6 +2642,8 @@
         }
       });
     }
+    drawCustomChips();
+    choicesChanged();
     syncPacketModeUi();
     drawModeLine();
     if (!titleEdited) syncAutoTitle(true);
@@ -2553,16 +2666,28 @@
         if ((clean === 'lnf' || clean === 'ran') && measures.indexOf(clean) < 0) measures.push(clean);
       });
     }
+    var singleMeasure = String(draft.measure || '').trim().toLowerCase();
+    if ((singleMeasure === 'lnf' || singleMeasure === 'ran') && measures.indexOf(singleMeasure) < 0) {
+      measures.push(singleMeasure);
+    }
     var hasLnf = measures.indexOf('lnf') >= 0;
     var hasRan = measures.indexOf('ran') >= 0;
     var targetPreset = hasRan ? 'ras_switch'
       : hasLnf ? 'letters_lower'
       : (String(draft.mode || '').trim().toLowerCase() === 'ran' ? 'ras_switch' : 'letters_lower');
 
+    var cleanMissed = [];
+    if (Array.isArray(draft.missedItems)) {
+      draft.missedItems.forEach(function (it) {
+        var s = String(typeof it === 'string' ? it : (it && (it.item || it.label || it.letter || it.word || '')) || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+        if (s && cleanMissed.indexOf(s) < 0 && cleanMissed.length < 24) cleanMissed.push(s);
+      });
+    }
+
     var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
     if (pmPractice) pmPractice.checked = true;
     if (modeSelect) modeSelect.value = targetPreset;
-    if (customInput) customInput.value = '';
+    if (customInput) customInput.value = cleanMissed.length ? cleanMissed.join(', ').slice(0, 200) : '';
 
     var cleanTitle = typeof draft.title === 'string' ? draft.title.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
     if (!cleanTitle) {
@@ -2601,6 +2726,8 @@
       }
     }
 
+    drawCustomChips();
+    choicesChanged();
     syncPacketModeUi();
     drawModeLine();
     markChoices();
@@ -3119,6 +3246,8 @@
     var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
     if (pmPractice) pmPractice.checked = true;
     if (rehearsalCheck) rehearsalCheck.checked = true;
+    drawCustomChips();
+    choicesChanged();
     syncPacketModeUi();
     drawModeLine();
     syncAutoTitle(false);
@@ -3192,6 +3321,8 @@
     if (rehearsalCheck) rehearsalCheck.checked = false;
     var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
     if (pmPractice) pmPractice.checked = true;
+    drawCustomChips();
+    choicesChanged();
     syncPacketModeUi();
     drawModeLine();
     syncAutoTitle(false);
@@ -3263,6 +3394,64 @@
     });
   }
   var initializedFromHash = applyRehearseHash() || applyModeHash() || applySymbolsHash();
+  function formatSrExaminerDirections() {
+    var checkRadio = doc.querySelector('input[name="sr-packet-mode"][value="check"]');
+    var isCheck = !!(checkRadio && checkRadio.checked);
+    var untimedEl = $('sr-untimed');
+    var isUntimed = !!(untimedEl && untimedEl.checked);
+    var lockRadio = doc.querySelector('input[name="sr-control"][value="lockon"]');
+    var controlLabel = lockRadio && lockRadio.checked ? 'Point at the card first' : 'Answer right away';
+    var titleEl = $('sr-title');
+    var title = String((titleEl && titleEl.value) || 'Symbol Runner').trim();
+    var timing = isCheck
+      ? (isUntimed ? 'Untimed accommodation (no countdown clock)' : '60-second timed check')
+      : 'Untimed practice mode';
+    var lines = [];
+    lines.push('Symbol Runner \u2014 Examiner Directions (' + title + ')');
+    lines.push('Mode: ' + (isCheck ? 'Fluency check' : 'Practice') + ' \u00b7 Timing: ' + timing + ' \u00b7 Controls: ' + controlLabel);
+    lines.push('Say to student: "Look carefully at each symbol and choose the match steadily.' + (isCheck && !isUntimed ? ' Keep going at a comfortable pace until the 60-second timer finishes.' : ' Take your time and do your best.') + '"');
+    lines.push('Scoring guide: Tracks accuracy and items per minute locally. Informal classroom check generated offline without AI.');
+    return lines.join('\n');
+  }
+  function mountSrDirectionsCopy() {
+    var saveBtn = $('sr-save-html');
+    if (!saveBtn || !saveBtn.parentNode || $('sr-copy-directions')) return;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'sr-copy-directions';
+    btn.className = 'btn btn-text';
+    btn.textContent = 'Copy examiner directions';
+    btn.setAttribute('data-copy-examiner-directions', '1');
+    btn.addEventListener('click', function () {
+      var text = formatSrExaminerDirections();
+      var onCopied = function () {
+        btn.textContent = 'Copied';
+        root.setTimeout(function () { btn.textContent = 'Copy examiner directions'; }, 2000);
+        if ($('sr-status')) $('sr-status').textContent = 'Copied examiner directions to clipboard.';
+      };
+      var execFallback = function () {
+        try {
+          if (doc.body && typeof doc.execCommand === 'function') {
+            var ta = doc.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            doc.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
+            if (ok) { onCopied(); return; }
+          }
+        } catch (_) {}
+        if ($('sr-status')) $('sr-status').textContent = 'Could not copy examiner directions on this browser.';
+      };
+      try {
+        if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
+          root.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+        } else {
+          execFallback();
+        }
+      } catch (_) { execFallback(); }
+    });
+    saveBtn.parentNode.appendChild(btn);
+  }
+  mountSrDirectionsCopy();
   syncAutoTitle(false);
   if (!initializedFromHash) {
     renderPictureList();

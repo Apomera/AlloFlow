@@ -338,6 +338,70 @@ test("ownership changed mid-release blocks later steps and cannot reopen the gat
   assert.match(stderr, /ADMISSIONS REMAIN CLOSED/u);
 });
 
+test("post-deploy failure keeps admissions closed for safety while post-dry-run failure still resumes", async () => {
+  let dryRunResumed = 0;
+  await assert.rejects(
+    runPausedRelease({
+      configPath: "pilot.jsonc",
+      steps: [
+        ["node", ["wrangler.js", "deploy", "--dry-run", "--config", "pilot.jsonc"]],
+        ["node", ["pilot-lifecycle.cjs", "--apply"]],
+      ],
+      operator: "release-operator",
+      releaseToken,
+      async pause() {},
+      async assertOwned() {},
+      run(_command, args) {
+        if (args.includes("pilot-lifecycle.cjs")) {
+          throw new Error("lifecycle failed before live deploy");
+        }
+      },
+      async resume() {
+        dryRunResumed += 1;
+      },
+    }),
+    /lifecycle failed before live deploy/u,
+  );
+  assert.equal(dryRunResumed, 1);
+
+  let postDeployResumed = 0;
+  let stderr = "";
+  const originalWrite = process.stderr.write;
+  process.stderr.write = (chunk) => {
+    stderr += String(chunk);
+    return true;
+  };
+  try {
+    await assert.rejects(
+      runPausedRelease({
+        configPath: "pilot.jsonc",
+        steps: [
+          ["node", ["wrangler.js", "deploy", "--config", "pilot.jsonc"]],
+          ["node", ["pilot-release-canary.cjs", "--config", "pilot.jsonc"]],
+        ],
+        operator: "release-operator",
+        releaseToken,
+        async pause() {},
+        async assertOwned() {},
+        run(_command, args) {
+          if (args.includes("pilot-release-canary.cjs")) {
+            throw new Error("canary failed");
+          }
+        },
+        async resume() {
+          postDeployResumed += 1;
+        },
+      }),
+      /canary failed/u,
+    );
+  } finally {
+    process.stderr.write = originalWrite;
+  }
+  assert.equal(postDeployResumed, 0);
+  assert.match(stderr, /POST-DEPLOY RELEASE STEP FAILED; ADMISSIONS REMAIN CLOSED/u);
+  assert.ok(stderr.includes(RECOVERY_COMMAND));
+});
+
 test("documented recovery command is an explicit force override", () => {
   const packageJson = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, "..", "..", "package.json"), "utf8"),

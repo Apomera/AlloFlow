@@ -354,20 +354,21 @@
   }
   @container clab-stage (min-width:1101px){.clab-root #clab-hud .clab-minimap{display:flex}}
   /* Bespoke Coaster Physics Workbench Hero + Full Light/Dark/High-Contrast Parity */
-  .clab-workbench-shell{display:flex;flex-direction:column;gap:12px;min-width:0}
-  .clab-studio-hero{background:linear-gradient(135deg,#0d1520 0%,#1a2333 52%,#2a1b12 100%);border:1px solid rgba(251,191,36,0.36);border-radius:16px;padding:14px 16px;color:#f8fafc;box-shadow:0 16px 34px -22px rgba(5,10,18,0.88);min-width:0}
-  .clab-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;min-width:0}
-  .clab-hero-identity{display:flex;align-items:flex-start;gap:12px;flex:1 1 320px;min-width:0}
-  .clab-emblem-box{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,rgba(245,158,11,0.28),rgba(15,21,28,0.92));border:1.5px solid rgba(251,191,36,0.58);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 16px rgba(5,10,18,0.55)}
-  .clab-subject-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:rgba(245,158,11,0.20);border:1px solid rgba(251,191,36,0.50);color:#fde68a;font-size:10.5px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase}
-  .clab-hero-title{margin:5px 0 2px;font-size:18px;font-weight:900;line-height:1.2;color:#ffffff}
-  .clab-hero-sub{margin:0;font-size:12px;line-height:1.45;color:#cbd5e1}
-  .clab-telemetry-strip{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(251,191,36,0.22);min-width:0}
+  .clab-workbench-shell{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .clab-studio-hero{background:linear-gradient(135deg,#0d1520 0%,#1a2333 52%,#2a1b12 100%);border:1px solid rgba(251,191,36,0.36);border-radius:14px;padding:10px 14px;color:#f8fafc;box-shadow:0 16px 34px -22px rgba(5,10,18,0.88);min-width:0}
+  .clab-hero-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;min-width:0}
+  .clab-hero-identity{display:flex;align-items:center;gap:12px;flex:1 1 360px;min-width:0}
+  .clab-emblem-box{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,rgba(245,158,11,0.28),rgba(15,21,28,0.92));border:1.5px solid rgba(251,191,36,0.58);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 16px rgba(5,10,18,0.55)}
+  .clab-subject-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:rgba(245,158,11,0.20);border:1px solid rgba(251,191,36,0.50);color:#fde68a;font-size:10.5px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase}
+  .clab-hero-title{margin:4px 0 2px;font-size:17px;font-weight:900;line-height:1.2;color:#ffffff}
+  .clab-hero-sub{margin:0;font-size:12px;line-height:1.4;color:#cbd5e1}
+  .clab-hero-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(251,191,36,0.22);min-width:0}
+  .clab-telemetry-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
   .clab-telemetry-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(12,18,26,0.82);border:1px solid rgba(251,191,36,0.36);color:#fef3c7;font-size:11px;font-weight:700;white-space:nowrap}
-  .clab-energy-schematic{margin-top:10px;padding:7px 10px;border-radius:12px;background:rgba(10,15,22,0.78);border:1px solid rgba(251,191,36,0.26)}
-  .clab-starter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(251,191,36,0.22)}
+  .clab-energy-schematic{flex:0 1 540px;min-width:260px;padding:5px 8px;border-radius:11px;background:rgba(10,15,22,0.78);border:1px solid rgba(251,191,36,0.26)}
+  .clab-starter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
   .clab-starter-label{font-size:10.5px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#fde68a}
-  .clab-starter-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 13px;border-radius:10px;background:rgba(12,18,26,0.86);border:1px solid rgba(251,191,36,0.40);color:#fef3c7;font-size:12px;font-weight:700;cursor:pointer;transition:background 140ms ease,border-color 140ms ease}
+  .clab-starter-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:10px;background:rgba(12,18,26,0.86);border:1px solid rgba(251,191,36,0.40);color:#fef3c7;font-size:12px;font-weight:700;cursor:pointer;transition:background 140ms ease,border-color 140ms ease}
   .clab-starter-chip:hover:not(:disabled){background:rgba(180,83,9,0.42);border-color:#fcd34d;color:#ffffff}
   .clab-starter-chip:focus-visible,.clab-root button:focus-visible,.clab-root select:focus-visible,.clab-root input:focus-visible{outline:2.5px solid #facc15!important;outline-offset:2px!important}
   .theme-contrast .clab-studio-hero,.theme-contrast .clab-root{background:#000000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important;box-shadow:none!important}
@@ -12210,56 +12211,58 @@ return { destroy: __clabDestroy };
                 h('h2', { className: 'clab-hero-title' }, __alloT('stem.coasterlab.hero_title', 'Coaster Physics & Track Engineering Lab')),
                 h('p', { className: 'clab-hero-sub' }, __alloT('stem.coasterlab.hero_sub', 'Shape 3D track curves, inspect speed and g-force heatmaps, predict energy conversions, and certify your coaster safely.'))
               )
+            ),
+            h('div', { className: 'clab-energy-schematic' },
+              h('svg', {
+                viewBox: '0 0 580 56',
+                style: { width: '100%', height: 'auto', maxHeight: 50, display: 'block' },
+                role: 'img',
+                'aria-label': __alloT('stem.coasterlab.schematic_aria', 'Roller coaster energy conservation cycle from lift hill potential energy through drop kinetic energy, banked g-forces, and thermal braking')
+              },
+                h('line', { x1: 126, y1: 28, x2: 156, y2: 28, stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '4 3' }),
+                h('line', { x1: 272, y1: 28, x2: 302, y2: 28, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '4 3' }),
+                h('line', { x1: 418, y1: 28, x2: 448, y2: 28, stroke: '#fb923c', strokeWidth: 2, strokeDasharray: '4 3' }),
+                [
+                  { x: 10, w: 116, k: '1. LIFT (PE)', v: __alloT('stem.coasterlab.stage_pe', 'm·g·h Height'), idx: 0, stroke: '#c084fc' },
+                  { x: 156, w: 116, k: '2. DROP (KE)', v: __alloT('stem.coasterlab.stage_ke', '½·m·v² Speed'), idx: 1, stroke: '#38bdf8' },
+                  { x: 302, w: 116, k: '3. CURVES (g)', v: __alloT('stem.coasterlab.stage_g', 'v²/r Bank & G'), idx: 2, stroke: '#fbbf24' },
+                  { x: 448, w: 122, k: '4. BRAKES (Q)', v: __alloT('stem.coasterlab.stage_heat', 'Thermal Stop'), idx: 3, stroke: '#fb923c' }
+                ].map(function (stNode) {
+                  var on = _activePhysicsStage === stNode.idx;
+                  return h('g', { key: stNode.k },
+                    h('rect', {
+                      x: stNode.x, y: 6, width: stNode.w, height: 44, rx: 9,
+                      fill: on ? 'rgba(245,158,11,0.24)' : 'rgba(13,21,32,0.88)',
+                      stroke: on ? '#fde68a' : stNode.stroke,
+                      strokeWidth: on ? 2 : 1.2
+                    }),
+                    h('text', { x: stNode.x + stNode.w / 2, y: 23, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, stNode.k),
+                    h('text', { x: stNode.x + stNode.w / 2, y: 40, textAnchor: 'middle', fill: '#f8fafc', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, stNode.v)
+                  );
+                })
+              )
             )
           ),
-          h('div', { className: 'clab-telemetry-strip', role: 'group', 'aria-label': __alloT('stem.coasterlab.telemetry_aria', 'Coaster engineering progress telemetry') },
-            h('span', { className: 'clab-telemetry-pill' }, __alloT('stem.coasterlab.pill_runs', 'Test Runs:') + ' ' + _clabRuns),
-            h('span', { className: 'clab-telemetry-pill' }, __alloT('stem.coasterlab.pill_missions', 'Missions:') + ' ' + Math.min(_clabMs.missionCount, CLAB_MISSION_TOTAL) + '/' + CLAB_MISSION_TOTAL),
-            h('span', { className: 'clab-telemetry-pill' }, _clabMs.certified ? __alloT('stem.coasterlab.pill_cert_pass', 'Inspection: Certified') : __alloT('stem.coasterlab.pill_cert_pending', 'Inspection: In Progress')),
-            h('span', { className: 'clab-telemetry-pill' }, __alloT('stem.coasterlab.pill_grade', 'Level:') + ' ' + _gradeBadge)
-          ),
-          h('div', { className: 'clab-energy-schematic' },
-            h('svg', {
-              viewBox: '0 0 580 56',
-              style: { width: '100%', height: 'auto', maxHeight: 58, display: 'block' },
-              role: 'img',
-              'aria-label': __alloT('stem.coasterlab.schematic_aria', 'Roller coaster energy conservation cycle from lift hill potential energy through drop kinetic energy, banked g-forces, and thermal braking')
-            },
-              h('line', { x1: 126, y1: 28, x2: 156, y2: 28, stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '4 3' }),
-              h('line', { x1: 272, y1: 28, x2: 302, y2: 28, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '4 3' }),
-              h('line', { x1: 418, y1: 28, x2: 448, y2: 28, stroke: '#fb923c', strokeWidth: 2, strokeDasharray: '4 3' }),
-              [
-                { x: 10, w: 116, k: '1. LIFT (PE)', v: __alloT('stem.coasterlab.stage_pe', 'm·g·h Height'), idx: 0, stroke: '#c084fc' },
-                { x: 156, w: 116, k: '2. DROP (KE)', v: __alloT('stem.coasterlab.stage_ke', '½·m·v² Speed'), idx: 1, stroke: '#38bdf8' },
-                { x: 302, w: 116, k: '3. CURVES (g)', v: __alloT('stem.coasterlab.stage_g', 'v²/r Bank & G'), idx: 2, stroke: '#fbbf24' },
-                { x: 448, w: 122, k: '4. BRAKES (Q)', v: __alloT('stem.coasterlab.stage_heat', 'Thermal Stop'), idx: 3, stroke: '#fb923c' }
-              ].map(function (stNode) {
-                var on = _activePhysicsStage === stNode.idx;
-                return h('g', { key: stNode.k },
-                  h('rect', {
-                    x: stNode.x, y: 6, width: stNode.w, height: 44, rx: 9,
-                    fill: on ? 'rgba(245,158,11,0.24)' : 'rgba(13,21,32,0.88)',
-                    stroke: on ? '#fde68a' : stNode.stroke,
-                    strokeWidth: on ? 2 : 1.2
-                  }),
-                  h('text', { x: stNode.x + stNode.w / 2, y: 23, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, stNode.k),
-                  h('text', { x: stNode.x + stNode.w / 2, y: 40, textAnchor: 'middle', fill: '#f8fafc', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, stNode.v)
-                );
-              })
+          h('div', { className: 'clab-hero-bar' },
+            !isClabLocked && h('div', { className: 'clab-starter-bar', role: 'group', 'aria-label': __alloT('stem.coasterlab.quick_views_aria', 'Quick physics inspection overlays') },
+              h('span', { className: 'clab-starter-label' }, __alloT('stem.coasterlab.quick_views_label', 'Quick Views:')),
+              h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('speed'); } }, __alloT('stem.coasterlab.quick_speed', 'Speed Heatmap')),
+              h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vertical'); } }, __alloT('stem.coasterlab.quick_vg', 'Vertical G Heatmap')),
+              h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vectors'); } }, __alloT('stem.coasterlab.quick_vectors', 'Toggle Physics Vectors')),
+              h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('blueprint'); } }, __alloT('stem.coasterlab.quick_blueprint', 'Blueprint Mode')),
+              h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('fit'); } }, __alloT('stem.coasterlab.quick_fit', 'Fit Track View'))
+            ),
+            h('div', { className: 'clab-telemetry-strip', role: 'group', 'aria-label': __alloT('stem.coasterlab.telemetry_aria', 'Coaster engineering progress telemetry') },
+              h('span', { className: 'clab-telemetry-pill' }, __alloT('stem.coasterlab.pill_runs', 'Test Runs:') + ' ' + _clabRuns),
+              h('span', { className: 'clab-telemetry-pill' }, __alloT('stem.coasterlab.pill_missions', 'Missions:') + ' ' + Math.min(_clabMs.missionCount, CLAB_MISSION_TOTAL) + '/' + CLAB_MISSION_TOTAL),
+              h('span', { className: 'clab-telemetry-pill' }, _clabMs.certified ? __alloT('stem.coasterlab.pill_cert_pass', 'Inspection: Certified') : __alloT('stem.coasterlab.pill_cert_pending', 'Inspection: In Progress')),
+              h('span', { className: 'clab-telemetry-pill' }, __alloT('stem.coasterlab.pill_grade', 'Level:') + ' ' + _gradeBadge)
             )
-          ),
-          !isClabLocked && h('div', { className: 'clab-starter-bar', role: 'group', 'aria-label': __alloT('stem.coasterlab.quick_views_aria', 'Quick physics inspection overlays') },
-            h('span', { className: 'clab-starter-label' }, __alloT('stem.coasterlab.quick_views_label', 'Quick Views:')),
-            h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('speed'); } }, __alloT('stem.coasterlab.quick_speed', 'Speed Heatmap')),
-            h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vertical'); } }, __alloT('stem.coasterlab.quick_vg', 'Vertical G Heatmap')),
-            h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vectors'); } }, __alloT('stem.coasterlab.quick_vectors', 'Toggle Physics Vectors')),
-            h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('blueprint'); } }, __alloT('stem.coasterlab.quick_blueprint', 'Blueprint Mode')),
-            h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('fit'); } }, __alloT('stem.coasterlab.quick_fit', 'Fit Track View'))
           )
         ),
         h('div', {
           className: 'clab-root',
-          style: { position: 'relative', height: '78vh', minHeight: 540, borderRadius: 12, overflow: 'hidden', border: '1px solid #334155', background: '#0f151c' }
+          style: { position: 'relative', height: 'min(76vh, 720px)', minHeight: 540, borderRadius: 12, overflow: 'hidden', border: '1px solid #334155', background: '#0f151c' }
         },
           h(ClabStage, { React: React, refCb: refCb })
         )

@@ -101,11 +101,12 @@
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
       return {
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: ''
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -119,7 +120,6 @@
     }
   }
   function applySharedUdlPrintControls() {
-    if (hadSavedMakerState) return;
     var udl = readSharedUdlDefaults();
     if (udl.fontFamily) {
       pickSelectOption($('f-math-print-font'), udl.fontFamily);
@@ -139,6 +139,8 @@
     } catch (_) { saved = null; }
     if (!saved || saved.v !== 1) {
       hadSavedMakerState = false;
+      var udlInit = readSharedUdlDefaults();
+      if (udlInit.bilingualLang) fresh.homeLanguages = [udlInit.bilingualLang];
       return fresh;
     }
     hadSavedMakerState = true;
@@ -981,9 +983,15 @@
     if (list.names.length < 2) { setText('batch-problem', 'Type at least two code names for a .zip file, or press Save the file above for one student.'); return; }
     if (!built) { setText('batch-problem', 'The file above is not ready yet.'); return; }
     if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') { setText('batch-problem', 'This page could not load the part that makes .zip files. Load the page again.'); return; }
-    var versions = batchVersions(list.names.length), bases = {};
+    var versions = batchVersions(list.names.length), bases = {}, rotating = batchRotates();
+    var csvCellSafe = function (v) {
+      var s = String(v == null ? '' : v);
+      if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
     try {
       var zip = window.AlloPacketZip.create(), encoder = new TextEncoder();
+      var formKeyRows = [['Student', 'Form', 'File']];
       list.names.forEach(function (name, i) {
         var version = versions[i];
         if (!bases[version]) {
@@ -994,12 +1002,18 @@
             bases[version] = { html: buildFor(todo, '').html, name: todo.name };
           }
         }
-        zip.add(withName(bases[version].name, name), encoder.encode(builder.withCodeName(bases[version].html, name)));
+        var outFileName = withName(bases[version].name, name);
+        zip.add(outFileName, encoder.encode(builder.withCodeName(bases[version].html, name)));
+        if (rotating) formKeyRows.push([name, version || versionNow(), outFileName]);
       });
+      if (rotating) {
+        var formKeyCsv = '\uFEFF' + formKeyRows.map(function (row) { return row.map(csvCellSafe).join(','); }).join('\r\n') + '\r\n';
+        zip.add('Teacher-Form-Key.csv', encoder.encode(formKeyCsv));
+      }
       var parts = zip.finish();
       var todo0 = built.todo;
       var stem = todo0.own ? fileStem(built.title) : todo0.row.slug + '-g' + todo0.grade + (versions[0] ? '' : '-' + todo0.version) + (todo0.untimed ? '-untimed' : '');
-      batchFile = { parts: parts, bytes: zip.bytes, count: list.names.length, name: stem + '__' + list.names.length + '-students.zip', url: '' };
+      batchFile = { parts: parts, bytes: zip.bytes, count: list.names.length, rotating: rotating, name: stem + '__' + list.names.length + '-students.zip', url: '' };
     } catch (error) { setText('batch-problem', 'The .zip file could not be made (' + said(error) + ').'); return; }
     saveBatch();
   }
@@ -1008,7 +1022,7 @@
     if (!batchFile.url) { try { batchFile.url = URL.createObjectURL(new Blob(batchFile.parts, { type: 'application/zip' })); } catch (_) { batchFile.url = ''; } }
     if (!batchFile.url) { setText('batch-problem', 'This browser cannot save files from a page.'); return; }
     download(batchFile.url, batchFile.name);
-    setText('batch-said', 'Saved ' + batchFile.name + ' (' + count(batchFile.count, 'file') + ', ' + fileSize(batchFile.bytes) + '). Each file\'s name ends with the student\'s code name. Send each student their own file.');
+    setText('batch-said', 'Saved ' + batchFile.name + ' (' + count(batchFile.count, 'file') + (batchFile.rotating ? ' + Teacher-Form-Key.csv' : '') + ', ' + fileSize(batchFile.bytes) + '). Each file\'s name ends with the student\'s code name. Send each student their own file.');
   }
   function batchNamesChanged() {
     dropBatchFile();
@@ -1281,10 +1295,14 @@
     show('download-docx', false);
     show('download-bundle', false);
     show('check-docx-options', false);
+    show('paper-score-fold', false);
     show('print-note', false);
     var learner = $('paper-learner');
     if (!learner) return;
     while (learner.children.length > 1) learner.removeChild(learner.lastElementChild);
+    Array.prototype.forEach.call(learner.querySelectorAll('.paper-bilingual-box'), function (n) {
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+    });
     ['paper-page-1', 'paper-title', 'paper-how', 'paper-time', 'paper-samples', 'paper-items-1', 'paper-turn-1', 'paper-key-title', 'paper-give', 'paper-score', 'paper-tally', 'paper-key-note', 'paper-key']
       .forEach(function (id) { setText(id, ''); });
     setText('paper-answers-title', 'Answers');
@@ -1300,7 +1318,15 @@
     var how = PAPER_HOW[paper.kind] + (all.some(function (row) { return row.remainder; }) ? ' Leave out the remainder.' : '') + (plan.cols > 1 ? ' Go across each row.' : '') + (paper.skip ? ' If you get stuck, go on to the next one.' : '');
     // The first sheet: the page line, the title (about 50 characters to a line), the name line, the directions (about 70 to a
     // line), the time, the samples and the start line. The rest of the sheet is for the problems.
+    var sbPaper = window.AlloPacketStationBilingual || window.AlloStationBilingual || null;
+    var paperBiLangs = (lesson && lesson.bilingual && Array.isArray(lesson.bilingual.codes) && lesson.bilingual.codes.length)
+      ? lesson.bilingual.codes.slice()
+      : (state && Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : []);
+    if (sbPaper && typeof sbPaper.normalizeHomeLanguages === 'function') {
+      paperBiLangs = sbPaper.normalizeHomeLanguages(paperBiLangs);
+    }
     var head = metrics.page + 12 * Math.ceil(paper.title.length / 50) + 15 + 8 * Math.ceil(how.length / 70) + 12 + 10
+      + (paperBiLangs.length ? 16 * paperBiLangs.length : 0)
       + (paper.samples.length ? 12 + rowsOf(sampleShapes, plan.cols, metrics).reduce(function (sum, row) { return sum + row.mm; }, 0) : 0);
     var sheets = sheetsOf(rowsOf(itemShapes, plan.cols, metrics), metrics.down - metrics.turn - head, metrics);
     var paperHost = $('paper');
@@ -1321,6 +1347,28 @@
     }
     setText('paper-title', paper.title);
     setText('paper-how', how);
+    var paperHowEl = $('paper-how');
+    if (paperBiLangs.length && paperHowEl && paperHowEl.parentNode && sbPaper && sbPaper.LANGUAGES) {
+      var insertRef = paperHowEl.nextSibling;
+      paperBiLangs.forEach(function (code) {
+        var pack = sbPaper.LANGUAGES[code];
+        var s = pack && pack.strings;
+        var text = (s && s.intro_check) || (sbPaper.CHECK_INTROS && sbPaper.CHECK_INTROS[code]) || (s && s.intro) || '';
+        if (!text) return;
+        var box = el('div', 'paper-bilingual-box');
+        box.setAttribute('lang', code);
+        box.setAttribute('dir', (pack && pack.dir === 'rtl') ? 'rtl' : 'ltr');
+        box.setAttribute('data-bilingual-lang', code);
+        box.style.margin = '4px 0 6px';
+        box.style.padding = '5px 8px';
+        box.style.border = '1.5px solid #000000';
+        box.style.color = '#000000';
+        box.style.background = '#ffffff';
+        box.appendChild(el('p', 'paper-bilingual-head', (s && s.directions_heading) || (pack && pack.name) || code));
+        box.appendChild(el('p', 'paper-bilingual-text', text));
+        paperHowEl.parentNode.insertBefore(box, insertRef);
+      });
+    }
     setText('paper-time', paper.limit ? fill(loader.CHECK_LABELS.check_ready_timed, { time: fileTime(paper.limit) }) : loader.CHECK_LABELS.check_ready_untimed);
     show('paper-samples-part', paper.samples.length > 0);
     $('paper-samples').className = 'paper-items paper-samples cols-' + plan.cols;
@@ -1386,7 +1434,330 @@
     show('download-docx', true);
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function'));
     show('check-docx-options', true);
+    show('paper-score-fold', true);
+    if ($('f-ps-seconds') && !Number($('f-ps-seconds').getAttribute('data-edited'))) {
+      $('f-ps-seconds').value = String(paper.limit || 120);
+    }
+    if ($('f-ps-lang') && !$('f-ps-lang').value) {
+      var seedPsLang = (state && Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || readSharedUdlDefaults().bilingualLang || '';
+      if (seedPsLang) pickSelectOption($('f-ps-lang'), seedPsLang);
+    }
+    updatePaperScorePreview();
     show('print-note', true);
+  }
+  function paperScoreValues() {
+    var paper = currentPaper;
+    var totalItems = paper && Array.isArray(paper.items) ? paper.items.length : 0;
+    var learner = String(($('f-ps-learner') && $('f-ps-learner').value) || (state && state.learner) || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Student';
+    var correct = Math.max(0, Math.floor(Number(($('f-ps-correct') && $('f-ps-correct').value) || 0) || 0));
+    var rawAtt = Math.max(0, Math.floor(Number(($('f-ps-attempted') && $('f-ps-attempted').value) || 0) || 0));
+    var attempted = Math.max(correct, rawAtt);
+    if (totalItems > 0) {
+      attempted = Math.min(totalItems, attempted);
+      correct = Math.min(attempted, correct);
+    }
+    var rawDig = String(($('f-ps-digits') && $('f-ps-digits').value) || '').trim();
+    var digitsCorrect = rawDig !== '' ? Math.max(0, Math.floor(Number(rawDig) || 0)) : null;
+    var limitS = paper && paper.limit ? Number(paper.limit) : null;
+    var elapsedS = Math.max(1, Math.floor(Number(($('f-ps-seconds') && $('f-ps-seconds').value) || limitS || 120) || 120));
+    var familyLang = String(($('f-ps-lang') && $('f-ps-lang').value) || '').trim().toLowerCase();
+    var accPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+    var kind = (paper && paper.kind) || 'math_computation';
+    var measure = kind === 'math_computation' ? (limitS && digitsCorrect !== null ? 'math_dcpm' : 'math_items') : kind;
+    var scoreUnit = measure === 'math_dcpm' ? 'digits_correct_per_minute' : 'items_correct';
+    var stoppedEarly = totalItems > 0 && attempted < totalItems && (!limitS || elapsedS < limitS);
+    var completion = stoppedEarly ? 'ended_early' : (limitS && elapsedS >= limitS ? 'time' : 'complete');
+    var earlyComplete = !!(limitS && completion === 'complete' && elapsedS < limitS);
+    var tooFast = !!(measure === 'math_dcpm' && earlyComplete && elapsedS < 20);
+    var prorated = !!(measure === 'math_dcpm' && earlyComplete && elapsedS >= 20);
+    var noScoreReason = stoppedEarly ? 'stopped_early' : (tooFast ? 'too_fast' : '');
+    var scoreVal = noScoreReason
+      ? null
+      : (measure === 'math_dcpm'
+          ? Math.round(digitsCorrect / Math.max(1 / 60, elapsedS / 60))
+          : correct);
+    return {
+      learner: learner,
+      title: (paper && paper.title) || (built && built.title) || 'Timed Math Check',
+      kind: kind,
+      measure: measure,
+      form: (built && built.todo && !built.todo.own && built.todo.version) ? built.todo.version : 'Paper',
+      totalItems: totalItems,
+      correct: correct,
+      attempted: attempted,
+      digitsCorrect: digitsCorrect,
+      limitS: limitS,
+      elapsedS: elapsedS,
+      accPct: accPct,
+      scoreUnit: scoreUnit,
+      scoreVal: scoreVal,
+      completion: completion,
+      prorated: prorated,
+      stoppedEarly: stoppedEarly,
+      tooFast: tooFast,
+      noScoreReason: noScoreReason,
+      familyLang: familyLang,
+    };
+  }
+  function updatePaperScorePreview() {
+    if (!$('ps-preview') || !currentPaper) return;
+    var v = paperScoreValues();
+    var rateNote = v.noScoreReason === 'stopped_early'
+      ? ' (stopped early \u2014 no score)'
+      : (v.noScoreReason === 'too_fast'
+          ? ' (under 20s \u2014 no score)'
+          : (v.measure === 'math_dcpm' && v.scoreVal !== null ? (' (' + v.scoreVal + ' DCPM' + (v.prorated ? ', prorated' : '') + ')') : ''));
+    var digPart = v.digitsCorrect !== null
+      ? (' \u00b7 ' + v.digitsCorrect + ' digits correct' + rateNote)
+      : (v.noScoreReason ? (' \u00b7' + rateNote) : '');
+    var timePart = v.limitS ? (v.elapsedS + 's of ' + v.limitS + 's limit') : (v.elapsedS + 's (untimed)');
+    setText('ps-preview', v.learner + ': ' + v.correct + ' of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + digPart + ' \u00b7 ' + timePart + '.');
+  }
+  function paperFnv1a(source) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < source.length; i++) { h ^= source.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function paperCsvCell(value) {
+    var cell = value == null ? '' : String(value);
+    if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cell)) cell = "'" + cell;
+    return '"' + cell.replace(/"/g, '""') + '"';
+  }
+  function buildMathPaperResultPayload() {
+    var v = paperScoreValues();
+    var nowMs = Date.now();
+    var startMs = Math.max(0, nowMs - v.elapsedS * 1000);
+    var pDate = new Date(nowMs);
+    var pad2 = function (n) { return n < 10 ? '0' + n : String(n); };
+    var todayIso = pDate.getFullYear() + '-' + pad2(pDate.getMonth() + 1) + '-' + pad2(pDate.getDate());
+    var slugBase = fileStem(v.title) || 'math-check';
+    var learnerSlug = fileStem(v.learner) || 'student';
+    var sessionId = 'math-paper-' + slugBase + '-' + nowMs;
+    var packet = {
+      id: 'math-check-paper-' + slugBase,
+      version: '1',
+      form: 'Paper-' + v.form,
+      mode: 'probe',
+      title: v.title,
+    };
+    var startedLocal = todayIso + 'T00:00:00';
+    var finishedLocal = todayIso + 'T00:00:00';
+    var durationMs = v.elapsedS * 1000;
+    // Wave 152 (P0): emit a single examiner summary item (matching Literacy CBM) even when attempted === 0,
+    // avoiding fabricated per-problem misses, bogus latencies, false guessing alerts, or UDL support pollution.
+    var summaryItem = {
+      n: 1,
+      itemId: 'math-paper-' + slugBase + '-summary',
+      activity: v.kind,
+      word: (v.title + ' (Paper ' + v.form + ')').slice(0, 40),
+      target: String(v.totalItems || v.attempted),
+      responses: [v.digitsCorrect !== null
+        ? (v.digitsCorrect + ' digits (' + v.correct + '/' + v.attempted + ')')
+        : (v.correct + '/' + v.attempted)],
+      correct: v.attempted > 0 && v.accPct >= 85,
+      firstTry: v.attempted > 0 && v.accPct >= 85,
+      attempts: 1,
+      done: true,
+      scored: true,
+      practice: false,
+      ms: durationMs,
+      supports: {},
+      flag: '',
+      digitsCorrect: v.digitsCorrect,
+      digitsPossible: null,
+    };
+    var rowLine = [
+      'alloflow-packet-result/1', sessionId, packet.id, packet.version, packet.form, packet.mode, v.learner,
+      startedLocal, finishedLocal, Math.round(durationMs / 1000), summaryItem.n, summaryItem.itemId, summaryItem.activity, v.title,
+      1, summaryItem.word, summaryItem.target, summaryItem.responses.join(' | '),
+      summaryItem.correct ? 1 : 0, summaryItem.firstTry ? 1 : 0, summaryItem.attempts, summaryItem.ms, '', '',
+      summaryItem.digitsCorrect == null ? '' : summaryItem.digitsCorrect, '',
+    ].map(paperCsvCell).join(',');
+    var prefix = [packet.id, packet.version, packet.form, sessionId].join('|').slice(0, 600);
+    var integrityValue = paperFnv1a(prefix + '\n' + rowLine);
+    var completion = v.completion || (v.limitS && v.elapsedS >= v.limitS ? 'time' : 'complete');
+    var payload = {
+      kind: 'alloflow-take-home-result',
+      schemaVersion: 3,
+      sessionId: sessionId,
+      lessonId: 'math-paper-' + slugBase,
+      lessonTitle: v.title,
+      packet: packet,
+      learner: v.learner,
+      startedAt: new Date(startMs).toISOString(),
+      finishedAt: new Date(nowMs).toISOString(),
+      startedLocal: startedLocal,
+      finishedLocal: finishedLocal,
+      durationMs: durationMs,
+      activityTitles: (function () { var t = {}; t[v.kind] = v.title; return t; })(),
+      items: [summaryItem],
+      score: {
+        measure: v.measure,
+        score: v.scoreVal,
+        scoreUnit: v.scoreUnit,
+        itemsCorrect: v.correct,
+        itemsAttempted: v.attempted,
+        digitsCorrect: v.digitsCorrect,
+        timeLimitS: v.limitS,
+        elapsedS: v.elapsedS,
+        hiddenS: 0,
+        completion: completion,
+        prorated: !!v.prorated,
+        scoringVersion: 3,
+        formVersion: String(v.form || '1'),
+        attempt: 1,
+        flags: ['paper_examiner'],
+        untimed: !v.limitS,
+      },
+      integrity: {
+        method: 'fnv1a',
+        value: integrityValue,
+        note: 'detects accidental edits, not deliberate ones',
+      },
+    };
+    return {
+      payload: payload,
+      json: JSON.stringify(payload, null, 2),
+      filename: slugBase + '__' + learnerSlug + '__' + todayIso + '-paper-result.json',
+      meta: v,
+      todayIso: todayIso,
+    };
+  }
+  function formatMathPaperSummary() {
+    var builtRes = buildMathPaperResultPayload();
+    var v = builtRes.meta;
+    var lines = [
+      'Timed Math Check (Paper) — ' + v.title,
+      'Student: ' + v.learner + ' · Date: ' + builtRes.todayIso + ' · Form: ' + v.form,
+      'Score: ' + v.correct + ' correct of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + (v.digitsCorrect !== null ? (' · ' + v.digitsCorrect + ' digits correct') : ''),
+      'Time: ' + v.elapsedS + 's' + (v.limitS ? (' (limit ' + v.limitS + 's)') : ' (untimed)'),
+      'Note: Paper administration — compare against the student\'s own earlier paper checks.',
+    ];
+    if (v.familyLang && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.formatFamilySummaryLines === 'function') {
+      var famLines = window.AlloPacketHandoff.formatFamilySummaryLines(v.familyLang, { supports: [] });
+      if (famLines.length) {
+        lines.push('');
+        famLines.forEach(function (l) { lines.push(l); });
+      }
+    }
+    return lines.join('\n');
+  }
+  function openMathPaperInResults() {
+    setText('ps-problem', '');
+    if (!currentPaper) { setText('ps-problem', 'Build a math check first.'); return; }
+    var res = buildMathPaperResultPayload();
+    var handoff = window.AlloPacketHandoff;
+    var bytes = typeof TextEncoder === 'function' ? new TextEncoder().encode(res.json).buffer : null;
+    if (handoff && typeof handoff.redirect === 'function' && bytes) {
+      setText('ps-preview', 'Opening ' + res.filename + ' in Add up results...');
+      Promise.resolve(handoff.redirect({ name: res.filename, bytes: bytes }, 'packets-results.html', '#import-results')).catch(function () {
+        var url = URL.createObjectURL(new Blob([res.json], { type: 'application/json' }));
+        download(url, res.filename);
+        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+        setText('ps-preview', 'Saved ' + res.filename + '. Drop it into Add up results.');
+      });
+    } else {
+      var url = URL.createObjectURL(new Blob([res.json], { type: 'application/json' }));
+      download(url, res.filename);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      setText('ps-preview', 'Saved ' + res.filename + '. Drop it into Add up results.');
+    }
+  }
+  function copyMathPaperSummary() {
+    setText('ps-problem', '');
+    if (!currentPaper) { setText('ps-problem', 'Build a math check first.'); return; }
+    var text = formatMathPaperSummary();
+    var done = function () { setText('ps-preview', 'Copied score summary to clipboard.'); };
+    var fail = function () { setText('ps-problem', 'Could not copy automatically. Select and copy the preview line above.'); };
+    var execFallback = function () {
+      try {
+        if (doc.body && typeof doc.execCommand === 'function') {
+          var ta = doc.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = doc.execCommand('copy');
+          doc.body.removeChild(ta);
+          if (ok) { done(); return; }
+        }
+      } catch (_) {}
+      fail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(text).then(done, execFallback);
+      } else {
+        execFallback();
+      }
+    } catch (_) { execFallback(); }
+  }
+  function downloadMathPaperDocx() {
+    setText('ps-problem', '');
+    if (!currentPaper) { setText('ps-problem', 'Build a math check first.'); return; }
+    var docxMod = window.AlloPacketDocx;
+    var zipMod = window.AlloPacketZip;
+    if (!docxMod || typeof docxMod.buildProgressReportDocx !== 'function' || !zipMod) {
+      setText('ps-problem', 'The Word conference report builder is not loaded.');
+      return;
+    }
+    var builtRes = buildMathPaperResultPayload();
+    var v = builtRes.meta;
+    var pOpts = paperPrintOpts();
+    var model = {
+      title: v.learner + ' \u2014 Timed Math Check Conference Handout',
+      subtitle: v.title + ' (Paper Form ' + v.form + ') \u00b7 ' + v.correct + ' of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + (v.digitsCorrect !== null ? (' \u00b7 ' + v.digitsCorrect + ' digits correct') : '') + '.',
+      singleStudent: true,
+      studentName: v.learner,
+      learner: v.learner,
+      generatedDate: builtRes.todayIso,
+      conferenceDate: builtRes.todayIso,
+      familyLang: v.familyLang,
+      rows: [{
+        learner: v.learner,
+        title: v.title + ' (Paper ' + v.form + ')',
+        activity: v.title + ' (Paper ' + v.form + ')',
+        date: builtRes.todayIso,
+        scoreText: v.digitsCorrect !== null
+          ? (v.digitsCorrect + ' digits' + (v.measure === 'math_dcpm' ? (v.scoreVal !== null ? (' / ' + v.scoreVal + ' DCPM' + (v.prorated ? ' (prorated)' : '')) : ' (no score)') : '') + ' (' + v.correct + '/' + v.attempted + ', ' + v.accPct + '%)')
+          : (v.correct + '/' + v.attempted + ' (' + v.accPct + '%)' + (v.noScoreReason ? ' (no score)' : '')),
+        percent: v.accPct,
+        correct: v.correct,
+        total: v.attempted,
+        timeText: v.elapsedS + 's' + (v.limitS ? (' / ' + v.limitS + 's') : ' (untimed)'),
+      }],
+      studentFocus: [{
+        learner: v.learner,
+        strengths: v.accPct >= 85 ? ['Strong accuracy (' + v.accPct + '%) on ' + v.title] : [],
+        missedItems: [],
+        supports: [],
+        notes: 'Paper check administration (' + v.elapsedS + 's' + (v.limitS ? (' of ' + v.limitS + 's limit') : ', untimed') + '). Compare against earlier paper checks gathered the same way.',
+      }],
+      summary: { students: 1, files: 1, dateRange: builtRes.todayIso },
+      notesPrompt: true,
+      credits: ['Informal classroom math progress check generated offline without AI.'],
+    };
+    try {
+      var res = docxMod.buildProgressReportDocx(model, {
+        singleStudent: true,
+        familyLang: v.familyLang,
+        fontFamily: pOpts.fontFamily,
+        pageSize: pOpts.pageSize,
+        zip: zipMod,
+        filename: fileStem(v.title) + '__' + (fileStem(v.learner) || 'student') + '__' + builtRes.todayIso + '.docx',
+      });
+      var ok = typeof docxMod.downloadDocx === 'function' ? docxMod.downloadDocx(res, window, doc) : false;
+      if (!ok) {
+        setText('ps-problem', 'This browser cannot save Word files from a page.');
+        return;
+      }
+      setText('ps-preview', 'Downloaded ' + res.filename + '.');
+    } catch (error) {
+      setText('ps-problem', 'Could not build the Word conference report (' + said(error) + ').');
+    }
   }
   function printPaper() {
     if (!paperOn) return;
@@ -1431,6 +1802,7 @@
       var paper = currentPaper;
       var stem = (built && built.todo && built.todo.name) ? built.todo.name.replace(/\.html$/i, '') : fileStem(paper.title);
       var pOpts = paperPrintOpts();
+      var chkLangs = Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [];
       var result = docxMod.buildMathWorksheetDocx({
         title: paper.title,
         mode: 'probe',
@@ -1441,8 +1813,10 @@
         density: pOpts.density,
         pageSize: pOpts.pageSize,
         fontFamily: pOpts.fontFamily,
+        homeLanguages: chkLangs.length ? chkLangs : undefined,
+        bilingualLang: chkLangs[0] || undefined,
         answerKeyOn: pOpts.includeKey,
-      }, { zip: zipMod, filename: stem + '-math-worksheet.docx', density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily });
+      }, { zip: zipMod, filename: stem + '-math-worksheet.docx', density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: chkLangs.length ? chkLangs : undefined, bilingualLang: chkLangs[0] || undefined });
       var ok = docxMod.downloadDocx(result, window, doc);
       if (!ok) {
         return problem('This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
@@ -1505,6 +1879,14 @@
     var scalePs = density === 'primary' ? '27pt' : (density === 'compact' ? '19pt' : '22pt');
     var scalePl = density === 'primary' ? '24pt' : (density === 'compact' ? '17pt' : '20pt');
     var scalePp = density === 'primary' ? '31pt' : (density === 'compact' ? '22pt' : '26pt');
+    var rawChkBi = Array.isArray(pOpts.homeLanguages) && pOpts.homeLanguages.length
+      ? pOpts.homeLanguages
+      : (pOpts.bilingualLang ? [pOpts.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : (readSharedUdlDefaults().bilingualLang ? [readSharedUdlDefaults().bilingualLang] : [])));
+    var chkBiLangs = rawChkBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === i; });
+    var chkBiBannerHtml = (!includeKey && chkBiLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
+      ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(chkBiLangs, 'math', { mode: 'probe' })
+      : '';
     var css = [
       '@page{size:' + (pageSize === 'a4' ? 'A4' : 'letter') + ' portrait;margin:12mm 15mm}',
       '*{box-sizing:border-box}',
@@ -1521,6 +1903,10 @@
       '.paper-fill{display:inline-block;flex:1 1 auto;min-width:22mm;height:7mm;border-bottom:0.3mm solid #000000}',
       '.paper-how{margin:0;font-size:' + scaleHow + ';line-height:1.35}',
       '.paper-time{margin:1mm 0 5mm;font-size:' + scaleHow + ';font-weight:700}',
+      '.ws-bilingual-box{margin:2mm 0 4mm;padding:2.5mm 3.5mm;border:0.4mm solid #000000;border-left:1.2mm solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+      '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:0.4mm solid #000000;border-right:1.2mm solid #000000}',
+      '.ws-bilingual-head{margin:0 0 1mm;font-weight:700;font-size:11pt;color:#000000}',
+      '.ws-bilingual-text{margin:0;font-size:10.5pt;color:#000000}',
       '.paper-sub{margin:0 0 1.5mm;font-size:12pt;line-height:1.3}',
       '.paper-turn{height:8mm;margin:0;padding-top:2mm;font-size:12pt;font-weight:700;text-align:right}',
       '.paper-items{display:grid;margin:0;padding:0;list-style:none}',
@@ -1564,7 +1950,7 @@
       '.paper-caution{margin:0;padding:2mm 3mm;border:0.4mm solid #000000;font-weight:700;break-inside:avoid}',
       'a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #000000;outline-offset:2px}',
       '@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}',
-      '@media(forced-colors:active){.paper-fill,.ps-op,.ps-b,.pdv-in,.pblank,.pp,.paper-key li,.paper-caution{border-color:CanvasText}}',
+      '@media(forced-colors:active){.paper-fill,.ps-op,.ps-b,.pdv-in,.pblank,.pp,.paper-key li,.paper-caution,.ws-bilingual-box{border-color:CanvasText}}',
     ].join('\n');
 
     var sections = [];
@@ -1588,6 +1974,7 @@
             + '<p class="paper-who"><span class="paper-field">Name or code name <span class="paper-fill"></span></span><span class="paper-field paper-field-short">' + 'D' + 'ate <span class="paper-fill"></span></span></p>'
             + '<p class="paper-how">' + escPaperHtml(how) + '</p>'
             + '<p class="paper-time">' + escPaperHtml(timeLine) + '</p>'
+            + chkBiBannerHtml
             + samplesHtml
             + '<h3 class="paper-sub">Start when your teacher says.</h3>'
             + listHtml + turnLine + '</section>');
@@ -1627,7 +2014,7 @@
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + escPaperHtml(docTitle) + '</title>\n'
       + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
-      + '<main class="paper" data-density="' + escPaperHtml(density) + '" data-page-size="' + escPaperHtml(pageSize) + '" data-font="' + escPaperHtml(font.id) + '" data-include-key="' + (includeKey ? 'true' : 'false') + '">\n'
+      + '<main class="paper" data-density="' + escPaperHtml(density) + '" data-page-size="' + escPaperHtml(pageSize) + '" data-font="' + escPaperHtml(font.id) + '" data-include-key="' + (includeKey ? 'true' : 'false') + '"' + (chkBiLangs.length ? (' data-bilingual-lang="' + escPaperHtml(chkBiLangs[0]) + '"') : '') + '>\n'
       + sections.join('\n')
       + '\n</main>\n</body>\n</html>\n';
   }
@@ -1647,6 +2034,7 @@
       var stem = (built.todo && built.todo.name) ? built.todo.name.replace(/\.html$/i, '') : fileStem(paper.title);
       var paperHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: false }));
       var keyHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: true }));
+      var bundleLangs = Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [];
       var docxRes = docxMod.buildMathWorksheetDocx({
         title: paper.title,
         mode: 'probe',
@@ -1657,14 +2045,36 @@
         density: pOpts.density,
         pageSize: pOpts.pageSize,
         fontFamily: pOpts.fontFamily,
+        homeLanguages: bundleLangs.length ? bundleLangs : undefined,
+        bilingualLang: bundleLangs[0] || undefined,
         answerKeyOn: pOpts.includeKey,
-      }, { zip: zipMod, filename: "04-Math-Check-Editable.docx", density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily });
+      }, { zip: zipMod, filename: "04-Math-Check-Editable.docx", density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: bundleLangs.length ? bundleLangs : undefined, bilingualLang: bundleLangs[0] || undefined });
       var enc = new TextEncoder();
       var zip = zipMod.create();
+      var bundleFiles = [
+        { name: '01-Interactive-Math-Check.html', role: 'Student digital', note: 'Offline interactive Timed Math Check (open in any browser)' },
+        { name: '02-Math-Check-Paper.html', role: 'Student paper', note: 'Clean black-and-white student paper check (same items & order)' },
+        { name: '03-Math-Check-Teacher-Key.html', role: 'Teacher only', note: 'Scoring directions and answer key — keep separate from students' },
+      ];
       zip.add("01-Interactive-Math-Check.html", enc.encode(built.html));
       zip.add("02-Math-Check-Paper.html", enc.encode(paperHtml));
       zip.add("03-Math-Check-Teacher-Key.html", enc.encode(keyHtml));
-      if (docxRes && docxRes.bytes) zip.add("04-Math-Check-Editable.docx", docxRes.bytes);
+      if (docxRes && docxRes.bytes) {
+        zip.add("04-Math-Check-Editable.docx", docxRes.bytes);
+        bundleFiles.push({ name: '04-Math-Check-Editable.docx', role: 'Editable Word', note: 'Editable Word math check' + (pOpts.includeKey ? ' (includes Teacher Answer Key on final page)' : ' (student copy only)') });
+      }
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+        zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+          title: paper.title,
+          maker: 'Timed Math Check Maker',
+          mode: 'probe',
+          fontFamily: pOpts.fontFamily,
+          pageSize: pOpts.pageSize,
+          homeLanguages: bundleLangs,
+          stationMode: !!(state && state.stationMode),
+          files: bundleFiles,
+        })));
+      }
       var parts = zip.finish();
       var bundleName = stem + '-classroom-bundle.zip';
       var url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' }));
@@ -1726,6 +2136,7 @@
       fresh.title = result.title;
       fresh.time = nearestTime(got.time);
       fresh.skip = got.skip;
+      fresh.allowRemainders = !!got.allowRemainders;
       var lines = got.problems ? got.problems.split('\n').length : 0;
       items.push(OWN_NAME + ': ' + count(lines, 'problem') + '. They are in step 2.');
       items.push('Time limit: ' + (fresh.time ? minutes(fresh.time) : 'no clock') + '. ' + (fresh.skip ? 'Students may skip a problem.' : 'No skip button.'));
@@ -1742,6 +2153,12 @@
       items.push(row.name + (fresh.grades[got.id] ? ', ' + gradeWord(got.grade, false) : '') + ', version ' + got.version + (got.untimed ? ', untimed' : '') + '.');
     }
     fresh.learner = result.learner || '';
+    if (Array.isArray(result.homeLanguages)) {
+      fresh.homeLanguages = result.homeLanguages
+        .map(function (c) { return String(c || '').trim().toLowerCase(); })
+        .filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+    }
+    if (typeof result.stationMode === 'boolean') fresh.stationMode = result.stationMode;
     if (result.title) items.push('Title: ' + result.title + (/[.!?]$/.test(result.title) ? '' : '.'));
     result.notes.forEach(function (note) { items.push(note); });
     state = fresh;
@@ -1955,7 +2372,7 @@
         else { cur = cur.filter(function (c) { return c !== lang.code; }); }
         state.homeLanguages = cur;
         item.classList.toggle('is-on', cb.checked);
-        if (typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, cur);
+        if (typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, cur, { mode: 'check' });
         if (step === 3) makeSoon(30);
       });
       var sp = el('span', '', lang.name + (lang.nativeName && lang.nativeName !== lang.name ? ' (' + lang.nativeName + ')' : ''));
@@ -1964,7 +2381,7 @@
       list.appendChild(item);
     });
     host.appendChild(list);
-    if (typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
+    if (typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected, { mode: 'check' });
   }
 
   function wire() {
@@ -2044,6 +2461,17 @@
     $('print').addEventListener('click', printPaper);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadDocx);
     if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadBundle);
+    if ($('ps-open-results')) $('ps-open-results').addEventListener('click', openMathPaperInResults);
+    if ($('ps-copy-summary')) $('ps-copy-summary').addEventListener('click', copyMathPaperSummary);
+    if ($('ps-download-docx')) $('ps-download-docx').addEventListener('click', downloadMathPaperDocx);
+    ['f-ps-learner', 'f-ps-correct', 'f-ps-attempted', 'f-ps-digits', 'f-ps-seconds', 'f-ps-lang'].forEach(function (id) {
+      var node = $(id);
+      if (!node) return;
+      node.addEventListener(id === 'f-ps-lang' ? 'change' : 'input', function () {
+        if (id === 'f-ps-seconds') node.setAttribute('data-edited', '1');
+        updatePaperScorePreview();
+      });
+    });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () {
       state.stationMode = this.checked;
       if (this.parentNode && this.parentNode.classList) this.parentNode.classList.toggle('is-on', this.checked);

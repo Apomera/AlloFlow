@@ -67,6 +67,7 @@ const TEST_PREP_HANDS_FREE_RATE_KEY = 'alloflow_test_prep_hands_free_rate_v1';
 const TEST_PREP_LARGE_TEXT_KEY = 'alloflow_test_prep_large_text_v1';
 const TEST_PREP_WORKSHOP_DRAFTS_KEY = 'alloflow_test_prep_workshop_drafts_v1';
 const TEST_PREP_PINNED_AUDIENCE_KEY = 'alloflow_test_prep_pinned_audience_v1';
+const TEST_PREP_STARRED_PACKS_KEY = 'alloflow_test_prep_starred_packs_v1';
 const TEST_PREP_VALID_AUDIENCE_CATEGORY = {
   'high-school-ap': 'k12-college-readiness',
   'college-admissions': 'k12-college-readiness',
@@ -85,6 +86,33 @@ function readTestPrepPinnedAudience() {
   }
 }
 
+function readTestPrepStarredPacks() {
+  try {
+    const raw = window.localStorage.getItem(TEST_PREP_STARRED_PACKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw, (k, v) => ((k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v));
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const entry of parsed) {
+      const id = String(entry || '').trim().slice(0, 120);
+      if (id && !seen.has(id)) { seen.add(id); out.push(id); }
+      if (out.length >= 50) break;
+    }
+    return out;
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeTestPrepStarredPacks(ids) {
+  try {
+    const clean = Array.isArray(ids) ? ids.filter(Boolean).slice(0, 50) : [];
+    if (clean.length) window.localStorage.setItem(TEST_PREP_STARRED_PACKS_KEY, JSON.stringify(clean));
+    else window.localStorage.removeItem(TEST_PREP_STARRED_PACKS_KEY);
+  } catch (_) {}
+}
+
 function normalizeTestPrepWorkshopDrafts(value) {
   const safe = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const clean = {};
@@ -97,9 +125,21 @@ function normalizeTestPrepWorkshopDrafts(value) {
   return clean;
 }
 
+function _testPrepStorage() {
+  try {
+    if (typeof window !== 'undefined' && (window.__alloStudentView === true || window.__alloLearnerRoleActive === true)) {
+      return window.sessionStorage;
+    }
+    return typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  } catch (_) {
+    return null;
+  }
+}
+
 function readTestPrepWorkshopDrafts() {
   try {
-    const raw = window.localStorage.getItem(TEST_PREP_WORKSHOP_DRAFTS_KEY);
+    const store = _testPrepStorage();
+    const raw = store ? store.getItem(TEST_PREP_WORKSHOP_DRAFTS_KEY) : null;
     return normalizeTestPrepWorkshopDrafts(raw ? JSON.parse(raw) : null);
   } catch (_) {
     return {};
@@ -108,7 +148,10 @@ function readTestPrepWorkshopDrafts() {
 
 function writeTestPrepWorkshopDrafts(map) {
   const clean = normalizeTestPrepWorkshopDrafts(map);
-  try { window.localStorage.setItem(TEST_PREP_WORKSHOP_DRAFTS_KEY, JSON.stringify(clean)); } catch (_) {}
+  try {
+    const store = _testPrepStorage();
+    if (store) store.setItem(TEST_PREP_WORKSHOP_DRAFTS_KEY, JSON.stringify(clean));
+  } catch (_) {}
   return clean;
 }
 
@@ -1615,13 +1658,19 @@ function normalizeTestPrepProgress(value) {
 }
 
 function readTestPrepProgress() {
-  try { return normalizeTestPrepProgress(testPrepSafeJsonParse(localStorage.getItem(TEST_PREP_STORAGE_KEY) || '{}')); }
+  try {
+    const store = _testPrepStorage();
+    return normalizeTestPrepProgress(testPrepSafeJsonParse((store ? store.getItem(TEST_PREP_STORAGE_KEY) : null) || '{}'));
+  }
   catch (_) { return { attempts: [] }; }
 }
 
 function writeTestPrepProgress(progress) {
   const normalized = normalizeTestPrepProgress(progress);
-  try { localStorage.setItem(TEST_PREP_STORAGE_KEY, JSON.stringify(normalized)); } catch (_) {}
+  try {
+    const store = _testPrepStorage();
+    if (store) store.setItem(TEST_PREP_STORAGE_KEY, JSON.stringify(normalized));
+  } catch (_) {}
   return normalized;
 }
 
@@ -3182,19 +3231,26 @@ function testPrepNormalizeSession(value) {
 
 function readTestPrepSession() {
   try {
-    const session = testPrepNormalizeSession(testPrepSafeJsonParse(localStorage.getItem(TEST_PREP_SESSION_STORAGE_KEY) || '{}'));
+    const store = _testPrepStorage();
+    const session = testPrepNormalizeSession(testPrepSafeJsonParse((store ? store.getItem(TEST_PREP_SESSION_STORAGE_KEY) : null) || '{}'));
     return session.packId && session.itemIds.length ? session : null;
   } catch (_) { return null; }
 }
 
 function writeTestPrepSession(session) {
   const normalized = testPrepNormalizeSession(session);
-  try { localStorage.setItem(TEST_PREP_SESSION_STORAGE_KEY, JSON.stringify(normalized)); } catch (_) {}
+  try {
+    const store = _testPrepStorage();
+    if (store) store.setItem(TEST_PREP_SESSION_STORAGE_KEY, JSON.stringify(normalized));
+  } catch (_) {}
   return normalized;
 }
 
 function clearTestPrepSession() {
-  try { localStorage.removeItem(TEST_PREP_SESSION_STORAGE_KEY); } catch (_) {}
+  try {
+    const store = _testPrepStorage();
+    if (store) store.removeItem(TEST_PREP_SESSION_STORAGE_KEY);
+  } catch (_) {}
 }
 
 registerTestPrepPack(EPPP_INTEGRATED_2027_PREVIEW_PACK);
@@ -5624,6 +5680,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [annotationSearch, setAnnotationSearch] = React.useState('');
   const [annotationKindFilter, setAnnotationKindFilter] = React.useState('all');
   const [catalogSearch, setCatalogSearch] = React.useState('');
+  const catalogSearchRef = React.useRef(null);
   const [pinnedAudience, setPinnedAudience] = React.useState(readTestPrepPinnedAudience);
   const [catalogCategory, setCatalogCategory] = React.useState(() => {
     const pinned = readTestPrepPinnedAudience();
@@ -5637,6 +5694,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [catalogInProgressOnly, setCatalogInProgressOnly] = React.useState(false);
   const [catalogStartedOnly, setCatalogStartedOnly] = React.useState(false);
   const [catalogUnstartedOnly, setCatalogUnstartedOnly] = React.useState(false);
+  const [starredPacks, setStarredPacks] = React.useState(readTestPrepStarredPacks);
+  const [catalogStarredOnly, setCatalogStarredOnly] = React.useState(false);
   const [exploreViewMode, setExploreViewMode] = React.useState('grouped');
   const [exploreCollapsedSections, setExploreCollapsedSections] = React.useState({});
   const [practiceBankFilter, setPracticeBankFilter] = React.useState('');
@@ -6505,6 +6564,26 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
 
   React.useEffect(() => {
     if (!isOpen) return undefined;
+    const onCatalogSearchShortcut = (event) => {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== '/') return;
+      const target = event.target;
+      const tag = target && target.tagName ? String(target.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) return;
+      const input = catalogSearchRef.current;
+      if (!input || typeof input.focus !== 'function') return;
+      event.preventDefault();
+      try { input.focus({ preventScroll: false }); } catch (_) { input.focus(); }
+      if (typeof input.select === 'function' && input.value) input.select();
+      announce('Exam catalog search focused.', 'info');
+    };
+    document.addEventListener('keydown', onCatalogSearchShortcut);
+    return () => document.removeEventListener('keydown', onCatalogSearchShortcut);
+  }, [isOpen]);
+
+  React.useEffect(() => {
+    if (!isOpen) return undefined;
     let cancelled = false;
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     setPackManifestStatus('loading');
@@ -7164,6 +7243,61 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     announce(_alloE2T("test_prep.ui.cleared_saved_review_questions_for_this", "Saved questions cleared for this pack."), 'info');
   }
 
+  function testPrepMarkdownToPrintableHtml(title, mdText) {
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+    const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+    const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+    const lines = String(mdText || '').split(/\r?\n/);
+    const out = [];
+    let inList = false;
+    lines.forEach((rawLine) => {
+      const line = rawLine.trim();
+      if (!line) {
+        if (inList) { out.push('</ul>'); inList = false; }
+        return;
+      }
+      if (/^[-*]\s+/.test(line)) {
+        if (!inList) { out.push('<ul>'); inList = true; }
+        out.push('<li>' + esc(line.replace(/^[-*]\s+/, '')) + '</li>');
+        return;
+      }
+      if (inList) { out.push('</ul>'); inList = false; }
+      if (/^###\s+/.test(line)) out.push('<h3>' + esc(line.replace(/^###\s+/, '')) + '</h3>');
+      else if (/^##\s+/.test(line)) out.push('<h2>' + esc(line.replace(/^##\s+/, '')) + '</h2>');
+      else if (/^#\s+/.test(line)) out.push('<h1>' + esc(line.replace(/^#\s+/, '')) + '</h1>');
+      else out.push('<p>' + esc(line) + '</p>');
+    });
+    if (inList) out.push('</ul>');
+    return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(title || 'Test Prep Study Sheet') + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:800px;margin:20px auto;padding:0 16px;color:#0f172a;background:#ffffff;line-height:1.55}h1{font-size:1.35rem;border-bottom:2px solid #4338ca;padding-bottom:6px}h2{font-size:1.1rem;margin-top:18px;color:#1e293b;break-after:avoid}h3{font-size:1rem;margin-top:12px}ul{padding-left:1.3rem}li{margin:4px 0}footer{margin-top:24px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}}</style></head><body><main>' + out.join('\n') + '</main><footer>Generated locally by AlloFlow Test Prep Hub.</footer></body></html>';
+  }
+
+  function exportPackAnnotationsHtml(records) {
+    if (!selectedPack) return;
+    const list = Array.isArray(records) && records.length ? records : packAnnotations;
+    if (!list.length) {
+      announce(_alloE2T("test_prep.ui.add_at_least_one_note_or", "Add at least one note or highlight before exporting."), 'info');
+      return;
+    }
+    const title = (selectedPack.shortTitle || selectedPack.title || 'Test Prep') + ' — Study Notes';
+    const md = testPrepFormatAnnotationsMarkdown(selectedPack.shortTitle || selectedPack.title, list);
+    try {
+      const html = testPrepMarkdownToPrintableHtml(title, md);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = testPrepSlug(selectedPack.id, 'test-prep') + '-notes.html';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      announce('Exported study notes as printable HTML.', 'success');
+    } catch (_) {
+      announce(_alloE2T("test_prep.ui.could_not_download_the_notes_file", "Could not download the notes file in this browser."), 'warning');
+    }
+  }
+
   function exportPackAnnotationsMarkdown(records) {
     if (!selectedPack) return;
     const list = Array.isArray(records) && records.length ? records : packAnnotations;
@@ -7534,7 +7668,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     setConfidence(savedSession.confidence);
     setAssistedItemIds(savedSession.assistedItemIds);
     setSelectedChoice(resumedDisplayChoice);
-    setChecked(resumedAnswer != null);
+    setChecked(savedSession.mode !== 'simulation' && resumedAnswer != null);
     setResult(null);
     setCheckpoint(null);
     setPracticeStarted(true);
@@ -8586,6 +8720,48 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   async function askTestPrepClarification(question) {
     const rawQuery = String(question || clarificationDraft || '').trim();
     if (!currentItem || !rawQuery || clarificationStatus === 'loading') return;
+    // Safety gate ALWAYS runs first on the learner's typed text — even before
+    // simulation lock, offline AI check, or pre-answer clarification policy —
+    // so crisis disclosures always surface 988 support and notify teachers.
+    if (typeof window !== 'undefined' && rawQuery) {
+      const _tpFlagFn = typeof onSafetyFlag === 'function' ? onSafetyFlag : null;
+      let _tpBlocked = false;
+      let _tpCheckedBySelHub = false;
+      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+        try {
+          const _tpRes = window.SelHub.safeRehearseCheck(rawQuery, { toolId: 'test_prep_hub_clarification', onSafetyFlag: _tpFlagFn });
+          if (_tpRes && _tpRes.action) {
+            _tpCheckedBySelHub = true;
+            if (_tpRes.action === 'block' || _tpRes.action === 'crisis') _tpBlocked = true;
+          }
+        } catch (_) {}
+      }
+      if (!_tpCheckedBySelHub) {
+        const _tpChecker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
+        if (_tpChecker && typeof _tpChecker.check === 'function') {
+          try {
+            const _tpFlags = _tpChecker.check(rawQuery);
+            const _tpRes = Array.isArray(_tpFlags)
+              ? _tpFlags.find((f) => f && f.severity === 'critical')
+              : (_tpFlags && (_tpFlags.severity === 'critical' || _tpFlags.isUnsafe || _tpFlags.crisis) ? _tpFlags : null);
+            if (_tpRes) {
+              _tpBlocked = true;
+              if (_tpFlagFn) {
+                try { _tpFlagFn({ tool: 'test_prep_hub_clarification', severity: 'critical', category: _tpRes.category || 'safety', timestamp: Date.now() }); } catch (_) {}
+              }
+            }
+          } catch (_) {}
+        }
+      }
+      if (_tpBlocked) {
+        const supportMsg = 'We paused AI clarification here. Your wellbeing matters more than any practice test — please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).';
+        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Test Prep Hub', contentSnippet: rawQuery }); } catch (_) {}
+        setClarificationResponse(supportMsg);
+        setClarificationStatus('ready');
+        if (handsFreeEnabledRef.current) await speakTestPrepText(supportMsg);
+        return;
+      }
+    }
     if (practiceMode === 'simulation') {
       const message = 'AI content clarification is locked during a timed simulation. You can still say repeat question or choose an answer.';
       setClarificationResponse(message);
@@ -8604,37 +8780,6 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
       setClarificationStatus('ready');
       if (handsFreeEnabledRef.current) await speakTestPrepText(policy.response);
       return;
-    }
-    // Safety gate on the student's typed clarification question (never the test passage).
-    if (typeof window !== 'undefined' && policy.query && String(policy.query).trim()) {
-      const _tpQuery = String(policy.query).trim();
-      const _tpFlagFn = typeof onSafetyFlag === 'function' ? onSafetyFlag : null;
-      let _tpBlocked = false;
-      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
-        try {
-          const _tpRes = window.SelHub.safeRehearseCheck(_tpQuery, { toolId: 'test_prep_hub_clarification', onSafetyFlag: _tpFlagFn });
-          if (_tpRes && _tpRes.action === 'block') _tpBlocked = true;
-        } catch (_) {}
-      } else if (window.SafetyContentChecker && typeof window.SafetyContentChecker.check === 'function') {
-        try {
-          const _tpFlags = window.SafetyContentChecker.check(_tpQuery);
-          const _tpRes = Array.isArray(_tpFlags) && _tpFlags.find((f) => f && f.severity === 'critical');
-          if (_tpRes) {
-            _tpBlocked = true;
-            if (_tpFlagFn) {
-              try { _tpFlagFn({ tool: 'test_prep_hub_clarification', severity: 'critical', category: _tpRes.category || 'safety', timestamp: Date.now() }); } catch (_) {}
-            }
-          }
-        } catch (_) {}
-      }
-      if (_tpBlocked) {
-        const supportMsg = 'We paused AI clarification here. Your wellbeing matters more than any practice test — please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).';
-        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal(); } catch (_) {}
-        setClarificationResponse(supportMsg);
-        setClarificationStatus('ready');
-        if (handsFreeEnabledRef.current) await speakTestPrepText(supportMsg);
-        return;
-      }
     }
     const turnLimit = checked ? 5 : 3;
     if (clarificationHistory.length >= turnLimit) {
@@ -9270,8 +9415,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   { id: 'college-admissions', title: 'College Admissions', subtitle: 'Digital SAT, ACT Enhanced, PSAT/NMSQT, GED Complete & CLEP Credit', category: 'k12-college-readiness', matches: (c) => /^(?:digital-sat|act-|psat-|ged-|clep-)/i.test(String((c && c.id) || '')) },
                   { id: 'graduate-professional', title: 'Graduate & Professional', subtitle: 'MCAT, LSAT, GRE General, GMAT Focus & DAT', category: 'k12-college-readiness', matches: (c) => /^(?:gre-|mcat-|lsat-|gmat-|dat-)/i.test(String((c && c.id) || '')) },
                   { id: 'educators-school', title: 'Educators & School Specialists', subtitle: 'Praxis Core, Subject Tests, SPED, PLT, ParaPro & EPPP', category: 'professional-school-personnel', matches: (c) => c && c.portfolioCategory === 'professional-school-personnel' },
-                  { id: 'workforce-it', title: 'IT, Cloud & Project Management', subtitle: 'CompTIA, Cisco, AWS, Azure, GCP, PMI, SHRM, CPA, Real Estate, FINRA SIE, OSHA 30, CDL, ServSafe & ASVAB', category: 'workforce-vocational', matches: (c) => Boolean(c && (c.portfolioCategory === 'workforce-vocational' || /^(?:comptia-|cisco-|aws-|azure-|gcp-|pmi-|shrm-|cpa-|real-estate-|finra-|osha-|cdl-|servsafe-|asvab-|workplace-)/i.test(String(c.id || ''))) && !/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(String(c.id || ''))) },
-                  { id: 'healthcare-clinical', title: 'Healthcare & Clinical Licensure', subtitle: 'NCLEX-RN/PN, ATI TEAS 7, HESI A2, EMT, PTCB PTCE, NHA CCMA/CPT & AAPC CPC', category: 'workforce-vocational', matches: (c) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(String((c && c.id) || '')) },
+                  { id: 'workforce-it', title: 'IT, Cloud, Business & Trades', subtitle: 'CompTIA (A+/Net+/Sec+/CySA+/PenTest+/Project+/Linux+/Cloud+/Data+), Cisco, ISC2 (CISSP/CCSP), ISACA (CISM/CISA), Kubernetes CKA, Terraform, AWS (CLF/SAA/DVA), Azure (AZ-900/AZ-104), GCP (CDL/ACE), PMI, ASQ Six Sigma, SHRM, CFA Level I, CPA, IRS EA, Real Estate, NMLS SAFE MLO, Insurance Producer, FINRA SIE/Series 7, NCEES FE Engineering, OSHA 30, EPA 608, NEC Electrician, ASE Automotive, FAA Part 107 Drone, CDL, ServSafe & ASVAB', category: 'workforce-vocational', matches: (c) => Boolean(c && (c.portfolioCategory === 'workforce-vocational' || /^(?:comptia-|cisco-|isc2-|isaca-|cncf-|hashicorp-|aws-|azure-|gcp-|pmi-|asq-|shrm-|cfa-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/i.test(String(c.id || ''))) && !/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(String(c.id || ''))) },
+                  { id: 'healthcare-clinical', title: 'Healthcare & Clinical Licensure', subtitle: 'NCLEX-RN/PN, ATI TEAS 7, HESI A2, NREMT EMT/Paramedic, CNA, PTCB PTCE, NHA CCMA/CPT/CET/CBCS, AAPC CPC, NASM CPT, BACB RBT, DANB Dental, ASCP MLT/MLS, ARDMS SPI & ARRT Radiography', category: 'workforce-vocational', matches: (c) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(String((c && c.id) || '')) },
                 ];
                 const activeAudienceDef = audiencePathwayDefs.find((aud) => aud.id === catalogAudience) || null;
                 const audienceCountFor = (aud) => catalogCards.filter((c) => aud.matches(c)).length;
@@ -9325,10 +9470,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   : apCardsInScope.filter((c) => apSubjectGroupForCard(c) === subjId).length;
                 const workforceTrackForCard = (card) => {
                   const id = String((card && card.id) || '').toLowerCase();
-                  if (/^(?:comptia-|cisco-)/.test(id)) return 'cybersecurity-it';
-                  if (/^(?:aws-|azure-|gcp-)/.test(id)) return 'cloud-computing';
-                  if (/^(?:pmi-|shrm-|cpa-|real-estate-|finra-|osha-|cdl-|servsafe-|asvab-|workplace-)/.test(id)) return 'project-business';
-                  if (/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/.test(id)) return 'healthcare-clinical';
+                  if (/^(?:aws-|azure-|gcp-|comptia-cloud-plus|cncf-|hashicorp-)/.test(id)) return 'cloud-computing';
+                  if (/^(?:comptia-project-plus)/.test(id)) return 'project-business';
+                  if (/^(?:comptia-|cisco-|isc2-|isaca-)/.test(id)) return 'cybersecurity-it';
+                  if (/^(?:pmi-|asq-|shrm-|cfa-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/.test(id)) return 'project-business';
+                  if (/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/.test(id)) return 'healthcare-clinical';
                   return '';
                 };
                 const workforceCardsInScope = catalogCards.filter((card) => (
@@ -9388,6 +9534,20 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 );
                 const inProgressPackCount = catalogCards.filter((card) => hasLocalPackProgress(card.id)).length;
                 const unstartedPackCount = catalogCards.length - inProgressPackCount;
+                const starredPackSet = new Set(starredPacks);
+                const starredPackCount = catalogCards.filter((card) => starredPackSet.has(card.id)).length;
+                const toggleStarredPack = (card) => {
+                  if (!card || !card.id) return;
+                  const label = card.shortTitle || card.title || card.id;
+                  const already = starredPackSet.has(card.id);
+                  const next = already
+                    ? starredPacks.filter((id) => id !== card.id)
+                    : [card.id, ...starredPacks.filter((id) => id !== card.id)].slice(0, 50);
+                  setStarredPacks(next);
+                  writeTestPrepStarredPacks(next);
+                  if (already && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false);
+                  announce(already ? `Removed ${label} from pinned exam packs.` : `Pinned ${label} to favorite exam packs.`, 'info');
+                };
                 const activeApSubject = showApSubjectPills ? catalogApSubject : 'all';
                 const activeWorkforceTrack = showWorkforceTrackPills ? catalogWorkforceTrack : 'all';
                 const activeProfessionalTrack = showProfessionalTrackPills ? catalogProfessionalTrack : 'all';
@@ -9399,6 +9559,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   if (activeProfessionalTrack !== 'all' && professionalTrackForCard(card) !== activeProfessionalTrack) return false;
                   if ((catalogInProgressOnly || catalogStartedOnly) && !hasLocalPackProgress(card.id)) return false;
                   if (catalogUnstartedOnly && hasLocalPackProgress(card.id)) return false;
+                  if (catalogStarredOnly && !starredPackSet.has(card.id)) return false;
                   if (!trimmedCatalogQuery) return true;
                   return [card.title, card.shortTitle, card.description, card.blueprintLabel, card.id]
                     .join(' ')
@@ -9428,16 +9589,22 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         const recDiff = (latestAttemptAtByPack[b.id] || 0) - (latestAttemptAtByPack[a.id] || 0);
                         return recDiff !== 0 ? recDiff : String(a.title || a.shortTitle || '').localeCompare(String(b.title || b.shortTitle || ''), 'en-US');
                       }
+                      if (catalogSort === 'starred-first') {
+                        const aStar = starredPackSet.has(a.id) ? 1 : 0;
+                        const bStar = starredPackSet.has(b.id) ? 1 : 0;
+                        if (bStar !== aStar) return bStar - aStar;
+                        return String(a.title || a.shortTitle || '').localeCompare(String(b.title || b.shortTitle || ''), 'en-US');
+                      }
                       if (catalogSort === 'recent') {
                         const diff = (latestAttemptAtByPack[b.id] || 0) - (latestAttemptAtByPack[a.id] || 0);
                         return diff !== 0 ? diff : String(a.title || a.shortTitle || '').localeCompare(String(b.title || b.shortTitle || ''), 'en-US');
                       }
                       return 0;
                     });
-                const catalogFiltered = Boolean(trimmedCatalogQuery || catalogCategory !== 'all' || catalogSort !== 'default' || catalogAudience !== 'all' || catalogApSubject !== 'all' || catalogWorkforceTrack !== 'all' || catalogProfessionalTrack !== 'all' || catalogInProgressOnly || catalogStartedOnly || catalogUnstartedOnly);
+                const catalogFiltered = Boolean(trimmedCatalogQuery || catalogCategory !== 'all' || catalogSort !== 'default' || catalogAudience !== 'all' || catalogApSubject !== 'all' || catalogWorkforceTrack !== 'all' || catalogProfessionalTrack !== 'all' || catalogInProgressOnly || catalogStartedOnly || catalogUnstartedOnly || catalogStarredOnly);
                 const startedVisiblePackCount = sortedCatalogCards.filter((card) => hasLocalPackProgress(card.id)).length;
                 const totalVisibleQuestions = sortedCatalogCards.reduce((sum, card) => sum + Number(card.itemCount || (card.pack && Array.isArray(card.pack.items) ? card.pack.items.length : 0) || 0), 0);
-                const resetCatalogFilters = () => { setCatalogSearch(''); setCatalogCategory('all'); setCatalogSort('default'); setCatalogAudience('all'); setCatalogApSubject('all'); setCatalogWorkforceTrack('all'); setCatalogProfessionalTrack('all'); setCatalogInProgressOnly(false); setCatalogStartedOnly(false); setCatalogUnstartedOnly(false); announce('Explore filters reset.', 'info'); };
+                const resetCatalogFilters = () => { setCatalogSearch(''); setCatalogCategory('all'); setCatalogSort('default'); setCatalogAudience('all'); setCatalogApSubject('all'); setCatalogWorkforceTrack('all'); setCatalogProfessionalTrack('all'); setCatalogInProgressOnly(false); setCatalogStartedOnly(false); setCatalogUnstartedOnly(false); setCatalogStarredOnly(false); announce('Explore filters reset.', 'info'); };
                 const populatedAudienceCount = audiencePathwayDefs.filter((aud) => catalogCards.some((c) => aud.matches(c))).length;
                 const canUseGroupedView = catalogCards.length > 12 && populatedAudienceCount >= 3 && catalogSort === 'default' && !catalogFiltered;
                 const showGroupedView = canUseGroupedView && exploreViewMode === 'grouped';
@@ -9525,11 +9692,149 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         onClick={() => openPackFromCatalog(card, 'library')}
                         className="mt-2 ml-2 min-h-11 rounded-xl border border-indigo-300 bg-white px-4 py-3 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-50"
                       >{_alloE2T("test_prep.ui.study_the_learning_library", "Study the learning library")}</button>}
+                      <button
+                        type="button"
+                        data-test-prep-star-pack={card.id}
+                        aria-pressed={starredPackSet.has(card.id)}
+                        aria-label={(starredPackSet.has(card.id) ? 'Unpin ' : 'Pin ') + (card.shortTitle || card.title) + ' exam pack'}
+                        onClick={() => toggleStarredPack(card)}
+                        className={'mt-2 min-h-11 rounded-xl border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ' + (starredPackSet.has(card.id) ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100')}
+                      >
+                        {starredPackSet.has(card.id) ? '\u2605 Pinned' : '\u2606 Pin pack'}
+                      </button>
                     </article>
                   );
                 };
+                const pinnedQuickCards = starredPacks
+                  .map((id) => catalogCards.find((c) => c.id === id))
+                  .filter(Boolean);
+                const savedSessionPackId = (savedSession && savedSession.packId && Array.isArray(savedSession.itemIds) && savedSession.itemIds.length > 0) ? savedSession.packId : '';
+                const recentQuickCards = catalogCards
+                  .filter((c) => (latestAttemptAtByPack[c.id] || c.id === savedSessionPackId) && !starredPackSet.has(c.id))
+                  .slice()
+                  .sort((a, b) => {
+                    const aSaved = a.id === savedSessionPackId ? 1 : 0;
+                    const bSaved = b.id === savedSessionPackId ? 1 : 0;
+                    if (bSaved !== aSaved) return bSaved - aSaved;
+                    return (latestAttemptAtByPack[b.id] || 0) - (latestAttemptAtByPack[a.id] || 0);
+                  })
+                  .slice(0, 4);
                 return (
                   <>
+                    {pinnedQuickCards.length > 0 && (
+                      <section data-test-prep-pinned-strip="true" aria-label="Pinned exam packs quick launch" className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-sm font-black uppercase tracking-wide text-amber-950">{'\u2605'} Pinned Exam Packs ({pinnedQuickCards.length})</h3>
+                          {pinnedQuickCards.length > 1 && (
+                            <button
+                              type="button"
+                              data-test-prep-pinned-clear-all="true"
+                              onClick={() => {
+                                setStarredPacks([]);
+                                writeTestPrepStarredPacks([]);
+                                if (catalogStarredOnly) setCatalogStarredOnly(false);
+                                announce('Cleared all pinned exam packs.', 'info');
+                              }}
+                              className="min-h-9 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-xs font-black text-amber-950 hover:bg-amber-100 focus:ring-2 focus:ring-amber-600"
+                            >
+                              Clear pinned
+                            </button>
+                          )}
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          {pinnedQuickCards.map((card) => {
+                            const loadState = catalogPackLoadState[card.id] || { status: 'idle' };
+                            const isLoading = loadState.status === 'loading';
+                            const label = card.shortTitle || card.title;
+                            const packAtts = (progress && Array.isArray(progress.attempts) ? progress.attempts : []).filter((a) => a && a.packId === card.id);
+                            const avgPct = packAtts.length ? Math.round(packAtts.reduce((s, a) => s + Number(a.percent || 0), 0) / packAtts.length) : null;
+                            return (
+                              <div key={card.id} data-test-prep-pinned-item={card.id} className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-1.5 shadow-sm">
+                                <span className="text-xs font-black text-slate-900">{label}</span>
+                                {card.id === savedSessionPackId && <span data-test-prep-pinned-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">Saved set</span>}
+                                {avgPct != null && <span data-test-prep-pinned-avg="true" className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">{avgPct}% avg</span>}
+                                <button
+                                  type="button"
+                                  disabled={isLoading}
+                                  onClick={() => openPackFromCatalog(card, 'practice')}
+                                  className="min-h-9 rounded-lg bg-indigo-700 px-2.5 py-1 text-xs font-black text-white hover:bg-indigo-800 focus:ring-2 focus:ring-indigo-600 disabled:opacity-50"
+                                >
+                                  Practice
+                                </button>
+                                {card.learningLibraryUrl && (
+                                  <button
+                                    type="button"
+                                    disabled={isLoading}
+                                    onClick={() => openPackFromCatalog(card, 'library')}
+                                    className="min-h-9 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-900 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600 disabled:opacity-50"
+                                  >
+                                    Library
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  aria-label={'Remove ' + label + ' from pinned quick launch'}
+                                  onClick={() => toggleStarredPack(card)}
+                                  className="min-h-9 rounded-lg border border-slate-200 px-2 py-1 text-xs font-black text-slate-600 hover:bg-slate-100 focus:ring-2 focus:ring-amber-600"
+                                >
+                                  {'\u00D7'}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    )}
+                    {recentQuickCards.length > 0 && (
+                      <section data-test-prep-recent-strip="true" aria-label="Recently practiced exam packs" className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-sm font-black uppercase tracking-wide text-emerald-950">Continue Recently Practiced ({recentQuickCards.length})</h3>
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          {recentQuickCards.map((card) => {
+                            const loadState = catalogPackLoadState[card.id] || { status: 'idle' };
+                            const isLoading = loadState.status === 'loading';
+                            const label = card.shortTitle || card.title;
+                            const packAtts = (progress && Array.isArray(progress.attempts) ? progress.attempts : []).filter((a) => a && a.packId === card.id);
+                            const avgPct = packAtts.length ? Math.round(packAtts.reduce((s, a) => s + Number(a.percent || 0), 0) / packAtts.length) : null;
+                            return (
+                              <div key={card.id} data-test-prep-recent-item={card.id} className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 shadow-sm">
+                                <span className="text-xs font-black text-slate-900">{label}</span>
+                                {card.id === savedSessionPackId && <span data-test-prep-recent-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">Saved set</span>}
+                                {avgPct != null && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">{avgPct}% avg</span>}
+                                <button
+                                  type="button"
+                                  disabled={isLoading}
+                                  onClick={() => openPackFromCatalog(card, 'practice')}
+                                  className="min-h-9 rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-black text-white hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-600 disabled:opacity-50"
+                                >
+                                  Resume
+                                </button>
+                                {card.learningLibraryUrl && (
+                                  <button
+                                    type="button"
+                                    disabled={isLoading}
+                                    onClick={() => openPackFromCatalog(card, 'library')}
+                                    className="min-h-9 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-950 hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-600 disabled:opacity-50"
+                                  >
+                                    Library
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  data-test-prep-recent-pin={card.id}
+                                  aria-label={'Pin ' + label + ' to favorite exam packs'}
+                                  onClick={() => toggleStarredPack(card)}
+                                  className="min-h-9 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-black text-amber-950 hover:bg-amber-100 focus:ring-2 focus:ring-amber-600"
+                                >
+                                  {'\u2606'} Pin
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    )}
                     {catalogCards.length > 6 && (
                       <section data-test-prep-audience-pathways="true" aria-label="Choose your exam goal" className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 p-4 shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -9607,15 +9912,39 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     {catalogCards.length > 3 && (
                       <div className="rounded-2xl border border-slate-300 bg-white p-4 shadow-sm" role="search" aria-label={_alloE2T("test_prep.ui.filter_exam_packs", "Filter exam packs")}>
                         <div className="flex flex-wrap items-end gap-3">
-                          <label className="min-w-[14rem] flex-1 text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.find_an_exam_pack", "Find an exam pack")}<input
+                          <label className="min-w-[14rem] flex-1 text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.find_an_exam_pack", "Find an exam pack")} <kbd aria-hidden="true" className="ml-1 inline-block rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">/</kbd><input
+                              ref={catalogSearchRef}
                               type="search"
                               data-test-prep-catalog-search="true"
+                              aria-keyshortcuts="/"
                               value={catalogSearch}
                               onChange={(event) => setCatalogSearch(event.target.value)}
-                              onKeyDown={(event) => _tpHandleSearchEscape(event, catalogSearch, () => { setCatalogSearch(''); announce('Search cleared.', 'info'); })}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' && trimmedCatalogQuery && sortedCatalogCards.length === 1) {
+                                  const soleCard = sortedCatalogCards[0];
+                                  const soleState = catalogPackLoadState[soleCard.id] || { status: 'idle' };
+                                  if (soleState.status !== 'loading') {
+                                    event.preventDefault();
+                                    const targetMode = (event.shiftKey && soleCard.learningLibraryUrl) ? 'library' : 'practice';
+                                    openPackFromCatalog(soleCard, targetMode);
+                                    return;
+                                  }
+                                }
+                                if (event.key === 'Escape' && !catalogSearch && event.currentTarget && typeof event.currentTarget.blur === 'function') {
+                                  event.preventDefault();
+                                  event.currentTarget.blur();
+                                  return;
+                                }
+                                _tpHandleSearchEscape(event, catalogSearch, () => { setCatalogSearch(''); announce('Search cleared.', 'info'); });
+                              }}
                               placeholder={_alloE2T("test_prep.ui.search_by_exam_name_code_or", "Search by exam name, code, or subject (e.g., EPPP, 5343, AP Biology)…")}
                               className="mt-1 w-full rounded-lg border border-slate-400 px-3 py-2 text-sm font-normal focus:ring-2 focus:ring-indigo-600"
                             />
+                            {trimmedCatalogQuery && sortedCatalogCards.length === 1 && (
+                              <span data-test-prep-search-single-hint="true" className="mt-1 inline-block text-[11px] font-bold text-indigo-800">
+                                1 match {'\u2014'} Press Enter to practice{sortedCatalogCards[0].learningLibraryUrl ? ' \u00B7 Shift+Enter for Library' : ''}
+                              </span>
+                            )}
                           </label>
                           {catalogSearch.trim().length > 0 && (
                             <button
@@ -9640,6 +9969,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               <option value="most-questions">Most questions</option>
                               <option value="fewest-questions">Fewest questions</option>
                               <option value="in-progress-first">In progress first</option>
+                              <option value="starred-first">Pinned first</option>
                               <option value="recent">Recently practiced</option>
                             </select>
                           </label>
@@ -9700,6 +10030,21 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           >
                             Not started only ({unstartedPackCount})
                           </button>
+                          {(starredPackCount > 0 || catalogStarredOnly) && (
+                            <button
+                              type="button"
+                              data-test-prep-explore-starred-only="true"
+                              aria-pressed={catalogStarredOnly}
+                              onClick={() => {
+                                const next = !catalogStarredOnly;
+                                setCatalogStarredOnly(next);
+                                announce(next ? 'Showing pinned exam packs only.' : 'Showing all matching exam packs.', 'info');
+                              }}
+                              className={'min-h-11 rounded-lg border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-amber-500 ' + (catalogStarredOnly ? 'border-amber-600 bg-amber-600 text-white' : 'border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100')}
+                            >
+                              {'\u2605'} Pinned only ({starredPackCount})
+                            </button>
+                          )}
                           {catalogFiltered && (
                             <button
                               type="button"
@@ -9761,6 +10106,54 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             ))}
                           </div>
                         )}
+                        {catalogFiltered && (() => {
+                          const activeChips = [];
+                          if (trimmedCatalogQuery) activeChips.push({ key: 'search', label: 'Search: "' + catalogSearch.trim() + '"', clear: () => { setCatalogSearch(''); announce('Cleared search filter.', 'info'); } });
+                          if (activeAudienceDef) activeChips.push({ key: 'audience', label: 'Goal: ' + activeAudienceDef.title, clear: () => selectAudiencePathway('all') });
+                          else if (catalogCategory !== 'all') {
+                            const catMeta = availableCategories.find(([id]) => id === catalogCategory);
+                            activeChips.push({ key: 'category', label: 'Category: ' + (catMeta ? catMeta[1] : catalogCategory), clear: () => { setCatalogCategory('all'); setCatalogApSubject('all'); setCatalogWorkforceTrack('all'); setCatalogProfessionalTrack('all'); announce('Cleared category filter.', 'info'); } });
+                          }
+                          if (activeApSubject !== 'all') {
+                            const apMeta = apSubjectOptions.find(([id]) => id === activeApSubject);
+                            activeChips.push({ key: 'ap-subject', label: 'Subject: ' + (apMeta ? apMeta[1] : activeApSubject), clear: () => { setCatalogApSubject('all'); announce('Cleared AP subject filter.', 'info'); } });
+                          }
+                          if (activeWorkforceTrack !== 'all') {
+                            const wfMeta = workforceTrackOptions.find(([id]) => id === activeWorkforceTrack);
+                            activeChips.push({ key: 'workforce-track', label: 'Track: ' + (wfMeta ? wfMeta[1] : activeWorkforceTrack), clear: () => { setCatalogWorkforceTrack('all'); announce('Cleared workforce track filter.', 'info'); } });
+                          }
+                          if (activeProfessionalTrack !== 'all') {
+                            const prMeta = professionalTrackOptions.find(([id]) => id === activeProfessionalTrack);
+                            activeChips.push({ key: 'professional-track', label: 'Track: ' + (prMeta ? prMeta[1] : activeProfessionalTrack), clear: () => { setCatalogProfessionalTrack('all'); announce('Cleared educator track filter.', 'info'); } });
+                          }
+                          if (catalogInProgressOnly) activeChips.push({ key: 'in-progress', label: 'In progress only', clear: () => { setCatalogInProgressOnly(false); announce('Cleared in-progress filter.', 'info'); } });
+                          if (catalogStartedOnly) activeChips.push({ key: 'started', label: 'Started only', clear: () => { setCatalogStartedOnly(false); announce('Cleared started-only filter.', 'info'); } });
+                          if (catalogUnstartedOnly) activeChips.push({ key: 'unstarted', label: 'Not started only', clear: () => { setCatalogUnstartedOnly(false); announce('Cleared not-started filter.', 'info'); } });
+                          if (catalogStarredOnly) activeChips.push({ key: 'pinned', label: '\u2605 Pinned only', clear: () => { setCatalogStarredOnly(false); announce('Cleared pinned-only filter.', 'info'); } });
+                          if (catalogSort !== 'default') {
+                            const sortLabels = { az: 'A\u2013Z', 'most-questions': 'Most questions', 'fewest-questions': 'Fewest questions', 'in-progress-first': 'In progress first', 'starred-first': 'Pinned first', recent: 'Recently practiced' };
+                            activeChips.push({ key: 'sort', label: 'Sort: ' + (sortLabels[catalogSort] || catalogSort), clear: () => { setCatalogSort('default'); announce('Reset pack sort order.', 'info'); } });
+                          }
+                          if (!activeChips.length) return null;
+                          return (
+                            <div data-test-prep-active-filters-bar="true" className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3" role="group" aria-label="Active catalog filters">
+                              <span className="mr-1 text-xs font-black uppercase tracking-wide text-slate-600">Active filters:</span>
+                              {activeChips.map((chip) => (
+                                <button
+                                  key={chip.key}
+                                  type="button"
+                                  data-test-prep-active-filter-chip={chip.key}
+                                  aria-label={'Remove filter ' + chip.label}
+                                  onClick={chip.clear}
+                                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-0.5 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600"
+                                >
+                                  <span>{chip.label}</span>
+                                  <span aria-hidden="true">{'\u00D7'}</span>
+                                </button>
+                              ))}
+                            </div>
+                          );
+                        })()}
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
                           <p role="status">{_alloE2T("test_prep.ui.showing", "Showing")} {sortedCatalogCards.length} {_alloE2T("test_prep.ui.of", "of")} {catalogCards.length} {_alloE2T("test_prep.ui.exam_pack", "exam pack")}{catalogCards.length === 1 ? '' : 's'}</p>
                           <div className="flex flex-wrap items-center gap-2">
@@ -9886,6 +10279,30 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {selectedPack.learningLibraryUrl && <button type="button" data-test-prep-practice-open-library="true" onClick={() => setTab('library')} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.open_learning_library", "Open learning library")}</button>}
+                  {(() => {
+                    const isPinned = starredPacks.includes(selectedPack.id);
+                    const packLabel = selectedPack.shortTitle || selectedPack.title || selectedPack.id;
+                    return (
+                      <button
+                        type="button"
+                        data-test-prep-active-pack-pin={selectedPack.id}
+                        aria-pressed={isPinned}
+                        aria-label={(isPinned ? 'Unpin ' : 'Pin ') + packLabel + ' exam pack'}
+                        onClick={() => {
+                          const next = isPinned
+                            ? starredPacks.filter((id) => id !== selectedPack.id)
+                            : [selectedPack.id, ...starredPacks.filter((id) => id !== selectedPack.id)].slice(0, 50);
+                          setStarredPacks(next);
+                          writeTestPrepStarredPacks(next);
+                          if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false);
+                          announce(isPinned ? `Removed ${packLabel} from pinned exam packs.` : `Pinned ${packLabel} to favorite exam packs.`, 'info');
+                        }}
+                        className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}
+                      >
+                        {isPinned ? '\u2605 Pinned' : '\u2606 Pin pack'}
+                      </button>
+                    );
+                  })()}
                   <button type="button" onClick={() => setTab('explore')} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.change_pack", "Change pack")}</button>
                 </div>
               </div>
@@ -10193,6 +10610,25 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               announce('Exported saved questions study sheet as Markdown.', 'success');
                             } catch (_) { announce('Could not download the saved questions study sheet in this browser.', 'warning'); }
                           }} className="min-h-11 rounded-lg border border-emerald-600 bg-white px-3 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-700">Export saved (.md)</button>
+                        )}
+                        {savedReviewItemIds.length > 0 && (
+                          <button type="button" data-test-prep-export-saved-queue-html="true" onClick={() => {
+                            const savedObjs = savedReviewItemIds.map((id) => itemLookup.get(id)).filter(Boolean);
+                            const md = testPrepBuildMissedStudySheetMarkdown(selectedPack.shortTitle || selectedPack.title, 'Saved for review queue', savedObjs, {});
+                            try {
+                              const html = testPrepMarkdownToPrintableHtml((selectedPack.shortTitle || selectedPack.title) + ' — Saved Questions', md);
+                              const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement('a');
+                              link.href = url;
+                              link.download = testPrepSlug(selectedPack.id + '-saved-review-queue', 'saved-review-queue') + '.html';
+                              document.body.appendChild(link);
+                              link.click();
+                              link.remove();
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                              announce('Exported saved questions study sheet as printable HTML.', 'success');
+                            } catch (_) { announce('Could not download the saved questions study sheet in this browser.', 'warning'); }
+                          }} className="min-h-11 rounded-lg border border-emerald-600 bg-white px-3 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-700">Export saved (HTML)</button>
                         )}
                         {savedReviewItemIds.length > 0 && (!confirmClearSavedReview ? (
                           <button type="button" data-test-prep-clear-saved-queue="true" data-test-prep-saved-clear-all="true" onClick={() => setConfirmClearSavedReview(true)} className="min-h-11 rounded-lg border border-emerald-600 bg-white px-3 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-700">{_alloE2T("test_prep.ui.clear_saved", "Clear saved")}</button>
@@ -10598,10 +11034,19 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     const pid = String((selectedPack && selectedPack.id) || '');
                     const cats = Array.isArray(selectedPack && selectedPack.portfolioCategories) ? selectedPack.portfolioCategories : [];
                     if (!cats.includes('workforce-vocational')) return null;
-                    if (!/^(?:comptia-|cisco-|aws-|azure-|gcp-|pmi-|shrm-|cpa-|real-estate-|finra-|osha-|cdl-|servsafe-|asvab-|nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(pid)) return null;
+                    if (!/^(?:comptia-|cisco-|isc2-|isaca-|cncf-|hashicorp-|aws-|azure-|gcp-|pmi-|asq-|shrm-|cfa-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(pid)) return null;
                     const pct = Number(result.percent || 0);
                     let wBand = null;
-                    if (/^comptia-cysa/i.test(pid)) {
+                    if (/^comptia-cloud/i.test(pid)) {
+                      const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
+                      wBand = { exam: 'CompTIA Cloud+ CV0-004', scale: '100–900', target: '750', bandSpec: '100–900 · 750 Scaled Passing Score', estimate: est, readiness: est >= 750 ? 'Ready' : est >= 675 ? 'Approaching' : 'Building' };
+                    } else if (/^comptia-pentest/i.test(pid)) {
+                      const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
+                      wBand = { exam: 'CompTIA PenTest+ PT0-003', scale: '100–900', target: '750', bandSpec: '100–900 · 750 Scaled Passing Score', estimate: est, readiness: est >= 750 ? 'Ready' : est >= 675 ? 'Approaching' : 'Building' };
+                    } else if (/^comptia-project/i.test(pid)) {
+                      const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
+                      wBand = { exam: 'CompTIA Project+ PK0-005', scale: '100–900', target: '710', bandSpec: '100–900 · 710 Scaled Passing Score', estimate: est, readiness: est >= 710 ? 'Ready' : est >= 640 ? 'Approaching' : 'Building' };
+                    } else if (/^comptia-cysa/i.test(pid)) {
                       const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
                       wBand = { exam: 'CompTIA CySA+ CS0-003', scale: '100–900', target: '750', bandSpec: '100–900 · 750 Scaled Passing Score', estimate: est, readiness: est >= 750 ? 'Ready' : est >= 675 ? 'Approaching' : 'Building' };
                     } else if (/^comptia-data/i.test(pid)) {
@@ -10622,31 +11067,77 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     } else if (/^cisco-/i.test(pid)) {
                       const est = Math.min(1000, Math.max(300, Math.round(300 + (pct / 100) * 700)));
                       wBand = { exam: 'Cisco CCNA (200-301)', scale: '300–1000', target: '825', estimate: est, readiness: est >= 825 ? 'Ready' : est >= 720 ? 'Approaching' : 'Building' };
+                    } else if (/^isc2-ccsp/i.test(pid)) {
+                      const est = Math.min(1000, Math.max(0, Math.round((pct / 100) * 1000)));
+                      wBand = { exam: 'ISC2 CCSP', scale: '0–1000', target: '700', bandSpec: '0–1000 · 700 Scaled Passing Score', estimate: est, readiness: est >= 700 ? 'Ready' : est >= 620 ? 'Approaching' : 'Building' };
+                    } else if (/^isc2-cissp/i.test(pid)) {
+                      const est = Math.min(1000, Math.max(0, Math.round((pct / 100) * 1000)));
+                      wBand = { exam: 'ISC2 CISSP', scale: '0–1000', target: '700', bandSpec: '0–1000 · 700 Scaled Passing Score', estimate: est, readiness: est >= 700 ? 'Ready' : est >= 620 ? 'Approaching' : 'Building' };
+                    } else if (/^isaca-cisa/i.test(pid)) {
+                      wBand = { exam: 'ISACA CISA', scale: '200–800', target: '450 (~70%+ raw)', bandSpec: '200–800 · 450 Scaled Passing Standard (~70%+ raw target)', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^isaca-cism/i.test(pid)) {
+                      wBand = { exam: 'ISACA CISM', scale: '200–800', target: '450 (~70%+ raw)', bandSpec: '200–800 · 450 Scaled Passing Standard (~70%+ raw target)', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^cncf-cka/i.test(pid)) {
+                      wBand = { exam: 'CNCF Kubernetes Administrator (CKA)', scale: '0–100%', target: '66%', bandSpec: '0–100% · 66% Passing Standard', estimate: null, readiness: pct >= 66 ? 'Ready' : pct >= 56 ? 'Approaching' : 'Building' };
+                    } else if (/^hashicorp-terraform/i.test(pid)) {
+                      wBand = { exam: 'HashiCorp Terraform Associate (003)', scale: '0–100%', target: '70%', bandSpec: '0–100% · 70% Passing Standard', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^aws-dva-c02/i.test(pid)) {
+                      const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
+                      wBand = { exam: 'AWS Developer Associate (DVA-C02)', scale: '100–1000', target: '720', bandSpec: '100–1000 · 720 Scaled Passing Target', estimate: est, readiness: est >= 720 ? 'Ready' : est >= 640 ? 'Approaching' : 'Building' };
                     } else if (/^aws-saa-c03/i.test(pid)) {
                       const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
                       wBand = { exam: 'AWS Solutions Architect Associate (SAA-C03)', scale: '100–1000', target: '720', bandSpec: '100–1000 · 720 Scaled Passing Target', estimate: est, readiness: est >= 720 ? 'Ready' : est >= 640 ? 'Approaching' : 'Building' };
                     } else if (/^aws-/i.test(pid)) {
                       const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
                       wBand = { exam: 'AWS Cloud Practitioner', scale: '100–1000', target: '700', estimate: est, readiness: est >= 700 ? 'Ready' : est >= 620 ? 'Approaching' : 'Building' };
+                    } else if (/^azure-az-104/i.test(pid)) {
+                      const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
+                      wBand = { exam: 'Microsoft Azure Administrator (AZ-104)', scale: '100–1000', target: '700', bandSpec: '100–1000 · 700 Scaled Passing Score', estimate: est, readiness: est >= 700 ? 'Ready' : est >= 620 ? 'Approaching' : 'Building' };
                     } else if (/^azure-/i.test(pid)) {
                       const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
                       wBand = { exam: 'Microsoft Azure Fundamentals', scale: '100–1000', target: '700', estimate: est, readiness: est >= 700 ? 'Ready' : est >= 620 ? 'Approaching' : 'Building' };
+                    } else if (/^gcp-ace/i.test(pid)) {
+                      wBand = { exam: 'Google Cloud Associate Cloud Engineer (ACE)', scale: '', target: '70%', bandSpec: 'Unofficial Readiness Band · Target ~70%+ Pass Benchmark', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
                     } else if (/^gcp-/i.test(pid)) {
                       wBand = { exam: 'Google Cloud Digital Leader', scale: '', target: '75%', bandSpec: 'Unofficial Readiness Band · Target ~75%+ Pass Benchmark', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 62 ? 'Approaching' : 'Building' };
                     } else if (/^pmi-/i.test(pid)) {
                       wBand = { exam: 'PMI CAPM', scale: '', target: '', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^asq-six-sigma/i.test(pid)) {
+                      const est = Math.min(750, Math.max(0, Math.round((pct / 100) * 750)));
+                      wBand = { exam: 'ASQ Six Sigma Green Belt (CSSGB)', scale: '0–750', target: '550', bandSpec: '0–750 · 550 Scaled Passing Score', estimate: est, readiness: est >= 550 ? 'Ready' : est >= 475 ? 'Approaching' : 'Building' };
                     } else if (/^shrm-/i.test(pid)) {
                       const est = Math.min(200, Math.max(120, Math.round(120 + (pct / 75) * 80)));
                       wBand = { exam: 'SHRM-CP', scale: '120–200', target: '200', bandSpec: '120–200 · 200 Scaled Passing Standard', estimate: est, readiness: est >= 200 ? 'Ready' : est >= 175 ? 'Approaching' : 'Building' };
+                    } else if (/^cfa-level-1/i.test(pid)) {
+                      wBand = { exam: 'CFA Level I', scale: '0–100%', target: '70%+', bandSpec: '0–100% · Target ~70%+ Minimum Passing Score Benchmark', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
                     } else if (/^cpa-/i.test(pid)) {
                       const est = Math.min(99, Math.max(0, Math.round((pct / 100) * 99)));
                       wBand = { exam: 'CPA Core Foundations', scale: '0–99', target: '75', bandSpec: '0–99 · 75 Scaled Passing Score', estimate: est, readiness: est >= 75 ? 'Ready' : est >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^irs-ea/i.test(pid)) {
+                      const est = Math.min(130, Math.max(40, Math.round(40 + (pct / 100) * 90)));
+                      wBand = { exam: 'IRS Enrolled Agent (SEE)', scale: '40–130', target: '105', bandSpec: '40–130 · 105 Scaled Passing Score', estimate: est, readiness: est >= 105 ? 'Ready' : est >= 90 ? 'Approaching' : 'Building' };
                     } else if (/^real-estate-/i.test(pid)) {
                       wBand = { exam: 'Real Estate Salesperson', scale: '0–100%', target: '70–75%+', bandSpec: '0–100% · Typical State Passing Target 70–75%+', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^nmls-/i.test(pid)) {
+                      wBand = { exam: 'NMLS SAFE MLO National Test', scale: '0–100%', target: '75%', bandSpec: '0–100% · 75% Passing Standard', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^state-insurance-/i.test(pid)) {
+                      wBand = { exam: 'State Insurance Producer', scale: '0–100%', target: '70%', bandSpec: '0–100% · Typical State Passing Target 70%+', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^finra-series-7/i.test(pid)) {
+                      wBand = { exam: 'FINRA Series 7 Top-Off', scale: '0–100%', target: '72%', bandSpec: '0–100% · 72% Passing Score', estimate: null, readiness: pct >= 72 ? 'Ready' : pct >= 62 ? 'Approaching' : 'Building' };
                     } else if (/^finra-/i.test(pid)) {
                       wBand = { exam: 'FINRA SIE (70% target)', scale: '', target: '70%', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
                     } else if (/^osha-/i.test(pid)) {
                       wBand = { exam: 'OSHA 30 Safety (70% target)', scale: '', target: '70%', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^epa-608/i.test(pid)) {
+                      wBand = { exam: 'EPA Section 608 HVAC', scale: '0–100%', target: '70%', bandSpec: '0–100% · 70% Passing Standard', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^nec-/i.test(pid)) {
+                      wBand = { exam: 'NEC Journeyman Electrician', scale: '0–100%', target: '70–75%+', bandSpec: '0–100% · Typical State Passing Target 70–75%+', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^ase-/i.test(pid)) {
+                      wBand = { exam: 'ASE A1–A8 Automotive Master', scale: '0–100%', target: '70–75%+', bandSpec: '0–100% · Typical ASE Cut Score Target 70–75%+', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^faa-part-107/i.test(pid)) {
+                      wBand = { exam: 'FAA Part 107 Remote Pilot', scale: '0–100%', target: '70%', bandSpec: '0–100% · 70% Passing Standard', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^ncees-fe/i.test(pid)) {
+                      wBand = { exam: 'NCEES FE Engineering', scale: '0–100%', target: '70%+', bandSpec: '0–100% · Target ~70%+ Scaled Pass Benchmark', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
                     } else if (/^cdl-/i.test(pid)) {
                       wBand = { exam: 'CDL General, Air Brakes & Combination', scale: '0–100%', target: '80%', bandSpec: '0–100% · 80% Passing Standard', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 70 ? 'Approaching' : 'Building' };
                     } else if (/^servsafe-/i.test(pid)) {
@@ -10660,13 +11151,24 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       wBand = { exam: 'NCLEX-RN NGN', scale: '', target: '', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
                     } else if (/^teas-/i.test(pid)) {
                       wBand = { exam: 'ATI TEAS 7', scale: '', target: '', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^nremt-paramedic/i.test(pid)) {
+                      const est = Math.min(1500, Math.max(100, Math.round(100 + (pct / 100) * 1400)));
+                      wBand = { exam: 'NREMT Paramedic (NRP)', scale: '100–1500', target: '950', bandSpec: '100–1500 · 950 Scaled Passing Standard', estimate: est, readiness: est >= 950 ? 'Ready' : est >= 800 ? 'Approaching' : 'Building' };
                     } else if (/^nremt-/i.test(pid)) {
                       wBand = { exam: 'NREMT EMT-Basic', scale: '', target: '', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^cna-/i.test(pid)) {
+                      wBand = { exam: 'CNA / NNAAP Nursing Assistant', scale: '0–100%', target: '75–80%+', bandSpec: '0–100% · Typical State Written Exam Target 75–80%+', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 70 ? 'Approaching' : 'Building' };
                     } else if (/^ptcb-/i.test(pid)) {
                       const est = Math.min(1600, Math.max(1000, Math.round(1000 + (pct / 100) * 600)));
                       wBand = { exam: 'PTCB PTCE', scale: '1000–1600', target: '1400', estimate: est, readiness: est >= 1400 ? 'Ready' : est >= 1250 ? 'Approaching' : 'Building' };
                     } else if (/^hesi-/i.test(pid)) {
                       wBand = { exam: 'HESI A2', scale: '0–100%', target: '75–80%+', bandSpec: '0–100% · Typical Nursing Program Target 75–80%+', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 70 ? 'Approaching' : 'Building' };
+                    } else if (/^nha-cbcs/i.test(pid)) {
+                      const est = Math.min(500, Math.max(200, Math.round(200 + (pct / 100) * 300)));
+                      wBand = { exam: 'NHA CBCS (Billing & Coding)', scale: '200–500', target: '390', bandSpec: '200–500 · 390 Scaled Passing Score', estimate: est, readiness: est >= 390 ? 'Ready' : est >= 340 ? 'Approaching' : 'Building' };
+                    } else if (/^nha-cet/i.test(pid)) {
+                      const est = Math.min(500, Math.max(200, Math.round(200 + (pct / 100) * 300)));
+                      wBand = { exam: 'NHA CET (EKG Technician)', scale: '200–500', target: '390', bandSpec: '200–500 · 390 Scaled Passing Score', estimate: est, readiness: est >= 390 ? 'Ready' : est >= 340 ? 'Approaching' : 'Building' };
                     } else if (/^nha-cpt/i.test(pid)) {
                       const est = Math.min(500, Math.max(200, Math.round(200 + (pct / 100) * 300)));
                       wBand = { exam: 'NHA CPT', scale: '200–500', target: '390', bandSpec: '200–500 · 390 Scaled Passing Score', estimate: est, readiness: est >= 390 ? 'Ready' : est >= 340 ? 'Approaching' : 'Building' };
@@ -10675,6 +11177,18 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       wBand = { exam: 'NHA CCMA', scale: '200–500', target: '390', estimate: est, readiness: est >= 390 ? 'Ready' : est >= 340 ? 'Approaching' : 'Building' };
                     } else if (/^aapc-/i.test(pid)) {
                       wBand = { exam: 'AAPC CPC', scale: '0–100%', target: '70%', bandSpec: '0–100% · 70% Passing Standard', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^nasm-/i.test(pid)) {
+                      wBand = { exam: 'NASM CPT', scale: '0–100%', target: '70%', bandSpec: '0–100% · 70% Scaled Passing Standard', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^bacb-rbt/i.test(pid)) {
+                      wBand = { exam: 'BACB RBT (Behavior Technician)', scale: '0–100%', target: '80%+', bandSpec: '0–100% · Target 80%+ Mastery Readiness', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 70 ? 'Approaching' : 'Building' };
+                    } else if (/^danb-dental/i.test(pid)) {
+                      wBand = { exam: 'DANB RHS / ICE Dental Assistant', scale: '0–100%', target: '70–75%+', bandSpec: '0–100% · Target 70–75%+ Mastery Readiness', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^ascp-mlt-mls/i.test(pid)) {
+                      wBand = { exam: 'ASCP BOC MLT / MLS', scale: '0–999', target: '400 (~70%+ raw)', bandSpec: '0–999 · 400 Scaled Passing Standard (~70%+ raw target)', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^ardms-spi/i.test(pid)) {
+                      wBand = { exam: 'ARDMS SPI (Ultrasound Physics)', scale: '300–700', target: '555 (~75%+ raw)', bandSpec: '300–700 · 555 Scaled Passing Standard (~75%+ raw target)', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^arrt-radiography/i.test(pid)) {
+                      wBand = { exam: 'ARRT Radiography (R)', scale: '1–99', target: '75 (~75%+ raw)', bandSpec: '1–99 · 75 Scaled Passing Standard (~75%+ raw target)', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
                     }
                     if (!wBand) return null;
                     return (
@@ -11116,8 +11630,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       {currentItem.choices.map((choice, index) => {
                         const inputId = 'test-prep-choice-' + currentItem.id + '-' + index;
                         const optionLetter = String.fromCharCode(65 + index);
-                        const correctChoice = checked && index === currentItem.answerIndex;
-                        const incorrectChoice = checked && index === selectedChoice && index !== currentItem.answerIndex;
+                        const showAnswerReveal = checked && practiceMode !== 'simulation';
+                        const correctChoice = showAnswerReveal && index === currentItem.answerIndex;
+                        const incorrectChoice = showAnswerReveal && index === selectedChoice && index !== currentItem.answerIndex;
                         const isEliminated = !checked && Array.isArray(eliminatedChoices[currentItem.id]) && eliminatedChoices[currentItem.id].includes(index);
                         return (
                           <div key={inputId} className="flex items-stretch gap-2">
@@ -11257,6 +11772,30 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   })()}
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {(() => {
+                    const isPinned = starredPacks.includes(selectedPack.id);
+                    const packLabel = selectedPack.shortTitle || selectedPack.title || selectedPack.id;
+                    return (
+                      <button
+                        type="button"
+                        data-test-prep-library-pack-pin={selectedPack.id}
+                        aria-pressed={isPinned}
+                        aria-label={(isPinned ? 'Unpin ' : 'Pin ') + packLabel + ' exam pack'}
+                        onClick={() => {
+                          const next = isPinned
+                            ? starredPacks.filter((id) => id !== selectedPack.id)
+                            : [selectedPack.id, ...starredPacks.filter((id) => id !== selectedPack.id)].slice(0, 50);
+                          setStarredPacks(next);
+                          writeTestPrepStarredPacks(next);
+                          if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false);
+                          announce(isPinned ? `Removed ${packLabel} from pinned exam packs.` : `Pinned ${packLabel} to favorite exam packs.`, 'info');
+                        }}
+                        className={'min-h-11 rounded-lg border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}
+                      >
+                        {isPinned ? '\u2605 Pinned' : '\u2606 Pin pack'}
+                      </button>
+                    );
+                  })()}
                   {learningLibrary && <button type="button" data-test-prep-library-copy-all-md="true" onClick={() => {
                     const md = testPrepBuildFullStudyGuideMarkdown(selectedPack.shortTitle || selectedPack.title, learningLibrary);
                     if (_testPrepCanCopy()) {
@@ -12440,15 +12979,35 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             </div>
                             <textarea id={'workshop-draft-' + workshop.id} rows={5} value={draftText} onChange={(event) => { const nextVal = event.target.value.slice(0, 20000); setWorkshopDrafts((current) => writeTestPrepWorkshopDrafts({ ...current, [workshop.id]: nextVal })); }} placeholder={_alloE2T("test_prep.ui.draft_your_response_or_structured_outline", "Draft your response or structured outline here, then open the self-check criteria below to compare...")} className="mt-3 w-full rounded-lg border border-slate-400 bg-white p-3 text-sm leading-relaxed text-slate-900 focus:ring-2 focus:ring-indigo-600" />
                           </section>
-                          {(workshop.successCriteria.length > 0 || workshop.commonPitfalls.length > 0 || workshop.sampleOutline.length > 0 || workshop.selfCheck.length > 0) && <details className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
-                            <summary className="cursor-pointer font-black text-amber-950 focus:ring-2 focus:ring-amber-700">{_alloE2T("test_prep.ui.open_self_check_criteria", "Open self-check criteria")}{workshop.sampleOutline.length > 0 ? (" " + _alloE2T("test_prep.ui.and_sample_outline", "and sample outline")) : ''}{totalCheckItems > 0 ? ' (' + checkedCount + '/' + totalCheckItems + (" " + _alloE2T("test_prep.ui.checked_2", "checked)")) : ''}</summary>
-                            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                              {workshop.successCriteria.length > 0 && <section><h6 className="font-black text-emerald-950">{_alloE2T("test_prep.ui.success_criteria_self_check", "Success criteria (self-check)")}</h6><ul className="mt-2 space-y-2 text-sm leading-relaxed text-slate-800">{workshop.successCriteria.map((criterion, criterionIndex) => <li key={criterionIndex}><label className="flex cursor-pointer items-start gap-2"><input type="checkbox" data-test-prep-workshop-rubric-check="true" checked={isChecked('c-' + criterionIndex)} onChange={() => toggleWorkshopCheck(workshop.id, 'c-' + criterionIndex)} className="mt-1 h-4 w-4 rounded border-slate-400 text-emerald-700 focus:ring-emerald-600" /><span>{criterion}</span></label></li>)}</ul></section>}
-                              {workshop.commonPitfalls.length > 0 && <section><h6 className="font-black text-rose-950">{_alloE2T("test_prep.ui.common_pitfalls", "Common pitfalls")}</h6><ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{workshop.commonPitfalls.map((pitfall, pitfallIndex) => <li key={pitfallIndex}>{pitfall}</li>)}</ul></section>}
-                              {workshop.selfCheck.length > 0 && <section><h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.self_check_questions", "Self-check questions")}</h6><ul className="mt-2 space-y-2 text-sm leading-relaxed text-slate-800">{workshop.selfCheck.map((question, questionIndex) => <li key={questionIndex}><label className="flex cursor-pointer items-start gap-2"><input type="checkbox" checked={isChecked('s-' + questionIndex)} onChange={() => toggleWorkshopCheck(workshop.id, 's-' + questionIndex)} className="mt-1 h-4 w-4 rounded border-slate-400 text-indigo-700 focus:ring-indigo-600" /><span>{question}</span></label></li>)}</ul></section>}
-                            </div>
-                            {workshop.sampleOutline.length > 0 && <section className="mt-4 rounded-lg bg-white p-4"><h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.sample_outline", "Sample outline")}</h6><ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{workshop.sampleOutline.map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ol></section>}
-                          </details>}
+                          {(workshop.successCriteria.length > 0 || workshop.commonPitfalls.length > 0 || workshop.sampleOutline.length > 0 || workshop.selfCheck.length > 0) && (() => {
+                            const draftTrimmed = String(draftText || '').trim();
+                            const draftUnicodeTokens = draftTrimmed.match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) || [];
+                            const cjkChars = draftTrimmed.match(/[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\u0E00-\u0E7F\u0E80-\u0EFF\u1780-\u17FF]/g) || [];
+                            const isRepeatedSpam = /(.)\1{6,}/.test(draftTrimmed);
+                            const isPlaceholderOnly = /^(?:i\s+don'?t\s+know|idk|none|nothing|n\/?a|skip|pass|whatever|blah+|asdf+|qwerty+|zxcv+|test(?:ing)?|[\s.,!?_-]+)+$/i.test(draftTrimmed);
+                            const hasSubstantiveLength = cjkChars.length >= 16 || draftUnicodeTokens.length >= 8;
+                            const nonEffortDraft = !draftTrimmed || isRepeatedSpam || isPlaceholderOnly || !hasSubstantiveLength;
+                            const draftedOnPaper = isChecked('__paper-draft');
+                            const selfCheckLocked = nonEffortDraft && !draftedOnPaper;
+                            return <details className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+                              <summary className="cursor-pointer font-black text-amber-950 focus:ring-2 focus:ring-amber-700">{_alloE2T("test_prep.ui.open_self_check_criteria", "Open self-check criteria")}{workshop.sampleOutline.length > 0 ? (" " + _alloE2T("test_prep.ui.and_sample_outline", "and sample outline")) : ''}{totalCheckItems > 0 ? ' (' + checkedCount + '/' + totalCheckItems + (" " + _alloE2T("test_prep.ui.checked_2", "checked)")) : ''}</summary>
+                              {nonEffortDraft && (
+                                <div role="status" data-test-prep-workshop-draft-gate="true" className="mt-2 space-y-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-950">
+                                  <p>{_alloE2T("test_prep.ui.write_draft_before_self_check", "Drafting note: write at least a brief response (8+ words) above or on paper before self-checking — self-check marks are unscored.")}</p>
+                                  <label className="flex cursor-pointer items-center gap-2 font-semibold text-slate-800">
+                                    <input type="checkbox" data-test-prep-workshop-paper-attest="true" checked={draftedOnPaper} onChange={() => toggleWorkshopCheck(workshop.id, '__paper-draft')} className="h-4 w-4 rounded border-slate-400 text-amber-700 focus:ring-amber-600" />
+                                    <span>{_alloE2T("test_prep.ui.drafted_on_paper_attestation", "I wrote my response on paper and am ready to self-check")}</span>
+                                  </label>
+                                </div>
+                              )}
+                              <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                                {workshop.successCriteria.length > 0 && <section><h6 className="font-black text-emerald-950">{_alloE2T("test_prep.ui.success_criteria_self_check", "Success criteria (self-check)")}</h6><ul className="mt-2 space-y-2 text-sm leading-relaxed text-slate-800">{workshop.successCriteria.map((criterion, criterionIndex) => <li key={criterionIndex}><label className={'flex items-start gap-2 ' + (selfCheckLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer')}><input type="checkbox" data-test-prep-workshop-rubric-check="true" disabled={selfCheckLocked} checked={isChecked('c-' + criterionIndex)} onChange={() => toggleWorkshopCheck(workshop.id, 'c-' + criterionIndex)} className="mt-1 h-4 w-4 rounded border-slate-400 text-emerald-700 focus:ring-emerald-600 disabled:cursor-not-allowed" /><span>{criterion}</span></label></li>)}</ul></section>}
+                                {workshop.commonPitfalls.length > 0 && <section><h6 className="font-black text-rose-950">{_alloE2T("test_prep.ui.common_pitfalls", "Common pitfalls")}</h6><ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{workshop.commonPitfalls.map((pitfall, pitfallIndex) => <li key={pitfallIndex}>{pitfall}</li>)}</ul></section>}
+                                {workshop.selfCheck.length > 0 && <section><h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.self_check_questions", "Self-check questions")}</h6><ul className="mt-2 space-y-2 text-sm leading-relaxed text-slate-800">{workshop.selfCheck.map((question, questionIndex) => <li key={questionIndex}><label className={'flex items-start gap-2 ' + (selfCheckLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer')}><input type="checkbox" disabled={selfCheckLocked} checked={isChecked('s-' + questionIndex)} onChange={() => toggleWorkshopCheck(workshop.id, 's-' + questionIndex)} className="mt-1 h-4 w-4 rounded border-slate-400 text-indigo-700 focus:ring-indigo-600 disabled:cursor-not-allowed" /><span>{question}</span></label></li>)}</ul></section>}
+                              </div>
+                              {workshop.sampleOutline.length > 0 && !selfCheckLocked && <section data-test-prep-workshop-sample-outline="true" className="mt-4 rounded-lg bg-white p-4"><h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.sample_outline", "Sample outline")}</h6><ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{workshop.sampleOutline.map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ol></section>}
+                            </details>;
+                          })()}
                         </>;
                       })()}
                       <footer className="mt-4 border-t border-slate-200 pt-4">
@@ -12910,7 +13469,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   } else {
                     announce(_alloE2T("test_prep.ui.clipboard_copy_is_unavailable_in_this", "Clipboard copy is unavailable in this browser."), 'info');
                   }
-                }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.copy_notes", "Copy notes")}</button>}{packAnnotations.length > 0 && <button type="button" data-test-prep-notes-export="true" onClick={() => exportPackAnnotationsMarkdown(filteredAnnotations.length ? filteredAnnotations : packAnnotations)} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_notes_md", "Export notes (.md)")}</button>}{packAnnotations.length > 0 && (!confirmClearPackNotes ? <button type="button" data-test-prep-notes-clear-all="true" onClick={() => setConfirmClearPackNotes(true)} className="min-h-11 rounded-lg border border-rose-400 bg-white px-3 py-2 text-sm font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">Clear pack notes</button> : <span className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-black text-rose-950" role="group" aria-label="Confirm clearing study notes"><span>Clear {packAnnotations.length}?</span><button type="button" data-test-prep-notes-confirm-clear="true" onClick={() => { const packNoteIds = new Set(packAnnotations.map((record) => record.id)); setAnnotations((current) => writeTestPrepAnnotations({ records: normalizeTestPrepAnnotations(current).records.filter((record) => !packNoteIds.has(record.id)) })); setConfirmClearPackNotes(false); setAnnotationDraft(''); setAnnotationEditingId(''); announce('Study notes cleared for this pack.', 'info'); }} className="rounded bg-rose-700 px-2 py-1 text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm clear</button><button type="button" data-test-prep-notes-cancel-clear="true" onClick={() => setConfirmClearPackNotes(false)} className="rounded border border-slate-400 bg-white px-2 py-1 text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}<button type="button" onClick={() => beginAnnotation()} className="min-h-11 rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 text-sm font-black text-amber-950 focus:ring-2 focus:ring-amber-600">{_alloE2T("test_prep.ui.new_general_note", "New general note")}</button></div></div>
+                }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.copy_notes", "Copy notes")}</button>}{packAnnotations.length > 0 && <button type="button" data-test-prep-notes-export="true" onClick={() => exportPackAnnotationsMarkdown(filteredAnnotations.length ? filteredAnnotations : packAnnotations)} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_notes_md", "Export notes (.md)")}</button>}{packAnnotations.length > 0 && <button type="button" data-test-prep-notes-export-html="true" onClick={() => exportPackAnnotationsHtml(filteredAnnotations.length ? filteredAnnotations : packAnnotations)} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_notes_html", "Printable HTML")}</button>}{packAnnotations.length > 0 && (!confirmClearPackNotes ? <button type="button" data-test-prep-notes-clear-all="true" onClick={() => setConfirmClearPackNotes(true)} className="min-h-11 rounded-lg border border-rose-400 bg-white px-3 py-2 text-sm font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">Clear pack notes</button> : <span className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-black text-rose-950" role="group" aria-label="Confirm clearing study notes"><span>Clear {packAnnotations.length}?</span><button type="button" data-test-prep-notes-confirm-clear="true" onClick={() => { const packNoteIds = new Set(packAnnotations.map((record) => record.id)); setAnnotations((current) => writeTestPrepAnnotations({ records: normalizeTestPrepAnnotations(current).records.filter((record) => !packNoteIds.has(record.id)) })); setConfirmClearPackNotes(false); setAnnotationDraft(''); setAnnotationEditingId(''); announce('Study notes cleared for this pack.', 'info'); }} className="rounded bg-rose-700 px-2 py-1 text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm clear</button><button type="button" data-test-prep-notes-cancel-clear="true" onClick={() => setConfirmClearPackNotes(false)} className="rounded border border-slate-400 bg-white px-2 py-1 text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}<button type="button" onClick={() => beginAnnotation()} className="min-h-11 rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 text-sm font-black text-amber-950 focus:ring-2 focus:ring-amber-600">{_alloE2T("test_prep.ui.new_general_note", "New general note")}</button></div></div>
                   {packAnnotations.length > 0 && (
                     <div className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
                       <label className="min-w-48 flex-1 text-xs font-bold text-slate-800">{_alloE2T("test_prep.ui.filter_notes_highlights", "Filter notes & highlights")}<input type="search" data-test-prep-notes-search="true" value={annotationSearch} onChange={(event) => setAnnotationSearch(event.target.value)} onKeyDown={(event) => _tpHandleSearchEscape(event, annotationSearch, () => setAnnotationSearch(''))} placeholder={_alloE2T("test_prep.ui.search_by_topic_or_note_text", "Search by topic or note text...")} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-normal focus:ring-2 focus:ring-amber-600" /></label>

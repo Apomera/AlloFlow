@@ -6,16 +6,16 @@
       "bytes": 412251
     },
     "instructions": {
-      "keys": 77,
-      "bytes": 1856281
+      "keys": 80,
+      "bytes": 1932845
     },
     "letters": {
       "keys": 26,
       "bytes": 374133
     },
     "isolation": {
-      "keys": 10,
-      "bytes": 363554
+      "keys": 14,
+      "bytes": 466884
     },
     "words": {
       "keys": 173,

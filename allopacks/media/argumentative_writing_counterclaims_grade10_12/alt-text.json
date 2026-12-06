@@ -1,0 +1,74 @@
+{
+  "arg-term-thesis": {
+    "file": "arg-term-thesis.webp",
+    "alt": "A sturdy blue-and-slate stone arch locked together at its top center by a glowing golden wedge stone resting above three balanced vertical pillars.",
+    "altSource": "vision",
+    "altHash": "img-86f-7c2ac980"
+  },
+  "arg-term-evidence-synthesis": {
+    "file": "arg-term-evidence-synthesis.webp",
+    "alt": "Three stacked blank open books releasing cobalt, warm gold, and coral strands that converge and braid seamlessly into one sturdy emerald woven arrow pointing right.",
+    "altSource": "vision",
+    "altHash": "img-7in-d0a19066"
+  },
+  "arg-term-counterclaim": {
+    "file": "arg-term-counterclaim.webp",
+    "alt": "A faceted cobalt chess knight and a matching golden chess knight facing each other evenly across a checkered board beneath a luminous teal bridge arc.",
+    "altSource": "vision",
+    "altHash": "img-84n-a384c90c"
+  },
+  "arg-term-rebuttal": {
+    "file": "arg-term-rebuttal.webp",
+    "alt": "A solid brushed-steel shield braced behind by three stacked marble blocks cleanly deflecting an incoming red arrow while projecting a glowing green arrow forward.",
+    "altSource": "vision",
+    "altHash": "img-7rn-4846231d"
+  },
+  "arg-term-concession": {
+    "file": "arg-term-concession.webp",
+    "alt": "A blue-sleeved hand and a gold-sleeved hand meeting in a steady handshake between cobalt and gold pennants with a small faceted green jewel centered underneath.",
+    "altSource": "vision",
+    "altHash": "img-6gn-b98a68b8"
+  },
+  "arg-term-straw-man": {
+    "file": "arg-term-straw-man.webp",
+    "alt": "A flimsy patched burlap scarecrow toppling loosely to the left while a solid, upright cobalt-blue armored knight stands completely untouched beside it.",
+    "altSource": "vision",
+    "altHash": "img-hdj-19da10d7"
+  },
+  "arg-term-false-dilemma": {
+    "file": "arg-term-false-dilemma.webp",
+    "alt": "Two narrow closed doors in coral and dark gray flanking a drawn golden curtain that reveals a wide, sunlit open green archway leading straight ahead between them.",
+    "altSource": "vision",
+    "altHash": "img-7kn-a7901c73"
+  },
+  "arg-term-cohesion": {
+    "file": "arg-term-cohesion.webp",
+    "alt": "Four translucent blue, teal, warm gold, and emerald glass arch segments locked seamlessly end-to-end by three glowing golden dovetail joints into one continuous bridge.",
+    "altSource": "vision",
+    "altHash": "img-5kb-33f68fe1"
+  },
+  "arg-panel-argument-architecture": {
+    "file": "arg-panel-argument-architecture.webp",
+    "alt": "Architectural stone-and-cobalt arch on a slate base locked at top by a glowing gold keystone, supported left by three rope-wrapped blue columns and braced right by a curved steel shield buttress.",
+    "altSource": "vision",
+    "altHash": "img-dnj-6ed19333"
+  },
+  "arg-panel-steelman-vs-strawman": {
+    "file": "arg-panel-steelman-vs-strawman.webp",
+    "alt": "Split comparison: left speaker kicks over a flimsy yellow scarecrow while two crossed-arm listeners look unimpressed; right poised speaker engages calmly with a sturdy blue chess knight and stacked blocks.",
+    "altSource": "vision",
+    "altHash": "img-khb-47d46cbd"
+  },
+  "arg-panel-source-synthesis": {
+    "file": "arg-panel-source-synthesis.webp",
+    "alt": "Split comparison: left shows three isolated blank books inside disconnected boxes; right shows three books emitting blue, gold, and coral threads braided into a glowing green cable feeding a golden crystal.",
+    "altSource": "vision",
+    "altHash": "img-8bb-da8b6475"
+  },
+  "arg-panel-fallacy-gallery": {
+    "file": "arg-panel-fallacy-gallery.webp",
+    "alt": "Three stations: a falling yellow scarecrow beside a sturdy blue knight, two closed dark doors flanking an open green arch, and a magnifying glass focusing on one coral dot while ignoring twenty blue dots.",
+    "altSource": "vision",
+    "altHash": "img-dq7-93a5ebfe"
+  }
+}

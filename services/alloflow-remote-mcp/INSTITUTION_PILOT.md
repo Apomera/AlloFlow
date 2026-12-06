@@ -165,10 +165,12 @@ client registration, authorization-code exchange, PKCE, bearer validation,
 refresh rotation, and protected-resource metadata.
 
 `POST /register` is protected by a dedicated Cloudflare Rate Limiting binding
-before OAuthProvider receives the request. Its constant per-institution key
-limits anonymous registration writes without collecting IP addresses. The
-binding is per-location and eventually consistent, so add a zone-level WAF
-rate-limit rule for `/register` as defense in depth and monitor 429 responses.
+before OAuthProvider receives the request. Its key scopes rate limits by
+institution ID, normalized client IP (`CF-Connecting-IP`: full IPv4 or IPv6
+`/64` prefix, used transiently in memory for rate limiting and not written to
+D1/KV), and client profile (`registration-guard.ts`). The binding is
+per-location and eventually consistent, so add a zone-level WAF rate-limit
+rule for `/register` as defense in depth and monitor 429 responses.
 
 The authorization UI then uses the institution's Cloudflare Access for SaaS
 OIDC application:

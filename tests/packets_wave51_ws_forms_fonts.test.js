@@ -393,7 +393,10 @@ describe('Wave 51C: Dyslexia Print Fonts, A4/Letter @page, and Bilingual Directi
     const sheet = d.querySelector('#print-worksheet-view .pc-ws-sheet');
     expect(sheet.classList.contains('pc-font-lexend')).toBe(true);
     expect(sheet.getAttribute('data-page-size')).toBe('a4');
-    expect(d.getElementById('pc-ws-page-size-style').textContent).toContain('size: A4');
+    // Wave 154: CSP-safe static named @page CSS replaces inline <style> injection
+    expect(d.getElementById('pc-ws-page-size-style')).toBeNull();
+    expect(d.documentElement.getAttribute('data-pc-page-size')).toBe('a4');
+    expect(read('packets-print-cards.css')).toContain('@page pc-a4 { size: A4; margin: 12mm; }');
 
     // DOCX model builders pass fontFamily, pageSize, syllablesOn, syllablesSrc, boldStart, customPromptNoBlank
     const mockSyl = { lookup: (word) => (word === 'clever' ? { parts: ['clev', 'er'] } : null) };

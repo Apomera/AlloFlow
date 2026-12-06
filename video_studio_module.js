@@ -30,16 +30,39 @@
       vsLive.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0';
       document.body.appendChild(vsLive);
     }
-    // WCAG 2.1 AA: reduced motion + visible focus + touch-action
+    // WCAG 2.1 AA: reduced motion + visible focus + touch-action + universal RT/Dark/HC parity
     if (document.head && typeof document.getElementById === 'function' && !document.getElementById('vs-a11y-css')) {
       var vsA11y = document.createElement('style');
       vsA11y.id = 'vs-a11y-css';
+      var vsRt = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+      var vsDark = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+      var vsHc = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+      var vsOn = function (ps, suf) { return ps.map(function (p) { return p + ' .vs-root' + suf; }).join(', '); };
       vsA11y.textContent = [
         '@media (prefers-reduced-motion: reduce) { .vs-root, .vs-root *, .vs-root *::before, .vs-root *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; } }',
         '.vs-root :where(button,input,select,textarea,a,[tabindex]):focus-visible { outline: 3px solid #0f172a !important; outline-offset: 3px !important; box-shadow: 0 0 0 2px #fff !important; border-radius: 6px; }',
-        '@media (forced-colors: active) { .vs-root :where(button,input,select,textarea,a,[tabindex]):focus-visible { outline-color: Highlight !important; box-shadow: none !important; } }',
+        '@media (forced-colors: active) { .vs-root { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } .vs-root :where(button,input,select,textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } .vs-root :where(button,input,select,textarea,a,[tabindex]):focus-visible { outline-color: Highlight !important; box-shadow: none !important; } }',
         '.vs-root :where(button,input,select,textarea,a,[role="button"]) { touch-action: manipulation; }',
-        '.vs-root button { min-width: 24px; min-height: 24px; }'
+        '.vs-root button { min-width: 24px; min-height: 24px; }',
+        '@media screen {',
+        vsRt + ' .vs-root { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+        vsRt + ' .vs-root :where(div,section,aside,header,footer,li,details):is([class*="bg-"],[style*="background"]):not(video):not(canvas):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+        vsRt + ' .vs-root :where(h1,h2,h3,h4,p,span,label,li,strong,summary,small):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',
+        vsRt + ' .vs-root :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"])) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+        vsOn(vsDark, '') + ' { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; color-scheme: dark; }',
+        vsOn(vsDark, ' :where(div,section,aside,header,footer,li,details):is([class*="bg-"],[style*="background"]):not(video):not(canvas):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"])') + ' { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+        vsOn(vsDark, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary,small):not(.text-white)') + ' { color: #f1f5f9 !important; }',
+        vsOn(vsDark, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+        vsOn(vsDark, ' :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]))') + ' { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+        vsOn(vsDark, ' :where(button,input,select,textarea,a,[tabindex]):focus-visible') + ' { outline: 3px solid #93c5fd !important; box-shadow: none !important; }',
+        vsOn(vsHc, '') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }',
+        vsOn(vsHc, ' :where(div,section,aside,header,footer,li,details):is([class*="bg-"],[style*="background"]):not(video):not(canvas)') + ' { background-color: #000000 !important; color: #ffffff !important; border-color: #ffff00 !important; }',
+        vsOn(vsHc, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary,small)') + ' { color: #ffffff !important; }',
+        vsOn(vsHc, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+        vsOn(vsHc, ' button') + ' { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+        vsOn(vsHc, ' button *') + ' { color: #ffff00 !important; }',
+        vsOn(vsHc, ' :where(button,input,select,textarea,a,[tabindex]):focus-visible') + ' { outline: 3px solid #ffff00 !important; box-shadow: none !important; }',
+        '}'
       ].join('\n');
       document.head.appendChild(vsA11y);
     }
@@ -69,16 +92,17 @@
   }
 
   // Cues [{start,end,text}] (seconds) → WebVTT file text. Drops empty/invalid
-  // cues, clamps end>start, strips newlines inside a cue (one line per cue).
+  // cues, clamps start>=0 and end>start, escapes VTT entities, strips newlines.
   function vsBuildVtt(cues) {
     var out = ['WEBVTT', ''];
     var list = Array.isArray(cues) ? cues : [];
     var n = 0;
     for (var i = 0; i < list.length; i++) {
       var c = list[i] || {};
-      var text = String(c.text || '').replace(/[\r\n]+/g, ' ').replace(/-->/g, '->').trim();
+      var text = String(c.text || '').replace(/[\r\n]+/g, ' ').replace(/-->/g, '->').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').trim();
       var start = Number(c.start), end = Number(c.end);
       if (!text || !isFinite(start) || !isFinite(end)) continue;
+      start = Math.max(0, start);
       if (end <= start) end = start + 0.5;
       n += 1;
       out.push(String(n));
@@ -5076,10 +5100,13 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       var ref = vsPackReferenceForTake(v);
       var text = JSON.stringify(ref, null, 2);
       var done = function () { addToast(T('video_studio.ref_copied', 'Pack reference copied — paste it wherever the resource lives. The video bytes stay in the downloaded file.'), 'success'); };
+      var failed = function () { addToast(T('video_studio.ref_copy_failed', 'Could not copy pack reference to the clipboard. Try again or download the .allopack bundle instead.'), 'error'); };
       try {
-        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(done, done); }
-        else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); }
-        else {
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+          Promise.resolve(window.alloCopyText(text)).then(function (ok) { if (ok === false) failed(); else done(); }, failed);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, failed);
+        } else {
           var previous = document.activeElement;
           var ta = document.createElement('textarea');
           ta.setAttribute('aria-label', T('video_studio.copy_fallback_label', 'Temporary pack reference copy field'));
@@ -5088,12 +5115,12 @@ function vsPcmToWav(pcmBytes, sampleRate) {
           ta.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0';
           document.body.appendChild(ta);
           ta.select();
-          document.execCommand('copy');
+          var ok = document.execCommand('copy');
           ta.remove();
           if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
-          done();
+          if (ok === false) failed(); else done();
         }
-      } catch (_) { done(); }
+      } catch (_) { failed(); }
     }, []);
 
     var downloadAccessPacket = useCallback(function (v, options) {
@@ -5319,6 +5346,8 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         entries.splice(1, 0, { name: 'project_readme.txt', data: new TextEncoder().encode(vsBuildProjectBundleReadme({ title: v.title || 'Teacher video', duration: v.duration || 0, entries: entries.map(function (entry) { return entry.name; }), audioManifest: audioManifest, editableSource: false, hasCaptions: !!v.vtt, generatedAt: ref.createdAt })) });
         downloadBlob(new Blob([vsBuildZip(entries)], { type: 'application/zip' }), base + '.allopack');
         addToast(T('video_studio.bundle_done', 'Bundle saved — one file with the video, captions, and metadata. Drop it back into the Studio any time to re-edit.'), 'success');
+      }).catch(function () {
+        addToast(T('video_studio.bundle_failed', 'Could not build the .allopack bundle. Try downloading the video and captions separately.'), 'error');
       });
     }, []);
 
@@ -5415,11 +5444,11 @@ function vsPcmToWav(pcmBytes, sampleRate) {
                     ),
                     h('div', { className: 'flex flex-wrap gap-2' },
                       h('button', { type: 'button',
-                        onClick: function () { downloadBlob(v.blob, (v.title || 'teacher_video').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + extFor(v.blob && v.blob.type)); },
+                        onClick: function () { downloadBlob(v.blob, ((v.title || 'teacher_video').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'teacher_video') + extFor(v.blob && v.blob.type)); },
                         className: 'px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700'
                       }, T('video_studio.download_video', '⬇ Video file')),
                       v.vtt && h('button', { type: 'button',
-                        onClick: function () { downloadBlob(new Blob([v.vtt], { type: 'text/vtt' }), (v.title || 'teacher_video').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + '.vtt'); },
+                        onClick: function () { downloadBlob(new Blob([v.vtt], { type: 'text/vtt;charset=utf-8' }), ((v.title || 'teacher_video').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'teacher_video') + '.vtt'); },
                         className: 'px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-semibold hover:bg-slate-500'
                       }, T('video_studio.download_vtt', '⬇ Captions (.vtt)')),
                       h('button', { type: 'button',

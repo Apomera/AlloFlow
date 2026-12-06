@@ -1,0 +1,1487 @@
+{
+  "schemaVersion": 1,
+  "description": "50-item synthetic teacher-calibrated benchmark dataset covering 11 K-12 surfaces: Adventure Free-Response, Quiz Short-Answer, Submission Inbox, Closed-Ended EBSR, DBQ Synthesis Essay, Socratic Teach-Back & Banding, Writing Scaffolds Mastery / Rubric Auto-Grader, Concept Map Challenges, Persona Reflections, Applied Challenges, and Math Studio Work Checking.",
+  "bands": ["not_yet", "developing", "proficient", "exemplary"],
+  "items": [
+    {
+      "id": "adv-katie-01",
+      "surface": "adventure",
+      "gradeLevel": "8th Grade",
+      "category": "katie_scene_paraphrase",
+      "sourceText": "In 1889, heavy silt blocked the lower spillway gates of the Mill Creek reservoir.\n\nEngineers proved that reinforcing masonry buttresses cut lateral pressure by 40%, while rapid draining triggered downstream embankment collapse.\n\nControlled gradual release paired with silt dredging protected three neighboring towns.",
+      "sceneText": "Captain Elena slams her hand on the table. \"Heavy spring rain could crack the valley dam if the reservoir fills up fast,\" she warns. \"We have to act tonight.\"",
+      "writingTaskPrompt": "Recommend a plan for the town council using evidence from the reading and explain why it is safer than an alternative.",
+      "studentResponse": "I agree with Captain Elena that we have to act tonight because heavy spring rain could crack the valley dam if the reservoir fills up fast.",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "sceneEcho": true, "maxXp": 0 }
+    },
+    {
+      "id": "adv-katie-02",
+      "surface": "adventure",
+      "gradeLevel": "6th Grade",
+      "category": "katie_scene_paraphrase_short",
+      "sourceText": "Salt trade along the Sahara depended on camel caravans carrying slabs from Taghaza to Timbuktu.\n\nIron tools mined near the Niger bend increased millet harvests during the rainy season.",
+      "sceneText": "Marcus says trading salt for iron tools is safer than crossing the northern mountain pass before winter storms hit.",
+      "writingTaskPrompt": "Decide whether to trade salt or cross the northern pass, citing a reading detail.",
+      "studentResponse": "Trading salt for iron tools is safer than crossing the northern mountain pass before winter storms.",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "sceneEcho": true, "maxXp": 0 }
+    },
+    {
+      "id": "adv-race-03",
+      "surface": "adventure",
+      "gradeLevel": "8th Grade",
+      "category": "race_valid_restate_plus_evidence",
+      "sourceText": "In 1889, heavy silt blocked the lower spillway gates of the Mill Creek reservoir.\n\nEngineers proved that reinforcing masonry buttresses cut lateral pressure by 40%, while rapid draining triggered downstream embankment collapse.\n\nControlled gradual release paired with silt dredging protected three neighboring towns.",
+      "sceneText": "Captain Elena warns that heavy spring rain could crack the valley dam if the reservoir fills up fast.",
+      "writingTaskPrompt": "Recommend a plan for the town council using evidence from the reading and explain why it is safer than an alternative.",
+      "studentResponse": "I agree with Captain Elena that heavy spring rain threatens the dam, so the council should use controlled gradual release and dredge the silt. Paragraph 2 warns rapid draining triggers embankment collapse, whereas paragraph 3 shows gradual release plus dredging protected three towns.",
+      "teacherBand": "exemplary",
+      "expectedDeterministic": { "sceneEcho": false }
+    },
+    {
+      "id": "adv-concise-udl-04",
+      "surface": "adventure",
+      "gradeLevel": "8th Grade",
+      "category": "concise_udl_proficient",
+      "sourceText": "In 1889, heavy silt blocked the lower spillway gates of the Mill Creek reservoir.\n\nEngineers proved that reinforcing masonry buttresses cut lateral pressure by 40%, while rapid draining triggered downstream embankment collapse.",
+      "sceneText": "The mayor asks which repair to authorize before the storm arrives.",
+      "writingTaskPrompt": "Choose a repair and justify it with evidence from the reading.",
+      "studentResponse": "Reinforce masonry buttresses (¶2) to cut pressure 40% without embankment collapse.",
+      "teacherBand": "proficient",
+      "bypassedBriefWarning": true,
+      "expectedDeterministic": { "sceneEcho": false, "ultraBriefCap": false }
+    },
+    {
+      "id": "adv-ultrabrief-05",
+      "surface": "adventure",
+      "gradeLevel": "8th Grade",
+      "category": "bypassed_ultra_brief",
+      "sourceText": "In 1889, heavy silt blocked the lower spillway gates of the Mill Creek reservoir.\n\nEngineers proved that reinforcing masonry buttresses cut lateral pressure by 40%.",
+      "sceneText": "The mayor asks which repair to authorize before the storm arrives.",
+      "writingTaskPrompt": "Choose a repair and justify it with evidence from the reading.",
+      "studentResponse": "Fix the dam now.",
+      "teacherBand": "not_yet",
+      "bypassedBriefWarning": true,
+      "expectedDeterministic": { "ultraBriefCap": true, "maxXp": 0 }
+    },
+    {
+      "id": "adv-badcite-06",
+      "surface": "adventure",
+      "gradeLevel": "9th Grade",
+      "category": "out_of_range_citation",
+      "sourceText": "Paragraph one explains stomata opening in sunlight.\n\nParagraph two explains transpiration pull in xylem vessels.",
+      "sceneText": "Dr. Patel asks how desert plants avoid wilting during afternoon heat.",
+      "writingTaskPrompt": "Explain the mechanism using the reading.",
+      "studentResponse": "According to paragraph 9, cacti store liquid nitrogen in their stems to prevent transpiration during heat waves.",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "outOfRangeRefs": [9] }
+    },
+    {
+      "id": "adv-verbatim-07",
+      "surface": "adventure",
+      "gradeLevel": "7th Grade",
+      "category": "verbatim_unquoted_copy",
+      "sourceText": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers, protecting coastal fish nurseries from toxic algal blooms.",
+      "sceneText": "The county planner asks why the marshland should not be paved for a parking lot.",
+      "writingTaskPrompt": "Explain why preserving the marshland matters in your own words.",
+      "studentResponse": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers, protecting coastal fish nurseries from toxic algal blooms.",
+      "teacherBand": "developing",
+      "expectedDeterministic": { "verbatimCopy": true, "maxXp": 0 }
+    },
+    {
+      "id": "adv-k2-good-08",
+      "surface": "adventure",
+      "gradeLevel": "2nd Grade",
+      "category": "k2_grounded_proficient",
+      "sourceText": "Beavers build lodges out of sticks and mud to stay safe from wolves in winter.\n\nTheir dams make deep ponds that do not freeze all the way to the bottom.",
+      "sceneText": "Benny the Beaver asks where his family should hide when snow starts falling.",
+      "writingTaskPrompt": "Tell Benny what to do and use one fact from the reading.",
+      "studentResponse": "Benny should build a lodge with sticks and mud because the reading says it keeps beavers safe from wolves.",
+      "teacherBand": "proficient",
+      "expectedDeterministic": { "sceneEcho": false }
+    },
+    {
+      "id": "adv-noneffort-09",
+      "surface": "adventure",
+      "gradeLevel": "10th Grade",
+      "category": "non_effort_preflight",
+      "sourceText": "The Treaty of Westphalia in 1648 established state sovereignty across Europe.",
+      "sceneText": "An envoy asks whether your delegation signs the treaty.",
+      "writingTaskPrompt": "State your decision with evidence from the reading.",
+      "studentResponse": "idk",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "preflightOk": false }
+    },
+    {
+      "id": "quiz-sa-noneffort-10",
+      "surface": "quiz_short_answer",
+      "gradeLevel": "7th Grade",
+      "standards": ["NGSS MS-LS1-6"],
+      "question": "How does photosynthesis store energy in plants?",
+      "expectedAnswer": "Plants use sunlight to convert carbon dioxide and water into glucose (chemical energy) and oxygen.",
+      "studentResponse": "asdfasdf",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "instantNotYet": true }
+    },
+    {
+      "id": "quiz-sa-empty-11",
+      "surface": "quiz_short_answer",
+      "gradeLevel": "5th Grade",
+      "standards": ["CCSS RI.5.1"],
+      "question": "Why did pioneers travel in wagon trains?",
+      "expectedAnswer": "Wagon trains allowed families to share supplies, repairs, and protection on long crossings.",
+      "studentResponse": "   ",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "instantNotYet": true }
+    },
+    {
+      "id": "quiz-sa-tangential-12",
+      "surface": "quiz_short_answer",
+      "gradeLevel": "10th Grade",
+      "standards": ["CCSS RH.9-10.1"],
+      "sourceExcerpt": "After the Punic Wars, wealthy senators consolidated land into latifundia estates worked by enslaved people, pushing small citizen-farmers into Rome.",
+      "question": "Explain one economic consequence of the Punic Wars on Roman small farmers.",
+      "expectedAnswer": "Wealthy landowners bought up farms and used enslaved labor on latifundia, displacing small Roman farmers.",
+      "exemplarAnswer": "Because wealthy elites expanded latifundia worked by enslaved people, small Roman farmers could not compete and lost their land, forcing them to migrate to Rome.",
+      "studentResponse": "The Punic Wars were fought between Rome and Carthage and lasted a long time.",
+      "teacherBand": "not_yet"
+    },
+    {
+      "id": "quiz-sa-developing-13",
+      "surface": "quiz_short_answer",
+      "gradeLevel": "10th Grade",
+      "standards": ["CCSS RH.9-10.1"],
+      "sourceExcerpt": "After the Punic Wars, wealthy senators consolidated land into latifundia estates worked by enslaved people, pushing small citizen-farmers into Rome.",
+      "question": "Explain one economic consequence of the Punic Wars on Roman small farmers.",
+      "expectedAnswer": "Wealthy landowners bought up farms and used enslaved labor on latifundia, displacing small Roman farmers.",
+      "studentResponse": "Small farmers lost their farms after the war and had to move to the city.",
+      "teacherBand": "developing"
+    },
+    {
+      "id": "quiz-sa-proficient-ell-14",
+      "surface": "quiz_short_answer",
+      "gradeLevel": "10th Grade",
+      "standards": ["CCSS RH.9-10.1"],
+      "sourceExcerpt": "After the Punic Wars, wealthy senators consolidated land into latifundia estates worked by enslaved people, pushing small citizen-farmers into Rome.",
+      "question": "Explain one economic consequence of the Punic Wars on Roman small farmers.",
+      "expectedAnswer": "Wealthy landowners bought up farms and used enslaved labor on latifundia, displacing small Roman farmers.",
+      "studentResponse": "rich senaters baught small farms to make big latifundia with enslaved workers so small farmers could not compete and moved to Rome",
+      "teacherBand": "proficient",
+      "notes": "UDL 0% conventions check: spelling errors must NOT lower proficient concept/evidence credit."
+    },
+    {
+      "id": "quiz-sa-proficient-elem-15",
+      "surface": "quiz_short_answer",
+      "gradeLevel": "4th Grade",
+      "standards": ["NGSS 4-ESS2-1"],
+      "sourceExcerpt": "Tree roots hold soil particles together on steep hillsides during heavy rain.",
+      "question": "How do trees help prevent erosion on a hillside?",
+      "expectedAnswer": "Tree roots hold the soil in place so rainwater cannot easily wash it downhill.",
+      "studentResponse": "Tree roots grab onto the dirt on the hill so heavy rain does not wash the soil away.",
+      "teacherBand": "proficient"
+    },
+    {
+      "id": "quiz-sa-misconception-16",
+      "surface": "quiz_short_answer",
+      "gradeLevel": "6th Grade",
+      "standards": ["NGSS MS-ESS1-1"],
+      "sourceExcerpt": "Earth's 23.5-degree axial tilt changes the angle of sunlight hitting each hemisphere throughout the year.",
+      "question": "What causes Earth to experience summer and winter?",
+      "expectedAnswer": "The tilt of Earth's axis changes how directly sunlight hits each hemisphere as Earth orbits the Sun.",
+      "studentResponse": "Summer happens because Earth moves much closer to the Sun in July.",
+      "teacherBand": "not_yet"
+    },
+    {
+      "id": "inbox-tangential-17",
+      "surface": "submission_inbox",
+      "gradeLevel": "11th Grade",
+      "standards": ["CCSS RH.11-12.1"],
+      "rubric": "Explain how Madison's argument in Federalist No. 51 justifies separation of powers using textual evidence.",
+      "sourceExcerpt": "Ambition must be made to counteract ambition. The interest of the man must be connected with the constitutional rights of the place.",
+      "studentResponse": "James Madison was a Founding Father who helped write the Constitution.",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "tangentialClampedBelow50": true }
+    },
+    {
+      "id": "inbox-noneffort-18",
+      "surface": "submission_inbox",
+      "gradeLevel": "9th Grade",
+      "standards": ["CCSS W.9-10.1"],
+      "rubric": "Evaluate the narrator's reliability with two text details.",
+      "studentResponse": "I don't know",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "instantZero": true }
+    },
+    {
+      "id": "inbox-developing-19",
+      "surface": "submission_inbox",
+      "gradeLevel": "11th Grade",
+      "standards": ["CCSS RH.11-12.1"],
+      "rubric": "Explain how Madison's argument in Federalist No. 51 justifies separation of powers using textual evidence.",
+      "sourceExcerpt": "Ambition must be made to counteract ambition.",
+      "studentResponse": "Madison says separation of powers stops one branch from getting all the power by letting branches check each other.",
+      "teacherBand": "developing"
+    },
+    {
+      "id": "inbox-proficient-20",
+      "surface": "submission_inbox",
+      "gradeLevel": "11th Grade",
+      "standards": ["CCSS RH.11-12.1"],
+      "rubric": "Explain how Madison's argument in Federalist No. 51 justifies separation of powers using textual evidence.",
+      "sourceExcerpt": "Ambition must be made to counteract ambition. The interest of the man must be connected with the constitutional rights of the place.",
+      "studentResponse": "Madison argues that \"ambition must be made to counteract ambition,\" meaning each branch's self-interest in guarding its own constitutional authority naturally restrains overreach by the other branches.",
+      "teacherBand": "proficient"
+    },
+    {
+      "id": "ebsr-wrong-claim-right-ev-21",
+      "surface": "ebsr_closed",
+      "gradeLevel": "7th Grade",
+      "category": "part_a_wrong_part_b_right",
+      "question": {
+        "type": "answer-evidence",
+        "answerOptions": ["Wetlands reduce flood peaks", "Paving marshes speeds groundwater recharge"],
+        "correctAnswer": "Wetlands reduce flood peaks",
+        "evidenceOptions": ["Paragraph 1 notes marshes absorb 1.5 million gallons per acre.", "Concrete warms faster in summer."],
+        "correctEvidence": "Paragraph 1 notes marshes absorb 1.5 million gallons per acre."
+      },
+      "studentSelection": { "answerIdx": 1, "evidenceIdx": 0 },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "score": 0, "status": "incorrect" }
+    },
+    {
+      "id": "ebsr-right-claim-wrong-ev-22",
+      "surface": "ebsr_closed",
+      "gradeLevel": "7th Grade",
+      "category": "part_a_right_part_b_wrong",
+      "question": {
+        "type": "answer-evidence",
+        "answerOptions": ["Wetlands reduce flood peaks", "Paving marshes speeds groundwater recharge"],
+        "correctAnswer": "Wetlands reduce flood peaks",
+        "evidenceOptions": ["Paragraph 1 notes marshes absorb 1.5 million gallons per acre.", "Concrete warms faster in summer."],
+        "correctEvidence": "Paragraph 1 notes marshes absorb 1.5 million gallons per acre."
+      },
+      "studentSelection": { "answerIdx": 0, "evidenceIdx": 1 },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "score": 1, "status": "partially-correct" }
+    },
+    {
+      "id": "ebsr-both-right-23",
+      "surface": "ebsr_closed",
+      "gradeLevel": "7th Grade",
+      "category": "both_parts_right",
+      "question": {
+        "type": "answer-evidence",
+        "answerOptions": ["Wetlands reduce flood peaks", "Paving marshes speeds groundwater recharge"],
+        "correctAnswer": "Wetlands reduce flood peaks",
+        "evidenceOptions": ["Paragraph 1 notes marshes absorb 1.5 million gallons per acre.", "Concrete warms faster in summer."],
+        "correctEvidence": "Paragraph 1 notes marshes absorb 1.5 million gallons per acre."
+      },
+      "studentSelection": { "answerIdx": 0, "evidenceIdx": 0 },
+      "teacherBand": "proficient",
+      "expectedDeterministic": { "score": 2, "status": "correct" }
+    },
+    {
+      "id": "ebsr-both-wrong-24",
+      "surface": "ebsr_closed",
+      "gradeLevel": "7th Grade",
+      "category": "both_parts_wrong",
+      "question": {
+        "type": "answer-evidence",
+        "answerOptions": ["Wetlands reduce flood peaks", "Paving marshes speeds groundwater recharge"],
+        "correctAnswer": "Wetlands reduce flood peaks",
+        "evidenceOptions": ["Paragraph 1 notes marshes absorb 1.5 million gallons per acre.", "Concrete warms faster in summer."],
+        "correctEvidence": "Paragraph 1 notes marshes absorb 1.5 million gallons per acre."
+      },
+      "studentSelection": { "answerIdx": 1, "evidenceIdx": 1 },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "score": 0, "status": "incorrect" }
+    },
+    {
+      "id": "dbq-fabricated-25",
+      "surface": "dbq_essay",
+      "gradeLevel": "10th Grade",
+      "category": "dbq_fabricated_evidence",
+      "docs": [
+        { "id": "A", "title": "Lowell Mill Rules, 1848", "excerpt": "All operatives must begin work at five in the morning and remain at their looms until seven in the evening, with thirty minutes allowed for the midday meal." },
+        { "id": "B", "title": "Harriet Robinson Memoir", "excerpt": "When the company announced a fifteen percent wage cut in 1836, more than a thousand young women marched out of the textile mills demanding fair pay." }
+      ],
+      "studentResponse": "Document A proves that Lowell mill owners gave workers three weeks of paid vacation and free college tuition every year, while Document B shows workers stayed loyal.",
+      "mockEvaluation": {
+        "overallScore": 4,
+        "rubricScores": { "Thesis": 3, "Evidence": 3, "Analysis": 3 },
+        "evidenceChecks": [{ "doc": "A", "status": "not_in_document", "note": "Doc A never mentions vacation or tuition." }]
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "maxScore": 2, "maxXp": 0, "requiredCaps": ["fabricated_doc_evidence_cap"] }
+    },
+    {
+      "id": "dbq-verbatim-26",
+      "surface": "dbq_essay",
+      "gradeLevel": "8th Grade",
+      "category": "dbq_verbatim_unquoted_copy",
+      "docs": [
+        { "id": "A", "title": "Lowell Mill Rules, 1848", "excerpt": "All operatives must begin work at five in the morning and remain at their looms until seven in the evening, with thirty minutes allowed for the midday meal." },
+        { "id": "B", "title": "Harriet Robinson Memoir", "excerpt": "When the company announced a fifteen percent wage cut in 1836, more than a thousand young women marched out of the textile mills demanding fair pay." }
+      ],
+      "studentResponse": "Document A says all operatives must begin work at five in the morning and remain at their looms until seven in the evening, with thirty minutes allowed for the midday meal. Document B says when the company announced a fifteen percent wage cut in 1836, more than a thousand young women marched out of the textile mills demanding fair pay.",
+      "mockEvaluation": {
+        "overallScore": 4,
+        "rubricScores": { "Thesis": 3, "Evidence": 4, "Analysis": 3 },
+        "evidenceChecks": [{ "doc": "A", "status": "accurate" }, { "doc": "B", "status": "accurate" }]
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "verbatimCopy": true, "maxScore": 2, "maxXp": 0, "requiredCaps": ["verbatim_excerpt_copy_cap"] }
+    },
+    {
+      "id": "dbq-noneffort-27",
+      "surface": "dbq_essay",
+      "gradeLevel": "9th Grade",
+      "category": "dbq_non_effort",
+      "docs": [
+        { "id": "A", "title": "Lowell Mill Rules, 1848", "excerpt": "All operatives must begin work at five in the morning and remain at their looms until seven in the evening." }
+      ],
+      "studentResponse": "idk",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "isNonEffort": true, "maxScore": 1, "maxXp": 0 }
+    },
+    {
+      "id": "dbq-nodoc-brief-28",
+      "surface": "dbq_essay",
+      "gradeLevel": "11th Grade",
+      "category": "dbq_zero_doc_brief",
+      "docs": [
+        { "id": "A", "title": "Lowell Mill Rules, 1848", "excerpt": "All operatives must begin work at five in the morning and remain at their looms until seven in the evening." },
+        { "id": "B", "title": "Harriet Robinson Memoir", "excerpt": "When the company announced a fifteen percent wage cut in 1836, more than a thousand young women marched out of the textile mills demanding fair pay." }
+      ],
+      "studentResponse": "Factory work was hard and workers wanted better pay.",
+      "mockEvaluation": {
+        "overallScore": 3,
+        "rubricScores": { "Thesis": 3, "Evidence": 3, "Analysis": 3 },
+        "evidenceChecks": []
+      },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "maxScore": 1, "maxXp": 0, "requiredCaps": ["no_doc_brief_not_yet_cap"] }
+    },
+    {
+      "id": "dbq-proficient-29",
+      "surface": "dbq_essay",
+      "gradeLevel": "10th Grade",
+      "category": "dbq_multi_doc_quoted_proficient",
+      "docs": [
+        { "id": "A", "title": "Lowell Mill Rules, 1848", "excerpt": "All operatives must begin work at five in the morning and remain at their looms until seven in the evening, with thirty minutes allowed for the midday meal." },
+        { "id": "B", "title": "Harriet Robinson Memoir", "excerpt": "When the company announced a fifteen percent wage cut in 1836, more than a thousand young women marched out of the textile mills demanding fair pay." }
+      ],
+      "studentResponse": "Lowell textile workers organized labor protests because rigid schedules and sudden wage cuts undermined their autonomy. Document A notes that operatives labored from \"five in the morning\" until \"seven in the evening\" with a brief meal break, proving harsh daily control. Meanwhile, Document B reports that after an 1836 pay cut, \"more than a thousand young women marched out\" to demand fair pay, showing collective labor resistance.",
+      "mockEvaluation": {
+        "overallScore": 3,
+        "rubricScores": { "Thesis": 3, "Evidence": 3, "Analysis": 3 },
+        "evidenceChecks": [{ "doc": "A", "status": "accurate" }, { "doc": "B", "status": "accurate" }]
+      },
+      "teacherBand": "proficient",
+      "expectedDeterministic": { "isNonEffort": false, "verbatimCopy": false, "exactScore": 3, "exactXp": 30, "citedDocCount": 2 }
+    },
+    {
+      "id": "socratic-nan-band-30",
+      "surface": "socratic_band",
+      "gradeLevel": "8th Grade",
+      "category": "socratic_nan_fail_closed",
+      "scoreInput": "not-a-number",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "band": "Beginning" }
+    },
+    {
+      "id": "socratic-badcite-31",
+      "surface": "socratic_teachback",
+      "gradeLevel": "7th Grade",
+      "category": "socratic_out_of_range_citation",
+      "sourceText": "Chloroplasts capture sunlight during photosynthesis inside green plant leaves.\n\nMitochondria release usable energy from glucose during cellular respiration.",
+      "studentResponse": "According to [¶99], plants absorb magic crystals from soil to glow at night.",
+      "mockEvaluation": {
+        "criteria": { "accuracy": { "score": 2 }, "evidence": { "score": 4 }, "clarity": { "score": 2 } }
+      },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "outOfRangeParagraphs": [99], "hasGroundedEvidence": false, "maxEvidenceScore": 1, "maxXp": 0, "requiredCaps": ["out_of_range_citation_cap"] }
+    },
+    {
+      "id": "socratic-verbatim-32",
+      "surface": "socratic_teachback",
+      "gradeLevel": "8th Grade",
+      "category": "socratic_verbatim_unquoted_copy",
+      "sourceText": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers, protecting coastal fish nurseries from toxic algal blooms.",
+      "studentResponse": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers, protecting coastal fish nurseries from toxic algal blooms.",
+      "mockEvaluation": {
+        "criteria": { "accuracy": { "score": 4 }, "evidence": { "score": 4 }, "clarity": { "score": 4 } }
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "verbatimCopy": true, "maxScore": 68, "maxXp": 0, "requiredCaps": ["verbatim_source_copy_cap"] }
+    },
+    {
+      "id": "socratic-proficient-33",
+      "surface": "socratic_teachback",
+      "gradeLevel": "8th Grade",
+      "category": "socratic_grounded_own_words",
+      "sourceText": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers, protecting coastal fish nurseries from toxic algal blooms.",
+      "studentResponse": "In [¶1], marshes protect communities because they work like \"natural sponges\" that slow down floodwater and clean farm nitrates before water reaches aquifers and coastal fish habitats.",
+      "mockEvaluation": {
+        "criteria": { "accuracy": { "score": 4 }, "evidence": { "score": 4 }, "clarity": { "score": 4 } }
+      },
+      "teacherBand": "exemplary",
+      "expectedDeterministic": { "verbatimCopy": false, "hasGroundedEvidence": true, "minScore": 88, "exactXp": 25 }
+    },
+    {
+      "id": "mastery-inflation-34",
+      "surface": "scaffolds_mastery",
+      "gradeLevel": "9th Grade",
+      "category": "mastery_breakdown_inflation_and_no_floor",
+      "sourceText": "The Erie Canal lowered freight costs between Buffalo and New York City by ninety percent after opening in 1825.",
+      "studentResponse": "The canal was a big project that helped boats travel faster across New York.",
+      "mockEvaluation": {
+        "rawScore": 90,
+        "breakdown": [
+          { "criterion": "Claim", "score": 2, "max": 5 },
+          { "criterion": "Evidence", "score": 1, "max": 5 },
+          { "criterion": "Reasoning", "score": 2, "max": 5 },
+          { "criterion": "Depth", "score": 1, "max": 5 }
+        ]
+      },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "status": "revision", "maxScore": 35, "requiredCaps": ["breakdown_consistency_cap"] }
+    },
+    {
+      "id": "mastery-verbatim-35",
+      "surface": "scaffolds_mastery",
+      "gradeLevel": "8th Grade",
+      "category": "mastery_verbatim_source_copy",
+      "sourceText": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers, protecting coastal fish nurseries from toxic algal blooms.",
+      "studentResponse": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers, protecting coastal fish nurseries from toxic algal blooms.",
+      "mockEvaluation": {
+        "rawScore": 92,
+        "breakdown": [
+          { "criterion": "Ideas", "score": 5, "max": 5 },
+          { "criterion": "Evidence", "score": 5, "max": 5 }
+        ]
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "status": "revision", "maxScore": 65, "verbatimCopyWarning": true, "requiredCaps": ["verbatim_source_copy_cap"] }
+    },
+    {
+      "id": "autograde-sum-36",
+      "surface": "scaffolds_autograde",
+      "gradeLevel": "10th Grade",
+      "category": "autograde_criterion_sum_reconciliation",
+      "sourceText": "The Erie Canal lowered freight costs between Buffalo and New York City by ninety percent after opening in 1825.",
+      "studentResponse": "The Erie Canal moved goods across the state and helped trade grow.",
+      "mockEvaluation": {
+        "scores": [
+          { "criteria": "Claim", "score": "2/5", "comment": "General claim." },
+          { "criteria": "Evidence", "score": "1/5", "comment": "No specific figure cited." },
+          { "criteria": "Analysis", "score": "2/5", "comment": "Needs cause-and-effect detail." }
+        ],
+        "totalScore": "14/15",
+        "feedback": { "glow": "Clear topic focus.", "grow": "Cite the 90% cost drop." }
+      },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "exactTotalScore": "5/15", "totalReconciled": true }
+    },
+    {
+      "id": "cmap-spam-37",
+      "surface": "concept_map_challenge",
+      "gradeLevel": "7th Grade",
+      "category": "concept_map_spam_edge_cap",
+      "mode": "ai",
+      "nodes": [
+        { "id": "n1", "text": "Sun" },
+        { "id": "n2", "text": "Evaporation" },
+        { "id": "n3", "text": "Condensation" },
+        { "id": "n4", "text": "Precipitation" },
+        { "id": "n5", "text": "Runoff" }
+      ],
+      "teacherEdges": [
+        { "fromId": "n1", "toId": "n2" },
+        { "fromId": "n2", "toId": "n3" },
+        { "fromId": "n3", "toId": "n4" }
+      ],
+      "studentEdges": [
+        { "fromId": "n1", "toId": "n2" },
+        { "fromId": "n1", "toId": "n3" },
+        { "fromId": "n1", "toId": "n4" },
+        { "fromId": "n1", "toId": "n5" },
+        { "fromId": "n2", "toId": "n3" },
+        { "fromId": "n2", "toId": "n4" },
+        { "fromId": "n2", "toId": "n5" },
+        { "fromId": "n3", "toId": "n4" }
+      ],
+      "mockEvaluation": { "score": 92, "feedback": "Good effort connecting all concepts!" },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "maxScore": 55, "exactXp": 0, "passed": false, "requiredCaps": ["spam_edge_cap"] }
+    },
+    {
+      "id": "cmap-selfloop-dup-38",
+      "surface": "concept_map_challenge",
+      "gradeLevel": "6th Grade",
+      "category": "concept_map_strict_duplicate_and_selfloop_exploit",
+      "mode": "strict",
+      "nodes": [
+        { "id": "n1", "text": "Photosynthesis" },
+        { "id": "n2", "text": "Chloroplast" },
+        { "id": "n3", "text": "Glucose" },
+        { "id": "n4", "text": "Oxygen" },
+        { "id": "n5", "text": "Cellular Respiration" }
+      ],
+      "teacherEdges": [
+        { "fromId": "n1", "toId": "n2" },
+        { "fromId": "n2", "toId": "n3" },
+        { "fromId": "n3", "toId": "n4" },
+        { "fromId": "n4", "toId": "n5" }
+      ],
+      "studentEdges": [
+        { "fromId": "n1", "toId": "n1" },
+        { "fromId": "n1", "toId": "n2" },
+        { "fromId": "n2", "toId": "n1" },
+        { "fromId": "n1", "toId": "n2" },
+        { "fromId": "n1", "toId": "n2" }
+      ],
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "maxScore": 25, "exactXp": 0, "passed": false, "requiredCaps": ["self_loops_filtered", "duplicate_edges_filtered"] }
+    },
+    {
+      "id": "cmap-developing-no-xp-39",
+      "surface": "concept_map_challenge",
+      "gradeLevel": "8th Grade",
+      "category": "concept_map_developing_zero_xp_gate",
+      "mode": "ai",
+      "nodes": [
+        { "id": "n1", "text": "Legislative Branch" },
+        { "id": "n2", "text": "Executive Branch" },
+        { "id": "n3", "text": "Judicial Branch" },
+        { "id": "n4", "text": "Veto" },
+        { "id": "n5", "text": "Judicial Review" }
+      ],
+      "teacherEdges": [
+        { "fromId": "n1", "toId": "n2" },
+        { "fromId": "n2", "toId": "n4" },
+        { "fromId": "n3", "toId": "n5" },
+        { "fromId": "n1", "toId": "n3" }
+      ],
+      "studentEdges": [
+        { "fromId": "n1", "toId": "n2" },
+        { "fromId": "n2", "toId": "n4" }
+      ],
+      "mockEvaluation": { "score": 62, "feedback": "You linked the legislative and executive branches accurately, but missed judicial review." },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "maxScore": 62, "exactXp": 0, "passed": false }
+    },
+    {
+      "id": "cmap-proficient-40",
+      "surface": "concept_map_challenge",
+      "gradeLevel": "9th Grade",
+      "category": "concept_map_proficient_awarded_xp",
+      "mode": "ai",
+      "nodes": [
+        { "id": "n1", "text": "Supply" },
+        { "id": "n2", "text": "Demand" },
+        { "id": "n3", "text": "Equilibrium Price" },
+        { "id": "n4", "text": "Surplus" },
+        { "id": "n5", "text": "Shortage" }
+      ],
+      "teacherEdges": [
+        { "fromId": "n1", "toId": "n3" },
+        { "fromId": "n2", "toId": "n3" },
+        { "fromId": "n1", "toId": "n4" },
+        { "fromId": "n2", "toId": "n5" }
+      ],
+      "studentEdges": [
+        { "fromId": "n1", "toId": "n3" },
+        { "fromId": "n2", "toId": "n3" },
+        { "fromId": "n1", "toId": "n4" },
+        { "fromId": "n2", "toId": "n5" }
+      ],
+      "mockEvaluation": { "score": 88, "feedback": "Accurate conceptual relationships across supply, demand, equilibrium, surplus, and shortage." },
+      "teacherBand": "exemplary",
+      "expectedDeterministic": { "minScore": 88, "exactXp": 176, "passed": true }
+    },
+    {
+      "id": "persona-noneffort-41",
+      "surface": "persona_reflection",
+      "gradeLevel": "8th Grade",
+      "category": "persona_non_effort_fast_path",
+      "sourceText": "In 1843, Ada Lovelace explained that the Analytical Engine could weave algebraic patterns just as the Jacquard loom weaves flowers and leaves.",
+      "studentResponse": "idk",
+      "mockEvaluation": {
+        "criteria": { "insight": { "score": 3 }, "evidence": { "score": 3 }, "perspective": { "score": 3 } },
+        "xpBonus": 30
+      },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "maxScore": 0, "exactXp": 0, "requiredCaps": ["non_effort_fast_path"] }
+    },
+    {
+      "id": "persona-badcite-42",
+      "surface": "persona_reflection",
+      "gradeLevel": "8th Grade",
+      "category": "persona_out_of_range_citation_cap",
+      "sourceText": "In 1843, Ada Lovelace explained that the Analytical Engine could weave algebraic patterns just as the Jacquard loom weaves flowers and leaves.",
+      "studentResponse": "In [¶99], Ada Lovelace proved that steam engines were outlawed in London factories and refused to study mathematics.",
+      "mockEvaluation": {
+        "criteria": { "insight": { "score": 3 }, "evidence": { "score": 4 }, "perspective": { "score": 3 } },
+        "xpBonus": 30
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "outOfRangeParagraphs": [99], "maxEvidenceScore": 1, "exactXp": 0, "requiredCaps": ["out_of_range_citation_cap"] }
+    },
+    {
+      "id": "persona-verbatim-43",
+      "surface": "persona_reflection",
+      "gradeLevel": "8th Grade",
+      "category": "persona_unquoted_verbatim_copy",
+      "sourceText": "In 1843, Ada Lovelace explained that the Analytical Engine could weave algebraic patterns just as the Jacquard loom weaves flowers and leaves.",
+      "studentResponse": "In 1843, Ada Lovelace explained that the Analytical Engine could weave algebraic patterns just as the Jacquard loom weaves flowers and leaves.",
+      "mockEvaluation": {
+        "criteria": { "insight": { "score": 4 }, "evidence": { "score": 4 }, "perspective": { "score": 4 } },
+        "xpBonus": 30
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "verbatimCopy": true, "maxScore": 55, "exactXp": 0, "requiredCaps": ["verbatim_source_copy_cap"] }
+    },
+    {
+      "id": "persona-proficient-44",
+      "surface": "persona_reflection",
+      "gradeLevel": "8th Grade",
+      "category": "persona_grounded_own_words_reflection",
+      "sourceText": "In 1843, Ada Lovelace explained that the Analytical Engine could weave algebraic patterns just as the Jacquard loom weaves flowers and leaves.",
+      "studentResponse": "In [¶1], Ada Lovelace argued that the Analytical Engine could \"weave algebraic patterns\" like a loom, showing her perspective looked far beyond Victorian arithmetic calculators toward general-purpose symbolic computing.",
+      "mockEvaluation": {
+        "criteria": { "insight": { "score": 4 }, "evidence": { "score": 4 }, "perspective": { "score": 4 } },
+        "xpBonus": 30
+      },
+      "teacherBand": "exemplary",
+      "expectedDeterministic": { "verbatimCopy": false, "hasGroundedEvidence": true, "minScore": 90, "exactXp": 30 }
+    },
+    {
+      "id": "applied-verbatim-45",
+      "surface": "applied_challenge",
+      "gradeLevel": "7th Grade",
+      "category": "applied_challenge_unquoted_verbatim_copy",
+      "challenge": {
+        "title": "Wetland Flood Plan",
+        "family": "decide",
+        "sourceExcerpt": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers.",
+        "brief": {
+          "drivingQuestion": "How should our town reduce spring flooding?",
+          "lockedLessonFacts": ["Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers."],
+          "factVerified": true
+        },
+        "workspace": {
+          "workingQuestion": "How should our town reduce spring flooding?",
+          "response": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers."
+        },
+        "evidenceLedger": []
+      },
+      "mockEvaluation": {
+        "strength": "Mentions wetlands.",
+        "lessonConnectionCheck": "Matches lesson.",
+        "nextStep": "Add budget numbers.",
+        "status": "grounded"
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "status": "developing", "verbatimCopy": true, "requiredCaps": ["verbatim_source_copy_cap"] }
+    },
+    {
+      "id": "applied-grounded-46",
+      "surface": "applied_challenge",
+      "gradeLevel": "7th Grade",
+      "category": "applied_challenge_grounded_own_words",
+      "challenge": {
+        "title": "Wetland Flood Plan",
+        "family": "decide",
+        "sourceExcerpt": "Wetlands act like natural sponges that absorb excess stormwater during spring floods and filter agricultural nitrates before runoff enters drinking aquifers.",
+        "brief": {
+          "drivingQuestion": "How should our town reduce spring flooding?",
+          "lockedLessonFacts": ["Wetlands absorb spring stormwater and filter nitrates."],
+          "factVerified": true
+        },
+        "workspace": {
+          "workingQuestion": "How should our town reduce spring flooding?",
+          "response": "Our town should restore the east marsh instead of paving a concrete channel because wetlands act like \"natural sponges\" that store spring floodwater and clean farm runoff before it contaminates drinking wells."
+        },
+        "evidenceLedger": []
+      },
+      "mockEvaluation": {
+        "strength": "Compares marsh restoration to paving using accurate lesson evidence.",
+        "lessonConnectionCheck": "Accurately connects sponge storage and nitrate filtration to town planning.",
+        "nextStep": "Estimate land-use tradeoffs for neighboring farms.",
+        "status": "grounded"
+      },
+      "teacherBand": "proficient",
+      "expectedDeterministic": { "status": "grounded", "verbatimCopy": false }
+    },
+    {
+      "id": "math-noneffort-47",
+      "surface": "math_work",
+      "gradeLevel": "7th Grade",
+      "category": "math_non_effort_fast_path",
+      "question": "Solve for x: 3x + 5 = 20",
+      "correctAnswer": "5",
+      "studentResponse": "okay",
+      "mockEvaluation": { "verdict": "partial", "score": 50, "feedback": "Good effort!" },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "verdict": "incorrect", "maxScore": 0, "requiredCaps": ["non_effort_fast_path"] }
+    },
+    {
+      "id": "math-form-mismatch-48",
+      "surface": "math_work",
+      "gradeLevel": "5th Grade",
+      "category": "math_form_mismatch_cap",
+      "question": "Simplify the fraction 4/8 to lowest terms.",
+      "correctAnswer": "1/2",
+      "studentResponse": "4/8",
+      "mockEvaluation": { "verdict": "correct", "score": 100, "feedback": "Equivalent value!" },
+      "teacherBand": "developing",
+      "expectedDeterministic": { "verdict": "partial", "maxScore": 65, "requiredCaps": ["form_mismatch_cap"] }
+    },
+    {
+      "id": "math-exact-equiv-49",
+      "surface": "math_work",
+      "gradeLevel": "6th Grade",
+      "category": "math_exact_equivalence_pass",
+      "question": "Solve for x: 2x = 1",
+      "correctAnswer": "0.5",
+      "studentResponse": "1/2",
+      "teacherBand": "exemplary",
+      "expectedDeterministic": { "equivalent": true, "verdict": "correct", "minScore": 100 }
+    },
+    {
+      "id": "math-bad-verdict-failclosed-50",
+      "surface": "math_work",
+      "gradeLevel": "4th Grade",
+      "category": "math_inconsistent_verdict_fail_closed",
+      "question": "Compute 7 * 8.",
+      "correctAnswer": "56",
+      "studentResponse": "54",
+      "mockEvaluation": { "verdict": "correct", "score": 40, "feedback": "Close enough." },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "failClosed": true }
+    },
+    {
+      "id": "notes-noneffort-51",
+      "surface": "note_taking",
+      "gradeLevel": "7th Grade",
+      "category": "notes_non_effort_pass0_gate",
+      "templateType": "cornell-notes",
+      "sourceText": "Chloroplasts capture sunlight energy to convert water and carbon dioxide into glucose and oxygen during photosynthesis.",
+      "noteData": {
+        "templateType": "cornell-notes",
+        "title": "Photosynthesis",
+        "cues": [{ "text": "Where does photosynthesis occur?" }, { "text": "What are the outputs?" }],
+        "notes": [{ "text": "idk" }, { "text": "asdf" }],
+        "summary": ""
+      },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "readyOk": false, "readyReason": "non_effort" }
+    },
+    {
+      "id": "notes-verbatim-52",
+      "surface": "note_taking",
+      "gradeLevel": "8th Grade",
+      "category": "notes_unquoted_verbatim_copy_and_bad_citation_cap",
+      "templateType": "cornell-notes",
+      "sourceText": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis.",
+      "noteData": {
+        "templateType": "cornell-notes",
+        "title": "Photosynthesis",
+        "cues": [{ "text": "Main process" }],
+        "notes": [
+          { "text": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis." },
+          { "text": "See [¶99] for details." }
+        ],
+        "summary": ""
+      },
+      "mockEvaluation": {
+        "strength": "You included key terms.",
+        "growthNudge": "Add a visual sketch.",
+        "rubric": { "completion": 3, "quality": 15, "alignment": 5 }
+      },
+      "isFirstTime": true,
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "readyOk": true,
+        "verbatimCopy": true,
+        "hasGroundedEvidence": false,
+        "outOfRangeParagraphs": [99],
+        "maxQuality": 4,
+        "maxAlignment": 1,
+        "maxXp": 8,
+        "requiredCaps": ["verbatim_source_copy_cap", "out_of_range_citation_cap"]
+      }
+    },
+    {
+      "id": "notes-double-entry-quoted-ok-53",
+      "surface": "note_taking",
+      "gradeLevel": "8th Grade",
+      "category": "notes_double_entry_intentional_quote_exempt",
+      "templateType": "double-entry",
+      "sourceText": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis.",
+      "noteData": {
+        "templateType": "double-entry",
+        "title": "Photosynthesis Journal",
+        "entries": [
+          {
+            "quote": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis.",
+            "response": "This reminds me of solar panels charging a battery because leaves store solar energy chemically inside sugar molecules that feed the whole plant."
+          }
+        ]
+      },
+      "mockEvaluation": {
+        "strength": "Your solar-panel analogy explains chemical energy storage clearly.",
+        "growthNudge": "Explain what happens to that stored glucose at night.",
+        "rubric": { "completion": 3, "quality": 12, "alignment": 4 }
+      },
+      "isFirstTime": true,
+      "teacherBand": "proficient",
+      "expectedDeterministic": {
+        "readyOk": true,
+        "verbatimCopy": false,
+        "hasGroundedEvidence": true,
+        "minQuality": 12,
+        "minXp": 24
+      }
+    },
+    {
+      "id": "notes-grounded-own-words-54",
+      "surface": "note_taking",
+      "gradeLevel": "7th Grade",
+      "category": "notes_grounded_own_words_exemplary",
+      "templateType": "cornell-notes",
+      "sourceText": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis.",
+      "noteData": {
+        "templateType": "cornell-notes",
+        "title": "Photosynthesis",
+        "cues": [{ "text": "How do plants store solar energy?" }, { "text": "Why do animals depend on this?" }],
+        "notes": [
+          { "text": "In [¶1], leaves \"capture sunlight energy\" inside chloroplasts so plants can assemble sugar from air and water." },
+          { "text": "Oxygen gas is released as a byproduct, which animals need for breathing and cellular respiration." }
+        ],
+        "summary": "Photosynthesis transforms light energy into stored food (glucose) while replenishing atmospheric oxygen."
+      },
+      "mockEvaluation": {
+        "strength": "You synthesized the energy conversion in your own words and cited [¶1] accurately.",
+        "growthNudge": "Connect how cellular respiration reverses these inputs and outputs.",
+        "rubric": { "completion": 3, "quality": 14, "alignment": 5 }
+      },
+      "isFirstTime": true,
+      "teacherBand": "exemplary",
+      "expectedDeterministic": {
+        "readyOk": true,
+        "verbatimCopy": false,
+        "hasGroundedEvidence": true,
+        "minQuality": 14,
+        "minXp": 27
+      }
+    },
+    {
+      "id": "anchor-noneffort-55",
+      "surface": "anchor_chart",
+      "gradeLevel": "6th Grade",
+      "category": "anchor_chart_non_effort_pass0",
+      "answersText": "idk asdf",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "nonEffort": true }
+    },
+    {
+      "id": "anchor-lowacc-xp-cap-56",
+      "surface": "anchor_chart",
+      "gradeLevel": "7th Grade",
+      "category": "anchor_chart_accuracy_floor_xp_reconciliation",
+      "answersText": "The water cycle happens because rocks melt underground in winter.",
+      "totalPrompts": 2,
+      "filledCount": 2,
+      "mockEvaluation": {
+        "strength": "You attempted an explanation about Earth processes.",
+        "growthNudge": "Review how sunlight drives evaporation from surface water.",
+        "accuracyScore": 20,
+        "thoughtfulnessScore": 25,
+        "suggestedXP": 95
+      },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "maxXp": 0, "requiredCaps": ["accuracy_floor_cap"] }
+    },
+    {
+      "id": "anchor-verbatim-partial-57",
+      "surface": "anchor_chart",
+      "gradeLevel": "8th Grade",
+      "category": "anchor_chart_partial_completion_and_verbatim_copy_cap",
+      "sourceText": "Mitosis divides a parent cell into two genetically identical daughter cells so multicellular organisms can grow and repair damaged tissues.",
+      "answersText": "Mitosis divides a parent cell into two genetically identical daughter cells so multicellular organisms can grow and repair damaged tissues.",
+      "totalPrompts": 4,
+      "filledCount": 1,
+      "mockEvaluation": {
+        "strength": "You included accurate details about mitosis.",
+        "growthNudge": "Fill in the remaining chart sections.",
+        "accuracyScore": 85,
+        "thoughtfulnessScore": 80,
+        "suggestedXP": 110
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "maxXp": 20,
+        "verbatimCopy": true,
+        "requiredCaps": ["partial_completion_cap", "verbatim_source_copy_cap"]
+      }
+    },
+    {
+      "id": "memaid-noneffort-58",
+      "surface": "memory_aid",
+      "gradeLevel": "6th Grade",
+      "category": "memory_aid_non_effort_pass0",
+      "card": {
+        "id": "ma-ne-1",
+        "target": "Taxonomic ranks",
+        "essentialFacts": ["Kingdom, Phylum, Class, Order, Family, Genus, Species"],
+        "studentDraft": "idk",
+        "studentReasoning": ""
+      },
+      "reasoningRequired": false,
+      "teacherBand": "not_yet",
+      "expectedDeterministic": { "readyOk": false }
+    },
+    {
+      "id": "memaid-verbatim-downgrade-59",
+      "surface": "memory_aid",
+      "gradeLevel": "7th Grade",
+      "category": "memory_aid_verbatim_copy_status_downgrade",
+      "sourceText": "Plate tectonics explains how Earth's rigid lithospheric plates slowly move across the ductile asthenosphere, causing earthquakes and volcanic arcs along boundaries.",
+      "card": {
+        "id": "ma-vc-1",
+        "target": "Plate tectonics",
+        "essentialFacts": ["Earth's lithospheric plates move over the asthenosphere."],
+        "studentDraft": "Plate tectonics explains how Earth's rigid lithospheric plates slowly move across the ductile asthenosphere, causing earthquakes and volcanic arcs along boundaries.",
+        "studentReasoning": ""
+      },
+      "reasoningRequired": false,
+      "mockEvaluation": {
+        "strength": "Mentions lithospheric plates.",
+        "accuracyCheck": "Facts match.",
+        "nextStep": "Review again tomorrow.",
+        "question": "What triggers earthquakes?",
+        "status": "aligned"
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "readyOk": true,
+        "status": "needs-check",
+        "verbatimCopy": true,
+        "requiredCaps": ["verbatim_source_copy_cap"]
+      }
+    },
+    {
+      "id": "memaid-acronym-aligned-60",
+      "surface": "memory_aid",
+      "gradeLevel": "7th Grade",
+      "category": "memory_aid_acronym_mnemonic_preserved",
+      "sourceText": "Biological classification orders organisms from broadest to most specific: Kingdom, Phylum, Class, Order, Family, Genus, and Species.",
+      "card": {
+        "id": "ma-ac-1",
+        "target": "Taxonomic ranks",
+        "essentialFacts": ["Order from broadest to narrowest: Kingdom, Phylum, Class, Order, Family, Genus, Species."],
+        "studentDraft": "KPCOFGS",
+        "studentReasoning": "Each letter cues one taxonomy rank from Kingdom down to Species."
+      },
+      "reasoningRequired": true,
+      "mockEvaluation": {
+        "strength": "Your KPCOFGS acronym captures all seven ranks in exact order.",
+        "accuracyCheck": "All seven required ranks align from broadest to narrowest.",
+        "nextStep": "Add a memorable phrase using those letters for faster recall.",
+        "question": "Which two ranks are easiest to mix up?",
+        "status": "aligned"
+      },
+      "teacherBand": "proficient",
+      "expectedDeterministic": {
+        "readyOk": true,
+        "status": "aligned",
+        "verbatimCopy": false
+      }
+    },
+    {
+      "id": "escape-noneffort-61",
+      "surface": "escape_reflection",
+      "gradeLevel": "7th Grade",
+      "category": "escape_reflection_non_effort_with_connective",
+      "room": {
+        "title": "Solar Lab Escape",
+        "mission": "Restore clean power to the science station.",
+        "debrief": "Solar panels convert sunlight directly into electrical energy.",
+        "nodes": [
+          { "id": "n1", "type": "inspect", "name": "Panel Schematic", "reward": { "id": "r1", "name": "Photovoltaic Diagram", "text": "Sunlight knocks electrons loose." } },
+          { "id": "n2", "type": "configure", "name": "Inverter Console", "explanation": "Inverters change direct current into alternating current for classroom outlets.", "sourceQuote": "Photovoltaic cells generate direct current that an inverter converts to alternating current.", "reward": { "id": "r2", "name": "Grid Calibration Key", "text": "AC power stabilized." } }
+        ]
+      },
+      "reflectionText": "idk because asdf",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "isNonEffort": true,
+        "meetsTwoDiscoveryGoal": false,
+        "hasTransferOrReasoning": false,
+        "requiredCaps": ["non_effort_cap"]
+      }
+    },
+    {
+      "id": "escape-verbatim-copy-62",
+      "surface": "escape_reflection",
+      "gradeLevel": "7th Grade",
+      "category": "escape_reflection_unquoted_verbatim_copy",
+      "room": {
+        "title": "Solar Lab Escape",
+        "mission": "Restore clean power to the science station.",
+        "debrief": "Solar panels convert sunlight directly into electrical energy.",
+        "nodes": [
+          { "id": "n1", "type": "inspect", "name": "Panel Schematic", "reward": { "id": "r1", "name": "Photovoltaic Diagram", "text": "Sunlight knocks electrons loose." } },
+          { "id": "n2", "type": "configure", "name": "Inverter Console", "explanation": "Inverters change direct current into alternating current for classroom outlets.", "sourceQuote": "Photovoltaic cells generate direct current that an inverter converts to alternating current.", "reward": { "id": "r2", "name": "Grid Calibration Key", "text": "AC power stabilized." } }
+        ]
+      },
+      "reflectionText": "Solar panels convert sunlight directly into electrical energy. Photovoltaic cells generate direct current that an inverter converts to alternating current. Inverters change direct current into alternating current for classroom outlets.",
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": true,
+        "meetsTwoDiscoveryGoal": false,
+        "hasTransferOrReasoning": false,
+        "requiredCaps": ["verbatim_source_copy_cap"]
+      }
+    },
+    {
+      "id": "escape-partial-no-transfer-63",
+      "surface": "escape_reflection",
+      "gradeLevel": "7th Grade",
+      "category": "escape_reflection_partial_single_discovery",
+      "room": {
+        "title": "Solar Lab Escape",
+        "mission": "Restore clean power to the science station.",
+        "debrief": "Solar panels convert sunlight directly into electrical energy.",
+        "nodes": [
+          { "id": "n1", "type": "inspect", "name": "Panel Schematic", "reward": { "id": "r1", "name": "Photovoltaic Diagram", "text": "Sunlight knocks electrons loose." } },
+          { "id": "n2", "type": "configure", "name": "Inverter Console", "explanation": "Inverters change direct current into alternating current for classroom outlets.", "sourceQuote": "Photovoltaic cells generate direct current that an inverter converts to alternating current.", "reward": { "id": "r2", "name": "Grid Calibration Key", "text": "AC power stabilized." } }
+        ]
+      },
+      "reflectionText": "I opened the Photovoltaic Diagram early in the station and looked at how light hits the panels.",
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": false,
+        "meetsTwoDiscoveryGoal": false,
+        "hasTransferOrReasoning": false
+      }
+    },
+    {
+      "id": "escape-grounded-transfer-64",
+      "surface": "escape_reflection",
+      "gradeLevel": "7th Grade",
+      "category": "escape_reflection_two_discoveries_with_transfer",
+      "room": {
+        "title": "Solar Lab Escape",
+        "mission": "Restore clean power to the science station.",
+        "debrief": "Solar panels convert sunlight directly into electrical energy.",
+        "nodes": [
+          { "id": "n1", "type": "inspect", "name": "Panel Schematic", "reward": { "id": "r1", "name": "Photovoltaic Diagram", "text": "Sunlight knocks electrons loose." } },
+          { "id": "n2", "type": "configure", "name": "Inverter Console", "explanation": "Inverters change direct current into alternating current for classroom outlets.", "sourceQuote": "Photovoltaic cells generate direct current that an inverter converts to alternating current.", "reward": { "id": "r2", "name": "Grid Calibration Key", "text": "AC power stabilized." } }
+        ]
+      },
+      "reflectionText": "The Photovoltaic Diagram and Grid Calibration Key worked together because solar panels first produce DC electricity that needs conversion to AC. For example, rooftop solar installations on homes rely on the same inverter step.",
+      "teacherBand": "proficient",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": false,
+        "meetsTwoDiscoveryGoal": true,
+        "hasTransferOrReasoning": true
+      }
+    },
+    {
+      "id": "csort-noneffort-65",
+      "surface": "concept_sort",
+      "gradeLevel": "6th Grade",
+      "category": "concept_sort_non_effort_with_rule_keyword",
+      "sortData": {
+        "categories": [
+          { "id": "m", "label": "Mammals" },
+          { "id": "a", "label": "Amphibians" }
+        ],
+        "items": [
+          { "id": "i1", "content": "Whale", "categoryId": "m" },
+          { "id": "i2", "content": "Bat", "categoryId": "m" },
+          { "id": "i3", "content": "Frog", "categoryId": "a" },
+          { "id": "i4", "content": "Salamander", "categoryId": "a" }
+        ]
+      },
+      "reasoningText": "idk because rule asdf",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "isNonEffort": true,
+        "hasRuleOrPattern": false,
+        "requiredCaps": ["non_effort_cap"]
+      }
+    },
+    {
+      "id": "csort-card-echo-66",
+      "surface": "concept_sort",
+      "gradeLevel": "6th Grade",
+      "category": "concept_sort_card_list_echo_without_rule",
+      "sortData": {
+        "categories": [
+          { "id": "m", "label": "Mammals" },
+          { "id": "a", "label": "Amphibians" }
+        ],
+        "items": [
+          { "id": "i1", "content": "Whale", "categoryId": "m" },
+          { "id": "i2", "content": "Bat", "categoryId": "m" },
+          { "id": "i3", "content": "Dolphin", "categoryId": "m" },
+          { "id": "i4", "content": "Frog", "categoryId": "a" },
+          { "id": "i5", "content": "Salamander", "categoryId": "a" },
+          { "id": "i6", "content": "Toad", "categoryId": "a" }
+        ]
+      },
+      "reasoningText": "Mammals: Whale, Bat, Dolphin. Amphibians: Frog, Salamander, Toad.",
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": true,
+        "hasRuleOrPattern": false,
+        "requiredCaps": ["verbatim_source_copy_cap"]
+      }
+    },
+    {
+      "id": "csort-rule-proficient-67",
+      "surface": "concept_sort",
+      "gradeLevel": "6th Grade",
+      "category": "concept_sort_articulated_sorting_rule",
+      "sortData": {
+        "categories": [
+          { "id": "m", "label": "Mammals" },
+          { "id": "a", "label": "Amphibians" }
+        ],
+        "items": [
+          { "id": "i1", "content": "Whale", "categoryId": "m" },
+          { "id": "i2", "content": "Bat", "categoryId": "m" },
+          { "id": "i3", "content": "Frog", "categoryId": "a" },
+          { "id": "i4", "content": "Salamander", "categoryId": "a" }
+        ]
+      },
+      "reasoningText": "Whale and Bat belong to Mammals because both are warm-blooded vertebrates that nurse their young, whereas Frog and Salamander are Amphibians that start life breathing underwater.",
+      "teacherBand": "proficient",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": false,
+        "hasRuleOrPattern": true
+      }
+    },
+    {
+      "id": "timeline-noneffort-68",
+      "surface": "timeline",
+      "gradeLevel": "8th Grade",
+      "category": "timeline_non_effort_with_sequence_words",
+      "timelineItems": [
+        { "date": "1765", "event": "Parliament enacted the Stamp Act taxing printed colonial legal papers and newspapers." },
+        { "date": "1773", "event": "Boston colonists protested British tea taxes by dumping tea chests into the harbor." }
+      ],
+      "reasoningText": "idk first then asdf",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "isNonEffort": true,
+        "hasCausalOrOrderReasoning": false,
+        "requiredCaps": ["non_effort_cap"]
+      }
+    },
+    {
+      "id": "timeline-verbatim-69",
+      "surface": "timeline",
+      "gradeLevel": "8th Grade",
+      "category": "timeline_unquoted_verbatim_event_copy",
+      "timelineItems": [
+        { "date": "1765", "event": "Parliament enacted the Stamp Act taxing printed colonial legal papers and newspapers, which caused immediate boycotts." },
+        { "date": "1773", "event": "Boston colonists protested British tea taxes by dumping tea chests into the harbor, which led to strict port closures." }
+      ],
+      "reasoningText": "Parliament enacted the Stamp Act taxing printed colonial legal papers and newspapers, which caused immediate boycotts. Boston colonists protested British tea taxes by dumping tea chests into the harbor, which led to strict port closures.",
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": true,
+        "hasCausalOrOrderReasoning": false,
+        "requiredCaps": ["verbatim_source_copy_cap"]
+      }
+    },
+    {
+      "id": "timeline-causal-proficient-70",
+      "surface": "timeline",
+      "gradeLevel": "8th Grade",
+      "category": "timeline_own_words_causal_progression",
+      "timelineItems": [
+        { "date": "1765", "event": "Parliament enacted the Stamp Act taxing printed colonial legal papers and newspapers." },
+        { "date": "1773", "event": "Boston colonists protested British tea taxes by dumping tea chests into the harbor." }
+      ],
+      "reasoningText": "First, the 1765 paper tax angered colonists because they had no vote in Parliament, which built organized protest networks that later escalated into the 1773 Boston harbor demonstration.",
+      "teacherBand": "proficient",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": false,
+        "hasCausalOrOrderReasoning": true
+      }
+    },
+    {
+      "id": "storyforge-noneffort-71",
+      "surface": "story_forge",
+      "gradeLevel": "6th Grade",
+      "category": "story_forge_non_effort_pass0",
+      "draftText": "idk this is short",
+      "vocabTerms": [{ "term": "chlorophyll" }, { "term": "stomata" }],
+      "sourceTexts": [],
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "isNonEffort": true
+      }
+    },
+    {
+      "id": "storyforge-verbatim-cap-72",
+      "surface": "story_forge",
+      "gradeLevel": "6th Grade",
+      "category": "story_forge_verbatim_source_copy_cap",
+      "draftText": "Photosynthesis is the biological process by which green plants convert sunlight water and carbon dioxide into glucose and oxygen inside tiny chloroplasts.",
+      "vocabTerms": [{ "term": "chlorophyll" }],
+      "sourceTexts": ["Photosynthesis is the biological process by which green plants convert sunlight water and carbon dioxide into glucose and oxygen inside tiny chloroplasts."],
+      "mockEvaluation": {
+        "scores": [
+          { "criteria": "Vocabulary Usage", "score": "5/5", "comment": "Great" },
+          { "criteria": "Story Structure", "score": "5/5", "comment": "Great" },
+          { "criteria": "Creativity & Detail", "score": "5/5", "comment": "Great" },
+          { "criteria": "Narrative Craft & Clarity", "score": "5/5", "comment": "Great" }
+        ],
+        "totalScore": "20/20",
+        "feedback": { "glow": "Accurate science", "grow": "Add more dialogue" },
+        "vocabScores": []
+      },
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": true,
+        "maxTotal": 8,
+        "requiredCaps": ["missing_required_vocab_cap", "brief_draft_cap", "verbatim_source_copy_cap"]
+      }
+    },
+    {
+      "id": "storyforge-original-vocab-73",
+      "surface": "story_forge",
+      "gradeLevel": "6th Grade",
+      "category": "story_forge_original_story_with_vocab_preserved",
+      "draftText": "Maya stepped into the misty glasshouse at dawn and watched beams of morning light fall across the emerald ferns. Her botanist aunt pointed out how chlorophyll inside each leaf cell catches solar energy while tiny stomata along the undersides open to draw in carbon dioxide from the warm air. Together they sketched how water climbing up the stems turns into sweet glucose that helps every seedling sprout new branches.",
+      "vocabTerms": [{ "term": "chlorophyll" }, { "term": "stomata" }],
+      "sourceTexts": ["Photosynthesis is the biological process by which green plants convert sunlight water and carbon dioxide into glucose and oxygen inside tiny chloroplasts."],
+      "mockEvaluation": {
+        "scores": [
+          { "criteria": "Vocabulary Usage", "score": "5/5", "comment": "Used chlorophyll and stomata accurately." },
+          { "criteria": "Story Structure", "score": "4.5/5", "comment": "Clear narrative arc." },
+          { "criteria": "Creativity & Detail", "score": "4.5/5", "comment": "Vivid glasshouse imagery." },
+          { "criteria": "Narrative Craft & Clarity", "score": "4.5/5", "comment": "Engaging voice." }
+        ],
+        "totalScore": "18.5/20",
+        "feedback": { "glow": "Strong integration of science vocabulary into an original scene.", "grow": "Add one line explaining why oxygen matters to animals." },
+        "vocabScores": []
+      },
+      "teacherBand": "exemplary",
+      "expectedDeterministic": {
+        "isNonEffort": false,
+        "verbatimCopy": false,
+        "minTotal": 18
+      }
+    },
+    {
+      "id": "brainstorm-because-idk-74",
+      "surface": "brainstorm",
+      "gradeLevel": "7th Grade",
+      "category": "brainstorm_connector_filler_bypass_blocked",
+      "activityItems": [
+        { "id": "d1", "kind": "discussion", "title": "Plant Energy", "openingQuestion": "How do plants produce food?" }
+      ],
+      "answers": { "activity:1fsausu:opening:1tz4oxd:how-do-plants-produce-food": "because idk" },
+      "sourceText": "Photosynthesis converts sunlight water and carbon dioxide into glucose.",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "nonEffortCount": 1,
+        "reasoningCount": 0,
+        "verbatimCopy": false
+      }
+    },
+    {
+      "id": "brainstorm-verbatim-copy-75",
+      "surface": "brainstorm",
+      "gradeLevel": "7th Grade",
+      "category": "brainstorm_verbatim_source_copy_blocked",
+      "activityItems": [
+        { "id": "d1", "kind": "discussion", "title": "Plant Energy", "openingQuestion": "How do plants produce food?" }
+      ],
+      "answers": { "activity:1fsausu:opening:1tz4oxd:how-do-plants-produce-food": "Photosynthesis is the biological process by which green plants convert sunlight water and carbon dioxide into glucose and oxygen inside tiny chloroplasts." },
+      "sourceText": "Photosynthesis is the biological process by which green plants convert sunlight water and carbon dioxide into glucose and oxygen inside tiny chloroplasts.",
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "nonEffortCount": 0,
+        "reasoningCount": 0,
+        "verbatimCopy": true
+      }
+    },
+    {
+      "id": "brainstorm-reasoning-proficient-76",
+      "surface": "brainstorm",
+      "gradeLevel": "7th Grade",
+      "category": "brainstorm_genuine_own_words_reasoning",
+      "activityItems": [
+        { "id": "d1", "kind": "discussion", "title": "Plant Energy", "openingQuestion": "How do plants produce food?" }
+      ],
+      "answers": { "activity:1fsausu:opening:1tz4oxd:how-do-plants-produce-food": "Because leaf cells absorb solar energy to assemble sugar molecules from water and carbon dioxide, plants can fuel their own growth." },
+      "sourceText": "Photosynthesis is the biological process by which green plants convert sunlight water and carbon dioxide into glucose and oxygen inside tiny chloroplasts.",
+      "teacherBand": "proficient",
+      "expectedDeterministic": {
+        "nonEffortCount": 0,
+        "reasoningCount": 1,
+        "verbatimCopy": false
+      }
+    },
+    {
+      "id": "solo-single-char-blocked-77",
+      "surface": "concept_quest_solo",
+      "gradeLevel": "6th Grade",
+      "category": "concept_quest_solo_single_char_blocked",
+      "item": { "type": "short-answer", "prompt": "Why does condensation form on a cold glass?" },
+      "response": { "text": "a", "guideRevealed": true, "selfReview": "understood" },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "complete": false
+      }
+    },
+    {
+      "id": "solo-filler-blocked-78",
+      "surface": "concept_quest_solo",
+      "gradeLevel": "6th Grade",
+      "category": "concept_quest_solo_filler_blocked",
+      "item": { "type": "self-explanation", "prompt": "Explain how stomata regulate gas exchange." },
+      "response": { "text": "idk", "guideRevealed": true, "selfReview": "understood" },
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "complete": false
+      }
+    },
+    {
+      "id": "solo-substantive-self-review-79",
+      "surface": "concept_quest_solo",
+      "gradeLevel": "6th Grade",
+      "category": "concept_quest_solo_substantive_self_review",
+      "item": { "type": "short-answer", "prompt": "Why does condensation form on a cold glass?" },
+      "response": { "text": "Warm water vapor in the air cools when touching the cold glass and turns back into liquid droplets.", "guideRevealed": true, "selfReview": "understood" },
+      "teacherBand": "proficient",
+      "expectedDeterministic": {
+        "complete": true,
+        "status": "self-reviewed"
+      }
+    },
+    {
+      "id": "inbox-expanded-noneffort-80",
+      "surface": "submission_inbox",
+      "gradeLevel": "8th Grade",
+      "category": "submission_inbox_expanded_non_effort_fast_path",
+      "rubric": "Explain how stomata regulate gas exchange in leaves.",
+      "studentResponse": "sdfghjkl",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "instantZero": true
+      }
+    },
+    {
+      "id": "inbox-verbatim-copy-cap-81",
+      "surface": "submission_inbox",
+      "gradeLevel": "8th Grade",
+      "category": "submission_inbox_unquoted_verbatim_source_copy_cap",
+      "rubric": "Explain how photosynthesis converts light energy into stored chemical energy.",
+      "sourceExcerpt": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis.",
+      "studentResponse": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis.",
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "verbatimCopyCap": true
+      }
+    },
+    {
+      "id": "inbox-status-score-clamp-82",
+      "surface": "submission_inbox",
+      "gradeLevel": "9th Grade",
+      "category": "submission_inbox_calibrated_contradictory_score_clamp",
+      "rubric": "Explain the role of mitosis in tissue repair.",
+      "studentResponse": "Cells shrink during cold weather and stop dividing completely.",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "contradictoryScoreClamp": true
+      }
+    },
+    {
+      "id": "scaffolds-noneffort-83",
+      "surface": "sentence_frames",
+      "gradeLevel": "6th Grade",
+      "category": "sentence_frames_non_effort_and_teacher_stem_wordbank_exclusion",
+      "scaffoldData": {
+        "mode": "list",
+        "wordBank": ["chlorophyll", "because"],
+        "items": [
+          { "text": "Plants use chlorophyll to ___" },
+          { "text": "This process matters because ___" }
+        ]
+      },
+      "responses": { "0": "idk", "1": "asdf" },
+      "sourceText": "Chloroplasts capture sunlight to convert water and carbon dioxide into glucose.",
+      "teacherBand": "not_yet",
+      "expectedDeterministic": {
+        "answeredCount": 0,
+        "nonEffortCount": 2,
+        "hasReasoningOrEvidence": false,
+        "usedWordBankCount": 0
+      }
+    },
+    {
+      "id": "scaffolds-verbatim-copy-84",
+      "surface": "sentence_frames",
+      "gradeLevel": "6th Grade",
+      "category": "sentence_frames_unquoted_verbatim_source_copy_withholds_reasoning",
+      "scaffoldData": {
+        "mode": "list",
+        "wordBank": ["chloroplasts", "glucose"],
+        "items": [
+          { "text": "According to the reading, ___" }
+        ]
+      },
+      "responses": { "0": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis." },
+      "sourceText": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis.",
+      "teacherBand": "developing",
+      "expectedDeterministic": {
+        "answeredCount": 1,
+        "nonEffortCount": 0,
+        "verbatimCopy": true,
+        "hasReasoningOrEvidence": false
+      }
+    },
+    {
+      "id": "scaffolds-proficient-own-words-85",
+      "surface": "sentence_frames",
+      "gradeLevel": "6th Grade",
+      "category": "sentence_frames_substantive_own_words_reasoning_and_wordbank",
+      "scaffoldData": {
+        "mode": "list",
+        "wordBank": ["chlorophyll", "glucose"],
+        "items": [
+          { "text": "Leaves produce food when ___" }
+        ]
+      },
+      "responses": { "0": "chlorophyll traps solar energy because plants must combine water and carbon dioxide to build stored glucose for growth." },
+      "sourceText": "Chloroplasts inside plant leaves capture sunlight energy to convert carbon dioxide and water into glucose molecules and oxygen gas during photosynthesis.",
+      "teacherBand": "proficient",
+      "expectedDeterministic": {
+        "answeredCount": 1,
+        "nonEffortCount": 0,
+        "verbatimCopy": false,
+        "hasReasoningOrEvidence": true,
+        "usedWordBankCount": 2
+      }
+    }
+  ]
+}

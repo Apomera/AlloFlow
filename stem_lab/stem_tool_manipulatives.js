@@ -4550,7 +4550,12 @@ window.StemLab = window.StemLab || {
             ['regroup_count', regroupCount],
             ['speed_best_sec', speedBest != null ? speedBest.toFixed(2) : '']
           ];
-          var csv = rows.map(function(r) { return r.join(','); }).join('\n');
+          var csvCell = function(v) {
+            var s = String(v == null ? '' : v);
+            if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+            return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+          };
+          var csv = rows.map(function(r) { return r.map(csvCell).join(','); }).join('\n');
           var url = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
           var a = document.createElement('a');
           a.href = url; a.download = 'manipulatives-progress.csv';

@@ -1807,15 +1807,21 @@
       var rawTitle = storyTitle || 'Untitled Story';
       var safeTitle = esc(rawTitle);
       var safeAuthor = esc(performerName || '');
+      var docLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
+      if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(docLang)) docLang = 'en';
+      var docDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(docLang) ? 'rtl' : 'ltr';
       // Document head — lang attribute + charset + CSP + structured metadata so the browser's
       // Print → Save as PDF produces a tagged PDF with proper document language and title.
-      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+      var html = '<!doctype html><html lang="' + esc(docLang) + '"' + (docDir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">'
         + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
+        + '<meta name="referrer" content="no-referrer">'
         + '<meta name="viewport" content="width=device-width,initial-scale=1">'
         + '<title>' + safeTitle + ' — LitLab Storybook</title>'
         + (safeAuthor ? '<meta name="author" content="' + safeAuthor + '">' : '')
         + '<meta name="description" content="A storybook' + (safeAuthor ? ' performed by ' + safeAuthor : '') + '. Generated with LitLab.">'
         + '<style>'
+        + ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
+        + '@page{margin:14mm}'
         + '.skip-link{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;padding:8px 14px;background:#0f172a;color:#fff;text-decoration:none;font-weight:700}'
         + '.skip-link:focus{inset-inline-start:0;top:0;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;pointer-events:auto;z-index:1000}'
         + 'html,body{margin:0;padding:0}'
@@ -1826,13 +1832,13 @@
         + '.page:last-child{page-break-after:auto}'
         + '.page-img{width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 16px rgba(0,0,0,0.1)}'
         + '.narration{font-style:italic;color:#475569;margin:8px 0;line-height:1.8;font-size:16px}'
-        + '.dialogue{margin:8px 0;padding-left:24px;line-height:1.8;font-size:16px}'
-        + '.dialogue .char-name{font-weight:bold;font-variant:small-caps;margin-right:8px}'
+        + '.dialogue{margin:8px 0;padding-inline-start:24px;line-height:1.8;font-size:16px}'
+        + '.dialogue .char-name{font-weight:bold;font-variant:small-caps;margin-inline-end:8px}'
         // Stage directions: bumped #9ca3af (2.85:1, fails AA) → #475569 (7.42:1, AAA pass).
-        + '.stage{font-style:italic;color:#475569;font-size:14px;margin:6px 0 6px 20px}'
+        + '.stage{font-style:italic;color:#475569;font-size:14px;margin-block:6px;margin-inline-start:20px}'
         // Page numbers: same contrast bump.
         + '.page-num{text-align:center;color:#475569;font-size:12px;margin-top:auto;padding-top:16px}'
-        + '.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;min-height:100vh}'
+        + '.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#5b21b6,#6d28d9);background-color:#5b21b6;color:#fff;min-height:100vh}'
         + '.cover h1{font-size:48px;font-weight:900;margin:0 0 12px;line-height:1.1}'
         + '.cover .subtitle{font-size:18px;opacity:0.92}'
         + '.cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:20px 0}'
@@ -1842,10 +1848,13 @@
         + '.cast-card .desc{font-size:12px;color:#475569;margin-top:4px}'
         + '.theme-quote{color:#475569;font-style:italic;font-size:18px}'
         + '.colophon{font-size:12px;color:#475569;margin-top:24px}'
-        + '@media print{.skip-link{display:none}.page{page-break-after:always}.cover{page-break-after:always}html,body{background:#fff !important}}'
+        + '.print-bar{position:fixed;top:12px;inset-inline-end:12px;z-index:20}'
+        + '.print-btn{padding:8px 14px;border-radius:8px;border:none;background:#4c1d95;color:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2)}'
+        + '@media print{.skip-link,.print-bar{display:none !important}.page{min-height:auto !important;page-break-after:always}.cover{min-height:auto !important;page-break-after:always}html,body{background:#fff !important}}'
         + '@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}'
         + '</style></head><body>'
         + '<a class="skip-link" href="#story-content">Skip to story</a>'
+        + '<div class="print-bar"><button type="button" id="story-print-now" class="print-btn">🖨️ Print / Save PDF</button></div>'
         // Single <main> wraps the entire storybook for PDF tag-tree clarity.
         + '<main id="story-content" role="main" aria-labelledby="story-title">'
         + '<article aria-labelledby="story-title">';
@@ -1908,9 +1917,47 @@
           + '</div></footer>';
       }
       html += '</article></main></body></html>';
-      var w = window.open('', '_blank');
-      if (w) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); }
-    }, [script, storyTitle, performerName, sceneImage, pages, pageImages]);
+      var downloadStoryHtml = function () {
+        try {
+          var slug = String(storyTitle || 'storybook').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'storybook';
+          var offlineHtml = html
+            .replace(/<div class="print-bar">[\s\S]*?<\/div>/i, '')
+            .replace(/<figure>\s*<img\b[^>]*\bsrc="blob:[^"]*"[^>]*>\s*<\/figure>/gi, '')
+            .replace(/<img\b[^>]*\bsrc="blob:[^"]*"[^>]*>/gi, '');
+          var blob = new Blob([offlineHtml], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = slug + '-storybook.html';
+          document.body.appendChild(a); a.click();
+          setTimeout(function () {
+            try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
+            try { URL.revokeObjectURL(url); } catch (_) {}
+          }, 1500);
+          addToast && addToast(tr('Pop-ups blocked — downloaded storybook HTML file instead.'), 'info');
+        } catch (_) {
+          addToast && addToast(tr('Pop-up blocked. Allow pop-ups to open the storybook.'), 'error');
+        }
+      };
+      var w = null;
+      try { w = window.open('', '_blank'); } catch (_) { w = null; }
+      if (w && w.document) {
+        try {
+          try { w.opener = null; } catch (_) {}
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+          try {
+            var pb = w.document.getElementById('story-print-now');
+            if (pb) pb.addEventListener('click', function () { try { w.focus(); w.print(); } catch (_) {} });
+          } catch (_) {}
+        } catch (_) {
+          try { w.close(); } catch (_2) {}
+          downloadStoryHtml();
+        }
+      } else {
+        downloadStoryHtml();
+      }
+    }, [script, storyTitle, performerName, sceneImage, pages, pageImages, addToast]);
 
     // Keep microphone ownership and late permission/results tied to one recording.
     var startRecording = useCallback(async function () {
@@ -2023,27 +2070,35 @@
       var esc = function (value) { return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
       var color = function (value) { return /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#475569'; };
       var chars = script.characters.filter(function (c) { return c.id !== 'stage'; });
-      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+      var docLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
+      if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(docLang)) docLang = 'en';
+      var docDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(docLang) ? 'rtl' : 'ltr';
+      var html = '<!doctype html><html lang="' + esc(docLang) + '"' + (docDir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width,initial-scale=1">'
         + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
+        + '<meta name="referrer" content="no-referrer">'
         + '<title>' + esc(storyTitle) + ' — LitLab Script</title>'
-        + '<style>body{font-family:Georgia,serif;max-width:700px;margin:40px auto;padding:20px;color:#1e293b;line-height:1.8}'
-        + '.char-name{font-weight:bold;font-variant:small-caps;margin-right:8px}'
+        + '<style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,serif;max-width:700px;margin:40px auto;padding:20px;background:#ffffff;color:#1e293b;line-height:1.8}'
+        + '.char-name{font-weight:bold;font-variant:small-caps;margin-inline-end:8px}'
         + '.narration{font-style:italic;color:#475569;margin:12px 0}'
-        + '.stage{font-style:italic;color:#475569;font-size:0.9em;margin:8px 0 8px 20px}'
-        + '.dialogue{margin:8px 0;padding-left:20px}'
+        + '.stage{font-style:italic;color:#475569;font-size:0.9em;margin-block:8px;margin-inline-start:20px}'
+        + '.dialogue{margin:8px 0;padding-inline-start:20px}'
         + '.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:20px 0}'
         + '.cast-card{border:2px solid #e5e7eb;border-radius:8px;padding:12px;text-align:center}'
-        + 'h1{text-align:center;border-bottom:2px solid #7c3aed;padding-bottom:12px}'
-        + '@media print{body{margin:20px}}</style></head><body>';
+        + 'h1{text-align:center;border-bottom:2px solid #6d28d9;padding-bottom:12px}'
+        + '.print-bar{text-align:end;margin-bottom:12px}'
+        + '.print-btn{padding:8px 14px;border-radius:8px;border:none;background:#4c1d95;color:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:13px;cursor:pointer}'
+        + '@media print{.print-bar{display:none !important}html,body{background:#fff !important;color:#1e293b !important}body{margin:0;padding:0;max-width:none}}</style></head><body><main>'
+        + '<div class="print-bar"><button type="button" id="story-print-now" class="print-btn">🖨️ Print / Save PDF</button></div>';
       html += '<h1>🎭 ' + esc(storyTitle) + '</h1>';
-      if (performerName) html += '<p style="text-align:center;color:#6b7280">Performer: ' + esc(performerName) + '</p>';
+      if (performerName) html += '<p style="text-align:center;color:#475569">Performer: ' + esc(performerName) + '</p>';
       html += '<h2>Cast of Characters</h2><div class="cast">';
       chars.forEach(function (c) {
         var _safeCastPortrait = safeStoryImgUrl(c.portrait);
         html += '<div class="cast-card" style="border-color:' + color(c.color) + '">'
           + (_safeCastPortrait ? '<img src="' + esc(_safeCastPortrait) + '" alt="Portrait of ' + esc(c.name || 'character') + '" referrerpolicy="no-referrer" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-bottom:8px" />' : '')
           + '<div style="font-weight:bold;color:' + color(c.color) + '">' + esc(c.name) + '</div>'
-          + '<div style="font-size:0.85em;color:#6b7280">' + esc(c.description || '') + '</div></div>';
+          + '<div style="font-size:0.85em;color:#475569">' + esc(c.description || '') + '</div></div>';
       });
       html += '</div><hr><h2>Script</h2>';
       script.lines.forEach(function (line) {
@@ -2057,11 +2112,49 @@
         }
       });
       if (script.theme) html += '<hr><p><strong>Theme:</strong> ' + esc(script.theme) + '</p>';
-      html += '<div style="margin-top:30px;text-align:center;font-size:0.8em;color:#475569">Generated with AlloFlow LitLab</div>';
+      html += '</main><footer style="margin-top:30px;text-align:center;font-size:0.8em;color:#475569">Generated with AlloFlow LitLab</footer>';
       html += '</body></html>';
-      var w = window.open('', '_blank');
-      if (w) { try { w.opener = null; } catch (_) {} w.document.write(html); w.document.close(); }
-    }, [script, storyTitle, performerName]);
+      var downloadScriptHtml = function () {
+        try {
+          var slug = String(storyTitle || 'script').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'script';
+          var offlineHtml = html
+            .replace(/<div class="print-bar">[\s\S]*?<\/div>/i, '')
+            .replace(/<img\b[^>]*\bsrc="blob:[^"]*"[^>]*>/gi, '');
+          var blob = new Blob([offlineHtml], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = slug + '-script.html';
+          document.body.appendChild(a); a.click();
+          setTimeout(function () {
+            try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
+            try { URL.revokeObjectURL(url); } catch (_) {}
+          }, 1500);
+          addToast && addToast(tr('Pop-ups blocked — downloaded script HTML file instead.'), 'info');
+        } catch (_) {
+          addToast && addToast(tr('Pop-up blocked. Allow pop-ups to open the script.'), 'error');
+        }
+      };
+      var w = null;
+      try { w = window.open('', '_blank'); } catch (_) { w = null; }
+      if (w && w.document) {
+        try {
+          try { w.opener = null; } catch (_) {}
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+          try {
+            var pb = w.document.getElementById('story-print-now');
+            if (pb) pb.addEventListener('click', function () { try { w.focus(); w.print(); } catch (_) {} });
+          } catch (_) {}
+          setTimeout(function () { try { w.focus(); w.print(); } catch (_) {} }, 180);
+        } catch (_) {
+          try { w.close(); } catch (_2) {}
+          downloadScriptHtml();
+        }
+      } else {
+        downloadScriptHtml();
+      }
+    }, [script, storyTitle, performerName, addToast]);
 
     // ── Styles ──
     var S = {

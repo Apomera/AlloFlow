@@ -290,6 +290,17 @@
     return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
   }
 
+  // Wave 152 (P1): Exclude psychometric/examiner telemetry keys written into item.supports from UDL support efficacy & summaries.
+  var NON_SUPPORT_TELEMETRY_KEYS = {
+    source: true, slow: true, repeats: true, attempted: true, errors: true, accuracy_pct: true,
+    substitutions: true, omissions: true, insertions: true, self_corrections: true, told_3s: true, wwr: true,
+    level: true, tier: true, b: true, automatic: true, correctslot: true, slot: true,
+    ms_after_audio: true, choice_listens: true, replays: true, items_attempted: true, items_correct: true,
+  };
+  function isNonSupportTelemetryKey(k) {
+    return !!NON_SUPPORT_TELEMETRY_KEYS[String(k || '').trim().toLowerCase()];
+  }
+
   function parseItemSupports(raw) {
     var keys = [];
     var totalCount = 0;
@@ -302,7 +313,7 @@
         if (at < 0) at = trimmed.indexOf('=');
         var k = (at >= 0 ? trimmed.slice(0, at) : trimmed).trim();
         var v = at >= 0 ? trimmed.slice(at + 1).trim() : '1';
-        if (!k || isUnsafeKey(k)) return;
+        if (!k || isUnsafeKey(k) || isNonSupportTelemetryKey(k)) return;
         var low = v.toLowerCase();
         if (low === '' || low === '0' || low === 'false' || low === 'no' || low === 'none') return;
         var num = Number(v);
@@ -312,7 +323,7 @@
       });
     } else if (typeof raw === 'object' && !Array.isArray(raw)) {
       Object.keys(raw).forEach(function (k) {
-        if (!k || isUnsafeKey(k)) return;
+        if (!k || isUnsafeKey(k) || isNonSupportTelemetryKey(k)) return;
         var val = raw[k];
         if (val === false || val === null || val === undefined || val === '' || val === 0 || val === '0') return;
         var num = Number(val);
@@ -842,33 +853,35 @@
               }
             }
           } else if (cbmKind === 'maze') {
-            // Practice sessions do not consume a future progress-monitoring check form.
-            if (String(s.mode || '').toLowerCase() === 'practice') return;
-            var mForm = normalizeMazeForm(s.form, s.title, s.packetId);
-            var mBand = extractMazeBandKey(s.grade, s.packetId, s.title);
-            if (isLaterChron(chron, mazeAcc.anySessionChron)) {
-              mazeAcc.anySessionChron = chron;
-              mazeAcc.anySessionForm = mForm;
-              if (mBand) mazeAcc.anySessionBand = mBand;
-            }
-            var hasCeiling = !!(s.mazeCeiling || (Array.isArray(s.flags) && s.flags.indexOf('three_consecutive_errors') >= 0));
-            var mazeTarget = customGoal !== null ? customGoal : MAZE_TARGET_ITEMS;
-            var mazeNeeds = includeAllCbm
-              || metrics.errors >= 3
-              || hasCeiling
-              || (metrics.accuracyPct !== null && metrics.accuracyPct < 90)
-              || (metrics.value !== null && metrics.value < mazeTarget);
-            if (mazeNeeds) {
-              addStudentCode(mazeAcc, studentLabel);
-              mazeAcc.sessions += 1;
-              mazeAcc.errors += metrics.errors;
-              if (hasCeiling) mazeAcc.ceilingCount += 1;
-              if (metrics.value !== null) mazeAcc.values.push(metrics.value);
-              if (metrics.accuracyPct !== null) mazeAcc.accs.push(metrics.accuracyPct);
-              if (isLaterChron(chron, mazeAcc.latestChron)) {
-                mazeAcc.latestChron = chron;
-                mazeAcc.latestForm = mForm;
-                if (mBand) mazeAcc.latestBand = mBand;
+            // Practice sessions do not consume a future progress-monitoring check form,
+            // but still fall through to item-level missed-word harvesting below.
+            if (String(s.mode || '').toLowerCase() !== 'practice') {
+              var mForm = normalizeMazeForm(s.form, s.title, s.packetId);
+              var mBand = extractMazeBandKey(s.grade, s.packetId, s.title);
+              if (isLaterChron(chron, mazeAcc.anySessionChron)) {
+                mazeAcc.anySessionChron = chron;
+                mazeAcc.anySessionForm = mForm;
+                if (mBand) mazeAcc.anySessionBand = mBand;
+              }
+              var hasCeiling = !!(s.mazeCeiling || (Array.isArray(s.flags) && s.flags.indexOf('three_consecutive_errors') >= 0));
+              var mazeTarget = customGoal !== null ? customGoal : MAZE_TARGET_ITEMS;
+              var mazeNeeds = includeAllCbm
+                || metrics.errors >= 3
+                || hasCeiling
+                || (metrics.accuracyPct !== null && metrics.accuracyPct < 90)
+                || (metrics.value !== null && metrics.value < mazeTarget);
+              if (mazeNeeds) {
+                addStudentCode(mazeAcc, studentLabel);
+                mazeAcc.sessions += 1;
+                mazeAcc.errors += metrics.errors;
+                if (hasCeiling) mazeAcc.ceilingCount += 1;
+                if (metrics.value !== null) mazeAcc.values.push(metrics.value);
+                if (metrics.accuracyPct !== null) mazeAcc.accs.push(metrics.accuracyPct);
+                if (isLaterChron(chron, mazeAcc.latestChron)) {
+                  mazeAcc.latestChron = chron;
+                  mazeAcc.latestForm = mForm;
+                  if (mBand) mazeAcc.latestBand = mBand;
+                }
               }
             }
           }
@@ -914,6 +927,13 @@
               var wce = bumpEntry(wsMissedMap, wsMissedList, cw, cw, wsMissSeen, studentKey);
               wce.misses += 1;
               if (!it.correct) wce.unresolved += 1;
+              var itemTier = Number(it.tier != null ? it.tier : s.value) || 0;
+              var catActs = itemTier >= 7
+                ? ['syllable_counting', 'syllable_blending', 'mapping']
+                : ['decoding', 'mapping', 'blending'];
+              catActs.forEach(function (ca) {
+                wsActivityMisses[ca] = (wsActivityMisses[ca] || 0) + 1;
+              });
             }
             return;
           }
@@ -1960,11 +1980,16 @@
       var delta = first && latest && (series.kind === 'paper' ? paper.length : scored.length) >= 2
         ? round1(latest.value - first.value)
         : null;
+      var lowerIsBetter = series.measure === 'cbm_ran_sec'
+        || series.measure === 'ran'
+        || series.unitName === 'seconds'
+        || (latest && latest.session && (latest.session.measure === 'cbm_ran_sec' || latest.session.unit === 'seconds'))
+        || String(series.key || '').toLowerCase().indexOf('cbm_ran_sec') >= 0;
       var direction = !latest ? 'unscored'
         : delta === null ? 'single_point'
-        : delta > 0 ? 'improving'
-        : delta < 0 ? 'declining'
-        : 'steady';
+        : lowerIsBetter
+          ? (delta < 0 ? 'improving' : delta > 0 ? 'declining' : 'steady')
+          : (delta > 0 ? 'improving' : delta < 0 ? 'declining' : 'steady');
       var slopeInfo = growthSlope(sourcePoints);
       var goalVal = learner ? mapLookup(opts.goals, learner.key, series.key, canonKey) : undefined;
       var goalDateVal = learner ? mapLookup(opts.goalDates, learner.key, series.key, canonKey) : undefined;
@@ -3257,7 +3282,7 @@
           draftCopy.studentCodes = grp.members.slice();
         }
         var btnLabel = spec.target === 'cbm_maze' && spec.recommendedForm
-          ? ('Make CBM-Maze Practice (Form ' + spec.recommendedForm + ') for ' + grp.name)
+          ? ('Make CBM-Maze ' + (draftCopy.mode === 'probe' ? 'Check' : 'Practice') + ' (Form ' + spec.recommendedForm + ') for ' + grp.name)
           : ('Make ' + spec.name + ' packet for ' + grp.name);
         return Object.assign({}, spec, {
           groupId: grp.id,
@@ -3304,7 +3329,7 @@
         { id: 'ar-p-b', label: '/p/ and /b/ contrast', examplePair: 'pat / bat', makerPosition: 'any', sounds: ['p'], targetTokens: ['p'], wordRegex: /p/i, confusionPairs: [['p', 'b']], note: 'Standard Arabic has /b/ without voiceless /p/, so /p/ is frequently heard or spelled as /b/.' },
         { id: 'ar-v-f', label: '/v/ and /f/ contrast', examplePair: 'van / fan', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'f']], note: 'Arabic has /f/ without a native /v/ phoneme, so English /v/ is often mapped to /f/.' },
         { id: 'ar-i-e', label: 'Short /i/ vs. short /e/', examplePair: 'pin / pen', makerPosition: 'middle', sounds: ['i', 'e'], targetTokens: ['i', 'e'], wordRegex: /^[bcdfghjklmnpqrstvwxz]+[ie][bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['i', 'e'], ['e', 'i']], note: 'Arabic distinguishes three core vowel qualities (with length), making English short vowel pairs like /i/ and /e/ closely overlapping.' },
-        { id: 'ar-ng', label: 'Final /ng/ sound', examplePair: 'ring / sing', makerPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'nk']], note: 'In Arabic, /ng/ occurs as a positional variant before velars rather than a standalone final phoneme.' },
+        { id: 'ar-ng', label: 'Final /ng/ sound', examplePair: 'ring / sing', makerPosition: 'last', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'nk']], note: 'In Arabic, /ng/ occurs as a positional variant before velars rather than a standalone final phoneme.' },
         { id: 'ar-clusters', label: 'Consonant blends (CCVC / CVCC)', examplePair: 'fast / frog', makerPosition: 'any', phonemeCluster: 'either', sounds: [], targetTokens: [], wordRegex: /(?:^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]|[aeiou][bcdfghjklmnpqrstvwxz]{2,}$)/i, confusionPairs: [], note: 'Arabic restricts multi-consonant clusters at the start or end of syllables, so students may insert a vowel or drop a consonant in English blends.' },
       ],
     },
@@ -3330,7 +3355,7 @@
       sources: ['ASHA Phonemic Inventories: Vietnamese', 'Swan & Smith (2001), Learner English', 'Tang (2007), Cross-Linguistic Analysis of Vietnamese and English'],
       patterns: [
         { id: 'vi-final-clusters', label: 'Final consonant clusters (CVCC)', examplePair: 'fast / lamp', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Vietnamese syllables end in at most one consonant, so English final clusters (like -st, -nd, -mp) are often simplified.' },
-        { id: 'vi-final-fricatives', label: 'Final /s/, /z/, /sh/, /ch/, /f/, /v/', examplePair: 'bus / fish / buzz', makerPosition: 'last', sounds: ['s', 'z', 'sh', 'ch', 'f', 'v'], targetTokens: ['s', 'z', 'sh', 'ch', 'f', 'v'], wordRegex: /(?:s|z|sh|ch|f|ve?)$/i, confusionPairs: [['s', ''], ['z', ''], ['sh', 's'], ['ch', 't']], note: 'Vietnamese does not permit fricatives or affricates at the end of a syllable, so final /s/, /z/, /sh/, /ch/, /f/, or /v/ may be omitted or stopped.' },
+        { id: 'vi-final-fricatives', label: 'Final /s/, /z/, /sh/, /ch/, /f/, /v/', examplePair: 'bus / fish / buzz', makerPosition: 'last', analysisPosition: 'last', sounds: ['s', 'z', 'sh', 'ch', 'f', 'v'], targetTokens: ['s', 'z', 'sh', 'ch', 'f', 'v'], wordRegex: /(?:s|z|sh|ch|f|ve?)$/i, confusionPairs: [['s', ''], ['z', ''], ['sh', 's'], ['ch', 't']], note: 'Vietnamese does not permit fricatives or affricates at the end of a syllable, so final /s/, /z/, /sh/, /ch/, /f/, or /v/ may be omitted or stopped.' },
         { id: 'vi-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / this', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd'], ['dh', 'z']], note: 'English interdental /th/ and /dh/ do not occur in Vietnamese (Vietnamese "th" is an aspirated /t/).' },
         { id: 'vi-initial-blends', label: 'Initial consonant blends (CCVC)', examplePair: 'stop / frog', makerPosition: 'first', phonemeCluster: 'initial', sounds: [], targetTokens: [], wordRegex: /^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]/i, confusionPairs: [], note: 'Vietnamese does not use word-initial consonant clusters, so English blends like bl-, tr-, or st- may need explicit segmentation practice.' },
         { id: 'vi-sh-ch-j', label: '/sh/, /ch/, and /j/ contrasts', examplePair: 'ship / chip / jam', makerPosition: 'any', sounds: ['j', 'ch', 'sh'], targetTokens: ['j', 'ch', 'sh'], wordRegex: /(?:^j|dge|ch|sh)/i, confusionPairs: [['j', 'ch'], ['j', 'z'], ['sh', 's']], note: 'English voiced /j/ and postalveolar /sh/ differ from Vietnamese dialectal realizations and benefit from targeted discrimination.' },
@@ -3358,10 +3383,10 @@
       sources: ['ASHA Phonemic Inventories: Portuguese', 'Swan & Smith (2001), Learner English'],
       patterns: [
         { id: 'pt-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / this', targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Portuguese does not have interdental /th/ or /dh/, so they are often mapped to /t/, /d/, /s/, or /z/.' },
-        { id: 'pt-h-r', label: 'Initial /h/ vs. /r/', examplePair: 'hat / rat', targetTokens: ['h', 'r'], wordRegex: /^[hr]/i, confusionPairs: [['h', 'r'], ['r', 'h']], note: 'In Brazilian Portuguese, word-initial "r" is pronounced much like English /h/, while letter "h" is silent, which can create /h/ vs. /r/ confusion.' },
+        { id: 'pt-h-r', label: 'Initial /h/ vs. /r/', examplePair: 'hat / rat', analysisPosition: 'first', sounds: ['h', 'r'], targetTokens: ['h', 'r'], wordRegex: /^[hr]/i, confusionPairs: [['h', 'r'], ['r', 'h']], note: 'In Brazilian Portuguese, word-initial "r" is pronounced much like English /h/, while letter "h" is silent, which can create /h/ vs. /r/ confusion.' },
         { id: 'pt-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', targetTokens: ['i', 'ee'], wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Portuguese has tense /i/ without a separate lax short /i/, so pairs like "ship" and "sheep" frequently overlap.' },
-        { id: 'pt-final-l', label: 'Final /l/ sound', examplePair: 'ball / bell / pal', targetTokens: ['l'], wordRegex: /ll?$/i, confusionPairs: [['l', 'w'], ['l', 'oo']], note: 'In Brazilian Portuguese, syllable-final /l/ is vocalized toward /w/, so English final /l/ is often heard as a vowel or /w/.' },
-        { id: 'pt-final-stops', label: 'Final stops (/p, b, t, d, k, g/)', examplePair: 'cat / map / dog', targetTokens: ['p', 'b', 't', 'd', 'k', 'g'], wordRegex: /[pbtdkg]$/i, confusionPairs: [], note: 'Brazilian Portuguese syllables rarely end in stop consonants, so students may hear or add a short /ee/ vowel after final stops.' },
+        { id: 'pt-final-l', label: 'Final /l/ sound', examplePair: 'ball / bell / pal', analysisPosition: 'last', sounds: ['l'], targetTokens: ['l'], wordRegex: /ll?$/i, confusionPairs: [['l', 'w'], ['l', 'oo']], note: 'In Brazilian Portuguese, syllable-final /l/ is vocalized toward /w/, so English final /l/ is often heard as a vowel or /w/.' },
+        { id: 'pt-final-stops', label: 'Final stops (/p, b, t, d, k, g/)', examplePair: 'cat / map / dog', analysisPosition: 'last', sounds: ['p', 'b', 't', 'd', 'k', 'g'], targetTokens: ['p', 'b', 't', 'd', 'k', 'g'], wordRegex: /[pbtdkg]$/i, confusionPairs: [], note: 'Brazilian Portuguese syllables rarely end in stop consonants, so students may hear or add a short /ee/ vowel after final stops.' },
       ],
     },
     {
@@ -3372,7 +3397,7 @@
       sources: ['ASHA Phonemic Inventories: French', 'Swan & Smith (2001), Learner English'],
       patterns: [
         { id: 'fr-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'French has no interdental /th/ or /dh/, so students often substitute /s/, /z/, /t/, or /d/.' },
-        { id: 'fr-h', label: 'Initial /h/ sound', examplePair: 'hat / at', targetTokens: ['h'], wordRegex: /^h[aeiou]/i, confusionPairs: [['h', '']], note: 'Letter "h" is silent in French, so discriminating English word-initial /h/ often takes explicit practice.' },
+        { id: 'fr-h', label: 'Initial /h/ sound', examplePair: 'hat / at', analysisPosition: 'first', sounds: ['h'], targetTokens: ['h'], wordRegex: /^h[aeiou]/i, confusionPairs: [['h', '']], note: 'Letter "h" is silent in French, so discriminating English word-initial /h/ often takes explicit practice.' },
         { id: 'fr-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', targetTokens: ['i', 'ee'], wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'French has tense /i/ without a separate lax short /i/, so minimal pairs like "ship/sheep" often overlap.' },
         { id: 'fr-ch-sh', label: '/ch/ and /sh/ contrast', examplePair: 'chip / ship', targetTokens: ['ch', 'sh'], wordRegex: /(?:ch|sh)/i, confusionPairs: [['ch', 'sh']], note: 'In French, "ch" spells /sh/ rather than /ch/, so English /ch/ vs. /sh/ is a frequent transfer point.' },
         { id: 'fr-r-controlled', label: 'English /r/ and r-controlled vowels', examplePair: 'red / car', targetTokens: ['r', 'ar', 'er', 'ir', 'ur', 'or'], wordRegex: /(?:^r|[aeiou]r)/i, confusionPairs: [['r', 'h']], note: 'French uvular /r/ differs sharply from English retroflex /r/ and r-controlled vowels.' },
@@ -3400,7 +3425,7 @@
       sources: ['ASHA Phonemic Inventories: Mandarin', 'Swan & Smith (2001), Learner English'],
       patterns: [
         { id: 'zh-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'Mandarin does not have interdental /th/ or /dh/, so students often map them to /s/, /z/, /t/, or /d/.' },
-        { id: 'zh-v-w', label: '/v/ vs. /w/ or /f/', examplePair: 'vet / wet', targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'w'], ['v', 'f']], note: 'Mandarin has /f/ and /w/ without a contrastive /v/ phoneme, so English /v/ is often mapped to /w/ or /f/.' },
+        { id: 'zh-v-w', label: '/v/ vs. /w/ or /f/', examplePair: 'vet / wet', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'w'], ['v', 'f']], note: 'Mandarin has /f/ and /w/ without a contrastive /v/ phoneme, so English /v/ is often mapped to /w/ or /f/.' },
         { id: 'zh-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'English /r/ and /l/ differ in articulation from Mandarin liquids, and final /l/ does not occur in Mandarin syllables.' },
         { id: 'zh-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Mandarin has tense /i/ without a separate lax short /i/, so minimal pairs like "ship/sheep" frequently overlap.' },
         { id: 'zh-final-clusters', label: 'Final consonants and clusters (CVCC)', examplePair: 'fast / lamp', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Mandarin syllables end only in a vowel, /n/, or /ng/, so English final stops, fricatives, and consonant clusters need explicit practice.' },
@@ -3417,7 +3442,7 @@
         { id: 'fa-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Dari and Farsi do not contrast /v/ and /w/ as two separate phonemes, so minimal pairs like "vet/wet" are especially useful.' },
         { id: 'fa-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Dari/Farsi has /ee/ without a separate lax short /i/, so "ship" and "sheep" frequently overlap.' },
         { id: 'fa-initial-blends', label: 'Initial consonant blends (CCVC)', examplePair: 'stop / spin', makerPosition: 'first', phonemeCluster: 'initial', sounds: [], targetTokens: [], wordRegex: /^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]/i, confusionPairs: [], note: 'Dari and Farsi syllables do not start with consonant clusters, so students may insert a short vowel before or inside English initial blends.' },
-        { id: 'fa-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'ngg']], note: 'Final /ng/ is often followed by a released /g/ or mapped to /n/.' },
+        { id: 'fa-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'ngg']], note: 'Final /ng/ is often followed by a released /g/ or mapped to /n/.' },
       ],
     },
   ];
@@ -3591,12 +3616,15 @@
       var phonemes = readPh(rawWord) || (!singleSound && target && target !== rawWord ? readPh(target) : null);
       if (singleSound || (phonemes && phonemes.length)) phonemeResolved++;
       else fallbackResolved++;
-      var resps = Array.isArray(it.responses) ? it.responses.map(cleanTok).filter(Boolean) : [];
+      var resps = Array.isArray(it.responses)
+        ? it.responses.filter(function (v) { return v !== null && v !== undefined; }).map(cleanTok)
+        : [];
       var hits = [];
       var itemDirect = false;
       lang.patterns.forEach(function (pat) {
         var matched = false;
         var directSub = false;
+        var pos = pat.analysisPosition || 'any';
         if (singleSound) {
           var tokOk = !!(pat.targetTokens && pat.targetTokens.indexOf(target) >= 0)
             || !!(pat.sounds && pat.sounds.indexOf(target) >= 0)
@@ -3604,8 +3632,8 @@
           if (tokOk) {
             if (phonemes && phonemes.length) {
               if (pat.finalSounds && pat.finalSounds.indexOf(target) >= 0 && (!pat.sounds || pat.sounds.indexOf(target) < 0)) matched = phonemes[phonemes.length - 1] === target;
-              else if (pat.makerPosition === 'first') matched = phonemes[0] === target;
-              else if (pat.makerPosition === 'last') matched = phonemes[phonemes.length - 1] === target;
+              else if (pos === 'first') matched = phonemes[0] === target;
+              else if (pos === 'last') matched = phonemes[phonemes.length - 1] === target;
               else matched = true;
             } else {
               matched = true;
@@ -3616,8 +3644,8 @@
           if (!matched && pat.sounds && pat.sounds.length) {
             for (var s = 0; s < pat.sounds.length; s++) {
               var p = pat.sounds[s];
-              if (pat.makerPosition === 'first') { if (phonemes[0] === p) matched = true; }
-              else if (pat.makerPosition === 'last') { if (phonemes[phonemes.length - 1] === p) matched = true; }
+              if (pos === 'first') { if (phonemes[0] === p) matched = true; }
+              else if (pos === 'last') { if (phonemes[phonemes.length - 1] === p) matched = true; }
               else { if (phonemes.indexOf(p) >= 0) matched = true; }
             }
           }
@@ -3631,10 +3659,28 @@
           for (var c = 0; c < pat.confusionPairs.length; c++) {
             var exp = pat.confusionPairs[c][0], sub = pat.confusionPairs[c][1];
             for (var r = 0; r < resps.length; r++) {
-              if (resps[r] === target) continue;
-              if ((target === exp && resps[r] === sub) || (target && exp && target.indexOf(exp) >= 0 && sub && resps[r] === target.replace(exp, sub))) {
+              var resp = resps[r];
+              if (resp === target) continue;
+              if (target === exp && resp === sub) {
                 matched = true;
                 directSub = true;
+              } else if (target && exp && typeof sub === 'string' && resp) {
+                if (sub) {
+                  var subOk = (target.indexOf(exp) >= 0 && resp === target.replace(exp, sub))
+                    || (pos === 'last' && target.length >= exp.length && target.slice(-exp.length) === exp && resp === target.slice(0, -exp.length) + sub);
+                  if (subOk) {
+                    matched = true;
+                    directSub = true;
+                  }
+                } else {
+                  var omFirst = (pos !== 'last' && target.indexOf(exp) === 0 && target.length > exp.length) ? target.slice(exp.length) : '';
+                  var omLast = (pos !== 'first' && target.length > exp.length && target.slice(-exp.length) === exp) ? target.slice(0, -exp.length) : '';
+                  var omAny = (pos === 'any' && target.indexOf(exp) >= 0 && target.length > exp.length) ? target.replace(exp, '') : '';
+                  if ((omFirst && resp === omFirst) || (omLast && resp === omLast) || (omAny && resp === omAny)) {
+                    matched = true;
+                    directSub = true;
+                  }
+                }
               }
             }
           }
@@ -3860,7 +3906,7 @@
                 href: 'packets-make.html',
                 name: rep.language.name + ' sound contrast practice',
                 draft: {
-                  target: 'word_sounds',
+                  kind: 'word_sounds',
                   title: rep.language.name + ' Sound Contrast Practice',
                   words: focusWords,
                   activities: ['isolation', 'sound_sort', 'blending'],

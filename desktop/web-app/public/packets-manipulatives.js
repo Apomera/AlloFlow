@@ -376,7 +376,20 @@
   }
 
   function validateStep2() {
-    var items = builder.parseItemsText(state.activity, state.itemsByActivity[state.activity] || '');
+    var rawText = String(state.itemsByActivity[state.activity] || '');
+    var rawLines = rawText.replace(/\r\n?/g, '\n').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    for (var li = 0; li < rawLines.length; li++) {
+      var segs = rawLines[li].split('|').map(function (p) { return p.trim(); });
+      var hasQ = (state.activity === 'manip_base_ten' && segs[0] === '?')
+        || (state.activity === 'manip_fraction_bars' && (segs[1] === '?' || (String(segs[0] || '').toLowerCase() === 'compare' && /\s\?\s/.test(segs[1] || ''))))
+        || (state.activity === 'manip_number_line' && segs[1] === '?')
+        || (state.activity === 'manip_clock' && ((String(segs[0] || '').toLowerCase() === 'elapsed' && segs[2] === '?') || (String(segs[0] || '').toLowerCase() !== 'elapsed' && segs[1] === '?')))
+        || (state.activity === 'manip_area_model' && segs[1] === '?');
+      if (hasQ) {
+        return 'Line ' + (li + 1) + ': Check files strip answer targets. Replace ? with the answer key before making the file.';
+      }
+    }
+    var items = builder.parseItemsText(state.activity, rawText);
     if (!items.length) return 'Add at least 1 valid problem line before making the file.';
     var qrKey = String(state.qrPublicKey || '').trim();
     if (qrKey && window.AlloPacketQrCrypto && !window.AlloPacketQrCrypto.parsePublicKey(qrKey)) {
@@ -528,20 +541,24 @@
     if (s.indexOf('-') > 0) s = s.split('-')[0];
     return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
   }
-  function wsBilingualPack(langCode) {
+  function wsBilingualPack(langCode, isCheckArg) {
     var code = wsNormalizeBilingualLang(langCode);
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
     var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
     var str = src && src.strings ? src.strings : null;
+    var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
+    var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
     return {
       code: code,
       name: (src && src.name) || (fb && fb.name) || code,
       nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
       dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
       directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
-      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      directionsText: isCheck
+        ? (checkIntro || (fb && fb.directionsText) || '')
+        : ((str && str.intro) || (fb && fb.directionsText) || ''),
       familyNoteHeading: (str && str.family_note_heading) || (fb && fb.familyNoteHeading) || 'Family note',
       familyNote: (str && str.family_note) || (fb && fb.familyNote) || ''
     };
@@ -642,7 +659,9 @@
       var norm = wsNormalizeBilingualLang(c);
       if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
     });
-    var bilingualPacks = bilingualLangs.map(wsBilingualPack).filter(Boolean);
+    var resolvedMode = o.mode !== undefined ? o.mode : ((cfg && cfg.mode) || (state && state.mode) || 'practice');
+    var isCheckMode = resolvedMode === 'probe' || resolvedMode === 'check';
+    var bilingualPacks = bilingualLangs.map(function (c) { return wsBilingualPack(c, isCheckMode); }).filter(Boolean);
     var formSeed = o.formSeed != null && String(o.formSeed).trim() !== '' ? String(o.formSeed).trim() : (cfg && cfg.title ? cfg.title : 'manip');
     return {
       form: form,
@@ -1026,8 +1045,8 @@
         } else {
           var tr = Math.max(1, Math.min(10, Math.floor(Number(it.targetRows) || 4)));
           var tc = Math.max(1, Math.min(10, Math.floor(Number(it.targetCols) || 6)));
-          var mr = Math.min(8, Math.max(6, tr));
-          var mc = Math.min(8, Math.max(6, tc));
+          var mr = Math.min(10, Math.max(6, tr));
+          var mc = Math.min(10, Math.max(6, tc));
           var atbl = el('table', 'paper-manip-pv');
           var atb = el('tbody');
           for (var ar = 0; ar < mr; ar++) {
@@ -1088,6 +1107,7 @@
       : 'line-height: 1.45;';
     var css = [
       pageRule,
+      ':root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }',
       '* { box-sizing: border-box; }',
       'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
       '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
@@ -1108,7 +1128,7 @@
       '.ws-prompt { margin: 0 0 8px; font-weight: 700; color: #000000; }',
       '.ws-pv { width: 100%; border-collapse: collapse; margin: 6px 0; }',
       '.ws-pv th, .ws-pv td { border: 1.5px solid #000000; text-align: center; padding: 5px 8px; background: #ffffff; color: #000000; }',
-      '.ws-pv td { height: 54px; vertical-align: bottom; font-size: 0.85em; color: #808080; }',
+      '.ws-pv td { height: 54px; vertical-align: bottom; font-size: 0.85em; color: #000000; }',
       '.ws-bar-row { display: grid; gap: 3px; margin-top: 6px; }',
       '.ws-bar-lbl { font-size: 0.88em; font-weight: 700; color: #000000; }',
       '.ws-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1.5px solid #000000; height: 28px; }',
@@ -1137,7 +1157,7 @@
       '.ws-ans { margin: 7px 0 0; font-weight: 600; }',
       '.ws-key { break-before: page; page-break-before: always; padding-top: 4px; }',
       '.ws-key h2 { margin: 0 0 6px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
-      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #808080; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #000000; }',
       '.ws-key-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }',
       '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
       '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }',
@@ -1258,8 +1278,8 @@
         } else {
           var tr = Math.max(1, Math.min(10, Math.floor(Number(it.targetRows) || 4)));
           var tc = Math.max(1, Math.min(10, Math.floor(Number(it.targetCols) || 6)));
-          var mr = Math.min(8, Math.max(6, tr));
-          var mc = Math.min(8, Math.max(6, tc));
+          var mr = Math.min(10, Math.max(6, tr));
+          var mc = Math.min(10, Math.max(6, tc));
           var rowsHtml = [];
           for (var ar = 0; ar < mr; ar++) {
             var cells = [];
@@ -1296,6 +1316,7 @@
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</title>\n'
       + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
@@ -1307,22 +1328,27 @@
     if (!document || typeof document.createElement !== 'function') return Promise.resolve(false);
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyScriptPromises[file];
+        if (!ok) {
+          delete lazyScriptPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = document.querySelector && document.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
           return;
         }
-        var sc = document.createElement('script');
+        sc = document.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -1625,7 +1651,7 @@
       }
       announce('This browser could not save the Word file.');
       return false;
-    }, function () {
+    }).catch(function () {
       announce('Could not create the Word math mat.');
       return false;
     }).then(function (ok) {
@@ -1653,11 +1679,30 @@
         var enc = new TextEncoder();
         var studentHtml = buildPrintableManipHtml(builtCfg, { answerKey: false });
         var teacherHtml = buildPrintableManipHtml(builtCfg, { answerKey: true });
+        var mOpts = getManipPrintOpts(builtCfg);
+        var bundleFiles = [
+          { name: '01-Interactive-Packet.html', role: 'Student digital', note: 'Offline interactive visual math packet (open in any browser)' },
+          { name: '02-Worksheet-Student.html', role: 'Student paper', note: 'Printable student worksheet (no answer key)' },
+          { name: '03-Worksheet-With-Key.html', role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' },
+        ];
         zip.add('01-Interactive-Packet.html', enc.encode(built.html));
         zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
         zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
+          bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word worksheet (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+          zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+            title: (builtCfg && builtCfg.title) || (state && state.title) || 'Visual Math Manipulatives',
+            maker: 'Visual Math Manipulatives Maker',
+            mode: (builtCfg && builtCfg.mode) || (state && state.mode) || 'practice',
+            fontFamily: mOpts && mOpts.font ? mOpts.font.docx : '',
+            pageSize: mOpts ? mOpts.pageSize : 'letter',
+            homeLanguages: (builtCfg && builtCfg.homeLanguages) || (state && state.homeLanguages),
+            stationMode: !!(state && state.stationMode),
+            files: bundleFiles,
+          })));
         }
         var parts = zip.finish();
         var slugBase = (built.plain ? built.plain.replace(/\.html$/i, '') : 'manipulatives');
@@ -1676,7 +1721,7 @@
       var docxOpts = Object.assign(buildManipDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
       var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
       return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
-    }, function () {
+    }).catch(function () {
       return finishBundle(null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
@@ -2314,6 +2359,7 @@
     if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     drawBilingualPills();
     wireEvents();
+    window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);
     checkHandoff();
   }

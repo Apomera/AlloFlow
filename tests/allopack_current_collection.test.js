@@ -17,7 +17,7 @@ const index = JSON.parse(fs.readFileSync('catalog/index.json', 'utf8')).entries.
 
 describe('current AlloPack collection', () => {
   it('lists exactly one catalog entry per current pack, except withheld packs, and nothing else', () => {
-    expect(files).toHaveLength(67);
+    expect(files).toHaveLength(88);
     const withheld = new Set(JSON.parse(fs.readFileSync('catalog/superseded_allopacks.json', 'utf8')).withheld.map(w => w.path));
     expect(withheld.size).toBe(3);
     expect(index.map(e => e.path).sort()).toEqual(files.map(f => dir + f).filter(p => !withheld.has(p)));
@@ -60,4 +60,28 @@ describe('current AlloPack collection', () => {
     expect(checked).toBeGreaterThan(1000);
     expect(bad).toEqual([]);
   }, 120000);
+  it('ensures every published pack has memory-aid, applied-challenge, sources, and spoiler-free glossary alt text', () => {
+    const missing = [], leaks = [];
+    for (const entry of index) {
+      const f = entry.path.slice(dir.length);
+      const pair = packs.find(([name]) => name === f);
+      const pack = pair && pair[1];
+      const types = new Set((pack.history || []).map(r => r.type));
+      if (!types.has('memory-aid')) missing.push(f + ': memory-aid');
+      if (!types.has('applied-challenge')) missing.push(f + ': applied-challenge');
+      if (!Array.isArray(entry.source_links) || !entry.source_links.length) missing.push(f + ': source_links');
+      const g = (pack.history || []).find(r => r.type === 'glossary');
+      if (g && Array.isArray(g.data)) {
+        for (const row of g.data) {
+          const term = String(row.term || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+          const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          if (term.length >= 3 && new RegExp('\\b' + esc + '\\b', 'i').test(String(row.imageAlt || ''))) {
+            leaks.push(f + ': ' + row.term);
+          }
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+    expect(leaks).toEqual([]);
+  });
 });

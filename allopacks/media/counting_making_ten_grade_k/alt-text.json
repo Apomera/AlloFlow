@@ -1,0 +1,74 @@
+{
+  "km-term-count": {
+    "file": "km-term-count.webp",
+    "alt": "Five shiny red apples with green leaves sit in a straight row on white while a child’s finger gently touches the glowing third apple.",
+    "altSource": "vision",
+    "altHash": "img-7m7-76d08535"
+  },
+  "km-term-one-to-one": {
+    "file": "km-term-one-to-one.webp",
+    "alt": "Four sky-blue teacups in a top row sit directly above four yellow saucers in a bottom row, linked by four vertical dotted gray lines.",
+    "altSource": "vision",
+    "altHash": "img-fpz-17b56083"
+  },
+  "km-term-five-frame": {
+    "file": "km-term-five-frame.webp",
+    "alt": "A wooden rectangular tray divided into one row of five equal compartments holds three round coral-red disks on the left and two empty spaces on the right.",
+    "altSource": "vision",
+    "altHash": "img-5tv-d2b9a45f"
+  },
+  "km-term-ten-frame": {
+    "file": "km-term-ten-frame.webp",
+    "alt": "A wooden tray with two rows of five compartments holds five blue round disks across the top row, two yellow disks on the bottom left, and three empty spaces.",
+    "altSource": "vision",
+    "altHash": "img-a9r-777c6d8a"
+  },
+  "km-term-more": {
+    "file": "km-term-more.webp",
+    "alt": "Two woven wicker baskets side by side: the left basket glows with a golden sunburst behind six orange leafy carrots while the right basket holds just two.",
+    "altSource": "vision",
+    "altHash": "img-jz3-a6501061"
+  },
+  "km-term-fewer": {
+    "file": "km-term-fewer.webp",
+    "alt": "Two wooden branches side by side: five plump bluebirds perch on the left branch while just two bluebirds sit inside a soft golden glow on the right branch.",
+    "altSource": "vision",
+    "altHash": "img-66b-751eb862"
+  },
+  "km-term-equal": {
+    "file": "km-term-equal.webp",
+    "alt": "Two matching pale-green round plates side by side each hold four bright red strawberries arranged in identical two-by-two patterns.",
+    "altSource": "vision",
+    "altHash": "img-cc7-1e00a944"
+  },
+  "km-term-partners-of-ten": {
+    "file": "km-term-partners-of-ten.webp",
+    "alt": "A single-bar wooden bead rack with six coral-red beads pushed to the left side, an open space in the middle, and four teal beads pushed to the right side.",
+    "altSource": "vision",
+    "altHash": "img-667-455e296c"
+  },
+  "km-panel-touch-and-count": {
+    "file": "km-panel-touch-and-count.webp",
+    "alt": "Six colorful wooden cubes sit in a row on a wooden table: a finger touches the first red cube, dotted hop arcs jump across the middle cubes, and a golden star ring glows around the sixth purple cube.",
+    "altSource": "vision",
+    "altHash": "img-cmf-bd85b314"
+  },
+  "km-panel-ten-frame-anatomy": {
+    "file": "km-panel-ten-frame-anatomy.webp",
+    "alt": "Overhead view of a wooden ten-frame tray on a cream mat: five coral-red round counters fill the entire top row, three yellow counters sit on the bottom left, and two bottom-right boxes stay empty.",
+    "altSource": "vision",
+    "altHash": "img-egb-ed345080"
+  },
+  "km-panel-compare-groups": {
+    "file": "km-panel-compare-groups.webp",
+    "alt": "Six spotted red ladybugs line up across the top above four smiling yellow bumblebees connected one-to-one by vertical dotted lines, leaving two unmatched ladybugs circled in pale blue on the upper right.",
+    "altSource": "vision",
+    "altHash": "img-gbj-5c15696b"
+  },
+  "km-panel-make-ten-pairs": {
+    "file": "km-panel-make-ten-pairs.webp",
+    "alt": "A light-wood two-shelf cubby holds seven red apples beside three green pears across the top shelf, aligned directly above five orange cubes beside five sky-blue cubes filling the same length below.",
+    "altSource": "vision",
+    "altHash": "img-gpb-d28970b1"
+  }
+}

@@ -572,58 +572,61 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
               {_alloS2T('session.how_to_share_badge', 'How do you want to share?')}
             </div>
             <h2 className="text-xl font-black text-slate-900 mb-1 pr-10">{_alloS2T('share_collect.start_live_session', 'Teach live')}</h2>
-            <p id="session-start-options-desc" className="text-xs text-slate-700 mb-3">{_alloS2T('share_collect.choose_live_mode_desc', 'Prepare the lesson flow if you want, then pick the live mode that fits your students’ devices and Wi-Fi.')}</p>
-            <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 mb-4 text-left rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
-              <span className="block text-sm font-black text-cyan-950">{_alloS2T('share_collect.prepare_live_run', 'Prepare live lesson')} <span className="text-[10px] uppercase tracking-wide text-cyan-800">{_alloS2T('share_collect.optional_badge', 'optional')}</span></span>
-              <span className="block text-xs text-cyan-900 mt-1">{_alloS2T('share_collect.prepare_live_run_detail', 'Attach private presenter cues and quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints to lesson steps. Runs in Class Mailbox and Standard sessions.')}</span>
-            </button>
+            <p id="session-start-options-desc" className="text-xs text-slate-700 mb-3">{_alloS2T('share_collect.choose_live_mode_desc', 'Share your lesson to student devices with a QR code — no student accounts needed.')}</p>
             <div className="space-y-3">
-              <div data-session-start-section="true" className="text-[11px] font-black uppercase tracking-wider text-slate-600">{_alloS2T('session.section_any_browser', 'Live, right now — any browser, no student accounts')}</div>
               {typeof onOpenLiveShare === 'function' && (
-                <button type="button" data-session-start-card="true" data-session-start-live-share onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-teal-300 bg-teal-50 p-4 hover:border-teal-500 hover:bg-teal-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1">
+                <button type="button" data-session-start-card="true" data-session-start-live-share onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-teal-400 bg-teal-50 p-4 hover:border-teal-600 hover:bg-teal-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1">
                   <span className="flex items-center justify-between gap-2 text-sm font-black text-teal-950">
-                    <span>{_alloS2T('live_share.title', 'Live Class Share (Direct P2P)')}</span>
-                    <span className="shrink-0 rounded-full bg-teal-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{_alloS2T('live_share.badge_zero_setup', 'Zero Setup')}</span>
+                    <span>{_alloS2T('live_share.simple_title', 'Share to students by QR')}</span>
+                    <span className="shrink-0 rounded-full bg-teal-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{_alloS2T('live_share.badge_recommended', 'Recommended')}</span>
                   </span>
-                  <span className="block text-xs text-teal-900 mt-1">{_alloS2T('live_share.option_desc_v2', 'Instant browser-to-browser QR share for pushing pages, timers, raised hands, and quick pulse check-ins. No student accounts or cloud storage. Best for fast page sharing (strict school Wi-Fi may block P2P; does not include Live Quiz, Escape Room, or checkpoints).')}</span>
+                  <span className="block text-xs text-teal-900 mt-1">{_alloS2T('live_share.simple_desc', 'Live Class Share: project a QR code to push pages, timers, raised hands, and quick check-ins straight to student browsers. No student accounts or cloud storage.')}</span>
                 </button>
               )}
-              <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className="w-full min-h-11 text-left rounded-xl border-2 border-emerald-200 bg-emerald-50 p-4 hover:border-emerald-400 hover:bg-emerald-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">
-                <span className="flex items-center justify-between gap-2 text-sm font-black text-emerald-950">
-                  <span>{_alloS2T('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session')}</span>
-                  <span className="shrink-0 rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{_alloS2T('session.badge_full_live', 'Full Live Tools')}</span>
-                </span>
-                <span className="block text-xs text-emerald-900 mt-1">{_alloS2T('mailbox.option_desc_v2', 'Run full live lessons — Quizzes, Polls, Word Cloud, Sketch, Escape Room, Groups, and checkpoints — via QR with no student accounts. Uses your free Google Apps Script mailbox (one-time setup) and works through strict school Wi-Fi.')}</span>
-              </button>
-              <div data-session-start-section="true" className="pt-1 text-[11px] font-black uppercase tracking-wider text-slate-600" data-session-start-standard-heading="true">
-                {isCanvasEnv
-                  ? _alloS2T('session.section_canvas_live', 'Live inside Gemini Canvas')
-                  : _alloS2T('session.section_school_server', 'School server or local network')}
-              </div>
-              <button type="button" data-session-start-card="true" data-session-start-standard="true" onClick={() => { setShowSessionStartOptions(false); startClassSession(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-indigo-200 bg-indigo-50 p-4 hover:border-indigo-400 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">
-                <span className="flex items-center justify-between gap-2 text-sm font-black text-indigo-950">
-                  <span>{_alloS2T('mailbox.standard_live_session', 'Standard live session')}</span>
-                  <span className="shrink-0 rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
-                    {isCanvasEnv
-                      ? _alloS2T('session.badge_canvas_full_live', 'Canvas · Full Live')
-                      : _alloS2T('session.badge_full_live', 'Full Live Tools')}
-                  </span>
-                </span>
-                <span className="block text-xs text-indigo-900 mt-1">
-                  {isCanvasEnv
-                    ? _alloS2T('session.standard_canvas_desc', 'Zero-setup full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) with students who also open AlloFlow in Gemini Canvas using the 5-letter class code. Phone QR scans outside Canvas are not supported here — use Direct P2P or Class Mailbox for QR join.')
-                    : _alloS2T('session.standard_server_desc', 'Run full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) using your school’s configured Firebase/district backend or the Desktop app’s local-network server (QR + 5-letter code).')}
-                </span>
-              </button>
-              {typeof onOpenShareLater === 'function' && (
-                <>
-                  <div data-session-start-section="true" className="pt-1 text-[11px] font-black uppercase tracking-wider text-slate-600">{_alloS2T('session.section_later', 'Later, on their own')}</div>
-                  <button type="button" data-session-start-card="true" data-session-start-share-later onClick={() => { setShowSessionStartOptions(false); onOpenShareLater(); }} className="w-full min-h-11 text-left rounded-xl border border-slate-300 bg-slate-50 p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1">
-                    <span className="block text-sm font-black text-slate-900">{_alloS2T('live_share.later_title', 'Lesson file, printable, or QR')}</span>
-                    <span className="block text-xs text-slate-600 mt-0.5">{_alloS2T('live_share.later_desc', 'Send a standalone file or print packet when students work later or at home.')}</span>
+              <details data-session-start-other-ways="true" className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <summary className="cursor-pointer select-none text-xs font-black text-slate-800 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 rounded">
+                  {_alloS2T('session.other_ways_summary', 'Other ways to teach live or share')}
+                </summary>
+                <div className="mt-3 space-y-3">
+                  <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 text-left rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
+                    <span className="block text-sm font-black text-cyan-950">{_alloS2T('share_collect.prepare_live_run', 'Prepare live lesson')} <span className="text-[10px] uppercase tracking-wide text-cyan-800">{_alloS2T('share_collect.optional_badge', 'optional')}</span></span>
+                    <span className="block text-xs text-cyan-900 mt-1">{_alloS2T('share_collect.prepare_live_run_detail', 'Attach private presenter cues and quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints to lesson steps. Runs in Class Mailbox and Standard sessions.')}</span>
                   </button>
-                </>
-              )}
+                  <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className="w-full min-h-11 text-left rounded-xl border-2 border-emerald-200 bg-emerald-50 p-4 hover:border-emerald-400 hover:bg-emerald-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">
+                    <span className="flex items-center justify-between gap-2 text-sm font-black text-emerald-950">
+                      <span>{_alloS2T('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session')}</span>
+                      <span className="shrink-0 rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{_alloS2T('session.badge_full_live', 'Full Live Tools')}</span>
+                    </span>
+                    <span className="block text-xs text-emerald-900 mt-1">{_alloS2T('mailbox.option_desc_v2', 'Run full live lessons — Quizzes, Polls, Word Cloud, Sketch, Escape Room, Groups, and checkpoints — via QR with no student accounts. Uses your free Google Apps Script mailbox (one-time setup) and works through strict school Wi-Fi.')}</span>
+                  </button>
+                  <div data-session-start-section="true" className="pt-1 text-[11px] font-black uppercase tracking-wider text-slate-600" data-session-start-standard-heading="true">
+                    {isCanvasEnv
+                      ? _alloS2T('session.section_canvas_live', 'Live inside Gemini Canvas')
+                      : _alloS2T('session.section_school_server', 'School server or local network')}
+                  </div>
+                  <button type="button" data-session-start-card="true" data-session-start-standard="true" onClick={() => { setShowSessionStartOptions(false); startClassSession(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-indigo-200 bg-indigo-50 p-4 hover:border-indigo-400 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">
+                    <span className="flex items-center justify-between gap-2 text-sm font-black text-indigo-950">
+                      <span>{_alloS2T('mailbox.standard_live_session', 'Standard live session')}</span>
+                      <span className="shrink-0 rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                        {isCanvasEnv
+                          ? _alloS2T('session.badge_canvas_full_live', 'Canvas · Full Live')
+                          : _alloS2T('session.badge_full_live', 'Full Live Tools')}
+                      </span>
+                    </span>
+                    <span className="block text-xs text-indigo-900 mt-1">
+                      {isCanvasEnv
+                        ? _alloS2T('session.standard_canvas_desc', 'Zero-setup full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) with students who also open AlloFlow in Gemini Canvas using the 5-letter class code. Phone QR scans outside Canvas are not supported here — use Share by QR or Class Mailbox for QR join.')
+                        : _alloS2T('session.standard_server_desc', 'Run full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) using your school’s configured backend or the Desktop app’s local-network server (QR + 5-letter code).')}
+                    </span>
+                  </button>
+                  {typeof onOpenShareLater === 'function' && (
+                    <button type="button" data-session-start-card="true" data-session-start-share-later onClick={() => { setShowSessionStartOptions(false); onOpenShareLater(); }} className="w-full min-h-11 text-left rounded-xl border border-slate-300 bg-white p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1">
+                      <span className="block text-sm font-black text-slate-900">{_alloS2T('live_share.later_title', 'Lesson file, printable, or QR')}</span>
+                      <span className="block text-xs text-slate-600 mt-0.5">{_alloS2T('live_share.later_desc', 'Send a standalone file or print packet when students work later or at home.')}</span>
+                    </button>
+                  )}
+                </div>
+              </details>
             </div>
           </div>
         </div>

@@ -1498,6 +1498,14 @@ const PLUGIN_FILES = [
     // stressed syllable without word_sounds_pronunciations.js.
     'syllable_stress_en.js',
     'packet_check_builder.js',
+    // Packets helpers the main app loads on demand: the results reader (submission
+    // inbox, Word Sounds), the check directions (student analytics), and the audio
+    // kit with its MP3 encoder (Word Sounds). Unlisted, the loader refused all four
+    // (tests/plugin_loader_files_are_approved.test.js).
+    'packets_results_reader.js',
+    'packets_check_directions.js',
+    'packets_audio_kit.js',
+    'lame.min.js',
     // AlloHaven Arcade modes are lazy-loaded with pluginCdnBase. Keep local
     // desktop builds self-contained so live classroom activities do not depend
     // on the public CDN (and so a freshly built palace can be QA'd before push).

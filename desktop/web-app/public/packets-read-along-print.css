@@ -25,3 +25,19 @@
   .paper-gloss-img { width: 24pt; height: 24pt; object-fit: contain; flex-shrink: 0; border: 0.5pt solid var(--line); border-radius: 3pt; padding: 1pt; }
   .paper-gloss-word { font-weight: 700; color: var(--ink); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-body, .paper-body *, .paper-gloss, .paper-gloss * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .paper-gloss,
+  .paper-gloss-img {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}

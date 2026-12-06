@@ -55,7 +55,19 @@
       "canonicalPath": "allopacks/current/crew_upstander_grade6_8.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+        "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "StopBullying.gov: Be More Than a Bystander",
+        "url": "https://www.stopbullying.gov/prevention/bystanders-to-bullying",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Upstander moves for everyday exclusion",
   "history": [

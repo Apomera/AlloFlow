@@ -15,10 +15,14 @@ function _ensureTextUtilityA11yCss() {
   if (document.getElementById('allo-text-utility-a11y-css')) return;
   const st = document.createElement('style');
   st.id = 'allo-text-utility-a11y-css';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => `${p} [data-glossary-tooltip]${suf}`).join(', ');
   st.textContent =
     '.allo-glossary-term,[data-glossary-tooltip] button,[data-glossary-tooltip] a{touch-action:manipulation;}' +
-    '.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
-    '@media (forced-colors: active){.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+    '.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important;}' +
+    '@media (forced-colors: active){[data-glossary-tooltip]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}' +
     // App dark / high-contrast themes; a chosen reading theme still styles the card instead.
     '[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]){background-color:#1e293b !important;color:#f8fafc !important;border-color:#475569 !important;border-top-color:#818cf8 !important;}' +
     '[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-title]{color:#fde047 !important;border-bottom-color:#475569 !important;}' +
@@ -35,6 +39,23 @@ function _ensureTextUtilityA11yCss() {
     '[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-translation]{color:#00ffff !important;border-top-color:#ffff00 !important;}' +
     '[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-headword]{color:#ffff00 !important;}' +
     '[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) img{border-color:#ffff00 !important;}' +
+    '@media screen{' +
+    `${RT} [data-glossary-tooltip]{background-color:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important;}` +
+    `${RT} [data-glossary-tooltip] :where([data-glossary-tooltip-title],[data-glossary-tooltip-body],[data-glossary-tooltip-example],[data-glossary-tooltip-translation],[data-glossary-tooltip-headword],p,span,div,strong,em){color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important;}` +
+    `${RT} [data-glossary-tooltip] [data-glossary-tooltip-pos]{background-color:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important;}` +
+    `${on(DARK, '')}{background-color:#1e293b !important;color:#f8fafc !important;border-color:#475569 !important;border-top-color:#818cf8 !important;color-scheme:dark;}` +
+    `${on(DARK, ' [data-glossary-tooltip-title]')}{color:#fde047 !important;border-bottom-color:#475569 !important;}` +
+    `${on(DARK, ' [data-glossary-tooltip-pos]')}{background-color:#0f172a !important;color:#93c5fd !important;border-color:#3b82f6 !important;}` +
+    `${on(DARK, ' [data-glossary-tooltip-body]')},${on(DARK, ' [data-glossary-tooltip-headword]')}{color:#f8fafc !important;}` +
+    `${on(DARK, ' [data-glossary-tooltip-example]')}{color:#e2e8f0 !important;border-inline-start-color:#64748b !important;}` +
+    `${on(DARK, ' [data-glossary-tooltip-translation]')}{color:#c7d2fe !important;border-top-color:#475569 !important;}` +
+    `${on(HC, '')}{background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;border-top-width:3px !important;color-scheme:dark;}` +
+    `${on(HC, ' [data-glossary-tooltip-title]')},${on(HC, ' [data-glossary-tooltip-headword]')}{color:#ffff00 !important;border-bottom-color:#ffff00 !important;}` +
+    `${on(HC, ' [data-glossary-tooltip-pos]')}{background-color:#ffff00 !important;color:#000000 !important;border-color:#ffff00 !important;}` +
+    `${on(HC, ' [data-glossary-tooltip-body]')},${on(HC, ' [data-glossary-tooltip-example]')}{color:#ffffff !important;border-inline-start-color:#ffff00 !important;}` +
+    `${on(HC, ' [data-glossary-tooltip-translation]')}{color:#00ffff !important;border-top-color:#ffff00 !important;}` +
+    `${HC.map((p) => `${p} .allo-glossary-term:focus-visible, ${p} [data-glossary-tooltip] :focus-visible`).join(', ')}{outline:3px solid #ffff00 !important;outline-offset:2px !important;}` +
+    '}' +
     '@media (prefers-reduced-motion: reduce){.allo-glossary-term,[data-glossary-tooltip],[data-glossary-tooltip] *,[data-glossary-tooltip] *::before,[data-glossary-tooltip] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }

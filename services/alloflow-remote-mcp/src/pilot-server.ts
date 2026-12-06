@@ -60,8 +60,9 @@ const capabilitiesOutputSchema = z.object({
       z.enum(["standard", "thorough"]),
     ).length(2),
     ocrLanguage: z.string(),
+    bundledTesseractLanguages: z.array(z.string()).optional(),
     privacySafeReportTool: z.literal(true),
-    independentPdfUaValidation: z.literal(false),
+    independentPdfUaValidation: z.literal(true),
   }),
   admissionControl: z.literal(
     "d1-backed-owner-and-institution-quotas",
@@ -74,7 +75,7 @@ const capabilitiesOutputSchema = z.object({
   localCompanion: z.object({
     available: z.literal(true),
     transport: z.literal("stdio"),
-    advertisedTools: z.literal(27),
+    advertisedTools: z.literal(47),
     note: z.string(),
   }),
   dataHandling: z.string(),
@@ -241,26 +242,27 @@ function registerPilotTools(server: McpServer): void {
   server.registerTool(
     "get_remediation_result",
     {
-      title: "Get a remediated PDF",
+      title: "Get a remediated document",
       description:
-        "Create a short-lived one-time download page for a completed owned job. The full fragment URL is visible to Claude, and redemption also requires the matching institution Access identity. The result remains private until cleanup eligibility.",
+        "Create a short-lived one-time download page for a completed owned job (tagged PDF by default, or accessible HTML for review when the PDF is withheld or format='html' is requested). The full fragment URL is visible to your assistant, and redemption also requires the matching institution Access identity. The result remains private until cleanup eligibility.",
       inputSchema: z.object({
         jobId: z.string().regex(/^job_[0-9a-f]{32}$/u),
+        format: z.enum(["pdf", "html"]).optional(),
       }),
       _meta: toolSecurityMeta("get_remediation_result"),
       annotations: {
-        title: "Get a remediated PDF",
+        title: "Get a remediated document",
         readOnlyHint: false,
         destructiveHint: false,
         idempotentHint: false,
         openWorldHint: false,
       },
     },
-    async ({ jobId }) =>
+    async ({ jobId, format }) =>
       authenticatedToolCall(
         "documents:read",
         async (currentEnv, principal) =>
-          remediationResult(currentEnv, principal, jobId),
+          remediationResult(currentEnv, principal, jobId, format),
       ),
   );
 

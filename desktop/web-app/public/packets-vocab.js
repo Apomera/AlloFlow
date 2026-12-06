@@ -214,16 +214,15 @@
     var out = {};
     if (!isObject(raw)) return out;
     Object.keys(raw).slice(0, 60).forEach(function (rawTerm) {
-      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
-      var term = String(rawTerm).replace(/\s+/g, ' ').trim().slice(0, 80);
+      var term = String(rawTerm || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var map = raw[rawTerm];
-      if (!term || !isObject(map)) return;
+      if (!isObject(map)) return;
       var kept = {};
       Object.keys(map).slice(0, 12).forEach(function (code) {
-        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
-        var lc = String(code).trim().toLowerCase();
+        var lc = String(code || '').trim().toLowerCase();
         var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
-        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+        if (/^[a-z]{2,8}$/.test(lc) && lc !== '__proto__' && lc !== 'constructor' && lc !== 'prototype' && val) kept[lc] = val;
       });
       if (Object.keys(kept).length) out[term] = kept;
     });
@@ -644,7 +643,7 @@
         var hasPic = !!(entry && entry.picture && !entry.picture.none && typeof entry.picture.dataUri === 'string' && entry.picture.dataUri);
         if (isNone) {
           if (myPictures[k]) { delete myPictures[k]; changedPic = true; }
-          if (!(edits.words[k] && edits.words[k].noPicture)) {
+          if (!(edits.words[k] && edits.words[k].noPicture) && !(edits.words[k] && edits.words[k].noPictureLocal === false)) {
             wordEdit(k).noPicture = true;
             changedPic = true;
           }
@@ -653,7 +652,7 @@
             myPictures[k] = { dataUri: entry.picture.dataUri, credit: entry.picture.credit || { own: true }, stored: true };
             changedPic = true;
           }
-          if (edits.words[k] && edits.words[k].noPicture) {
+          if (edits.words[k] && edits.words[k].noPicture && edits.words[k].noPictureLocal !== true) {
             delete edits.words[k].noPicture;
             changedPic = true;
           }
@@ -1107,8 +1106,11 @@
     }
     return box;
   }
+  function rowMinWrong(r) {
+    return r && r.customWrong ? (Number(builder.MIN_WRONG) || 2) : builder.WRONG;
+  }
   function rowPriority(r) {
-    if (r.problems.some(Boolean) || !r.def || r.wrong.length < builder.WRONG) return 0;
+    if (r.problems.some(Boolean) || !r.def || r.wrong.length < rowMinWrong(r)) return 0;
     if ((!r.own && !r.checked) || (r.own && r.net && !r.net.changed)) return 1;
     return 2;
   }
@@ -1120,7 +1122,7 @@
       .sort(function (a, b) { return a.prio - b.prio || a.idx - b.idx; });
     ordered.forEach(function (entry) { host.appendChild(drawRow(entry.row)); });
     var notYet = rows.filter(function (r) { return !r.own && !r.checked; }).length;
-    var look = rows.filter(function (r) { return r.problems.some(Boolean) || !r.def || r.wrong.length < builder.WRONG; }).length;
+    var look = rows.filter(function (r) { return r.problems.some(Boolean) || !r.def || r.wrong.length < rowMinWrong(r); }).length;
     var parts = [capital(count(rows.length, 'word')) + '.'];
     if (notYet) parts.push(notYet + ' not checked yet.');
     if (look) parts.push(count(look, 'word needs', 'words need') + ' a look.');
@@ -1235,6 +1237,7 @@
     if (edits.words[targetKey]) {
       delete edits.words[targetKey].customPicture;
       delete edits.words[targetKey].noPicture;
+      delete edits.words[targetKey].noPictureLocal;
     }
     var row = rowOf(targetKey);
     var label = row ? row.word : targetKey;
@@ -1884,7 +1887,9 @@
       } else if (row.picture && !isSuppressed) {
         var hideBtn = button('Remove picture', 'btn-small', function () {
           delete myPictures[row.key];
-          wordEdit(row.key).noPicture = true;
+          var weHide = wordEdit(row.key);
+          weHide.noPicture = true;
+          delete weHide.noPictureLocal;
           persistPic(row.key, { none: true });
           setText('custom-pic-said', 'Removed picture for ' + row.word + '.');
           changed();
@@ -1893,8 +1898,12 @@
         tools.appendChild(hideBtn);
       } else if (isSuppressed) {
         var restoreBtn = button('Restore picture', 'btn-small', function () {
-          if (edits.words[row.key]) delete edits.words[row.key].noPicture;
-          persistPic(row.key, null);
+          var wasLocalHide = !!(edits.words[row.key] && edits.words[row.key].noPictureLocal === true);
+          if (edits.words[row.key]) {
+            delete edits.words[row.key].noPicture;
+            edits.words[row.key].noPictureLocal = false;
+          }
+          if (!wasLocalHide) persistPic(row.key, null);
           setText('custom-pic-said', 'Restored picture for ' + row.word + '.');
           changed();
         }, 'Restore picture for ' + row.word);
@@ -1993,7 +2002,8 @@
       omit.setAttribute('data-no-picture', row.key);
       omit.addEventListener('change', function () {
         var w = wordEdit(row.key);
-        if (omit.checked) w.noPicture = true; else delete w.noPicture;
+        if (omit.checked) { w.noPicture = true; w.noPictureLocal = true; }
+        else { delete w.noPicture; w.noPictureLocal = false; }
         focusAfter = '[data-no-picture="' + row.key + '"]';
         changed(row.key);
       });
@@ -2394,7 +2404,8 @@
       saidAction = 'Removed from this file.';
     } else if (act === 'swap') {
       if (!row) return { said: 'This word could not be matched.' };
-      var countSlots = builder.WRONG || 3;
+      var activeWrong = item.typeId === 'blank' ? (row.blank && row.blank.wrong) : row.wrong;
+      var countSlots = (Array.isArray(activeWrong) && activeWrong.length) || builder.WRONG || 3;
       var slotKey = item.typeId + '|' + key;
       var startSlot = Number(previewSlot[slotKey]) || 0;
       var usedSlot = -1, next = null;
@@ -2421,12 +2432,17 @@
       saidAction = 'Changed wrong answers.';
     } else if (act === 'picture') {
       if (!key) return { said: 'This word could not be matched.' };
-      var wp = wordEdit(key), wasOff = !!wp.noPicture;
-      if (wasOff) delete wp.noPicture; else wp.noPicture = true;
+      var wp = wordEdit(key), wasOff = !!wp.noPicture, prevLocal = wp.noPictureLocal;
+      if (wasOff) { delete wp.noPicture; wp.noPictureLocal = false; }
+      else { wp.noPicture = true; wp.noPictureLocal = true; }
       keepEdits();
       redraft();
       drawPictureRows();
-      rollback = function () { if (wasOff) wp.noPicture = true; else delete wp.noPicture; keepEdits(); redraft(); drawPictureRows(); };
+      rollback = function () {
+        if (wasOff) wp.noPicture = true; else delete wp.noPicture;
+        if (prevLocal === undefined) delete wp.noPictureLocal; else wp.noPictureLocal = prevLocal;
+        keepEdits(); redraft(); drawPictureRows();
+      };
       saidAction = wasOff ? 'Picture included.' : 'Picture left out.';
     } else {
       return { said: 'Nothing changed.' };
@@ -2520,7 +2536,7 @@
       if (vocPlBtn) vocPlBtn.hidden = false;
     }
     if (vocActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
-      var glossObj = cleanGlossaryObj(state.bilingualGlossary);
+      var glossObj = state.mode === 'check' ? {} : cleanGlossaryObj(state.bilingualGlossary);
       var glossCount = Object.keys(glossObj).length;
       var effectiveLangs = cleanHomeLanguages(state.homeLanguages);
       Object.keys(glossObj).forEach(function (t) {
@@ -2675,9 +2691,11 @@
   function saveFile() {
     if (!built) return;
     var url = fileUrl;
-    if (!url) { try { url = URL.createObjectURL(new Blob([built.html], { type: 'text/html' })); } catch (_) { url = ''; } }
+    var tempUrl = false;
+    if (!url) { try { url = URL.createObjectURL(new Blob([built.html], { type: 'text/html' })); tempUrl = !!url; } catch (_) { url = ''; } }
     if (!url) return problem('This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
     download(url, built.name);
+    if (tempUrl) window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
     show('after-code', !!built.coded);
     show('after-save', true);
     $('after-save').focus();
@@ -2841,6 +2859,7 @@
     state.homeLanguages = cleanHomeLanguages(back.homeLanguages);
     state.bilingualGlossary = cleanGlossaryObj(back.bilingualGlossary);
     if ((state.stationMode || state.homeLanguages.length || Object.keys(state.bilingualGlossary).length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
+    syncStationBilingualUi();
     state.voices = back.voices !== false;
     state.diagrams = !!back.diagrams;
     state.repeatMissed = back.mode !== 'check' && !!back.repeatMissed;
@@ -2855,8 +2874,8 @@
     (back.noPicture || []).forEach(function (word) { noPicSet[builder.keyOf(word)] = true; });
     (back.words || []).forEach(function (word) {
       var key = builder.keyOf(word);
-      if (noPicSet[key]) wordEdit(key).noPicture = true;
-      else if (edits.words && edits.words[key] && edits.words[key].noPicture) delete edits.words[key].noPicture;
+      if (noPicSet[key]) { wordEdit(key).noPicture = true; wordEdit(key).noPictureLocal = true; }
+      else if (edits.words && edits.words[key]) { delete edits.words[key].noPicture; delete edits.words[key].noPictureLocal; }
     });
     state.codeName = back.learner;
     if ($('f-batch-names')) $('f-batch-names').value = back.learner || '';
@@ -2869,8 +2888,10 @@
         if (r.def && r.def !== String(s.def || '').trim()) senseEdit(r.sense).def = r.def;
         if (r.example !== String(s.example || '').trim()) senseEdit(r.sense).example = r.example;
       }
-      if (r.wrong.length === builder.WRONG) { w.wrong = r.wrong; w.wrongFor = r.own || !s ? 'own:' + key : r.sense; }
-      if (r.blank.length === builder.WRONG) { w.blank = r.blank; w.blankFor = (r.own || !s ? 'own:' + key : r.sense) + '|' + builder.blankSentence(r.example, r.word, { bank: bankState === 'ready' ? bank : null, pos: r.pos }).ask; }
+      var minW = Number(builder.MIN_WRONG) || 2;
+      var maxW = Number(builder.MAX_WRONG) || 4;
+      if (r.wrong.length >= minW && r.wrong.length <= maxW) { w.wrong = r.wrong; w.wrongFor = r.own || !s ? 'own:' + key : r.sense; }
+      if (r.blank.length >= minW && r.blank.length <= maxW) { w.blank = r.blank; w.blankFor = (r.own || !s ? 'own:' + key : r.sense) + '|' + builder.blankSentence(r.example, r.word, { bank: bankState === 'ready' ? bank : null, pos: r.pos }).ask; }
     });
     keepEdits();
     remember();
@@ -2878,6 +2899,7 @@
     syncMyPictures();
     var notes = [capital(count(back.words.length, 'word')) + ', ' + (back.mode === 'check' ? 'a check' : 'practice') + '.'];
     if (back.mode === 'check') notes.push('A check keeps its wrong answers sealed, so they come from your changes kept on this device, or from the word list.');
+    if (back.mode === 'check' && !back.words.length) notes.push('Target words are sealed inside check files to protect answers. Re-enter your word list in step 1 to rebuild.');
     if (back.teacherCode) notes.push('A teacher code cannot be read back from a file. Set it again in step 3.');
     if (back.learner) { notes.push('It was made for ' + back.learner + '. That code name is filled in at step 3.'); if ($('batch')) $('batch').open = true; }
     reopenNote('Opened ' + (back.title || 'the file') + '.', notes);
@@ -3019,7 +3041,7 @@
         var picCredit = { own: true };
         if (e.alt) picCredit.alt = e.alt;
         myPictures[e.key] = { dataUri: e.imgUri, credit: picCredit };
-        if (edits.words[e.key]) delete edits.words[e.key].noPicture;
+        if (edits.words[e.key]) { delete edits.words[e.key].noPicture; delete edits.words[e.key].noPictureLocal; }
       }
     });
     keepEdits();
@@ -3438,10 +3460,16 @@
           }
         }
       } catch (_) {}
-      var homeLang = (state && Array.isArray(state.homeLanguages) && state.homeLanguages[0]) ? state.homeLanguages[0] : udl.bilingualLang;
+      var liveCust = null;
+      if (cards && typeof cards.getCustomizerOptions === 'function') {
+        try { liveCust = cards.getCustomizerOptions('vocab'); } catch (_) {}
+      }
+      var homeLang = (liveCust && liveCust.bilingualLang)
+        || ((state && Array.isArray(state.homeLanguages) && state.homeLanguages[0]) ? state.homeLanguages[0] : udl.bilingualLang);
       var reflectOn = false;
       var refEl = $('pc-vocab-cust-reflection');
       if (refEl && typeof refEl.checked === 'boolean') reflectOn = !!refEl.checked;
+      else if (liveCust && typeof liveCust.selfReflection === 'boolean') reflectOn = !!liveCust.selfReflection;
       else if (cards && typeof cards.vocabWorksheetOptions === 'function') {
         try {
           var vOpts = cards.vocabWorksheetOptions();
@@ -3449,8 +3477,8 @@
         } catch (_) {}
       }
       return {
-        fontFamily: udl.fontFamily,
-        pageSize: udl.pageSize,
+        fontFamily: (liveCust && liveCust.fontFamily) || udl.fontFamily,
+        pageSize: (liveCust && liveCust.pageSize) || udl.pageSize,
         bilingualLang: homeLang || '',
         selfReflection: reflectOn
       };
@@ -3464,104 +3492,125 @@
       window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
       return true;
     };
+    var withVocabPicturesReady = function (fn) {
+      if (pictureState !== 'ready' && symbols && typeof symbols.ready === 'function' && symbols.ready()) {
+        pictureState = 'ready';
+      }
+      if (pictureState === 'ready' || pictureState === 'failed' || typeof loadVocabPictures !== 'function') {
+        fn();
+        return;
+      }
+      Promise.resolve(loadVocabPictures()).then(function () { fn(); }, function () { fn(); });
+    };
     if (cards && typeof cards.buildVocabFrayerHtml === 'function' && $('print-frayer')) {
       $('print-frayer').hidden = false;
       $('print-frayer').addEventListener('click', function () {
-        var wsState = vocabWorksheetState();
-        if (!wsState.entries || !wsState.entries.length) return;
-        var po = activeVocabPrintOpts();
-        var html = cards.buildVocabFrayerHtml(wsState, {
-          pictures: true,
-          mode: wsState.mode,
-          fontFamily: po.fontFamily,
-          pageSize: po.pageSize,
-          bilingualLang: po.bilingualLang,
-          homeLanguages: wsState.homeLanguages,
-          bilingualGlossary: wsState.bilingualGlossary,
-          selfReflection: po.selfReflection
+        withVocabPicturesReady(function () {
+          var wsState = vocabWorksheetState();
+          if (!wsState.entries || !wsState.entries.length) return;
+          var po = activeVocabPrintOpts();
+          var html = cards.buildVocabFrayerHtml(wsState, {
+            pictures: true,
+            mode: wsState.mode,
+            fontFamily: po.fontFamily,
+            pageSize: po.pageSize,
+            bilingualLang: po.bilingualLang,
+            homeLanguages: wsState.homeLanguages,
+            bilingualGlossary: wsState.bilingualGlossary,
+            selfReflection: po.selfReflection
+          });
+          saveTextHtmlDownload(html, fileName(wsState.title || state.title || 'vocabulary', '-frayer-models.html'));
         });
-        saveTextHtmlDownload(html, fileName(wsState.title || state.title || 'vocabulary', '-frayer-models.html'));
       });
     }
     if (cards && $('download-frayer-docx')) {
       $('download-frayer-docx').hidden = false;
       $('download-frayer-docx').addEventListener('click', function () {
-        var wsState = vocabWorksheetState();
-        if (!wsState.entries || !wsState.entries.length) return;
         var btn = $('download-frayer-docx');
         var prevText = btn ? btn.textContent : '';
         if (btn) { btn.disabled = true; btn.textContent = 'Preparing Word file...'; }
         var restore = function () {
           if (btn) { btn.disabled = false; btn.textContent = prevText || 'Frayer Model (.docx)'; }
         };
-        var po = activeVocabPrintOpts();
-        var frayerModel = {
-          title: wsState.title || state.title || 'Vocabulary Frayer Models',
-          words: wsState.entries.map(function (e) {
-            return {
-              word: e.word,
-              meaning: e.meaning || '',
-              definition: e.meaning || '',
-              example: e.example || '',
-              picture: e.picture || '',
-              pictureUri: e.picture || ''
-            };
-          }),
-          mode: wsState.mode,
-          fontFamily: po.fontFamily,
-          pageSize: po.pageSize,
-          bilingualLang: po.bilingualLang,
-          homeLanguages: wsState.homeLanguages,
-          bilingualGlossary: wsState.bilingualGlossary,
-          workedExamples: wsState.mode !== 'probe' ? [
-            { label: 'Frayer Model Example ("Mammal")', text: 'Definition: Warm-blooded animal with hair or fur. Characteristics: Feeds milk to its young. Examples: Dog, whale, bat. Non-Examples: Frog, snake, robin.' }
-          ] : undefined,
-          selfReflection: po.selfReflection
-        };
-        var loadDocx = typeof cards.ensureDocx === 'function'
-          ? cards.ensureDocx()
-          : Promise.resolve(window.AlloPacketDocx || window.AlloPacketsDocx || null);
-        Promise.resolve(loadDocx).then(function (docxMod) {
-          if (!docxMod || typeof docxMod.buildVocabFrayerDocx !== 'function') {
-            restore();
-            return;
-          }
-          var prep = typeof cards.prepareDocxModelAsync === 'function'
-            ? cards.prepareDocxModelAsync(docxMod, frayerModel)
-            : Promise.resolve(frayerModel);
-          return Promise.resolve(prep).then(function (prepared) {
-            var outName = fileName(frayerModel.title, '-frayer-models.docx');
-            var res = docxMod.buildVocabFrayerDocx(prepared || frayerModel, {
-              zip: window.AlloPacketZip,
-              filename: outName
-            });
-            if (res && typeof docxMod.downloadDocx === 'function') {
-              docxMod.downloadDocx(res, window, doc);
-            } else if (res && res.bytes && typeof Blob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
-              var u = URL.createObjectURL(new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-              download(u, res.filename || outName);
-              window.setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 10000);
+        try {
+          withVocabPicturesReady(function () {
+            try {
+              var wsState = vocabWorksheetState();
+              if (!wsState.entries || !wsState.entries.length) { restore(); return; }
+              var po = activeVocabPrintOpts();
+              var frayerModel = {
+                title: wsState.title || state.title || 'Vocabulary Frayer Models',
+                words: wsState.entries.map(function (e) {
+                  return {
+                    word: e.word,
+                    meaning: e.meaning || '',
+                    definition: e.meaning || '',
+                    example: e.example || '',
+                    picture: e.picture || '',
+                    pictureUri: e.picture || ''
+                  };
+                }),
+                mode: wsState.mode,
+                fontFamily: po.fontFamily,
+                pageSize: po.pageSize,
+                bilingualLang: po.bilingualLang,
+                homeLanguages: wsState.homeLanguages,
+                bilingualGlossary: wsState.bilingualGlossary,
+                workedExamples: wsState.mode !== 'probe' ? [
+                  { label: 'Frayer Model Example ("Mammal")', text: 'Definition: Warm-blooded animal with hair or fur. Characteristics: Feeds milk to its young. Examples: Dog, whale, bat. Non-Examples: Frog, snake, robin.' }
+                ] : undefined,
+                selfReflection: po.selfReflection
+              };
+              var loadDocx = typeof cards.ensureDocx === 'function'
+                ? cards.ensureDocx()
+                : Promise.resolve(window.AlloPacketDocx || window.AlloPacketsDocx || null);
+              Promise.resolve(loadDocx).then(function (docxMod) {
+                if (!docxMod || typeof docxMod.buildVocabFrayerDocx !== 'function') return;
+                var prep = typeof cards.prepareDocxModelAsync === 'function'
+                  ? cards.prepareDocxModelAsync(docxMod, frayerModel)
+                  : Promise.resolve(frayerModel);
+                return Promise.resolve(prep).then(function (prepared) {
+                  var outName = fileName(frayerModel.title, '-frayer-models.docx');
+                  var res = docxMod.buildVocabFrayerDocx(prepared || frayerModel, {
+                    zip: window.AlloPacketZip,
+                    filename: outName
+                  });
+                  if (res && typeof docxMod.downloadDocx === 'function') {
+                    docxMod.downloadDocx(res, window, doc);
+                  } else if (res && res.bytes && typeof Blob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
+                    var u = URL.createObjectURL(new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+                    download(u, res.filename || outName);
+                    window.setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 10000);
+                  }
+                });
+              }).catch(function () {}).then(restore, restore);
+            } catch (_) {
+              restore();
             }
-          }).then(restore, restore);
-        }, restore);
+          });
+        } catch (_) {
+          restore();
+        }
       });
     }
     if (cards && typeof cards.buildVocabDuplexFlashcardsHtml === 'function' && $('print-flashcards')) {
       $('print-flashcards').hidden = false;
       $('print-flashcards').addEventListener('click', function () {
-        var wsState = vocabWorksheetState();
-        if (!wsState.entries || !wsState.entries.length) return;
-        var po = activeVocabPrintOpts();
-        var html = cards.buildVocabDuplexFlashcardsHtml(wsState, {
-          pictures: true,
-          mode: wsState.mode,
-          fontFamily: po.fontFamily,
-          pageSize: po.pageSize,
-          bilingualLang: po.bilingualLang,
-          homeLanguages: wsState.homeLanguages,
-          bilingualGlossary: wsState.bilingualGlossary
+        withVocabPicturesReady(function () {
+          var wsState = vocabWorksheetState();
+          if (!wsState.entries || !wsState.entries.length) return;
+          var po = activeVocabPrintOpts();
+          var html = cards.buildVocabDuplexFlashcardsHtml(wsState, {
+            pictures: true,
+            mode: wsState.mode,
+            fontFamily: po.fontFamily,
+            pageSize: po.pageSize,
+            bilingualLang: po.bilingualLang,
+            homeLanguages: wsState.homeLanguages,
+            bilingualGlossary: wsState.bilingualGlossary
+          });
+          saveTextHtmlDownload(html, fileName(wsState.title || state.title || 'vocabulary', '-study-flashcards.html'));
         });
-        saveTextHtmlDownload(html, fileName(wsState.title || state.title || 'vocabulary', '-study-flashcards.html'));
       });
     }
     if ($('download-bundle')) $('download-bundle').addEventListener('click', function () {
@@ -3574,6 +3623,7 @@
       var restore = function () {
         if (btn) { btn.disabled = false; btn.textContent = prevText || 'Download classroom bundle (.zip)'; }
       };
+      withVocabPicturesReady(function () {
       var wsState = vocabWorksheetState();
       var po = activeVocabPrintOpts();
       var ext = '.html';
@@ -3581,21 +3631,33 @@
       var finishZip = function (extraEntries) {
         try {
           var zip = zipKit.create();
+          var bundleFiles = [
+            { name: '01-Interactive-Packet' + ext, role: 'Student digital', note: 'Offline interactive Vocabulary packet (open in any browser)' },
+            { name: '02-Worksheet-Scaffolded' + ext, role: 'Student paper', note: 'Printable scaffolded worksheet (no answer key)' },
+            { name: '03-Worksheet-Independent' + ext, role: 'Student paper', note: 'Printable independent worksheet (no word bank or answer key)' },
+            { name: '04-Teacher-Answer-Key' + ext, role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' },
+          ];
           zip.add('01-Interactive-Packet' + ext, built.html);
           zip.add('02-Worksheet-Scaffolded' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: true, showSyllables: true, includeAnswerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
           zip.add('03-Worksheet-Independent' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: false, showSyllables: false, includeAnswerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
           zip.add('04-Teacher-Answer-Key' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: true, showSyllables: true, includeAnswerKey: true, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
           (extraEntries || []).forEach(function (entry) {
-            if (entry && entry.name && entry.data !== undefined && entry.data !== null) zip.add(entry.name, entry.data);
+            if (entry && entry.name && entry.data !== undefined && entry.data !== null) {
+              zip.add(entry.name, entry.data);
+              bundleFiles.push({ name: entry.name, role: 'Editable Word', note: 'Editable Word document (.docx)' });
+            }
           });
           if (typeof cards.buildVocabAudioPlan === 'function') {
             try {
               var audioPlan = cards.buildVocabAudioPlan(wsState, {});
               if (audioPlan && audioPlan.clipCount > 0) {
                 var audioHtml = typeof cards.buildAudioCompanionHtml === 'function'
-                  ? cards.buildAudioCompanionHtml(audioPlan)
-                  : (typeof cards.buildVocabAudioCompanionHtml === 'function' ? cards.buildVocabAudioCompanionHtml(wsState) : '');
-                if (audioHtml) zip.add('08-Offline-Audio-Companion' + ext, audioHtml);
+                  ? cards.buildAudioCompanionHtml(audioPlan, { fontFamily: po.fontFamily, pageSize: po.pageSize })
+                  : (typeof cards.buildVocabAudioCompanionHtml === 'function' ? cards.buildVocabAudioCompanionHtml(wsState, { fontFamily: po.fontFamily, pageSize: po.pageSize }) : '');
+                if (audioHtml) {
+                  zip.add('08-Offline-Audio-Companion' + ext, audioHtml);
+                  bundleFiles.push({ name: '08-Offline-Audio-Companion' + ext, role: 'Teacher audio tool', note: 'Offline read-aloud companion with live scoring' });
+                }
               }
             } catch (_) {}
           }
@@ -3611,7 +3673,10 @@
                 bilingualGlossary: wsState.bilingualGlossary,
                 selfReflection: po.selfReflection
               });
-              if (frayerHtml) zip.add('09-Frayer-Model' + ext, frayerHtml);
+              if (frayerHtml) {
+                zip.add('09-Frayer-Model' + ext, frayerHtml);
+                bundleFiles.push({ name: '09-Frayer-Model' + ext, role: 'Student paper', note: 'Printable Frayer Model graphic organizers' });
+              }
             } catch (_) {}
           }
           if (typeof cards.buildVocabDuplexFlashcardsHtml === 'function' && wsState.entries && wsState.entries.length) {
@@ -3625,8 +3690,24 @@
                 homeLanguages: wsState.homeLanguages,
                 bilingualGlossary: wsState.bilingualGlossary
               });
-              if (flashHtml) zip.add('11-Study-Flashcards-2Sided' + ext, flashHtml);
+              if (flashHtml) {
+                zip.add('11-Study-Flashcards-2Sided' + ext, flashHtml);
+                bundleFiles.push({ name: '11-Study-Flashcards-2Sided' + ext, role: 'Student paper', note: 'Printable 2-sided vocabulary flashcards' });
+              }
             } catch (_) {}
+          }
+          if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+            zip.add('00-README.txt', window.AlloPacketHandoff.buildBundleReadme({
+              title: (built.lesson && built.lesson.title) || state.title || 'Vocabulary Packet',
+              maker: 'Vocabulary & Meaning Maker',
+              mode: wsState && wsState.mode ? wsState.mode : 'practice',
+              fontFamily: po.fontFamily,
+              pageSize: po.pageSize,
+              homeLanguages: wsState && wsState.homeLanguages && wsState.homeLanguages.length ? wsState.homeLanguages : po.bilingualLang,
+              selfReflection: !!po.selfReflection,
+              stationMode: !!(state && state.stationMode),
+              files: bundleFiles,
+            }));
           }
           var zipName = fileName((built.lesson && built.lesson.title) || state.title || 'vocabulary', '-classroom-bundle.zip');
           var url = '';
@@ -3660,7 +3741,7 @@
               jobs.push(prep(scaffDoc).then(function (prepared) {
                 var res = docxMod.buildVocabDocx(prepared, { zip: zipKit, filename: '05-Worksheet-Scaffolded' + docxExt });
                 return res && res.bytes ? { name: '05-Worksheet-Scaffolded' + docxExt, data: res.bytes } : null;
-              }, function () { return null; }));
+              }).catch(function () { return null; }));
             }
             var indepModel = cards.normalizeVocabWorksheetModel(wsState, { wordBank: false, pictures: true, syllables: false, answerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection });
             if (indepModel && indepModel.entries && indepModel.entries.length) {
@@ -3668,7 +3749,7 @@
               jobs.push(prep(indepDoc).then(function (prepared) {
                 var res = docxMod.buildVocabDocx(prepared, { zip: zipKit, filename: '06-Worksheet-Independent' + docxExt });
                 return res && res.bytes ? { name: '06-Worksheet-Independent' + docxExt, data: res.bytes } : null;
-              }, function () { return null; }));
+              }).catch(function () { return null; }));
             }
           } catch (_) {}
         }
@@ -3696,15 +3777,22 @@
                 shows: 'both',
                 lines: true,
                 pages: 'both',
+                fontFamily: po.fontFamily,
+                pageSize: po.pageSize,
                 bilingualLang: po.bilingualLang,
                 homeLanguages: wsState.homeLanguages,
                 bilingualGlossary: wsState.bilingualGlossary,
                 credits: typeof cards.creditsFor === 'function' ? cards.creditsFor(cardWords, pics, wsState.symbols, wsState.creditLine) : []
               };
               jobs.push(prep(cardsModel).then(function (prepared) {
-                var res = docxMod.buildWordCardsDocx(prepared, { zip: zipKit, filename: '07-Word-Cards' + docxExt });
+                var res = docxMod.buildWordCardsDocx(prepared, {
+                  zip: zipKit,
+                  filename: '07-Word-Cards' + docxExt,
+                  fontFamily: po.fontFamily,
+                  pageSize: po.pageSize
+                });
                 return res && res.bytes ? { name: '07-Word-Cards' + docxExt, data: res.bytes } : null;
-              }, function () { return null; }));
+              }).catch(function () { return null; }));
             }
           } catch (_) {}
         }
@@ -3736,16 +3824,17 @@
             jobs.push(prep(bundleFrayerModel).then(function (prepared) {
               var res = docxMod.buildVocabFrayerDocx(prepared || bundleFrayerModel, { zip: zipKit, filename: '10-Frayer-Model' + docxExt });
               return res && res.bytes ? { name: '10-Frayer-Model' + docxExt, data: res.bytes } : null;
-            }, function () { return null; }));
+            }).catch(function () { return null; }));
           } catch (_) {}
         }
         return Promise.all(jobs).then(function (entries) {
           finishZip(entries.filter(Boolean));
-        }, function () {
+        }).catch(function () {
           finishZip([]);
         });
-      }, function () {
+      }).catch(function () {
         finishZip([]);
+      });
       });
     });
     if ($('print-worksheet') && $('print-cards') && $('print-cards').hidden) {

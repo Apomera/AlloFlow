@@ -5344,11 +5344,48 @@
     };
   }
 
+  function _ensureMemoryPalaceA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-memory-palace-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-memory-palace-a11y-css';
+    var SCOPES = ['[data-memory-palace-root]', '[data-memory-palace-viewport]'];
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return SCOPES.map(function (sc) { return p + ' ' + sc + suf; }).join(', '); }).join(', '); };
+    var rtOn = function (suf) { return SCOPES.map(function (sc) { return RT + ' ' + sc + suf; }).join(', '); };
+    st.textContent = [
+      SCOPES.map(function (sc) { return sc + ' :where(button, input, select, textarea, a, [role="button"])'; }).join(', ') + ' { touch-action: manipulation; }',
+      SCOPES.map(function (sc) { return sc + ' :where(button, input, select, textarea, a, canvas, [tabindex]):focus-visible'; }).join(', ') + ' { outline: 3px solid #fef08a !important; outline-offset: 2px !important; }',
+      '@media (prefers-reduced-motion: reduce) { ' + SCOPES.map(function (sc) { return sc + ', ' + sc + ' *'; }).join(', ') + ' { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media (forced-colors: active) { ' + SCOPES.map(function (sc) { return sc + ', ' + sc + ' [data-palace-overlay]'; }).join(', ') + ' { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SCOPES.map(function (sc) { return sc + ' button'; }).join(', ') + ' { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SCOPES.map(function (sc) { return sc + ' :focus-visible'; }).join(', ') + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media screen {',
+      rtOn('') + ' { background-color: #0b1020 !important; color: #f1f5f9 !important; border: 2px solid var(--allo-rt-border, #475569) !important; }',
+      rtOn(' [role="status"]') + ', ' + rtOn(' [style*="fffbeb"]') + ' { background: #1e293b !important; background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      rtOn(' :where(h1, h2, h3, h4, p, span, li, div, ol, ul, label, strong)') + ' { color: #e2e8f0 !important; }',
+      rtOn(' :where(button, select, input)') + ' { background-color: #1e293b !important; color: #f8fafc !important; border: 1px solid #64748b !important; }',
+      on(DARK, '') + ' { background-color: #0b1020 !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }',
+      on(DARK, ' [role="status"]') + ', ' + on(DARK, ' [style*="fffbeb"]') + ' { background: #1e293b !important; background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' :where(h1, h2, h3, h4, p, span, li, div, ol, ul, label, strong)') + ' { color: #e2e8f0 !important; }',
+      on(DARK, ' :where(button, select, input)') + ' { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(HC, '') + ', ' + on(HC, ' [data-palace-overlay]') + ', ' + on(HC, ' [role="status"]') + ', ' + on(HC, ' [style*="fffbeb"]') + ' { background: #000000 !important; background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }',
+      on(HC, ' :where(h1, h2, h3, h4, p, span, li, div, ol, ul, label, strong)') + ' { color: #ffffff !important; }',
+      on(HC, ' :where(button, select, input)') + ' { background: #000000 !important; background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  _ensureMemoryPalaceA11yCss();
+
   // ── render — public imperative API. Returns { destroy, goTo, fellBack }. ──
   function render(container, data, opts) {
     opts = opts || {};
     var t = opts.t || function (k) { return k; };
     if (!container) return { destroy: function () {}, goTo: function () {}, fellBack: true };
+    _ensureMemoryPalaceA11yCss();
+    if (typeof container.setAttribute === 'function') container.setAttribute('data-memory-palace-root', 'true');
     var palace = (data && data.version === VERSION && data.route) ? data : buildPalace(data, opts);
     while (container.firstChild) container.removeChild(container.firstChild);
 

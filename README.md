@@ -37,15 +37,21 @@ For reading, start with the selected original text and add optional supports. Cr
 
 ## ⚡ Quick Start
 
-1. **[Click to launch](https://apomera.github.io/AlloFlow/launch.html)** — opens the Gemini Canvas path (eligible Google account required; availability and school administrator settings apply)
-2. **Paste your lesson text** into the Source Material box and identify the learning goal. If you generate a source from a topic, review it before teaching from it.
-3. **Choose Read original with supports** to open the selected text unchanged. Use read-aloud and focus tools, and add optional word explanations. Opening the original does not require an AI call; generating explanations does.
-4. **Add a support when useful** — a glossary, organizer, practice activity, or an adapted companion. An adaptation is supplemental by default; use Original / Adapted / Both to compare it with the captured source.
-5. **Review and try the student view before sharing.** Check contextual meanings, important ideas, and learner fit. Then use a Live Session or export, and test what learners receive on their devices.
+Start with whichever door fits your setup today:
+
+### Door 1 — Offline Packets (no AI, no account, works offline)
+- Open **[Quick Practice & Checks](https://apomera.github.io/AlloFlow/packets.html)** to run an Adaptive Sound Skills Check, Adaptive Word Reading Check, 1-minute literacy CBM fluency check, math fact practice, or Word Sounds packet in minutes. Files run locally with `connect-src 'none'` and return results as CSV or sealed QR — no logins and nothing stored on AlloFlow servers.
+
+### Door 2 — Lesson Map (connected UDL lessons, with optional AI)
+1. **[Click to launch](https://apomera.github.io/AlloFlow/launch.html)** — opens the Gemini Canvas path (eligible Google account required; built-in Gemini AI) or the standalone browser app.
+2. **Enter the Teacher door** to open **Lesson Map** (the default teacher workspace). Click **See a finished lesson (no AI needed)** to inspect a complete Photosynthesis example pack before doing any work.
+3. **Bring your lesson text** in Step 1, or choose **Read original with supports** to keep the grade-level text primary with word-by-word read-aloud, focus tools, and optional inline word explanations (opening the original requires no AI call).
+4. **Add purposeful supports** — vocabulary & visuals, quick checks, writing starters, or an adapted preview companion kept alongside the original text.
+5. **Review and deliver** via **Share to students by QR**, a standalone clickable `.html` lesson file, an offline packet, or print/PDF export.
 
 **Reading walkthrough:** [Open the original, add word supports, compare versions, and check student delivery](./docs/reading-with-supports-walkthrough.md).
 
-**Need several resources?** Full Pack can draft a set from your selected source. Use it when a lesson needs several supports, and review each resource before sharing.
+**Need several resources at once?** Inside Lesson Map, use **Build a Pack**, **AI Lesson Plan & Shared Focus**, or the **AlloBot planner bar** (which also previews plans offline when AI is not connected), and review every resource before sharing.
 
 > 💡 For local-first use on a teacher laptop, see [desktop/README.md](./desktop/README.md). For school-owned server/appliance experiments, see [School Box](#-local-first-desktop-and-school-box) below.
 >

@@ -1164,7 +1164,7 @@ describe('the guide for school IT', () => {
       + "And one page, Send feedback (packets-feedback.html), sends a teacher's short feedback message to AlloFlow's feedback inbox (api.alloflow.dev), only when the teacher checks the box saying they have read it and presses Send. "
       + 'It sends the page chosen, the kind of feedback, the message after the page has replaced anything that looks like a name, an email address, a phone or ID number, a date, an address, a link with details in it or a diagnosis, and two words about the device (such as "Chrome" and "computer"). '
       + 'There is no name or email box, nothing can be attached, and the page reads nothing other Packets pages keep. '
-      + 'The inbox refuses a message that still looks personal, stores no IP address, browser details or location, and deletes each message after 30 days. '
+      + 'The inbox refuses a message that still looks personal, stores no IP address, browser details or location, and deletes each message after 14 days. '
       + 'A read-along file that a teacher saves holds recordings and plays them: it runs no voice and reaches no site. '
       + 'If a teacher turns on optional Device Voice in a read-along file, it reads aloud only with a voice that runs on the device. '
       + "If a teacher turns on optional Student Voice Practice in a read-along file, the student's microphone stays in browser memory only for local playback and is never saved or sent. "
@@ -1178,7 +1178,7 @@ describe('the guide for school IT', () => {
       + 'A vocabulary file plays the recordings stored in it (words, and meanings where this site has them, made ahead of time with the same computer voice) and otherwise reads aloud only with a voice that runs on the device: it does not use a voice that sends the text to a speech service. '
       + 'An AAC communication board file likewise plays only audio clips stored inside the file or a voice installed on the device, never calling a cloud voice service. '
       + 'Compile Activity (packets-compile.html) removes external web addresses, remote image links, email addresses, markup tags, and prompt metadata in the browser before writing the offline student file. '
-      + 'Optional 6-language offline home-language directions are bundled static strings inside the file and call no translation API. '
+      + 'Optional 10-language offline home-language directions are bundled static strings inside the file and call no translation API. '
       + 'Read Aloud across makers uses strictly on-device voices (localService === true) with no cloud-TTS fallback.');
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
     const reaches = (page) => (parse(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
@@ -1635,5 +1635,24 @@ describe('embedded SVG inspection (pure text, zero DOM)', () => {
     const [card] = page.reports();
     const link = card.querySelector('.verdict-sub a');
     expect(link && [link.textContent, link.getAttribute('href')]).toEqual(['Add up results', 'packets-results.html']);
+  });
+
+  it('allows plain-text <footer data-af-credit> attribution while still flagging arbitrary <footer> or event handlers', () => {
+    const cleanFooter = '<footer class="af-credit" data-af-credit>Made free with AlloFlow &middot; make your own at alloflow.dev</footer>';
+    const base = F.check.replace(/<footer\b[^>]*data-af-credit[^>]*>[\s\S]*?<\/footer>/i, '');
+    const withCredit = base.replace('</main>', '</main>' + cleanFooter);
+    const okRep = verify.verifyPacket(withCredit);
+    expect(okRep.result).toBe('closed');
+    expect([okRep.counts.notExpected, okRep.counts.look]).toEqual([0, 0]);
+
+    const rawFooter = base.replace('</main>', '</main><footer>Arbitrary footer</footer>');
+    const badRep = verify.verifyPacket(rawFooter);
+    expect(badRep.result).toBe('look');
+    expect(badRep.findings.some((f) => f.id === 'markup-element')).toBe(true);
+
+    const handlerFooter = base.replace('</main>', '</main><footer data-af-credit onclick="alert(1)">Bad</footer>');
+    const handlerRep = verify.verifyPacket(handlerFooter);
+    expect(handlerRep.result).toBe('look');
+    expect(handlerRep.findings.some((f) => f.id === 'markup-handler')).toBe(true);
   });
 });

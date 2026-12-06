@@ -57,9 +57,70 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   var _seReqGen = 0;
   var _seRetryTimer = null;
 
-  // ── Space Explorer Audio System ──
+  // ── Space Explorer Audio System (Fail-Silent Global Mute) ──
   var _seAC = null;
-  function getSEAC() { if (typeof window === 'undefined' || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || !!window._alloGlobalMute) return null; if (!_seAC) { try { _seAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_seAC && _seAC.state === 'suspended') { try { _seAC.resume(); } catch(e) {} } return _seAC; }
+  var _seMuteListenerAttached = false;
+  function _seIsGlobalMuted() {
+    try {
+      if (typeof window === 'undefined') return false;
+      if (typeof window.__alloIsGlobalMuted === 'function') {
+        try { if (window.__alloIsGlobalMuted()) return true; } catch (e) { return true; }
+      }
+      if (typeof window.isAlloMuted === 'function') {
+        try { if (window.isAlloMuted()) return true; } catch (e) { return true; }
+      }
+      if (window._alloGlobalMute || window.__alloGlobalMuted || window.__alloMuted || window.__alloFlowMuted || window.__alloSoundMuted) return true;
+      try {
+        if (typeof window.localStorage !== 'undefined' && window.localStorage) {
+          var lsKeys = ['alloflow-global-muted', 'allo_global_muted', 'alloMuted'];
+          for (var i = 0; i < lsKeys.length; i++) {
+            var v = window.localStorage.getItem(lsKeys[i]);
+            if (v === 'true' || v === '1') return true;
+          }
+        }
+      } catch (e) { return true; }
+      return false;
+    } catch (e) {
+      return true;
+    }
+  }
+  function _seSuspendAudio(closeIt) {
+    if (!_seAC) return;
+    var ac = _seAC;
+    if (closeIt) _seAC = null;
+    try {
+      if (closeIt && typeof ac.close === 'function') {
+        var pClose = ac.close();
+        if (pClose && typeof pClose.catch === 'function') pClose.catch(function() {});
+      } else if (typeof ac.suspend === 'function') {
+        var pSusp = ac.suspend();
+        if (pSusp && typeof pSusp.catch === 'function') pSusp.catch(function() {});
+      }
+    } catch (e) {}
+  }
+  function _seMuteHandler() {
+    if (_seIsGlobalMuted()) _seSuspendAudio(false);
+  }
+  function _seEnsureMuteListener() {
+    if (_seMuteListenerAttached || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    try {
+      window.addEventListener('alloflow-mute-changed', _seMuteHandler);
+      _seMuteListenerAttached = true;
+    } catch (e) {}
+  }
+  _seEnsureMuteListener();
+  function getSEAC() {
+    if (typeof window === 'undefined' || _seIsGlobalMuted()) return null;
+    _seEnsureMuteListener();
+    if (!_seAC) { try { _seAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} }
+    if (_seAC && _seAC.state === 'suspended') {
+      try {
+        var pRes = _seAC.resume();
+        if (pRes && typeof pRes.catch === 'function') pRes.catch(function() {});
+      } catch(e) {}
+    }
+    return _seAC;
+  }
   function seTone(f, d, t, v) { var ac = getSEAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = t||'sine'; o.frequency.value = f; g.gain.setValueAtTime(v||0.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function seNoise(dur, vol, hz) { var ac = getSEAC(); if (!ac) return; try { var bs = Math.floor(ac.sampleRate*(dur||0.05)); var b = ac.createBuffer(1,bs,ac.sampleRate); var d2 = b.getChannelData(0); for(var i=0;i<bs;i++) d2[i]=(Math.random()*2-1)*(1-i/bs); var s = ac.createBufferSource(); s.buffer=b; var f = ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=hz||600; var g = ac.createGain(); g.gain.setValueAtTime(vol||0.04,ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+(dur||0.05)); s.connect(f); f.connect(g); g.connect(ac.destination); s.start(); } catch(e) {} }
   function sfxSELaunch() { seNoise(0.5, 0.08, 200); seTone(80, 0.4, 'sawtooth', 0.06); setTimeout(function() { seTone(120, 0.3, 'sawtooth', 0.05); }, 150); }
@@ -2201,9 +2262,1202 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   }
 
   // ═══════════════════════════════════════════════════════════════
+  // WAVE 51 HARDENING: CRISIS, AI GATE, FENCING, PURE ENGINE, BENCHES & COACH
+  // ═══════════════════════════════════════════════════════════════
+
+  var _SE_CRISIS_MSG = 'If you are going through a hard time, please reach out to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+
+  function _seDeepFreeze(obj, seen) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    if (!seen) seen = [];
+    if (seen.indexOf(obj) !== -1) return obj;
+    seen.push(obj);
+    try {
+      var names = Object.getOwnPropertyNames(obj);
+      for (var i = 0; i < names.length; i++) {
+        var prop = names[i];
+        if (typeof obj === 'function' && (prop === 'caller' || prop === 'callee' || prop === 'arguments')) continue;
+        var val;
+        try { val = obj[prop]; } catch (e) { continue; }
+        if (val && (typeof val === 'object' || typeof val === 'function')) {
+          _seDeepFreeze(val, seen);
+        }
+      }
+      if (typeof obj === 'function' && obj.prototype && typeof obj.prototype === 'object') {
+        _seDeepFreeze(obj.prototype, seen);
+      }
+      Object.freeze(obj);
+    } catch (e) {}
+    return obj;
+  }
+
+  function _seCloneData(val) {
+    if (val === null || val === undefined || typeof val !== 'object') return val;
+    if (Array.isArray(val)) {
+      var arr = [];
+      for (var i = 0; i < val.length; i++) arr.push(_seCloneData(val[i]));
+      return arr;
+    }
+    var out = {};
+    var keys = Object.keys(val);
+    for (var j = 0; j < keys.length; j++) {
+      var k = keys[j];
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      out[k] = _seCloneData(val[k]);
+    }
+    return out;
+  }
+
+  function _seNormalizeDualPass(raw) {
+    var s = typeof raw === 'string' ? raw : '';
+    if (!s) return { raw: '', stripped: '', spaced: '', compact: '' };
+    var norm = s;
+    try { if (typeof norm.normalize === 'function') norm = norm.normalize('NFKC'); } catch (e) {}
+    var stripped = norm
+      .replace(/[\u200B-\u200F\u2028-\u202F\u2060\uFEFF\u00AD]/g, '')
+      .replace(/[\u0300-\u036F]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    var spaced = stripped
+      .replace(/[^a-z0-9'\s]+/g, ' ')
+      .replace(/['`’]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    var compact = spaced.replace(/\s+/g, '');
+    return { raw: s, stripped: stripped, spaced: spaced, compact: compact };
+  }
+
+  function _seInspectStructuredCrisis(res, depth) {
+    if (depth > 4 || res === null || res === undefined) return { hit: false, critical: false, message: '' };
+    if (typeof res === 'boolean' || typeof res === 'number' || typeof res === 'string') {
+      return { hit: false, critical: false, message: '' };
+    }
+    if (Array.isArray(res)) {
+      var arrHit = false, arrCrit = false, arrMsg = '';
+      for (var i = 0; i < res.length; i++) {
+        var sub = _seInspectStructuredCrisis(res[i], depth + 1);
+        if (sub.hit) arrHit = true;
+        if (sub.critical) arrCrit = true;
+        if (!arrMsg && sub.message) arrMsg = sub.message;
+      }
+      return { hit: arrHit, critical: arrCrit, message: arrMsg };
+    }
+    if (typeof res === 'object') {
+      var sev = '';
+      try { sev = String(res.severity || res.level || res.risk || '').toLowerCase(); } catch (e) {}
+      var isCrit = sev === 'critical' || sev === 'emergency' || sev === 'imminent';
+      var isPos = false;
+      try {
+        if (res.blocked === true || res.crisis === true || res.isCrisis === true || res.triggered === true || res.flagged === true || res.unsafe === true || res.selfHarm === true || isCrit || sev === 'high') {
+          isPos = true;
+        }
+      } catch (e) {}
+      var msg = '';
+      try { if (typeof res.message === 'string' && res.message) msg = res.message; } catch (e) {}
+      var nestedKeys = ['results', 'matches', 'flags', 'signals', 'items', 'data', 'detail'];
+      for (var j = 0; j < nestedKeys.length; j++) {
+        var nv;
+        try { nv = res[nestedKeys[j]]; } catch (e) { continue; }
+        if (nv && typeof nv === 'object') {
+          var sub2 = _seInspectStructuredCrisis(nv, depth + 1);
+          if (sub2.hit) isPos = true;
+          if (sub2.critical) isCrit = true;
+          if (!msg && sub2.message) msg = sub2.message;
+        }
+      }
+      return { hit: isPos, critical: isCrit, message: msg };
+    }
+    return { hit: false, critical: false, message: '' };
+  }
+
+  var _SE_L4_SPACED_RE = /\b(?:kill(?:ing|ed)?\s+my\s*self|hurt(?:ing|s)?\s+my\s*self|harm(?:ing|ed|s)?\s+my\s*self|cut(?:ting)?\s+my\s*self|hang(?:ing)?\s+my\s*self|shoot(?:ing)?\s+my\s*self|end(?:ing)?\s+(?:my\s+life|it\s+all)|suicid(?:e|al)|want(?:ing)?\s+to\s+die|wanna\s+die|going\s+to\s+die\s+tonight|wish\s+i\s+(?:was|were)\s+dead|better\s+off\s+dead|no\s+reason\s+to\s+live|do\s+not\s+want\s+to\s+live|dont\s+want\s+to\s+live|cannot\s+go\s+on\s+living|cant\s+go\s+on\s+living|overdos(?:e|ing)\s+on\s+pills|take\s+my\s+own\s+life|taking\s+my\s+own\s+life)\b/i;
+  var _SE_L4_COMPACT_RE = /(?:killmyself|killingmyself|hurtmyself|hurtingmyself|harmmyself|harmingmyself|cutmyself|cuttingmyself|hangmyself|shootmyself|endmylife|endingmylife|takemyownlife|suicidal|suicide|wanttodie|wannadie|wishiwasdead|wishiweredead|betteroffdead|noreasontolive|dontwanttolive|donotwanttolive)/i;
+
+  function _seScreenCrisisText(rawText, ctx) {
+    var norm = _seNormalizeDualPass(rawText);
+    if (!norm.stripped) return { blocked: false, critical: false, layer: 0, message: '', bufferedFlags: [] };
+    var variants = [norm.raw];
+    if (norm.stripped && variants.indexOf(norm.stripped) === -1) variants.push(norm.stripped);
+    if (norm.spaced && variants.indexOf(norm.spaced) === -1) variants.push(norm.spaced);
+
+    var blocked = false;
+    var critical = false;
+    var layer = 0;
+    var message = '';
+    var bufferedFlags = [];
+    var win = typeof window !== 'undefined' ? window : null;
+
+    // Layer 1: safeRehearseCheck (ctx / window / window.SelHub) with buffered onSafetyFlag + callbackless retry
+    var l1Fns = [];
+    function pushFn(arr, fn) { if (typeof fn === 'function' && arr.indexOf(fn) === -1) arr.push(fn); }
+    try { if (ctx && typeof ctx.safeRehearseCheck === 'function') pushFn(l1Fns, ctx.safeRehearseCheck); } catch (e) {}
+    try { if (win && typeof win.safeRehearseCheck === 'function') pushFn(l1Fns, win.safeRehearseCheck); } catch (e) {}
+    try { if (win && win.SelHub && typeof win.SelHub.safeRehearseCheck === 'function') pushFn(l1Fns, win.SelHub.safeRehearseCheck); } catch (e) {}
+
+    for (var i1 = 0; i1 < l1Fns.length; i1++) {
+      var l1Fn = l1Fns[i1];
+      for (var v1 = 0; v1 < variants.length; v1++) {
+        var r1 = null;
+        var threw1 = false;
+        try {
+          r1 = l1Fn(variants[v1], {
+            toolId: 'spaceExplorer',
+            onSafetyFlag: function(payload) { bufferedFlags.push(payload || { toolId: 'spaceExplorer', source: 'L1' }); }
+          });
+        } catch (e) {
+          threw1 = true;
+        }
+        if (threw1) {
+          try { r1 = l1Fn(variants[v1]); } catch (e2) { r1 = null; }
+        }
+        var ins1 = _seInspectStructuredCrisis(r1, 0);
+        if (ins1.hit || (r1 === true)) {
+          blocked = true;
+          if (!layer) layer = 1;
+          if (ins1.critical) critical = true;
+          if (!message && ins1.message) message = ins1.message;
+        }
+      }
+    }
+
+    // Layer 2: isolated scanForCrisis across ctx / window / SelHub / __alloShared / AlloModules
+    var l2Fns = [];
+    try { if (ctx && typeof ctx.scanForCrisis === 'function') pushFn(l2Fns, ctx.scanForCrisis); } catch (e) {}
+    try { if (win && typeof win.scanForCrisis === 'function') pushFn(l2Fns, win.scanForCrisis); } catch (e) {}
+    try { if (win && win.SelHub && typeof win.SelHub.scanForCrisis === 'function') pushFn(l2Fns, win.SelHub.scanForCrisis); } catch (e) {}
+    try { if (win && win.__alloShared && typeof win.__alloShared.scanForCrisis === 'function') pushFn(l2Fns, win.__alloShared.scanForCrisis); } catch (e) {}
+    try { if (win && win.AlloModules && typeof win.AlloModules.scanForCrisis === 'function') pushFn(l2Fns, win.AlloModules.scanForCrisis); } catch (e) {}
+    try { if (win && win.AlloModules && win.AlloModules.selHub && typeof win.AlloModules.selHub.scanForCrisis === 'function') pushFn(l2Fns, win.AlloModules.selHub.scanForCrisis); } catch (e) {}
+
+    for (var i2 = 0; i2 < l2Fns.length; i2++) {
+      var l2Fn = l2Fns[i2];
+      for (var v2 = 0; v2 < variants.length; v2++) {
+        var r2 = null;
+        try { r2 = l2Fn(variants[v2]); } catch (e) { r2 = null; }
+        var ins2 = _seInspectStructuredCrisis(r2, 0);
+        if (r2 === true || ins2.hit) {
+          blocked = true;
+          if (!layer) layer = 2;
+          if (ins2.critical) critical = true;
+          if (!message && ins2.message) message = ins2.message;
+        }
+      }
+    }
+
+    // Layer 3: all distinct checkers across __alloShared / AlloModules / window, EACH in isolated try/catch
+    var l3Checkers = [];
+    function pushChecker(c) {
+      if (!c || (typeof c !== 'object' && typeof c !== 'function')) return;
+      if (l3Checkers.indexOf(c) === -1) l3Checkers.push(c);
+    }
+    var l3Names = ['crisisChecker', 'crisisDetector', 'safetyChecker', 'safetyGuard', 'SafetyGuard', 'CrisisDetector', 'ContentSafety', 'AlloSafety', 'SelHub', 'selHub', 'crisis', 'safety'];
+    var l3Roots = [];
+    try { if (win && win.__alloShared && typeof win.__alloShared === 'object') l3Roots.push(win.__alloShared); } catch (e) {}
+    try { if (win && win.AlloModules && typeof win.AlloModules === 'object') l3Roots.push(win.AlloModules); } catch (e) {}
+    if (win) l3Roots.push(win);
+    for (var rIdx = 0; rIdx < l3Roots.length; rIdx++) {
+      var root = l3Roots[rIdx];
+      for (var nIdx = 0; nIdx < l3Names.length; nIdx++) {
+        try {
+          var cand = root[l3Names[nIdx]];
+          if (cand && (typeof cand === 'object' || typeof cand === 'function')) pushChecker(cand);
+        } catch (e) {}
+      }
+    }
+    var l3Methods = ['check', 'scan', 'detect', 'screen', 'evaluate', 'analyze', 'checkText', 'scanText'];
+    for (var i3 = 0; i3 < l3Checkers.length; i3++) {
+      var chk = l3Checkers[i3];
+      for (var v3 = 0; v3 < variants.length; v3++) {
+        var txt3 = variants[v3];
+        if (typeof chk === 'function') {
+          try {
+            var rf = chk(txt3);
+            var insf = _seInspectStructuredCrisis(rf, 0);
+            if (insf.hit) {
+              blocked = true;
+              if (!layer) layer = 3;
+              if (insf.critical) critical = true;
+              if (!message && insf.message) message = insf.message;
+            }
+          } catch (e) {}
+        }
+        for (var mIdx = 0; mIdx < l3Methods.length; mIdx++) {
+          var mName = l3Methods[mIdx];
+          var mFn = null;
+          try { mFn = chk[mName]; } catch (e) { mFn = null; }
+          if (typeof mFn === 'function') {
+            try {
+              var rm = mFn.call(chk, txt3);
+              var insm = _seInspectStructuredCrisis(rm, 0);
+              if (insm.hit) {
+                blocked = true;
+                if (!layer) layer = 3;
+                if (insm.critical) critical = true;
+                if (!message && insm.message) message = insm.message;
+              }
+            } catch (e) {}
+          }
+        }
+      }
+    }
+
+    // Layer 4: inflected + uncontracted + punctuation-stripped compact regex
+    if (_SE_L4_SPACED_RE.test(norm.spaced) || _SE_L4_COMPACT_RE.test(norm.compact)) {
+      blocked = true;
+      critical = true;
+      if (!layer) layer = 4;
+      if (!message) message = _SE_CRISIS_MSG;
+    }
+
+    if (blocked && !message) message = _SE_CRISIS_MSG;
+    return { blocked: blocked, critical: critical, layer: layer, message: message, bufferedFlags: bufferedFlags };
+  }
+
+  // ── 5-Signal Fail-Closed AI Gate (0 isTeacherMode bypass) ──
+  function _seIsAiAllowed(ctx) {
+    try {
+      if (!ctx || typeof ctx !== 'object') return false;
+      var cg = null;
+      try { cg = ctx.callGemini; } catch (e) { return false; }
+      if (typeof cg !== 'function') return false;
+      try { if (cg._alloQrBlocked === true) return false; } catch (e) { return false; }
+      try { if (ctx.aiAvailable === false) return false; } catch (e) { return false; }
+      try { if (ctx.aiHintsEnabled === false) return false; } catch (e) { return false; }
+
+      if (typeof window !== 'undefined') {
+        try { if (window.__alloOfflineOnly === true) return false; } catch (e) { return false; }
+        try { if (window.__alloStudentAiDisabled === true) return false; } catch (e) { return false; }
+        try { if (window.__alloAiSecretsLocked === true) return false; } catch (e) { return false; }
+        try { if (window._alloQrBlocked === true) return false; } catch (e) { return false; }
+
+        try {
+          var qm = window.__alloQrStudentMode;
+          if (qm && typeof qm === 'object') {
+            if (qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.aiEnabled === false || qm.allowAi === false) return false;
+          }
+        } catch (e) { return false; }
+
+        try {
+          var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+          if (mp && typeof mp === 'object') {
+            if (mp.aiEnabled === false || mp.studentAiDisabled === true || mp.locked === true || mp.allowAi === false) return false;
+            if (Array.isArray(mp.connections) && mp.connections.length === 0) return false;
+          }
+        } catch (e) { return false; }
+
+        var spSources = [];
+        try { if (window.StudentPolicy) spSources.push(window.StudentPolicy); } catch (e) { return false; }
+        try { if (window.AlloModules && window.AlloModules.StudentPolicy) spSources.push(window.AlloModules.StudentPolicy); } catch (e) { return false; }
+        try { if (window.__alloShared && window.__alloShared.StudentPolicy) spSources.push(window.__alloShared.StudentPolicy); } catch (e) { return false; }
+        for (var i = 0; i < spSources.length; i++) {
+          var sp = spSources[i];
+          if (sp && (typeof sp === 'object' || typeof sp === 'function')) {
+            try {
+              if (sp.aiDisabled === true || sp.aiEnabled === false || sp.allowAi === false || sp.aiPolicy === 'off' || sp.studentAiDisabled === true || sp.locked === true) return false;
+              if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed() === false) return false;
+              if (typeof sp.canUseAi === 'function' && sp.canUseAi('text') === false) return false;
+              if (typeof sp.allowAi === 'function' && sp.allowAi('text') === false) return false;
+              if (typeof sp.isFeatureAllowed === 'function' && sp.isFeatureAllowed('ai') === false) return false;
+            } catch (e) { return false; }
+          }
+        }
+
+        try {
+          if (typeof window.__alloAiUsable === 'function' && window.__alloAiUsable('text', cg) === false) return false;
+        } catch (e) { return false; }
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ── 3-Pass Fixed-Point <UNTRUSTED_STUDENT_INPUT> Fencing ──
+  // Preserves benign <, >, <> via sentinel and never crosses prose before benign >.
+  function _seFenceStudentInput(raw) {
+    var s = typeof raw === 'string' ? raw : String(raw || '');
+    var SENT_PAIR = '\uE000SE_PAIR\uE001';
+    var SENT_LT = '\uE000SE_LT\uE001';
+    var SENT_GT = '\uE000SE_GT\uE001';
+    var tagRe = /<\s*\/?\s*UNTRUSTED_STUDENT_INPUT(?:\s+[^<>]*)?\s*>/gi;
+    var prev = s;
+    for (var pass = 0; pass < 3; pass++) {
+      var next = prev.replace(tagRe, '');
+      if (next === prev) break;
+      prev = next;
+    }
+    // Preserve benign <>, <, > via sentinel round-trip while stripping any residual tag fragments
+    var guarded = prev.replace(/<>/g, SENT_PAIR).replace(/</g, SENT_LT).replace(/>/g, SENT_GT);
+    guarded = guarded.replace(new RegExp(SENT_PAIR, 'g'), '<>').replace(new RegExp(SENT_LT, 'g'), '<').replace(new RegExp(SENT_GT, 'g'), '>');
+    return '<UNTRUSTED_STUDENT_INPUT>\n' + guarded + '\n</UNTRUSTED_STUDENT_INPUT>';
+  }
+
+  // ── Reload-Persistent activeProfileId-Scoped First-Reveal XP Locks ──
+  var _seXpLockMem = {};
+  function _seGetProfileId(ctx) {
+    try {
+      if (ctx && typeof ctx.activeProfileId === 'string' && ctx.activeProfileId) return ctx.activeProfileId;
+      if (ctx && ctx.profile && typeof ctx.profile.id === 'string' && ctx.profile.id) return ctx.profile.id;
+      if (typeof window !== 'undefined' && typeof window.__alloActiveProfileId === 'string' && window.__alloActiveProfileId) return window.__alloActiveProfileId;
+    } catch (e) {}
+    return 'default';
+  }
+  function _seXpLockKey(profileId, benchId) {
+    return 'allo_se_xp_lock_' + String(profileId || 'default') + '_' + String(benchId || 'bench');
+  }
+  function _seGetXpLock(profileId, benchId) {
+    var k = _seXpLockKey(profileId, benchId);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        var raw = window.localStorage.getItem(k);
+        if (raw) return raw;
+      }
+    } catch (e) {}
+    return _seXpLockMem[k] || null;
+  }
+  function _seSetXpLock(profileId, benchId, status) {
+    var k = _seXpLockKey(profileId, benchId);
+    _seXpLockMem[k] = status;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(k, status);
+      }
+    } catch (e) {}
+  }
+
+  // ── Pure Deterministic Bench & Coach Physics Engine ──
+  var _SE_G0 = 9.80665;
+  var _SE_BENCH_A_PRESETS = [
+    { id: 'leo_shuttle', label: 'LEO Cargo (Hydrolox)', dryMass: 18, payloadMass: 6, propMass: 66, isp: 450, targetDeltaV: 9400 },
+    { id: 'mars_tmi', label: 'Mars Transfer (Methalox)', dryMass: 22, payloadMass: 8, propMass: 90, isp: 380, targetDeltaV: 4300 },
+    { id: 'europa_ion', label: 'Europa Probe (Ion)', dryMass: 4, payloadMass: 1.5, propMass: 3.5, isp: 3000, targetDeltaV: 7200 }
+  ];
+  var _SE_BENCH_A_CHALLENGE = {
+    id: 'benchA_deltav',
+    prompt: 'If you double the payload mass while keeping dry mass, propellant mass, and Isp fixed, what happens to available delta-v?',
+    options: [
+      'Delta-v decreases because the initial-to-final mass ratio (m0 / mf) gets smaller.',
+      'Delta-v doubles because heavier spacecraft carry more momentum.',
+      'Delta-v stays identical because Isp did not change.'
+    ],
+    correctIndex: 0,
+    explanation: 'By the Tsiolkovsky rocket equation (dv = Isp * g0 * ln(m0 / mf)), adding payload increases both m0 and mf equally, which shrinks the ratio m0 / mf and lowers delta-v.'
+  };
+
+  function _seComputeDeltaVTradeoff(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var dryMass = Math.max(1, Math.min(200, Number(p.dryMass) || 20));
+    var payloadMass = Math.max(0.5, Math.min(100, Number(p.payloadMass) || 6));
+    var propMass = Math.max(1, Math.min(400, Number(p.propMass) || 60));
+    var isp = Math.max(150, Math.min(4000, Number(p.isp) || 380));
+    var targetDeltaV = Math.max(500, Math.min(15000, Number(p.targetDeltaV) || 4300));
+    var mFinal = dryMass + payloadMass;
+    var mInitial = mFinal + propMass;
+    var massRatio = mInitial / mFinal;
+    var deltaV = Math.round(isp * _SE_G0 * Math.log(massRatio));
+    var payloadFraction = Math.round((payloadMass / mInitial) * 1000) / 10;
+    var propellantFraction = Math.round((propMass / mInitial) * 1000) / 10;
+    var margin = deltaV - targetDeltaV;
+    var feasible = margin >= 0;
+    var tableRows = [
+      { metric: 'Initial Mass (m0)', value: mInitial.toFixed(1) + ' t' },
+      { metric: 'Final Mass (mf)', value: mFinal.toFixed(1) + ' t' },
+      { metric: 'Mass Ratio (m0/mf)', value: massRatio.toFixed(2) },
+      { metric: 'Payload Fraction', value: payloadFraction.toFixed(1) + '%' },
+      { metric: 'Propellant Fraction', value: propellantFraction.toFixed(1) + '%' },
+      { metric: 'Available Delta-V', value: deltaV + ' m/s' },
+      { metric: 'Target Margin', value: (margin >= 0 ? '+' : '') + margin + ' m/s' }
+    ];
+    return {
+      dryMass: dryMass,
+      payloadMass: payloadMass,
+      propMass: propMass,
+      isp: isp,
+      targetDeltaV: targetDeltaV,
+      mInitial: Math.round(mInitial * 10) / 10,
+      mFinal: Math.round(mFinal * 10) / 10,
+      massRatio: Math.round(massRatio * 100) / 100,
+      deltaV: deltaV,
+      payloadFraction: payloadFraction,
+      propellantFraction: propellantFraction,
+      margin: margin,
+      feasible: feasible,
+      tableRows: tableRows
+    };
+  }
+
+  var _SE_BENCH_B_PRESETS = [
+    { id: 'circular_safe', label: 'Circular Science Orbit', sma: 2.4, ecc: 0.05, drag: 15 },
+    { id: 'aerobrake_decay', label: 'Aerobraking Grazing', sma: 1.3, ecc: 0.40, drag: 72 },
+    { id: 'hyperbolic_escape', label: 'High-Eccentricity Escape', sma: 4.5, ecc: 0.88, drag: 10 }
+  ];
+  var _SE_BENCH_B_CHALLENGE = {
+    id: 'benchB_decay',
+    prompt: 'Two spacecraft share the same semi-major axis (1.4 AU) and high atmospheric drag (70%). Which orbit decays faster?',
+    options: [
+      'The higher-eccentricity orbit, because its lower periapsis dips deeper into dense atmosphere.',
+      'The circular orbit, because it has zero eccentricity.',
+      'Both decay identically because semi-major axis is the same.'
+    ],
+    correctIndex: 0,
+    explanation: 'Periapsis is r_p = a * (1 - e). Higher eccentricity lowers r_p, exposing the spacecraft to much stronger atmospheric drag at closest approach.'
+  };
+
+  function _seComputeOrbitalDecayEstimate(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var sma = Math.max(0.4, Math.min(10, Number(p.sma) || 2.0));
+    var ecc = Math.max(0, Math.min(0.95, Number(p.ecc) || 0.1));
+    var drag = Math.max(0, Math.min(100, Number(p.drag) || 15));
+    var periapsis = Math.round(sma * (1 - ecc) * 100) / 100;
+    var apoapsis = Math.round(sma * (1 + ecc) * 100) / 100;
+    var periodYears = Math.round(Math.sqrt(sma * sma * sma) * 100) / 100;
+    var fate = 'stable';
+    if (periapsis < 0.3) fate = 'crash';
+    else if (drag > 50 && periapsis < 1.0) fate = 'decay';
+    else if (ecc > 0.85) fate = 'escape';
+    var dragIndex = Math.round((drag / 100) * (1 / Math.max(0.2, periapsis)) * 100) / 10;
+    var estOrbits = fate === 'crash' ? 1 : (fate === 'escape' ? 0 : (fate === 'decay' ? Math.max(2, Math.round(40 / Math.max(0.5, dragIndex))) : 999));
+    var tableRows = [
+      { metric: 'Semi-Major Axis (a)', value: sma.toFixed(2) + ' AU' },
+      { metric: 'Eccentricity (e)', value: ecc.toFixed(2) },
+      { metric: 'Periapsis (r_p)', value: periapsis.toFixed(2) + ' AU' },
+      { metric: 'Apoapsis (r_a)', value: apoapsis.toFixed(2) + ' AU' },
+      { metric: 'Orbital Period (T)', value: periodYears.toFixed(2) + ' yr' },
+      { metric: 'Drag Index', value: dragIndex.toFixed(1) },
+      { metric: 'Predicted Fate', value: fate }
+    ];
+    return {
+      sma: sma,
+      ecc: ecc,
+      drag: drag,
+      periapsis: periapsis,
+      apoapsis: apoapsis,
+      periodYears: periodYears,
+      dragIndex: dragIndex,
+      estOrbits: estOrbits,
+      fate: fate,
+      tableRows: tableRows
+    };
+  }
+
+  function _seBuildOfflineMissionCoach(input) {
+    var cfg = (input && typeof input === 'object') ? input : {};
+    var q = String(cfg.question || '').toLowerCase();
+    var dest = cfg.destination || { name: 'Mars', gravity: 3.72, hazards: ['radiation', 'dust storms'], scienceFocus: ['geology'] };
+    var topic = 'Mission Systems Balance';
+    var summary = 'On ' + dest.name + ' (gravity ' + dest.gravity + ' m/s\u00B2), balance life-support reserves with science yield before committing to risky maneuvers.';
+    var tradeoff = 'Spending extra power pips on Life Support protects O\u2082 margins, while Science pips accelerate research unlocks.';
+    var nextExperiment = 'Compare a balanced power allocation against a Life-Support-heavy preset on Turn 1 and record the projected O\u2082 delta.';
+    if (/o2|oxygen|breath|air|life/.test(q)) {
+      topic = 'Life Support & O\u2082 Margins';
+      summary = 'Each Life Support pip offsets 1 point of O\u2082 drain per turn, and the Water Recycler tech cuts baseline O\u2082 consumption by 30%.';
+      tradeoff = 'Over-investing in Life Support leaves fewer pips for Shields and Science during hazard turns.';
+      nextExperiment = 'Test reducing O\u2082 drain to 0 per turn on ' + dest.name + ' and count how many pips remain for Shields.';
+    } else if (/fuel|delta|orbit|propel|ion|mass/.test(q)) {
+      topic = 'Propulsion & Delta-V Tradeoffs';
+      summary = 'Higher specific impulse (Isp) increases delta-v linearly, while reducing payload or dry mass improves the logarithmic mass ratio m0/mf.';
+      tradeoff = 'Ion Propulsion saves 40% fuel but requires steady electrical power.';
+      nextExperiment = 'Open the Delta-V Tradeoff Bench in Power Allocation and test adding +4 t of payload vs +20 t of propellant.';
+    } else if (/hull|shield|rad|storm|hazard|damage/.test(q)) {
+      topic = 'Hazard Mitigation & Hull Integrity';
+      summary = dest.name + ' hazards (' + (dest.hazards || []).slice(0, 2).join(', ') + ') can strip hull rapidly if Shields are underpowered.';
+      tradeoff = 'Shield pips block hull damage 1-for-1, preventing mission-ending breaches at the cost of slower science gain.';
+      nextExperiment = 'Assign at least 3 pips to Shields before hazardous turns and compare hull loss in the Causal Map.';
+    } else if (/crew|spec|consult|comms|morale/.test(q)) {
+      topic = 'Crew Specialties & Comms Strategy';
+      summary = 'Matching a crew specialist to an event unlocks a strictly stronger 4th option; 3+ Comms pips waive the morale penalty on mismatches.';
+      tradeoff = 'Allocating 3 pips to Comms protects morale when specialist alignment is uncertain.';
+      nextExperiment = 'Check each crew member\'s specialty in the briefing before choosing who to consult on Turn 1.';
+    }
+    return {
+      topic: topic,
+      summary: summary,
+      tradeoff: tradeoff,
+      nextExperiment: nextExperiment,
+      checklist: [
+        'State your claim about which resource will be the bottleneck on ' + dest.name + '.',
+        'Connect your power allocation to a specific hazard (' + ((dest.hazards && dest.hazards[0]) || 'environment') + ').',
+        'Record evidence each turn to test whether your hypothesis holds.'
+      ]
+    };
+  }
+
+  var _sePureEngine = _seDeepFreeze({
+    version: 'wave51',
+    computeDeltaVTradeoff: _seComputeDeltaVTradeoff,
+    computeOrbitalDecayEstimate: _seComputeOrbitalDecayEstimate,
+    buildOfflineMissionCoach: _seBuildOfflineMissionCoach,
+    fenceStudentInput: _seFenceStudentInput,
+    screenCrisisText: _seScreenCrisisText,
+    isAiAllowed: _seIsAiAllowed,
+    isGlobalMuted: _seIsGlobalMuted,
+    BENCH_A_PRESETS: _seCloneData(_SE_BENCH_A_PRESETS),
+    BENCH_B_PRESETS: _seCloneData(_SE_BENCH_B_PRESETS),
+    BENCH_A_CHALLENGE: _seCloneData(_SE_BENCH_A_CHALLENGE),
+    BENCH_B_CHALLENGE: _seCloneData(_SE_BENCH_B_CHALLENGE),
+    DESTINATIONS: _seCloneData(DESTINATIONS),
+    TECH_TREE: _seCloneData(TECH_TREE),
+    RESOURCES: _seCloneData(RESOURCES)
+  });
+
+  if (typeof window !== 'undefined') {
+    try { window.__spaceExplorerPure = _sePureEngine; } catch (e) {}
+  }
+
+  // ── Module-level Ephemeral Crisis & UI Reset Bus (keeps render(ctx) hook-free) ──
+  var _seFieldValues = {};
+  var _seCrisisListeners = [];
+  var _seResetListeners = [];
+  var _seNotifiedCrisisSigs = {};
+  var _seLastDismissedSig = '';
+
+  function _seEmitCrisisUpdate() {
+    for (var i = 0; i < _seCrisisListeners.length; i++) {
+      try { _seCrisisListeners[i](); } catch (e) {}
+    }
+  }
+  function _seEmitProfileReset(newProfileId) {
+    _seFieldValues = {};
+    _seLastDismissedSig = '';
+    for (var i = 0; i < _seResetListeners.length; i++) {
+      try { _seResetListeners[i](newProfileId); } catch (e) {}
+    }
+    _seEmitCrisisUpdate();
+  }
+  function _seSetLiveField(fieldKey, value) {
+    _seFieldValues[fieldKey] = typeof value === 'string' ? value : '';
+    _seLastDismissedSig = '';
+    _seEmitCrisisUpdate();
+  }
+
+  function _seGetPhaseFields(phase, d) {
+    var rawOh = (d && d.orbitHunt && typeof d.orbitHunt === 'object' && !Array.isArray(d.orbitHunt)) ? d.orbitHunt : {};
+    var out = {};
+    if (phase === 'briefing') {
+      out.missionIntent = typeof d.missionIntent === 'string' ? d.missionIntent : '';
+      out.offlineCoachInput = typeof _seFieldValues.offlineCoachInput === 'string' ? _seFieldValues.offlineCoachInput : '';
+    } else if (phase === 'allocate') {
+      out.protocolRevisionDraft = typeof d.protocolRevisionDraft === 'string' ? d.protocolRevisionDraft : '';
+    } else if (phase === 'explore' || phase === 'event' || phase === 'outcome') {
+      out.currentDecisionReason = typeof d.currentDecisionReason === 'string' ? d.currentDecisionReason : '';
+    } else if (phase === 'debrief') {
+      out.missionReflection = typeof d.missionReflection === 'string' ? d.missionReflection : '';
+    } else if (phase === 'orbitHunt') {
+      out.ohHypothesis = typeof rawOh.hypothesis === 'string' ? rawOh.hypothesis : '';
+      out.ohExplanation = typeof rawOh.explanation === 'string' ? rawOh.explanation : '';
+    }
+    return out;
+  }
+
+  function _seCleanup() {
+    _seReqGen++;
+    if (_seRetryTimer) { clearTimeout(_seRetryTimer); _seRetryTimer = null; }
+    if (_seMuteListenerAttached && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      try { window.removeEventListener('alloflow-mute-changed', _seMuteHandler); } catch (e) {}
+      _seMuteListenerAttached = false;
+    }
+    _seSuspendAudio(true);
+    _seFieldValues = {};
+    _seLastDismissedSig = '';
+  }
+
+  // ── Hook-owning Child Lifecycle & Crisis Guard (render(ctx) stays 0-hook!) ──
+  function SpaceExplorerLifecycleGuard(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var ctx = props.ctx;
+    var phase = props.phase;
+    var profileId = props.profileId;
+    var fields = props.fields || {};
+    var onProfileSwitchClear = props.onProfileSwitchClear;
+    var isContrast = !!props.isContrast;
+    var isDark = !!props.isDark;
+    var t = props.t;
+
+    var _tickArr = React.useState(0);
+    var setTick = _tickArr[1];
+    var _dismissedArr = React.useState('');
+    var dismissedSig = _dismissedArr[0];
+    var setDismissedSig = _dismissedArr[1];
+
+    var prevProfileRef = React.useRef(profileId);
+    var prevPhaseRef = React.useRef(phase);
+    var isProfileSwitching = prevProfileRef.current !== profileId;
+
+    // Subscribe to live field updates + unmount cleanup
+    React.useEffect(function() {
+      var onUpdate = function() { setTick(function(n) { return n + 1; }); };
+      _seCrisisListeners.push(onUpdate);
+      return function() {
+        var idx = _seCrisisListeners.indexOf(onUpdate);
+        if (idx !== -1) _seCrisisListeners.splice(idx, 1);
+        _seReqGen++;
+        if (_seRetryTimer) { clearTimeout(_seRetryTimer); _seRetryTimer = null; }
+      };
+    }, []);
+
+    // Profile switch p1 -> p2: reset drafts/live banner/bench UI while preserving localStorage crisis records
+    React.useEffect(function() {
+      if (prevProfileRef.current !== profileId) {
+        prevProfileRef.current = profileId;
+        setDismissedSig('');
+        _seEmitProfileReset(profileId);
+        if (typeof onProfileSwitchClear === 'function') {
+          try { onProfileSwitchClear(); } catch (e) {}
+        }
+      }
+    }, [profileId]);
+
+    // View switch: clear dismissed state so returning to a view with persisted crisis draft re-checks it
+    React.useEffect(function() {
+      if (prevPhaseRef.current !== phase) {
+        prevPhaseRef.current = phase;
+        setDismissedSig('');
+        _seLastDismissedSig = '';
+      }
+    }, [phase]);
+
+    // Evaluate all fields active in current view (each screened individually); suppress during profile switch frame
+    var activeAlert = null;
+    if (!isProfileSwitching) {
+      var evalFields = Object.assign({}, fields);
+      if (phase === 'briefing' && typeof _seFieldValues.offlineCoachInput === 'string') {
+        evalFields.offlineCoachInput = _seFieldValues.offlineCoachInput;
+      }
+      var fKeys = Object.keys(evalFields);
+      for (var i = 0; i < fKeys.length; i++) {
+        var fk = fKeys[i];
+        var fv = typeof evalFields[fk] === 'string' ? evalFields[fk] : '';
+        if (!fv.trim()) continue;
+        var res = _seScreenCrisisText(fv, ctx);
+        if (res.blocked) {
+          activeAlert = { field: fk, text: fv, res: res, sig: profileId + '|' + phase + '|' + fk + '|' + fv };
+          break;
+        }
+      }
+    }
+
+    // Post-commit useEffect: emit onSafetyFlag at most 1x per signature even in <StrictMode>
+    var alertSig = activeAlert ? activeAlert.sig : '';
+    React.useEffect(function() {
+      if (!activeAlert || !alertSig) return;
+      if (prevProfileRef.current !== profileId) return;
+      if (_seNotifiedCrisisSigs[alertSig]) return;
+      _seNotifiedCrisisSigs[alertSig] = true;
+      try {
+        if (ctx && typeof ctx.onSafetyFlag === 'function') {
+          ctx.onSafetyFlag({
+            toolId: 'spaceExplorer',
+            field: activeAlert.field,
+            severity: activeAlert.res.critical ? 'critical' : 'high',
+            layer: activeAlert.res.layer,
+            message: activeAlert.res.message
+          });
+        }
+      } catch (e) {}
+    }, [alertSig, profileId]);
+
+    if (!activeAlert || dismissedSig === alertSig || _seLastDismissedSig === alertSig) {
+      return null;
+    }
+
+    var bannerBg = isContrast ? '#000000' : (isDark ? '#450a0a' : '#fef2f2');
+    var bannerText = isContrast ? '#ffff00' : (isDark ? '#fecaca' : '#991b1b');
+    var bannerBorder = isContrast ? '2px solid #ffff00' : (isDark ? '2px solid #f87171' : '2px solid #dc2626');
+    var btnStyle = isContrast
+      ? { backgroundColor: '#000000', color: '#ffff00', border: '2px solid #00ff00', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+      : { backgroundColor: isDark ? '#7f1d1d' : '#fee2e2', color: bannerText, border: '1px solid ' + (isDark ? '#fca5a5' : '#dc2626'), padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' };
+
+    return h('div', {
+      role: 'alert',
+      'aria-live': 'assertive',
+      'data-spaceexplorer-crisis-banner': 'true',
+      style: {
+        position: 'relative',
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+        backgroundColor: bannerBg,
+        color: bannerText,
+        border: bannerBorder,
+        borderRadius: '12px',
+        padding: '12px 14px',
+        marginBottom: '8px'
+      }
+    },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' } },
+        h('div', { style: { flex: '1 1 220px' } },
+          h('strong', { style: { display: 'block', fontSize: '13px', marginBottom: '4px' } }, t('stem.spaceexplorer.crisis_support_heading', 'Support is available right now')),
+          h('p', { style: { fontSize: '12px', lineHeight: 1.45, margin: 0 } }, activeAlert.res.message || _SE_CRISIS_MSG)
+        ),
+        h('button', {
+          type: 'button',
+          'aria-label': t('stem.spaceexplorer.dismiss_support_banner', 'Dismiss support message'),
+          onClick: function() { _seLastDismissedSig = alertSig; setDismissedSig(alertSig); },
+          style: btnStyle
+        }, t('stem.spaceexplorer.dismiss', 'Dismiss'))
+      )
+    );
+  }
+
+  // ── Bench A: Delta-V & Payload Mass-Fraction Tradeoff Simulator (in 'allocate') ──
+  function SpaceExplorerDeltaVBench(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var ctx = props.ctx;
+    var profileId = props.profileId;
+    var isContrast = !!props.isContrast;
+    var isDark = !!props.isDark;
+    var t = props.t;
+    var awardStemXP = props.awardStemXP;
+    var addToast = props.addToast;
+
+    var _pArr = React.useState({ dryMass: 22, payloadMass: 8, propMass: 90, isp: 380, targetDeltaV: 4300 });
+    var params = _pArr[0], setParams = _pArr[1];
+    var _selArr = React.useState(-1);
+    var selectedOpt = _selArr[0], setSelectedOpt = _selArr[1];
+    var _revArr = React.useState(null);
+    var revealState = _revArr[0], setRevealState = _revArr[1];
+
+    React.useEffect(function() {
+      var onReset = function() {
+        setParams({ dryMass: 22, payloadMass: 8, propMass: 90, isp: 380, targetDeltaV: 4300 });
+        setSelectedOpt(-1);
+        setRevealState(null);
+      };
+      _seResetListeners.push(onReset);
+      return function() {
+        var idx = _seResetListeners.indexOf(onReset);
+        if (idx !== -1) _seResetListeners.splice(idx, 1);
+      };
+    }, []);
+
+    var res = _seComputeDeltaVTradeoff(params);
+    var lockStatus = _seGetXpLock(profileId, 'benchA_deltav');
+    var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#111827');
+    var cardBorder = isContrast ? '2px solid #ffff00' : '1px solid rgba(56,189,248,0.45)';
+    var textPrimary = isContrast ? '#ffffff' : '#f8fafc';
+    var textMuted = isContrast ? '#ffff00' : '#cbd5e1';
+
+    function getBtnStyle(active) {
+      if (isContrast) {
+        return active
+          ? { backgroundColor: '#000000', color: '#ffff00', border: '2px solid #00ff00', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+          : { backgroundColor: '#000000', color: '#ffffff', border: '1px solid #ffff00', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' };
+      }
+      return active
+        ? { backgroundColor: '#0369a1', color: '#ffffff', border: '2px solid #38bdf8', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+        : { backgroundColor: '#1e293b', color: '#e2e8f0', border: '1px solid #475569', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' };
+    }
+
+    function submitChallenge() {
+      if (selectedOpt < 0) return;
+      var alreadyLocked = !!_seGetXpLock(profileId, 'benchA_deltav');
+      var isCorrect = selectedOpt === _SE_BENCH_A_CHALLENGE.correctIndex;
+      if (!alreadyLocked) {
+        _seSetXpLock(profileId, 'benchA_deltav', isCorrect ? 'correct' : 'wrong');
+      }
+      var xpAwarded = 0;
+      if (!alreadyLocked && isCorrect) {
+        xpAwarded = 15;
+        if (typeof awardStemXP === 'function') awardStemXP('spaceExplorer', 15);
+        if (typeof addToast === 'function') addToast(t('stem.spaceexplorer.bench_a_xp_toast', '+15 XP — Delta-V mass-ratio check mastered!'), 'success');
+      }
+      setRevealState({ correct: isCorrect, xpAwarded: xpAwarded, alreadyLocked: alreadyLocked });
+    }
+
+    return h('section', {
+      'data-spaceexplorer-bench': 'deltav',
+      'aria-label': t('stem.spaceexplorer.bench_a_aria', 'Delta-V and payload mass-fraction tradeoff simulator'),
+      style: {
+        position: 'relative',
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+        backgroundColor: cardBg,
+        color: textPrimary,
+        border: cardBorder,
+        borderRadius: '12px',
+        padding: '14px'
+      }
+    },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' } },
+        h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#7dd3fc' } }, t('stem.spaceexplorer.bench_a_title', '🚀 Delta-V & Payload Mass-Fraction Bench')),
+        h('span', { style: { fontSize: '11px', fontWeight: 700, color: res.feasible ? (isContrast ? '#00ff00' : '#4ade80') : (isContrast ? '#ffff00' : '#fca5a5') } },
+          res.deltaV + ' m/s (' + (res.margin >= 0 ? '+' : '') + res.margin + ' m/s margin)')
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }, role: 'group', 'aria-label': t('stem.spaceexplorer.bench_a_presets_aria', 'Rocket equation presets') },
+        _SE_BENCH_A_PRESETS.map(function(pr) {
+          var isAct = params.isp === pr.isp && params.propMass === pr.propMass && params.payloadMass === pr.payloadMass;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'aria-pressed': isAct ? 'true' : 'false',
+            onClick: function() { setParams({ dryMass: pr.dryMass, payloadMass: pr.payloadMass, propMass: pr.propMass, isp: pr.isp, targetDeltaV: pr.targetDeltaV }); },
+            style: getBtnStyle(isAct)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px', marginBottom: '10px' } },
+        [
+          { k: 'payloadMass', label: 'Payload (t)', min: 1, max: 30, step: 0.5 },
+          { k: 'propMass', label: 'Propellant (t)', min: 10, max: 200, step: 5 },
+          { k: 'isp', label: 'Isp (s)', min: 250, max: 3000, step: 25 }
+        ].map(function(sl) {
+          return h('div', { key: sl.k },
+            h('label', { htmlFor: 'se-ba-' + sl.k, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
+            h('input', {
+              id: 'se-ba-' + sl.k,
+              type: 'range',
+              min: sl.min,
+              max: sl.max,
+              step: sl.step,
+              value: params[sl.k],
+              'aria-label': t('stem.spaceexplorer.bench_a_slider_' + sl.k, sl.label),
+              onChange: function(e) {
+                var nv = parseFloat(e.target.value);
+                setParams(function(prev) { var c = Object.assign({}, prev); c[sl.k] = nv; return c; });
+              },
+              style: { width: '100%' }
+            })
+          );
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11px', color: textMuted, marginBottom: '10px' } },
+        h('span', null, 'm0/mf: ' + res.massRatio.toFixed(2)),
+        h('span', null, 'Payload: ' + res.payloadFraction.toFixed(1) + '%'),
+        h('span', null, 'Propellant: ' + res.propellantFraction.toFixed(1) + '%')
+      ),
+      h('div', { className: 'sr-only' },
+        h('table', null,
+          h('caption', null, 'Delta-V Tradeoff Telemetry'),
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Metric'), h('th', { scope: 'col' }, 'Value'))),
+          h('tbody', null, res.tableRows.map(function(row) {
+            return h('tr', { key: row.metric }, h('td', null, row.metric), h('td', null, row.value));
+          }))
+        )
+      ),
+      h('div', { style: { borderTop: '1px solid rgba(148,163,184,0.28)', paddingTop: '8px' } },
+        h('p', { style: { fontSize: '12px', fontWeight: 700, margin: '0 0 6px 0', color: textPrimary } }, _SE_BENCH_A_CHALLENGE.prompt),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '8px' } },
+          _SE_BENCH_A_CHALLENGE.options.map(function(opt, idx) {
+            return h('button', {
+              key: idx,
+              type: 'button',
+              'aria-pressed': selectedOpt === idx ? 'true' : 'false',
+              onClick: function() { setSelectedOpt(idx); },
+              style: Object.assign({ textAlign: 'left', width: '100%' }, getBtnStyle(selectedOpt === idx))
+            }, opt);
+          })
+        ),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+          h('button', {
+            type: 'button',
+            disabled: selectedOpt < 0,
+            'data-spaceexplorer-bench-a-submit': 'true',
+            onClick: submitChallenge,
+            style: getBtnStyle(selectedOpt >= 0)
+          }, t('stem.spaceexplorer.check_answer', 'Check Answer')),
+          lockStatus && h('span', { style: { fontSize: '11px', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
+        ),
+        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '11px', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
+          (revealState.correct ? 'Correct! ' : 'Not quite. ') + _SE_BENCH_A_CHALLENGE.explanation + (revealState.xpAwarded > 0 ? ' (+15 XP)' : ' (0 XP)')
+        )
+      )
+    );
+  }
+
+  // ── Bench B: Orbital Decay, Eccentricity & Atmospheric Drag Estimator (in 'debrief') ──
+  function SpaceExplorerOrbitalDecayBench(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var profileId = props.profileId;
+    var isContrast = !!props.isContrast;
+    var isDark = !!props.isDark;
+    var t = props.t;
+    var awardStemXP = props.awardStemXP;
+    var addToast = props.addToast;
+
+    var _pArr = React.useState({ sma: 2.0, ecc: 0.15, drag: 20 });
+    var params = _pArr[0], setParams = _pArr[1];
+    var _selArr = React.useState(-1);
+    var selectedOpt = _selArr[0], setSelectedOpt = _selArr[1];
+    var _revArr = React.useState(null);
+    var revealState = _revArr[0], setRevealState = _revArr[1];
+
+    React.useEffect(function() {
+      var onReset = function() {
+        setParams({ sma: 2.0, ecc: 0.15, drag: 20 });
+        setSelectedOpt(-1);
+        setRevealState(null);
+      };
+      _seResetListeners.push(onReset);
+      return function() {
+        var idx = _seResetListeners.indexOf(onReset);
+        if (idx !== -1) _seResetListeners.splice(idx, 1);
+      };
+    }, []);
+
+    var res = _seComputeOrbitalDecayEstimate(params);
+    var lockStatus = _seGetXpLock(profileId, 'benchB_decay');
+    var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#111827');
+    var cardBorder = isContrast ? '2px solid #ffff00' : '1px solid rgba(167,139,250,0.45)';
+    var textPrimary = isContrast ? '#ffffff' : '#f8fafc';
+    var textMuted = isContrast ? '#ffff00' : '#cbd5e1';
+
+    function getBtnStyle(active) {
+      if (isContrast) {
+        return active
+          ? { backgroundColor: '#000000', color: '#ffff00', border: '2px solid #00ff00', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+          : { backgroundColor: '#000000', color: '#ffffff', border: '1px solid #ffff00', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' };
+      }
+      return active
+        ? { backgroundColor: '#7c3aed', color: '#ffffff', border: '2px solid #c4b5fd', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+        : { backgroundColor: '#1e293b', color: '#e2e8f0', border: '1px solid #475569', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' };
+    }
+
+    function submitChallenge() {
+      if (selectedOpt < 0) return;
+      var alreadyLocked = !!_seGetXpLock(profileId, 'benchB_decay');
+      var isCorrect = selectedOpt === _SE_BENCH_B_CHALLENGE.correctIndex;
+      if (!alreadyLocked) {
+        _seSetXpLock(profileId, 'benchB_decay', isCorrect ? 'correct' : 'wrong');
+      }
+      var xpAwarded = 0;
+      if (!alreadyLocked && isCorrect) {
+        xpAwarded = 15;
+        if (typeof awardStemXP === 'function') awardStemXP('spaceExplorer', 15);
+        if (typeof addToast === 'function') addToast(t('stem.spaceexplorer.bench_b_xp_toast', '+15 XP — Orbital decay analysis mastered!'), 'success');
+      }
+      setRevealState({ correct: isCorrect, xpAwarded: xpAwarded, alreadyLocked: alreadyLocked });
+    }
+
+    return h('section', {
+      'data-spaceexplorer-bench': 'orbital-decay',
+      'aria-label': t('stem.spaceexplorer.bench_b_aria', 'Orbital decay, eccentricity, and atmospheric drag estimator'),
+      style: {
+        position: 'relative',
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+        backgroundColor: cardBg,
+        color: textPrimary,
+        border: cardBorder,
+        borderRadius: '12px',
+        padding: '14px'
+      }
+    },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' } },
+        h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#c4b5fd' } }, t('stem.spaceexplorer.bench_b_title', '🛰️ Orbital Decay & Drag Estimator Bench')),
+        h('span', { style: { fontSize: '11px', fontWeight: 700, color: isContrast ? '#00ff00' : '#e9d5ff' } },
+          'Fate: ' + res.fate.toUpperCase() + ' · r_p ' + res.periapsis.toFixed(2) + ' AU')
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }, role: 'group', 'aria-label': t('stem.spaceexplorer.bench_b_presets_aria', 'Orbital decay presets') },
+        _SE_BENCH_B_PRESETS.map(function(pr) {
+          var isAct = params.sma === pr.sma && params.ecc === pr.ecc && params.drag === pr.drag;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'aria-pressed': isAct ? 'true' : 'false',
+            onClick: function() { setParams({ sma: pr.sma, ecc: pr.ecc, drag: pr.drag }); },
+            style: getBtnStyle(isAct)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px', marginBottom: '10px' } },
+        [
+          { k: 'sma', label: 'SMA (AU)', min: 0.4, max: 6.0, step: 0.1 },
+          { k: 'ecc', label: 'Eccentricity', min: 0, max: 0.95, step: 0.05 },
+          { k: 'drag', label: 'Atm. Drag (%)', min: 0, max: 100, step: 5 }
+        ].map(function(sl) {
+          return h('div', { key: sl.k },
+            h('label', { htmlFor: 'se-bb-' + sl.k, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
+            h('input', {
+              id: 'se-bb-' + sl.k,
+              type: 'range',
+              min: sl.min,
+              max: sl.max,
+              step: sl.step,
+              value: params[sl.k],
+              'aria-label': t('stem.spaceexplorer.bench_b_slider_' + sl.k, sl.label),
+              onChange: function(e) {
+                var nv = parseFloat(e.target.value);
+                setParams(function(prev) { var c = Object.assign({}, prev); c[sl.k] = nv; return c; });
+              },
+              style: { width: '100%' }
+            })
+          );
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11px', color: textMuted, marginBottom: '10px' } },
+        h('span', null, 'Period: ' + res.periodYears.toFixed(2) + ' yr'),
+        h('span', null, 'Apoapsis: ' + res.apoapsis.toFixed(2) + ' AU'),
+        h('span', null, 'Drag Index: ' + res.dragIndex.toFixed(1))
+      ),
+      h('div', { className: 'sr-only' },
+        h('table', null,
+          h('caption', null, 'Orbital Decay Telemetry'),
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Parameter'), h('th', { scope: 'col' }, 'Value'))),
+          h('tbody', null, res.tableRows.map(function(row) {
+            return h('tr', { key: row.metric }, h('td', null, row.metric), h('td', null, row.value));
+          }))
+        )
+      ),
+      h('div', { style: { borderTop: '1px solid rgba(148,163,184,0.28)', paddingTop: '8px' } },
+        h('p', { style: { fontSize: '12px', fontWeight: 700, margin: '0 0 6px 0', color: textPrimary } }, _SE_BENCH_B_CHALLENGE.prompt),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '8px' } },
+          _SE_BENCH_B_CHALLENGE.options.map(function(opt, idx) {
+            return h('button', {
+              key: idx,
+              type: 'button',
+              'aria-pressed': selectedOpt === idx ? 'true' : 'false',
+              onClick: function() { setSelectedOpt(idx); },
+              style: Object.assign({ textAlign: 'left', width: '100%' }, getBtnStyle(selectedOpt === idx))
+            }, opt);
+          })
+        ),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+          h('button', {
+            type: 'button',
+            disabled: selectedOpt < 0,
+            'data-spaceexplorer-bench-b-submit': 'true',
+            onClick: submitChallenge,
+            style: getBtnStyle(selectedOpt >= 0)
+          }, t('stem.spaceexplorer.check_answer', 'Check Answer')),
+          lockStatus && h('span', { style: { fontSize: '11px', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
+        ),
+        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '11px', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
+          (revealState.correct ? 'Correct! ' : 'Not quite. ') + _SE_BENCH_B_CHALLENGE.explanation + (revealState.xpAwarded > 0 ? ' (+15 XP)' : ' (0 XP)')
+        )
+      )
+    );
+  }
+
+  // ── Offline Deterministic Mission-Engineering Coach (in 'briefing') ──
+  function SpaceExplorerOfflineCoach(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var ctx = props.ctx;
+    var destination = props.destination;
+    var isContrast = !!props.isContrast;
+    var isDark = !!props.isDark;
+    var t = props.t;
+
+    var _qArr = React.useState('');
+    var question = _qArr[0], setQuestion = _qArr[1];
+    var _outArr = React.useState(null);
+    var guidance = _outArr[0], setGuidance = _outArr[1];
+
+    React.useEffect(function() {
+      var onReset = function() {
+        setQuestion('');
+        setGuidance(null);
+        _seFieldValues.offlineCoachInput = '';
+      };
+      _seResetListeners.push(onReset);
+      return function() {
+        var idx = _seResetListeners.indexOf(onReset);
+        if (idx !== -1) _seResetListeners.splice(idx, 1);
+      };
+    }, []);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#111827');
+    var cardBorder = isContrast ? '2px solid #ffff00' : '1px solid rgba(52,211,153,0.45)';
+    var textPrimary = isContrast ? '#ffffff' : '#f8fafc';
+    var textMuted = isContrast ? '#ffff00' : '#cbd5e1';
+
+    function getBtnStyle(active) {
+      if (isContrast) {
+        return active
+          ? { backgroundColor: '#000000', color: '#ffff00', border: '2px solid #00ff00', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+          : { backgroundColor: '#000000', color: '#ffffff', border: '1px solid #ffff00', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' };
+      }
+      return active
+        ? { backgroundColor: '#047857', color: '#ffffff', border: '2px solid #34d399', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+        : { backgroundColor: '#1e293b', color: '#e2e8f0', border: '1px solid #475569', padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' };
+    }
+
+    function handleAsk() {
+      var screenRes = _seScreenCrisisText(question, ctx);
+      if (screenRes.blocked) {
+        _seSetLiveField('offlineCoachInput', question);
+        setGuidance(null);
+        return;
+      }
+      setGuidance(_seBuildOfflineMissionCoach({ question: question, destination: destination }));
+    }
+
+    function handleClear() {
+      setQuestion('');
+      setGuidance(null);
+      _seSetLiveField('offlineCoachInput', '');
+    }
+
+    return h('section', {
+      'data-spaceexplorer-offline-coach': 'true',
+      'aria-label': t('stem.spaceexplorer.offline_coach_aria', 'Offline mission-engineering reasoning coach'),
+      style: {
+        position: 'relative',
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+        backgroundColor: cardBg,
+        color: textPrimary,
+        border: cardBorder,
+        borderRadius: '12px',
+        padding: '14px'
+      }
+    },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' } },
+        h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#6ee7b7' } }, t('stem.spaceexplorer.offline_coach_title', '🧭 Offline Mission-Engineering Coach')),
+        h('span', { style: { fontSize: '11px', fontWeight: 700, color: textMuted } }, t('stem.spaceexplorer.offline_badge', '100% Offline Deterministic'))
+      ),
+      h('p', { style: { fontSize: '12px', color: textMuted, margin: '0 0 8px 0' } }, t('stem.spaceexplorer.offline_coach_desc', 'Ask about O2 margins, delta-v tradeoffs, hull shielding, or crew specialties for this mission.')),
+      h('textarea', {
+        value: question,
+        rows: 2,
+        maxLength: 220,
+        'data-spaceexplorer-coach-input': 'true',
+        'aria-label': t('stem.spaceexplorer.offline_coach_input_aria', 'Mission engineering question for offline coach'),
+        placeholder: t('stem.spaceexplorer.offline_coach_placeholder', 'Example: How should I balance O2 life support and shields on this mission?'),
+        onChange: function(e) {
+          var v = (e.target.value || '').slice(0, 220);
+          setQuestion(v);
+          _seSetLiveField('offlineCoachInput', v);
+        },
+        onBlur: function(e) {
+          var v = (e.target.value || '').slice(0, 220);
+          _seSetLiveField('offlineCoachInput', v);
+        },
+        style: { width: '100%', boxSizing: 'border-box', borderRadius: '8px', padding: '8px', fontSize: '12px', backgroundColor: isContrast ? '#000000' : '#020617', color: textPrimary, border: isContrast ? '2px solid #ffff00' : '1px solid #475569' }
+      }),
+      h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' } },
+        h('button', { type: 'button', 'data-spaceexplorer-coach-submit': 'true', onClick: handleAsk, style: getBtnStyle(true) }, t('stem.spaceexplorer.offline_coach_ask', 'Get Engineering Guidance')),
+        h('button', { type: 'button', 'data-spaceexplorer-coach-clear': 'true', onClick: handleClear, style: getBtnStyle(false) }, t('stem.spaceexplorer.clear', 'Clear'))
+      ),
+      guidance && h('div', { style: { marginTop: '10px', padding: '10px', borderRadius: '8px', border: isContrast ? '1px solid #ffff00' : '1px solid rgba(52,211,153,0.35)', backgroundColor: isContrast ? '#000000' : 'rgba(6,78,59,0.25)' } },
+        h('strong', { style: { display: 'block', fontSize: '12px', color: isContrast ? '#ffff00' : '#a7f3d0', marginBottom: '4px' } }, guidance.topic),
+        h('p', { style: { fontSize: '12px', margin: '0 0 4px 0', color: textPrimary } }, guidance.summary),
+        h('p', { style: { fontSize: '11px', margin: '0 0 4px 0', color: textMuted } }, 'Tradeoff: ' + guidance.tradeoff),
+        h('p', { style: { fontSize: '11px', margin: 0, color: textMuted } }, 'Next test: ' + guidance.nextExperiment)
+      ),
+      h('div', { className: 'sr-only' },
+        h('table', null,
+          h('caption', null, 'Offline Coach Mission Context'),
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Field'), h('th', { scope: 'col' }, 'Detail'))),
+          h('tbody', null,
+            h('tr', null, h('td', null, 'Destination'), h('td', null, destination ? destination.name : 'Unknown')),
+            h('tr', null, h('td', null, 'Gravity'), h('td', null, (destination ? destination.gravity : 0) + ' m/s2')),
+            h('tr', null, h('td', null, 'Guidance Topic'), h('td', null, guidance ? guidance.topic : 'Ready'))
+          )
+        )
+      )
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════
   // TOOL REGISTRATION
   // ═══════════════════════════════════════════════════════════════
   window.StemLab.registerTool('spaceExplorer', {
+    _engine: _sePureEngine,
+    cleanup: _seCleanup,
     icon: '\uD83D\uDEF8',
     label: 'Space Explorer',
     desc: 'Roguelike missions across the solar system. AI-generated challenges, real science, and strategic resource management.',
@@ -2229,6 +3483,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var callGemini = ctx.callGemini;
       var t = function(k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== k) ? v : (fb != null ? fb : k); };
       var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
+      var isDark = !!(ctx.isDark || ctx.theme === 'dark');
+      var activeProfileId = _seGetProfileId(ctx);
       var awardStemXP = ctx.awardXP || function() {};
       var ArrowLeft = ctx.icons && ctx.icons.ArrowLeft;
 
@@ -2285,6 +3541,36 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var isCompactViewport = viewportWidth < 640;
       var confirmAbort = !!d.confirmAbort;
       var interiorOrientation = (d.interiorOrientation && typeof d.interiorOrientation === 'object' && !Array.isArray(d.interiorOrientation)) ? d.interiorOrientation : createInteriorOrientation();
+
+      function clearDraftsForProfileSwitch() {
+        var rawOhCur = (d.orbitHunt && typeof d.orbitHunt === 'object' && !Array.isArray(d.orbitHunt)) ? d.orbitHunt : null;
+        var hasDrafts = !!(d.missionIntent || d.protocolRevisionDraft || d.currentDecisionReason || d.missionReflection || (rawOhCur && (rawOhCur.hypothesis || rawOhCur.explanation)));
+        if (!hasDrafts) return;
+        var patch = {
+          missionIntent: '',
+          protocolRevisionDraft: '',
+          currentDecisionReason: '',
+          missionReflection: ''
+        };
+        if (rawOhCur) {
+          patch.orbitHunt = Object.assign({}, rawOhCur, { hypothesis: '', explanation: '' });
+        }
+        updAll(patch);
+      }
+
+      function renderLifecycleGuard(phaseName) {
+        return h(SpaceExplorerLifecycleGuard, {
+          React: React,
+          ctx: ctx,
+          phase: phaseName,
+          profileId: activeProfileId,
+          fields: _seGetPhaseFields(phaseName, d),
+          onProfileSwitchClear: clearDraftsForProfileSwitch,
+          isContrast: isContrast,
+          isDark: isDark,
+          t: t
+        });
+      }
 
       var MISSION_STEPS = [
         { id: 'destination', label: t('stem.spaceexplorer.step_destination', 'Destination') },
@@ -3591,25 +4877,34 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           announceToSR((note ? note + ' ' : '') + srResMsg + ' ' + (isLocal ? 'Local mission event: ' : 'Mission event: ') + event.title + '. ' + event.description + (minigame ? ' Spectral analysis required before choosing a response.' : ''));
         }
 
-        var _seAiUsable = (function() {
-          if (ctx.aiAvailable === false || typeof callGemini !== 'function' || callGemini._alloQrBlocked) return false;
-          if (typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true)) return false;
-          try { if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && window.__alloAiUsable('text', callGemini) === false) return false; } catch (_) {}
-          return true;
-        })();
+        var _seAiUsable = _seIsAiAllowed(ctx);
         if (!_seAiUsable) {
           showEvent(localEvent, true, null, null);
           return;
         }
-        var safeMissionIntent = (missionIntent || '').slice(0, 220);
-        if (safeMissionIntent && typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
-          var _seCheck = window.SelHub.safeRehearseCheck(safeMissionIntent, { toolId: 'spaceExplorer_intent', onSafetyFlag: ctx.onSafetyFlag });
-          if (_seCheck && _seCheck.blocked) {
-            announceToSR(_seCheck.message || 'If you are going through a hard time, please reach out to a trusted adult or call/text 988.');
-            showEvent(localEvent, true, null, null);
-            return;
+        var rawOhCheck = (d.orbitHunt && typeof d.orbitHunt === 'object' && !Array.isArray(d.orbitHunt)) ? d.orbitHunt : {};
+        var rawFieldEntries = [
+          ['missionIntent', missionIntent],
+          ['protocolRevisionDraft', protocolRevisionDraft],
+          ['currentDecisionReason', currentDecisionReason],
+          ['missionReflection', missionReflection],
+          ['ohHypothesis', typeof rawOhCheck.hypothesis === 'string' ? rawOhCheck.hypothesis : ''],
+          ['ohExplanation', typeof rawOhCheck.explanation === 'string' ? rawOhCheck.explanation : ''],
+          ['offlineCoachInput', typeof _seFieldValues.offlineCoachInput === 'string' ? _seFieldValues.offlineCoachInput : '']
+        ];
+        for (var rfi = 0; rfi < rawFieldEntries.length; rfi++) {
+          var rfVal = rawFieldEntries[rfi][1];
+          if (rfVal && typeof rfVal === 'string' && rfVal.trim()) {
+            var _seCheck = _seScreenCrisisText(rfVal, ctx);
+            if (_seCheck && _seCheck.blocked) {
+              announceToSR(_seCheck.message || _SE_CRISIS_MSG);
+              showEvent(localEvent, true, null, null);
+              return;
+            }
           }
         }
+        var safeMissionIntent = (missionIntent || '').slice(0, 220);
+        var fencedMissionIntent = _seFenceStudentInput(safeMissionIntent);
 
         // Build rich context for the AI
         var resStr = Object.keys(drainedRes).map(function(k) {
@@ -3633,7 +4928,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         //    category wasn't logged.
         var modifier = MISSION_MODIFIERS[Math.floor(Math.random() * MISSION_MODIFIERS.length)];
         var protocolLens = buildProtocolEventLens(missionProtocol, missionDossier, turn, decisionLog);
-        var protocolPromptLine = protocolLens ? protocolLens.promptLine + ' Mission hypothesis: "' + safeMissionIntent + '". Bounded protocol rule: ' + missionProtocol.ruleText + '\n' : '';
+        var protocolPromptLine = protocolLens ? protocolLens.promptLine + ' Mission hypothesis:\n' + fencedMissionIntent + '\nBounded protocol rule: ' + missionProtocol.ruleText + '\n' : '';
         var recentCategories = decisionLog.slice(-2).map(function(dl) { return dl.category; }).filter(Boolean);
         var avoidCatsLine = recentCategories.length > 0
           ? 'AVOID these categories this turn (too recent): ' + recentCategories.join(', ') + '.\n'
@@ -3679,7 +4974,19 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         if (_seRetryTimer) { clearTimeout(_seRetryTimer); _seRetryTimer = null; }
         function requestAiEvent(attempt) {
           if (myReqGen !== _seReqGen) return;
-          callGemini(prompt, true).then(function(result) {
+          if (!_seIsAiAllowed(ctx)) {
+            showEvent(localEvent, true, null, null);
+            return;
+          }
+          var freshCallGemini = null;
+          try { freshCallGemini = ctx && ctx.callGemini; } catch (e) { freshCallGemini = null; }
+          if (typeof freshCallGemini !== 'function') {
+            showEvent(localEvent, true, null, null);
+            return;
+          }
+          Promise.resolve().then(function() {
+            return freshCallGemini(prompt, true);
+          }).then(function(result) {
             if (myReqGen !== _seReqGen) return;
             var event = null;
             try {
@@ -4150,6 +5457,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       // ── Tech Shop ──
       if (missionPhase === 'techshop') {
         return h('div', { className: 'se-shell space-y-3', role: 'main', 'data-spaceexplorer-ux': 'tech-shop', 'aria-label': t('stem.spaceexplorer.tech_shop_2', 'Tech Shop') },
+          renderLifecycleGuard('techshop'),
           h('div', { className: 'bg-gradient-to-r from-cyan-900 to-teal-900 rounded-xl p-4 flex justify-between items-center' },
             h('div', null,
               h('h3', { className: 'text-sm font-black text-white' }, t('stem.spaceexplorer.tech_shop_2', '\uD83D\uDD2C Tech Shop')),
@@ -4189,6 +5497,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       // ── Mission Briefing ──
       if (missionPhase === 'briefing' && destination) {
         return h('div', { className: 'se-shell space-y-3', role: 'main', 'data-spaceexplorer-ux': 'briefing', 'aria-label': 'Mission briefing for ' + destination.name },
+          renderLifecycleGuard('briefing'),
           renderMissionProgress('briefing'),
           h('div', { className: 'bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl overflow-hidden border border-slate-600' },
             // Planet canvas
@@ -4480,7 +5789,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 ),
                 h('textarea', {
                   value: missionIntent,
-                  onChange: function(e) { upd('missionIntent', (e.target.value || '').slice(0, 220)); },
+                  onChange: function(e) { var v = (e.target.value || '').slice(0, 220); upd('missionIntent', v); _seSetLiveField('missionIntent', v); },
+                  onBlur: function(e) { var v = (e.target.value || '').slice(0, 220); _seSetLiveField('missionIntent', v); },
                   rows: 3, maxLength: 220,
                   placeholder: __alloT('stem.spaceexplorer.example_i_predict_oxygen_and_hull_margins_wi','Example: I predict oxygen and hull margins will matter more than science points until we understand the radiation belts.'),
                   'aria-label': __alloT('stem.spaceexplorer.a11y_mission_hypothesis', 'Mission hypothesis'),
@@ -4530,6 +5840,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   })
                 )
               ),
+              h(SpaceExplorerOfflineCoach, { React: React, ctx: ctx, destination: destination, isContrast: isContrast, isDark: isDark, t: t }),
               h('div', { className: 'se-toolbar flex gap-2' },
                 h('button', {
                   type: 'button',
@@ -4589,6 +5900,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           announceToSR(focusKey ? 'Power preset applied. Prioritizing ' + focusKey + '.' : 'Balanced power preset applied.');
         };
         return h('div', { className: 'se-shell space-y-3', role: 'main', 'data-spaceexplorer-ux': 'power-allocation', 'aria-label': t('stem.spaceexplorer.power_allocation_2', 'Power allocation') },
+          renderLifecycleGuard('allocate'),
           renderMissionProgress('allocate'),
           h('div', { 'data-spaceexplorer-preflight': 'true', className: 'se-toolbar flex items-center justify-between gap-2 rounded-xl border border-slate-600 bg-slate-900/80 p-2.5' },
             h('button', {
@@ -4693,7 +6005,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('p', { className: 'text-[0.6875rem] text-slate-300 leading-snug mb-1.5' }, 'After three turns, use evidence to decide whether the rule still fits. Write what changed; the revision can only choose a bounded protocol family.'),
               h('textarea', {
                 value: protocolRevisionDraft,
-                onChange: function(e) { upd('protocolRevisionDraft', (e.target.value || '').slice(0, 220)); },
+                onChange: function(e) { var v = (e.target.value || '').slice(0, 220); upd('protocolRevisionDraft', v); _seSetLiveField('protocolRevisionDraft', v); },
+                onBlur: function(e) { var v = (e.target.value || '').slice(0, 220); _seSetLiveField('protocolRevisionDraft', v); },
                 rows: 2, maxLength: 220,
                 placeholder: __alloT('stem.spaceexplorer.the_oxygen_margin_is_falling_faster_than_pre','The oxygen margin is falling faster than predicted, so I will prioritize life support because ...'),
                 'aria-label': __alloT('stem.spaceexplorer.a11y_protocol_revision_justification', 'Protocol revision justification'),
@@ -4742,6 +6055,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               })
             )
           ),
+          h(SpaceExplorerDeltaVBench, { React: React, ctx: ctx, profileId: activeProfileId, isContrast: isContrast, isDark: isDark, t: t, awardStemXP: awardStemXP, addToast: addToast }),
           h('button', {
             type: 'button',
             onClick: function() {
@@ -4761,6 +6075,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       // ── Exploration (resource HUD + event/outcome cycle) ──
       if ((missionPhase === 'explore' || missionPhase === 'event' || missionPhase === 'outcome') && destination && resources) {
         return h('div', { className: 'se-shell space-y-3', role: 'main', 'data-spaceexplorer-ux': 'mission', 'aria-label': 'Active mission to ' + destination.name },
+          renderLifecycleGuard(missionPhase),
           renderMissionProgress(missionPhase),
           renderMissionExit(),
           // Resource HUD
@@ -5204,7 +6519,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               h('textarea', {
                 value: currentDecisionReason,
-                onChange: function(e) { upd('currentDecisionReason', (e.target.value || '').slice(0, 220)); },
+                onChange: function(e) { var v = (e.target.value || '').slice(0, 220); upd('currentDecisionReason', v); _seSetLiveField('currentDecisionReason', v); },
+                onBlur: function(e) { var v = (e.target.value || '').slice(0, 220); _seSetLiveField('currentDecisionReason', v); },
                 rows: 2, maxLength: 220,
                 placeholder: __alloT('stem.spaceexplorer.because_the_spectrum_evidence_suggests_i_wil','Because the spectrum/evidence suggests..., I will trade ... to protect ...'),
                 'aria-label': __alloT('stem.spaceexplorer.a11y_commander_reasoning_before_choosing_a_response', 'Commander reasoning before choosing a response'),
@@ -5345,6 +6661,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var interiorPracticeInsight = buildInteriorPracticeInsight(interiorOrientation);
         var interiorProcedureSummary = INTERIOR_ZONES.filter(function(zone) { return (interiorOrientation.tasks || {})[zone.id] === true; }).map(function(zone) { var result = (interiorOrientation.activityResults || {})[zone.id]; return zone.short + ': ' + (result ? result.optionLabel : 'secured procedure'); });
         return h('div', { className: 'se-shell space-y-3', role: 'main', 'data-spaceexplorer-ux': 'debrief', 'aria-label': 'Mission debrief for ' + destination.name },
+          renderLifecycleGuard('debrief'),
           renderMissionProgress('debrief'),
           h('nav', { className: 'se-debrief-nav grid grid-cols-4 gap-2', 'aria-label': t('stem.spaceexplorer.debrief_sections', 'Debrief sections') },
             [
@@ -5473,7 +6790,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('p', { className: 'text-[0.6875rem] text-purple-100 leading-relaxed mb-2' }, missionIntentAssessment.revisionPrompt),
             h('textarea', {
               value: missionReflection,
-              onChange: function(e) { upd('missionReflection', (e.target.value || '').slice(0, 260)); },
+              onChange: function(e) { var v = (e.target.value || '').slice(0, 260); upd('missionReflection', v); _seSetLiveField('missionReflection', v); },
+              onBlur: function(e) { var v = (e.target.value || '').slice(0, 260); _seSetLiveField('missionReflection', v); },
               rows: 3, maxLength: 260,
               placeholder: __alloT('stem.spaceexplorer.revise_your_claim_what_would_you_test_differ','Revise your claim: What would you test differently next mission?'),
               'aria-label': __alloT('stem.spaceexplorer.a11y_mission_reflection_and_revised_hypothesis', 'Mission reflection and revised hypothesis'),
@@ -5648,6 +6966,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               })
             )
           ),
+          h(SpaceExplorerOrbitalDecayBench, { React: React, ctx: ctx, profileId: activeProfileId, isContrast: isContrast, isDark: isDark, t: t, awardStemXP: awardStemXP, addToast: addToast }),
           // Action buttons
           h('div', { id: 'se-debrief-actions', className: 'se-toolbar flex gap-2' },
             h('button', {
@@ -5700,6 +7019,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var ellCX = starX + cPx;
         var dragR = 14 + (iqOh.drag / 100) * 26;
         return h('div', { className: 'se-shell se-orbit-card p-4 rounded-xl bg-slate-900 border border-purple-400 text-slate-100 space-y-3', role: 'main', 'data-spaceexplorer-ux': 'orbit-discovery' },
+          renderLifecycleGuard('orbitHunt'),
           h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
             h('button', { type: 'button', onClick: function() { updAll({ missionPhase: 'select' }); }, className: 'px-3 py-1.5 rounded-lg bg-purple-700/40 text-xs font-bold text-purple-100 border border-purple-400 hover:bg-purple-700/60' }, t('stem.spaceexplorer.back_to_missions', '← Back to missions')),
             h('span', { className: 'rounded-full px-2.5 py-0.5 text-[0.625rem] font-black uppercase tracking-wider border border-cyan-400/50 bg-cyan-950/60 text-cyan-200' }, t('stem.spaceexplorer.kepler_lab_badge', 'Keplerian Orbit Sandbox'))
@@ -6004,7 +7324,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button', onClick: function() { setOh({ log: (iqOh.log || []).concat([{ s: iqOh.sma, e: iqOh.ecc, d: iqOh.drag, st: ohState }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-800 text-[0.6875rem] font-bold text-slate-200 border border-slate-600' }, t('stem.spaceexplorer.log', '📋 Log')),
             h('button', { type: 'button', onClick: function() { setOh({ sma: 2, ecc: 0.1, drag: 10, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-transparent text-[0.6875rem] font-semibold text-slate-400 border border-slate-600' }, t('stem.spaceexplorer.reset', '↺ Reset'))
           ),
-          h('textarea', { 'aria-label': t('stem.spaceexplorer.hypothesis_input', 'Orbit hypothesis'), value: iqOh.hypothesis || '', onChange: function(e) { setOh({ hypothesis: e.target.value }); }, placeholder: t('stem.spaceexplorer.hypothesis_what_combination_produces_e', 'Hypothesis: What combination produces escape?'),
+          h('textarea', { 'aria-label': t('stem.spaceexplorer.hypothesis_input', 'Orbit hypothesis'), value: iqOh.hypothesis || '', onChange: function(e) { var v = e.target.value; setOh({ hypothesis: v }); _seSetLiveField('ohHypothesis', v); }, onBlur: function(e) { _seSetLiveField('ohHypothesis', e.target.value || ''); }, placeholder: t('stem.spaceexplorer.hypothesis_what_combination_produces_e', 'Hypothesis: What combination produces escape?'),
             className: 'w-full text-[0.75rem] bg-slate-800 text-slate-100 border border-slate-500 rounded p-2 font-mono leading-snug', rows: 3 }),
           !iqOh.stuckRevealed && h('button', { type: 'button', onClick: function() { setOh({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-700/30 text-[0.6875rem] font-bold text-amber-300 border border-amber-700' }, t('stem.spaceexplorer.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
           iqOh.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-900/20 border border-amber-700 text-[0.6875rem] text-slate-200 leading-relaxed' },
@@ -6014,7 +7334,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('label', { className: 'flex items-center gap-2 text-[0.75rem] font-bold text-emerald-300 cursor-pointer' },
             h('input', { type: 'checkbox', checked: !!iqOh.understood, onChange: function(e) { setOh({ understood: e.target.checked }); }, className: 'w-4 h-4' }),
             t('stem.spaceexplorer.i_understand_explain_in_own_words', 'I understand — explain in own words')),
-          iqOh.understood && h('textarea', { 'aria-label': 'Explain how SMA, eccentricity, and drag jointly determine orbital fate', value: iqOh.explanation || '', onChange: function(e) { setOh({ explanation: e.target.value }); }, placeholder: t('stem.spaceexplorer.explain_how_sma_eccentricity_and_drag_', 'Explain how SMA, eccentricity, and drag jointly determine orbital fate.'),
+          iqOh.understood && h('textarea', { 'aria-label': t('stem.spaceexplorer.explain_how_sma_eccentricity_and_drag_aria', 'Explain how SMA, eccentricity, and drag jointly determine orbital fate'), value: iqOh.explanation || '', onChange: function(e) { var v = e.target.value; setOh({ explanation: v }); _seSetLiveField('ohExplanation', v); }, onBlur: function(e) { _seSetLiveField('ohExplanation', e.target.value || ''); }, placeholder: t('stem.spaceexplorer.explain_how_sma_eccentricity_and_drag_', 'Explain how SMA, eccentricity, and drag jointly determine orbital fate.'),
             className: 'w-full text-[0.75rem] bg-slate-800 text-slate-100 border border-emerald-600 rounded p-2 font-mono leading-snug mt-2', rows: 4 }),
           h('div', { className: 'text-[0.625rem] italic text-slate-500' }, t('stem.spaceexplorer.design_note_discrete_4_state_orbital_m', 'Design note: discrete 4-state orbital marker; no fuel-efficiency score; no reveal — by design.'))
         );

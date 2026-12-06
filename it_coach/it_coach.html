@@ -24,8 +24,59 @@
 -->
 <style>
   :root {
-    --bg: #0b1220; --panel: #111a2e; --text: #e6edf7; --dim: #cbd5e1;
-    --line: #24314d; --control-line: #64748b; --accent: #6ea8ff; --warn: #f59e0b; --ok: #34d399;
+    color-scheme: dark;
+    --bg: #0b1220; --panel: #111a2e; --btn-bg: #1b2743; --text: #e6edf7; --dim: #cbd5e1;
+    --line: #24314d; --control-line: #64748b; --accent: #6ea8ff; --action-fg: #06152e; --warn: #f59e0b; --ok: #34d399;
+    --stage-bg: #000000; --stage-fg: #cbd5e1; --msg-user-bg: #1b345b; --msg-user-line: #42669d; --msg-ai-bg: #172238; --link: #9cc4ff;
+  }
+  :root[data-theme="light"], :root[data-reading-theme="default"] {
+    color-scheme: light;
+    --bg: #f8fafc; --panel: #ffffff; --btn-bg: #f1f5f9; --text: #0f172a; --dim: #334155;
+    --line: #cbd5e1; --control-line: #475569; --accent: #1d4ed8; --action-fg: #ffffff; --warn: #92400e; --ok: #14532d;
+    --stage-bg: #e2e8f0; --stage-fg: #0f172a; --msg-user-bg: #dbeafe; --msg-user-line: #3b82f6; --msg-ai-bg: #f1f5f9; --link: #1d4ed8;
+  }
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    color-scheme: light;
+    --bg: #fdf6ec; --panel: #fffaf5; --btn-bg: #f7ebd9; --text: #432714; --dim: #5c381c;
+    --line: #d4b895; --control-line: #9a7449; --accent: #7c2d12; --action-fg: #ffffff; --warn: #7c2d12; --ok: #14532d;
+    --stage-bg: #f7ebd9; --stage-fg: #432714; --msg-user-bg: #f3dfbe; --msg-user-line: #9a7449; --msg-ai-bg: #fdf6ec; --link: #7c2d12;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    color-scheme: light;
+    --bg: #f4ecd8; --panel: #fffaf2; --btn-bg: #ebe0c6; --text: #2a1f13; --dim: #523d28;
+    --line: #c9b796; --control-line: #8c7350; --accent: #5c2d0c; --action-fg: #ffffff; --warn: #713f12; --ok: #14532d;
+    --stage-bg: #ebe0c6; --stage-fg: #2a1f13; --msg-user-bg: #e3d3b1; --msg-user-line: #8c7350; --msg-ai-bg: #f4ecd8; --link: #5c2d0c;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    color-scheme: light;
+    --bg: #cfd5dc; --panel: #d7dbe0; --btn-bg: #c2c9d1; --text: #000000; --dim: #1e293b;
+    --line: #7a8694; --control-line: #475569; --accent: #1e3a8a; --action-fg: #ffffff; --warn: #713f12; --ok: #14532d;
+    --stage-bg: #c2c9d1; --stage-fg: #000000; --msg-user-bg: #bcc5d0; --msg-user-line: #475569; --msg-ai-bg: #cfd5dc; --link: #1e3a8a;
+  }
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+    color-scheme: dark;
+    --bg: #0b1220; --panel: #111a2e; --btn-bg: #1b2743; --text: #e6edf7; --dim: #cbd5e1;
+    --line: #24314d; --control-line: #64748b; --accent: #6ea8ff; --action-fg: #06152e; --warn: #f59e0b; --ok: #34d399;
+    --stage-bg: #000000; --stage-fg: #cbd5e1; --msg-user-bg: #1b345b; --msg-user-line: #42669d; --msg-ai-bg: #172238; --link: #9cc4ff;
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+    color-scheme: dark;
+    --bg: #000000; --panel: #000000; --btn-bg: #000000; --text: #ffffff; --dim: #ffffff;
+    --line: #fbbf24; --control-line: #fbbf24; --accent: #fbbf24; --action-fg: #000000; --warn: #ffff00; --ok: #00ff66;
+    --stage-bg: #000000; --stage-fg: #ffffff; --msg-user-bg: #000000; --msg-user-line: #00ffff; --msg-ai-bg: #000000; --link: #ffff00;
+  }
+  :root[data-theme="contrast"] .card, :root[data-reading-theme="highContrast"] .card, html.theme-contrast .card,
+  :root[data-theme="contrast"] .stage, :root[data-reading-theme="highContrast"] .stage, html.theme-contrast .stage { border: 2px solid #fbbf24; }
+  :root[data-theme="contrast"] button, :root[data-reading-theme="highContrast"] button, html.theme-contrast button,
+  :root[data-theme="contrast"] input, :root[data-reading-theme="highContrast"] input, html.theme-contrast input,
+  :root[data-theme="contrast"] select, :root[data-reading-theme="highContrast"] select, html.theme-contrast select,
+  :root[data-theme="contrast"] textarea, :root[data-reading-theme="highContrast"] textarea, html.theme-contrast textarea { border: 2px solid #fbbf24; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+      --bg: #000000; --panel: #000000; --btn-bg: #000000; --text: #ffffff; --dim: #ffffff;
+      --line: #fbbf24; --control-line: #fbbf24; --accent: #fbbf24; --action-fg: #000000; --warn: #ffff00; --ok: #00ff66;
+      --stage-bg: #000000; --stage-fg: #ffffff; --msg-user-bg: #000000; --msg-user-line: #00ffff; --msg-ai-bg: #000000; --link: #ffff00;
+    }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -41,27 +92,27 @@
   .status.ok { color: var(--ok); }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0 0; }
   label { font-size: 13px; }
-  button { font: inherit; min-height: 44px; padding: 10px 14px; border-radius: 9px; cursor: pointer; border: 1px solid var(--control-line); background: #1b2743; color: var(--text); }
-  button.action { background: var(--accent); border-color: var(--accent); color: #06152e; font-weight: 700; }
+  button { font: inherit; min-height: 44px; padding: 10px 14px; border-radius: 9px; cursor: pointer; border: 1px solid var(--control-line); background: var(--btn-bg); color: var(--text); }
+  button.action { background: var(--accent); border-color: var(--accent); color: var(--action-fg); font-weight: 700; }
   button:disabled { opacity: .55; cursor: not-allowed; }
   button[aria-disabled="true"] { opacity: .72; cursor: wait; }
   input[type="text"], input[type="password"], select { font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px; padding: 8px 10px; min-height: 44px; }
   input[type="text"], input[type="password"] { flex-grow: 1; min-width: 180px; }
   fieldset.backend-fields { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
-  .stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; min-height: 220px; display: flex; align-items: center; justify-content: center; }
+  .stage { position: relative; background: var(--stage-bg); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-height: 220px; display: flex; align-items: center; justify-content: center; }
   .stage video { max-width: 100%; max-height: 56vh; display: block; }
-  .stage .placeholder { color: var(--dim); font-size: 14px; padding: 56px 20px; text-align: center; }
+  .stage .placeholder { color: var(--stage-fg); font-size: 14px; padding: 56px 20px; text-align: center; }
   ol#coachSteps { margin: 8px 0 0 18px; padding: 0; }
   ol#coachSteps li { margin: 3px 0; }
   .walkthrough-controls { padding-top: 4px; border-top: 1px solid var(--line); }
   #coachVoiceBtn[aria-pressed="true"] { background: #7f1d1d; border-color: #f87171; color: #fff; }
   .chat-log { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; padding: 4px 2px 8px; }
   .chat-message { max-width: 88%; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .chat-message.user { align-self: flex-end; background: #1b345b; border-color: #42669d; }
-  .chat-message.assistant { align-self: flex-start; background: #172238; }
+  .chat-message.user { align-self: flex-end; background: var(--msg-user-bg); border-color: var(--msg-user-line); }
+  .chat-message.assistant { align-self: flex-start; background: var(--msg-ai-bg); }
   .chat-message.system { max-width: none; color: var(--dim); font-size: 13px; background: transparent; border-style: dashed; }
   .chat-sources { margin: 6px 0 0 16px; padding: 0; font-size: 12px; }
-  .chat-sources a { color: #9cc4ff; }
+  .chat-sources a { color: var(--link); }
   .chat-compose { align-items: stretch; }
   .chat-compose textarea { flex: 1 1 320px; min-height: 58px; resize: vertical; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px; padding: 8px 10px; }
   .chat-mic-row { justify-content: space-between; }
@@ -250,6 +301,16 @@
 <script>
 (function () {
   'use strict';
+  try {
+    var _tp = new URLSearchParams(window.location.search);
+    var _t = (_tp.get('theme') || _tp.get('readingTheme') || '').trim();
+    if (/^(light|dark|contrast|highContrast|warm|sepia|dim)$/.test(_t)) {
+      var _dt = _t === 'highContrast' ? 'contrast' : _t;
+      document.documentElement.setAttribute('data-theme', _dt);
+      if (/^(warm|sepia|dim)$/.test(_dt)) document.documentElement.setAttribute('data-reading-theme', _dt);
+      else if (_t === 'highContrast') document.documentElement.setAttribute('data-reading-theme', 'highContrast');
+    }
+  } catch (_) {}
   var $ = function (id) { return document.getElementById(id); };
   // Describe where the highlight landed, in words. The amber box is drawn on a
   // canvas that is aria-hidden by necessity, so without this a screen-reader
@@ -1223,12 +1284,36 @@
       if (revoke) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
     }
   }
+  function isSafeSnapshotDataUrl(val) {
+    return typeof val === 'string' && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(val.trim());
+  }
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(',');
+    if (parts.length < 2) return null;
+    var mimeMatch = parts[0].match(/^data:(image\/(?:png|jpeg|webp));base64$/i);
+    if (!mimeMatch) return null;
+    var bin = atob(parts[1].replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mimeMatch[1] });
+  }
   function saveCurrentStep() {
     if (!lastAdvice) return;
     var snapshot = currentStepSnapshot;
-    if (!snapshot) { setStatus($('coachStatus'), 'The highlighted step could not be saved from this screen.', 'warn'); return; }
-    downloadUrl(snapshot, safeFileStem() + '-step-' + Math.max(1, walkthroughSteps.length) + '.png', false);
-    setStatus($('coachStatus'), 'Saved the current highlighted step to your device.', 'ok');
+    if (!isSafeSnapshotDataUrl(snapshot)) { setStatus($('coachStatus'), 'The highlighted step could not be saved from this screen.', 'warn'); return; }
+    var filename = safeFileStem() + '-step-' + Math.max(1, walkthroughSteps.length) + '.png';
+    try {
+      var blob = dataUrlToBlob(snapshot);
+      if (blob) {
+        var blobUrl = URL.createObjectURL(blob);
+        downloadUrl(blobUrl, filename, true);
+      } else {
+        downloadUrl(snapshot, filename, false);
+      }
+      setStatus($('coachStatus'), 'Saved the current highlighted step to your device.', 'ok');
+    } catch (_) {
+      setStatus($('coachStatus'), 'This browser could not save the highlighted step.', 'warn');
+    }
   }
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
@@ -1237,12 +1322,16 @@
   }
   function exportWalkthrough() {
     var records = sessionRecords(); if (!records.length) return;
+    var rawLang = String(($('coachLanguage') && $('coachLanguage').value) || (document.documentElement && document.documentElement.lang) || 'en').trim();
+    var safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+    var isRtl = (document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
     var sections = records.map(function (session) {
       return '<section><h2>' + escapeHtml(session.goal || 'Support session') + '</h2><pre style="white-space:pre-wrap">' + escapeHtml(session.details) + '</pre>' + session.steps.map(function (step, index) {
-        return '<section><h3>Step ' + (index + 1) + '</h3><p>' + escapeHtml(step.guidance) + '</p><p>Result: ' + escapeHtml(step.outcome || 'Not confirmed by user') + '</p>' + (step.observation ? '<p>Observed: '+escapeHtml(step.observation)+'</p>' : '') + (step.expected ? '<p>Expected: '+escapeHtml(step.expected)+'</p>' : '') + (step.snapshot ? '<img alt="Analyzed screen for step ' + (index + 1) + '" src="' + step.snapshot + '">' : '') + '</section>';
+        var safeImg = isSafeSnapshotDataUrl(step.snapshot) ? '<img alt="Analyzed screen for step ' + (index + 1) + '" src="' + step.snapshot.trim() + '">' : '';
+        return '<section><h3>Step ' + (index + 1) + '</h3><p>' + escapeHtml(step.guidance) + '</p><p>Result: ' + escapeHtml(step.outcome || 'Not confirmed by user') + '</p>' + (step.observation ? '<p>Observed: '+escapeHtml(step.observation)+'</p>' : '') + (step.expected ? '<p>Expected: '+escapeHtml(step.expected)+'</p>' : '') + safeImg + '</section>';
       }).join('') + '</section>';
     }).join('');
-    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Screen Coach walkthrough</title><style>body{font:16px/1.5 system-ui;max-width:960px;margin:auto;padding:24px;color:#172033}section{border-top:1px solid #cbd5e1;padding:18px 0}img{max-width:100%;height:auto}pre{font:inherit}</style></head><body><h1>Screen Coach walkthrough</h1><p>Exported locally. Review all notes and images for private information before sharing. Steps are AI suggestions; results are user feedback, not independently verified.</p>' + sections + '</body></html>';
+    var html = '<!doctype html><html lang="' + escapeHtml(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>Screen Coach walkthrough</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font:16px/1.5 system-ui;max-width:960px;margin:auto;padding:24px;background:#ffffff;color:#172033}section{border-top:1px solid #cbd5e1;padding:18px 0;break-inside:avoid}img{max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:6px}pre{font:inherit}@media print{body{padding:0;max-width:none;font-size:11pt}}</style></head><body><main><h1>Screen Coach walkthrough</h1><p>Exported locally. Review all notes and images for private information before sharing. Steps are AI suggestions; results are user feedback, not independently verified.</p>' + sections + '</main></body></html>';
     try { var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); downloadUrl(url, safeFileStem() + '.html', true); setStatus($('coachStatus'), 'Exported the walkthrough to your device.', 'ok'); }
     catch (_) { setStatus($('coachStatus'), 'This browser could not export the walkthrough.', 'warn'); }
   }
@@ -1974,9 +2063,24 @@
     catch(_){setStatus($('supportCopyStatus'),'Download failed. You can select and copy the draft instead.','warn');}
   });
   $('supportCopyBtn').addEventListener('click', async function () {
-    if(!$('supportSummary').value.trim()){setStatus($('supportCopyStatus'),'The draft is empty. Add text or use the latest session notes.','warn');return;}
-    try { await navigator.clipboard.writeText($('supportSummary').value); setStatus($('supportCopyStatus'), 'Summary copied. Review it before sharing.', 'ok'); }
-    catch (_) { $('supportSummary').focus(); $('supportSummary').select(); setStatus($('supportCopyStatus'), 'Select and copy the summary using your keyboard.', 'warn'); }
+    var val = $('supportSummary').value;
+    if(!val.trim()){setStatus($('supportCopyStatus'),'The draft is empty. Add text or use the latest session notes.','warn');return;}
+    var copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(val);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      try {
+        $('supportSummary').focus();
+        $('supportSummary').select();
+        copied = document.execCommand('copy') === true;
+      } catch (_) {}
+    }
+    if (copied) setStatus($('supportCopyStatus'), 'Summary copied. Review it before sharing.', 'ok');
+    else { $('supportSummary').focus(); $('supportSummary').select(); setStatus($('supportCopyStatus'), 'Select and copy the summary using your keyboard.', 'warn'); }
   });
   $('coachDiscardBtn').addEventListener('click', function () {
     resetCoachContext({ resetConsent: false }); completedSessions = []; walkthroughSteps = [];

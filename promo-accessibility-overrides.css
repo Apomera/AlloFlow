@@ -27,3 +27,33 @@
     white-space: nowrap;
     border: 0;
 }
+
+/* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+.btn-primary {
+    background-color: var(--indigo, #3730a3);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.btn-primary, .nav-links .cta-btn, .back-to-top) {
+    background-image: none;
+    background-color: var(--site-btn-bg);
+    color: var(--site-btn-fg);
+    border-color: var(--site-btn-bg);
+    transition: transform 0.2s;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-card-category, .tool-access-label) {
+    color: var(--site-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-home-heading {
+    color: var(--site-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-home-lede {
+    color: var(--site-muted);
+}
+@media (prefers-contrast: more) {
+    .promo-home-heading { color: var(--site-ink, #000000); }
+    .promo-home-lede { color: var(--site-muted, #000000); }
+    .tool-card-category, .tool-access-label { color: var(--site-link, #0000ee); }
+}
+@media (forced-colors: active) {
+    .promo-home-heading, .promo-home-lede { color: CanvasText; }
+    .tool-card-category, .tool-access-label { color: LinkText; }
+}

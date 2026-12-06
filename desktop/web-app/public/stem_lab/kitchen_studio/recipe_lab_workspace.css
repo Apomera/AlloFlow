@@ -82,3 +82,39 @@ body{background:radial-gradient(ellipse at 90% 0,#e7eee3 0,transparent 45%),#f6f
 
 /* Keep the pot and fresh-water pour visible beneath touch guidance. */
 @media(max-width:650px){.kitchen-gesture-coach[data-tool="fresh-water"]{top:auto;bottom:9px}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.jug-reading-panel, .sauce-reading-panel, .oil-measure-panel, .turn-reading-panel, .turn-faces > div, .fold-reading-panel, .fold-steps li, .fold-liquid > div, .plating-reading-panel, .plating-summary > div, .plating-card, .tomato-reading-panel, .rack-tool-card, .object-guide-cards > div, .dry-pasta-reading-panel, .dry-pasta-reading-panel dl > div, .cutting-reading-panel, .cutting-reading-lesson, #expandedKitchen, .scene-heading, .scene-direct-tools, .camera-row, .camera-row button, .time-controls, .timer-bench-summary, .time-note, .kitchen-tool-cards button, .kitchen-target-hint, .kitchen-gesture-coach, .scene-heat-control select) {
+  background: var(--card);
+  background-image: none;
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.jug-reading-cues div, .sauce-reading-cues div, .oil-measure-panel svg, .fold-steps li[aria-current], .plating-quarters span, .ladle-reading-panel #sceneLadleReceipt, .tomato-texture-steps li[aria-current], .tomato-reading-cues div, .tomato-reading-panel #sceneTomatoReceipt, .utensil-rack-panel, .rack-tool-card button[aria-pressed="true"], .object-pickup-panel, .object-guide-cards .object-ledger, .cutting-profile-piece, .cutting-profile-match, .kitchen-action-feedback, .kitchen-tool-context > span, .kitchen-tool-groups button[aria-pressed="true"], .camera-row button[aria-pressed="true"], .scene-direct-tools > #sceneWeighReading) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-tool-context > span[data-ready="false"], .kitchen-target-hint[data-ready="false"], .kitchen-gesture-coach[data-invalid="true"]) {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.jug-reading-cues dd, .sauce-reading-cues dd, .tomato-reading-cues dd, .dry-pasta-reading-panel dd, .oil-reading-panel, .sample-reading-panel, .kitchen-action-feedback #sceneActionStatus) {
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.jug-reading-panel .eyebrow, .jug-reading-cues dt, .sauce-reading-panel .eyebrow, .sauce-reading-cues dt, .tomato-reading-panel .eyebrow, .sample-reading-panel small, .sample-reading-panel .sample-reading-note, .kitchen-gesture-coach .gesture-clock, .kitchen-gesture-coach > p, .kitchen-gesture-coach .gesture-exit, .scene-direct-tools .kitchen-tool-context > p, .scene-direct-tools > details summary) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#expandKitchen, #sceneRecordWeight, #sceneFinishServing, .time-controls #play, .kitchen-tool-cards button[aria-pressed="true"], .rack-launch button, .object-pickup-launch button, .plating-quarters span[data-filled="true"]) {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.jug-reading-panel, .sauce-reading-panel, .oil-measure-panel, .turn-reading-panel, .fold-reading-panel, .plating-reading-panel, .tomato-reading-panel, .utensil-rack-panel, .object-pickup-panel, .dry-pasta-reading-panel, .cutting-reading-panel, #expandedKitchen) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .jug-reading-panel, .sauce-reading-panel, .utensil-rack-panel, .object-pickup-panel, .cutting-reading-panel, #expandedKitchen { border-width: 2px; }
+}

@@ -17,6 +17,7 @@ const {
   SUPPORTED_HOSTS,
   buildServerEnv,
   detectInstalledHosts,
+  inspectConfiguredHosts,
   configureHost,
   uninstallHost,
   formatHostConfigSnippet,
@@ -37,12 +38,24 @@ function isNodeSupported(v = process.version) {
 }
 
 function checkJava() {
-  const res = spawnSync('java', ['-version'], { encoding: 'utf8', timeout: 10000, windowsHide: true });
-  if (res.error || res.status !== 0) {
-    return { available: false, detail: res.error ? res.error.message : String(res.stderr || res.stdout || '').trim().slice(0, 200) };
+  const candidates = [];
+  if (process.env.ALLOFLOW_MCP_JAVA_BIN && String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim()) {
+    candidates.push(String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim());
   }
-  const firstLine = String(res.stderr || res.stdout || '').split(/\r?\n/).find((l) => l.trim()) || 'java available';
-  return { available: true, detail: firstLine.trim() };
+  if (process.env.JAVA_HOME && String(process.env.JAVA_HOME).trim()) {
+    candidates.push(path.join(String(process.env.JAVA_HOME).trim(), 'bin', process.platform === 'win32' ? 'java.exe' : 'java'));
+  }
+  candidates.push('java');
+  let lastDetail = 'java not found';
+  for (const bin of candidates) {
+    const res = spawnSync(bin, ['-version'], { encoding: 'utf8', timeout: 10000, windowsHide: true });
+    if (!res.error && res.status === 0) {
+      const firstLine = String(res.stderr || res.stdout || '').split(/\r?\n/).find((l) => l.trim()) || 'java available';
+      return { available: true, binary: bin, detail: firstLine.trim() };
+    }
+    lastDetail = res.error ? res.error.message : String(res.stderr || res.stdout || '').trim().slice(0, 200);
+  }
+  return { available: false, detail: lastDetail };
 }
 
 function parseArgs(argv) {
@@ -309,9 +322,7 @@ function cmdDoctor(opts) {
   const cached = readCachedBundleIfValid(versionDir, opts.version);
   const java = checkJava();
   const detectedHosts = detectInstalledHosts(homeDir);
-  const antigravityConfigured = fs.existsSync(path.join(homeDir, '.gemini', 'config', 'plugins', SERVER_NAME, 'mcp_config.json'));
-  const codexConfigured = fs.existsSync(path.join(homeDir, '.codex', 'config.toml'))
-    && fs.readFileSync(path.join(homeDir, '.codex', 'config.toml'), 'utf8').includes(`[mcp_servers.${SERVER_NAME}]`);
+  const configured = inspectConfiguredHosts(homeDir, opts.workspace || process.cwd());
 
   const report = {
     launcherVersion: PKG.version,
@@ -322,10 +333,7 @@ function cmdDoctor(opts) {
       ? { present: true, version: cached.version, bundleDir: cached.bundleDir, sha256: cached.sha256 }
       : { present: false, expectedDir: versionDir },
     detectedHosts,
-    configured: {
-      antigravity: antigravityConfigured,
-      codex: codexConfigured,
-    },
+    configured,
   };
 
   if (opts.json) {
@@ -338,7 +346,7 @@ function cmdDoctor(opts) {
   process.stdout.write(`- Java (veraPDF / EPUBCheck): ${java.available ? 'OK (' + java.detail + ')' : 'NOT FOUND (' + java.detail + ')'}\n`);
   process.stdout.write(`- Cached bundle v${opts.version}: ${cached ? 'OK (' + cached.bundleDir + ')' : 'not cached yet (will fetch on first run/setup)'}\n`);
   process.stdout.write(`- Detected hosts: ${detectedHosts.length ? detectedHosts.join(', ') : 'none auto-detected'}\n`);
-  process.stdout.write(`- Configured: antigravity=${antigravityConfigured}, codex=${codexConfigured}\n`);
+  process.stdout.write(`- Configured: ${Object.entries(configured).map(([k, v]) => `${k}=${v}`).join(', ')}\n`);
 }
 
 async function main() {

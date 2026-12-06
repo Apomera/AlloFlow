@@ -346,6 +346,8 @@ const WordSoundsReviewPanel = ({
     onClose,
     onBackToSetup,
     onPlayAudio,
+    onTeachSound,
+    isTeachingSound,
     onRegenerateWord,
     // The focused phoneme checker (Gemini + eSpeak + dictionary in parallel,
     // with agreement metadata). The host has always passed it; this panel never
@@ -1847,6 +1849,10 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                     const _bankKey = idx + ':' + p;
                                                                     const _isExp = expandedBankKey === _bankKey;
                                                                     const _hasSpellings = Array.isArray(_disp.graphemes) && _disp.graphemes.length > 1;
+                                                                    const _teachEntry = typeof window !== 'undefined' && window.__alloAnchor && typeof window.__alloAnchor.resolveTeachSoundEntry === 'function'
+                                                                        ? window.__alloAnchor.resolveTeachSoundEntry(p) : null;
+                                                                    const _canTeach = typeof onTeachSound === 'function' && !!_teachEntry;
+                                                                    const _hasDetails = _hasSpellings || !!_teachEntry;
                                                                     const _addTitle = typeof PHONEME_GUIDE !== 'undefined' && PHONEME_GUIDE[p]
                                                                         ? `${PHONEME_GUIDE[p].label}: ${PHONEME_GUIDE[p].tip}${PHONEME_GUIDE[p].confusesWith?.length ? '\n⚠️ Often confused with: ' + PHONEME_GUIDE[p].confusesWith.join(', ') : ''}`
                                                                         : `Click or drag to add the ${_ipaLabel} sound (${_graph})`;
@@ -1871,7 +1877,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                                     <span className={bankLabelMode === 'ipa' ? 'text-sm font-bold text-slate-800' : 'text-sm font-mono text-slate-800'}>{_lead}</span>
                                                                                     <span className={bankLabelMode === 'ipa' ? 'text-[10px] font-mono text-slate-600 mt-0.5' : 'text-[10px] text-slate-600 mt-0.5'}>{_caption}</span>
                                                                                 </button>
-                                                                                {_hasSpellings && (
+                                                                                {_hasDetails && (
                                                                                     <button type="button"
                                                                                         onClick={() => setExpandedBankKey(_isExp ? null : _bankKey)}
                                                                                         aria-expanded={_isExp}
@@ -1882,14 +1888,33 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                                 )}
                                                                             </div>
                                                                             {_isExp && (
-                                                                                <div className="mt-1 mb-1 px-2 py-1 bg-white border border-pink-200 rounded-lg text-[11px] text-slate-700 max-w-[220px]">
+                                                                                <div className="mt-1 mb-1 px-2.5 py-2 bg-white border border-pink-200 rounded-lg text-[11px] text-slate-700 max-w-[240px]">
                                                                                     <span className="font-bold text-pink-800">{_ipaLabel}</span>
-                                                                                    {_disp.keyWord ? <span className="text-slate-600"> · as in {_disp.keyWord}</span> : null}
-                                                                                    <div className="mt-0.5 flex flex-wrap gap-1">
-                                                                                        {_disp.graphemes.map((g, gi) => (
-                                                                                            <span key={gi} className="px-1.5 py-0.5 bg-slate-100 rounded font-mono text-slate-700">{g}</span>
-                                                                                        ))}
-                                                                                    </div>
+                                                                                    {(_disp.keyWord || (_teachEntry && _teachEntry.key)) ? <span className="text-slate-600"> · as in {_disp.keyWord || _teachEntry.key}</span> : null}
+                                                                                    {Array.isArray(_disp.graphemes) && _disp.graphemes.length > 0 && (
+                                                                                        <div className="mt-0.5 flex flex-wrap gap-1">
+                                                                                            {_disp.graphemes.map((g, gi) => (
+                                                                                                <span key={gi} className="px-1.5 py-0.5 bg-slate-100 rounded font-mono text-slate-700">{g}</span>
+                                                                                            ))}
+                                                                                        </div>
+                                                                                    )}
+                                                                                    {_teachEntry && _teachEntry.say && (
+                                                                                        <p data-ws-bank-teach-tip={p} className="mt-1.5 text-xs text-slate-700 leading-snug">{_teachEntry.say}</p>
+                                                                                    )}
+                                                                                    {_canTeach && (
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            data-ws-bank-teach={p}
+                                                                                            disabled={!!isTeachingSound}
+                                                                                            aria-busy={!!isTeachingSound || undefined}
+                                                                                            aria-label={_ipaLabel + ' — ' + (t('word_sounds.say_sound') || 'Say the sound')}
+                                                                                            onClick={() => onTeachSound(p)}
+                                                                                            className="mt-1.5 min-h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-pink-300 bg-pink-50 px-2.5 py-1.5 text-xs font-bold text-pink-900 hover:bg-pink-100 disabled:opacity-60 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700"
+                                                                                        >
+                                                                                            <span aria-hidden="true">🗣️</span>
+                                                                                            <span>{t('word_sounds.say_sound') || 'Say the sound'}</span>
+                                                                                        </button>
+                                                                                    )}
                                                                                 </div>
                                                                             )}
                                                                         </div>

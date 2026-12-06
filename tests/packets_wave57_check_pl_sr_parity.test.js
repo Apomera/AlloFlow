@@ -86,7 +86,8 @@ function assertMonochromePrintCss(html, label) {
   const hexes = (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).map((h) => h.toLowerCase());
   expect(hexes.length, label + ' has monochrome hexes').toBeGreaterThan(0);
   for (const h of hexes) {
-    expect(['#000000', '#ffffff', '#808080'], `${label} disallowed color ${h}`).toContain(h);
+    // Wave 150 darkened playlist print secondary text to #595959 for WCAG AA contrast.
+    expect(['#000000', '#ffffff', '#808080', '#595959'], `${label} disallowed color ${h}`).toContain(h);
   }
 }
 
@@ -239,6 +240,7 @@ describe('Wave 57 Task 1: Math Check Station Mode & 4-File Classroom Bundle (.zi
 
     const entries = parseZipToMap(bundleDl.bytes);
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Math-Check.html',
       '02-Math-Check-Paper.html',
       '03-Math-Check-Teacher-Key.html',
@@ -340,6 +342,7 @@ describe('Wave 57 Task 2: Unit Playlist 3-File Classroom Bundle (.zip)', () => {
     const bundleDl = downloads.find((dl) => dl.name.endsWith('-classroom-bundle.zip'));
     const entries = parseZipToMap(bundleDl.bytes);
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Unit-Playlist.html',
       '02-Student-Passport-Printable.html',
       '03-Student-Passport-Editable.docx',

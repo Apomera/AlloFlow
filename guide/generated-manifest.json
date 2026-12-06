@@ -7,7 +7,7 @@
   "outputs": [
     {
       "path": "AlloFlow Complete User Manual.md",
-      "sha256": "ca7114e20164d1e6b063ee2f7ddcf15c00798244299cc60207468fa9e0dcef4d"
+      "sha256": "bd969e36cf8d37028acc05c693d0efcf1aada8c6fd45c320550bfb96ab3cf372"
     },
     {
       "path": "guide/accessibility-and-udl.html",
@@ -31,7 +31,7 @@
     },
     {
       "path": "guide/family-mode.html",
-      "sha256": "57c8761794b0b744ec9ed02e5087f462207e5d3190688f3a8650d80207fbf06b"
+      "sha256": "dfaad5c240fbc3a5273c8645f9bdddcde9270e0ea188c6562052285d7cf7a948"
     },
     {
       "path": "guide/for-school-leaders.html",
@@ -43,11 +43,11 @@
     },
     {
       "path": "guide/guide-search.js",
-      "sha256": "2639f9879ca94b669df68a001785b83faae842e06279a647a72aae57a96862b7"
+      "sha256": "d5df0e1e85e5e9b334fc5245c6fd8c9101e0d39f1507d8b65ee9903e3d426b75"
     },
     {
       "path": "guide/guide.css",
-      "sha256": "b04276519cb1b8b7e7e3b3ab4fb64a3baa4fc00eb5a1efe08d38cd5cb902525b"
+      "sha256": "7ec72882def198d1ee1dd0a12929d712aad3827a3b59e1a725aaf38e2263f5d2"
     },
     {
       "path": "guide/index.html",
@@ -67,7 +67,7 @@
     },
     {
       "path": "guide/offline.html",
-      "sha256": "a0dd54b18b1e6b2dfe5f06edfaeb1a57c25c69574350b9162f56d8c012be2c61"
+      "sha256": "0039e41813e5f5bf886f82ab762ece2f3f61cb0419ec95527e5afed3174cea7d"
     },
     {
       "path": "guide/prepare-a-lesson.html",
@@ -95,7 +95,7 @@
     },
     {
       "path": "guide/search-index.json",
-      "sha256": "4603f21479a1f177b369e2fdf230917974d2dab25bd594078b857699b499ada5"
+      "sha256": "5042cedac1c51100f0e60e0b5e5c27860e63798041c65e490d6b7f444de9e348"
     },
     {
       "path": "guide/settings-and-help.html",
@@ -107,7 +107,7 @@
     },
     {
       "path": "guide/start-here.html",
-      "sha256": "26f10cade8642a1887d11a70e1352005d9298410eda40bd559022e59d9c57dbd"
+      "sha256": "af021e4e7f9a698f8ac3f1d6b4e81d429556fee43c7c57fc57e7039510317a34"
     },
     {
       "path": "guide/steam-lab.html",

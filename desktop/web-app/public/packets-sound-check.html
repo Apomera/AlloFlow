@@ -160,6 +160,10 @@
           <input type="checkbox" id="sc-station-mode">
           <span>Shared-Device Station Mode (keeps up to 15 sealed QR results in tab memory for a shared iPad or Chromebook)</span>
         </label>
+        <label class="qr-check-opt">
+          <input type="checkbox" id="sc-include-attribution" checked>
+          <span>Include "Made free with AlloFlow &middot; alloflow.dev" footer</span>
+        </label>
       </div>
       <p class="actions">
         <button type="button" class="btn btn-primary" id="sc-begin">Start check</button>
@@ -202,6 +206,7 @@
         <p id="sc-run-note" class="hint" role="status" hidden></p>
         <p class="sc-prompt-tools">
           <button type="button" class="btn btn-small" id="sc-speak">Read prompt aloud (R)</button>
+          <button type="button" class="btn btn-small" id="sc-slow" aria-pressed="false">0.75× Slower</button>
           <button type="button" class="btn btn-small" id="sc-autoplay" aria-pressed="true">Auto-play voice: On</button>
           <button type="button" class="btn btn-small" id="sc-timer-toggle" aria-pressed="false">Start timer (T)</button>
           <button type="button" class="btn btn-small" id="sc-timer-reset">Restart timer</button>

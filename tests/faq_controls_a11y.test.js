@@ -45,4 +45,11 @@ describe('FAQ keyboard and control semantics', () => {
     expect(source).not.toContain('summary.saved');
     expect(source).not.toContain('hasStoredReadAloudAudio');
   });
+
+  it('styles disabled controls distinctly in Dark/HC and uses RTL-safe logical search padding', () => {
+    expect(source).toContain('button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"])');
+    expect(source).toContain('button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"])');
+    expect(source).toContain("border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important");
+    expect(source).toContain("insetInlineEnd: '0.125rem'");
+  });
 });

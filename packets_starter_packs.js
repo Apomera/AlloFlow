@@ -2122,10 +2122,15 @@
       if (!aacSt) throw new Error('Unknown AAC starter: ' + cfg.starterId);
       res = deps.aac.buildAacPacket({
         loader: deps.loader,
+        starterId: cfg.starterId || aacSt.id,
         title: cfg.title || aacSt.title,
-        gridLayout: aacSt.gridLayout,
-        lang: aacSt.lang,
-        folders: aacSt.folders,
+        gridLayout: cfg.gridLayout || aacSt.gridLayout,
+        lang: cfg.lang || aacSt.lang,
+        folders: cfg.folders || aacSt.folders,
+        tokenBoard: cfg.tokenBoard !== undefined ? cfg.tokenBoard : aacSt.tokenBoard,
+        tokenTotal: cfg.tokenTotal !== undefined ? cfg.tokenTotal : aacSt.tokenTotal,
+        tokenPrompt: cfg.tokenPrompt !== undefined ? cfg.tokenPrompt : aacSt.tokenPrompt,
+        tokenReward: cfg.tokenReward !== undefined ? cfg.tokenReward : aacSt.tokenReward,
         homeLanguages: cfg.homeLanguages || aacSt.defaultHomeLanguages,
         bilingualGlossary: cfg.bilingualGlossary,
         stationBilingual: deps.stationBilingual,

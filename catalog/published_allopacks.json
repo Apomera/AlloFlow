@@ -669,6 +669,8 @@
     "subject": "English Language Arts",
     "tags": [
       "teacher-review-draft",
+      "memory-aid",
+      "applied-challenge",
       "illustrated"
     ],
     "credit": "AlloFlow · original AI-authored teaching draft · educator review pending",
@@ -680,9 +682,116 @@
     "subject": "Science",
     "tags": [
       "teacher-review-draft",
+      "memory-aid",
+      "applied-challenge",
       "illustrated"
     ],
     "credit": "AlloFlow · original AI-authored teaching draft · educator review pending",
     "submitted_at": "2026-11-02T01:08:18.382Z"
+  },
+  {
+    "path": "allopacks/current/checks_balances_constitution_grade9_12.allopack.json",
+    "slug": "checks_balances_constitution_grade9_12",
+    "submitted_at": "2026-12-05T18:30:00.000Z"
+  },
+  {
+    "path": "allopacks/current/dna_protein_synthesis_grade9_10.allopack.json",
+    "slug": "dna_protein_synthesis_grade9_10",
+    "submitted_at": "2026-12-05T18:10:00.000Z"
+  },
+  {
+    "path": "allopacks/current/quadratic_functions_grade9_10.allopack.json",
+    "slug": "quadratic_functions_grade9_10",
+    "submitted_at": "2026-12-05T18:00:00.000Z"
+  },
+  {
+    "path": "allopacks/current/rhetorical_analysis_grade9_10.allopack.json",
+    "slug": "rhetorical_analysis_grade9_10",
+    "submitted_at": "2026-12-05T18:20:00.000Z"
+  },
+  {
+    "path": "allopacks/current/counting_making_ten_grade_k.allopack.json",
+    "slug": "counting_making_ten_grade_k",
+    "submitted_at": "2026-12-05T19:30:00.000Z"
+  },
+  {
+    "path": "allopacks/current/letter_sounds_rhyming_grade_k.allopack.json",
+    "slug": "letter_sounds_rhyming_grade_k",
+    "submitted_at": "2026-12-05T19:35:00.000Z"
+  },
+  {
+    "path": "allopacks/current/community_helpers_grade_k.allopack.json",
+    "slug": "community_helpers_grade_k",
+    "submitted_at": "2026-12-05T19:45:00.000Z"
+  },
+  {
+    "path": "allopacks/current/living_things_needs_grade_k.allopack.json",
+    "slug": "living_things_needs_grade_k",
+    "submitted_at": "2026-12-05T19:40:00.000Z"
+  },
+  {
+    "path": "allopacks/current/sel_asking_help_upstander_grade3_5.allopack.json",
+    "slug": "sel_asking_help_upstander_grade3_5",
+    "submitted_at": "2026-12-06T00:25:00.000Z"
+  },
+  {
+    "path": "allopacks/current/sel_big_feelings_tools_grade_k_3.allopack.json",
+    "slug": "sel_big_feelings_tools_grade_k_3",
+    "submitted_at": "2026-12-06T00:15:00.000Z"
+  },
+  {
+    "path": "allopacks/current/sel_classroom_agreements_grade_k_2.allopack.json",
+    "slug": "sel_classroom_agreements_grade_k_2",
+    "submitted_at": "2026-12-06T00:10:00.000Z"
+  },
+  {
+    "path": "allopacks/current/sel_repair_mistakes_grade2_5.allopack.json",
+    "slug": "sel_repair_mistakes_grade2_5",
+    "submitted_at": "2026-12-06T00:20:00.000Z"
+  },
+  {
+    "path": "allopacks/current/ai_literacy_verification_grade7_12.allopack.json",
+    "slug": "ai_literacy_verification_grade7_12",
+    "submitted_at": "2026-12-06T00:36:00.000Z"
+  },
+  {
+    "path": "allopacks/current/personal_finance_budgeting_grade8_12.allopack.json",
+    "slug": "personal_finance_budgeting_grade8_12",
+    "submitted_at": "2026-12-06T00:45:00.000Z"
+  },
+  {
+    "path": "allopacks/current/chemistry_stoichiometry_reactions_grade10_12.allopack.json",
+    "slug": "chemistry_stoichiometry_reactions_grade10_12",
+    "submitted_at": "2026-12-06T01:10:00.000Z"
+  },
+  {
+    "path": "allopacks/current/sel_executive_function_stress_grade9_12.allopack.json",
+    "slug": "sel_executive_function_stress_grade9_12",
+    "submitted_at": "2026-12-06T01:05:00.000Z"
+  },
+  {
+    "path": "allopacks/current/argumentative_writing_counterclaims_grade10_12.allopack.json",
+    "slug": "argumentative_writing_counterclaims_grade10_12",
+    "submitted_at": "2026-12-06T09:25:00.000Z"
+  },
+  {
+    "path": "allopacks/current/industrial_revolution_urbanization_grade9_12.allopack.json",
+    "slug": "industrial_revolution_urbanization_grade9_12",
+    "submitted_at": "2026-12-06T09:15:00.000Z"
+  },
+  {
+    "path": "allopacks/current/physics_forces_energy_circuits_grade9_12.allopack.json",
+    "slug": "physics_forces_energy_circuits_grade9_12",
+    "submitted_at": "2026-12-06T09:10:00.000Z"
+  },
+  {
+    "path": "allopacks/current/statistics_correlation_causation_grade9_12.allopack.json",
+    "slug": "statistics_correlation_causation_grade9_12",
+    "submitted_at": "2026-12-06T09:20:00.000Z"
+  },
+  {
+    "path": "allopacks/current/time_money_measurement_grade1_3.allopack.json",
+    "slug": "time_money_measurement_grade1_3",
+    "submitted_at": "2026-12-06T09:45:00.000Z"
   }
 ]

@@ -1366,7 +1366,9 @@ const getCore = () => root.AlloWordPracticeCore;
       };
     });
     const title = String((pack && pack.title) || (input && input.title) || fallbackTitle).trim() || fallbackTitle;
-    return { title, items };
+    const docLang = printableLangInfo(core, (rawOptions && rawOptions.language) || pack.language || '', items.map(it => it.word).join(' ') || title);
+    const htmlTag = '<html lang="' + escHtml(docLang.tag || 'en') + '" dir="' + (docLang.dir === 'rtl' ? 'rtl' : 'ltr') + '">';
+    return { title, items, docLang, htmlTag };
   }
   function printableCreditsFooter(items) {
     const list = Array.isArray(items) ? items : [];
@@ -1382,8 +1384,19 @@ const getCore = () => root.AlloWordPracticeCore;
       : 'Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0.';
     return '<footer class="credits">' + text + '</footer>';
   }
+  const PRINT_SHEET_CSP = "default-src 'none'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'";
   const PRINT_BAR_CSS = '.print-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px}.print-btn{font:600 14px/1.2 Arial,Helvetica,sans-serif;min-height:44px;padding:7px 14px;border:1px solid #334155;border-radius:6px;background:#0f172a;color:#fff;cursor:pointer}.print-btn:hover{background:#1e293b}.print-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}';
-  const PRINT_BAR_HTML = '<div class="noprint print-bar"><button type="button" class="print-btn" onclick="window.print()">Print</button></div>';
+  const PRINT_BAR_HTML = '<nav class="noprint print-bar" aria-label="Print controls"><button type="button" class="print-btn" onclick="window.print()">Print</button></nav>';
+  function finalizeSheetHtml(html, rawOptions) {
+    const o = rawOptions && typeof rawOptions === 'object' ? rawOptions : {};
+    const rs = (o.readingSupports && typeof o.readingSupports === 'object') ? o.readingSupports
+      : (o.readerSettings && typeof o.readerSettings === 'object'
+        ? { syllables: !!(o.readerSettings.syllables || o.readerSettings.syllableDivision), bold: !!(o.readerSettings.bold || o.readerSettings.bionic) }
+        : null);
+    const syl = o.syllables !== undefined ? !!o.syllables : !!(rs && rs.syllables);
+    const bold = o.bold !== undefined ? !!o.bold : (o.bionic !== undefined ? !!o.bionic : !!(rs && rs.bold));
+    return (syl || bold) ? applySheetReadingSupports(html, { syllables: syl, bold }) : html;
+  }
   function buildFlashcardsHtml(input, rawOptions = {}) {
     const data = printableCardsData(input, rawOptions, 'Word Flashcards');
     const creditsHtml = printableCreditsFooter(data.items);
@@ -1400,12 +1413,14 @@ const getCore = () => root.AlloWordPracticeCore;
         + '<div class="fc-side fc-back"><div class="side-tag">Back</div>' + picHtml + '<div class="back-text">' + defHtml + exHtml + '</div></div>'
         + '</article>';
     }).join('\n');
-    return [
+    return finalizeSheetHtml([
       '<!doctype html>',
-      '<html lang="en">',
+      data.htmlTag,
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + PRINT_SHEET_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + escHtml(data.title) + ' — 2-Sided Flashcards</title>',
       '<style>',
       'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:980px}',
@@ -1430,13 +1445,15 @@ const getCore = () => root.AlloWordPracticeCore;
       '</head>',
       '<body>',
       PRINT_BAR_HTML,
+      '<main>',
       '<h1>' + escHtml(data.title) + ' — Cut-and-Fold Flashcards</h1>',
       '<p class="directions">Cut across each card row, fold along the dashed line, and tape or glue the front and back together.</p>',
       rows,
+      '</main>',
       creditsHtml,
       '</body>',
       '</html>',
-    ].join('\n');
+    ].join('\n'), rawOptions);
   }
   function buildFrayerHtml(input, rawOptions = {}) {
     const data = printableCardsData(input, rawOptions, 'Frayer Study Sheets');
@@ -1455,12 +1472,14 @@ const getCore = () => root.AlloWordPracticeCore;
         + '<div class="frayer-box"><h3>Write your own sentence</h3><div class="write-lines"><div></div><div></div></div></div>'
         + '</div></section>';
     }).join('\n');
-    return [
+    return finalizeSheetHtml([
       '<!doctype html>',
-      '<html lang="en">',
+      data.htmlTag,
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + PRINT_SHEET_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + escHtml(data.title) + ' — Frayer Study Sheets</title>',
       '<style>',
       'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:960px}',
@@ -1485,12 +1504,14 @@ const getCore = () => root.AlloWordPracticeCore;
       '</head>',
       '<body>',
       PRINT_BAR_HTML,
+      '<main>',
       '<h1>' + escHtml(data.title) + ' — Frayer Study Sheets</h1>',
       cards,
+      '</main>',
       creditsHtml,
       '</body>',
       '</html>',
-    ].join('\n');
+    ].join('\n'), rawOptions);
   }
   function sortingOrder(count, salt) {
     const out = [];
@@ -1563,12 +1584,14 @@ const getCore = () => root.AlloWordPracticeCore;
         + '<td>' + picInfo + '</td>'
         + '</tr>';
     }).join('\n');
-    return [
+    return finalizeSheetHtml([
       '<!doctype html>',
-      '<html lang="en">',
+      data.htmlTag,
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + PRINT_SHEET_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + escHtml(data.title) + ' — Cut-Out Sorting Cards</title>',
       '<style>',
       'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:980px}',
@@ -1598,6 +1621,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '</head>',
       '<body>',
       PRINT_BAR_HTML,
+      '<main>',
       '<h1>' + escHtml(data.title) + ' — Cut-Out Sorting Cards</h1>',
       '<p class="directions">Cut along the dashed lines and mix the piles. Match each word card with its meaning card' + (picEntries.length ? ' and picture card' : '') + '.</p>',
       '<section class="sort-group"><h2>Word cards</h2><div class="sort-grid">' + wordTiles + '</div></section>',
@@ -1610,9 +1634,10 @@ const getCore = () => root.AlloWordPracticeCore;
       '</tbody></table>',
       '<p class="attr-note">Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0 unless a custom credit is shown above.</p>',
       '</section>',
+      '</main>',
       '</body>',
       '</html>',
-    ].join('\n');
+    ].join('\n'), rawOptions);
   }
   function buildWorksheetHtml(input, rawOptions = {}) {
     const data = printableCardsData(input, rawOptions, 'Vocabulary Study Worksheet');
@@ -1654,12 +1679,14 @@ const getCore = () => root.AlloWordPracticeCore;
       const it = items[idx];
       return '<li><strong' + it.termAttrs + '>' + escHtml(it.word) + '</strong>' + (it.example ? ' — ' + wrapLangSpan(escHtml(it.example), it.exAttrs) : ' — (Student sentence)') + '</li>';
     }).join('\n');
-    return [
+    return finalizeSheetHtml([
       '<!doctype html>',
-      '<html lang="en">',
+      data.htmlTag,
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + PRINT_SHEET_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + escHtml(data.title) + ' — Cloze and Matching Worksheet</title>',
       '<style>',
       'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:960px}',
@@ -1692,6 +1719,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '</head>',
       '<body>',
       PRINT_BAR_HTML,
+      '<main>',
       '<h1>' + escHtml(data.title) + ' — Cloze and Matching Worksheet</h1>',
       '<div class="ws-meta"><span>Name: ______________________________</span><span>Date: ________________</span></div>',
       '<section class="ws-word-bank"><h2>Word Bank</h2><div class="bank-list">' + bankChips + '</div></section>',
@@ -1704,9 +1732,10 @@ const getCore = () => root.AlloWordPracticeCore;
       '<ol class="key-cloze">' + clozeKeyRows + '</ol>',
       '<p class="attr-note">Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0 unless a custom credit is shown above.</p>',
       '</section>',
+      '</main>',
       '</body>',
       '</html>',
-    ].join('\n');
+    ].join('\n'), rawOptions);
   }
   function buildBingoHtml(input, rawOptions = {}) {
     const data = printableCardsData(input, rawOptions, 'Vocabulary Classroom Bingo');
@@ -1769,12 +1798,14 @@ const getCore = () => root.AlloWordPracticeCore;
         : 'None';
       return '<tr><td>' + (pos + 1) + '</td><td><strong' + it.termAttrs + '>' + escHtml(it.word) + '</strong></td><td>' + parts.join('<br>') + '</td><td>' + picInfo + '</td></tr>';
     }).join('\n');
-    return [
+    return finalizeSheetHtml([
       '<!doctype html>',
-      '<html lang="en">',
+      data.htmlTag,
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + PRINT_SHEET_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + escHtml(data.title) + ' — Classroom Bingo Boards</title>',
       '<style>',
       'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:1020px}',
@@ -1802,6 +1833,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '</head>',
       '<body>',
       PRINT_BAR_HTML,
+      '<main>',
       '<h1>' + escHtml(data.title) + ' — Classroom Bingo Boards</h1>',
       '<p class="directions">Print one board per student or pair. Call the meaning or fill-in-the-blank clue from the Teacher Caller Sheet on the last page.</p>',
       '<div class="bingo-boards">' + boardsHtml.join('\n') + '</div>',
@@ -1811,9 +1843,10 @@ const getCore = () => root.AlloWordPracticeCore;
       '<table class="key-table"><thead><tr><th>Call #</th><th>Target Word</th><th>Caller Clue (target word blanked)</th><th>Picture</th></tr></thead><tbody>' + callerRows + '</tbody></table>',
       '<p class="attr-note">Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0 unless a custom credit is shown above.</p>',
       '</section>',
+      '</main>',
       '</body>',
       '</html>',
-    ].join('\n');
+    ].join('\n'), rawOptions);
   }
   function buildLoopGameHtml(input, rawOptions = {}) {
     const data = printableCardsData(input, rawOptions, 'I Have, Who Has Loop Cards');
@@ -1861,12 +1894,14 @@ const getCore = () => root.AlloWordPracticeCore;
       '<p class="attr-note">Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0 unless a custom credit is shown above.</p>',
       '</section>',
     ].join('\n') : '';
-    return [
+    return finalizeSheetHtml([
       '<!doctype html>',
-      '<html lang="en">',
+      data.htmlTag,
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + PRINT_SHEET_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + escHtml(data.title) + ' — I Have, Who Has Cards</title>',
       '<style>',
       'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:980px}',
@@ -1897,13 +1932,15 @@ const getCore = () => root.AlloWordPracticeCore;
       '</head>',
       '<body>',
       PRINT_BAR_HTML,
+      '<main>',
       '<h1>' + escHtml(data.title) + ' — I Have, Who Has Cards</h1>',
       '<p class="directions">Cut along the dashed borders and deal one or more cards to each student. Card 1 reads "Who has..." to start the closed chain back to Card 1.</p>',
       '<div class="loop-grid">' + cardsHtml + '</div>',
       keySection,
+      '</main>',
       '</body>',
       '</html>',
-    ].join('\n');
+    ].join('\n'), rawOptions);
   }
   function buildWordWallHtml(input, rawOptions = {}) {
     const data = printableCardsData(input, rawOptions, 'Classroom Word Wall Cards');
@@ -1942,12 +1979,14 @@ const getCore = () => root.AlloWordPracticeCore;
       return '<tr><td>' + (idx + 1) + '</td><td><strong' + it.termAttrs + '>' + cleanBang(it.word) + '</strong></td><td>' + wrapLangSpan(cleanBang(it.boxes.join(' / ')), it.termAttrs) + '</td><td>' + wrapLangSpan(cleanBang(it.definition || ''), it.defAttrs) + '</td><td>' + picInfo + '</td></tr>';
     }).join('\n');
     const titleSafe = cleanBang(data.title);
-    return [
+    return finalizeSheetHtml([
       '<!doctype html>',
-      '<html lang="en">',
+      data.htmlTag,
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + PRINT_SHEET_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + titleSafe + ' — Classroom Word Wall Cards</title>',
       '<style>',
       'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;color-scheme:light;margin:20px;max-width:980px}',
@@ -1978,6 +2017,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '</head>',
       '<body>',
       PRINT_BAR_HTML,
+      '<main>',
       '<h1>' + titleSafe + ' — Classroom Word Wall Cards</h1>',
       '<p class="directions">Display on your classroom Word Wall or anchor chart so students can reference spelling patterns, sound boxes, and kid-friendly meanings during reading and writing.</p>',
       '<div class="wall-list">' + wallCardsHtml + '</div>',
@@ -1986,9 +2026,10 @@ const getCore = () => root.AlloWordPracticeCore;
       '<table class="key-table"><thead><tr><th>#</th><th>Word</th><th>Sound Boxes</th><th>Meaning</th><th>Picture</th></tr></thead><tbody>' + keyRows + '</tbody></table>',
       '<p class="attr-note">Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0 unless a custom credit is shown above.</p>',
       '</section>',
+      '</main>',
       '</body>',
       '</html>',
-    ].join('\n');
+    ].join('\n'), rawOptions);
   }
   let _wpSylPromise = null;
   function ensureSyllableTableLoaded(docArg) {
@@ -2114,7 +2155,7 @@ const getCore = () => root.AlloWordPracticeCore;
   // Standalone implementation for Main App + Present & Export (no dependency on packets-print-cards.js).
   // ---------------------------------------------------------------------------
   const WS_ACT_KEY_NOTICE = 'For the teacher \u2014 keep apart from the student copy';
-  const WS_ACT_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  const WS_ACT_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   const WS_ACT_META = {
     mapping: { get label() { return _alloF2T("word_practice.ui.sound_mapping", "Sound Mapping"); }, get directions() { return _alloF2T("word_practice.ui.say_each_word_and_write_the", "Say each word and write the letter or letters for each sound in the boxes."); } },
     missing_letter: { get label() { return _alloF2T("word_practice.ui.missing_letter", "Missing Letter"); }, get directions() { return _alloF2T("word_practice.ui.circle_the_missing_letter_and_write", "Circle the missing letter and write it in the box."); } },
@@ -2691,46 +2732,70 @@ const getCore = () => root.AlloWordPracticeCore;
 
     const picMap = Object.create(null);
     const symReady = !!(symbols && typeof symbols.get === 'function' && (typeof symbols.ready !== 'function' || symbols.ready()));
-    const resolveWordPic = (word, rawEntry) => {
+    const svgNamesWord = (svg, word) => {
+      const s = String(svg || '');
+      const w = String(word || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (!s || !w || w.length < 2) return false;
+      const chunks = [];
+      s.replace(/<text\b[^>]*>([\s\S]*?)<\/text>/gi, (_, inner) => {
+        const plain = String(inner || '').replace(/<[^>]*>/g, ' ')
+          .replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+          .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").toLowerCase();
+        if (plain.trim()) chunks.push(plain);
+        return '';
+      });
+      if (!chunks.length) return false;
+      const hay = chunks.join(' ');
+      const escRe = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pluralRe = /s$/.test(w) ? escRe : (escRe + '(?:e?s)?');
+      return new RegExp('(?:^|[^a-z0-9])' + pluralRe + '(?:$|[^a-z0-9])', 'i').test(hay);
+    };
+    const resolveWordPic = (word, rawEntry, hideWord) => {
       if (!picturesOn) return null;
       const clean = String(word || '').trim();
       const low = clean.toLowerCase();
       if (!low) return null;
-      if (Object.prototype.hasOwnProperty.call(picMap, low)) return picMap[low];
+      const cacheKey = hideWord ? ('hide:' + low) : low;
+      if (Object.prototype.hasOwnProperty.call(picMap, cacheKey)) return picMap[cacheKey];
       const ownE = _wsOwnEntry(ownMap, clean);
-      if ((rawEntry && rawEntry.pictureNone) || (ownE && ownE.picture && ownE.picture.none)) { picMap[low] = null; return null; }
+      if ((rawEntry && rawEntry.pictureNone) || (ownE && ownE.picture && ownE.picture.none)) { picMap[cacheKey] = null; return null; }
       if (ownE && ownE.picture && _wsIsPic(ownE.picture.dataUri)) {
-        picMap[low] = { uri: ownE.picture.dataUri, set: 'own', credit: ownE.picture.credit || null };
-        return picMap[low];
+        picMap[cacheKey] = { uri: ownE.picture.dataUri, set: 'own', credit: ownE.picture.credit || null };
+        return picMap[cacheKey];
       }
       const emb = rawEntry && (_wsSafeImg(rawEntry.wordPicture, imagesMap) || _wsSafeImg(rawEntry.image, imagesMap) || _wsSafeImg(rawEntry.picture, imagesMap));
       if (emb) {
         const cred = rawEntry.imageCredit || (rawEntry.picture && rawEntry.picture.credit) || rawEntry.imageAttribution || null;
-        picMap[low] = { uri: emb, set: cred ? 'own' : 'mulberry', credit: typeof cred === 'object' ? cred : null, creditText: typeof cred === 'string' ? cred : '' };
-        return picMap[low];
+        picMap[cacheKey] = { uri: emb, set: cred ? 'own' : 'mulberry', credit: typeof cred === 'object' ? cred : null, creditText: typeof cred === 'string' ? cred : '' };
+        return picMap[cacheKey];
       }
       const symHit = symbols && typeof symbols.get === 'function'
         ? (symbols.has && symbols.has(clean) ? symbols.get(clean) : (symbols.has && symbols.has(low) ? symbols.get(low) : symbols.get(low)))
         : null;
-      if (symHit && symHit.svg) {
-        picMap[low] = { uri: _wsSvgUri(symHit.svg), set: symHit.set || 'mulberry', credit: null };
-        return picMap[low];
+      if (symHit && symHit.svg && (!hideWord || !svgNamesWord(symHit.svg, clean))) {
+        picMap[cacheKey] = { uri: _wsSvgUri(symHit.svg), set: symHit.set || 'mulberry', credit: null };
+        return picMap[cacheKey];
       }
       if (matcher && typeof matcher.matchWord === 'function') {
         let matched = null;
         try { matched = matcher.matchWord({ word: clean, definition: (rawEntry && rawEntry.definition) || '' }, { symbols: symReady ? symbols : null, preferDiagrams: true }); } catch (_) { matched = null; }
+        if (hideWord && matched && matched.svg && svgNamesWord(matched.svg, clean)) {
+          let fallback = null;
+          try { fallback = matcher.matchWord({ word: clean, definition: (rawEntry && rawEntry.definition) || '' }, { symbols: symReady ? symbols : null, preferDiagrams: false }); } catch (_) { fallback = null; }
+          matched = (fallback && fallback.svg && !svgNamesWord(fallback.svg, clean)) ? fallback : null;
+        }
         if (matched && matched.svg) {
-          picMap[low] = { uri: _wsSvgUri(matched.svg), set: matched.set || (matched.matchTier === 'diagram' || matched.matchType === 'diagram' ? 'diagram' : 'mulberry'), credit: null };
-          return picMap[low];
+          picMap[cacheKey] = { uri: _wsSvgUri(matched.svg), set: matched.set || (matched.matchTier === 'diagram' || matched.matchType === 'diagram' ? 'diagram' : 'mulberry'), credit: null };
+          return picMap[cacheKey];
         }
       }
-      picMap[low] = null;
+      picMap[cacheKey] = null;
       return null;
     };
 
     const usedWords = [], usedPics = Object.create(null);
-    const picTag = (word, rawEntry, neutralAlt, small) => {
-      const p = resolveWordPic(word, rawEntry);
+    const picTag = (word, rawEntry, neutralAlt, small, hideWord) => {
+      const p = resolveWordPic(word, rawEntry, Boolean(hideWord || neutralAlt));
       const safeUri = p && p.uri ? safeHtmlImg(p.uri) : '';
       if (!safeUri) return '';
       const k = String(word || '').trim().toLowerCase();
@@ -2907,9 +2972,11 @@ const getCore = () => root.AlloWordPracticeCore;
         + keyBlocks.map(kb => '<h3>' + escHtml(kb.heading) + '</h3><ol class="ws-key-list">' + kb.lines.map(l => '<li>' + escHtml(l) + '</li>').join('') + '</ol>').join('') + '</section>'
       : '';
 
-    return [
+    const wsDocLang = printableLangInfo(getCore(), opts.language || src.language || (lesson && lesson.language) || '', allWordStrings.join(' ') || title);
+    const wsHtmlTag = '<html lang="' + escHtml(wsDocLang.tag || 'en') + '" dir="' + (wsDocLang.dir === 'rtl' ? 'rtl' : 'ltr') + '">';
+    return finalizeSheetHtml([
       '<!doctype html>',
-      '<html lang="en">',
+      wsHtmlTag,
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -2919,17 +2986,19 @@ const getCore = () => root.AlloWordPracticeCore;
       '<style>' + WS_ACT_CSS + '</style>',
       '</head>',
       '<body>',
-      '<p class="ws-noprint">Print from your browser menu (Ctrl+P or Cmd+P). Keep the scale at 100%.</p>',
       '<header class="ws-header">',
+      '<p class="ws-noprint">Print from your browser menu (Ctrl+P or Cmd+P). Keep the scale at 100%.</p>',
       '<h1 class="ws-title">' + escHtml(title) + '</h1>',
       '<div class="ws-meta"><span class="ws-meta-field"><span>Name:</span><span class="ws-meta-line"></span></span><span class="ws-meta-field"><span>Date:</span><span class="ws-meta-line"></span></span></div>',
       '</header>',
+      '<main>',
       sectionsHtml || '<p>No worksheet items are available yet.</p>',
+      '</main>',
       creditsHtml,
       keyHtml,
       '</body>',
       '</html>',
-    ].join('\n');
+    ].join('\n'), { ...opts, syllables: false });
   }
   root.AlloWordPracticeMedia = { prepareAudio, buildPptx, buildPictureSlidesPptx, buildFlashcardsHtml, buildFrayerHtml, buildSortingCardsHtml, buildWorksheetHtml, buildWordSoundsWorksheetHtml, buildBingoHtml, buildLoopGameHtml, buildWordWallHtml, everyDeviceAudio, needsEveryDeviceAudio, ensureSyllableTableLoaded, applySheetReadingSupports };
 })(typeof window !== 'undefined' ? window : globalThis);

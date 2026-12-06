@@ -65,6 +65,7 @@ const makeDeps = ({ activeBlueprint = BP, guidedFlowState, messages = [], intent
     addToast: vi.fn(),
     t: (key) => key,
     warnLog: () => {},
+    callGemini: vi.fn(async () => ''),
     detectWorkflowIntent: vi.fn(async () => ({ intent, modification: null })),
     parseUserIntent: vi.fn(async () => ({ intent: 'OPEN_MODULE', target: 'export' })),
     generateStandardChatResponse: vi.fn(async () => {}),

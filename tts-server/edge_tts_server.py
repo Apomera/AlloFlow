@@ -95,7 +95,7 @@ def is_allowed_origin(origin):
                    os.environ.get("ALLOFLOW_TTS_ALLOWED_ORIGINS", "").split(","))
     return origin in trusted
 
-# Voice mappings: OpenAI voice name → Edge TTS voice
+# Voice mappings: OpenAI voice name or BCP-47 language tag → Edge TTS voice
 VOICE_MAP = {
     # English
     "alloy":   "en-US-AvaMultilingualNeural",
@@ -105,13 +105,25 @@ VOICE_MAP = {
     "nova":    "en-US-JennyNeural",
     "shimmer": "en-US-AriaNeural",
     "puck":    "en-US-BrianMultilingualNeural",
-    # Multilingual
+    # Multilingual (base + regional variants matching AlloFlow packs)
     "es":      "es-ES-ElviraNeural",
+    "es-es":   "es-ES-ElviraNeural",
+    "es-419":  "es-MX-DaliaNeural",
+    "es-mx":   "es-MX-DaliaNeural",
     "fr":      "fr-FR-DeniseNeural",
+    "fr-fr":   "fr-FR-DeniseNeural",
+    "fr-ca":   "fr-CA-SylvieNeural",
     "de":      "de-DE-KatjaNeural",
     "pt":      "pt-BR-FranciscaNeural",
+    "pt-br":   "pt-BR-FranciscaNeural",
+    "pt-pt":   "pt-PT-RaquelNeural",
+    "pt-ao":   "pt-PT-RaquelNeural",
     "it":      "it-IT-ElsaNeural",
     "zh":      "zh-CN-XiaoxiaoNeural",
+    "zh-cn":   "zh-CN-XiaoxiaoNeural",
+    "zh-hans": "zh-CN-XiaoxiaoNeural",
+    "zh-tw":   "zh-TW-HsiaoChenNeural",
+    "zh-hant": "zh-TW-HsiaoChenNeural",
     "ja":      "ja-JP-NanamiNeural",
     "ko":      "ko-KR-SunHiNeural",
     "ar":      "ar-SA-ZariyahNeural",
@@ -126,6 +138,30 @@ VOICE_MAP = {
     "uk":      "uk-UA-PolinaNeural",
     "id":      "id-ID-GadisNeural",
     "ms":      "ms-MY-YasminNeural",
+    # Expanded school-community & global languages supported by Edge Neural TTS
+    "so":      "so-SO-UbaxNeural",
+    "am":      "am-ET-MekdesNeural",
+    "bn":      "bn-BD-NabanitaNeural",
+    "my":      "my-MM-NilarNeural",
+    "el":      "el-GR-AthinaNeural",
+    "gu":      "gu-IN-DhwaniNeural",
+    "he":      "he-IL-HilaNeural",
+    "kn":      "kn-IN-SapnaNeural",
+    "km":      "km-KH-SreymomNeural",
+    "lo":      "lo-LA-KeomanyNeural",
+    "ml":      "ml-IN-SobhanaNeural",
+    "mr":      "mr-IN-AarohiNeural",
+    "ne":      "ne-NP-HemkalaNeural",
+    "ps":      "ps-AF-LatifaNeural",
+    "fa":      "fa-IR-DilaraNeural",
+    "prs":     "fa-IR-DilaraNeural",
+    "ro":      "ro-RO-AlinaNeural",
+    "sw":      "sw-KE-ZuriNeural",
+    "tl":      "fil-PH-BlessicaNeural",
+    "fil":     "fil-PH-BlessicaNeural",
+    "ta":      "ta-IN-PallaviNeural",
+    "te":      "te-IN-ShrutiNeural",
+    "ur":      "ur-PK-UzmaNeural",
 }
 
 PORT = 5500
@@ -135,26 +171,41 @@ MAX_TEXT_CHARS = 10000
 MAX_AUDIO_BYTES = 15 * 1024 * 1024
 GENERATION_TIMEOUT_SEC = 30.0
 
+_OPENAI_VOICE_KEYS = frozenset({"alloy", "echo", "fable", "onyx", "nova", "shimmer", "puck"})
+
 LANGUAGE_ALIASES = {
-    "english": "en", "spanish": "es", "french": "fr", "german": "de",
-    "portuguese": "pt", "italian": "it", "chinese": "zh", "japanese": "ja",
+    "english": "en", "spanish": "es", "spanish (castilian)": "es-es",
+    "spanish (latin america)": "es-419", "french": "fr", "french (canadian)": "fr-ca",
+    "german": "de", "portuguese": "pt", "portuguese (brazil)": "pt-br",
+    "portuguese (portugal)": "pt-pt", "portuguese (angola)": "pt-ao",
+    "italian": "it", "chinese": "zh", "chinese (simplified)": "zh-cn",
+    "chinese (traditional)": "zh-tw", "mandarin": "zh-cn", "japanese": "ja",
     "korean": "ko", "arabic": "ar", "hindi": "hi", "russian": "ru",
     "turkish": "tr", "vietnamese": "vi", "thai": "th", "polish": "pl",
     "dutch": "nl", "swedish": "sv", "ukrainian": "uk", "indonesian": "id", "malay": "ms",
+    "somali": "so", "amharic": "am", "bengali": "bn", "burmese": "my",
+    "greek": "el", "gujarati": "gu", "hebrew": "he", "kannada": "kn",
+    "khmer": "km", "lao": "lo", "malayalam": "ml", "marathi": "mr",
+    "nepali": "ne", "pashto": "ps", "farsi": "fa", "persian": "fa", "dari": "prs",
+    "romanian": "ro", "swahili": "sw", "tagalog": "tl", "filipino": "fil",
+    "tamil": "ta", "telugu": "te", "urdu": "ur",
 }
 
 def resolve_edge_voice(voice, language=None):
     """Preserve explicit Edge choices, otherwise use the content language."""
-    requested = str(voice or "alloy").strip().lower()
+    requested = str(voice or "alloy").strip().lower().replace("_", "-")
     native_voices = {value.lower(): value for value in VOICE_MAP.values()}
     if requested in native_voices:
         return native_voices[requested]
-    if requested in VOICE_MAP and len(requested) == 2:
+    if requested in VOICE_MAP and requested not in _OPENAI_VOICE_KEYS:
         return VOICE_MAP[requested]
     hint = str(language or "").strip().lower().replace("_", "-")
-    code = LANGUAGE_ALIASES.get(hint, hint.split("-")[0])
-    if code != "en" and code in VOICE_MAP:
-        return VOICE_MAP[code]
+    mapped = LANGUAGE_ALIASES.get(hint, hint)
+    if mapped != "en" and mapped in VOICE_MAP:
+        return VOICE_MAP[mapped]
+    base = mapped.split("-")[0]
+    if base != "en" and base in VOICE_MAP:
+        return VOICE_MAP[base]
     return VOICE_MAP.get(requested, VOICE_MAP["alloy"])
 
 

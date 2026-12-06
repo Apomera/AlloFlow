@@ -1,0 +1,74 @@
+{
+  "ail-term-llm": {
+    "file": "ail-term-llm.webp",
+    "alt": "Colorful geometric shapes entering a glowing blue and teal connected node network from the left and emerging on the right as a smooth patterned ribbon.",
+    "altSource": "vision",
+    "altHash": "img-bfr-7fdf693f"
+  },
+  "ail-term-hallucination": {
+    "file": "ail-term-hallucination.webp",
+    "alt": "A polished golden trophy cup inspected by a teal magnifying glass that reveals the right half of the cup is actually an iridescent hollow soap bubble.",
+    "altSource": "vision",
+    "altHash": "img-cl3-d320fb0a"
+  },
+  "ail-term-training-data": {
+    "file": "ail-term-training-data.webp",
+    "alt": "Hardcover books, film strips, music notes, and mini bar charts falling through a clear glass funnel into a dark-blue and teal connected node web.",
+    "altSource": "vision",
+    "altHash": "img-fnv-3037fb7e"
+  },
+  "ail-term-bias": {
+    "file": "ail-term-bias.webp",
+    "alt": "A brass and slate two-pan balance scale tipped heavily down on the left holding ten glowing amber spheres against one small teal sphere raised on the right.",
+    "altSource": "vision",
+    "altHash": "img-6pr-e9fd4d0e"
+  },
+  "ail-term-lateral-reading": {
+    "file": "ail-term-lateral-reading.webp",
+    "alt": "Three overlapping web browser windows fanned side by side with dotted arcs connecting their top bars while a teal magnifying glass sweeps across them.",
+    "altSource": "vision",
+    "altHash": "img-dh3-0b09e056"
+  },
+  "ail-term-primary-source": {
+    "file": "ail-term-primary-source.webp",
+    "alt": "A wooden archival clipboard holding a dark film negative strip, a three-bar data chart card, and a rolled paper scroll sealed with green wax.",
+    "altSource": "vision",
+    "altHash": "img-ds7-536f3a67"
+  },
+  "ail-term-deepfake": {
+    "file": "ail-term-deepfake.webp",
+    "alt": "A front-facing portrait split vertically down the center, warm painted features on the left dissolving into cyan, blue, and coral square pixels on the right.",
+    "altSource": "vision",
+    "altHash": "img-bxb-a238152e"
+  },
+  "ail-term-human-in-loop": {
+    "file": "ail-term-human-in-loop.webp",
+    "alt": "A focused student wearing round glasses at a wooden desk checking blank index cards with a red pencil and magnifying glass beside a small glowing blue cube.",
+    "altSource": "vision",
+    "altHash": "img-bhz-c6e12c70"
+  },
+  "ail-panel-next-token": {
+    "file": "ail-panel-next-token.webp",
+    "alt": "Left-to-right diagram: puzzle pieces enter a blue neural network, four arrows branch with one gold path leading to a draft card, then a magnifying glass checks open books.",
+    "altSource": "vision",
+    "altHash": "img-chj-60700935"
+  },
+  "ail-panel-lateral-vs-vertical": {
+    "file": "ail-panel-lateral-vs-vertical.webp",
+    "alt": "Split comparison on cream: left monitor scrolls down one page with a downward arrow; right laptop fans four colored tabs linked by a green arc and magnifying glass.",
+    "altSource": "vision",
+    "altHash": "img-h8n-5d5545d2"
+  },
+  "ail-panel-sift-workflow": {
+    "file": "ail-panel-sift-workflow.webp",
+    "alt": "Four-step verification diagram: a raised hand pausing a phone, a magnifying glass inspecting a profile and building, three overlapping articles, and an arrow tracing back to original records.",
+    "altSource": "vision",
+    "altHash": "img-cj3-d5255496"
+  },
+  "ail-panel-ai-collaboration": {
+    "file": "ail-panel-ai-collaboration.webp",
+    "alt": "Split scene: left teen slumps on a phone beneath a giant blue circuit cube and tall stack of unchecked pages; right student actively highlights notes with open books, magnifying glass, and tiny blue cube.",
+    "altSource": "vision",
+    "altHash": "img-tmv-5b32d063"
+  }
+}

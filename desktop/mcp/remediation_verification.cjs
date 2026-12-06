@@ -1,6 +1,6 @@
 'use strict';
 const PDF_UA_UNAVAILABLE_REASONS = ['validator_not_available', 'validator_timeout', 'validator_error', 'attempt_finalization_reserve', 'validator_evidence_unbound'];
-const PDF_UA_NOT_RUN_REASONS = ['disabled_for_institution_pilot', 'independent_validator_not_packaged'];
+const PDF_UA_NOT_RUN_REASONS = ['disabled_for_institution_pilot', 'independent_validator_not_packaged', 'tagged_pdf_withheld_for_review'];
 // The reason travels on the error (detail) so the driver can report it instead of swallowing it.
 function invalidPdfEvidence(detail) {
   const error = new Error('Incomplete or contradictory PDF/UA validation evidence' + (detail ? ': ' + detail : '') + '.');

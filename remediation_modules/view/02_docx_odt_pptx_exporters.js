@@ -39,7 +39,7 @@ function _htmlToStructuredText(html, markdown) {
   if (!(opts && opts.includeTeacherOnly)) {
     const _teacherSel = typeof _ALLO_TEACHER_ONLY_SEL === 'string'
       ? _ALLO_TEACHER_ONLY_SEL
-      : '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
+      : '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
     doc.querySelectorAll(_teacherSel).forEach((el) => el.remove());
   }
   doc.querySelectorAll('button.alloflow-inline-term').forEach((btn) => btn.replaceWith(doc.createTextNode(btn.textContent || '')));
@@ -47,6 +47,17 @@ function _htmlToStructuredText(html, markdown) {
     Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
       btn.replaceWith(doc.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim()));
     });
+  });
+  doc.querySelectorAll('.alloflow-cloze-wordbank, .alloflow-sf-wordbank').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-cloze-chip, button.alloflow-sf-chip')).forEach((btn, idx) => {
+      const txt = (btn.textContent || '').replace(/^\+\s*/, '').trim();
+      btn.replaceWith(doc.createTextNode((idx > 0 ? ' · ' : '') + txt));
+    });
+  });
+  doc.querySelectorAll('button.alloflow-mindmap-toggle').forEach((btn) => {
+    const div = doc.createElement('div');
+    div.textContent = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    btn.replaceWith(div);
   });
   doc.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,.alloflow-glossary-card-actions,.alloflow-glossary-card-controls,.alloflow-glossary-progress,.alloflow-quiz-feedback,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,details.allo-chart-data > summary,details.allo-image-desc > summary,details.alloflow-glossary-cell > summary,button,[hidden],[aria-hidden="true"],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _chromeSel).forEach((el) => el.remove());
   const _cleanSp = (s) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -227,8 +238,16 @@ function _htmlToPlainTextExport(html) { return _htmlToStructuredText(html, false
 function _htmlToMarkdownExport(html) { return _htmlToStructuredText(html, true); }
 
 function _htmlToDocxSpec(html) {
+  const opts = arguments.length > 1 ? arguments[1] : null;
   const _cleanXml = (s) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
+  const _stripTeacherOnly = !!(opts && opts.includeTeacherOnly === false);
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  if (_stripTeacherOnly) {
+    const _docxTeacherSel = typeof _ALLO_TEACHER_ONLY_SEL === 'string'
+      ? _ALLO_TEACHER_ONLY_SEL
+      : '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
+    doc.querySelectorAll(_docxTeacherSel).forEach((el) => el.remove());
+  }
   const title = _cleanXml(((doc.querySelector('title') || {}).textContent) || ((doc.querySelector('h1') || {}).textContent) || 'Accessible document').trim().slice(0, 200) || 'Accessible document';
   const lang = (doc.documentElement.getAttribute('lang') || 'en').trim() || 'en';
   // RTL capture (export-format review #2, 2026-07-01): the pipeline sets dir="rtl" on the
@@ -237,7 +256,7 @@ function _htmlToDocxSpec(html) {
   // wrong for AT). Prefer the document's explicit dir; fall back to an RTL-language
   // prefix check so a doc whose dir attribute was lost in transit still exports right.
   const _dirAttr = ((doc.documentElement.getAttribute('dir') || (doc.body && doc.body.getAttribute('dir')) || '') + '').toLowerCase();
-  const rtl = _dirAttr === 'rtl' || (_dirAttr !== 'ltr' && /^(ar|he|iw|fa|ur|ps|sd|ug|yi|dv|ckb)([-_]|$)/i.test(lang));
+  const rtl = _dirAttr === 'rtl' || (_dirAttr !== 'ltr' && /^(ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)([-_]|$)/i.test(lang));
   const blocks = [];
   const counts = { headings: 0, paragraphs: 0, images: 0, tables: 0, lists: 0, links: 0 };
   // Footnotes (2026-06-14, A6): each note's data-fn-uid or id → a Word footnote id, plus
@@ -258,6 +277,21 @@ function _htmlToDocxSpec(html) {
       span.textContent = (idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim();
       btn.replaceWith(span);
     });
+  });
+  doc.querySelectorAll('.alloflow-cloze-wordbank, .alloflow-sf-wordbank').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-cloze-chip, button.alloflow-sf-chip')).forEach((btn, idx) => {
+      const span = doc.createElement('span');
+      span.className = 'alloflow-wordbank-chip-text';
+      span.textContent = (idx > 0 ? ' · ' : '') + (btn.textContent || '').replace(/^\+\s*/, '').trim();
+      btn.replaceWith(span);
+    });
+  });
+  doc.querySelectorAll('button.alloflow-mindmap-toggle').forEach((btn) => {
+    const p = doc.createElement('p');
+    const strong = doc.createElement('strong');
+    strong.textContent = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    p.appendChild(strong);
+    btn.replaceWith(p);
   });
   const _CHROME_CLS_RE = /allo-block-controls|allo-block-remove|allo-img-controls|allo-file-btn|alloflow-reading-tools-shell|alloflow-hud-bar|alloflow-step-pager|alloflow-term-popover|alloflow-export-prompt-overlay|alloflow-save-bar|alloflow-turnin-bar|alloflow-keycap|alloflow-quiz-feedback|alloflow-quiz-check-btn|alloflow-save-status|alloflow-cloze-controls|alloflow-venn-controls|alloflow-venn-status|alloflow-venn-place-button|alloflow-venn-screen-instructions|alloflow-cs-controls|alloflow-cs-actions|alloflow-tl-controls|alloflow-tl-arrows|alloflow-glossary-controls|alloflow-glossary-card-controls|alloflow-glossary-card-actions|alloflow-glossary-card-status|alloflow-glossary-progress|alloflow-glossary-progress-bar|alloflow-glossary-mastered|alloflow-glossary-empty-filter|alloflow-glossary-screen-instructions|alloflow-glossary-selftest-progress|alloflow-gm-controls|alloflow-gm-status|alloflow-faq-controls|alloflow-dir-controls|alloflow-cornell-controls|alloflow-ws-controls|alloflow-ws-toolbar|alloflow-ws-reset|alloflow-ws-progress|alloflow-math-symbolbar|alloflow-math-symbar|alloflow-math-controls|alloflow-dbq-evidence-tracker|alloflow-export-save-tools/;
   // Self-contained inside _htmlToDocxSpec (extracted standalone by wave7_10 / wave11_14 tests).
@@ -284,7 +318,7 @@ function _htmlToDocxSpec(html) {
     if (SKIP[upperTag]) return true;
     // allo-block editor chrome (controls, remove buttons, upload labels) is
     // interactive scaffolding, not document content.
-    if (el.getAttribute && el.getAttribute('contenteditable') === 'false' && !(el.querySelector && el.querySelector('.alloflow-venn-card, .alloflow-cs-strip, input, select, textarea'))) return true;
+    if (el.getAttribute && el.getAttribute('contenteditable') === 'false' && !(el.hasAttribute && (el.hasAttribute('data-allo-page-break') || el.hasAttribute('data-allo-section-break') || el.hasAttribute('data-allo-toc'))) && !(el.querySelector && el.querySelector('.alloflow-venn-card, .alloflow-cs-strip, input, select, textarea'))) return true;
     const cls = (el.className && String(el.className)) || '';
     return _CHROME_CLS_RE.test(cls);
   };
@@ -418,8 +452,17 @@ function _htmlToDocxSpec(html) {
       }
       if (tag === 'MATH') {
         const mText = _mathReadableText(n);
-        if (mText) out.push({ text: ' ' + mText + ' ', bold: !!fmt.bold, italic: false, underline: false, code: false, lang: fmt.lang || null, link: null });
+        const mLatex = _cleanXml(n.getAttribute && n.getAttribute('data-allo-latex') || '').trim();
+        if (mText || mLatex) out.push({ text: ' ' + (mText || mLatex) + ' ', ...(mLatex ? { latex: mLatex } : {}), bold: !!fmt.bold, italic: false, underline: false, code: false, lang: fmt.lang || null, link: null });
         continue;
+      }
+      if (tag === 'SPAN' && n.classList && n.classList.contains('math-symbol') && n.getAttribute && n.getAttribute('data-allo-latex')) {
+        const sLatex = _cleanXml(n.getAttribute('data-allo-latex') || '').trim();
+        const sText = _cleanXml(n.textContent || n.getAttribute('aria-label') || sLatex).replace(/\s+/g, ' ').trim();
+        if (sLatex || sText) {
+          out.push({ text: sText || sLatex, ...(sLatex ? { latex: sLatex } : {}), bold: !!fmt.bold, italic: !!fmt.italic, underline: !!fmt.underline, lang: fmt.lang || null, link: fmt.link || null });
+          continue;
+        }
       }
       // Fillable fields (INPUT/TEXTAREA/SELECT) keep filled values or visible blanks.
       if (tag === 'INPUT') {
@@ -490,7 +533,7 @@ function _htmlToDocxSpec(html) {
     return out;
   };
   const _runsText = (runs) => runs.map((r) => r.text || '').join('').trim();
-  const pushParagraph = (runs, opts) => { if (_runsText(runs)) { blocks.push({ type: 'paragraph', runs, ...(opts && opts.hanging ? { hanging: true } : {}), ...(opts && opts.centered ? { centered: true } : {}), ...(opts && opts.indented ? { indented: true } : {}) }); counts.paragraphs++; } };
+  const pushParagraph = (runs, opts) => { if (_runsText(runs)) { blocks.push({ type: 'paragraph', runs, ...(opts && opts.hanging ? { hanging: true } : {}), ...(opts && opts.centered ? { centered: true } : {}), ...(opts && opts.indented ? { indented: true } : {}), ...(opts && opts.caption ? { caption: true } : {}) }); counts.paragraphs++; } };
   const pushMixedParagraph = (el, opts) => {
     let pending = [];
     const flush = () => { if (pending.length) { pushParagraph(inlineRuns({ childNodes: pending }, {}), opts); pending = []; } };
@@ -578,8 +621,22 @@ function _htmlToDocxSpec(html) {
       // native footnotes (collected before the walk), so it must NOT also appear
       // as a trailing list in the body.
       if ((n.classList && n.classList.contains('allo-footnotes')) || (n.getAttribute && n.getAttribute('data-allo-footnotes') === '1' && Object.keys(_fnDefs).length > 0)) continue;
-      // Page break (2026-06-13 + [data-allo-page-break]): emit a real docx page break.
-      if ((n.classList && n.classList.contains('allo-block-pagebreak')) || (n.hasAttribute && n.hasAttribute('data-allo-page-break'))) { blocks.push({ type: 'pagebreak' }); continue; }
+      // Page / section break (2026-06-13 + [data-allo-page-break] + [data-allo-section-break]): emit a real docx page break.
+      if ((n.classList && n.classList.contains('allo-block-pagebreak')) || (n.hasAttribute && (n.hasAttribute('data-allo-page-break') || n.hasAttribute('data-allo-section-break')))) {
+        blocks.push({ type: 'pagebreak' });
+        if (n.classList && n.classList.contains('slide')) { walk(n); }
+        continue;
+      }
+      if (n.classList && n.classList.contains('slide')) {
+        if (blocks.length && blocks[blocks.length - 1].type !== 'pagebreak') blocks.push({ type: 'pagebreak' });
+        walk(n);
+        continue;
+      }
+      if (n.classList && n.classList.contains('slide-title')) {
+        const sRuns = inlineRuns(n, {});
+        if (_runsText(sRuns)) { blocks.push({ type: 'heading', level: 2, runs: sRuns }); counts.headings++; }
+        continue;
+      }
       if (upperTag === 'TEXTAREA') { pushParagraph(inlineRuns({ childNodes: [n] }, {})); continue; }
       const _selectedOptionText = (sel) => _readSelectedOptionText(sel);
       if (n.classList && n.classList.contains('alloflow-venn-card')) {
@@ -590,12 +647,14 @@ function _htmlToDocxSpec(html) {
         continue;
       }
       if (n.classList && n.classList.contains('alloflow-cs-strip')) {
+        const stripImg = n.querySelector('img');
         const clone = n.cloneNode ? n.cloneNode(true) : null;
         if (clone && clone.querySelectorAll) {
           clone.querySelectorAll('.alloflow-cs-controls,.alloflow-cs-actions,select,[hidden],[aria-hidden="true"]').forEach((c) => c.remove());
         }
         const label = _cleanXml((clone ? clone.textContent : n.textContent) || '').replace(/\s+/g, ' ').trim();
         const placed = _cleanXml(_selectedOptionText(n.querySelector('select.alloflow-cs-response, select.alloflow-response-input')));
+        if (stripImg) pushImage(stripImg, label);
         if (label) pushParagraph([{ text: label + ' — ' + (placed || '_'.repeat(12)) }]);
         continue;
       }
@@ -618,6 +677,10 @@ function _htmlToDocxSpec(html) {
         // Reference-list entries (APA/MLA/Chicago) get a hanging indent in docx;
         // title-page lines (title/author/affiliation/course) are centered in any
         // mode — a title page is inherently centered.
+        if ((tag === 'BLOCKQUOTE' || tag === 'DD') && n.querySelector && n.querySelector('p, ul, ol, pre, blockquote, table, h1, h2, h3, h4, h5, h6')) {
+          walk(n);
+          continue;
+        }
         const isRef = (n.classList && n.classList.contains('allo-ref-entry')) || (n.closest && n.closest('.allo-references, [data-allo-bibliography="1"]'));
         const isIndented = !isRef && (tag === 'BLOCKQUOTE' || tag === 'DD' || !!(n.closest && (n.closest('blockquote') || n.closest('dd'))));
         if (tag === 'P' && n.querySelector && n.querySelector('img')) pushMixedParagraph(n, { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented });
@@ -641,15 +704,46 @@ function _htmlToDocxSpec(html) {
             // rowspan, which is exactly the shape the docx lib's rowSpan expects.
             const cellCopy = cell.cloneNode(true);
             Array.from(cellCopy.querySelectorAll('table')).forEach((nested) => nested.remove());
-            cells.push({ runs: inlineRuns(cellCopy, {}), header: cell.tagName === 'TH', scope: (cell.getAttribute('scope') || '').toLowerCase(),
+            const cellBlockKids = Array.from(cellCopy.children || []).filter((ch) => /^(P|DIV|UL|OL|BLOCKQUOTE|PRE|H[1-6])$/i.test(ch.tagName || ''));
+            let cellRuns;
+            if (cellBlockKids.length > 1 || (cellBlockKids.length === 1 && /^(UL|OL)$/i.test(cellBlockKids[0].tagName || ''))) {
+              cellRuns = [];
+              const appendBlockRuns = (el) => {
+                if (/^(UL|OL)$/i.test(el.tagName || '')) {
+                  Array.from(el.children || []).filter((li) => li.tagName === 'LI').forEach((li, liIdx) => {
+                    if (cellRuns.length) cellRuns.push({ br: true });
+                    cellRuns.push({ text: (el.tagName === 'OL' ? (liIdx + 1) + '. ' : '• ') });
+                    cellRuns.push(...inlineRuns(li, {}));
+                  });
+                  return;
+                }
+                const sub = inlineRuns(el, {});
+                if (sub.length) {
+                  if (cellRuns.length) cellRuns.push({ br: true });
+                  cellRuns.push(...sub);
+                }
+              };
+              Array.from(cellCopy.childNodes || []).forEach((ch) => {
+                if (ch.nodeType === 3) {
+                  const t = _cleanXml(ch.nodeValue || '').replace(/\s+/g, ' ').trim();
+                  if (t) { if (cellRuns.length) cellRuns.push({ br: true }); cellRuns.push({ text: t }); }
+                } else if (ch.nodeType === 1 && !_isControlEl(ch)) {
+                  appendBlockRuns(ch);
+                }
+              });
+            } else {
+              cellRuns = inlineRuns(cellCopy, {});
+            }
+            cells.push({ runs: cellRuns, header: cell.tagName === 'TH', scope: (cell.getAttribute('scope') || '').toLowerCase(),
               colSpan: Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1),
               rowSpan: Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1) });
           }
           if (cells.length) rows.push({ header: allTh || (tr.parentNode && tr.parentNode.tagName === 'THEAD'), cells });
         }
-        if (rows.length) { blocks.push({ type: 'table', rows }); counts.tables++; }
         const cap = Array.from(n.children || []).find((child) => child.tagName === 'CAPTION');
-        if (cap) pushParagraph(inlineRuns(cap, { italic: true }));
+        const capText = cap ? _cleanXml(cap.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        if (rows.length) { blocks.push({ type: 'table', rows, ...(capText ? { caption: capText } : {}) }); counts.tables++; }
+        if (cap) pushParagraph(inlineRuns(cap, { italic: true }), { caption: true });
         Array.from(n.querySelectorAll('table')).filter((nested) => nested !== n && nested.parentElement.closest('table') === n).forEach((nested) => walk({ childNodes: [nested] }));
         continue;
       }
@@ -664,27 +758,50 @@ function _htmlToDocxSpec(html) {
           const svgLabel = (svg.getAttribute('aria-label') || (svg.querySelector('title') && svg.querySelector('title').textContent) || '').replace(/\s+/g, ' ').trim();
           if (svgLabel) pushParagraph([{ text: '[Diagram: ' + svgLabel + ']', italic: true }]);
         }
+        if (n.classList && n.classList.contains('vp-panel')) {
+          const vpLabels = Array.from(n.querySelectorAll('.vp-label, .vp-label-user')).map((el) => _cleanXml(el.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+          if (vpLabels.length) {
+            blocks.push({ type: 'list', ordered: false, items: vpLabels.map((txt) => ({ runs: [{ text: txt }], level: 0, ordered: false })) });
+            counts.lists++;
+          }
+          const vpExtra = Array.from(n.children || []).filter((ch) => ch.nodeType === 1 && (ch.classList.contains('vp-motion-steps') || ch.classList.contains('vp-challenge-bank') || ch.classList.contains('vp-challenge-blanks') || (!_stripTeacherOnly && ch.classList.contains('answer-key'))));
+          if (vpExtra.length) vpExtra.forEach((ch) => walk({ childNodes: [ch] }));
+        }
         if (cap) pushParagraph(inlineRuns(cap, { italic: true }));
+        const figDetails = Array.from(n.children || []).filter((ch) => ch.nodeType === 1 && ch.tagName === 'DETAILS' && !_isControlEl(ch));
+        if (figDetails.length) {
+          figDetails.forEach((dtl) => {
+            const dtlClone = dtl.cloneNode(true);
+            Array.from(dtlClone.querySelectorAll('table')).forEach((tbl) => tbl.remove());
+            walk({ childNodes: [dtlClone] });
+          });
+        }
         if (tables.length) tables.forEach((tbl) => walk({ childNodes: [tbl] }));
         continue;
       }
+      if (upperTag === 'SVG') {
+        const svgLabel = (n.getAttribute('aria-label') || (n.querySelector && n.querySelector('title') && n.querySelector('title').textContent) || '').replace(/\s+/g, ' ').trim();
+        const svgScope = (n.closest && n.closest('.section')) || n.parentElement;
+        const hasFallbackSibling = !!(svgScope && svgScope.querySelector('details.diagram-text-fallback'));
+        if (svgLabel && !hasFallbackSibling) pushParagraph([{ text: '[Diagram: ' + svgLabel + ']', italic: true }]);
+        continue;
+      }
+      if (upperTag === 'LEGEND') { pushParagraph(inlineRuns(n, { bold: true })); continue; }
       if (upperTag === 'DL') { walk(n); continue; }
       if (tag === 'HR') continue;
-      if (tag === 'DIV' || tag === 'MAIN' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'HEADER' || tag === 'FOOTER' || tag === 'NAV' || tag === 'ASIDE' || tag === 'FORM') {
-        if (n.querySelector && n.querySelector('h1,h2,h3,h4,h5,h6,p,ul,ol,table,figure,img,blockquote,dl,dt,dd,pre,div,section,article,textarea,input,select,math,[data-allo-page-break],.alloflow-venn-card,.alloflow-cs-strip')) walk(n);
+      if (tag === 'DIV' || tag === 'MAIN' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'HEADER' || tag === 'FOOTER' || tag === 'NAV' || tag === 'ASIDE' || tag === 'FORM' || tag === 'FIELDSET') {
+        if (n.querySelector && n.querySelector('h1,h2,h3,h4,h5,h6,p,ul,ol,table,figure,img,blockquote,dl,dt,dd,pre,div,section,article,fieldset,legend,textarea,input,select,math,[data-allo-page-break],.alloflow-venn-card,.alloflow-cs-strip')) walk(n);
         else pushParagraph(inlineRuns(n, {}));
         continue;
       }
       if (tag === 'DETAILS') {
-        // AI companion panels (export-format review R2 #9). The old catch-all below
-        // fused every text leaf of a <details> into ONE run, gluing adjacent chart
-        // cell values together digit-to-digit ("Q1Q2...101520"). allo-math-source is
-        // a redundant "show source" panel (the equation is already rendered in the
-        // body), so drop it entirely like the audio lane does; other panels keep
-        // their CONTENT, walked as real blocks (the data table stays a table). Companion
-        // panels strip their toggle <summary>; regular <details> keep <summary> as a bold
-        // paragraph and convert direct <math> children to readable text.
         if (n.classList && n.classList.contains('allo-math-source')) continue;
+        if (n.classList && n.classList.contains('diagram-text-fallback')) {
+          const sec = (n.closest && n.closest('.section')) || n.parentElement;
+          const visual = sec && sec.querySelector('.diagram-visual, .venn-visual');
+          const visualIsSvgOnly = !!(visual && visual.querySelector('svg') && !visual.querySelector('ul,ol,table,p,h3,h4'));
+          if (visual && !visualIsSvgOnly) continue;
+        }
         _flushInline();
         const _isCompanionPanel = !!(n.classList && (n.classList.contains('allo-chart-data') || n.classList.contains('allo-image-desc')));
         const _dk = [];
@@ -927,8 +1044,8 @@ function _parseOdtBcp47(langTag) {
     : '';
   return { raw, primary, script, country, foAttrs, asianAttrs, complexAttrs, allAttrs: foAttrs + asianAttrs + complexAttrs };
 }
-function _htmlToOdtContentXml(html, imageAssets) {
-  const spec = _htmlToDocxSpec(html);
+function _htmlToOdtContentXml(html, imageAssets, opts) {
+  const spec = _htmlToDocxSpec(html, opts);
   const _isRtl = !!spec.rtl;
   const body = [];
   const _odtLangs = new Set();
@@ -989,8 +1106,9 @@ function _htmlToOdtContentXml(html, imageAssets) {
         let out = '<table:table-row>';
         const cells = r.cells || [];
         let col = 0, ci = 0;
-        while (col < cols && (ci < cells.length || (_pend[col] || 0) > 0)) {
+        while (col < cols) {
           if ((_pend[col] || 0) > 0) { out += '<table:covered-table-cell/>'; _pend[col]--; col++; continue; }
+          if (ci >= cells.length) { col++; continue; }
           const c = cells[ci++];
           if (!c) break;
           const cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
@@ -1065,7 +1183,7 @@ function _htmlToOdtContentXml(html, imageAssets) {
     _odtLangStyles +
     '<style:style style:name="P_TableHeader" style:family="paragraph"><style:text-properties fo:font-weight="bold"/></style:style>' +
     '<style:style style:name="P_Indent" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.5in"/></style:style>' +
-    '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' +
+    (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' : '') +
     _odtRtlStyles +
     '<style:style style:name="TableCell" style:family="table-cell"><style:table-cell-properties fo:border="0.75pt solid #94A3B8" fo:padding="0.06in"/></style:style>' +
     '<style:style style:name="TableHeaderCell" style:family="table-cell"><style:table-cell-properties fo:background-color="#E2E8F0" fo:border="0.75pt solid #64748B" fo:padding="0.06in"/></style:style>' +
@@ -1082,8 +1200,8 @@ function _htmlToOdtContentXml(html, imageAssets) {
 }
 
 // The fixed ODT sidecar files (mimetype must be FIRST + STORED in the zip).
-function _htmlToOdtPackageParts(html) {
-  const spec = _htmlToDocxSpec(html);
+function _htmlToOdtPackageParts(html, opts) {
+  const spec = _htmlToDocxSpec(html, opts);
   const images = [], seen = new Map();
   for (const block of (spec.blocks || [])) {
     if (block.type !== 'image' || !block.src || seen.has(block.src)) continue;
@@ -1092,7 +1210,7 @@ function _htmlToOdtPackageParts(html) {
     const asset = { src: block.src, path: 'Pictures/image-' + (images.length + 1) + '.' + info.ext, mime: info.mime, base64: info.base64, width: info.width, height: info.height };
     images.push(asset); seen.set(block.src, asset);
   }
-  return { contentXml: _htmlToOdtContentXml(html, images), images };
+  return { contentXml: _htmlToOdtContentXml(html, images, opts), images };
 }
 function _buildOdtManifestXml(images) {
   const entries = (images || []).map((image) => '<manifest:file-entry manifest:full-path="' + _expXmlEsc(image.path) + '" manifest:media-type="' + _expXmlEsc(image.mime) + '"/>').join('');

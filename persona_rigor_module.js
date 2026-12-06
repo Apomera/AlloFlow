@@ -336,22 +336,37 @@
     };
   }
 
-  function extractParagraphRefs(text, maxParagraph) {
+  function extractParagraphRefsDetailed(text, maxParagraph) {
     var str = String(text || '');
-    var found = [];
-    var seen = Object.create(null);
-    var re = /(?:\[\s*¶\s*(\d{1,2})\s*\]|¶\s*(\d{1,2})\b|\bpara(?:graph)?\.?\s*#?\s*(\d{1,2})\b)/gi;
+    var validParagraphs = [];
+    var outOfRangeParagraphs = [];
+    var seenValid = Object.create(null);
+    var seenOut = Object.create(null);
+    var re = /(?:\[\s*¶\s*(\d{1,3})\s*\]|¶\s*(\d{1,3})\b|\bpara(?:graph)?\.?\s*#?\s*(\d{1,3})\b)/gi;
     var m;
     while ((m = re.exec(str)) !== null) {
       var n = parseInt(m[1] || m[2] || m[3], 10);
-      if (!Number.isFinite(n) || n < 1) continue;
-      if (Number.isFinite(maxParagraph) && maxParagraph > 0 && n > maxParagraph) continue;
-      if (!seen[n]) {
-        seen[n] = true;
-        found.push(n);
+      if (!Number.isFinite(n) || n < 1 || n > 999) continue;
+      if (Number.isFinite(maxParagraph) && maxParagraph > 0 && n > maxParagraph) {
+        if (!seenOut[n]) {
+          seenOut[n] = true;
+          outOfRangeParagraphs.push(n);
+        }
+      } else if (!seenValid[n]) {
+        seenValid[n] = true;
+        validParagraphs.push(n);
       }
     }
-    return found.sort(function (a, b) { return a - b; });
+    validParagraphs.sort(function (a, b) { return a - b; });
+    outOfRangeParagraphs.sort(function (a, b) { return a - b; });
+    return {
+      validParagraphs: validParagraphs,
+      outOfRangeParagraphs: outOfRangeParagraphs
+    };
+  }
+
+  function extractParagraphRefs(text, maxParagraph) {
+    return extractParagraphRefsDetailed(text, maxParagraph).validParagraphs;
   }
 
   // ── Haladyna Anti-Giveaway Choice Engine (Single & Panel) ─────────────────
@@ -560,8 +575,92 @@
       .replace(/'/g, '&#39;');
   }
 
+  function _personaExportPalette(themeKey) {
+    var palettes = {
+      'default': {
+        scheme: 'light', bg: '#f8fafc', fg: '#1e293b', title: '#0f172a', h2: '#3730a3', muted: '#475569',
+        border: '#cbd5e1', cardBg: '#ffffff', critBg: '#f8fafc', critBorder: '#cbd5e1',
+        barBg: '#e2e8f0', barFill: '#4f46e5', pillBg: '#eef2ff', pillBorder: '#c7d2fe', pillFg: '#312e81',
+        refBg: '#f8fafc', refBorder: '#6366f1'
+      },
+      warm: {
+        scheme: 'light', bg: '#fdf6e7', fg: '#241b12', title: '#241b12', h2: '#312e81', muted: '#4b3b2c',
+        border: '#d4c3a3', cardBg: '#fffaf0', critBg: '#f5ead6', critBorder: '#c9b38f',
+        barBg: '#e5d5b7', barFill: '#3730a3', pillBg: '#ece8f8', pillBorder: '#b8b0de', pillFg: '#312e81',
+        refBg: '#f5ead6', refBorder: '#3730a3'
+      },
+      sepia: {
+        scheme: 'light', bg: '#f5ecd9', fg: '#2a2016', title: '#2a2016', h2: '#312e81', muted: '#4a3a28',
+        border: '#cab798', cardBg: '#faf3e3', critBg: '#ede0c7', critBorder: '#bfa986',
+        barBg: '#dfd0b3', barFill: '#4338ca', pillBg: '#e8e4f0', pillBorder: '#aea7ce', pillFg: '#312e81',
+        refBg: '#ede0c7', refBorder: '#4338ca'
+      },
+      blue: {
+        scheme: 'light', bg: '#ebf4ff', fg: '#0c1c30', title: '#0c1c30', h2: '#1e3a8a', muted: '#334e6e',
+        border: '#b3cdec', cardBg: '#f5f9ff', critBg: '#e1eefa', critBorder: '#9ec0e6',
+        barBg: '#cde0f5', barFill: '#1d4ed8', pillBg: '#dde8fc', pillBorder: '#9bb8ef', pillFg: '#1e3a8a',
+        refBg: '#e1eefa', refBorder: '#1d4ed8'
+      },
+      green: {
+        scheme: 'light', bg: '#ebf6ee', fg: '#0f2618', title: '#0f2618', h2: '#14532d', muted: '#31523d',
+        border: '#b2d4bc', cardBg: '#f4fbf6', critBg: '#e1f1e6', critBorder: '#9cc4a8',
+        barBg: '#cce6d4', barFill: '#15803d', pillBg: '#dceee2', pillBorder: '#9cc4a8', pillFg: '#14532d',
+        refBg: '#e1f1e6', refBorder: '#15803d'
+      },
+      rose: {
+        scheme: 'light', bg: '#fdf1f3', fg: '#2b121a', title: '#2b121a', h2: '#881337', muted: '#5e3040',
+        border: '#e5bcc6', cardBg: '#fff7f8', critBg: '#f7e5ea', critBorder: '#d9a6b3',
+        barBg: '#edd0d8', barFill: '#be123c', pillBg: '#f6e1e6', pillBorder: '#d9a6b3', pillFg: '#881337',
+        refBg: '#f7e5ea', refBorder: '#be123c'
+      },
+      dyslexia: {
+        scheme: 'light', bg: '#faf6dc', fg: '#1c1b12', title: '#1c1b12', h2: '#312e81', muted: '#454229',
+        border: '#d2ca98', cardBg: '#fdfbe9', critBg: '#f2ecc8', critBorder: '#c4ba80',
+        barBg: '#e3dbb0', barFill: '#3730a3', pillBg: '#ebe8f5', pillBorder: '#b2acd6', pillFg: '#312e81',
+        refBg: '#f2ecc8', refBorder: '#3730a3'
+      },
+      dim: {
+        scheme: 'light', bg: '#cfd5dc', fg: '#111827', title: '#111827', h2: '#1e1b4b', muted: '#26303d',
+        border: '#8c96a4', cardBg: '#dce1e7', critBg: '#e4e8ed', critBorder: '#7d8796',
+        barBg: '#b8c0ca', barFill: '#312e81', pillBg: '#e4e8ed', pillBorder: '#7d8796', pillFg: '#1e1b4b',
+        refBg: '#e4e8ed', refBorder: '#312e81'
+      },
+      dark: {
+        scheme: 'dark', bg: '#0f172a', fg: '#f1f5f9', title: '#f8fafc', h2: '#c7d2fe', muted: '#cbd5e1',
+        border: '#334155', cardBg: '#1e293b', critBg: '#0f172a', critBorder: '#475569',
+        barBg: '#334155', barFill: '#818cf8', pillBg: '#1e1b4b', pillBorder: '#6366f1', pillFg: '#e0e7ff',
+        refBg: '#0f172a', refBorder: '#818cf8'
+      },
+      highContrast: {
+        scheme: 'dark', bg: '#000000', fg: '#ffffff', title: '#ffff00', h2: '#ffff00', muted: '#ffffff',
+        border: '#ffffff', cardBg: '#000000', critBg: '#000000', critBorder: '#ffff00',
+        barBg: '#333333', barFill: '#ffff00', pillBg: '#000000', pillBorder: '#ffff00', pillFg: '#ffff00',
+        refBg: '#000000', refBorder: '#ffff00'
+      }
+    };
+    var key = typeof themeKey === 'string' && Object.prototype.hasOwnProperty.call(palettes, themeKey) ? themeKey : 'default';
+    return palettes[key];
+  }
+
+  function _resolveLangDir(rawLang) {
+    var fallback = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? document.documentElement.lang : 'en';
+    var raw = String(rawLang || fallback || 'en').trim();
+    var lower = raw.toLowerCase();
+    var langMap = {
+      english: 'en', spanish: 'es', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt',
+      arabic: 'ar', hebrew: 'he', persian: 'fa', farsi: 'fa', urdu: 'ur', pashto: 'ps',
+      chinese: 'zh', 'chinese (simplified)': 'zh-Hans', 'chinese (traditional)': 'zh-Hant',
+      vietnamese: 'vi', korean: 'ko', japanese: 'ja', russian: 'ru', ukrainian: 'uk',
+      somali: 'so', 'haitian creole': 'ht', swahili: 'sw', tagalog: 'tl', hindi: 'hi'
+    };
+    var code = langMap[lower] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(raw) ? raw : 'en');
+    var dir = /^(?:ar|he|iw|fa|ur|ps|yi|ku|sd|dv)(?:$|[-_])/i.test(code) ? 'rtl' : 'ltr';
+    return { lang: code, dir: dir };
+  }
+
   function buildInquiryPortfolioHtml(opts) {
     var o = opts || {};
+    var langInfo = _resolveLangDir(o.lang || o.language);
     var studentName = _cleanStr(o.studentName || 'Student', 120) || 'Student';
     var subject = _cleanStr(o.subjectName || 'Historical Interview', 200) || 'Historical Interview';
     var promptText = _cleanStr(o.reflectionPrompt || '', 1000);
@@ -578,6 +677,8 @@
     var standards = Array.isArray(o.targetStandards) ? o.targetStandards.filter(Boolean).slice(0, 8) : [];
     var dok = _cleanStr(o.dokLevel || '', 80);
     var dateStr = _cleanStr(o.dateLabel || new Date().toLocaleDateString(), 80);
+    var p = _personaExportPalette(o.readingTheme);
+    var bw = o.readingTheme === 'highContrast' ? '2px' : '1px';
 
     var critRows = criteria ? [
       ['Claim & Insight', criteria.insight],
@@ -617,33 +718,35 @@
       + '</p></section>'
     ) : '';
 
-    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
+    return '<!DOCTYPE html>\n<html lang="' + _escapeHtml(langInfo.lang) + '" dir="' + langInfo.dir + '">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">\n'
       + '<title>Inquiry Portfolio — ' + _escapeHtml(subject) + '</title>\n<style>\n'
-      + 'body{font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#1e293b;max-width:780px;margin:0 auto;padding:28px 20px;background:#f8fafc;}\n'
-      + 'header{border-bottom:2px solid #cbd5e1;padding-bottom:14px;margin-bottom:20px;}\n'
-      + 'h1{margin:0 0 6px;font-size:1.7em;color:#0f172a;}\n'
-      + 'h2{margin:0 0 8px;font-size:0.95em;text-transform:uppercase;letter-spacing:.05em;color:#3730a3;}\n'
-      + '.meta{color:#475569;font-size:0.9em;margin:0;}\n'
+      + ':root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;}\n'
+      + '@page{margin:14mm;}\n'
+      + 'body{font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:' + p.fg + ';max-width:780px;margin:0 auto;padding:28px 20px;background:' + p.bg + ';}\n'
+      + 'header{border-bottom:2px solid ' + p.border + ';padding-bottom:14px;margin-bottom:20px;}\n'
+      + 'h1{margin:0 0 6px;font-size:1.7em;color:' + p.title + ';}\n'
+      + 'h2{margin:0 0 8px;font-size:0.95em;text-transform:uppercase;letter-spacing:.05em;color:' + p.h2 + ';}\n'
+      + '.meta{color:' + p.muted + ';font-size:0.9em;margin:0;}\n'
       + '.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}\n'
-      + '.pill{background:#eef2ff;border:1px solid #c7d2fe;color:#312e81;font-weight:700;font-size:0.8em;padding:3px 10px;border-radius:999px;}\n'
-      + '.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:14px;page-break-inside:avoid;}\n'
+      + '.pill{background:' + p.pillBg + ';border:' + bw + ' solid ' + p.pillBorder + ';color:' + p.pillFg + ';font-weight:700;font-size:0.8em;padding:3px 10px;border-radius:999px;}\n'
+      + '.card{background:' + p.cardBg + ';border:' + bw + ' solid ' + p.border + ';border-radius:12px;padding:16px 18px;margin-bottom:14px;page-break-inside:avoid;color:' + p.fg + ';}\n'
       + '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}\n'
-      + '.crit{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;}\n'
+      + '.crit{background:' + p.critBg + ';border:' + bw + ' solid ' + p.critBorder + ';border-radius:8px;padding:10px;color:' + p.fg + ';}\n'
       + '.crit-head{display:flex;justify-content:space-between;font-size:0.85em;margin-bottom:6px;}\n'
-      + '.bar{height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;}\n'
-      + '.fill{height:100%;background:#4f46e5;}\n'
-      + '.note{font-size:0.8em;color:#475569;margin:6px 0 0;}\n'
-      + '.reflection{white-space:pre-wrap;font-family:Georgia,serif;font-size:1.02em;background:#fcfcfd;border-left:3px solid #6366f1;padding:10px 14px;margin:8px 0 0;}\n'
-      + 'footer{margin-top:24px;font-size:0.78em;color:#64748b;text-align:center;}\n'
-      + '@media print{body{background:#fff;padding:12px;}}\n</style>\n</head>\n<body>\n<main>\n<header>\n'
+      + '.bar{height:7px;background:' + p.barBg + ';border-radius:999px;overflow:hidden;}\n'
+      + '.fill{height:100%;background:' + p.barFill + ';}\n'
+      + '.note{font-size:0.8em;color:' + p.muted + ';margin:6px 0 0;}\n'
+      + '.reflection{white-space:pre-wrap;font-family:Georgia,serif;font-size:1.02em;background:' + p.refBg + ';border-inline-start:3px solid ' + p.refBorder + ';padding:10px 14px;margin:8px 0 0;color:' + p.fg + ';}\n'
+      + 'footer{margin-top:24px;font-size:0.78em;color:' + p.muted + ';text-align:center;}\n'
+      + '@media print{:root{color-scheme:light}body{background:#fff!important;color:#1e293b!important;padding:12px}header{border-bottom-color:#cbd5e1!important}h1{color:#0f172a!important}h2{color:#3730a3!important}.meta,.note,footer{color:#475569!important}.pill{background:#eef2ff!important;border:1px solid #c7d2fe!important;color:#312e81!important}.card{background:#fff!important;border:1px solid #cbd5e1!important;color:#1e293b!important}.crit{background:#f8fafc!important;border:1px solid #cbd5e1!important;color:#1e293b!important}.bar{background:#e2e8f0!important}.fill{background:#4f46e5!important}.reflection{background:#f8fafc!important;border-inline-start-color:#6366f1!important;color:#1e293b!important}}\n</style>\n</head>\n<body>\n<header>\n'
       + '<h1>Persona Inquiry Portfolio: ' + _escapeHtml(subject) + '</h1>\n'
       + '<p class="meta">' + _escapeHtml(studentName) + ' · ' + _escapeHtml(dateStr) + (dok ? ' · ' + _escapeHtml(dok) : '') + '</p>\n'
       + '<div class="pills">'
       + (score !== null ? '<span class="pill">Score: ' + score + '/100' + (band ? ' · ' + _escapeHtml(band) : '') + '</span>' : '')
       + (revCount > 0 ? '<span class="pill">Revised' + (revDelta !== null ? (' (' + (revDelta >= 0 ? '+' : '') + revDelta + ' pts)') : '') + '</span>' : '')
       + (standards.length ? '<span class="pill">Standards: ' + _escapeHtml(standards.join('; ')) + '</span>' : '')
-      + '</div>\n</header>\n'
+      + '</div>\n</header>\n<main>\n'
       + (promptText ? '<section class="card"><h2>Reflection Prompt</h2><p>' + _escapeHtml(promptText) + '</p></section>\n' : '')
       + '<section class="card"><h2>Student Reflection</h2><div class="reflection">' + _escapeHtml(reflectionText || '(No reflection text recorded)') + '</div></section>\n'
       + critHtml + '\n' + evHtml + '\n'
@@ -701,7 +804,10 @@
 
   function buildClassroomInquiryPortfoliosHtml(entries, opts) {
     var o = opts || {};
-    var safeEntries = Array.isArray(entries) ? entries.filter(function (e) { return e && typeof e === 'object'; }).slice(0, 120) : [];
+    var langInfo = _resolveLangDir(o.lang || o.language);
+    var validEntries = Array.isArray(entries) ? entries.filter(function (e) { return e && typeof e === 'object'; }) : [];
+    var truncatedCount = Math.max(0, validEntries.length - 120);
+    var safeEntries = validEntries.slice(0, 120);
     var classLabel = _cleanStr(o.classLabel || 'Classroom Persona Inquiry Portfolios', 160) || 'Classroom Persona Inquiry Portfolios';
     var generatedAt = _cleanStr(o.generatedAtLabel || new Date().toLocaleDateString(), 80);
 
@@ -777,9 +883,10 @@
         + '</article>';
     }).join('\n');
 
-    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">\n'
+    return '<!DOCTYPE html>\n<html lang="' + _escapeHtml(langInfo.lang) + '" dir="' + langInfo.dir + '">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">\n'
       + '<title>' + _escapeHtml(classLabel) + '</title>\n<style>\n'
+      + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact;}\n'
       + 'body{font-family:system-ui,-apple-system,sans-serif;line-height:1.55;color:#1e293b;max-width:820px;margin:0 auto;padding:24px 18px;background:#f8fafc;}\n'
       + '.cover{border-bottom:2px solid #cbd5e1;padding-bottom:12px;margin-bottom:20px;}\n'
       + 'h1{margin:0 0 4px;font-size:1.5em;color:#0f172a;}\n'
@@ -797,13 +904,16 @@
       + '.crit-head{display:flex;justify-content:space-between;font-size:0.82em;margin-bottom:5px;}\n'
       + '.bar{height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;}\n'
       + '.fill{height:100%;background:#4f46e5;}\n'
-      + '.reflection{white-space:pre-wrap;font-family:Georgia,serif;font-size:0.98em;background:#fff;border-left:3px solid #6366f1;padding:8px 12px;margin:6px 0 0;}\n'
+      + '.reflection{white-space:pre-wrap;font-family:Georgia,serif;font-size:0.98em;background:#fff;border-inline-start:3px solid #6366f1;padding:8px 12px;margin:6px 0 0;}\n'
       + '.rs-item{border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:8px;}\n'
       + '.rs-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}\n'
       + '.note{font-size:0.82em;color:#475569;margin:6px 0 0;}\n'
-      + 'footer{margin-top:20px;font-size:0.78em;color:#64748b;text-align:center;}\n'
+      + '.trunc-warn{background:#fffbeb;border:1px solid #f59e0b;color:#78350f;border-radius:8px;padding:8px 12px;margin:10px 0 0;font-size:0.84em;font-weight:600;}\n'
+      + 'footer{margin-top:20px;font-size:0.78em;color:#475569;text-align:center;}\n'
       + '@media print{body{background:#fff;padding:10px;}.page-break{page-break-after:always;}}\n</style>\n</head>\n<body>\n<main>\n'
-      + '<div class="cover"><h1>' + _escapeHtml(classLabel) + '</h1><p class="note">' + safeEntries.length + ' student deliverable' + (safeEntries.length === 1 ? '' : 's') + ' · Generated ' + _escapeHtml(generatedAt) + ' · Private local interview transcripts excluded.</p></div>\n'
+      + '<div class="cover"><h1>' + _escapeHtml(classLabel) + '</h1><p class="note">' + safeEntries.length + ' student deliverable' + (safeEntries.length === 1 ? '' : 's') + ' · Generated ' + _escapeHtml(generatedAt) + ' · Private local interview transcripts excluded.</p>'
+      + (truncatedCount > 0 ? '<p class="trunc-warn" role="status">Showing first 120 of ' + validEntries.length + ' student deliverables (' + truncatedCount + ' omitted to keep the print packet fast). Export by class or filter to include all students.</p>' : '')
+      + '</div>\n'
       + (sections || '<p class="note">No submitted Persona reflections or Role Swap deliverables in this selection.</p>')
       + '\n</main>\n<footer>Generated by AlloFlow Teacher Dashboard · Formative review packet (private local transcripts excluded).</footer>\n</body>\n</html>\n';
   }
@@ -1072,11 +1182,71 @@
     };
   }
 
+  function isNonEffortReflection(rawText) {
+    var text = _cleanStr(rawText, 6000);
+    if (!text) return true;
+    // Always protect non-Latin scripts (ELL multilingual input) of >= 3 chars.
+    var hasNonLatin = /[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(text);
+    if (hasNonLatin && text.length >= 3) return false;
+    var lettersOnly = text.replace(/[^a-zA-Z]/g, '');
+    if (lettersOnly.length < 3 || /^(.)\1{2,}$/i.test(lettersOnly)) return true;
+    if (NON_EFFORT_EXACT_RE.test(text)) return true;
+    var words = text.split(/\s+/).filter(Boolean);
+    if (words.length === 1 && lettersOnly.length < 14) return true;
+    return false;
+  }
+
+  function detectReflectionCopyOverlap(studentText, sourceExcerpt) {
+    var raw = _cleanStr(studentText, 6000);
+    var src = _cleanStr(sourceExcerpt, MAX_PERSONA_SOURCE_CHARS);
+    if (!raw || !src) {
+      return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0, unquotedWords: _wordCount(raw) };
+    }
+    // Strip properly quoted evidence ("..." or “...”) so UDL quoted citations are never penalized.
+    var unquoted = raw.replace(/["“][^"”]{4,600}["”]/g, ' ');
+    var studentWords = _normMatch(unquoted).split(' ').filter(Boolean);
+    var normSrc = _normMatch(src);
+    var srcWords = normSrc.split(' ').filter(Boolean);
+    if (studentWords.length < 10 || srcWords.length < 5) {
+      return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0, unquotedWords: studentWords.length };
+    }
+    var srcShingles = Object.create(null);
+    for (var s = 0; s <= srcWords.length - 5; s++) {
+      srcShingles[srcWords[s] + ' ' + srcWords[s + 1] + ' ' + srcWords[s + 2] + ' ' + srcWords[s + 3] + ' ' + srcWords[s + 4]] = true;
+    }
+    var totalShingles = Math.max(0, studentWords.length - 4);
+    var matchedShingles = 0;
+    var runShingles = 0;
+    var maxRunShingles = 0;
+    for (var i = 0; i <= studentWords.length - 5; i++) {
+      var sh = studentWords[i] + ' ' + studentWords[i + 1] + ' ' + studentWords[i + 2] + ' ' + studentWords[i + 3] + ' ' + studentWords[i + 4];
+      if (srcShingles[sh]) {
+        matchedShingles += 1;
+        runShingles += 1;
+        if (runShingles > maxRunShingles) maxRunShingles = runShingles;
+      } else {
+        runShingles = 0;
+      }
+    }
+    var overlapRatio = totalShingles > 0 ? Number((matchedShingles / totalShingles).toFixed(2)) : 0;
+    var maxConsecutiveCopied = maxRunShingles > 0 ? (maxRunShingles + 4) : 0;
+    var isExcessiveCopy = (studentWords.length >= 10 && overlapRatio >= 0.55) || maxConsecutiveCopied >= 18;
+    return {
+      isExcessiveCopy: isExcessiveCopy,
+      overlapRatio: overlapRatio,
+      maxConsecutiveCopied: maxConsecutiveCopied,
+      unquotedWords: studentWords.length
+    };
+  }
+
   function verifyReflectionEvidence(studentText, sourceExcerpt, chatHistory) {
     var text = _cleanStr(studentText, 6000);
     var normStudent = _normMatch(text);
     var indexed = sourceExcerpt ? indexSourceParagraphs(sourceExcerpt) : { paragraphs: [] };
-    var citedParagraphs = extractParagraphRefs(text, indexed.paragraphs.length || 99);
+    var paraDetail = extractParagraphRefsDetailed(text, indexed.paragraphs.length > 0 ? indexed.paragraphs.length : 99);
+    var citedParagraphs = paraDetail.validParagraphs;
+    var outOfRangeParagraphs = paraDetail.outOfRangeParagraphs;
+    var copyOverlap = detectReflectionCopyOverlap(text, sourceExcerpt);
     var matchedSourceQuotes = [];
 
     // 1. Check quoted snippets >= 12 normalized chars against source excerpt
@@ -1090,8 +1260,8 @@
           matchedSourceQuotes.push(_cleanStr(qm[1], 180));
         }
       }
-      // Also check distinctive 4-word contiguous n-grams from student text in source
-      if (!matchedSourceQuotes.length) {
+      // Also check distinctive 4-word contiguous n-grams only when the student is NOT copy-pasting the source unquoted
+      if (!matchedSourceQuotes.length && !copyOverlap.isExcessiveCopy) {
         var words = normStudent.split(' ').filter(Boolean);
         for (var i = 0; i <= words.length - 4; i++) {
           var gram = words[i] + ' ' + words[i + 1] + ' ' + words[i + 2] + ' ' + words[i + 3];
@@ -1135,13 +1305,19 @@
     var evidenceStrength = (hasExplicitSource && hasInterviewGround) || matchedSourceQuotes.length > 0 || matchedTerms.length >= 4
       ? 'strong'
       : (hasExplicitSource || hasInterviewGround) ? 'partial' : 'none';
+    if (copyOverlap.isExcessiveCopy && matchedSourceQuotes.length === 0) {
+      evidenceStrength = 'partial';
+    }
 
     return {
       citedParagraphs: citedParagraphs,
+      outOfRangeParagraphs: outOfRangeParagraphs,
       matchedSourceQuotes: matchedSourceQuotes.slice(0, 4),
       matchedInterviewTerms: matchedTerms.slice(0, 8),
-      hasGroundedEvidence: evidenceStrength !== 'none',
-      evidenceStrength: evidenceStrength
+      hasGroundedEvidence: evidenceStrength !== 'none' && outOfRangeParagraphs.length === 0,
+      evidenceStrength: evidenceStrength,
+      copyOverlap: copyOverlap,
+      verbatimCopyWarning: copyOverlap.isExcessiveCopy
     };
   }
 
@@ -1198,6 +1374,7 @@
       standards.length ? 'STANDARDS ALIGNMENT: Weigh alignment to the supplied targetStandards.' : '',
       dok ? 'COGNITIVE DEPTH: Calibrate proficiency to ' + dok + '.' : '',
       o.priorAttempt ? 'REVISION CONTEXT: The student is revising after earlier feedback. Acknowledge genuine improvements honestly.' : '',
+      'SEPARATE SCORE FROM TONE: Keep your written coaching warm and constructive, but keep rubric scores strictly calibrated to conceptual accuracy, verified evidence, and own-words perspective. Do NOT reward unquoted copy-pasting from the source passage or fabricated paragraph numbers.',
       'ANTI-INFLATION CALIBRATION: Do NOT inflate scores. A brief 1-sentence platitude with no concrete interview/source detail must score <= 1 on evidence and <= 2 on insight.',
       'Write all student-facing notes/feedback in ' + feedbackLanguage + ' with a warm, growth-oriented coaching tone.',
       'Return ONLY valid JSON with this exact shape:',
@@ -1227,11 +1404,40 @@
 
   function normalizeReflectionRubricResult(rawResult, opts) {
     var o = opts || {};
-    if (!rawResult || typeof rawResult !== 'object' || Array.isArray(rawResult)) return null;
     var weights = getCriterionWeights(o.conventionsPolicy);
     var band = resolveGradeBand(o.gradeLevel);
-    var words = _wordCount(o.studentText || '');
-    var evidenceCheck = verifyReflectionEvidence(o.studentText || '', o.sourceExcerpt || '', o.chatHistory || []);
+    var studentText = String(o.studentText || '');
+    var words = _wordCount(studentText);
+    var revisionCount = Number.isFinite(Number(o.revisionCount)) ? Math.max(0, Math.round(Number(o.revisionCount))) : 0;
+    var evidenceCheck = verifyReflectionEvidence(studentText, o.sourceExcerpt || '', o.chatHistory || []);
+
+    if (studentText && isNonEffortReflection(studentText)) {
+      return {
+        score: 0,
+        proficiencyBand: 'Beginning',
+        criteria: {
+          insight: { score: 0, note: 'Write a complete takeaway in your own words answering the reflection prompt.' },
+          evidence: { score: 0, note: 'Add a specific detail from the interview or reading ([¶N]).' },
+          perspective: { score: 0, note: 'Explain how the figure viewed the issue or why they made that choice.' },
+          conventions: weights.conventions > 0 ? { score: 0, note: 'Complete draft required before evaluating conventions.' } : null
+        },
+        conventionsPolicy: weights.policyKey,
+        weights: weights,
+        strengths: [],
+        nextStep: 'Write 2-3 sentences in your own words sharing what you learned from the interview and citing one detail from the reading.',
+        feedback: 'Write a fuller reflection in your own words answering the prompt and citing a specific detail from the interview or reading to earn mastery feedback and XP.',
+        xpBonus: 0,
+        evidenceCheck: evidenceCheck,
+        verbatimCopyWarning: false,
+        capsApplied: ['non_effort_fast_path'],
+        calibrated: true,
+        wordCount: words,
+        revisionCount: revisionCount,
+        canRevise: revisionCount < MAX_REFLECTION_REVISIONS
+      };
+    }
+
+    if (!rawResult || typeof rawResult !== 'object' || Array.isArray(rawResult)) return null;
 
     var rawCrit = (rawResult.criteria && typeof rawResult.criteria === 'object' && !Array.isArray(rawResult.criteria))
       ? rawResult.criteria : null;
@@ -1257,12 +1463,19 @@
     var criteria = null;
     var computedScore = null;
     var calibrated = false;
+    var capsApplied = [];
+    var hasOutOfRangeCites = Array.isArray(evidenceCheck.outOfRangeParagraphs) && evidenceCheck.outOfRangeParagraphs.length > 0;
+    var verbatimCopyWarning = Boolean(evidenceCheck.verbatimCopyWarning);
 
     if (hasAnalytic) {
       // Deterministic anti-inflation ceiling if student wrote very little or cited zero grounded details.
       var evidenceCap = 4;
       if (words < Math.max(8, Math.floor(band.reflectionMinWords * 0.5)) || evidenceCheck.evidenceStrength === 'none') {
         evidenceCap = Math.min(evidenceCap, evidenceCheck.evidenceStrength === 'none' ? 2 : 3);
+      }
+      if (hasOutOfRangeCites) {
+        evidenceCap = Math.min(evidenceCap, 1);
+        capsApplied.push('out_of_range_citation_cap');
       }
       var insightCap = words < Math.max(8, Math.floor(band.reflectionMinWords * 0.45)) ? 2 : 4;
 
@@ -1275,6 +1488,7 @@
 
       if (insight.score < Math.round(Number(rawCrit.insight.score)) || evidence.score < Math.round(Number(rawCrit.evidence.score))) {
         calibrated = true;
+        if (!hasOutOfRangeCites) capsApplied.push('ungrounded_length_cap');
       }
 
       criteria = {
@@ -1293,27 +1507,42 @@
       computedScore = Math.max(0, Math.min(100, Math.round((weighted0to4 / 4) * 100)));
     } else if (Number.isFinite(Number(rawResult.score))) {
       // Legacy single-score shape compatibility: honor the provided score directly
-      // when an older/mock grader omits analytic criteria.
+      // when an older/mock grader omits analytic criteria, while still applying hard guards.
       computedScore = Math.max(0, Math.min(100, Math.round(Number(rawResult.score))));
+      if (hasOutOfRangeCites) {
+        if (computedScore > 60) computedScore = 60;
+        capsApplied.push('out_of_range_citation_cap');
+        calibrated = true;
+      }
     } else {
       return null;
+    }
+
+    if (verbatimCopyWarning) {
+      if (computedScore > 55) computedScore = 55;
+      capsApplied.push('verbatim_source_copy_cap');
+      calibrated = true;
     }
 
     var strengths = Array.isArray(rawResult.strengths)
       ? rawResult.strengths.slice(0, 4).map(function (s) { return _cleanStr(s, 260); }).filter(Boolean)
       : [];
     var nextStep = _cleanStr(rawResult.nextStep || rawResult.growthTarget || '', 400);
+    if (verbatimCopyWarning && !/own words|quot/i.test(nextStep)) {
+      nextStep = (nextStep ? nextStep + ' ' : '') + 'Put short source phrases in quotation marks and explain the idea in your own words.';
+    } else if (hasOutOfRangeCites && !/paragraph|¶/i.test(nextStep)) {
+      nextStep = (nextStep ? nextStep + ' ' : '') + 'Check your paragraph citations (' + evidenceCheck.outOfRangeParagraphs.map(function (n) { return '¶' + n; }).join(', ') + ' did not match the numbered source).';
+    }
     var feedback = _cleanStr(rawResult.feedback || '', 4000);
     if (!feedback) {
       feedback = [strengths[0], nextStep].filter(Boolean).join(' ') || 'Your reflection was reviewed and saved.';
     }
     var rawXp = Number(rawResult.xpBonus);
-    var xpBonus = Number.isFinite(rawXp)
-      ? Math.max(0, Math.min(50, Math.round(rawXp)))
-      : Math.round((computedScore / 100) * 30);
+    var xpBonus = computedScore >= 72
+      ? (Number.isFinite(rawXp) ? Math.max(0, Math.min(30, Math.round(rawXp))) : Math.round((computedScore / 100) * 30))
+      : 0;
 
     var proficiencyBand = scoreToProficiencyBand(computedScore);
-    var revisionCount = Number.isFinite(Number(o.revisionCount)) ? Math.max(0, Math.round(Number(o.revisionCount))) : 0;
 
     return {
       score: computedScore,
@@ -1326,6 +1555,8 @@
       feedback: feedback,
       xpBonus: xpBonus,
       evidenceCheck: evidenceCheck,
+      verbatimCopyWarning: verbatimCopyWarning,
+      capsApplied: capsApplied,
       calibrated: calibrated,
       wordCount: words,
       revisionCount: revisionCount,
@@ -1444,6 +1675,9 @@
     var roleSwapVerifiedEntries = 0;
     var roleSwapTotalEntries = 0;
     var craftTotals = { good: 0, neutral: 0, poor: 0, coached: 0, freeform: 0 };
+    var verbatimCopyCount = 0;
+    var outOfRangeCitationCount = 0;
+    var cappedCount = 0;
 
     list.forEach(function (item) {
       if (!item || typeof item !== 'object') return;
@@ -1479,6 +1713,16 @@
         if (rub && rub.evidenceCheck && typeof rub.evidenceCheck === 'object') {
           reflectionsWithEvidenceCheck += 1;
           if (rub.evidenceCheck.hasGroundedEvidence) evidenceVerifiedReflections += 1;
+          if (Array.isArray(rub.evidenceCheck.outOfRangeParagraphs) && rub.evidenceCheck.outOfRangeParagraphs.length > 0) {
+            outOfRangeCitationCount += 1;
+          }
+        }
+        var rCaps = Array.isArray(rub && rub.capsApplied)
+          ? rub.capsApplied.filter(Boolean)
+          : (Array.isArray(cfg.capsApplied) ? cfg.capsApplied.filter(Boolean) : []);
+        if (rCaps.length > 0) cappedCount += 1;
+        if ((rub && rub.verbatimCopyWarning === true) || cfg.verbatimCopyWarning === true || rCaps.indexOf('verbatim_source_copy_cap') >= 0) {
+          verbatimCopyCount += 1;
         }
         if (Number(cfg.revisionCount) > 0) {
           revisedCount += 1;
@@ -1524,7 +1768,10 @@
       roleSwapVerifiedEntries: roleSwapVerifiedEntries,
       roleSwapTotalEntries: roleSwapTotalEntries,
       questionCraft: craftTotals,
-      strongChoicePct: strongChoicePct
+      strongChoicePct: strongChoicePct,
+      verbatimCopyCount: verbatimCopyCount,
+      outOfRangeCitationCount: outOfRangeCitationCount,
+      cappedCount: cappedCount
     };
   }
 
@@ -1548,6 +1795,9 @@
     createExpandedSourceExcerpt: createExpandedSourceExcerpt,
     indexSourceParagraphs: indexSourceParagraphs,
     extractParagraphRefs: extractParagraphRefs,
+    extractParagraphRefsDetailed: extractParagraphRefsDetailed,
+    isNonEffortReflection: isNonEffortReflection,
+    detectReflectionCopyOverlap: detectReflectionCopyOverlap,
     sanitizeChoiceText: sanitizeChoiceText,
     sanitizeChoiceOption: sanitizeChoiceOption,
     auditChoiceGiveaways: auditChoiceGiveaways,

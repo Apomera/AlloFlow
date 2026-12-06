@@ -24,7 +24,9 @@
   }
 </script>
 <style>
-  :root {
+  :root,
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+    color-scheme: dark;
     --kitchen-bg: #111827;
     --kitchen-panel: #182337;
     --kitchen-panel-2: #21324b;
@@ -36,7 +38,8 @@
     --kitchen-warn: #facc15;
     --kitchen-danger: #fb7185;
   }
-  :root[data-theme="light"] {
+  :root[data-theme="light"], :root[data-reading-theme="default"] {
+    color-scheme: light;
     --kitchen-bg: #eef4f8;
     --kitchen-panel: #ffffff;
     --kitchen-panel-2: #e5eef5;
@@ -48,13 +51,53 @@
     --kitchen-warn: #854d0e;
     --kitchen-danger: #9f1239;
   }
-  :root[data-theme="contrast"] {
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    color-scheme: light;
+    --kitchen-bg: #fdf6ec;
+    --kitchen-panel: #fffaf5;
+    --kitchen-panel-2: #f7ebd9;
+    --kitchen-line: #9a7449;
+    --kitchen-text: #432714;
+    --kitchen-muted: #5c381c;
+    --kitchen-accent: #7c2d12;
+    --kitchen-good: #14532d;
+    --kitchen-warn: #7c2d12;
+    --kitchen-danger: #991b1b;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    color-scheme: light;
+    --kitchen-bg: #f4ecd8;
+    --kitchen-panel: #fffaf2;
+    --kitchen-panel-2: #ebe0c6;
+    --kitchen-line: #8c7350;
+    --kitchen-text: #2a1f13;
+    --kitchen-muted: #523d28;
+    --kitchen-accent: #5c2d0c;
+    --kitchen-good: #14532d;
+    --kitchen-warn: #713f12;
+    --kitchen-danger: #991b1b;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    color-scheme: light;
+    --kitchen-bg: #cfd5dc;
+    --kitchen-panel: #d7dbe0;
+    --kitchen-panel-2: #c2c9d1;
+    --kitchen-line: #475569;
+    --kitchen-text: #000000;
+    --kitchen-muted: #1e293b;
+    --kitchen-accent: #1e3a8a;
+    --kitchen-good: #14532d;
+    --kitchen-warn: #713f12;
+    --kitchen-danger: #7f1d1d;
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+    color-scheme: dark;
     --kitchen-bg: #000000;
     --kitchen-panel: #000000;
     --kitchen-panel-2: #0d0d0d;
-    --kitchen-line: #ffffff;
+    --kitchen-line: #fbbf24;
     --kitchen-text: #ffffff;
-    --kitchen-muted: #f8fafc;
+    --kitchen-muted: #ffffff;
     --kitchen-accent: #00ffff;
     --kitchen-good: #00ff66;
     --kitchen-warn: #ffff00;
@@ -67,8 +110,8 @@
   button { cursor: pointer; }
   button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, main:focus-visible { outline: 3px solid var(--kitchen-warn); outline-offset: 2px; }
   .kitchen-app { min-height: 100vh; display: flex; flex-direction: column; }
-  .kitchen-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 18px; background: linear-gradient(115deg, #14532d, #0e7490 58%, #7c2d12); border-bottom: 1px solid rgba(255,255,255,.24); }
-  .kitchen-header h1 { margin: 0; font-size: 19px; line-height: 1.2; }
+  .kitchen-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 18px; background-color: #14532d; background-image: linear-gradient(115deg, #14532d, #0e7490 58%, #7c2d12); color: #ffffff; border-bottom: 1px solid rgba(255,255,255,.24); }
+  .kitchen-header h1 { margin: 0; font-size: 19px; line-height: 1.2; color: #ffffff; }
   .kitchen-header p { margin: 4px 0 0; color: #effbff; font-size: 12px; line-height: 1.45; max-width: 700px; }
   .header-mark { flex: 0 0 auto; padding: 6px 9px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; }
   .kitchen-layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .65fr); gap: 12px; padding: 12px; }
@@ -190,11 +233,11 @@
   .kitchen-header::before { content: ''; position: absolute; inset: -80% 42% 20% -18%; background: radial-gradient(circle, rgba(255,255,255,.24), transparent 68%); transform: rotate(-12deg); pointer-events: none; }
   .kitchen-header::after { content: ''; position: absolute; width: 220px; height: 220px; right: -92px; top: -142px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; box-shadow: 0 0 0 18px rgba(255,255,255,.04), 0 0 0 38px rgba(255,255,255,.025); pointer-events: none; }
   .kitchen-header > * { position: relative; z-index: 1; }
-  .scene-panel { background: linear-gradient(145deg, var(--kitchen-panel), var(--kitchen-panel-2)); box-shadow: 0 18px 48px rgba(0,0,0,.24); }
+  .scene-panel { background-color: var(--kitchen-panel); background-image: linear-gradient(145deg, var(--kitchen-panel), var(--kitchen-panel-2)); box-shadow: 0 18px 48px rgba(0,0,0,.24); }
   .scene-panel::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,.10), transparent 34%, transparent 70%, rgba(0,0,0,.14)); }
   .scene-panel::after { content: '3D PRACTICE'; position: absolute; top: 12px; right: 12px; z-index: 3; padding: 5px 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(7,18,36,.78); color: #e7f2ff; font-size: 9px; font-weight: 900; letter-spacing: .1em; pointer-events: none; }
   .scene-panel > a-scene { position: relative; z-index: 1; }
-  .coach-panel { background: linear-gradient(160deg, var(--kitchen-panel), var(--kitchen-panel-2)); box-shadow: 0 18px 42px rgba(0,0,0,.20); }
+  .coach-panel { background-color: var(--kitchen-panel); background-image: linear-gradient(160deg, var(--kitchen-panel), var(--kitchen-panel-2)); box-shadow: 0 18px 42px rgba(0,0,0,.20); }
   .progress-line { border: 1px solid var(--kitchen-line); border-radius: 11px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 18px rgba(0,0,0,.10); }
   .task-button, .scenario-button, .view-button, .reset-button, .help-pause-button, .why-button, .confidence-button, .next-step-button, .reflection-button, .replay-button, .scenario-next { transition: transform .16s ease, border-color .16s ease, background-color .16s ease, box-shadow .16s ease; }
   .task-button:hover, .scenario-button:hover, .view-button:hover, .reset-button:hover, .help-pause-button:hover, .why-button:hover, .confidence-button:hover, .next-step-button:hover, .reflection-button:hover, .replay-button:hover, .scenario-next:hover { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(0,0,0,.12); }
@@ -208,6 +251,17 @@
   }
   .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; z-index: 10000; }
   .skip-link:focus { position: fixed; inset-inline-start: 8px; top: 8px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; min-height: 44px; display: inline-flex; align-items: center; padding: 10px 18px; background: #0f172a; color: #f8fafc; font: 700 14px system-ui, sans-serif; border-radius: 8px; outline: 3px solid #facc15; text-decoration: none; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-header, .scene-panel, .coach-panel, .progress-line, .prompt, .feedback, .scenario-panel, .reflection-panel, .replay-panel, .scene-help) { background: #000000; background-image: none; border-color: #fbbf24; box-shadow: none; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-header { border-bottom: 2px solid #fbbf24; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .header-mark { border: 2px solid #fbbf24; color: #ffff00; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .scene-panel::after { background: #000000; color: #ffff00; border-color: #fbbf24; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-header::before, .kitchen-header::after, .scene-panel::before) { display: none; }
+  :is(:root[data-theme="warm"], :root[data-reading-theme="warm"]) .kitchen-header { background-color: #432714; background-image: none; }
+  :is(:root[data-theme="sepia"], :root[data-reading-theme="sepia"]) .kitchen-header { background-color: #2a1f13; background-image: none; }
+  :is(:root[data-theme="dim"], :root[data-reading-theme="dim"]) .kitchen-header { background-color: #1e293b; background-image: none; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) { --kitchen-bg: #000000; --kitchen-panel: #000000; --kitchen-panel-2: #0d0d0d; --kitchen-line: #fbbf24; --kitchen-text: #ffffff; --kitchen-muted: #ffffff; --kitchen-accent: #00ffff; --kitchen-good: #00ff66; --kitchen-warn: #ffff00; --kitchen-danger: #ff6b81; }
+  }
   @media (forced-colors: active) {
     :root, :root[data-theme] { --kitchen-bg: Canvas; --kitchen-panel: Canvas; --kitchen-panel-2: Canvas; --kitchen-line: CanvasText; --kitchen-text: CanvasText; --kitchen-muted: CanvasText; --kitchen-accent: LinkText; --kitchen-good: CanvasText; --kitchen-warn: CanvasText; --kitchen-danger: CanvasText; }
     html, body, .kitchen-header, .kitchen-header p, .header-mark, .scene-panel, .scene-help, .coach-panel, .progress-line, .prompt, .feedback, .scenario-panel, .reflection-panel, .replay-panel, .scene-fallback, .skip-link:focus { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; box-shadow: none !important; }
@@ -723,9 +777,13 @@
   replayCheckButton.addEventListener('click', completeReplay);
 
   function setTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme === 'light' || theme === 'contrast' ? theme : 'dark');
+    var v = String(theme || '').trim();
+    var normalized = (v === 'light' || v === 'contrast' || v === 'warm' || v === 'sepia' || v === 'dim') ? v : (v === 'highContrast' ? 'contrast' : 'dark');
+    document.documentElement.setAttribute('data-theme', normalized);
+    if (normalized === 'warm' || normalized === 'sepia' || normalized === 'dim') document.documentElement.setAttribute('data-reading-theme', normalized);
+    else document.documentElement.removeAttribute('data-reading-theme');
   }
-  setTheme(params.get('theme'));
+  setTheme(params.get('theme') || params.get('readingTheme'));
   var verifiedOpenerOrigin = '';
   function isTrustedOpenerOrigin(origin) {
     if (!origin || origin === 'null') return false;

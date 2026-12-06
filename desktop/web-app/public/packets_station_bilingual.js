@@ -909,6 +909,19 @@
     var packs = data.packs && typeof data.packs === 'object' ? data.packs : {};
     var glossary = data.glossary && typeof data.glossary === 'object' ? data.glossary : {};
     if (!codes.length) return null;
+    var isCheckLesson = !!(opts.lesson && (opts.lesson.mode === 'probe' || opts.lesson.mode === 'check' || (opts.lesson.helpPlan && opts.lesson.helpPlan.mode === 'check')));
+    var checkIntro = {
+      es: 'Escucha o lee con atenci\u00f3n y responde cada pregunta lo mejor que puedas.',
+      fr: '\u00c9coute ou lis attentivement et r\u00e9ponds \u00e0 chaque question de ton mieux.',
+      zh: '\u8bf7\u4ed4\u7ec6\u542c\u6216\u9605\u8bfb\uff0c\u5c3d\u529b\u56de\u7b54\u6bcf\u4e00\u9053\u9898\u3002',
+      ar: '\u0627\u0633\u062a\u0645\u0639 \u0623\u0648 \u0627\u0642\u0631\u0623 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0623\u062c\u0628 \u0639\u0646 \u0643\u0644 \u0633\u0624\u0627\u0644 \u0628\u0623\u0641\u0636\u0644 \u0645\u0627 \u062a\u0633\u062a\u0637\u064a\u0639.',
+      vi: 'H\u00e3y l\u1eafng nghe ho\u1eb7c \u0111\u1ecdc k\u1ef9 v\u00e0 tr\u1ea3 l\u1eddi t\u1eebng c\u00e2u h\u1ecfi t\u1ed1t nh\u1ea5t c\u00f3 th\u1ec3.',
+      pt: 'Ou\u00e7a ou leia com aten\u00e7\u00e3o e responda a cada pergunta da melhor forma poss\u00edvel.',
+      so: 'Si taxaddar leh u dhegeyso ama u akhri oo su\'aal kasta si fiican uga jawaab.',
+      ht: 'Koute oswa li ak atansyon epi reponn chak kesyon pi byen ou kapab.',
+      sw: 'Sikiliza au soma kwa makini kisha ujibu kila swali kwa uwezo wako wote.',
+      fa: '\u0628\u0627 \u062f\u0642\u062a \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647 \u0647\u0631 \u0633\u0624\u0627\u0644 \u0628\u0647 \u0628\u0647\u062a\u0631\u06cc\u0646 \u0634\u06a9\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.'
+    };
 
     var activeCode = '';
     var buttons = [];
@@ -1149,6 +1162,7 @@
 
     var matchGlossary = function (item, code) {
       var matches = [];
+      if (isCheckLesson) return matches;
       var keys = Object.keys(glossary);
       if (!keys.length || !code) return matches;
       var hay = '';
@@ -1175,11 +1189,12 @@
         wrap.hidden = false;
         var p = packs[activeCode], s = p.strings || {};
         var dirAttr = p.dir === 'rtl' ? 'rtl' : 'ltr';
+        var introText = isCheckLesson ? (s.intro_check || checkIntro[p.code] || '') : (s.intro || '');
         if (kind === 'start') {
           var chips = [s.learner_label, s.start, s.offline_badge].filter(Boolean);
           wrap.appendChild(el('section', { class: 'bi-banner', lang: p.code, dir: dirAttr, 'aria-label': s.directions_heading || p.nativeName, 'data-bilingual-banner': 'start' }, [
             el('p', { class: 'bi-head', text: s.directions_heading || p.nativeName }),
-            el('p', { class: 'bi-text', text: s.intro || '' }),
+            el('p', { class: 'bi-text', text: introText }),
             chips.length ? el('ul', { class: 'bi-chips' }, chips.map(function (t) { return el('li', { text: t }); })) : null,
           ]));
           if (s.family_note) {
@@ -1188,7 +1203,7 @@
               el('p', { text: s.family_note }),
             ]));
           }
-          var allGloss = matchGlossary(null, activeCode);
+          var allGloss = isCheckLesson ? [] : matchGlossary(null, activeCode);
           if (allGloss.length) {
             wrap.appendChild(el('details', { class: 'bi-family', lang: p.code, dir: dirAttr, 'data-bilingual-glossary': 'all' }, [
               el('summary', { text: (s.glossary_heading || 'Word help') + ' (' + allGloss.length + ')' }),
@@ -1201,13 +1216,13 @@
             ]));
           }
         } else if (kind === 'item') {
-          var itemChips = [s.next, s.try_again].filter(Boolean);
+          var itemChips = (isCheckLesson ? [s.next] : [s.next, s.try_again]).filter(Boolean);
           wrap.appendChild(el('div', { class: 'bi-banner', lang: p.code, dir: dirAttr, 'data-bilingual-banner': 'item' }, [
             el('p', { class: 'bi-head', text: s.directions_heading || p.nativeName }),
-            el('p', { class: 'bi-text', text: s.intro || '' }),
+            el('p', { class: 'bi-text', text: introText }),
             itemChips.length ? el('ul', { class: 'bi-chips' }, itemChips.map(function (t) { return el('li', { text: t }); })) : null,
           ]));
-          var itemGloss = matchGlossary(item, activeCode);
+          var itemGloss = isCheckLesson ? [] : matchGlossary(item, activeCode);
           if (itemGloss.length) {
             wrap.appendChild(el('div', { class: 'bi-glossary', lang: p.code, dir: dirAttr, 'data-bilingual-glossary': 'item' }, [
               el('p', { class: 'bi-head', text: s.glossary_heading || 'Word help' }),
@@ -1248,6 +1263,7 @@
       if (activeCode) {
         syncChrome();
         if (typeof Promise === 'function') Promise.resolve().then(syncChrome);
+        if (kind === 'item' && typeof opts.sup === 'function') opts.sup('bilingualBridge');
       }
       return curOverlay.node;
     };
@@ -1307,8 +1323,10 @@
     return SUPPORTED_LANGUAGES.map(function (c) { return LANGUAGES[c]; }).filter(Boolean);
   }
 
-  function renderBilingualPreview(doc, hostEl, selectedCodes) {
+  function renderBilingualPreview(doc, hostEl, selectedCodes, opts) {
     if (!doc || !hostEl) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var isCheck = o.mode === 'probe' || o.mode === 'check' || o.isCheck === true;
     var codes = normalizeHomeLanguages(selectedCodes || []);
     var isPillList = !!(hostEl.classList && hostEl.classList.contains('pill-list'));
     var box = null;
@@ -1341,16 +1359,19 @@
     bar.className = 'bi-preview-bar';
     var head = doc.createElement('p');
     head.className = 'bi-preview-head';
-    head.textContent = 'Offline directions students will see';
+    head.textContent = isCheck ? 'Offline Check directions students will see' : 'Offline directions students will see';
     bar.appendChild(head);
     var copyTextParts = [];
     codes.forEach(function (code) {
       var p = LANGUAGES[code];
       if (!p || !p.strings) return;
       var lines = [];
+      var introText = isCheck
+        ? (p.strings.intro_check || CHECK_INTROS[code] || p.strings.intro || '')
+        : (p.strings.intro || '');
       if (p.strings.directions_heading) lines.push(p.strings.directions_heading);
-      if (p.strings.intro) lines.push(p.strings.intro);
-      if (p.strings.family_note) lines.push(p.strings.family_note);
+      if (introText) lines.push(introText);
+      if (!isCheck && p.strings.family_note) lines.push(p.strings.family_note);
       if (lines.length) copyTextParts.push(lines.join('\n'));
     });
     if (copyTextParts.length) {
@@ -1358,14 +1379,15 @@
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-text btn-small bi-copy-btn';
       copyBtn.setAttribute('data-copy-bi-note', '1');
-      copyBtn.textContent = 'Copy family note';
+      var copyLabel = isCheck ? 'Copy directions' : 'Copy family note';
+      copyBtn.textContent = copyLabel;
       var payload = copyTextParts.join('\n\n');
       copyBtn.addEventListener('click', function () {
         var done = function () {
           copyBtn.textContent = 'Copied';
           var win = doc.defaultView || root;
           if (win && typeof win.setTimeout === 'function') {
-            win.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
+            win.setTimeout(function () { copyBtn.textContent = copyLabel; }, 2000);
           }
         };
         var nav = (doc.defaultView && doc.defaultView.navigator) || (root && root.navigator);
@@ -1399,7 +1421,9 @@
       item.appendChild(titleRow);
       var body = doc.createElement('p');
       body.className = 'bi-preview-copy';
-      body.textContent = pack.strings.intro || '';
+      body.textContent = isCheck
+        ? (pack.strings.intro_check || CHECK_INTROS[code] || pack.strings.intro || '')
+        : (pack.strings.intro || '');
       item.appendChild(body);
       box.appendChild(item);
     });
@@ -1448,6 +1472,24 @@
     return { node: fieldset, getSelected: getSelected, sync: sync };
   }
 
+  var CHECK_INTROS = {
+    es: 'Escucha o lee con atenci\u00f3n y responde cada pregunta lo mejor que puedas.',
+    fr: '\u00c9coute ou lis attentivement et r\u00e9ponds \u00e0 chaque question de ton mieux.',
+    zh: '\u8bf7\u4ed4\u7ec6\u542c\u6216\u9605\u8bfb\uff0c\u5c3d\u529b\u56de\u7b54\u6bcf\u4e00\u9053\u9898\u3002',
+    ar: '\u0627\u0633\u062a\u0645\u0639 \u0623\u0648 \u0627\u0642\u0631\u0623 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0623\u062c\u0628 \u0639\u0646 \u0643\u0644 \u0633\u0624\u0627\u0644 \u0628\u0623\u0641\u0636\u0644 \u0645\u0627 \u062a\u0633\u062a\u0637\u064a\u0639.',
+    vi: 'H\u00e3y l\u1eafng nghe ho\u1eb7c \u0111\u1ecdc k\u1ef9 v\u00e0 tr\u1ea3 l\u1eddi t\u1eebng c\u00e2u h\u1ecfi t\u1ed1t nh\u1ea5t c\u00f3 th\u1ec3.',
+    pt: 'Ou\u00e7a ou leia com aten\u00e7\u00e3o e responda a cada pergunta da melhor forma poss\u00edvel.',
+    so: 'Si taxaddar leh u dhegeyso ama u akhri oo su\'aal kasta si fiican uga jawaab.',
+    ht: 'Koute oswa li ak atansyon epi reponn chak kesyon pi byen ou kapab.',
+    sw: 'Sikiliza au soma kwa makini kisha ujibu kila swali kwa uwezo wako wote.',
+    fa: '\u0628\u0627 \u062f\u0642\u062a \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647 \u0647\u0631 \u0633\u0624\u0627\u0644 \u0628\u0647 \u0628\u0647\u062a\u0631\u06cc\u0646 \u0634\u06a9\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.',
+  };
+  SUPPORTED_LANGUAGES.forEach(function (lc) {
+    if (LANGUAGES[lc] && LANGUAGES[lc].strings && !LANGUAGES[lc].strings.intro_check && CHECK_INTROS[lc]) {
+      LANGUAGES[lc].strings.intro_check = CHECK_INTROS[lc];
+    }
+  });
+
   var api = {
     STATION_MAX_QUEUE: STATION_MAX_QUEUE,
     STATION_LABELS: STATION_LABELS,
@@ -1455,6 +1497,7 @@
     BILINGUAL_CSS: BILINGUAL_CSS,
     SUPPORTED_LANGUAGES: SUPPORTED_LANGUAGES,
     LANGUAGES: LANGUAGES,
+    CHECK_INTROS: CHECK_INTROS,
     listLanguages: listLanguages,
     maskStudentLabel: maskStudentLabel,
     normalizeStationConfig: normalizeStationConfig,

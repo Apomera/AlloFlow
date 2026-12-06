@@ -36,6 +36,51 @@ function _alloE2T(key, fallback, params) {
   var React = window.React;
   if (!React) { console.error('[MathCreateModule] React not found on window'); return; }
 
+  function _ensureMathCreateA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-math-create-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-math-create-a11y-css';
+    var SC = '[data-math-create-modal="true"]';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + suf; }).join(', '); };
+    st.textContent = [
+      SC + ' :where(button, a, input, select, textarea, summary, [role="button"], [role="tab"]) { touch-action: manipulation; }',
+      SC + ' button[class*="from-indigo-7"] { background-color: #4338ca; }',
+      SC + ' button[class*="from-emerald-7"] { background-color: #047857; }',
+      SC + ' button[class*="from-violet-7"] { background-color: #6d28d9; }',
+      SC + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #4f46e5 !important; outline-offset: 2px !important; }',
+      '@media (prefers-reduced-motion: reduce) { ' + SC + ', ' + SC + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media (forced-colors: active) { ' + SC + ' { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SC + ' button, ' + SC + ' input, ' + SC + ' select, ' + SC + ' textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media screen {',
+      RT + ' ' + SC + ' { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + SC + ' :where(div, section, article, aside, header, footer, li, details, label):is([class*="bg-"], [style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + SC + ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      RT + ' ' + SC + ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      RT + ' ' + SC + ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="from-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="from-emerald-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="from-violet-7"]) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      RT + ' ' + SC + ' button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="from-indigo-7"], [class*="bg-blue-6"], [class*="bg-blue-7"], [class*="bg-purple-6"], [class*="bg-purple-7"], [class*="from-violet-7"]) { background-color: #3730a3 !important; background-image: none !important; color: #ffffff !important; border-color: #312e81 !important; }',
+      RT + ' ' + SC + ' button:is([class*="bg-emerald-6"], [class*="bg-emerald-7"], [class*="from-emerald-7"]) { background-color: #047857 !important; background-image: none !important; color: #ffffff !important; border-color: #065f46 !important; }',
+      on(DARK, '') + ' { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }',
+      on(DARK, ' :where(div, section, article, aside, header, footer, li, details, label):is([class*="bg-"], [style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"])') + ' { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white)') + ' { color: #f1f5f9 !important; }',
+      on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="from-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="from-emerald-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="from-violet-7"])') + ' { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="from-indigo-7"], [class*="bg-blue-6"], [class*="bg-blue-7"], [class*="bg-purple-6"], [class*="bg-purple-7"], [class*="from-violet-7"])') + ' { background-color: #4338ca !important; background-image: none !important; color: #ffffff !important; border-color: #818cf8 !important; }',
+      on(DARK, ' button:is([class*="bg-emerald-6"], [class*="bg-emerald-7"], [class*="from-emerald-7"])') + ' { background-color: #047857 !important; background-image: none !important; color: #ffffff !important; border-color: #34d399 !important; }',
+      on(HC, '') + ', ' + on(HC, ' :where(div, section, article, aside, header, footer, li, details, label):is([class*="bg-"], [style*="background"])') + ' { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }',
+      on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #ffffff !important; }',
+      on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button') + ' { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button *') + ' { color: #ffff00 !important; }',
+      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  _ensureMathCreateA11yCss();
+
   function _safeSignature(value) {
     try { return JSON.stringify(value); } catch (_) { return ''; }
   }
@@ -769,6 +814,7 @@ function _alloE2T(key, fallback, params) {
       }
     }, React.createElement("div", {
       ref: dialogRef,
+      "data-math-create-modal": "true",
       role: "dialog",
       "aria-modal": "true",
       "aria-labelledby": "math-create-title",

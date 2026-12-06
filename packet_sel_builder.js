@@ -39,6 +39,7 @@
     '.ft-kicker{margin:0;font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}',
     '.ft-title{margin:0;font-size:1.2rem;font-weight:700;line-height:1.3}',
     '.ft-arrow{align-self:center;font-size:1.6rem;font-weight:800;color:var(--accent)}',
+    '[dir="rtl"] .ft-arrow{transform:scaleX(-1)}',
     '.ft-bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden}',
     '.ft-bar-fill{display:block;height:100%;background:var(--ok);transition:width .16s ease}',
     '.ft-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}',
@@ -165,16 +166,20 @@
 
   function withCodeName(html, learner) {
     var clean = codeName(learner);
-    if (!clean) return html;
     var tag = '<script type="application/json" id="packet-manifest">';
-    var start = html.indexOf(tag);
+    var start = typeof html === 'string' ? html.indexOf(tag) : -1;
     if (start < 0) return html;
     var bodyStart = start + tag.length;
     var end = html.indexOf('</script>', bodyStart);
     if (end < 0) return html;
     try {
-      var obj = JSON.parse(html.slice(bodyStart, end));
-      obj.learner = clean;
+      var obj = JSON.parse(html.slice(bodyStart, end), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!obj || typeof obj !== 'object') return html;
+      if (clean) obj.learner = clean;
+      else if (Object.prototype.hasOwnProperty.call(obj, 'learner')) delete obj.learner;
+      else return html;
       var json = JSON.stringify(obj)
         .replace(/</g, '\\u003c')
         .replace(/>/g, '\\u003e')
@@ -217,7 +222,7 @@
 
     var fill = ctx.el('span', { class: 'ft-bar-fill' });
     wrap.appendChild(ctx.el('div', { class: 'ft-bar', 'aria-hidden': 'true' }, [fill]));
-    var readout = ctx.el('p', { class: 'sel-readout', 'data-ft-readout': '', 'aria-live': 'polite' });
+    var readout = ctx.el('p', { class: 'sel-readout', 'data-ft-readout': '' });
     wrap.appendChild(readout);
 
     var listEl = ctx.el('ul', { class: 'ft-steps', 'data-ft-steps': '' });
@@ -480,10 +485,10 @@
 
     var barFill = ctx.el('span', { class: 'ft-bar-fill' });
     wrap.appendChild(ctx.el('div', { class: 'ft-bar', 'aria-hidden': 'true' }, [barFill]));
-    var progressReadout = ctx.el('p', { class: 'sel-readout', 'data-ck-progress': '', 'aria-live': 'polite' });
+    var progressReadout = ctx.el('p', { class: 'sel-readout', 'data-ck-progress': '' });
     wrap.appendChild(progressReadout);
 
-    var milestoneEl = ctx.el('p', { class: 'ck-milestone', 'data-ck-milestone': '', 'aria-live': 'polite', hidden: true });
+    var milestoneEl = ctx.el('p', { class: 'ck-milestone', 'data-ck-milestone': '', hidden: true });
     wrap.appendChild(milestoneEl);
 
     var spotlightBox = ctx.el('div', { class: 'ck-spotlight', 'data-ck-spotlight': '', hidden: !focusOnly });
@@ -673,7 +678,7 @@
       } else {
         milestoneMsg = '';
       }
-      paint(true, focusOnly ? null : idx);
+      paint(true, idx);
     };
 
     var paintTimer = function (say) {
@@ -774,8 +779,17 @@
         listEl.appendChild(ctx.el('li', {}, [btn]));
       });
 
-      if (typeof focusIdx === 'number' && btns[focusIdx] && !locked && !focusOnly) {
-        try { btns[focusIdx].focus(); } catch (_) {}
+      if (typeof focusIdx === 'number' && !locked) {
+        if (focusOnly) {
+          var spotTarget = spotlightBox.querySelector('[data-ck-spotlight-step]');
+          if (spotTarget && typeof spotTarget.focus === 'function') {
+            try { spotTarget.focus(); } catch (_) {}
+          } else if (doneBtn && typeof doneBtn.focus === 'function') {
+            try { doneBtn.focus(); } catch (_) {}
+          }
+        } else if (btns[focusIdx]) {
+          try { btns[focusIdx].focus(); } catch (_) {}
+        }
       }
       addInput.disabled = locked || steps.length >= 12;
       addMinInput.disabled = locked || steps.length >= 12;
@@ -1068,7 +1082,7 @@
     });
     wrap.appendChild(stateRow);
 
-    var readout = ctx.el('p', { class: 'sel-readout', 'data-cm-readout': '', 'aria-live': 'polite', text: 'Pick any strategy card below to practice a calm reset.' });
+    var readout = ctx.el('p', { class: 'sel-readout', 'data-cm-readout': '', text: 'Pick any strategy card below to practice a calm reset.' });
     wrap.appendChild(readout);
 
     // Strategy Card Switcher
@@ -1522,7 +1536,7 @@
       nextInput,
     ]));
 
-    var readout = ctx.el('p', { class: 'sel-readout', 'data-ur-readout': '', 'aria-live': 'polite' });
+    var readout = ctx.el('p', { class: 'sel-readout', 'data-ur-readout': '' });
     wrap.appendChild(readout);
 
     // Explicit opt-in consent box (defaulted OFF)
@@ -1657,6 +1671,12 @@
                 var bs = p.querySelector('.sel-sub');
                 if (bt) add(bt.textContent);
                 if (bs) add(bs.textContent);
+              } else if (pid === 'body_check') {
+                add('Body check');
+                var bcs = p.querySelector('.sel-sub');
+                if (bcs) add(bcs.textContent);
+                var bcm = p.querySelector('[data-cm-body-match-text]');
+                if (bcm && !(bcm.closest && bcm.closest('[hidden]'))) add(bcm.textContent);
               }
             }
           } else if (activityId === 'sel_udl_reflect') {
@@ -1679,7 +1699,10 @@
           if (activityId === 'sel_first_then') return [{ plain: true, items: texts('[data-ft-step] .ft-step-txt') }];
           if (activityId === 'sel_task_chunks') return [{ plain: true, items: texts('[data-ck-step] .ft-step-txt') }];
           if (activityId === 'sel_calm_toolkit') {
-            return [{ items: texts('[data-cm-tab]') }, { plain: true, items: texts('[data-cm-panel] .ft-step-txt') }];
+            var calmGroups = [{ items: texts('[data-cm-tab]') }, { plain: true, items: texts('[data-cm-panel] .ft-step-txt') }];
+            var bodyCueItems = texts('[data-cm-body-cue]');
+            if (bodyCueItems.length) calmGroups.push({ items: bodyCueItems });
+            return calmGroups;
           }
           if (activityId === 'sel_udl_reflect') return texts('[data-ur-support]');
           return [];
@@ -2017,14 +2040,41 @@
     });
   }
 
+  function quickBoardBlocksFor(qb) {
+    var tools = Array.isArray(qb && qb.mixedTools) && qb.mixedTools.length ? qb.mixedTools : CORE_MIXED_ACTIVITIES;
+    return tools.map(function (act) {
+      var def = defaultStarterFor(act);
+      var item = clone(def.items[0]);
+      if (act === 'sel_calm_toolkit') {
+        if (qb.calm && typeof qb.calm === 'object') Object.assign(item, clone(qb.calm));
+        if (Array.isArray(qb.bodyCues) && qb.bodyCues.length) item.bodyCues = clone(qb.bodyCues);
+      } else if (act === 'sel_udl_reflect' && qb.reflect && typeof qb.reflect === 'object') {
+        if (qb.reflect.goalQuestion) item.goalQuestion = qb.reflect.goalQuestion;
+        if (qb.reflect.nextQuestion) item.nextQuestion = qb.reflect.nextQuestion;
+        if (typeof qb.reflect.supportsText === 'string' && qb.reflect.supportsText.trim()) {
+          item.supportOptions = qb.reflect.supportsText.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 10).map(function (lbl, idx) {
+            return { id: 'udlCustom_' + (idx + 1), label: lbl };
+          });
+        }
+      } else if (act === 'sel_first_then' && qb.firstThen && typeof qb.firstThen === 'object') {
+        if (qb.firstThen.firstLabel) item.firstLabel = qb.firstThen.firstLabel;
+        if (qb.firstThen.thenLabel) item.thenLabel = qb.firstThen.thenLabel;
+        if (typeof qb.firstThen.stepsText === 'string' && qb.firstThen.stepsText.trim()) {
+          item.steps = qb.firstThen.stepsText.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 12);
+        }
+      }
+      return { activity: act, items: [item] };
+    });
+  }
+
   function normalizeGlossary(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).slice(0, 80).forEach(function (k) {
-      if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
       var term = str(k, 80);
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var map = raw[k];
-      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).forEach(function (lang) {
         if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
@@ -2044,9 +2094,12 @@
     var activity = 'sel_first_then';
 
     if (isMixed) {
-      blocks = Array.isArray(cfg.blocks) && cfg.blocks.length ? clone(cfg.blocks) : mixedDefaultBlocks();
+      var isQuickBoard = !!(starter && starter.quickBoard);
+      blocks = Array.isArray(cfg.blocks) && cfg.blocks.length
+        ? clone(cfg.blocks)
+        : (isQuickBoard ? quickBoardBlocksFor(starter) : mixedDefaultBlocks());
       activity = 'mixed';
-      starter = findStarter('sel_daily_toolkit_mix');
+      if (!isQuickBoard) starter = findStarter('sel_daily_toolkit_mix');
     } else {
       activity = ACTIVITIES.indexOf(cfg.activity) >= 0 ? cfg.activity : (starter && ACTIVITIES.indexOf(starter.activity) >= 0 ? starter.activity : 'sel_first_then');
       if (!starter || starter.activity !== activity) starter = defaultStarterFor(activity);
@@ -2106,6 +2159,11 @@
     if (hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
     if (cfg.skipStartScreen === true) lesson.skipStartScreen = true;
+    var quickBoardMatch = cfg.quickBoardId ? findStarter(cfg.quickBoardId) : null;
+    var quickBoardId = (quickBoardMatch && quickBoardMatch.quickBoard)
+      ? quickBoardMatch.id
+      : (starter && starter.quickBoard ? starter.id : '');
+    if (quickBoardId) lesson.quickBoardId = quickBoardId;
     return lesson;
   }
 
@@ -2204,6 +2262,12 @@
       homeLanguages: homeLanguages,
       bilingualGlossary: lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? clone(lesson.bilingual.glossary) : {},
       stationMode: lesson.stationMode === true || manifest.stationMode === true,
+      skipStartScreen: lesson.skipStartScreen === true,
+      quickBoardId: (function () {
+        if (typeof lesson.quickBoardId !== 'string') return '';
+        var qb = findStarter(lesson.quickBoardId);
+        return (qb && qb.quickBoard) ? qb.id : '';
+      })(),
       qrPublicKey: (lesson.qr && typeof lesson.qr.k === 'string') ? lesson.qr.k : '',
       learner: codeName(manifest.learner || ''),
       notes: [],

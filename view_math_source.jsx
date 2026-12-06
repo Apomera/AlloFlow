@@ -330,6 +330,7 @@ function _ensureMathViewA11yCss() {
     st.id = 'allo-math-view-a11y-css';
     st.textContent = [
       '[data-math-view="true"] :is(button,a,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
+      '[data-math-view="true"] [data-math-steps-rail="true"]{padding-inline-start:1rem;border-inline-start:2px solid #e2e8f0}',
       '[data-math-view="true"] :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #4338ca;outline-offset:2px}',
       '@media(prefers-reduced-motion:reduce){[data-math-view="true"] *{animation:none!important;transition:none!important}}',
       '@media(forced-colors:active){[data-math-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-math-view="true"] :is(button,a,input,select,textarea,summary){border-color:ButtonText!important}}',
@@ -355,12 +356,20 @@ function _ensureMathViewA11yCss() {
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(.text-emerald-700,.text-emerald-800,.text-green-700,.text-green-800){color:#a7f3d0!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(.text-amber-800,.text-amber-900){color:#fde68a!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :where(.text-red-700,.text-red-800,.text-red-900){color:#fecaca!important}',
-      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-blue-700"]){background-color:#4338ca!important;background-image:none!important;border-color:#818cf8!important;color:#ffffff!important}',
-      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is([class*="bg-emerald-700"],[class*="from-emerald-700"]){background-color:#047857!important;background-image:none!important;border-color:#34d399!important;color:#ffffff!important}',
-      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]) *{color:#ffffff!important}',
-      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] a:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]){background-color:#1e293b!important;border-color:#64748b!important;color:#93c5fd!important}',
-      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:#1e293b!important;background-image:none!important;border-color:#64748b!important;color:#f1f5f9!important}',
-      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] [data-math-steps-rail="true"]{border-inline-start-color:#334155!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-blue-700"]):not(:disabled):not([aria-disabled="true"]){background-color:#4338ca!important;background-image:none!important;border-color:#818cf8!important;color:#ffffff!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is([class*="bg-emerald-700"],[class*="from-emerald-700"]):not(:disabled):not([aria-disabled="true"]){background-color:#047857!important;background-image:none!important;border-color:#34d399!important;color:#ffffff!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]):not(:disabled):not([aria-disabled="true"]) *{color:#ffffff!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] a:not([data-math-jump]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]){background-color:#1e293b!important;border-color:#64748b!important;color:#93c5fd!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] a[data-math-jump]:not([class*="bg-emerald-700"]){background-color:#1e293b!important;border:1px solid #64748b!important;color:#93c5fd!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] a[data-math-jump][class*="bg-indigo-100"]{background-color:#312e81!important;border:1px solid #818cf8!important;color:#e0e7ff!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] a[data-math-jump][class*="bg-amber-100"]{background-color:#451a03!important;border:1px solid #fbbf24!important;color:#fde68a!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] a[data-math-jump][class*="bg-rose-100"]{background-color:#4c0519!important;border:1px solid #fb7185!important;color:#fecdd3!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] a[data-math-jump][class*="bg-white"]{background-color:#0f172a!important;border:1px dashed #64748b!important;color:#cbd5e1!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:#1e293b!important;background-image:none!important;border:1px solid #64748b!important;color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:#f1f5f9!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;background-image:none!important;border:1px dashed #475569!important;color:#94a3b8!important;opacity:1!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]) *{color:#94a3b8!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is(input,textarea,select){background-color:#0f172a!important;border-color:#64748b!important;color:#f8fafc!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is(input,textarea)::placeholder{color:#cbd5e1!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px}',
@@ -371,11 +380,16 @@ function _ensureMathViewA11yCss() {
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,small,code,summary,div){color:#ffffff!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is([data-math-svg-frame="true"],.svg-container),:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is([data-math-svg-frame="true"],.svg-container) *{color:#000000!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :where(h1,h2,h3,h4,summary){color:#ffff00!important}',
-      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]){background-color:#ffff00!important;background-image:none!important;border:2px solid #ffff00!important;color:#000000!important}',
-      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]) *{color:#000000!important}',
-      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] a:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]){background-color:#000000!important;border:2px solid #00ffff!important;color:#00ffff!important}',
-      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:#000000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}',
-      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:#ffff00!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] [data-math-steps-rail="true"]{border-inline-start-color:#ffffff!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]):not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;background-image:none!important;border:2px solid #ffff00!important;color:#000000!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"],[class*="from-blue-700"]):not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] a:not([data-math-jump]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]){background-color:#000000!important;border:2px solid #00ffff!important;color:#00ffff!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] a[data-math-jump]:not([class*="bg-emerald-700"]){background-color:#000000!important;border:2px solid #00ffff!important;color:#00ffff!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] a[data-math-jump][class*="bg-white"]{background-color:#000000!important;border:2px dashed #ffffff!important;color:#ffffff!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:#000000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:#ffff00!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;background-image:none!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is(input,textarea,select){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is(input,textarea)::placeholder{color:#ffff00!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}',
@@ -399,7 +413,7 @@ function mathBuildPortfolioHtml(opts) {
   var p = _mathExportPalette(cfg.readingTheme);
   var esc = _mathEscapeHtml;
   var exportedDate = '';
-  try { exportedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { exportedDate = ''; }
+  try { exportedDate = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { exportedDate = ''; }
 
   var overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note)
     ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>'
@@ -423,8 +437,12 @@ function mathBuildPortfolioHtml(opts) {
       + '</section>';
   }).join('');
 
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">'
+  const _mRawLang = String(cfg.lang || cfg.language || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+  const _mLangMap = { english: 'en', spanish: 'es', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt', arabic: 'ar', hebrew: 'he', persian: 'fa', farsi: 'fa', urdu: 'ur', pashto: 'ps', chinese: 'zh', 'chinese (simplified)': 'zh-Hans', 'chinese (traditional)': 'zh-Hant', vietnamese: 'vi', korean: 'ko', japanese: 'ja', russian: 'ru', ukrainian: 'uk', somali: 'so', 'haitian creole': 'ht', swahili: 'sw', tagalog: 'tl', hindi: 'hi' };
+  const _mLang = _mLangMap[_mRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_mRawLang) ? _mRawLang : 'en');
+  const _mDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_mLang) ? 'rtl' : 'ltr';
+  return '<!DOCTYPE html><html lang="' + esc(_mLang) + '" dir="' + _mDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">'
     + '<title>Math Portfolio: ' + esc(title) + '</title>'
     + '<style>:root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + p.text + ';line-height:1.6;background:' + p.bg + '}header{border-bottom:3px solid ' + p.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + p.h1 + '}h2{font-size:15px;margin:0;color:' + p.h2 + '}.meta-row{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + p.muted + '}.card{background:' + p.cardBg + ';border:1px solid ' + p.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + p.overrideBg + ';border:2px solid ' + p.overrideBorder + '}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.badges{display:flex;flex-wrap:wrap;gap:6px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + p.badgeBg + ';color:' + p.badgeText + ';border:1px solid ' + p.badgeBorder + '}.badge.correct{background:' + p.okBg + ';color:' + p.okText + ';border-color:' + p.okBorder + '}.badge.partial{background:' + p.partialBg + ';color:' + p.partialText + ';border-color:' + p.partialBorder + '}.badge.incorrect{background:' + p.badBg + ';color:' + p.badText + ';border-color:' + p.badBorder + '}.badge.meta{background:' + p.metaBg + ';color:' + p.metaText + ';border-color:' + p.metaBorder + '}.q{margin:0 0 10px;font-size:14px;color:' + p.text + '}.work{background:' + p.workBg + ';border-left:3px solid ' + p.workBorder + ';padding:10px 12px;border-radius:6px;font-size:13px;color:' + p.text + '}.work-body{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin-top:4px}.fb{margin:8px 0 0;font-size:12px;color:' + p.fbText + ';background:' + p.fbBg + ';border:1px solid ' + p.fbBorder + ';border-radius:6px;padding:7px 10px}.key{margin:8px 0 0;font-size:12px;color:' + p.keyText + ';background:' + p.keyBg + ';border:1px solid ' + p.keyBorder + ';border-radius:6px;padding:6px 10px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + p.footerBorder + ';font-size:11px;color:' + p.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#1e293b!important}.meta-row,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.badge{background:#f1f5f9!important;color:#334155!important;border-color:#cbd5e1!important}.badge.correct{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}.badge.partial{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}.badge.incorrect{background:#fee2e2!important;color:#991b1b!important;border-color:#fca5a5!important}.badge.meta{background:#eef2ff!important;color:#3730a3!important;border-color:#c7d2fe!important}.q,.work{color:#0f172a!important}.work{background:#f8fafc!important;border-left-color:#4f46e5!important}.fb{background:#fffbeb!important;color:#334155!important;border-color:#fde68a!important}.key{background:#f0fdf4!important;color:#065f46!important;border-color:#bbf7d0!important}}</style>'
     + '</head><body><header><h1>&#129518; ' + esc(title) + '</h1><div class="meta-row">'
@@ -1805,7 +1823,7 @@ function MathView(props) {
   };
   _ensureMathViewA11yCss();
   return (
-                    <div data-math-view="true" className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-2 pb-10" data-help-key="math_panel">
+                    <div data-math-view="true" style={{ paddingInlineEnd: '0.5rem' }} className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pb-10" data-help-key="math_panel">
                         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{mathAsyncStatus || mathSrAnnouncement}</div>
                         <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl border border-indigo-100 shadow-sm">
                             <div className="flex flex-wrap justify-between items-start gap-3 mb-3">
@@ -1884,9 +1902,7 @@ function MathView(props) {
                                             a.href = url;
                                             a.download = `math-portfolio-${slug}.html`;
                                             document.body.appendChild(a);
-                                            a.click();
-                                            a.remove();
-                                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                                            try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
                                             announceMath(_mathT(t, 'math.portfolio_downloaded_sr', 'Math work portfolio HTML downloaded.'));
                                         }}
                                         className="flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none"
@@ -2167,13 +2183,14 @@ function MathView(props) {
                                                 renderMathManipulativeResponse(problem)
                                             ) : (
                                                 <div className="relative">
-                                                    <div aria-hidden="true" className="absolute top-3 left-3 text-slate-600">
+                                                    <div aria-hidden="true" style={{ insetInlineStart: '0.75rem' }} className="absolute top-3 text-slate-600">
                                                         <Pencil aria-hidden="true" size={16} />
                                                     </div>
                                                     <textarea
                                                         id={mathResponseInputId(problem.__viewKey)}
                                                         aria-label={t('math.display.student_work') || `Show your work for problem ${pIdx + 1}`}
-                                                        className="w-full p-3 pl-10 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all motion-reduce:transition-none font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]"
+                                                        style={{ paddingInlineStart: '2.5rem' }}
+                                                        className="w-full p-3 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all motion-reduce:transition-none font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]"
                                                         placeholder={t('math.display.placeholder_work') || 'Show your work here...'}
                                                         value={_mathScalarText(resourceStudentResponses[problem.__viewKey])}
                                                         onChange={(e) => handleStudentInput(mathResourceId, problem.__viewKey, e.target.value)}
@@ -2202,7 +2219,7 @@ function MathView(props) {
                                     {(showMathAnswers || isMathEditing(pIdx, problem.__viewKey, mathResourceId)) ? (
                                         <div className="animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300">
                                             {problem.steps && problem.steps.length > 0 && (
-                                            <div className="ml-0 sm:ml-4 pl-4 border-l-2 border-slate-200 space-y-4 mt-4">
+                                            <div data-math-steps-rail="true" className="ml-0 sm:ml-4 space-y-4 mt-4">
                                                 {problem.steps.map((step, idx) => (
                                                     <div key={idx} className="bg-white p-4 rounded-lg border border-slate-100 shadow-sm">
                                                         <div className="flex items-start gap-3">
@@ -2341,13 +2358,14 @@ function MathView(props) {
                                         ) : (
                                         <>
                                         <div className="relative">
-                                            <div aria-hidden="true" className="absolute top-3 left-3 text-slate-600">
+                                            <div aria-hidden="true" style={{ insetInlineStart: '0.75rem' }} className="absolute top-3 text-slate-600">
                                                 <Pencil aria-hidden="true" size={16} />
                                             </div>
                                             <textarea
                                                 id={mathResponseInputId(problem.__viewKey)}
                                                 aria-label={t('math.display.student_work') || `Show your work for problem ${pIdx + 1}`}
-                                                className="w-full p-3 pl-10 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all motion-reduce:transition-none font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]"
+                                                style={{ paddingInlineStart: '2.5rem' }}
+                                                className="w-full p-3 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all motion-reduce:transition-none font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]"
                                                 placeholder={t('math.display.placeholder_work') || 'Show your work here... Type your answer and explain your thinking.'}
                                                 value={_mathScalarText(resourceStudentResponses[problem.__viewKey])}
                                                 onChange={(e) => handleStudentInput(mathResourceId, problem.__viewKey, e.target.value)}
@@ -2514,9 +2532,9 @@ function MathView(props) {
                                                                 <span aria-hidden="true" className="text-sm">📖</span>
                                                                 <span className="text-xs font-bold text-blue-800">{t('math.show_solution_steps') || 'Show Solution Steps'}</span>
                                                                 {!checkResult.xpAwarded && <span className="text-xs text-blue-800">{_mathT(t, 'math.solution.xp_note', '(shows the answer: XP for this problem drops to the final-hint level)')}</span>}
-                                                                <ChevronDown aria-hidden="true" size={14} className="text-blue-700 ml-auto group-open:rotate-180 transition-transform motion-reduce:transition-none" />
+                                                                <ChevronDown aria-hidden="true" size={14} style={{ marginInlineStart: 'auto' }} className="text-blue-700 group-open:rotate-180 transition-transform motion-reduce:transition-none" />
                                                             </summary>
-                                                            <div className="mt-2 space-y-2 pl-2 border-l-3 border-blue-200">
+                                                            <div style={{ paddingInlineStart: '0.5rem', borderInlineStartWidth: '3px', borderInlineStartStyle: 'solid' }} className="mt-2 space-y-2 border-blue-200">
                                                                 {problem.steps.map((step, sIdx) => (
                                                                     <div key={sIdx} className="flex gap-3 items-start p-3 bg-white rounded-lg border border-slate-100 shadow-sm animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200" style={{ animationDelay: `${sIdx * 80}ms` }}>
                                                                         <div className="flex-shrink-0 w-7 h-7 bg-gradient-to-br from-blue-700 to-indigo-700 text-white rounded-full flex items-center justify-center text-xs font-black shadow-sm">
@@ -2542,7 +2560,7 @@ function MathView(props) {
                                                                         <span className="text-sm">✅</span>
                                                                         <span className="text-sm font-bold text-green-800">{_mathT(t, 'math.solution.answer_label', 'Answer:')} <MathSymbol text={problem.answer} /></span>
                                                                         {(mathSubject === 'Geometry' || /volum|prism|cube|dimension|rectangular/i.test(problem.question || problem.title || '')) && (
-                                                                            <button type="button" disabled={!canOpenCubeLab} onClick={() => { setShowStemLab(true); setStemLabTab('explore'); setStemLabTool('volume'); setCubeBuilderMode('freeform'); setCubePositions(new Set()); const vol = _mathCubeChallengeVolume(problem.answer); setCubeBuilderChallenge(vol ? {type:'volume', answer: vol, shape:'any'} : null); setCubeBuilderFeedback(null); }} className="ml-auto min-h-[44px] text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-600 rounded-full px-2.5 py-0.5 transition-all motion-reduce:transition-none hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50">
+                                                                            <button type="button" disabled={!canOpenCubeLab} onClick={() => { setShowStemLab(true); setStemLabTab('explore'); setStemLabTool('volume'); setCubeBuilderMode('freeform'); setCubePositions(new Set()); const vol = _mathCubeChallengeVolume(problem.answer); setCubeBuilderChallenge(vol ? {type:'volume', answer: vol, shape:'any'} : null); setCubeBuilderFeedback(null); }} style={{ marginInlineStart: 'auto' }} className="min-h-[44px] text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-600 rounded-full px-2.5 py-0.5 transition-all motion-reduce:transition-none hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50">
                                                                                 📦 {_mathT(t, 'math.solution.try_with_cubes', 'Try with cubes')}
                                                                             </button>
                                                                         )}

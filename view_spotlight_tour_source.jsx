@@ -11,22 +11,6 @@ const SPOTLIGHT_TOUR_ANIMATION_CSS = `
   outline: 2px solid #4f46e5;
   outline-offset: 2px;
 }
-.theme-contrast #spotlight-message-panel :focus-visible,
-#spotlight-message-panel[data-reading-theme="highContrast"] :focus-visible {
-  outline: 3px solid #ffff00 !important;
-  outline-offset: 2px !important;
-}
-#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) {
-  background-color: var(--allo-rt-bg, #ffffff) !important;
-  color: var(--allo-rt-fg, #0f172a) !important;
-  border-color: var(--allo-rt-border, #cbd5e1) !important;
-}
-#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #spotlight-message-title,
-#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #spotlight-message-body,
-#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #spotlight-message-body p,
-#spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) #spotlight-message-body span {
-  color: var(--allo-rt-fg, #0f172a) !important;
-}
 @media (forced-colors: active) {
   #spotlight-message-panel {
     border: 2px solid CanvasText !important;
@@ -44,6 +28,123 @@ const SPOTLIGHT_TOUR_ANIMATION_CSS = `
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+@media screen {
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel,
+  #spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
+    background-color: var(--allo-rt-surface-raised, #fffaf5) !important;
+    border-color: var(--allo-rt-border, #a85b2f) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel :where(div,section,article,aside,header,footer,kbd,span,strong)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-600"]):not([class~="bg-violet-700"]):not([class~="from-indigo-600"]):not([class~="from-indigo-700"]):not([class*="blur-"]) {
+    background-color: var(--allo-rt-surface-muted, #f6dcc9) !important;
+    background-image: none !important;
+    border-color: var(--allo-rt-border, #a85b2f) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,kbd,div) {
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-600"]):not([class~="bg-violet-700"]):not([class~="from-indigo-600"]):not([class~="from-indigo-700"]) {
+    background-color: var(--allo-rt-control, #fffaf5) !important;
+    border-color: var(--allo-rt-border, #a85b2f) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-600"],[class~="bg-violet-700"],[class~="from-indigo-600"],[class~="from-indigo-700"]),
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-600"],[class~="bg-violet-700"],[class~="from-indigo-600"],[class~="from-indigo-700"]) * {
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel,
+  #spotlight-message-panel[data-reading-theme="dark"] {
+    background-color: #0f172a !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    color-scheme: dark;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel :where(div,section,article,aside,header,footer,kbd,span,strong)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-600"]):not([class~="bg-violet-700"]):not([class~="from-indigo-600"]):not([class~="from-indigo-700"]):not([class*="blur-"]) {
+    background-color: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,kbd,div) {
+    color: #f1f5f9 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-600"],[class~="bg-violet-700"],[class~="from-indigo-600"],[class~="from-indigo-700"]) {
+    background-color: #4338ca !important;
+    background-image: none !important;
+    border-color: #818cf8 !important;
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-600"],[class~="bg-violet-700"],[class~="from-indigo-600"],[class~="from-indigo-700"]) * {
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-600"]):not([class~="bg-violet-700"]):not([class~="from-indigo-600"]):not([class~="from-indigo-700"]) {
+    background-color: #1e293b !important;
+    border-color: #64748b !important;
+    color: #f8fafc !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-600"]):not([class~="bg-violet-700"]):not([class~="from-indigo-600"]):not([class~="from-indigo-700"]) * {
+    color: #f8fafc !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel :focus-visible {
+    outline: 3px solid #93c5fd !important;
+    outline-offset: 2px !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel,
+  #spotlight-message-panel[data-reading-theme="highContrast"] {
+    background-color: #000000 !important;
+    border: 2px solid #ffff00 !important;
+    color: #ffffff !important;
+    color-scheme: dark;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel :where(div,section,article,aside,header,footer,kbd,span)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-600"]):not([class~="bg-violet-700"]):not([class~="from-indigo-600"]):not([class~="from-indigo-700"]):not([class~="bg-yellow-400"]):not([class*="blur-"]) {
+    background-color: #000000 !important;
+    background-image: none !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,kbd,div) {
+    color: #ffffff !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel :where(h1,h2,h3,h4,#spotlight-message-title) {
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel strong[class~="bg-yellow-400"] {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-600"],[class~="bg-violet-700"],[class~="from-indigo-600"],[class~="from-indigo-700"]) {
+    background-color: #ffff00 !important;
+    background-image: none !important;
+    border: 2px solid #ffff00 !important;
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-600"],[class~="bg-violet-700"],[class~="from-indigo-600"],[class~="from-indigo-700"]) * {
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-600"]):not([class~="bg-violet-700"]):not([class~="from-indigo-600"]):not([class~="from-indigo-700"]) {
+    background-color: #000000 !important;
+    border: 2px solid #ffff00 !important;
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-600"]):not([class~="bg-violet-700"]):not([class~="from-indigo-600"]):not([class~="from-indigo-700"]) * {
+    color: #ffff00 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #spotlight-message-panel > svg.pointer-events-none {
+    color: #0f172a !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel > svg.pointer-events-none {
+    color: #ffff00 !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel > svg.pointer-events-none {
+    color: var(--allo-rt-border, #a85b2f) !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #spotlight-message-panel :focus-visible,
+  #spotlight-message-panel[data-reading-theme="highContrast"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 2px !important;
   }
 }
 `;
@@ -439,7 +540,7 @@ function SpotlightTourView(props) {
       : '';
   return (
         <>
-            <style>{SPOTLIGHT_TOUR_ANIMATION_CSS}</style>
+            <style id="allo-spotlight-tour-a11y-css">{SPOTLIGHT_TOUR_ANIMATION_CSS}</style>
             <div
                 data-help-ignore="true" className="fixed inset-0 z-[10998] pointer-events-none bg-black/5"
                 role="presentation" aria-hidden="true"

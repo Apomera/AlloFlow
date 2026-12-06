@@ -46,6 +46,23 @@ test('only the release-publishing job may write repository contents', () => {
   assert.deepEqual(inspectWorkflow(draft, 'desktop-release.yml'), []);
   assert.ok(inspectWorkflow(draft, 'verify.yml').some((x) => x.includes('write permission')));
   assert.ok(inspectWorkflow(draft.replace('  draft-release:', '  unreviewed:'), 'desktop-release.yml').some((x) => x.includes('write permission')));
+
+  // Desktop isolated attestation job must allow download-artifact + attest only (no checkout or shell run).
+  workflow.jobs.attest = {
+    'runs-on': 'ubuntu-latest',
+    if: "startsWith(github.ref, 'refs/tags/desktop-v')",
+    needs: ['windows', 'mac'],
+    permissions: { contents: 'read', 'id-token': 'write', attestations: 'write' },
+    steps: [
+      { uses: 'actions/download-artifact@' + 'a'.repeat(40) },
+      { uses: 'actions/attest@' + 'b'.repeat(40) },
+    ],
+  };
+  workflow.jobs['draft-release'].needs = ['windows', 'mac', 'attest'];
+  assert.deepEqual(inspectWorkflow(YAML.stringify(workflow), 'desktop-release.yml'), []);
+  const badAttest = structuredClone(workflow);
+  badAttest.jobs.attest.steps.push({ run: 'echo untrusted' });
+  assert.ok(inspectWorkflow(YAML.stringify(badAttest), 'desktop-release.yml').some((x) => x.includes('Desktop attestation job')));
 });
 test('rejects signing secrets exposed to an entire build job', () => {
   const exposed = valid.replace('    steps:', '    env:\n      CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}\n    steps:');

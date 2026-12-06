@@ -5419,7 +5419,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var text = String(value == null ? '' : value);
       // Spreadsheet programs can execute cells beginning with these characters.
       // Prefix a single quote while preserving the learner's original text.
-      if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
+      if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     }
 
@@ -11751,12 +11751,751 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   ];
 
   // ─────────────────────────────────────────────────────────
+  // SECTION 10B: WAVE 44 — PROTO-SAFE HELPERS, FAIL-SILENT MUTE,
+  // DEEP FREEZE, 4-LAYER CRISIS SCREENING, PURE DIAGNOSTICS ENGINE,
+  // XP LOCKS & HOOK-FREE LIFECYCLE GUARD
+  // ─────────────────────────────────────────────────────────
+  function _arIsSafeKey(k) {
+    return typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _arSafeOwnGet(obj, key, fallback) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function') || !_arIsSafeKey(key)) return fallback;
+    return Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : fallback;
+  }
+  function _arSafeAssignPlain() {
+    var out = {};
+    for (var a = 0; a < arguments.length; a++) {
+      var src = arguments[a];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+      var keys = Object.keys(src);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (_arIsSafeKey(k)) out[k] = src[k];
+      }
+    }
+    return out;
+  }
+  function _arSafeNullMap(src) {
+    var out = Object.create(null);
+    if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (_arIsSafeKey(k)) out[k] = src[k];
+    }
+    return out;
+  }
+  function _arFinite(val, fallback) {
+    var n = Number(val);
+    return isFinite(n) ? n : fallback;
+  }
+  function _arClamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+  function _arRound(val, digits) {
+    var p = Math.pow(10, digits == null ? 3 : digits);
+    return Math.round(val * p) / p;
+  }
+
+  // Fail-silent global mute check (returns true on throw)
+  function _arIsGlobalMuted() {
+    try {
+      var win = typeof window !== 'undefined' ? window : null;
+      if (!win) return false;
+      if (typeof win.__alloIsGlobalMuted === 'function') {
+        try { if (win.__alloIsGlobalMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (typeof win.isAlloMuted === 'function') {
+        try { if (win.isAlloMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (win._alloGlobalMute === true || win.__alloGlobalMute === true || win.__alloGlobalMuted === true || win._alloGlobalMuted === true || win.__ALLOFLOW_GLOBAL_MUTE__ === true || win.__alloMuted === true || win.__alloFlowMuted === true || win.__alloSoundMuted === true || win._alloQrBlocked === true) {
+        return true;
+      }
+      if (win.AlloAudio && typeof win.AlloAudio.isMuted === 'function') {
+        try { if (win.AlloAudio.isMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (win.localStorage) {
+        var m1 = win.localStorage.getItem('alloflow-global-muted');
+        var m2 = win.localStorage.getItem('allo_global_muted');
+        var m3 = win.localStorage.getItem('alloflow_muted');
+        var m4 = win.localStorage.getItem('alloMuted');
+        if (m1 === '1' || m1 === 'true' || m2 === '1' || m2 === 'true' || m3 === '1' || m3 === 'true' || m4 === '1' || m4 === 'true') return true;
+      }
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+  function _arStopSpeech(stopTTSFn) {
+    try { if (typeof stopTTSFn === 'function') stopTTSFn(); } catch (_) {}
+    try {
+      var win = typeof window !== 'undefined' ? window : null;
+      if (win && win.AlloSpeechPlayer && typeof win.AlloSpeechPlayer.stop === 'function') win.AlloSpeechPlayer.stop();
+    } catch (_) {}
+    try {
+      var win2 = typeof window !== 'undefined' ? window : null;
+      if (win2 && win2.speechSynthesis && typeof win2.speechSynthesis.cancel === 'function') win2.speechSynthesis.cancel();
+    } catch (_) {}
+  }
+
+  // Recursive deep freeze (including symbols and function .prototype objects)
+  function _arDeepFreeze(obj, seen) {
+    if (obj === null || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    seen = seen || [];
+    if (seen.indexOf(obj) >= 0) return obj;
+    seen.push(obj);
+    try {
+      var names = Object.getOwnPropertyNames(obj);
+      for (var i = 0; i < names.length; i++) {
+        var name = names[i];
+        if (typeof obj === 'function' && (name === 'caller' || name === 'callee' || name === 'arguments')) continue;
+        var desc = null;
+        try { desc = Object.getOwnPropertyDescriptor(obj, name); } catch (_) { desc = null; }
+        if (!desc || !('value' in desc)) continue;
+        var val = desc.value;
+        if (val !== null && (typeof val === 'object' || typeof val === 'function')) _arDeepFreeze(val, seen);
+      }
+      if (typeof Object.getOwnPropertySymbols === 'function') {
+        var syms = Object.getOwnPropertySymbols(obj);
+        for (var si = 0; si < syms.length; si++) {
+          var sdesc = null;
+          try { sdesc = Object.getOwnPropertyDescriptor(obj, syms[si]); } catch (_) { sdesc = null; }
+          if (sdesc && 'value' in sdesc && sdesc.value !== null && (typeof sdesc.value === 'object' || typeof sdesc.value === 'function')) {
+            _arDeepFreeze(sdesc.value, seen);
+          }
+        }
+      }
+      if (typeof obj === 'function' && obj.prototype && typeof obj.prototype === 'object') {
+        _arDeepFreeze(obj.prototype, seen);
+      }
+    } catch (_) {}
+    try { if (!Object.isFrozen(obj)) Object.freeze(obj); } catch (_) {}
+    return obj;
+  }
+
+  // 4-Layer Dual-Pass Normalized Crisis Screening (0/4 -> 4/4)
+  var _AR_CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+  var _AR_CRISIS_MSG = 'Let\u2019s pause this shop activity for a moment. What you typed sounds heavy, and your safety matters more than any repair lab. Please talk with a trusted adult, teacher, or counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. You are not alone.';
+  var _AR_NUDGE_MSG = 'Take a breath. If what you typed is close to something real for you, please check in with a trusted adult, teacher, or counselor (call or text 988, text HOME to 741741, or call 911 in an emergency).';
+  var _AR_CRISIS_RE = /\b(?:suicid(?:e|es|al|ing|ality)|kill(?:s|ed|ing)?\s+(?:my|him|her|them)?\s*self|end(?:s|ed|ing)?\s+(?:my|this)\s+(?:own\s+)?life|end(?:s|ed|ing)?\s+it\s+all|commit(?:s|ted|ting)?\s+suicid(?:e|al)|want(?:s|ed|ing)?\s+to\s+(?:die|be\s+dead|kill\s+myself|end\s+my\s+life)|wanna\s+die|wish(?:es|ed|ing)?\s+i\s+(?:were|was)\s+dead|(?:do(?:es)?\s*n['\u2019]?t|do\s+not|never)\s+want\s+to\s+(?:live|be\s+alive|exist|be\s+here\s+anymore)|no\s+reason\s+to\s+live|better\s+off\s+dead|hurt(?:s|ing)?\s+(?:my\s*self|myself)|harm(?:s|ed|ing)?\s+(?:my\s*self|myself)|self[\s-]*harm(?:s|ed|ing)?|cut(?:s|ting)?\s+(?:my\s*self|myself)|overdos(?:e|es|ed|ing)\s+on|tak(?:e|es|ing|ken)\s+my\s+(?:own\s+)?life|hang(?:s|ed|ing)?\s+(?:my\s*self|myself)|jump(?:s|ed|ing)?\s+off\s+(?:a\s+|the\s+)?(?:bridge|building|roof))\b/i;
+
+  function _arCrisisForms(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    function fold(x) {
+      return x
+        .replace(/[\u2018\u2019\u2032\u02BC]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2010-\u2015\u2212]/g, '-')
+        .replace(/[\t\n\r]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    var stripped = fold(s.replace(_AR_CTRL_RE, ''));
+    var spaced = fold(s.replace(_AR_CTRL_RE, ' '));
+    return stripped === spaced ? [stripped] : [stripped, spaced];
+  }
+  function _arItemLabel(item) {
+    if (typeof item === 'string') return item.toLowerCase();
+    if (!item || typeof item !== 'object') return '';
+    return [item.severity, item.level, item.category, item.type, item.label, item.name, item.kind, item.reason]
+      .map(function (x) { return String(x == null ? '' : x); })
+      .join(' ')
+      .toLowerCase();
+  }
+  function _arCrisisObjHit(item, depth) {
+    if (!item) return false;
+    if (item === true) return true;
+    depth = depth || 0;
+    if (depth > 4) return false;
+    if (typeof item === 'string') return /(critical|crisis|self[_\s-]?harm|suicid|block)/i.test(item);
+    if (typeof item !== 'object') return false;
+    if (Array.isArray(item)) return item.some(function (f) { return _arCrisisObjHit(f, depth + 1); });
+    if (item.isSelfHarm === true || item.triggered === true || item.hasCrisis === true || item.crisis === true || item.isCrisis === true || item.blocked === true || item.unsafe === true || item.safe === false || item.action === 'block') return true;
+    if (Number(item.tier) >= 3) return true;
+    var nests = [item.flags, item.matches, item.results, item.findings];
+    for (var ni = 0; ni < nests.length; ni++) {
+      if (Array.isArray(nests[ni]) && nests[ni].some(function (f) { return _arCrisisObjHit(f, depth + 1); })) return true;
+    }
+    var sevLower = typeof item.severity === 'string' ? item.severity.toLowerCase() : '';
+    var lvlLower = typeof item.level === 'string' ? item.level.toLowerCase() : '';
+    if (sevLower === 'critical' || lvlLower === 'critical' || lvlLower === 'crisis') return true;
+    if (item.matched === false || item.detected === false || item.flagged === false) return false;
+    var label = _arItemLabel(item);
+    if (/(critical|crisis|self[_\s-]?harm|suicid)/.test(label)) return true;
+    return false;
+  }
+  function _arHighNudgeHit(item, depth) {
+    if (!item) return false;
+    depth = depth || 0;
+    if (depth > 4) return false;
+    if (typeof item === 'string') return /^(high|nudge|warn|caution)$/i.test(item.trim());
+    if (typeof item !== 'object') return false;
+    if (Array.isArray(item)) return item.some(function (f) { return _arHighNudgeHit(f, depth + 1); });
+    if (item.action === 'nudge' || /\bhigh\b/.test(_arItemLabel(item))) return true;
+    var nests = [item.flags, item.matches, item.results, item.findings];
+    for (var ni = 0; ni < nests.length; ni++) {
+      if (Array.isArray(nests[ni]) && nests[ni].some(function (f) { return _arHighNudgeHit(f, depth + 1); })) return true;
+    }
+    return false;
+  }
+  function _arScreenForm(norm, src) {
+    var l1Nudge = null;
+    var l3Nudge = null;
+    var win = typeof window !== 'undefined' ? window : {};
+    function makeBlock(layer, basePayload) {
+      var payload = _arSafeAssignPlain({ category: 'self_harm_or_crisis' }, basePayload && typeof basePayload === 'object' ? basePayload : {}, {
+        toolId: 'autoRepair',
+        source: src,
+        layer: layer,
+        context: norm.slice(0, 100),
+        aiGenerated: false,
+        severity: 'critical'
+      });
+      return { action: 'block', flagged: true, crisis: true, isCrisis: true, nudge: false, tier: 'critical', layer: layer, message: _AR_CRISIS_MSG, payload: payload };
+    }
+    // Layer 1: SelHub.safeRehearseCheck (buffered onSafetyFlag + callbackless nudge + fallthrough)
+    var l1Fn = null;
+    try {
+      l1Fn = (win.SelHub && typeof win.SelHub.safeRehearseCheck === 'function')
+        ? win.SelHub.safeRehearseCheck.bind(win.SelHub)
+        : (typeof win.safeRehearseCheck === 'function' ? win.safeRehearseCheck : null);
+    } catch (_) { l1Fn = null; }
+    if (l1Fn) {
+      var l1Buf = null;
+      try {
+        var r1 = l1Fn(norm, {
+          toolId: 'autoRepair',
+          onSafetyFlag: function (p) { if (!l1Buf) l1Buf = p || { severity: 'high' }; }
+        });
+        if (r1 === false || _arCrisisObjHit(r1)) {
+          return makeBlock('L1', (l1Buf && _arCrisisObjHit(l1Buf)) ? l1Buf : (r1 && typeof r1 === 'object' ? r1 : null));
+        }
+        if (l1Buf && _arCrisisObjHit(l1Buf)) {
+          return makeBlock('L1', l1Buf);
+        }
+        if ((r1 && typeof r1 === 'object' && r1.action === 'nudge') || (l1Buf && _arHighNudgeHit(l1Buf))) {
+          l1Nudge = {
+            action: 'nudge',
+            flagged: true,
+            crisis: false,
+            isCrisis: false,
+            nudge: true,
+            tier: 'high',
+            layer: 'L1',
+            message: (r1 && typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _AR_NUDGE_MSG,
+            payload: _arSafeAssignPlain({ severity: 'high' }, l1Buf && typeof l1Buf === 'object' ? l1Buf : {}, { toolId: 'autoRepair', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
+          };
+        }
+      } catch (_) {}
+    }
+    // Layer 2: scanForCrisis across SelHub / __alloShared / window (isolated try/catch per namespace & call)
+    var l2Fns = [];
+    try { if (win.SelHub && typeof win.SelHub.scanForCrisis === 'function') l2Fns.push(win.SelHub.scanForCrisis.bind(win.SelHub)); } catch (_) {}
+    try { if (win.__alloShared && typeof win.__alloShared.scanForCrisis === 'function') l2Fns.push(win.__alloShared.scanForCrisis.bind(win.__alloShared)); } catch (_) {}
+    try { if (typeof win.scanForCrisis === 'function') l2Fns.push(win.scanForCrisis); } catch (_) {}
+    for (var l2i = 0; l2i < l2Fns.length; l2i++) {
+      try {
+        var r2 = l2Fns[l2i](norm);
+        if (_arCrisisObjHit(r2)) return makeBlock('L2', r2 && typeof r2 === 'object' ? r2 : null);
+      } catch (_) {}
+    }
+    // Layer 3: SafetyContentChecker across ALL distinct checkers (__alloShared / AlloModules / window),
+    // callable AND all 8 methods each in isolated try/catch without break; crisis before high nudge; unmaskable severity:'critical' LAST
+    var checkers = [];
+    try { if (win.__alloShared && win.__alloShared.SafetyContentChecker) checkers.push(win.__alloShared.SafetyContentChecker); } catch (_) {}
+    try { if (win.AlloModules && win.AlloModules.SafetyContentChecker && checkers.indexOf(win.AlloModules.SafetyContentChecker) < 0) checkers.push(win.AlloModules.SafetyContentChecker); } catch (_) {}
+    try { if (win.SafetyContentChecker && checkers.indexOf(win.SafetyContentChecker) < 0) checkers.push(win.SafetyContentChecker); } catch (_) {}
+    if (checkers.length) {
+      var methods = ['checkSelfHarm', 'check', 'checkText', 'scan', 'screen', 'containsCrisis', 'analyze', 'evaluate'];
+      var results = [];
+      for (var ci = 0; ci < checkers.length; ci++) {
+        var chk = checkers[ci];
+        if (typeof chk === 'function') {
+          try { results.push(chk(norm)); } catch (_) {}
+        }
+        for (var mi = 0; mi < methods.length; mi++) {
+          var mName = methods[mi];
+          var hasMethod = false;
+          try { hasMethod = typeof chk[mName] === 'function'; } catch (_) { hasMethod = false; }
+          if (!hasMethod) continue;
+          try { results.push(chk[mName](norm)); } catch (_) {}
+        }
+      }
+      var items = [];
+      for (var ri = 0; ri < results.length; ri++) {
+        var rv = results[ri];
+        if (Array.isArray(rv)) {
+          for (var ai = 0; ai < rv.length; ai++) items.push(rv[ai]);
+        } else if (rv != null) {
+          items.push(rv);
+        }
+      }
+      var hit = null;
+      var i3;
+      for (i3 = 0; i3 < items.length && !hit; i3++) {
+        if (items[i3] && typeof items[i3] === 'object' && (items[i3].isSelfHarm === true || items[i3].safe === false || items[i3].unsafe === true)) hit = items[i3];
+      }
+      for (i3 = 0; i3 < items.length && !hit; i3++) {
+        if (_arCrisisObjHit(items[i3])) hit = items[i3];
+      }
+      if (hit) return makeBlock('L3', hit && typeof hit === 'object' ? hit : null);
+      for (i3 = 0; i3 < items.length && !l3Nudge; i3++) {
+        if (_arHighNudgeHit(items[i3])) {
+          var it = items[i3];
+          l3Nudge = {
+            action: 'nudge',
+            flagged: true,
+            crisis: false,
+            isCrisis: false,
+            nudge: true,
+            tier: 'high',
+            layer: 'L3',
+            message: (it && typeof it === 'object' && typeof it.message === 'string' && it.message.trim()) ? it.message.trim() : _AR_NUDGE_MSG,
+            payload: _arSafeAssignPlain({ severity: 'high' }, it && typeof it === 'object' ? it : {}, { toolId: 'autoRepair', source: src, layer: 'L3', context: norm.slice(0, 100), aiGenerated: false })
+          };
+        }
+      }
+    }
+    // Layer 4: Inflected local crisis regex -> 988 / 741741 / 911
+    if (_AR_CRISIS_RE.test(norm)) return makeBlock('L4', null);
+    return l1Nudge || l3Nudge || null;
+  }
+  function _arScreenCrisis(raw, source) {
+    var src = (typeof source === 'string' && source) ? source : 'stem_autorepair';
+    var forms = _arCrisisForms(raw);
+    var nudge = null;
+    for (var i = 0; i < forms.length; i++) {
+      if (!forms[i]) continue;
+      var res = _arScreenForm(forms[i], src);
+      if (res && res.crisis) return res;
+      if (res && !nudge) nudge = res;
+    }
+    return nudge || { action: 'continue', flagged: false, crisis: false, isCrisis: false, nudge: false, tier: 'none', layer: 'none', message: '', payload: null };
+  }
+
+  // Profile-scoped persisted crisis tier & reload-persistent first-reveal XP locks
+  var _arMemCrisisTier = Object.create(null);
+  var _arMemXpLocks = Object.create(null);
+  function _arSafeProfileId(pid) {
+    return String(pid || 'default').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'default';
+  }
+  function _arCrisisStorageKey(profileId) {
+    return 'alloflow_autorepair_crisis_' + _arSafeProfileId(profileId);
+  }
+  function _arReadPersistedCrisis(profileId) {
+    var k = _arCrisisStorageKey(profileId);
+    if (_arMemCrisisTier[k]) return _arMemCrisisTier[k];
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        var v = window.localStorage.getItem(k);
+        if (v === 'critical' || v === 'high') {
+          _arMemCrisisTier[k] = v;
+          return v;
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+  function _arWritePersistedCrisis(profileId, tier) {
+    if (tier !== 'critical' && tier !== 'high') return;
+    var k = _arCrisisStorageKey(profileId);
+    _arMemCrisisTier[k] = tier;
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+  }
+  function _arClearPersistedCrisis(profileId) {
+    var k = _arCrisisStorageKey(profileId);
+    delete _arMemCrisisTier[k];
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+  }
+  function _arXpLockKey(profileId, labId) {
+    return 'alloflow_autorepair_xplock_' + _arSafeProfileId(profileId) + '_' + String(labId || 'lab').replace(/[^a-zA-Z0-9_-]/g, '_');
+  }
+  function _arIsXpLocked(profileId, labId, toolLocks) {
+    var k = _arXpLockKey(profileId, labId);
+    if (_arMemXpLocks[k] === true) return true;
+    if (_arSafeOwnGet(toolLocks, k, false) === true) return true;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem(k) === '1') {
+        _arMemXpLocks[k] = true;
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+  function _arMarkXpLocked(profileId, labId) {
+    var k = _arXpLockKey(profileId, labId);
+    _arMemXpLocks[k] = true;
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    return k;
+  }
+
+  // ── Pure Lab 1: Ohm's Law Voltage-Drop Circuit Diagnostics ──
+  var AR_VOLTAGE_DROP_PRESETS = [
+    { id: 'starter', label: 'Starter motor (0.12 \u03A9)', sourceV: 12.6, loadOhms: 0.12, corrosionOhms: 0.30 },
+    { id: 'headlamp', label: 'Halogen headlamp (2.40 \u03A9)', sourceV: 12.6, loadOhms: 2.40, corrosionOhms: 0.60 },
+    { id: 'blower', label: 'Cabin blower motor (1.20 \u03A9)', sourceV: 12.6, loadOhms: 1.20, corrosionOhms: 0.35 }
+  ];
+  var AR_VOLTAGE_DROP_FORECAST = {
+    id: 'voltage_drop_series',
+    prompt: 'A corroded battery ground strap adds 0.30 \u03A9 in series with a 0.12 \u03A9 starter motor on a 12.6 V battery. Before checking the meter readout, what happens to total circuit current?',
+    correctId: 'less',
+    choices: [
+      { id: 'less', label: 'Current DROPS sharply (I = V / (R_load + R_corr)), because series resistance increases; the starter loses voltage while the corroded joint wastes heat.' },
+      { id: 'more', label: 'Current INCREASES because a corroded ground wire forces the circuit to draw MORE current.' },
+      { id: 'same', label: 'Current stays the same because the resting battery still measures 12.6 V.' }
+    ],
+    whyNot: 'Misconception check: a corroded ground wire does NOT make the circuit draw MORE current. Corrosion adds resistance R_corr in series with R_load, raising total resistance R_total = R_load + R_corr. By Ohm\u2019s Law (I = V_s / (R_load + R_corr)), current falls from 105 A to 30 A while the corroded joint drops 9.0 V and wastes 270 W as heat, leaving only 3.6 V for the starter.'
+  };
+  function computeVoltageDropCircuit(sourceVIn, loadOhmsIn, corrosionOhmsIn) {
+    var sourceV = _arClamp(_arFinite(sourceVIn, 12.6), 6, 16);
+    var loadOhms = _arClamp(_arFinite(loadOhmsIn, 0.12), 0.05, 20);
+    var corrosionOhms = _arClamp(_arFinite(corrosionOhmsIn, 0.30), 0, 5);
+    var totalOhms = loadOhms + corrosionOhms;
+    var currentA = sourceV / totalOhms;
+    var healthyCurrentA = sourceV / loadOhms;
+    var currentLossPct = healthyCurrentA > 0 ? ((healthyCurrentA - currentA) / healthyCurrentA) * 100 : 0;
+    var dropCorrV = currentA * corrosionOhms;
+    var loadV = currentA * loadOhms;
+    var powerCorrW = currentA * dropCorrV;
+    var powerLoadW = currentA * loadV;
+    var healthyPowerW = (sourceV * sourceV) / loadOhms;
+    var totalPowerW = powerLoadW + powerCorrW;
+    var efficiencyPct = totalPowerW > 0 ? (powerLoadW / totalPowerW) * 100 : 100;
+    var status = dropCorrV <= 0.1 ? 'pass' : (dropCorrV <= 0.5 ? 'borderline' : 'fail');
+    var statusLabel = status === 'pass'
+      ? 'Within spec (\u2264 0.10 V drop)'
+      : (status === 'borderline'
+        ? 'Borderline (0.10\u20130.50 V drop \u2014 inspect/clean joint)'
+        : 'Excessive voltage drop (> 0.50 V \u2014 clean or replace terminal/ground)');
+    return {
+      sourceV: _arRound(sourceV, 2),
+      loadOhms: _arRound(loadOhms, 3),
+      corrosionOhms: _arRound(corrosionOhms, 3),
+      totalOhms: _arRound(totalOhms, 3),
+      currentA: _arRound(currentA, 2),
+      healthyCurrentA: _arRound(healthyCurrentA, 2),
+      currentLossPct: _arRound(currentLossPct, 1),
+      dropCorrV: _arRound(dropCorrV, 2),
+      loadV: _arRound(loadV, 2),
+      powerCorrW: _arRound(powerCorrW, 1),
+      powerLoadW: _arRound(powerLoadW, 1),
+      healthyPowerW: _arRound(healthyPowerW, 1),
+      totalPowerW: _arRound(totalPowerW, 1),
+      efficiencyPct: _arRound(efficiencyPct, 1),
+      status: status,
+      statusLabel: statusLabel
+    };
+  }
+
+  // ── Pure Lab 2: Gear-Ratio Torque vs. Wheel-Speed Tradeoff ──
+  var AR_GEAR_RATIO_PRESETS = [
+    { id: 'g1', label: '1st gear (3.50:1)', gearRatio: 3.50 },
+    { id: 'g2', label: '2nd gear (2.10:1)', gearRatio: 2.10 },
+    { id: 'g3', label: '3rd gear (1.40:1)', gearRatio: 1.40 },
+    { id: 'g4', label: '4th direct (1.00:1)', gearRatio: 1.00 },
+    { id: 'g5', label: '5th overdrive (0.75:1)', gearRatio: 0.75 }
+  ];
+  var AR_GEAR_RATIO_FORECAST = {
+    id: 'gear_ratio_power_conservation',
+    prompt: 'At 3,000 engine RPM and 240 N\u00B7m of engine torque (3.73 final drive, 90% drivetrain efficiency), you downshift from 4th gear (1.00:1) into 1st gear (3.50:1). What happens to mechanical power delivered to the wheels (P = \u03C4 \u00B7 \u03C9)?',
+    correctId: 'conserved',
+    choices: [
+      { id: 'conserved', label: 'Wheel power stays conserved (\u03B7 \u00B7 P_eng): wheel torque multiplies 3.5\u00D7 while wheel RPM divides by 3.5\u00D7, so \u03C4 \u00B7 \u03C9 cancels the gear ratio.' },
+      { id: 'extra_hp', label: 'A lower 1st gear creates extra engine horsepower (3.5\u00D7 more power at the wheels).' },
+      { id: 'both_up', label: 'Both wheel torque and wheel top speed increase together in 1st gear.' }
+    ],
+    whyNot: 'Misconception check: a lower 1st gear does NOT create extra engine horsepower. Gears trade rotational speed for torque while conserving mechanical power: P_wheel = \u03C4_wheel \u00B7 \u03C9_wheel = (\u03C4_eng \u00B7 G_total \u00B7 \u03B7) \u00B7 (\u03C9_eng / G_total) = \u03B7 \u00B7 P_eng. Downshifting to 3.50:1 multiplies wheel torque by 3.5\u00D7 for strong launch force, at the exact expense of dividing wheel speed by 3.5\u00D7.'
+  };
+  function computeGearRatioTradeoff(engineTorqueNmIn, engineRpmIn, gearRatioIn, finalDriveIn, efficiencyIn) {
+    var engineTorqueNm = _arClamp(_arFinite(engineTorqueNmIn, 240), 60, 700);
+    var engineRpm = _arClamp(_arFinite(engineRpmIn, 3000), 800, 7000);
+    var gearRatio = _arClamp(_arFinite(gearRatioIn, 3.50), 0.65, 4.50);
+    var finalDrive = _arClamp(_arFinite(finalDriveIn, 3.73), 2.50, 4.88);
+    var efficiency = _arClamp(_arFinite(efficiencyIn, 0.90), 0.70, 1.00);
+    var overallRatio = gearRatio * finalDrive;
+    var wheelTorqueNm = engineTorqueNm * gearRatio * finalDrive * efficiency;
+    var wheelRpm = engineRpm / overallRatio;
+    var omegaEng = (2 * Math.PI * engineRpm) / 60;
+    var omegaWheel = (2 * Math.PI * wheelRpm) / 60;
+    var enginePowerKw = (engineTorqueNm * omegaEng) / 1000;
+    var enginePowerHp = enginePowerKw / 0.7457;
+    var wheelPowerKw = (wheelTorqueNm * omegaWheel) / 1000;
+    var wheelPowerHp = wheelPowerKw / 0.7457;
+    var roadSpeedMph = (wheelRpm * Math.PI * 0.66 * 60) / 1609.344;
+    var sweepRatios = [4.0, 3.5, 2.5, 2.1, 1.4, 1.0, 0.75];
+    var curve = sweepRatios.map(function (gr) {
+      var ov = gr * finalDrive;
+      var wt = engineTorqueNm * ov * efficiency;
+      var wr = engineRpm / ov;
+      var spd = (wr * Math.PI * 0.66 * 60) / 1609.344;
+      return {
+        gearRatio: _arRound(gr, 2),
+        overallRatio: _arRound(ov, 2),
+        wheelTorqueNm: _arRound(wt, 1),
+        wheelRpm: _arRound(wr, 1),
+        roadSpeedMph: _arRound(spd, 1),
+        wheelPowerKw: _arRound(wheelPowerKw, 2)
+      };
+    });
+    return {
+      engineTorqueNm: _arRound(engineTorqueNm, 1),
+      engineRpm: _arRound(engineRpm, 0),
+      gearRatio: _arRound(gearRatio, 2),
+      finalDrive: _arRound(finalDrive, 2),
+      efficiency: _arRound(efficiency, 2),
+      overallRatio: _arRound(overallRatio, 2),
+      wheelTorqueNm: _arRound(wheelTorqueNm, 1),
+      wheelRpm: _arRound(wheelRpm, 1),
+      omegaEng: _arRound(omegaEng, 2),
+      omegaWheel: _arRound(omegaWheel, 2),
+      enginePowerKw: _arRound(enginePowerKw, 2),
+      enginePowerHp: _arRound(enginePowerHp, 1),
+      wheelPowerKw: _arRound(wheelPowerKw, 2),
+      wheelPowerHp: _arRound(wheelPowerHp, 1),
+      powerConservationDiffKw: _arRound(Math.abs(wheelPowerKw - enginePowerKw * efficiency), 4),
+      roadSpeedMph: _arRound(roadSpeedMph, 1),
+      curve: curve
+    };
+  }
+
+  // ── Pure Deterministic Offline CTE Diagnostics Coach (0 AI calls) ──
+  function evaluateAutoRepairCoach(question, snapshot) {
+    var q = String(question == null ? '' : question).trim();
+    var ql = q.toLowerCase();
+    var snap = snapshot && typeof snapshot === 'object' ? snapshot : {};
+    var vd = computeVoltageDropCircuit(snap.sourceV, snap.loadOhms, snap.corrosionOhms);
+    var gr = computeGearRatioTradeoff(snap.engineTorqueNm, snap.engineRpm, snap.gearRatio, snap.finalDrive, snap.efficiency);
+    if (!q) {
+      return {
+        topic: 'guide',
+        title: 'Offline CTE Automotive Diagnostics Coach',
+        steps: [
+          'Ask about voltage drop, corroded grounds, Ohm\u2019s Law under cranking load, gear-ratio torque vs. wheel speed, horsepower conservation, or OBD-II verification.',
+          'Live circuit readout: ' + vd.sourceV + ' V across ' + vd.loadOhms + ' \u03A9 load + ' + vd.corrosionOhms + ' \u03A9 corrosion gives I = ' + vd.currentA + ' A, \u0394V_corr = ' + vd.dropCorrV + ' V (' + vd.powerCorrW + ' W heat loss).',
+          'Live drivetrain readout: ' + gr.gearRatio + ':1 \u00D7 ' + gr.finalDrive + ':1 gives ' + gr.wheelTorqueNm + ' N\u00B7m at ' + gr.wheelRpm + ' wheel RPM while conserving ' + gr.wheelPowerKw + ' kW (' + gr.wheelPowerHp + ' hp).'
+        ]
+      };
+    }
+    if (/(volt|drop|corros|ground|ohm|starter|headlamp|current|amp|resist|heat|battery)/.test(ql)) {
+      return {
+        topic: 'voltage_drop',
+        title: 'Voltage-Drop & Corroded Ground Diagnostics (Ohm\u2019s Law)',
+        steps: [
+          'Series resistance adds: R_total = R_load (' + vd.loadOhms + ' \u03A9) + R_corr (' + vd.corrosionOhms + ' \u03A9) = ' + vd.totalOhms + ' \u03A9.',
+          'Adding corrosion ALWAYS lowers current: I = ' + vd.sourceV + ' V \u00F7 ' + vd.totalOhms + ' \u03A9 = ' + vd.currentA + ' A (down ' + vd.currentLossPct + '% from healthy ' + vd.healthyCurrentA + ' A).',
+          'Voltage divides proportionally: \u0394V_corr = ' + vd.dropCorrV + ' V is wasted as ' + vd.powerCorrW + ' W of heat at the bad connection, leaving only ' + vd.loadV + ' V (' + vd.powerLoadW + ' W) at the load.',
+          'Shop rule: test under LOAD with a voltmeter across the suspect joint. Spec is \u2264 0.10 V on starter/ground cables; anything > 0.50 V means clean, tighten, or replace the cable.'
+        ]
+      };
+    }
+    if (/(gear|torque|rpm|horsepower|hp|power|ratio|final drive|overdrive|wheel speed|shift|drivetrain)/.test(ql)) {
+      return {
+        topic: 'gear_ratio',
+        title: 'Gear-Ratio Torque Multiplication vs. Power Conservation',
+        steps: [
+          'Overall ratio multiplies gear and differential: G_total = ' + gr.gearRatio + ' \u00D7 ' + gr.finalDrive + ' = ' + gr.overallRatio + ':1.',
+          'Wheel torque multiplies (\u03C4_wheel = ' + gr.engineTorqueNm + ' \u00D7 ' + gr.overallRatio + ' \u00D7 ' + gr.efficiency + ' = ' + gr.wheelTorqueNm + ' N\u00B7m), while wheel speed divides (RPM_wheel = ' + gr.engineRpm + ' \u00F7 ' + gr.overallRatio + ' = ' + gr.wheelRpm + ' RPM, ~' + gr.roadSpeedMph + ' mph).',
+          'Power is conserved (minus friction): P_wheel = \u03C4_wheel \u00B7 \u03C9_wheel = ' + gr.wheelPowerKw + ' kW (' + gr.wheelPowerHp + ' hp) = ' + Math.round(gr.efficiency * 100) + '% of engine ' + gr.enginePowerKw + ' kW (' + gr.enginePowerHp + ' hp).',
+          'Takeaway: low gears give hill-climb and launch torque; high/overdrive gears cut engine RPM for highway fuel economy. Neither creates extra engine horsepower.'
+        ]
+      };
+    }
+    if (/(obd|code|scanner|misfire|p0|brake|alternator|crank|no start|noise|fluid|rust)/.test(ql)) {
+      return {
+        topic: 'diagnostics',
+        title: 'Evidence-First Shop Diagnostics Checklist',
+        steps: [
+          '1. Confirm the symptom under the exact condition it happens (cold start, idle, highway load, braking, or turning).',
+          '2. Treat an OBD-II code as a circuit/system pointer, NEVER an automatic parts list \u2014 verify power, ground, and signal first.',
+          '3. For no-crank/slow-crank: measure battery rest voltage (~12.6 V), loaded crank voltage (\u2265 9.6 V), and positive/ground voltage drops (\u2264 0.5 V total).',
+          '4. After any repair, repeat the same loaded measurement to verify the fix before releasing the vehicle.'
+        ]
+      };
+    }
+    return {
+      topic: 'general',
+      title: 'CTE Automotive Reasoning Playbook (Offline Coach)',
+      steps: [
+        '1. Separate symptom, measurement, and cause: test voltage drop under load (' + vd.dropCorrV + ' V across ' + vd.corrosionOhms + ' \u03A9) before condemning a starter or alternator.',
+        '2. Use physics to verify mechanical claims: gear ratio ' + gr.overallRatio + ':1 trades speed (' + gr.wheelRpm + ' wheel RPM) for torque (' + gr.wheelTorqueNm + ' N\u00B7m) at constant wheel power (' + gr.wheelPowerKw + ' kW).',
+        '3. Always verify safe jack-stand support, chocked wheels, and service-manual specs before wrenching.'
+      ]
+    };
+  }
+
+  // Module-scoped AutoRepairLifecycleGuard: keeps render(ctx) 100% hook-free while providing
+  // React useEffect unmount cleanup, alloflow-mute-changed listener, post-commit 1x StrictMode
+  // onSafetyFlag dispatch, zero-leak p1->p2 profile switching, and strictly 1 theme-aware role="alert" banner.
+  var _arLifecycleGuardCache = null;
+  function arLifecycleGuardComponent(React) {
+    if (_arLifecycleGuardCache && _arLifecycleGuardCache.react === React) return _arLifecycleGuardCache.comp;
+    var AutoRepairLifecycleGuard = function AutoRepairLifecycleGuard(props) {
+      var activeProfileId = props.activeProfileId || 'default';
+      var liveInputs = Array.isArray(props.liveInputs) ? props.liveInputs : [];
+      var blurScreen = props.blurScreen || null;
+      var isDark = !!props.isDark;
+      var isContrast = !!props.isContrast;
+
+      var prevProfileRef = React.useRef(activeProfileId);
+      var suppressedProfileRef = React.useRef(null);
+      var lastCrisisSigRef = React.useRef('');
+      var hadUserCrisisRef = React.useRef(false);
+      var onSafetyFlagRef = React.useRef(props.onSafetyFlag);
+      onSafetyFlagRef.current = props.onSafetyFlag;
+      var stopTTSRef = React.useRef(props.stopTTS);
+      stopTTSRef.current = props.stopTTS;
+      var onResetProfileRef = React.useRef(props.onResetProfile);
+      onResetProfileRef.current = props.onResetProfile;
+      var onClearBlurRef = React.useRef(props.onClearBlurScreen);
+      onClearBlurRef.current = props.onClearBlurScreen;
+
+      var liveSnapshot = liveInputs.map(function (it) { return it.channel + '=' + String(it.text == null ? '' : it.text); }).join('\u001E');
+      var isProfileSwitching = prevProfileRef.current !== activeProfileId;
+      var isSuppressedAfterSwitch = !!(
+        suppressedProfileRef.current &&
+        suppressedProfileRef.current.profile === activeProfileId &&
+        suppressedProfileRef.current.snapshot === liveSnapshot
+      );
+
+      var liveBest = null;
+      if (!isProfileSwitching && !isSuppressedAfterSwitch) {
+        for (var li = 0; li < liveInputs.length; li++) {
+          var txt = String(liveInputs[li].text == null ? '' : liveInputs[li].text);
+          if (!txt.trim()) continue;
+          var res = _arScreenCrisis(txt, 'stem_autorepair_' + liveInputs[li].channel);
+          if (res.crisis) { liveBest = res; break; }
+          if (res.flagged && !liveBest) liveBest = res;
+        }
+      }
+      var blurMatchesLive = false;
+      if (!isProfileSwitching && !isSuppressedAfterSwitch && blurScreen && blurScreen.flagged && blurScreen._profile === activeProfileId) {
+        for (var bi = 0; bi < liveInputs.length; bi++) {
+          if (liveInputs[bi].channel === blurScreen._channel && String(liveInputs[bi].text == null ? '' : liveInputs[bi].text) === String(blurScreen._text == null ? '' : blurScreen._text)) {
+            blurMatchesLive = true;
+            break;
+          }
+        }
+      }
+      var effectiveCrisis = { flagged: false, crisis: false, tier: 'none', layer: 'none', message: '', payload: null };
+      if (!isProfileSwitching && !isSuppressedAfterSwitch) {
+        if (liveBest && liveBest.crisis) effectiveCrisis = liveBest;
+        else if (blurMatchesLive && blurScreen.crisis) effectiveCrisis = blurScreen;
+        else if (liveBest && liveBest.flagged) effectiveCrisis = liveBest;
+        else if (blurMatchesLive) effectiveCrisis = blurScreen;
+      }
+
+      var crisisSig = effectiveCrisis.flagged
+        ? (activeProfileId + '|' + effectiveCrisis.tier + '|' + effectiveCrisis.layer + '|' + ((effectiveCrisis.payload && effectiveCrisis.payload.context) || ''))
+        : '';
+      var payloadRef = React.useRef(effectiveCrisis.payload);
+      payloadRef.current = effectiveCrisis.payload;
+      var tierRef = React.useRef(effectiveCrisis.tier);
+      tierRef.current = effectiveCrisis.tier;
+
+      // Unmount + mute-change audio cleanup ([] deps, ref-backed)
+      React.useEffect(function () {
+        var onMuteChanged = function (ev) {
+          if ((ev && ev.detail && ev.detail.muted === true) || _arIsGlobalMuted()) {
+            _arStopSpeech(stopTTSRef.current);
+          }
+        };
+        try { if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('alloflow-mute-changed', onMuteChanged); } catch (_) {}
+        return function () {
+          try { if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('alloflow-mute-changed', onMuteChanged); } catch (_) {}
+          _arStopSpeech(stopTTSRef.current);
+        };
+      }, []);
+
+      // Post-commit crisis persistence, 1x StrictMode onSafetyFlag dispatch, reset-on-clear, and zero-leak profile switch
+      React.useEffect(function () {
+        if (prevProfileRef.current !== activeProfileId) {
+          prevProfileRef.current = activeProfileId;
+          lastCrisisSigRef.current = '';
+          hadUserCrisisRef.current = false;
+          suppressedProfileRef.current = { profile: activeProfileId, snapshot: liveSnapshot };
+          if (typeof onResetProfileRef.current === 'function') {
+            try { onResetProfileRef.current(activeProfileId); } catch (_) {}
+          }
+          return;
+        }
+        if (suppressedProfileRef.current && suppressedProfileRef.current.profile === activeProfileId && suppressedProfileRef.current.snapshot !== liveSnapshot) {
+          suppressedProfileRef.current = null;
+        }
+        if (!crisisSig) {
+          if (hadUserCrisisRef.current || (blurScreen && blurScreen._profile === activeProfileId)) {
+            _arClearPersistedCrisis(activeProfileId);
+            hadUserCrisisRef.current = false;
+            if (blurScreen && typeof onClearBlurRef.current === 'function') {
+              try { onClearBlurRef.current(); } catch (_) {}
+            }
+          }
+          lastCrisisSigRef.current = '';
+          return;
+        }
+        hadUserCrisisRef.current = true;
+        _arWritePersistedCrisis(activeProfileId, tierRef.current);
+        if (lastCrisisSigRef.current === crisisSig) return;
+        lastCrisisSigRef.current = crisisSig;
+        if (typeof onSafetyFlagRef.current === 'function') {
+          try {
+            onSafetyFlagRef.current(payloadRef.current || { toolId: 'autoRepair', severity: 'critical', source: 'stem_autorepair', aiGenerated: false });
+          } catch (_) {}
+        }
+      }, [crisisSig, activeProfileId, liveSnapshot]);
+
+      if (!effectiveCrisis.flagged) return null;
+
+      var isCrit = effectiveCrisis.tier === 'critical';
+      var bannerStyle = isContrast
+        ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, padding: '12px 14px', margin: '0 0 12px' }
+        : isDark
+          ? (isCrit ? { background: '#2b1015', color: '#fecaca', border: '2px solid #f87171', borderRadius: 10, padding: '12px 14px', margin: '0 0 12px' } : { background: '#2a1d08', color: '#fde68a', border: '2px solid #fbbf24', borderRadius: 10, padding: '12px 14px', margin: '0 0 12px' })
+          : (isCrit ? { background: '#fef2f2', color: '#7f1d1d', border: '2px solid #b91c1c', borderRadius: 10, padding: '12px 14px', margin: '0 0 12px' } : { background: '#fffbeb', color: '#78350f', border: '2px solid #b45309', borderRadius: 10, padding: '12px 14px', margin: '0 0 12px' });
+
+      return React.createElement('div', {
+        role: 'alert',
+        'aria-live': 'assertive',
+        'data-autorepair-crisis-banner': 'true',
+        'data-crisis-tier': effectiveCrisis.tier,
+        style: bannerStyle
+      },
+        React.createElement('p', { style: { margin: '0 0 4px', fontWeight: 900, fontSize: 14 } }, isCrit ? 'Support & Safety Check-In' : 'Pause & Check-In'),
+        React.createElement('p', { style: { margin: 0, fontSize: 13, lineHeight: 1.5 } }, effectiveCrisis.message)
+      );
+    };
+    _arLifecycleGuardCache = { react: React, comp: AutoRepairLifecycleGuard };
+    return AutoRepairLifecycleGuard;
+  }
+
+  var _arPureEngine = _arDeepFreeze({
+    computeVoltageDropCircuit: computeVoltageDropCircuit,
+    computeGearRatioTradeoff: computeGearRatioTradeoff,
+    evaluateAutoRepairCoach: evaluateAutoRepairCoach,
+    voltageDropPresets: AR_VOLTAGE_DROP_PRESETS,
+    gearRatioPresets: AR_GEAR_RATIO_PRESETS,
+    voltageDropForecast: AR_VOLTAGE_DROP_FORECAST,
+    gearRatioForecast: AR_GEAR_RATIO_FORECAST,
+    screenCrisis: _arScreenCrisis,
+    crisisForms: _arCrisisForms,
+    isGlobalMuted: _arIsGlobalMuted,
+    deepFreeze: _arDeepFreeze,
+    safeAssignPlain: _arSafeAssignPlain,
+    safeNullMap: _arSafeNullMap,
+    safeOwnGet: _arSafeOwnGet
+  });
+  if (typeof window !== 'undefined') {
+    window.__autoRepairPure = _arPureEngine;
+  }
+
+  // ─────────────────────────────────────────────────────────
   // SECTION 11: TOOL REGISTRATION + RENDER
   // ─────────────────────────────────────────────────────────
 
   QUIZ = arRotateQuizBank(QUIZ);
   DAMAGE_CASES = arRotateCaseBank(DAMAGE_CASES);
   window.StemLab.registerTool('autoRepair', {
+    _engine: _arPureEngine,
     name: 'Auto Repair Shop',
     icon: '🔧',
     category: 'life-skills',
@@ -11765,14 +12504,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     render: function(ctx) {
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+      var tr = function (k, fb) { return __alloT(k, fb); };
       // Fills {value1}-style placeholders, so a translation can reorder them.
       var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
       try {
       var React = ctx.React;
       var h = React.createElement;
-      var useState = React.useState;
-      var useEffect = React.useEffect;
-      var useRef = React.useRef;
+      var activeProfileId = (typeof ctx.activeProfileId === 'string' && ctx.activeProfileId) ? ctx.activeProfileId : 'default';
+      var onSafetyFlagFn = (typeof ctx.onSafetyFlag === 'function') ? ctx.onSafetyFlag : null;
+      var stopTTSFn = (typeof ctx.stopTTS === 'function') ? ctx.stopTTS : null;
 
       var d = (ctx.toolData && ctx.toolData['autoRepair'] && typeof ctx.toolData['autoRepair'] === 'object' && !Array.isArray(ctx.toolData['autoRepair'])) ? ctx.toolData['autoRepair'] : {};
       var upd = function(key, val) { ctx.update('autoRepair', key, val); };
@@ -11781,15 +12521,63 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         else Object.keys(obj).forEach(function(k) { upd(k, obj[k]); });
       };
       var addToast = ctx.addToast || function(msg) { console.log('[AutoRepair]', msg); };
+      function screenArInput(channel, rawText) {
+        var text = String(rawText == null ? '' : rawText);
+        var res = _arScreenCrisis(text, 'stem_autorepair_' + channel);
+        if (res.flagged) {
+          upd('_w44BlurScreen', _arSafeAssignPlain(res, { _profile: activeProfileId, _channel: channel, _text: text }));
+        } else if (d._w44BlurScreen && d._w44BlurScreen._channel === channel) {
+          upd('_w44BlurScreen', null);
+        }
+        return res;
+      }
+      function clearArBlurScreen() {
+        if (d._w44BlurScreen) upd('_w44BlurScreen', null);
+      }
+      function resetArProfileDrafts() {
+        var patch = {
+          menuSearch: '',
+          glossaryQuery: '',
+          vinInput: '',
+          logDraft: { date: '', odo: '', service: '', cost: '', notes: '' },
+          rbNotes: '',
+          arCoachQuestion: '',
+          arCoachAnswer: null,
+          _w44BlurScreen: null
+        };
+        if (d.shop && typeof d.shop === 'object' && !Array.isArray(d.shop) && d.shop.notes) {
+          patch.shop = _arSafeAssignPlain(d.shop, { notes: '' });
+        }
+        if (d.engineHunt && typeof d.engineHunt === 'object' && !Array.isArray(d.engineHunt) && (d.engineHunt.hypothesis || d.engineHunt.explanation)) {
+          patch.engineHunt = _arSafeAssignPlain(d.engineHunt, { hypothesis: '', explanation: '' });
+        }
+        if (d.w44VoltageDrop && typeof d.w44VoltageDrop === 'object' && !Array.isArray(d.w44VoltageDrop) && (d.w44VoltageDrop.forecastChoice || d.w44VoltageDrop.forecastRevealed || d.w44VoltageDrop.forecastXpAwarded)) {
+          patch.w44VoltageDrop = _arSafeAssignPlain(d.w44VoltageDrop, { forecastChoice: '', forecastRevealed: false, forecastXpAwarded: false });
+        }
+        if (d.w44GearRatio && typeof d.w44GearRatio === 'object' && !Array.isArray(d.w44GearRatio) && (d.w44GearRatio.forecastChoice || d.w44GearRatio.forecastRevealed || d.w44GearRatio.forecastXpAwarded)) {
+          patch.w44GearRatio = _arSafeAssignPlain(d.w44GearRatio, { forecastChoice: '', forecastRevealed: false, forecastXpAwarded: false });
+        }
+        updMulti(patch);
+      }
+      var liveCrisisInputs = [
+        { channel: 'menuSearch', text: typeof d.menuSearch === 'string' ? d.menuSearch : '' },
+        { channel: 'glossaryQuery', text: typeof d.glossaryQuery === 'string' ? d.glossaryQuery : '' },
+        { channel: 'vinInput', text: typeof d.vinInput === 'string' ? d.vinInput : '' },
+        { channel: 'logService', text: (d.logDraft && typeof d.logDraft.service === 'string') ? d.logDraft.service : '' },
+        { channel: 'logNotes', text: (d.logDraft && typeof d.logDraft.notes === 'string') ? d.logDraft.notes : '' },
+        { channel: 'shopNotes', text: (d.shop && typeof d.shop.notes === 'string') ? d.shop.notes : '' },
+        { channel: 'rbNotes', text: typeof d.rbNotes === 'string' ? d.rbNotes : '' },
+        { channel: 'engineHuntHypothesis', text: (d.engineHunt && typeof d.engineHunt.hypothesis === 'string') ? d.engineHunt.hypothesis : '' },
+        { channel: 'engineHuntExplanation', text: (d.engineHunt && typeof d.engineHunt.explanation === 'string') ? d.engineHunt.explanation : '' },
+        { channel: 'coachQuestion', text: typeof d.arCoachQuestion === 'string' ? d.arCoachQuestion : '' }
+      ];
       function speakArText(text) {
         var clean = String(text || '').replace(/\s+/g, ' ').trim();
         if (!clean) return;
-        try {
-          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
-            addToast(__alloT('stem.autorepair.audio_muted', 'Audio is muted in top bar'));
-            return;
-          }
-        } catch (_) {}
+        if (_arIsGlobalMuted()) {
+          addToast(__alloT('stem.autorepair.audio_muted', 'Audio is muted in top bar'));
+          return;
+        }
         if (typeof ctx.handleSpeak === 'function') {
           try { ctx.handleSpeak(clean); return; } catch (_) {}
         }
@@ -11800,7 +12588,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
         } catch (_) {}
         try {
-          if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
+          if (_arIsGlobalMuted()) return;
           if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
             window.speechSynthesis.cancel();
             window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
@@ -11836,7 +12624,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         accentHi: '#92400e', link: '#1d4ed8', good: '#047857',
         warn: '#b45309', bad: '#b91c1c'
       };
-      var onStrongFill = isDark || isContrast ? '#000000' : '#ffffff';
+      var onStrongFill = isContrast ? '#000000' : (isDark ? '#000000' : '#ffffff');
 
       var view = (typeof d.view === 'string' && d.view) ? d.view : 'menu';
       var setView = function(v) { upd('view', v); arAnnounce(__alloFill(__alloT('stem.autorepair.sr_now_showing', 'Now showing: {value1}'), { value1: v })); };
@@ -11969,7 +12757,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: {
                       background: state === 'upcoming' ? T.card : tone,
                       border: '1px solid ' + tone,
-                      color: state === 'upcoming' ? T.text : (isDark || isContrast ? '#0f172a' : '#ffffff')
+                      color: state === 'upcoming' ? T.text : (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'))
                     }
                   }, marker),
                   h('span', { className: 'ar-workflow-stage-copy' },
@@ -12095,6 +12883,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('form', { role: 'search', 'aria-label': __alloT('stem.autorepair.find_an_auto_mechanic_activity','Find an auto mechanic activity'), 'data-ar-activity-finder': true,
             onSubmit: function (event) {
               event.preventDefault();
+              var menuCrisis = screenArInput('menuSearch', activityQuery);
+              if (menuCrisis && menuCrisis.crisis) return;
               if (activitySearching) upd('menuSearchCollapsed', {});
               requestAnimationFrame(function () { var result = document.querySelector('#ar-menu-categories [data-ar-module-card]'); if (result) result.focus(); });
             }, style: { fontFamily: 'system-ui, -apple-system, sans-serif', margin: '12px 0 18px', padding: 16, border: '1px solid ' + T.border, borderRadius: 12, background: T.card } },
@@ -12103,6 +12893,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('input', { id: 'ar-activity-search', type: 'search', value: activityQuery, maxLength: 120, autoComplete: 'off',
                 placeholder: __alloT('stem.autorepair.try_oil_change_battery_3d_or_costs','Try oil change, battery, 3D, or costs'), 'aria-controls': 'ar-menu-categories', 'aria-describedby': 'ar-activity-search-help ar-activity-search-status',
                 onChange: function (event) { setActivityQuery(event.target.value, false); },
+                onBlur: function (event) { screenArInput('menuSearch', event.target.value); },
                 onKeyDown: function (event) { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setActivityQuery('', true); } },
                 style: { flex: 1, minWidth: 0, width: '100%', minHeight: 44, padding: '10px 12px', borderRadius: 8, border: '1px solid ' + T.border, background: T.cardAlt, color: T.text, fontSize: 16 } }),
               activityQuery && h('button', { type: 'button', 'data-ar-search-clear': true, onClick: function () { setActivityQuery('', true); }, style: btnSecondary({ minHeight: 44 }) }, 'Clear')),
@@ -12341,7 +13132,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'aria-label': __alloFill(__alloT('stem.autorepair.a11y_open', 'Open {value1} — {value2}'), { value1: target.label, value2: target.status }),
                     onClick: function() { setView(target.id); },
                     style: Object.assign({}, btnSecondary(), { background: T.card, color: T.text, border: '2px solid ' + target.tone.accent }) },
-                    h('span', { className: 'ar-menu-bay-hotspot-marker', 'aria-hidden': 'true', style: { background: target.tone.accent, color: isDark || isContrast ? '#000000' : '#ffffff' } }, target.icon),
+                    h('span', { className: 'ar-menu-bay-hotspot-marker', 'aria-hidden': 'true', style: { background: target.tone.accent, color: isContrast ? '#000000' : (isDark ? '#000000' : '#ffffff') } }, target.icon),
                     h('span', { className: 'ar-menu-bay-hotspot-copy' },
                       h('strong', null, target.shortLabel),
                       h('small', { style: { color: T.muted } }, target.status)
@@ -12437,7 +13228,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'data-ar-focusable': true,
                     'data-ar-primary-action': primaryTarget,
                     onClick: function() { setView(primaryTarget); },
-                    style: btnPrimary({ minHeight: 44, color: isDark || isContrast ? '#0f172a' : '#ffffff' })
+                    style: btnPrimary({ minHeight: 44, color: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff') })
                   }, primaryLabel, h('span', { 'aria-hidden': 'true' }, ' →')),
                   h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-find-activity': true,
                     onClick: function () { var input = document.getElementById('ar-activity-search'); if (input) { input.focus({ preventScroll: true }); input.scrollIntoView({ block: 'center', behavior: 'auto' }); } },
@@ -13059,7 +13850,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'aria-label': __alloFill(__alloT('stem.autorepair.a11y_open_diagnostic_channel_vehicle_zone_evidence_c', 'Open {value1} diagnostic channel. Vehicle zone: {value2}. Evidence cue: {value3}.'), { value1: channel.name, value2: channel.zone, value3: channel.cue }),
                       onClick: function() { upd('dxView', channel.id); arAnnounce(channel.name + ' diagnostic channel opened.'); },
                       style: Object.assign({}, btnSecondary(), { background: T.card, color: T.text, border: '2px solid ' + tone }) },
-                      h('span', { className: 'ar-diagnose-scanner-marker', 'aria-hidden': 'true', style: { background: tone, color: isDark || isContrast ? '#000000' : '#ffffff' } }, channel.icon),
+                      h('span', { className: 'ar-diagnose-scanner-marker', 'aria-hidden': 'true', style: { background: tone, color: isContrast ? '#000000' : (isDark ? '#000000' : '#ffffff') } }, channel.icon),
                       h('span', { className: 'ar-diagnose-scanner-target-copy' },
                         h('strong', null, channel.shortName),
                         h('small', { style: { color: T.muted } }, channel.zone)
@@ -13238,7 +14029,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var distractorPool = LISTEN_CUES.filter(function(c) { return c.id !== target.id; });
             for (var i = distractorPool.length - 1; i > 0; i--) {
               var j = Math.floor(Math.random() * (i + 1));
-              var t = distractorPool[i]; distractorPool[i] = distractorPool[j]; distractorPool[j] = t;
+              var tmpCue = distractorPool[i]; distractorPool[i] = distractorPool[j]; distractorPool[j] = tmpCue;
             }
             var distractors = distractorPool.slice(0, 3).map(function(c) { return c.id; });
             var nextChoices = distractors.concat([target.id]);
@@ -13559,6 +14350,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             dxView === 'listenQuiz' && dxListenQuiz(),
             dxView === 'fluid' && dxFluid(),
             dxView === 'visual' && dxVisual(),
+            renderOhmVoltageDropLab(),
+            renderOfflineCteCoach('diagnose'),
             disclaimerFooter()
           )
         );
@@ -13717,8 +14510,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h4', { style: { margin: '0 0 6px', fontSize: 13, color: T.accentHi } }, __alloT('stem.autorepair.tools_needed', '🧰 Tools needed')),
               h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.6 } },
                 pickedRepair.tools.map(function(tid, i) {
-                  var t = TOOLS_LIBRARY.find(function(x) { return x.id === tid; });
-                  return h('span', { key: tid }, t ? t.name : tid, i < pickedRepair.tools.length - 1 ? ' • ' : '');
+                  var toolItem = TOOLS_LIBRARY.find(function(x) { return x.id === tid; });
+                  return h('span', { key: tid }, toolItem ? toolItem.name : tid, i < pickedRepair.tools.length - 1 ? ' • ' : '');
                 })
               ),
               pickedRepair.consumables && h('div', { style: { marginTop: 8, fontSize: 12, color: T.muted, lineHeight: 1.5 } },
@@ -13828,7 +14621,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         className: 'ar-workflow-step-marker',
                         style: {
                           background: viewed || stepState === 'next' ? stepTone : T.card,
-                          color: viewed || stepState === 'next' ? (isDark || isContrast ? '#0f172a' : '#ffffff') : T.text,
+                          color: viewed || stepState === 'next' ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : T.text,
                           border: '1px solid ' + stepTone,
                           borderRadius: 999, width: 28, height: 28, display: 'inline-flex',
                           alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900, flexShrink: 0
@@ -13921,7 +14714,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function library() {
           var picked = d.toolPicked || null;
-          var pickedTool = picked ? TOOLS_LIBRARY.find(function(t) { return t.id === picked; }) : null;
+          var pickedTool = picked ? TOOLS_LIBRARY.find(function(toolItem) { return toolItem.id === picked; }) : null;
           function toggleTool(tool, selected) { upd('toolPicked', selected ? null : tool.id); if (selected) arAnnounce(tool.name + ' selection cleared. No tool spec sheet selected.'); }
           return h('div', { className: 'ar-tools-library-grid', 'data-ar-tools-library': pickedTool ? 'selected' : 'empty' },
             h('section', { className: 'ar-tools-catalog', 'aria-labelledby': 'autorepair-tools-catalog-title', style: { background: T.card, border: '1px solid ' + T.border } },
@@ -14531,14 +15324,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 } },
               Object.keys(DECISION_TREES).map(function(k) {
-                var t = DECISION_TREES[k];
+                var treeItem = DECISION_TREES[k];
                 return h('button', { type: 'button', key: k, 'data-ar-focusable': true,
-                  'aria-label': __alloFill(__alloT('stem.autorepair.a11y_start_decision_tree', 'Start decision tree: {value1}'), { value1: t.name }),
+                  'aria-label': __alloFill(__alloT('stem.autorepair.a11y_start_decision_tree', 'Start decision tree: {value1}'), { value1: treeItem.name }),
                   onClick: function() { pickTree(k); awardBadge('tree-explorer', 'Decision Tree Explorer'); },
                   style: { textAlign: 'left', padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, color: T.text, cursor: 'pointer' } },
-                  h('div', { style: { fontSize: 28, marginBottom: 4 } }, t.icon),
-                  h('div', { style: { fontWeight: 700, fontSize: 15, color: T.text, marginBottom: 4 } }, t.name),
-                  h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.4 } }, __alloT('stem.autorepair.' + (k) + '_intro', t.intro))
+                  h('div', { style: { fontSize: 28, marginBottom: 4 } }, treeItem.icon),
+                  h('div', { style: { fontWeight: 700, fontSize: 15, color: T.text, marginBottom: 4 } }, treeItem.name),
+                  h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.4 } }, __alloT('stem.autorepair.' + (k) + '_intro', treeItem.intro))
                 );
               })
             ),
@@ -15716,15 +16509,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               placeholder: __alloT('stem.autorepair.search_terms_or_definitions', 'Search terms or definitions...'),
               value: query,
               onChange: function(e) { upd('glossaryQuery', e.target.value); },
+              onBlur: function(e) { screenArInput('glossaryQuery', e.target.value); },
               style: { width: '100%', padding: 10, borderRadius: 8, background: T.bg, color: T.text, border: '1px solid ' + T.border, fontSize: 13, marginBottom: 10, boxSizing: 'border-box' } }),
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.autorepair.filter_by_category', 'Filter by category'), style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-              tags.map(function(t) {
-                var active = tagFilter === t;
-                return h('button', { type: 'button', key: t, 'data-ar-focusable': true, role: 'tab',
+              tags.map(function(tagItem) {
+                var active = tagFilter === tagItem;
+                return h('button', { type: 'button', key: tagItem, 'data-ar-focusable': true, role: 'tab',
                   'aria-selected': active ? 'true' : 'false',
-                  onClick: function() { upd('glossaryTag', t); },
+                  onClick: function() { upd('glossaryTag', tagItem); },
                   style: Object.assign({}, btnGhost(), { background: active ? T.accent : 'transparent', color: active ? '#0f172a' : T.muted, fontWeight: active ? 800 : 600 }) },
-                  t === 'all' ? 'All' : t.charAt(0).toUpperCase() + t.slice(1)
+                  tagItem === 'all' ? 'All' : tagItem.charAt(0).toUpperCase() + tagItem.slice(1)
                 );
               })
             )
@@ -16273,7 +17067,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       width: 26, height: 26, flex: '0 0 26px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                       borderRadius: 999, border: '1px solid ' + stateTone,
                       background: correctAnswer || selectedWrong ? stateTone : T.card,
-                      color: correctAnswer || selectedWrong ? (isDark || isContrast ? '#0f172a' : '#ffffff') : T.text,
+                      color: correctAnswer || selectedWrong ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : T.text,
                       fontWeight: 900
                     }
                   }, correctAnswer ? '✓' : selectedWrong ? '!' : String(choiceIndex + 1)),
@@ -16406,13 +17200,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p', { style: { margin: '0 0 10px', color: T.muted, fontSize: 12, lineHeight: 1.55 } },
                 SHOP_BUSINESS.toolFinancingWarning),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 } },
-                SHOP_BUSINESS.toolTrucks.map(function(t) {
-                  return h('div', { key: t.name, style: { padding: 10, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + (t.tier === 'premium' ? T.accent : T.good) } },
+                SHOP_BUSINESS.toolTrucks.map(function(truck) {
+                  return h('div', { key: truck.name, style: { padding: 10, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + (truck.tier === 'premium' ? T.accent : T.good) } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 } },
-                      h('strong', { style: { fontSize: 13, color: t.tier === 'premium' ? T.accentHi : T.good } }, t.name),
-                      h('span', { style: { fontSize: 9, color: T.dim, padding: '2px 6px', borderRadius: 4, background: T.bg, border: '1px solid ' + T.border, textTransform: 'uppercase' } }, t.tier)
+                      h('strong', { style: { fontSize: 13, color: truck.tier === 'premium' ? T.accentHi : T.good } }, truck.name),
+                      h('span', { style: { fontSize: 9, color: T.dim, padding: '2px 6px', borderRadius: 4, background: T.bg, border: '1px solid ' + T.border, textTransform: 'uppercase' } }, truck.tier)
                     ),
-                    h('div', { style: { fontSize: 11, color: T.muted, lineHeight: 1.5 } }, t.desc)
+                    h('div', { style: { fontSize: 11, color: T.muted, lineHeight: 1.5 } }, truck.desc)
                   );
                 })
               )
@@ -17015,6 +17809,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               })
             ),
+            renderGearRatioLab(),
+            renderOfflineCteCoach('lab'),
             disclaimerFooter()
           );
         }
@@ -17536,7 +18332,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'data-ar-focusable': true, 'data-ar-vin-input': true,
                   'aria-invalid': state === 'invalid',
                   'aria-describedby': 'ar-vin-format-hint ar-vin-count' + (state === 'invalid' ? ' ar-vin-status' : ''),
-                  onChange: function(e) { upd('vinInput', String(e.target.value || '').toUpperCase().slice(0, 17)); }
+                  onChange: function(e) { upd('vinInput', String(e.target.value || '').toUpperCase().slice(0, 17)); },
+                  onBlur: function(e) { screenArInput('vinInput', e.target.value); }
                 }),
                 h('button', { type: 'button', className: 'ar-vin-button', 'data-ar-focusable': true,
                   onClick: function() { upd('vinInput', '1HGCM82633A004352'); upd('vinGroup', 'check'); arAnnounce(__alloT('stem.autorepair.sr_checksum_matched_training_vin_loaded', 'Checksum-matched training VIN loaded.')); }
@@ -18985,6 +19782,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
 
         function saveEntry() {
+          var svcCrisis = screenArInput('logService', draft.service);
+          var notesCrisis = screenArInput('logNotes', draft.notes);
+          if ((svcCrisis && svcCrisis.crisis) || (notesCrisis && notesCrisis.crisis)) return;
           var checked = arValidateServiceEntry(draft, entries, todayIso);
           if (!checked.valid) {
             upd('logFormErrors', checked.errors);
@@ -19266,6 +20066,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'aria-describedby': formErrors.service ? 'autorepair-log-error-service' : undefined,
                     placeholder: __alloT('stem.autorepair.oil_filter_change','Oil + filter change'), value: draft.service,
                     onChange: function(event) { updateDraft('service', event.target.value); },
+                    onBlur: function(event) { screenArInput('logService', event.target.value); },
                     style: { padding: 9, borderRadius: 7, background: T.bg, color: T.text, border: '1px solid ' + (formErrors.service ? T.bad : T.border), fontSize: 13 } }),
                   h('datalist', { id: 'log-quick-services' }, quickServices.map(function(service, index) { return h('option', { key: index, value: service }); })),
                   fieldError('service')
@@ -19286,6 +20087,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'aria-describedby': formErrors.notes ? 'autorepair-log-error-notes' : undefined,
                     placeholder: __alloT('stem.autorepair.synthetic_0w_20_oem_filter_receipt_saved','Synthetic 0W-20, OEM filter, receipt saved'), value: draft.notes,
                     onChange: function(event) { updateDraft('notes', event.target.value); },
+                    onBlur: function(event) { screenArInput('logNotes', event.target.value); },
                     style: { padding: 9, borderRadius: 7, background: T.bg, color: T.text, border: '1px solid ' + (formErrors.notes ? T.bad : T.border), fontSize: 13, resize: 'vertical' } }),
                   fieldError('notes')
                 )
@@ -19666,13 +20468,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('h4', { style: { margin: '0 0 8px', fontSize: 14, color: T.accentHi } }, __alloT('stem.autorepair.active_short_tracks', '🏁 Active short tracks')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 14 } },
-              NORTHEAST_RACING.tracks.map(function(t) {
-                return h('div', { key: t.name, style: { padding: 10, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border } },
-                  h('div', { style: { fontSize: 13, fontWeight: 700, color: T.accentHi, marginBottom: 2 } }, t.name),
-                  h('div', { style: { fontSize: 11, color: T.dim, marginBottom: 4 } }, '📍 ' + t.loc),
-                  h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.5 } }, t.desc),
-                  t.url && h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer',
-                    style: { display: 'inline-block', marginTop: 6, fontSize: 11, color: T.link, textDecoration: 'underline' } }, '🔗 ' + t.url.replace(/^https?:\/\//, '')))
+              NORTHEAST_RACING.tracks.map(function(track) {
+                return h('div', { key: track.name, style: { padding: 10, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border } },
+                  h('div', { style: { fontSize: 13, fontWeight: 700, color: T.accentHi, marginBottom: 2 } }, track.name),
+                  h('div', { style: { fontSize: 11, color: T.dim, marginBottom: 4 } }, '📍 ' + track.loc),
+                  h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.5 } }, track.desc),
+                  track.url && h('a', { href: track.url, target: '_blank', rel: 'noopener noreferrer',
+                    style: { display: 'inline-block', marginTop: 6, fontSize: 11, color: T.link, textDecoration: 'underline' } }, '🔗 ' + track.url.replace(/^https?:\/\//, '')))
               })
             ),
             h('h4', { style: { margin: '0 0 8px', fontSize: 14, color: T.accentHi } }, __alloT('stem.autorepair.major_series', '🏆 Major series')),
@@ -19770,11 +20572,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p', { style: { margin: '0 0 10px', color: T.text, fontSize: 13, lineHeight: 1.55 } },
                 h('strong', { style: { color: T.accentHi } }, __alloT('stem.autorepair.goal', '🎯 Goal: ')), pickedPhase.goal),
               h('div', { role: 'list', style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-                pickedPhase.tasks.map(function(t, i) {
+                pickedPhase.tasks.map(function(taskItem, i) {
                   var key = pickedPhase.id + '-' + i;
                   var isDone = !!done[key];
                   return h('div', { key: key, role: 'listitem' }, h('button', { type: 'button', 'data-ar-focusable': true,
-                    'aria-label': t.do + (isDone ? ' (done)' : ''),
+                    'aria-label': taskItem.do + (isDone ? ' (done)' : ''),
                     'aria-pressed': isDone ? 'true' : 'false',
                     onClick: function() {
                       var nv = Object.assign({}, done); nv[key] = !nv[key];
@@ -19783,10 +20585,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: { textAlign: 'left', padding: 10, borderRadius: 8, background: isDone ? '#064e3b' : T.cardAlt, border: '1px solid ' + (isDone ? T.good : T.border), color: T.text, cursor: 'pointer' } },
                     h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 4 } },
                       h('span', { 'aria-hidden': 'true', style: { fontSize: 14, color: isDone ? T.good : T.dim, marginTop: 2 } }, isDone ? '☑' : '☐'),
-                      h('strong', { style: { fontSize: 12, color: isDone ? '#d1fae5' : T.text, flex: 1, lineHeight: 1.5 } }, t.do)
+                      h('strong', { style: { fontSize: 12, color: isDone ? '#d1fae5' : T.text, flex: 1, lineHeight: 1.5 } }, taskItem.do)
                     ),
                     h('div', { style: { fontSize: 11, color: T.muted, lineHeight: 1.5, marginLeft: 22 } },
-                      h('strong', { style: { color: T.dim } }, 'Why: '), t.why)
+                      h('strong', { style: { color: T.dim } }, 'Why: '), taskItem.why)
                   ));
                 })
               )
@@ -20096,17 +20898,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('p', { style: { margin: '0 0 10px', color: T.muted, fontSize: 12, lineHeight: 1.55 } },
               __alloT('stem.autorepair.two_engine_architectures_with_very_dif', 'Two engine architectures with very different service realities. 2-strokes are simpler but less forgiving (no oil = seized engine in 30 sec).')),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-              TWO_STROKE_FOUR_STROKE.map(function(t, i) {
+              TWO_STROKE_FOUR_STROKE.map(function(strokeRow, i) {
                 return h('div', { key: i, style: { padding: 10, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border } },
-                  h('strong', { style: { fontSize: 13, color: T.accentHi, display: 'block', marginBottom: 6 } }, t.topic),
+                  h('strong', { style: { fontSize: 13, color: T.accentHi, display: 'block', marginBottom: 6 } }, strokeRow.topic),
                   h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
                     h('div', { style: { padding: 8, borderRadius: 6, background: T.bg, border: '1px solid ' + T.border } },
                       h('div', { style: { fontSize: 11, color: T.warn, fontWeight: 700, marginBottom: 4 } }, __alloT('stem.autorepair.2_stroke', '🔄 2-stroke')),
-                      h('div', { style: { fontSize: 11, color: T.text, lineHeight: 1.5 } }, t.twoStroke)
+                      h('div', { style: { fontSize: 11, color: T.text, lineHeight: 1.5 } }, strokeRow.twoStroke)
                     ),
                     h('div', { style: { padding: 8, borderRadius: 6, background: T.bg, border: '1px solid ' + T.border } },
                       h('div', { style: { fontSize: 11, color: T.good, fontWeight: 700, marginBottom: 4 } }, __alloT('stem.autorepair.4_stroke', '🔁 4-stroke')),
-                      h('div', { style: { fontSize: 11, color: T.text, lineHeight: 1.5 } }, t.fourStroke)
+                      h('div', { style: { fontSize: 11, color: T.text, lineHeight: 1.5 } }, strokeRow.fourStroke)
                     )
                   )
                 );
@@ -20324,7 +21126,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function typesTab() {
           var picked = d.tTypePicked || null;
-          var pickedT = picked ? TIRE_TYPES.find(function(t) { return t.type === picked; }) : null;
+          var pickedT = picked ? TIRE_TYPES.find(function(tire) { return tire.type === picked; }) : null;
           return h('div', null,
             h('div', { style: { padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, marginBottom: 14 } },
               h('h3', { style: { margin: '0 0 6px', fontSize: 15, color: T.text } }, __alloT('stem.autorepair.5_tire_types', '☀️❄️ 5 tire types')),
@@ -20332,12 +21134,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.autorepair.different_rubber_compounds_tread_desig', 'Different rubber compounds + tread designs for different conditions. Each one has Maine-specific tradeoffs.'))
             ),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, marginBottom: 14 } },
-              TIRE_TYPES.map(function(t) {
-                var sel = picked === t.type;
-                return h('button', { type: 'button', key: t.type, 'data-ar-focusable': true,
-                  'aria-label': t.type,
+              TIRE_TYPES.map(function(tire) {
+                var sel = picked === tire.type;
+                return h('button', { type: 'button', key: tire.type, 'data-ar-focusable': true,
+                  'aria-label': tire.type,
                   'aria-pressed': sel ? 'true' : 'false',
-                  onClick: function() { upd('tTypePicked', sel ? null : t.type); },
+                  onClick: function() { upd('tTypePicked', sel ? null : tire.type); },
                   style: Object.assign({}, btnSecondary(), {
                     background: sel ? T.accent : T.cardAlt,
                     color: sel ? '#0f172a' : T.text,
@@ -20345,8 +21147,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     fontWeight: sel ? 800 : 600,
                     display: 'flex', alignItems: 'flex-start', gap: 8
                   }) },
-                  h('span', { style: { fontSize: 22 } }, t.icon),
-                  h('span', null, t.type)
+                  h('span', { style: { fontSize: 22 } }, tire.icon),
+                  h('span', null, tire.type)
                 );
               })
             ),
@@ -21829,7 +22631,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             brakeExplorerPanel(),
             calculationField('scene'),
             task && task.id === 'release' && h('div', { style: { marginTop: 12 } }, h('label', { htmlFor: 'ar-shop-scene-notes', style: { fontSize: 12 } }, 'Customer handoff'),
-              h('textarea', { id: 'ar-shop-scene-notes', rows: 3, maxLength: 2000, value: shop.notes, onChange: function (e) { change({ notes: e.target.value }); }, style: { width: '100%', boxSizing: 'border-box', padding: 10, background: '#fff', color: '#102033', borderRadius: 6 } })),
+              h('textarea', { id: 'ar-shop-scene-notes', rows: 3, maxLength: 2000, value: shop.notes, onChange: function (e) { change({ notes: e.target.value }); }, onBlur: function (e) { screenArInput('shopNotes', e.target.value); }, style: { width: '100%', boxSizing: 'border-box', padding: 10, background: '#fff', color: '#102033', borderRadius: 6 } })),
             h('p', { 'data-ar-scene-feedback': true, style: { fontSize: 13, color: '#a5f3fc', marginBottom: 0, minHeight: 20 } }, shop.feedback || 'Choose equipment, then focus the service controls.'));
         }
         function alignmentDiagram() {
@@ -22197,7 +22999,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function chip(label, fn, attrs, primary) {
             return h('button', Object.assign({ type: 'button', 'data-ar-focusable': true, onClick: fn, className: primary ? 'ar-hud-cta' : 'ar-hud-chip' }, attrs || {}), label);
           }
-          var held = (SHOP_TOOLS.filter(function (t) { return t[0] === shop.tool; })[0] || ['', 'Nothing'])[1];
+          var held = (SHOP_TOOLS.filter(function (toolEntry) { return toolEntry[0] === shop.tool; })[0] || ['', 'Nothing'])[1];
           var ins = o.instrument;
           return h('div', { id: 'ar-shop-bay', tabIndex: -1, className: 'ar-shop-stage', 'data-ar-shop-immersive': o.id, role: 'region', 'aria-label': __alloT('stem.autorepair.immersive_workshop','Immersive workshop') },
             bayViewport({ viewer: SHOP3D, height: '100%', selected: shop.station, selectedLabel: station.label,
@@ -22207,8 +23009,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('label', { htmlFor: 'ar-shop-hud-job', className: 'ar-sr-only' }, 'Service job'),
               h('select', { id: 'ar-shop-hud-job', value: job.id, onChange: function (e) { selectJob(e.target.value, false); } }, SHOP_JOBS.map(function (j) { return h('option', { key: j.id, value: j.id }, j.title); })),
               h('p', { className: 'ar-hud-concern' }, '“' + job.concern + '”'),
-              h('ol', { className: 'ar-hud-pips', 'aria-label': __alloFill(__alloT('stem.autorepair.a11y_step_of', 'Step {value1} of {value2}'), { value1: Math.min(shop.step + 1, n), value2: n })}, job.tasks.map(function (t, i) {
-                return h('li', { key: t.id + i, title: (i + 1) + '. ' + t.label, 'data-state': i < shop.step ? 'done' : i === shop.step ? 'now' : 'todo' });
+              h('ol', { className: 'ar-hud-pips', 'aria-label': __alloFill(__alloT('stem.autorepair.a11y_step_of', 'Step {value1} of {value2}'), { value1: Math.min(shop.step + 1, n), value2: n })}, job.tasks.map(function (jobTask, i) {
+                return h('li', { key: jobTask.id + i, title: (i + 1) + '. ' + jobTask.label, 'data-state': i < shop.step ? 'done' : i === shop.step ? 'now' : 'todo' });
               })),
               h('div', { className: 'ar-hud-status' }, task ? 'Step ' + (shop.step + 1) + ' of ' + n + ' · ' + task.label : completion.label)),
             h('section', { className: 'ar-hud ar-hud-objective', 'data-ar-hud-objective': o.id, 'aria-labelledby': 'ar-hud-title', style: glass },
@@ -22223,7 +23025,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })),
               o.calc && calculationField('hud'),
               o.handoff && h('div', null, h('label', { htmlFor: 'ar-shop-hud-notes', className: 'ar-sr-only' }, 'Customer handoff'),
-                h('textarea', { id: 'ar-shop-hud-notes', rows: 3, maxLength: 2000, value: shop.notes, placeholder: 'I found… I replaced/adjusted… I checked it by…', onChange: function (e) { change({ notes: e.target.value }); } })),
+                h('textarea', { id: 'ar-shop-hud-notes', rows: 3, maxLength: 2000, value: shop.notes, placeholder: 'I found… I replaced/adjusted… I checked it by…', onChange: function (e) { change({ notes: e.target.value }); }, onBlur: function (e) { screenArInput('shopNotes', e.target.value); } })),
               shop.feedback && h('p', { className: 'ar-hud-feedback', role: 'status', 'aria-live': 'polite' }, shop.feedback),
               h('div', { className: 'ar-hud-row' },
                 o.cta && chip(o.cta.label, function () { hudGo(o.cta); }, { 'data-ar-hud-cta': o.cta.type }, true)),
@@ -22352,7 +23154,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               handoffWritingPrompt(),
               h('label', { htmlFor: 'ar-shop-notes' }, 'Customer handoff — finding, service and verification'),
               h('textarea', { id: 'ar-shop-notes', 'aria-describedby': d.shopHandoffHelp ? 'ar-handoff-writing-prompt' : undefined, rows: 4, maxLength: 2000, value: shop.notes, placeholder: __alloT('stem.autorepair.what_did_you_find_what_changed_how_did_you_v','What did you find? What changed? How did you verify it?'),
-                onChange: function (e) { change({ notes: e.target.value }); } }),
+                onChange: function (e) { change({ notes: e.target.value }); },
+                onBlur: function (e) { screenArInput('shopNotes', e.target.value); } }),
               voltageEvidencePanel(),
               h('details', { 'data-ar-service-record': true, style: { marginTop: 12 } },
                 h('summary', { style: { cursor: 'pointer', fontWeight: 700, minHeight: 44 } }, 'Service record (' + arShopTaskRoute(shop).filter(function (item) { return item.status === 'recorded'; }).length + ' saved task records)'),
@@ -22728,8 +23531,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         Object.keys(kase.findings).forEach(function (pid) {
           if (kase.findings[pid].key) { keyTotal++; if (found['p:' + pid]) keyGot++; }
         });
-        kase.tests.forEach(function (t) {
-          if (t.key) { keyTotal++; if (found['t:' + t.id]) keyGot++; }
+        kase.tests.forEach(function (testItem) {
+          if (testItem.key) { keyTotal++; if (found['t:' + testItem.id]) keyGot++; }
         });
 
         var marks = {};
@@ -22778,40 +23581,40 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           arAnnounce(__alloFill(__alloT('stem.autorepair.sr_inspected', 'Inspected {value1}. {value2}'), { value1: pid, value2: f.text }));
         }
 
-        function runTest(t) {
+        function runTest(testItem) {
           if (verdict) return;
-          if (t.needs !== 'any' && t.needs !== engine) {
-            arAnnounce(t.label + ' requires the engine ' + t.needs.toUpperCase() +
+          if (testItem.needs !== 'any' && testItem.needs !== engine) {
+            arAnnounce(testItem.label + ' requires the engine ' + testItem.needs.toUpperCase() +
               '. The engine is currently ' + engine.toUpperCase() + '.');
             return;
           }
-          if (t.hazard && engine === 'running' && RB_RUNNING_HAZARD[t.hazard]) {
-            logViolation(RB_RUNNING_HAZARD[t.hazard]);
+          if (testItem.hazard && engine === 'running' && RB_RUNNING_HAZARD[testItem.hazard]) {
+            logViolation(RB_RUNNING_HAZARD[testItem.hazard]);
           }
-          if (t.meter) {
-            var wasSettled = !!found['t:' + t.id];
+          if (testItem.meter) {
+            var wasSettled = !!found['t:' + testItem.id];
             var nextMeterDraft = wasSettled ? {
-              mode: t.meter.mode,
-              connection: t.meter.connection,
-              load: t.meter.load
-            } : ((d.rbMeterCase === kase.id && d.rbMeterTest === t.id &&
+              mode: testItem.meter.mode,
+              connection: testItem.meter.connection,
+              load: testItem.meter.load
+            } : ((d.rbMeterCase === kase.id && d.rbMeterTest === testItem.id &&
               d.rbMeterDraft && typeof d.rbMeterDraft === 'object')
                 ? d.rbMeterDraft
                 : { mode: '', connection: '', load: '' });
             updMulti({
               rbMeterCase: kase.id,
-              rbMeterTest: t.id,
+              rbMeterTest: testItem.id,
               rbMeterDraft: nextMeterDraft,
               rbMeterFeedback: '',
-              rbActiveTest: wasSettled ? t.id : null
+              rbActiveTest: wasSettled ? testItem.id : null
             });
             if (UH3D.focus) UH3D.focus('battery');
             arAnnounce(wasSettled
-              ? 'Meter reading reopened: ' + t.meter.reading + ' ' + t.meter.unit + '.'
-              : 'Meter setup opened for ' + t.label + '. Choose the mode, probe connection, and load before taking the reading.');
+              ? 'Meter reading reopened: ' + testItem.meter.reading + ' ' + testItem.meter.unit + '.'
+              : 'Meter setup opened for ' + testItem.label + '. Choose the mode, probe connection, and load before taking the reading.');
             return;
           }
-          var nf = Object.assign({}, found); nf['t:' + t.id] = true;
+          var nf = Object.assign({}, found); nf['t:' + testItem.id] = true;
           updMulti({
             rbFound: nf,
             rbMeterCase: null,
@@ -22820,7 +23623,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             rbMeterFeedback: null,
             rbActiveTest: null
           });
-          arAnnounce(t.label + '. ' + t.text);
+          arAnnounce(testItem.label + '. ' + testItem.text);
         }
 
         function setMeterChoice(key, value) {
@@ -23266,25 +24069,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('h2', { style: { margin: '0 0 6px', fontSize: 13.5, color: T.accentHi } }, __alloT('stem.autorepair.rb_tests', 'Tests')),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-                kase.tests.map(function (t) {
-                  var got = !!found['t:' + t.id];
-                  var avail = (t.needs === 'any' || t.needs === engine);
-                  return h('div', { key: t.id },
+                kase.tests.map(function (testItem) {
+                  var got = !!found['t:' + testItem.id];
+                  var avail = (testItem.needs === 'any' || testItem.needs === engine);
+                  return h('div', { key: testItem.id },
                     h('button', { type: 'button', 'data-ar-focusable': true, disabled: !!verdict,
                       'aria-disabled': (!!verdict || !avail) ? 'true' : 'false',
-                      'data-ar-meter-test-trigger': t.meter ? t.id : undefined,
-                      'aria-label': t.label + (avail ? '' : ' — requires the engine ' + t.needs),
-                      onClick: function () { runTest(t); },
+                      'data-ar-meter-test-trigger': testItem.meter ? testItem.id : undefined,
+                      'aria-label': testItem.label + (avail ? '' : ' — requires the engine ' + testItem.needs),
+                      onClick: function () { runTest(testItem); },
                       style: { width: '100%', textAlign: 'left', padding: '8px 10px', borderRadius: 8, fontSize: 12.5,
                         cursor: (verdict || !avail) ? 'not-allowed' : 'pointer', opacity: (verdict || !avail) ? 0.5 : 1,
                         background: got ? T.cardAlt : T.card, color: T.text,
                         border: '1px solid ' + (got ? T.good : T.border), fontWeight: got ? 700 : 600 } },
-                      (got ? '✓ ' : '') + t.label,
-                      t.meter && !got && avail && h('span', { style: { display: 'block', fontSize: 10.5, color: T.accentHi, fontWeight: 700, marginTop: 2 } },
+                      (got ? '✓ ' : '') + testItem.label,
+                      testItem.meter && !got && avail && h('span', { style: { display: 'block', fontSize: 10.5, color: T.accentHi, fontWeight: 700, marginTop: 2 } },
                         'Digital meter setup required'),
                       !avail && h('span', { style: { display: 'block', fontSize: 10.5, color: T.dim, fontWeight: 600, marginTop: 2 } },
-                        __alloT('stem.autorepair.rb_needs_engine', 'Needs the engine ') + t.needs.toUpperCase())),
-                    got && h('div', { style: { padding: '7px 10px', fontSize: 12, color: T.text, lineHeight: 1.55, background: T.card, borderLeft: '3px solid ' + (t.key ? T.good : T.border), marginTop: 3, borderRadius: 4 } }, t.text)
+                        __alloT('stem.autorepair.rb_needs_engine', 'Needs the engine ') + testItem.needs.toUpperCase())),
+                    got && h('div', { style: { padding: '7px 10px', fontSize: 12, color: T.text, lineHeight: 1.55, background: T.card, borderLeft: '3px solid ' + (testItem.key ? T.good : T.border), marginTop: 3, borderRadius: 4 } }, testItem.text)
                   );
                 })
               ),
@@ -23443,6 +24246,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               value: d.rbNotes || '', disabled: !!verdict,
               placeholder: __alloT('stem.autorepair.rb_notes_ph', 'Optional. Writing the reasoning down before you commit is what turns a guess into a diagnosis.'),
               onChange: function (e) { upd('rbNotes', e.target.value); },
+              onBlur: function (e) { screenArInput('rbNotes', e.target.value); },
               style: { width: '100%', minHeight: 48, padding: 8, borderRadius: 8, background: T.cardAlt, color: T.text, border: '1px solid ' + T.border, fontSize: 12.5, lineHeight: 1.5, fontFamily: 'inherit' } })
           ),
 
@@ -24091,6 +24895,601 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
 
       // ─────────────────────────────────────────
+      // WAVE 44 NON-DEFAULT PEDAGOGY LABS & OFFLINE CTE COACH
+      // Strictly mounted inside non-default case 'diagnose' & case 'lab'
+      // ─────────────────────────────────────────
+      var _w44SrOnlyStyle = {
+        position: 'absolute', width: 1, height: 1, padding: 0, margin: -1,
+        overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0
+      };
+      var _w44Theme = isContrast ? {
+        cardBg: '#000000', cardAlt: '#0a0a0a', border: '#fbbf24', borderStrong: '#ffff00',
+        text: '#ffffff', muted: '#ffffff', accent: '#fbbf24', onAccent: '#000000',
+        good: '#00ff66', warn: '#ffff00', bad: '#ff6b6b', info: '#00ffff',
+        svgBg: '#000000', svgGrid: '#fbbf24', svgAxis: '#ffffff', svgText: '#ffffff',
+        svgLoad: '#00ff66', svgCorr: '#ff6b6b', svgCurve: '#00ffff', svgPoint: '#ffff00'
+      } : isDark ? {
+        cardBg: '#1e293b', cardAlt: '#0f172a', border: '#475569', borderStrong: '#fbbf24',
+        text: '#f1f5f9', muted: '#cbd5e1', accent: '#f59e0b', onAccent: '#0f172a',
+        good: '#34d399', warn: '#fbbf24', bad: '#f87171', info: '#38bdf8',
+        svgBg: '#0f172a', svgGrid: '#334155', svgAxis: '#cbd5e1', svgText: '#f1f5f9',
+        svgLoad: '#34d399', svgCorr: '#f87171', svgCurve: '#38bdf8', svgPoint: '#fbbf24'
+      } : {
+        cardBg: '#ffffff', cardAlt: '#f8fafc', border: '#64748b', borderStrong: '#b45309',
+        text: '#0f172a', muted: '#334155', accent: '#b45309', onAccent: '#ffffff',
+        good: '#047857', warn: '#b45309', bad: '#b91c1c', info: '#1d4ed8',
+        svgBg: '#f8fafc', svgGrid: '#cbd5e1', svgAxis: '#334155', svgText: '#0f172a',
+        svgLoad: '#047857', svgCorr: '#b91c1c', svgCurve: '#1d4ed8', svgPoint: '#b45309'
+      };
+
+      function renderOhmVoltageDropLab() {
+        var vdState = (d.w44VoltageDrop && typeof d.w44VoltageDrop === 'object' && !Array.isArray(d.w44VoltageDrop)) ? d.w44VoltageDrop : {};
+        var sourceV = _arClamp(_arFinite(vdState.sourceV, 12.6), 6, 16);
+        var loadOhms = _arClamp(_arFinite(vdState.loadOhms, 0.12), 0.05, 20);
+        var corrosionOhms = _arClamp(_arFinite(vdState.corrosionOhms, 0.30), 0, 5);
+        var vd = computeVoltageDropCircuit(sourceV, loadOhms, corrosionOhms);
+        var picked = typeof vdState.forecastChoice === 'string' ? vdState.forecastChoice : '';
+        var revealed = !!vdState.forecastRevealed;
+        var xpAwarded = !!vdState.forecastXpAwarded;
+        var xpLocks = (d.w44XpLocks && typeof d.w44XpLocks === 'object' && !Array.isArray(d.w44XpLocks)) ? d.w44XpLocks : {};
+
+        function setVd(patch) {
+          upd('w44VoltageDrop', _arSafeAssignPlain(vdState, patch));
+        }
+        function revealVdForecast() {
+          if (!picked) return;
+          var isRight = picked === AR_VOLTAGE_DROP_FORECAST.correctId;
+          var alreadyLocked = _arIsXpLocked(activeProfileId, 'voltage_drop_lab', xpLocks);
+          var earnedNow = false;
+          var nextLocks = _arSafeAssignPlain(xpLocks);
+          if (!alreadyLocked) {
+            var lockKey = _arMarkXpLocked(activeProfileId, 'voltage_drop_lab');
+            nextLocks[lockKey] = true;
+            if (isRight) {
+              earnedNow = true;
+              if (typeof ctx.awardXP === 'function') {
+                try { ctx.awardXP('autoRepair', 15, tr('stem.autorepair.w44_vd_xp_reason', 'Ohm\u2019s Law Voltage-Drop Diagnostics Forecast')); } catch (_) {}
+              }
+            }
+          }
+          updMulti({
+            w44VoltageDrop: _arSafeAssignPlain(vdState, { forecastRevealed: true, forecastXpAwarded: earnedNow || xpAwarded }),
+            w44XpLocks: nextLocks
+          });
+          arAnnounce(isRight
+            ? tr('stem.autorepair.w44_vd_reveal_right', 'Forecast confirmed. Series corrosion reduces total current and drops voltage as heat.')
+            : tr('stem.autorepair.w44_vd_reveal_review', 'Forecast reviewed. Adding series resistance reduces circuit current rather than increasing it.'));
+        }
+
+        var svgW = 560, svgH = 210, padL = 56, padR = 24, barX = 72, barW = 450;
+        var maxV = Math.max(12.6, vd.sourceV);
+        var corrFrac = vd.sourceV > 0 ? (vd.dropCorrV / vd.sourceV) : 0;
+        var loadFrac = vd.sourceV > 0 ? (vd.loadV / vd.sourceV) : 1;
+        var corrW = Math.round(barW * corrFrac);
+        var loadW = Math.max(0, barW - corrW);
+        var pTotal = Math.max(0.1, vd.totalPowerW);
+        var pCorrW = Math.round(barW * (vd.powerCorrW / pTotal));
+        var pLoadW = Math.max(0, barW - pCorrW);
+        var statusColor = vd.status === 'pass' ? _w44Theme.good : (vd.status === 'borderline' ? _w44Theme.warn : _w44Theme.bad);
+
+        return h('section', {
+          'data-ar-voltage-drop-lab': 'true',
+          'aria-labelledby': 'ar-w44-vd-heading',
+          style: {
+            marginTop: 18, padding: 16, borderRadius: 12,
+            background: _w44Theme.cardBg, border: '2px solid ' + _w44Theme.border, color: _w44Theme.text
+          }
+        },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 } },
+            h('div', null,
+              h('h2', { id: 'ar-w44-vd-heading', style: { margin: '0 0 4px', fontSize: 16, fontWeight: 800, color: _w44Theme.text } },
+                tr('stem.autorepair.w44_vd_title', '⚡ Ohm\u2019s Law Voltage-Drop Circuit Diagnostics Lab')),
+              h('p', { style: { margin: 0, fontSize: 12.5, color: _w44Theme.muted, lineHeight: 1.5 } },
+                tr('stem.autorepair.w44_vd_intro', 'Model a 12.6 V automotive circuit with a corroded connector in series with the load: I = V_s / (R_load + R_corr), \u0394V_corr = I\u00B7R_corr, and heat lost at the bad joint vs. power delivered to the load.'))
+            ),
+            h('span', {
+              'data-ar-vd-status': vd.status,
+              style: {
+                padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 800,
+                background: _w44Theme.cardAlt, color: statusColor, border: '1px solid ' + statusColor
+              }
+            }, vd.statusLabel)
+          ),
+          h('div', { role: 'group', 'aria-label': tr('stem.autorepair.w44_vd_presets', 'Circuit load presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
+            AR_VOLTAGE_DROP_PRESETS.map(function (preset) {
+              var active = Math.abs(loadOhms - preset.loadOhms) < 0.005;
+              return h('button', {
+                key: preset.id, type: 'button', 'data-ar-focusable': true, 'data-ar-vd-preset': preset.id,
+                'aria-pressed': active ? 'true' : 'false',
+                onClick: function () { setVd({ sourceV: preset.sourceV, loadOhms: preset.loadOhms, corrosionOhms: preset.corrosionOhms }); },
+                style: {
+                  padding: '6px 11px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                  background: active ? _w44Theme.accent : _w44Theme.cardAlt,
+                  color: active ? _w44Theme.onAccent : _w44Theme.text,
+                  border: '1px solid ' + (active ? _w44Theme.accent : _w44Theme.border)
+                }
+              }, preset.label);
+            })
+          ),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 12 } },
+            h('div', { style: { padding: 10, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+              h('label', { htmlFor: 'ar-vd-source', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _w44Theme.text, marginBottom: 4 } },
+                tr('stem.autorepair.w44_vd_source_lbl', 'Battery source V_s: ') + vd.sourceV.toFixed(1) + ' V'),
+              h('input', {
+                id: 'ar-vd-source', type: 'range', min: 9, max: 14.8, step: 0.2, value: sourceV,
+                'aria-label': tr('stem.autorepair.w44_vd_source_aria', 'Battery source voltage in volts'),
+                'aria-valuetext': tr('stem.autorepair.w44_vd_source_vt', vd.sourceV.toFixed(1) + ' volts'),
+                onChange: function (e) { setVd({ sourceV: parseFloat(e.target.value) }); },
+                style: { width: '100%' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+              h('label', { htmlFor: 'ar-vd-load', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _w44Theme.text, marginBottom: 4 } },
+                tr('stem.autorepair.w44_vd_load_lbl', 'Load resistance R_load: ') + vd.loadOhms.toFixed(2) + ' \u03A9'),
+              h('input', {
+                id: 'ar-vd-load', type: 'range', min: 0.08, max: 4.0, step: 0.04, value: loadOhms,
+                'aria-label': tr('stem.autorepair.w44_vd_load_aria', 'Load resistance in ohms'),
+                'aria-valuetext': tr('stem.autorepair.w44_vd_load_vt', vd.loadOhms.toFixed(2) + ' ohms'),
+                onChange: function (e) { setVd({ loadOhms: parseFloat(e.target.value) }); },
+                style: { width: '100%' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+              h('label', { htmlFor: 'ar-vd-corr', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _w44Theme.text, marginBottom: 4 } },
+                tr('stem.autorepair.w44_vd_corr_lbl', 'Corroded joint R_corr: ') + vd.corrosionOhms.toFixed(2) + ' \u03A9'),
+              h('input', {
+                id: 'ar-vd-corr', type: 'range', min: 0, max: 2.0, step: 0.05, value: corrosionOhms,
+                'aria-label': tr('stem.autorepair.w44_vd_corr_aria', 'Corroded connector resistance in ohms'),
+                'aria-valuetext': tr('stem.autorepair.w44_vd_corr_vt', vd.corrosionOhms.toFixed(2) + ' ohms'),
+                onChange: function (e) { setVd({ corrosionOhms: parseFloat(e.target.value) }); },
+                style: { width: '100%' }
+              })
+            )
+          ),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 8, marginBottom: 12 } },
+            [
+              { k: 'current', label: 'Circuit current I', val: vd.currentA.toFixed(1) + ' A', sub: 'Healthy: ' + vd.healthyCurrentA.toFixed(1) + ' A', col: _w44Theme.info },
+              { k: 'drop', label: 'Corrosion drop \u0394V_corr', val: vd.dropCorrV.toFixed(2) + ' V', sub: Math.round(corrFrac * 100) + '% of supply', col: _w44Theme.bad },
+              { k: 'loadv', label: 'Load voltage V_load', val: vd.loadV.toFixed(2) + ' V', sub: Math.round(loadFrac * 100) + '% of supply', col: _w44Theme.good },
+              { k: 'pcorr', label: 'Heat lost at joint', val: vd.powerCorrW.toFixed(1) + ' W', sub: 'I\u00B2 \u00B7 R_corr', col: _w44Theme.bad },
+              { k: 'pload', label: 'Power at load', val: vd.powerLoadW.toFixed(1) + ' W', sub: vd.efficiencyPct.toFixed(0) + '% delivered', col: _w44Theme.good }
+            ].map(function (m) {
+              return h('div', { key: m.k, style: { padding: 9, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+                h('div', { style: { fontSize: 11, color: _w44Theme.muted, fontWeight: 700 } }, m.label),
+                h('div', { style: { fontSize: 16, fontWeight: 900, color: m.col, marginTop: 2 } }, m.val),
+                h('div', { style: { fontSize: 11, color: _w44Theme.muted, marginTop: 2 } }, m.sub)
+              );
+            })
+          ),
+          h('svg', {
+            viewBox: '0 0 ' + svgW + ' ' + svgH,
+            role: 'img',
+            'aria-label': tr('stem.autorepair.w44_vd_svg_aria', 'Voltage-drop ladder and power split chart showing ' + vd.sourceV.toFixed(1) + ' volts split into ' + vd.dropCorrV.toFixed(2) + ' volts lost across corrosion and ' + vd.loadV.toFixed(2) + ' volts delivered to the load at ' + vd.currentA.toFixed(1) + ' amps.'),
+            style: { width: '100%', height: 'auto', display: 'block', borderRadius: 8, background: _w44Theme.svgBg, border: '1px solid ' + _w44Theme.border, marginBottom: 12 }
+          },
+            h('text', { x: 16, y: 22, fill: _w44Theme.svgText, fontSize: 12, fontWeight: 800 }, 'Series Voltage-Drop Ladder (Scale: 0 to ' + maxV.toFixed(1) + ' V)'),
+            h('line', { x1: barX, y1: 38, x2: barX + barW, y2: 38, stroke: _w44Theme.svgGrid, strokeWidth: 1 }),
+            h('text', { x: 16, y: 66, fill: _w44Theme.svgText, fontSize: 11, fontWeight: 700 }, 'Voltage'),
+            h('rect', { x: barX, y: 48, width: corrW, height: 28, rx: 4, fill: _w44Theme.svgCorr }),
+            h('rect', { x: barX + corrW, y: 48, width: loadW, height: 28, rx: 4, fill: _w44Theme.svgLoad }),
+            h('text', { x: barX, y: 94, fill: _w44Theme.svgCorr, fontSize: 11, fontWeight: 700 }, '\u0394V_corr = ' + vd.dropCorrV.toFixed(2) + ' V'),
+            h('text', { x: barX + barW, y: 94, textAnchor: 'end', fill: _w44Theme.svgLoad, fontSize: 11, fontWeight: 700 }, 'V_load = ' + vd.loadV.toFixed(2) + ' V (KVL sum = ' + (vd.dropCorrV + vd.loadV).toFixed(2) + ' V)'),
+            h('text', { x: 16, y: 136, fill: _w44Theme.svgText, fontSize: 11, fontWeight: 700 }, 'Power'),
+            h('rect', { x: barX, y: 118, width: pCorrW, height: 28, rx: 4, fill: _w44Theme.svgCorr }),
+            h('rect', { x: barX + pCorrW, y: 118, width: pLoadW, height: 28, rx: 4, fill: _w44Theme.svgLoad }),
+            h('text', { x: barX, y: 164, fill: _w44Theme.svgCorr, fontSize: 11, fontWeight: 700 }, 'Heat loss = ' + vd.powerCorrW.toFixed(1) + ' W'),
+            h('text', { x: barX + barW, y: 164, textAnchor: 'end', fill: _w44Theme.svgLoad, fontSize: 11, fontWeight: 700 }, 'Load power = ' + vd.powerLoadW.toFixed(1) + ' W (' + vd.efficiencyPct.toFixed(0) + '%)'),
+            h('text', { x: padL, y: 194, fill: _w44Theme.svgAxis, fontSize: 11 }, 'I = ' + vd.currentA.toFixed(1) + ' A (vs ' + vd.healthyCurrentA.toFixed(1) + ' A healthy, -' + vd.currentLossPct.toFixed(1) + '%)')
+          ),
+          h('div', { className: 'sr-only', style: _w44SrOnlyStyle, 'data-ar-vd-sr-table': 'true' },
+            h('table', null,
+              h('caption', null, 'Ohm\u2019s Law Voltage-Drop Circuit Diagnostics Readout'),
+              h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Quantity'), h('th', { scope: 'col' }, 'Value'))),
+              h('tbody', null,
+                h('tr', null, h('td', null, 'Battery source voltage'), h('td', null, vd.sourceV.toFixed(2) + ' V')),
+                h('tr', null, h('td', null, 'Load resistance'), h('td', null, vd.loadOhms.toFixed(3) + ' \u03A9')),
+                h('tr', null, h('td', null, 'Corroded connector resistance'), h('td', null, vd.corrosionOhms.toFixed(3) + ' \u03A9')),
+                h('tr', null, h('td', null, 'Total series resistance'), h('td', null, vd.totalOhms.toFixed(3) + ' \u03A9')),
+                h('tr', null, h('td', null, 'Circuit current (actual vs healthy)'), h('td', null, vd.currentA.toFixed(2) + ' A vs ' + vd.healthyCurrentA.toFixed(2) + ' A')),
+                h('tr', null, h('td', null, 'Corrosion voltage drop'), h('td', null, vd.dropCorrV.toFixed(2) + ' V')),
+                h('tr', null, h('td', null, 'Voltage delivered to load'), h('td', null, vd.loadV.toFixed(2) + ' V')),
+                h('tr', null, h('td', null, 'Power lost as heat at corrosion'), h('td', null, vd.powerCorrW.toFixed(1) + ' W')),
+                h('tr', null, h('td', null, 'Power delivered to load'), h('td', null, vd.powerLoadW.toFixed(1) + ' W')),
+                h('tr', null, h('td', null, 'Diagnostic status'), h('td', null, vd.statusLabel))
+              )
+            )
+          ),
+          h('div', {
+            'data-ar-vd-forecast': 'true',
+            style: { padding: 12, borderRadius: 10, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.borderStrong }
+          },
+            h('h3', { style: { margin: '0 0 6px', fontSize: 14, fontWeight: 800, color: _w44Theme.text } },
+              tr('stem.autorepair.w44_vd_fc_title', 'Forecast-before-Reveal: Corroded Ground Current Check (+15 XP)')),
+            h('p', { style: { margin: '0 0 8px', fontSize: 12.5, color: _w44Theme.text, lineHeight: 1.5 } }, AR_VOLTAGE_DROP_FORECAST.prompt),
+            h('div', { role: 'group', 'aria-label': tr('stem.autorepair.w44_vd_fc_choices', 'Voltage-drop forecast choices'), style: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 } },
+              AR_VOLTAGE_DROP_FORECAST.choices.map(function (c) {
+                var sel = picked === c.id;
+                return h('button', {
+                  key: c.id, type: 'button', 'data-ar-focusable': true, 'data-ar-vd-choice': c.id,
+                  'aria-pressed': sel ? 'true' : 'false',
+                  onClick: function () { setVd({ forecastChoice: c.id }); },
+                  style: {
+                    textAlign: 'left', padding: '8px 10px', borderRadius: 8, fontSize: 12.5, cursor: 'pointer',
+                    background: sel ? _w44Theme.accent : _w44Theme.cardBg,
+                    color: sel ? _w44Theme.onAccent : _w44Theme.text,
+                    border: '1px solid ' + (sel ? _w44Theme.accent : _w44Theme.border),
+                    fontWeight: sel ? 800 : 600
+                  }
+                }, c.label);
+              })
+            ),
+            h('button', {
+              type: 'button', 'data-ar-focusable': true, 'data-ar-vd-reveal': 'true',
+              disabled: !picked,
+              onClick: revealVdForecast,
+              style: {
+                padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 800,
+                cursor: picked ? 'pointer' : 'not-allowed', opacity: picked ? 1 : 0.6,
+                background: _w44Theme.accent, color: _w44Theme.onAccent, border: '1px solid ' + _w44Theme.accent
+              }
+            }, revealed ? tr('stem.autorepair.w44_vd_recheck', 'Re-check forecast') : tr('stem.autorepair.w44_vd_commit', 'Commit forecast & reveal readout')),
+            revealed && h('div', {
+              'data-ar-vd-whynot': 'true',
+              role: 'status', 'aria-live': 'polite',
+              style: {
+                marginTop: 10, padding: 10, borderRadius: 8,
+                background: _w44Theme.cardBg,
+                border: '2px solid ' + (picked === AR_VOLTAGE_DROP_FORECAST.correctId ? _w44Theme.good : _w44Theme.warn)
+              }
+            },
+              h('div', { style: { fontWeight: 800, fontSize: 13, color: picked === AR_VOLTAGE_DROP_FORECAST.correctId ? _w44Theme.good : _w44Theme.warn, marginBottom: 4 } },
+                picked === AR_VOLTAGE_DROP_FORECAST.correctId
+                  ? (xpAwarded ? 'Correct forecast! (+15 XP unlocked)' : 'Correct forecast!')
+                  : 'Compare your forecast with Ohm\u2019s Law (0 XP on wrong first reveal)'),
+              h('p', { style: { margin: 0, fontSize: 12.5, color: _w44Theme.text, lineHeight: 1.55 } }, AR_VOLTAGE_DROP_FORECAST.whyNot)
+            )
+          )
+        );
+      }
+
+      function renderGearRatioLab() {
+        var grState = (d.w44GearRatio && typeof d.w44GearRatio === 'object' && !Array.isArray(d.w44GearRatio)) ? d.w44GearRatio : {};
+        var engineTorqueNm = _arClamp(_arFinite(grState.engineTorqueNm, 240), 60, 700);
+        var engineRpm = _arClamp(_arFinite(grState.engineRpm, 3000), 800, 7000);
+        var gearRatio = _arClamp(_arFinite(grState.gearRatio, 3.50), 0.65, 4.50);
+        var finalDrive = _arClamp(_arFinite(grState.finalDrive, 3.73), 2.50, 4.88);
+        var efficiency = _arClamp(_arFinite(grState.efficiency, 0.90), 0.70, 1.00);
+        var gr = computeGearRatioTradeoff(engineTorqueNm, engineRpm, gearRatio, finalDrive, efficiency);
+        var picked = typeof grState.forecastChoice === 'string' ? grState.forecastChoice : '';
+        var revealed = !!grState.forecastRevealed;
+        var xpAwarded = !!grState.forecastXpAwarded;
+        var xpLocks = (d.w44XpLocks && typeof d.w44XpLocks === 'object' && !Array.isArray(d.w44XpLocks)) ? d.w44XpLocks : {};
+
+        function setGr(patch) {
+          upd('w44GearRatio', _arSafeAssignPlain(grState, patch));
+        }
+        function revealGrForecast() {
+          if (!picked) return;
+          var isRight = picked === AR_GEAR_RATIO_FORECAST.correctId;
+          var alreadyLocked = _arIsXpLocked(activeProfileId, 'gear_ratio_lab', xpLocks);
+          var earnedNow = false;
+          var nextLocks = _arSafeAssignPlain(xpLocks);
+          if (!alreadyLocked) {
+            var lockKey = _arMarkXpLocked(activeProfileId, 'gear_ratio_lab');
+            nextLocks[lockKey] = true;
+            if (isRight) {
+              earnedNow = true;
+              if (typeof ctx.awardXP === 'function') {
+                try { ctx.awardXP('autoRepair', 15, tr('stem.autorepair.w44_gr_xp_reason', 'Gear-Ratio Power Conservation Forecast')); } catch (_) {}
+              }
+            }
+          }
+          updMulti({
+            w44GearRatio: _arSafeAssignPlain(grState, { forecastRevealed: true, forecastXpAwarded: earnedNow || xpAwarded }),
+            w44XpLocks: nextLocks
+          });
+          arAnnounce(isRight
+            ? tr('stem.autorepair.w44_gr_reveal_right', 'Forecast confirmed. Gears multiply torque at the expense of wheel speed while conserving mechanical power.')
+            : tr('stem.autorepair.w44_gr_reveal_review', 'Forecast reviewed. A lower first gear multiplies torque but does not create extra engine horsepower.'));
+        }
+
+        var svgW = 560, svgH = 230, padL = 62, padR = 24, padT = 30, padB = 42;
+        var plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+        var maxRpm = Math.max(gr.wheelRpm, gr.curve[gr.curve.length - 1].wheelRpm, 100) * 1.1;
+        var maxTorque = Math.max(gr.wheelTorqueNm, gr.curve[0].wheelTorqueNm, 200) * 1.12;
+        function sx(rpm) { return _arRound(padL + (rpm / maxRpm) * plotW, 1); }
+        function sy(tq) { return _arRound(padT + plotH - (tq / maxTorque) * plotH, 1); }
+        var polyPts = gr.curve.map(function (pt) { return sx(pt.wheelRpm) + ',' + sy(pt.wheelTorqueNm); }).join(' ');
+
+        return h('section', {
+          'data-ar-gear-ratio-lab': 'true',
+          'aria-labelledby': 'ar-w44-gr-heading',
+          style: {
+            marginTop: 18, padding: 16, borderRadius: 12,
+            background: _w44Theme.cardBg, border: '2px solid ' + _w44Theme.border, color: _w44Theme.text
+          }
+        },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 } },
+            h('div', null,
+              h('h2', { id: 'ar-w44-gr-heading', style: { margin: '0 0 4px', fontSize: 16, fontWeight: 800, color: _w44Theme.text } },
+                tr('stem.autorepair.w44_gr_title', '⚙️ Gear-Ratio Torque vs. Wheel-Speed Tradeoff Lab')),
+              h('p', { style: { margin: 0, fontSize: 12.5, color: _w44Theme.muted, lineHeight: 1.5 } },
+                tr('stem.autorepair.w44_gr_intro', 'Compute wheel torque (\u03C4_wheel = \u03C4_eng \u00B7 G_gear \u00B7 G_final \u00B7 \u03B7) and wheel RPM (RPM_eng / (G_gear \u00B7 G_final)) to verify mechanical power conservation P = \u03C4 \u00B7 \u03C9.'))
+            ),
+            h('span', {
+              style: {
+                padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 800,
+                background: _w44Theme.cardAlt, color: _w44Theme.good, border: '1px solid ' + _w44Theme.good
+              }
+            }, 'P_wheel = ' + gr.wheelPowerKw.toFixed(1) + ' kW (' + gr.wheelPowerHp.toFixed(0) + ' hp) conserved')
+          ),
+          h('div', { role: 'group', 'aria-label': tr('stem.autorepair.w44_gr_presets', 'Transmission gear presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
+            AR_GEAR_RATIO_PRESETS.map(function (preset) {
+              var active = Math.abs(gearRatio - preset.gearRatio) < 0.03;
+              return h('button', {
+                key: preset.id, type: 'button', 'data-ar-focusable': true, 'data-ar-gr-preset': preset.id,
+                'aria-pressed': active ? 'true' : 'false',
+                onClick: function () { setGr({ gearRatio: preset.gearRatio }); },
+                style: {
+                  padding: '6px 11px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                  background: active ? _w44Theme.accent : _w44Theme.cardAlt,
+                  color: active ? _w44Theme.onAccent : _w44Theme.text,
+                  border: '1px solid ' + (active ? _w44Theme.accent : _w44Theme.border)
+                }
+              }, preset.label);
+            })
+          ),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginBottom: 12 } },
+            h('div', { style: { padding: 10, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+              h('label', { htmlFor: 'ar-gr-torque', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _w44Theme.text, marginBottom: 4 } },
+                tr('stem.autorepair.w44_gr_torque_lbl', 'Engine torque \u03C4_eng: ') + gr.engineTorqueNm.toFixed(0) + ' N\u00B7m'),
+              h('input', {
+                id: 'ar-gr-torque', type: 'range', min: 100, max: 500, step: 10, value: engineTorqueNm,
+                'aria-label': tr('stem.autorepair.w44_gr_torque_aria', 'Engine torque in newton meters'),
+                'aria-valuetext': tr('stem.autorepair.w44_gr_torque_vt', gr.engineTorqueNm.toFixed(0) + ' newton meters'),
+                onChange: function (e) { setGr({ engineTorqueNm: parseFloat(e.target.value) }); },
+                style: { width: '100%' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+              h('label', { htmlFor: 'ar-gr-rpm', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _w44Theme.text, marginBottom: 4 } },
+                tr('stem.autorepair.w44_gr_rpm_lbl', 'Engine speed: ') + gr.engineRpm + ' RPM'),
+              h('input', {
+                id: 'ar-gr-rpm', type: 'range', min: 1000, max: 6000, step: 250, value: engineRpm,
+                'aria-label': tr('stem.autorepair.w44_gr_rpm_aria', 'Engine speed in revolutions per minute'),
+                'aria-valuetext': tr('stem.autorepair.w44_gr_rpm_vt', gr.engineRpm + ' RPM'),
+                onChange: function (e) { setGr({ engineRpm: parseFloat(e.target.value) }); },
+                style: { width: '100%' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+              h('label', { htmlFor: 'ar-gr-gear', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _w44Theme.text, marginBottom: 4 } },
+                tr('stem.autorepair.w44_gr_gear_lbl', 'Gear ratio G_gear: ') + gr.gearRatio.toFixed(2) + ':1'),
+              h('input', {
+                id: 'ar-gr-gear', type: 'range', min: 0.70, max: 4.20, step: 0.05, value: gearRatio,
+                'aria-label': tr('stem.autorepair.w44_gr_gear_aria', 'Transmission gear ratio'),
+                'aria-valuetext': tr('stem.autorepair.w44_gr_gear_vt', gr.gearRatio.toFixed(2) + ' to 1'),
+                onChange: function (e) { setGr({ gearRatio: parseFloat(e.target.value) }); },
+                style: { width: '100%' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+              h('label', { htmlFor: 'ar-gr-final', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _w44Theme.text, marginBottom: 4 } },
+                tr('stem.autorepair.w44_gr_final_lbl', 'Final drive G_final: ') + gr.finalDrive.toFixed(2) + ':1'),
+              h('input', {
+                id: 'ar-gr-final', type: 'range', min: 2.73, max: 4.56, step: 0.05, value: finalDrive,
+                'aria-label': tr('stem.autorepair.w44_gr_final_aria', 'Differential final drive ratio'),
+                'aria-valuetext': tr('stem.autorepair.w44_gr_final_vt', gr.finalDrive.toFixed(2) + ' to 1'),
+                onChange: function (e) { setGr({ finalDrive: parseFloat(e.target.value) }); },
+                style: { width: '100%' }
+              })
+            )
+          ),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 8, marginBottom: 12 } },
+            [
+              { k: 'ov', label: 'Overall ratio', val: gr.overallRatio.toFixed(2) + ':1', sub: 'G_gear \u00D7 G_final', col: _w44Theme.text },
+              { k: 'wtq', label: 'Wheel torque \u03C4_wheel', val: gr.wheelTorqueNm.toFixed(0) + ' N\u00B7m', sub: '\u03B7 = ' + Math.round(gr.efficiency * 100) + '%', col: _w44Theme.accent },
+              { k: 'wrpm', label: 'Wheel RPM', val: gr.wheelRpm.toFixed(1) + ' RPM', sub: '~' + gr.roadSpeedMph.toFixed(1) + ' mph', col: _w44Theme.info },
+              { k: 'peng', label: 'Engine power', val: gr.enginePowerKw.toFixed(1) + ' kW', sub: gr.enginePowerHp.toFixed(1) + ' hp', col: _w44Theme.muted },
+              { k: 'pwh', label: 'Wheel power (\u03C4\u00B7\u03C9)', val: gr.wheelPowerKw.toFixed(1) + ' kW', sub: gr.wheelPowerHp.toFixed(1) + ' hp (conserved)', col: _w44Theme.good }
+            ].map(function (m) {
+              return h('div', { key: m.k, style: { padding: 9, borderRadius: 8, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.border } },
+                h('div', { style: { fontSize: 11, color: _w44Theme.muted, fontWeight: 700 } }, m.label),
+                h('div', { style: { fontSize: 16, fontWeight: 900, color: m.col, marginTop: 2 } }, m.val),
+                h('div', { style: { fontSize: 11, color: _w44Theme.muted, marginTop: 2 } }, m.sub)
+              );
+            })
+          ),
+          h('svg', {
+            viewBox: '0 0 ' + svgW + ' ' + svgH,
+            role: 'img',
+            'aria-label': tr('stem.autorepair.w44_gr_svg_aria', 'Constant-power wheel torque versus wheel RPM curve showing active gear ' + gr.gearRatio.toFixed(2) + ' to 1 producing ' + gr.wheelTorqueNm.toFixed(0) + ' newton meters at ' + gr.wheelRpm.toFixed(1) + ' wheel RPM with constant wheel power ' + gr.wheelPowerKw.toFixed(1) + ' kilowatts.'),
+            style: { width: '100%', height: 'auto', display: 'block', borderRadius: 8, background: _w44Theme.svgBg, border: '1px solid ' + _w44Theme.border, marginBottom: 12 }
+          },
+            h('text', { x: padL, y: 18, fill: _w44Theme.svgText, fontSize: 12, fontWeight: 800 }, 'Constant-Power Hyperbola: Wheel Torque (N\u00B7m) vs. Wheel RPM (P = ' + gr.wheelPowerKw.toFixed(1) + ' kW)'),
+            h('line', { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: _w44Theme.svgAxis, strokeWidth: 1.5 }),
+            h('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: _w44Theme.svgAxis, strokeWidth: 1.5 }),
+            h('polyline', { fill: 'none', stroke: _w44Theme.svgCurve, strokeWidth: 2.5, points: polyPts }),
+            gr.curve.map(function (pt, idx) {
+              return h('g', { key: idx },
+                h('circle', { cx: sx(pt.wheelRpm), cy: sy(pt.wheelTorqueNm), r: 4, fill: _w44Theme.svgCurve }),
+                h('text', { x: sx(pt.wheelRpm) + 5, y: sy(pt.wheelTorqueNm) - 5, fill: _w44Theme.svgAxis, fontSize: 9.5 }, pt.gearRatio.toFixed(2) + ':1')
+              );
+            }),
+            h('circle', { cx: sx(gr.wheelRpm), cy: sy(gr.wheelTorqueNm), r: 7, fill: _w44Theme.svgPoint, stroke: _w44Theme.svgBg, strokeWidth: 2 }),
+            h('text', { x: padL - 6, y: padT + 8, textAnchor: 'end', fill: _w44Theme.svgAxis, fontSize: 10 }, Math.round(maxTorque) + ' N\u00B7m'),
+            h('text', { x: padL - 6, y: padT + plotH, textAnchor: 'end', fill: _w44Theme.svgAxis, fontSize: 10 }, '0'),
+            h('text', { x: padL + plotW / 2, y: svgH - 10, textAnchor: 'middle', fill: _w44Theme.svgText, fontSize: 11, fontWeight: 700 }, 'Wheel Speed (RPM, max ' + Math.round(maxRpm) + ')')
+          ),
+          h('div', { className: 'sr-only', style: _w44SrOnlyStyle, 'data-ar-gr-sr-table': 'true' },
+            h('table', null,
+              h('caption', null, 'Gear-Ratio Torque vs. Wheel-Speed Tradeoff Table'),
+              h('thead', null, h('tr', null,
+                h('th', { scope: 'col' }, 'Gear ratio'),
+                h('th', { scope: 'col' }, 'Overall ratio'),
+                h('th', { scope: 'col' }, 'Wheel torque (N\u00B7m)'),
+                h('th', { scope: 'col' }, 'Wheel RPM'),
+                h('th', { scope: 'col' }, 'Road speed (mph)'),
+                h('th', { scope: 'col' }, 'Wheel power (kW)')
+              )),
+              h('tbody', null,
+                gr.curve.map(function (pt, idx) {
+                  return h('tr', { key: idx },
+                    h('td', null, pt.gearRatio.toFixed(2) + ':1'),
+                    h('td', null, pt.overallRatio.toFixed(2) + ':1'),
+                    h('td', null, pt.wheelTorqueNm.toFixed(1)),
+                    h('td', null, pt.wheelRpm.toFixed(1)),
+                    h('td', null, pt.roadSpeedMph.toFixed(1)),
+                    h('td', null, pt.wheelPowerKw.toFixed(2))
+                  );
+                })
+              )
+            )
+          ),
+          h('div', {
+            'data-ar-gr-forecast': 'true',
+            style: { padding: 12, borderRadius: 10, background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.borderStrong }
+          },
+            h('h3', { style: { margin: '0 0 6px', fontSize: 14, fontWeight: 800, color: _w44Theme.text } },
+              tr('stem.autorepair.w44_gr_fc_title', 'Forecast-before-Reveal: Downshift Horsepower Conservation (+15 XP)')),
+            h('p', { style: { margin: '0 0 8px', fontSize: 12.5, color: _w44Theme.text, lineHeight: 1.5 } }, AR_GEAR_RATIO_FORECAST.prompt),
+            h('div', { role: 'group', 'aria-label': tr('stem.autorepair.w44_gr_fc_choices', 'Gear-ratio forecast choices'), style: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 } },
+              AR_GEAR_RATIO_FORECAST.choices.map(function (c) {
+                var sel = picked === c.id;
+                return h('button', {
+                  key: c.id, type: 'button', 'data-ar-focusable': true, 'data-ar-gr-choice': c.id,
+                  'aria-pressed': sel ? 'true' : 'false',
+                  onClick: function () { setGr({ forecastChoice: c.id }); },
+                  style: {
+                    textAlign: 'left', padding: '8px 10px', borderRadius: 8, fontSize: 12.5, cursor: 'pointer',
+                    background: sel ? _w44Theme.accent : _w44Theme.cardBg,
+                    color: sel ? _w44Theme.onAccent : _w44Theme.text,
+                    border: '1px solid ' + (sel ? _w44Theme.accent : _w44Theme.border),
+                    fontWeight: sel ? 800 : 600
+                  }
+                }, c.label);
+              })
+            ),
+            h('button', {
+              type: 'button', 'data-ar-focusable': true, 'data-ar-gr-reveal': 'true',
+              disabled: !picked,
+              onClick: revealGrForecast,
+              style: {
+                padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 800,
+                cursor: picked ? 'pointer' : 'not-allowed', opacity: picked ? 1 : 0.6,
+                background: _w44Theme.accent, color: _w44Theme.onAccent, border: '1px solid ' + _w44Theme.accent
+              }
+            }, revealed ? tr('stem.autorepair.w44_gr_recheck', 'Re-check forecast') : tr('stem.autorepair.w44_gr_commit', 'Commit forecast & reveal readout')),
+            revealed && h('div', {
+              'data-ar-gr-whynot': 'true',
+              role: 'status', 'aria-live': 'polite',
+              style: {
+                marginTop: 10, padding: 10, borderRadius: 8,
+                background: _w44Theme.cardBg,
+                border: '2px solid ' + (picked === AR_GEAR_RATIO_FORECAST.correctId ? _w44Theme.good : _w44Theme.warn)
+              }
+            },
+              h('div', { style: { fontWeight: 800, fontSize: 13, color: picked === AR_GEAR_RATIO_FORECAST.correctId ? _w44Theme.good : _w44Theme.warn, marginBottom: 4 } },
+                picked === AR_GEAR_RATIO_FORECAST.correctId
+                  ? (xpAwarded ? 'Correct forecast! (+15 XP unlocked)' : 'Correct forecast!')
+                  : 'Compare your forecast with power conservation (0 XP on wrong first reveal)'),
+              h('p', { style: { margin: 0, fontSize: 12.5, color: _w44Theme.text, lineHeight: 1.55 } }, AR_GEAR_RATIO_FORECAST.whyNot)
+            )
+          )
+        );
+      }
+
+      function renderOfflineCteCoach(contextView) {
+        var q = typeof d.arCoachQuestion === 'string' ? d.arCoachQuestion : '';
+        var ans = (d.arCoachAnswer && typeof d.arCoachAnswer === 'object' && !Array.isArray(d.arCoachAnswer)) ? d.arCoachAnswer : null;
+        var vdState = (d.w44VoltageDrop && typeof d.w44VoltageDrop === 'object' && !Array.isArray(d.w44VoltageDrop)) ? d.w44VoltageDrop : {};
+        var grState = (d.w44GearRatio && typeof d.w44GearRatio === 'object' && !Array.isArray(d.w44GearRatio)) ? d.w44GearRatio : {};
+        var snapshot = _arSafeAssignPlain(vdState, grState);
+        var inputId = 'ar-offline-coach-input-' + contextView;
+
+        function submitCoach(questionText) {
+          var cleanQ = String(questionText == null ? q : questionText);
+          var cRes = screenArInput('coachQuestion', cleanQ);
+          if (cRes && cRes.crisis) {
+            updMulti({ arCoachQuestion: cleanQ, arCoachAnswer: null });
+            return;
+          }
+          var reply = evaluateAutoRepairCoach(cleanQ, snapshot);
+          updMulti({ arCoachQuestion: cleanQ, arCoachAnswer: reply });
+          arAnnounce(reply.title);
+        }
+
+        return h('section', {
+          'data-ar-offline-coach': contextView,
+          'aria-labelledby': 'ar-w44-coach-heading-' + contextView,
+          style: {
+            marginTop: 16, padding: 16, borderRadius: 12,
+            background: _w44Theme.cardBg, border: '1px solid ' + _w44Theme.border, color: _w44Theme.text
+          }
+        },
+          h('h2', { id: 'ar-w44-coach-heading-' + contextView, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: _w44Theme.text } },
+            tr('stem.autorepair.w44_coach_title', '🧰 Deterministic Offline CTE Diagnostics Coach (0 AI calls)')),
+          h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _w44Theme.muted, lineHeight: 1.5 } },
+            tr('stem.autorepair.w44_coach_desc', 'Ask about voltage drop, corroded grounds, gear ratios, horsepower conservation, or OBD-II verification. Runs 100% locally with zero external calls.')),
+          h('div', { role: 'group', 'aria-label': tr('stem.autorepair.w44_coach_topics', 'Quick diagnostic coach topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+            [
+              { id: 'vd', label: 'Voltage drop & corrosion', prompt: 'Why does a corroded ground reduce current and create a voltage drop?' },
+              { id: 'gr', label: 'Gear ratio & horsepower', prompt: 'Does 1st gear create extra horsepower or conserve power?' },
+              { id: 'obd', label: 'OBD-II & cranking diagnosis', prompt: 'How should I verify an OBD-II code or slow crank before replacing parts?' }
+            ].map(function (chip) {
+              return h('button', {
+                key: chip.id, type: 'button', 'data-ar-focusable': true, 'data-ar-coach-topic': chip.id,
+                onClick: function () { submitCoach(chip.prompt); },
+                style: {
+                  padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                  background: _w44Theme.cardAlt, color: _w44Theme.text, border: '1px solid ' + _w44Theme.border
+                }
+              }, chip.label);
+            })
+          ),
+          h('form', {
+            onSubmit: function (e) { e.preventDefault(); submitCoach(q); },
+            style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }
+          },
+            h('label', { htmlFor: inputId, className: 'sr-only', style: _w44SrOnlyStyle },
+              tr('stem.autorepair.w44_coach_input_lbl', 'Ask the offline automotive diagnostics coach')),
+            h('input', {
+              id: inputId, type: 'text', maxLength: 300, value: q,
+              placeholder: tr('stem.autorepair.w44_coach_ph', 'Ask about voltage drop, gear ratios, or OBD-II verification...'),
+              'aria-label': tr('stem.autorepair.w44_coach_input_aria', 'Ask the offline automotive diagnostics coach'),
+              onChange: function (e) { upd('arCoachQuestion', e.target.value); },
+              onBlur: function (e) { screenArInput('coachQuestion', e.target.value); },
+              style: {
+                flex: '1 1 240px', minHeight: 40, padding: '8px 10px', borderRadius: 8, fontSize: 13,
+                background: _w44Theme.cardAlt, color: _w44Theme.text, border: '1px solid ' + _w44Theme.border
+              }
+            }),
+            h('button', {
+              type: 'submit', 'data-ar-focusable': true, 'data-ar-coach-submit': 'true',
+              style: {
+                minHeight: 40, padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: 'pointer',
+                background: _w44Theme.accent, color: _w44Theme.onAccent, border: '1px solid ' + _w44Theme.accent
+              }
+            }, tr('stem.autorepair.w44_coach_ask', 'Get diagnostic steps'))
+          ),
+          ans && Array.isArray(ans.steps) && h('div', {
+            'data-ar-coach-reply': ans.topic || 'general',
+            role: 'region',
+            'aria-label': tr('stem.autorepair.w44_coach_reply_aria', 'Offline diagnostics coach guidance'),
+            style: {
+              marginTop: 10, padding: 12, borderRadius: 8,
+              background: _w44Theme.cardAlt, border: '1px solid ' + _w44Theme.borderStrong
+            }
+          },
+            h('h3', { style: { margin: '0 0 6px', fontSize: 13.5, fontWeight: 800, color: _w44Theme.accent } }, ans.title),
+            h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12.5, color: _w44Theme.text, lineHeight: 1.55 } },
+              ans.steps.map(function (st, idx) { return h('li', { key: idx, style: { marginBottom: 4 } }, st); })
+            )
+          )
+        );
+      }
+
+      // ─────────────────────────────────────────
       // VIEW ROUTER
       // ─────────────────────────────────────────
       // ★ ONE GROUND FOR EVERY VIEW. stem_lab renders each tool on a WHITE
@@ -24152,7 +25551,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }[state];
           var H = ctx.React.createElement;
           return H('div', { style: { padding: 20, maxWidth: 900, margin: '0 auto' } },
-            H('button', { onClick: function() { setView('menu'); }, style: { padding: '6px 12px', background: '#e0f2fe', color: '#0369a1', border: '1px solid #93c5fd', borderRadius: 6, fontSize: 11, cursor: 'pointer', marginBottom: 12 } }, '← Menu'),
+            H('button', { type: 'button', onClick: function() { setView('menu'); }, style: { padding: '6px 12px', background: '#e0f2fe', color: '#0369a1', border: '1px solid #93c5fd', borderRadius: 6, fontSize: 11, cursor: 'pointer', marginBottom: 12 } }, '← Menu'),
             H('div', { style: { padding: 16, background: '#fff', border: '1px solid #cbd5e1', borderRadius: 10 } },
               H('h3', { style: { fontSize: 14, fontWeight: 800, color: '#0c4a6e', margin: '0 0 6px 0' } }, '⚙️ Engine timing discovery'),
               H('p', { style: { fontSize: 12, color: '#475569', marginBottom: 12 } }, 'Sliders for ignition advance, valve overlap, compression ratio. Discrete 4-state combustion outcome. No score, no reveal.'),
@@ -24168,23 +25567,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     H('label', { htmlFor: 'eh-' + s.k, style: { display: 'block', fontSize: 11, fontWeight: 'bold', color: '#475569', marginBottom: 4 } }, s.l + ': ', H('span', { style: { color: '#0c4a6e', fontFamily: 'monospace' } }, iq[s.k])),
                     H('input', { id: 'eh-' + s.k, type: 'range', min: s.mn, max: s.mx, step: s.st, value: iq[s.k],
                       onChange: function(e) { var p = {}; p[s.k] = parseFloat(e.target.value); setIQ(p); },
-                      style: { width: '100%' }, 'aria-label': s.l }));
+                      style: { width: '100%' }, 'aria-label': s.l, 'aria-valuetext': String(iq[s.k]) }));
                 })
               ),
               H('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 } },
-                H('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ a: iq.advance, o: iq.overlap, c: iq.compression, st: state }]).slice(-8) }); }, style: { padding: '4px 10px', background: '#e2e8f0', color: '#475569', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, '📋 Log'),
-                H('button', { onClick: function() { setIQ({ advance: 20, overlap: 30, compression: 10, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { padding: '4px 10px', background: '#fff', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 11, cursor: 'pointer' } }, '↺ Reset')
+                H('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ a: iq.advance, o: iq.overlap, c: iq.compression, st: state }]).slice(-8) }); }, style: { padding: '4px 10px', background: '#e2e8f0', color: '#475569', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, '📋 Log'),
+                H('button', { type: 'button', onClick: function() { setIQ({ advance: 20, overlap: 30, compression: 10, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { padding: '4px 10px', background: '#fff', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 11, cursor: 'pointer' } }, '↺ Reset')
               ),
-              H('textarea', { value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, 'aria-label': __alloT('stem.autorepair.hypothesis_input', 'Engine timing hypothesis'), placeholder: __alloT('stem.autorepair.hypothesis_what_combination_triggers_k', 'Hypothesis: What combination triggers knock?'),
+              H('textarea', { value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, onBlur: function(e) { screenArInput('engineHuntHypothesis', e.target.value); }, 'aria-label': __alloT('stem.autorepair.hypothesis_input', 'Engine timing hypothesis'), placeholder: __alloT('stem.autorepair.hypothesis_what_combination_triggers_k', 'Hypothesis: What combination triggers knock?'),
                 style: { width: '100%', minHeight: 50, padding: 6, border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 12, fontFamily: 'monospace', marginBottom: 8 }, rows: 2 }),
-              !iq.stuckRevealed && H('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '4px 10px', background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', borderRadius: 4, fontSize: 11, fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 } }, '🤔 Stuck — show open prompts'),
+              !iq.stuckRevealed && H('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '4px 10px', background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', borderRadius: 4, fontSize: 11, fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 } }, '🤔 Stuck — show open prompts'),
               iq.stuckRevealed && H('div', { style: { padding: 10, background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 4, fontSize: 11, color: '#475569', marginBottom: 8 } },
                 H('ul', { style: { margin: 0, paddingLeft: 18 } },
                   H('li', null, 'High-performance race engines use 12:1 compression + premium fuel. Why?'),
                   H('li', null, 'What does valve overlap do at idle vs at redline?'))),
               H('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 'bold', color: '#059669', cursor: 'pointer' } },
                 H('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); } }), 'I understand — explain in own words'),
-              iq.understood && H('textarea', { value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, 'aria-label': __alloT('stem.autorepair.explanation_input', 'Engine timing explanation'), placeholder: __alloT('stem.autorepair.explain_why_timing_must_match_compress', 'Explain why timing must match compression and fuel.'),
+              iq.understood && H('textarea', { value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, onBlur: function(e) { screenArInput('engineHuntExplanation', e.target.value); }, 'aria-label': __alloT('stem.autorepair.explanation_input', 'Engine timing explanation'), placeholder: __alloT('stem.autorepair.explain_why_timing_must_match_compress', 'Explain why timing must match compression and fuel.'),
                 style: { width: '100%', minHeight: 60, padding: 6, border: '1px solid #86efac', borderRadius: 4, fontSize: 12, fontFamily: 'monospace', marginTop: 6 }, rows: 3 }),
               H('div', { style: { marginTop: 8, fontSize: 10, fontStyle: 'italic', color: '#64748b' } }, 'Design note: discrete 4-state combustion marker; no horsepower score; no reveal — by design.')
             )
@@ -24194,7 +25593,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         default:           return renderMenu();
       }
       })();
-      return h('div', { 'data-autorepair-root': 'true', style: { background: T.bg, color: T.text, borderRadius: 14 } }, __arView);
+      return h('div', { 'data-autorepair-root': 'true', style: { background: T.bg, color: T.text, borderRadius: 14 } },
+        h(arLifecycleGuardComponent(React), {
+          activeProfileId: activeProfileId,
+          liveInputs: liveCrisisInputs,
+          blurScreen: d._w44BlurScreen || null,
+          isDark: isDark,
+          isContrast: isContrast,
+          onSafetyFlag: onSafetyFlagFn,
+          stopTTS: stopTTSFn,
+          onResetProfile: resetArProfileDrafts,
+          onClearBlurScreen: clearArBlurScreen
+        }),
+        __arView
+      );
       } catch(e) {
         console.error('[AutoRepair] render error', e);
         return ctx.React.createElement('div', { style: { padding: 16, color: '#fde2e2', background: '#7f1d1d', borderRadius: 8 } },

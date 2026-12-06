@@ -203,7 +203,7 @@ test("workload quotas are explicit, bounded, and hierarchical", () => {
   config.vars.MAX_ACTIVE_JOBS_PER_INSTITUTION = "1";
   assert.deepEqual(validatePilotConfig(config, raw), []);
 
-  for (const invalidMaxInstances of [undefined, "2", 0, -1, 3]) {
+  for (const invalidMaxInstances of [undefined, "2", 0, -1, 4]) {
     const isolated = configuredTemplate();
     isolated.config.containers[0].max_instances = invalidMaxInstances;
     assert.ok(

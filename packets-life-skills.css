@@ -64,6 +64,92 @@
   .starter-card, .paper-ls-fold > summary::before { transition: none; }
 }
 
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+html[data-theme="warm"] .paper-ls-fold,
+html[data-reading-theme="warm"] .paper-ls-fold,
+html[data-theme="sepia"] .paper-ls-fold,
+html[data-reading-theme="sepia"] .paper-ls-fold,
+html[data-theme="dim"] .paper-ls-fold,
+html[data-reading-theme="dim"] .paper-ls-fold,
+html[data-theme="dark"] .paper-ls-fold,
+html[data-reading-theme="dark"] .paper-ls-fold,
+html[class~="theme-dark"] .paper-ls-fold,
+html[data-theme="warm"] .paper-ls-sheet,
+html[data-reading-theme="warm"] .paper-ls-sheet,
+html[data-theme="sepia"] .paper-ls-sheet,
+html[data-reading-theme="sepia"] .paper-ls-sheet,
+html[data-theme="dim"] .paper-ls-sheet,
+html[data-reading-theme="dim"] .paper-ls-sheet,
+html[data-theme="dark"] .paper-ls-sheet,
+html[data-reading-theme="dark"] .paper-ls-sheet,
+html[class~="theme-dark"] .paper-ls-sheet {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] .starter-tag,
+html[data-reading-theme="dark"] .starter-tag,
+html[class~="theme-dark"] .starter-tag {
+  background: var(--bg);
+  color: var(--accent);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="contrast"] .filter-row .btn[aria-pressed="true"],
+html[data-reading-theme="highContrast"] .filter-row .btn[aria-pressed="true"],
+html[class~="theme-contrast"] .filter-row .btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+html[data-theme="contrast"] .starter-card[aria-pressed="true"],
+html[data-reading-theme="highContrast"] .starter-card[aria-pressed="true"],
+html[class~="theme-contrast"] .starter-card[aria-pressed="true"] {
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+html[data-theme="contrast"] .starter-card:hover,
+html[data-reading-theme="highContrast"] .starter-card:hover,
+html[class~="theme-contrast"] .starter-card:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+html[data-theme="contrast"] .starter-tag,
+html[data-reading-theme="highContrast"] .starter-tag,
+html[class~="theme-contrast"] .starter-tag,
+html[data-theme="contrast"] .paper-ls-table th,
+html[data-reading-theme="highContrast"] .paper-ls-table th,
+html[class~="theme-contrast"] .paper-ls-table th,
+html[data-theme="contrast"] .paper-ls-sign,
+html[data-reading-theme="highContrast"] .paper-ls-sign,
+html[class~="theme-contrast"] .paper-ls-sign {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  .filter-row .btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .starter-card[aria-pressed="true"] {
+    border: 3px solid var(--accent);
+    box-shadow: none;
+  }
+  .starter-card, .paper-ls-fold, .paper-ls-sheet, .paper-ls-card, .paper-ls-table th, .paper-ls-table td, .paper-ls-box, .paper-ls-sign, .paper-ls-bank {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+}
+
 @media (forced-colors: active) {
   .starter-card[aria-pressed="true"],
   .filter-row .btn[aria-pressed="true"] { border: 2px solid Highlight; }

@@ -44,7 +44,12 @@ This consolidated Markdown edition is generated for repository browsing, review,
 
 AlloFlow is most useful when it helps you remove a specific barrier without changing the learning goal. Begin with one lesson you already teach, one trustworthy source, and one decision about what students need in order to participate. The platform can help create options; the teacher remains responsible for the content, rigor, accessibility, and way it is used.
 
-For a first attempt, use **Guided Mode** and make one strong resource rather than exploring every tool. The process below usually fits into a planning period once you have your source ready.
+For a first attempt, pick whichever front door fits your goal today:
+
+- **Offline Packets (no AI, no account):** Open **Quick Practice & Checks** (`packets.html`) to run an offline Adaptive Sound Skills Check, Adaptive Word Reading Check, 1-minute literacy CBM fluency sheet, or practice packet in a few minutes. Nothing leaves the room.
+- **Lesson Map (default for teachers):** From the Launch Pad, choose **Teacher** to open **Lesson Map**. Click **See a finished lesson (no AI needed)** to preview a complete connected lesson right away, or start with one passage you already teach and add supports step by step. (Full Workspace and legacy Guided Mode remain available under **More** anytime.)
+
+The process below usually fits into a planning period once you have your source ready.
 
 ### Choose the right entry route
 
@@ -58,10 +63,11 @@ The complete-workspace card is labeled **Full AlloFlow** in the Launch Pad. Some
 
 | Entry route | Use it when | Good first task |
 | --- | --- | --- |
-| **Guided Mode** | You want a recommended sequence with prompts and checkpoints. | Prepare and deliver one differentiated lesson package. |
-| **Full AlloFlow** | You already know the workspace or need to move among several tools. | Revise an existing project or build a custom workflow. |
-| **Learning Tools** | You want to open a focused student-facing experience. | Explore a reading, writing, STEM, research, or SEL activity. |
-| **Educator Tools** | You need a teacher, specialist, accessibility, reporting, or leadership workflow. | Review evidence, improve a document, or prepare professional materials. |
+| **Offline Packets** | You want a 3–5 minute informal check or practice file with **no AI and no account**. | Run an Adaptive Sound Skills Check, Word Reading Check, or 1-minute CBM fluency sheet. |
+| **Lesson Map (Teacher default)** | You want a clear 4-step path from one lesson passage to linked reading supports, vocabulary, checks, and live QR sharing. | Click **See a finished lesson** first, or load one passage and build 2–3 connected supports. |
+| **Full AlloFlow** | You already know the workspace or need to move freely among all tools. | Revise an existing project or build a custom workflow. |
+| **Learning Tools / Student** | You want to open a focused student-facing experience. | Explore a reading, writing, STEM, research, or SEL activity. |
+| **Educator Tools** | You need a specialist, accessibility, reporting, or leadership workflow. | Review evidence, remediate a document, or prepare professional materials. |
 
 If the teacher role is protected in your deployment, use the school-provided access method. Do not share a teacher access code with students. You can change routes later, so the first choice is not permanent.
 
@@ -100,9 +106,9 @@ A practical habit. Build the lesson at least a day ahead, then reopen it cold th
 
 ### A first lesson in about fifteen minutes
 
-#### 1. Open Guided Mode
+#### 1. Open Lesson Map (or start from Offline Packets)
 
-From the Launch Pad, choose **Guided Mode**, then select the teacher role if prompted. Guided Mode organizes the work into a focused path that includes **Source Material**, **Assignment Directions & Goals**, **Preview/Package/Deliver**, and **Review/Finish**. Your deployment may offer additional optional steps.
+From the Launch Pad, choose **Teacher** to open **Lesson Map** (the default teacher path). Choose **See a finished lesson (no AI needed)** to inspect a complete Photosynthesis pack with built-in supports, or pick one of the three starting cards: **Build a Connected Lesson**, **Quick Single Tool**, or **Take-Home & Offline Packets**. You can switch to **Full Workspace** anytime from **More**.
 
 ![The welcome screen headed "Welcome to AlloFlow" asking how you will be using the app today, with four role cards: Student, Teacher, Parent, and Independent Learner. A language selector sits at the top right, and an Enable Voice Access button below the cards notes that voice access is optional and that touch, pointer, and keyboard remain available.](docs/teacher-guide/assets/screenshots/02-role-selection.png)
 

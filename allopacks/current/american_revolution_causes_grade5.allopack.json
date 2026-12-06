@@ -55,7 +55,19 @@
       "canonicalPath": "allopacks/current/american_revolution_causes_grade5.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "NCSS C3 Framework for Social Studies State Standards",
+        "url": "https://www.socialstudies.org/standards/c3",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "National Archives: America’s Founding Documents",
+        "url": "https://www.archives.gov/founding-docs",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Causes of the American Revolution",
   "history": [

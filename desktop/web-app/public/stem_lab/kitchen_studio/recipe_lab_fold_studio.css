@@ -34,3 +34,42 @@
 @media(max-width:420px){.fold-studio-heading{padding:14px 12px 0}.fold-studio-stage{padding:5px 7px 0}.fold-studio-heading h4{font-size:17px}.fold-studio-sequence{margin:10px 12px;gap:4px}.fold-studio-sequence li{font-size:11px;padding:8px 5px}.fold-studio-controls{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px}.fold-studio-readings{margin:12px;gap:7px}.fold-studio-readings>div{padding:10px 8px}.fold-studio-readings dd{font-size:20px}.mix-panel .fold-studio-help,.mix-panel .fold-studio-instruction{margin:12px}.mix-panel .fold-studio-note{margin:0 12px 12px}.fold-studio-observation,.mix-panel .fold-studio-learning{padding:12px}}
 @media(prefers-reduced-motion:reduce){.fold-studio *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.fold-studio,.fold-studio-readings>div,.fold-studio-sequence li,.fold-studio-observation{border-color:CanvasText;background:Canvas;color:CanvasText}.fold-studio #mixSvg{forced-color-adjust:none;outline-color:Highlight}.fold-studio-sequence li[aria-current=step]{background:Highlight;color:HighlightText;border-color:Highlight}.fold-studio button{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}.fold-studio button:disabled{border-color:GrayText;color:GrayText}.mix-panel .fold-studio-instruction{border-color:Highlight;color:CanvasText;background:Canvas}.fold-studio button:focus-visible{outline-color:Highlight}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.fold-studio, .fold-studio-controls button, .fold-studio-observation button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.fold-studio-sequence li, .fold-studio-readings > div, .fold-studio-observation, .fold-studio-controls button:not(:disabled):hover, .fold-studio-observation button:not(:disabled):hover) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .fold-studio-sequence li[aria-current="step"] {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mix-panel .fold-studio-instruction {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.fold-studio-controls button:disabled, .fold-studio-observation button:disabled) {
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.fold-studio .fold-studio-eyebrow, .mix-panel .fold-studio-heading p, .mix-panel .fold-studio-help, .fold-studio-readings dt, .mix-panel .fold-studio-note, .mix-panel #foldStudioReceipt, .mix-panel .fold-studio-learning) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .fold-studio-readings dd {
+  color: var(--ink);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.fold-studio, .fold-studio-sequence li, .fold-studio-readings > div, .fold-studio-controls button, .fold-studio-observation button) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .fold-studio, .fold-studio-sequence li, .fold-studio-readings > div { border-width: 2px; }
+}

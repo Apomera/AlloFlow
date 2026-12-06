@@ -30,7 +30,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+    color-scheme: dark;
     --ink: #f1f5f9;
     --text: #dbe4f0;
     --muted: #a8b6cc;
@@ -52,6 +53,153 @@
     --aac-descriptor: #78b7ff;
     --aac-social: #ff85bc;
     --aac-question: #c79bff;
+  }
+}
+
+:root[data-theme="light"], :root[data-reading-theme="default"] {
+  color-scheme: light;
+  --ink: #0f172a;
+  --text: #1e293b;
+  --muted: #475569;
+  --line: #d7dee8;
+  --line-strong: #64748b;
+  --bg: #f7faf9;
+  --surface: #ffffff;
+  --accent: #3730a3;
+  --accent-dark: #2a2580;
+  --accent-soft: #eef0fb;
+  --on-accent: #ffffff;
+  --note: #f1f5f9;
+  --bar-bg: #0f172a;
+  --bar-ink: #ffffff;
+  --scroll-shadow: rgba(20, 24, 60, 0.22);
+}
+
+:root[data-theme="warm"], :root[data-reading-theme="warm"] {
+  color-scheme: light;
+  --ink: #432714;
+  --text: #432714;
+  --muted: #5c381c;
+  --line: #d4b895;
+  --line-strong: #9a7449;
+  --bg: #fdf6ec;
+  --surface: #fffaf5;
+  --accent: #7c2d12;
+  --accent-dark: #5c1d0c;
+  --accent-soft: #f7ebd9;
+  --on-accent: #ffffff;
+  --note: #f7ebd9;
+  --bar-bg: #432714;
+  --bar-ink: #ffffff;
+  --scroll-shadow: rgba(67, 39, 20, 0.16);
+}
+
+:root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+  color-scheme: light;
+  --ink: #2a1f13;
+  --text: #2a1f13;
+  --muted: #523d28;
+  --line: #c9b593;
+  --line-strong: #8c7350;
+  --bg: #f4ecd8;
+  --surface: #fffaf2;
+  --accent: #5c2d0c;
+  --accent-dark: #431e08;
+  --accent-soft: #ebe0c6;
+  --on-accent: #ffffff;
+  --note: #ebe0c6;
+  --bar-bg: #2a1f13;
+  --bar-ink: #ffffff;
+  --scroll-shadow: rgba(42, 31, 19, 0.16);
+}
+
+:root[data-theme="dim"], :root[data-reading-theme="dim"] {
+  color-scheme: light;
+  --ink: #000000;
+  --text: #000000;
+  --muted: #1e293b;
+  --line: #8a97a8;
+  --line-strong: #475569;
+  --bg: #cfd5dc;
+  --surface: #d7dbe0;
+  --accent: #1e3a8a;
+  --accent-dark: #172554;
+  --accent-soft: #c2c9d1;
+  --on-accent: #ffffff;
+  --note: #c2c9d1;
+  --bar-bg: #1e293b;
+  --bar-ink: #ffffff;
+  --scroll-shadow: rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+  color-scheme: dark;
+  --ink: #f1f5f9;
+  --text: #dbe4f0;
+  --muted: #a8b6cc;
+  --line: #293855;
+  --line-strong: #7386a3;
+  --bg: #0b1120;
+  --surface: #131c31;
+  --accent: #93a3fc;
+  --accent-dark: #b4c0fe;
+  --accent-soft: #1c254d;
+  --on-accent: #0b1120;
+  --note: #1a2540;
+  --bar-bg: #070c18;
+  --bar-ink: #f8fafc;
+  --scroll-shadow: rgba(0, 0, 0, 0.55);
+  --aac-pronoun: #ffd84d;
+  --aac-verb: #5ae38a;
+  --aac-noun: #ff9e4a;
+  --aac-descriptor: #78b7ff;
+  --aac-social: #ff85bc;
+  --aac-question: #c79bff;
+}
+
+:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+  color-scheme: dark;
+  --ink: #ffffff;
+  --text: #ffffff;
+  --muted: #ffffff;
+  --line: #fbbf24;
+  --line-strong: #fbbf24;
+  --bg: #000000;
+  --surface: #000000;
+  --accent: #ffff00;
+  --accent-dark: #fde047;
+  --accent-soft: #000000;
+  --on-accent: #000000;
+  --note: #000000;
+  --bar-bg: #000000;
+  --bar-ink: #ffffff;
+  --scroll-shadow: transparent;
+  --aac-pronoun: #ffff00;
+  --aac-verb: #00ff66;
+  --aac-noun: #fbbf24;
+  --aac-descriptor: #00ffff;
+  --aac-social: #ff85bc;
+  --aac-question: #ffff00;
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+    color-scheme: dark;
+    --ink: #ffffff;
+    --text: #ffffff;
+    --muted: #ffffff;
+    --line: #fbbf24;
+    --line-strong: #fbbf24;
+    --bg: #000000;
+    --surface: #000000;
+    --accent: #ffff00;
+    --accent-dark: #fde047;
+    --accent-soft: #000000;
+    --on-accent: #000000;
+    --note: #000000;
+    --bar-bg: #000000;
+    --bar-ink: #ffffff;
+    --scroll-shadow: transparent;
   }
 }
 
@@ -341,16 +489,17 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .aside-note { margin-top: 1.5rem; font-size: 0.9375rem; color: var(--muted); max-width: 44rem; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.55rem 1.3rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font-weight: 600; line-height: 1.25; text-decoration: none; cursor: pointer; }
-.btn:hover { border-color: var(--ink); color: var(--ink); }
+.btn:not(:disabled):hover { border-color: var(--ink); color: var(--ink); }
 /* 2026-11-23: a button that is off looks off on every page (it looked live on Collect by sealed QR and on math fact practice). */
 .btn:disabled, button:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn:disabled:hover { border-color: var(--line-strong); color: var(--ink); }
 @media (forced-colors: active) { .btn:disabled, button:disabled { color: GrayText; border-color: GrayText; opacity: 1; } }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }
+.btn-primary:not(:disabled):hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }
+.btn-primary:disabled:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn-small { min-height: 2.75rem; padding: 0.35rem 0.9rem; font-size: 0.9375rem; }
 .btn-text { border-color: transparent; background: none; padding-left: 0.25rem; padding-right: 0.25rem; color: var(--accent); text-decoration: underline; text-underline-offset: 0.18em; }
-.btn-text:hover { border-color: transparent; color: var(--accent-dark); }
+.btn-text:not(:disabled):hover { border-color: transparent; color: var(--accent-dark); }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .actions .push { margin-left: auto; }
@@ -463,7 +612,7 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .try-peek, .try-tab { display: none; }
 .try-present .try-top { position: fixed; top: 0; left: 0; right: 0; z-index: 30; transform: translateY(calc(-100% - 2px)); transition: transform 0.18s ease 0.4s; }
 .try-present .try-top:hover, .try-present .try-peek:hover + .try-top, .try-present.try-open .try-top { transform: none; transition-delay: 0s; box-shadow: 0 2px 12px rgb(15 23 42 / 0.3); }
-.try-present .try-top:has(:focus-visible) { transform: none; transition-delay: 0s; box-shadow: 0 2px 12px rgb(15 23 42 / 0.3); }
+.try-present .try-top:has(:focus-visible:not(.try-tab)) { transform: none; transition-delay: 0s; box-shadow: 0 2px 12px rgb(15 23 42 / 0.3); }
 @supports not selector(:has(*)) { .try-present .try-top:focus-within { transform: none; transition-delay: 0s; } }
 .try-present .try-peek { display: block; position: fixed; top: 0; left: 0; right: 0; height: 0.5rem; z-index: 29; }
 .try-present .try-tab { display: flex; position: absolute; top: calc(100% + 2px); right: clamp(1rem, 4vw, 2rem); min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.65rem; gap: 0.3rem; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-top: 0; border-radius: 0 0 8px 8px; background: var(--bar-bg); color: var(--bar-ink); font-size: 0.8125rem; font-weight: 600; opacity: 0.85; cursor: pointer; }
@@ -548,11 +697,11 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 
 @media print {
   .top-menu, .skip, .proof, .try-top { display: none !important; }
-  :root {
+  :root, :root[data-theme], :root[data-reading-theme], html.dark, html.theme-dark, html.theme-contrast {
     color-scheme: light;
     --ink: #000000;
     --text: #000000;
-    --muted: #333333;
+    --muted: #000000;
     --line: #999999;
     --line-strong: #000000;
     --bg: #ffffff;

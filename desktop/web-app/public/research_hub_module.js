@@ -1879,26 +1879,62 @@ var require_tmp_research_hub_entry = __commonJS({
       }
       function copyResearchText(text) {
         var payload = String(text == null ? "" : text);
+        var execFallback = function() {
+          var ta = null;
+          var prev = typeof document !== "undefined" ? document.activeElement : null;
+          try {
+            if (typeof document === "undefined" || !document.body) return false;
+            ta = document.createElement("textarea");
+            ta.value = payload;
+            ta.readOnly = true;
+            ta.setAttribute("aria-hidden", "true");
+            ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0;";
+            document.body.appendChild(ta);
+            ta.select();
+            return !!document.execCommand("copy");
+          } catch (_) {
+            return false;
+          } finally {
+            if (ta) {
+              try {
+                ta.value = "";
+                ta.remove();
+              } catch (_) {
+              }
+            }
+            if (prev && typeof prev.focus === "function") {
+              try {
+                prev.focus();
+              } catch (_) {
+              }
+            }
+          }
+        };
+        var tryNativeOrExec = function() {
+          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            return navigator.clipboard.writeText(payload).then(function() {
+              return true;
+            }).catch(function() {
+              return execFallback();
+            });
+          }
+          return Promise.resolve(execFallback());
+        };
         if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
           try {
             var r = window.alloCopyText(payload);
-            if (r && typeof r.then === "function") return r.then(function(ok) {
-              return ok !== false;
-            }).catch(function() {
-              return false;
-            });
-            return Promise.resolve(r !== false);
+            if (r && typeof r.then === "function") {
+              return r.then(function(ok) {
+                return ok !== false ? true : tryNativeOrExec();
+              }).catch(function() {
+                return tryNativeOrExec();
+              });
+            }
+            if (r !== false) return Promise.resolve(true);
           } catch (_) {
           }
         }
-        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          return navigator.clipboard.writeText(payload).then(function() {
-            return true;
-          }).catch(function() {
-            return false;
-          });
-        }
-        return Promise.resolve(false);
+        return tryNativeOrExec();
       }
       function EvidenceGraphView(props) {
         var bt = useResearchBionic();
@@ -1969,7 +2005,7 @@ var require_tmp_research_hub_entry = __commonJS({
           }, style: { minHeight: "44px", border: 0, borderRadius: "8px", background: draft.evidenceId && String(draft.warrant || "").trim().length >= 4 ? "#1d4ed8" : "#e2e8f0", color: draft.evidenceId && String(draft.warrant || "").trim().length >= 4 ? "#fff" : "#334155", fontSize: "13px", fontWeight: 900 } }, draft.edgeId ? _alloE2T("research_hub.ui.save_revised_relationship", "Save revised relationship") : _alloE2T("research_hub.ui.add_relationship", "Add relationship")))));
         })) : /* @__PURE__ */ React.createElement("div", { className: "rh-subcard", role: "status", style: { padding: "10px", borderRadius: "8px", background: "#f8fafc", color: "#475569", fontSize: "13px", lineHeight: 1.5 } }, _alloE2T("research_hub.ui.create_a_claim_design_claim_or", "Create a claim, design claim, or humanities position to begin the evidence workbench. No rigor status is assigned until a claim exists.")), actionCount || reviewCount ? /* @__PURE__ */ React.createElement("div", { className: "rh-callout", role: "status", style: { marginTop: "11px", padding: "10px", borderRadius: "8px", background: actionCount ? "#fef2f2" : "#fffbeb", color: actionCount ? "#991b1b" : "#92400e", fontSize: "13px", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, actionCount, " ", _alloE2T("research_hub.ui.action", "action \xB7"), " ", reviewCount, " ", _alloE2T("research_hub.ui.review", "review")), unlinkedCount ? " \xB7 " + unlinkedCount + (" " + _alloE2T("research_hub.ui.recorded_evidence_item_s_are_not", "recorded evidence item(s) are not connected to an argument.")) : "", integrityIssues.length > 0 && /* @__PURE__ */ React.createElement("ul", { style: { margin: "6px 0 0", paddingLeft: "20px" } }, integrityIssues.map(function(item, index) {
           return /* @__PURE__ */ React.createElement("li", { key: item.code + index }, item.message);
-        }))) : hasClaims ? /* @__PURE__ */ React.createElement("div", { className: "rh-callout", role: "status", style: { marginTop: "11px", color: "#166534", fontSize: "13px", lineHeight: 1.5, fontWeight: 800 } }, _alloE2T("research_hub.ui.every_current_claim_has_explicit_support", "Every current claim has explicit support, warrants are present, and counterevidence is represented.")) : null, /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": _alloE2T("research_hub.ui.portable_inquiry_exports", "Portable inquiry exports"), style: { marginTop: "12px", display: "flex", flexWrap: "wrap", gap: "8px" } }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: props.onDownloadGraph, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #475569", background: "#fff", color: "#334155", fontSize: "12px", fontWeight: 900 } }, _alloE2T("research_hub.ui.evidence_graph_json", "Evidence graph JSON")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: props.onDownloadAnnotations, disabled: !graph.counts.annotation, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #7c3aed", background: "#fff", color: "#6d28d9", fontSize: "12px", fontWeight: 900, opacity: graph.counts.annotation ? 1 : 0.5 } }, _alloE2T("research_hub.ui.w3c_annotations", "W3C annotations")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: props.onDownloadCitations, disabled: !citationCount, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #0369a1", background: "#fff", color: "#0369a1", fontSize: "12px", fontWeight: 900, opacity: citationCount ? 1 : 0.5 } }, _alloE2T("research_hub.ui.csl_citations", "CSL citations")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: props.onDownloadRoCrate, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #0f766e", background: "#fff", color: "#0f766e", fontSize: "12px", fontWeight: 900 } }, _alloE2T("research_hub.ui.ro_crate_1_3_metadata", "RO-Crate 1.3 metadata")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: props.onDownloadBundle, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: 0, background: "#312e81", color: "#fff", fontSize: "12px", fontWeight: 900 } }, _alloE2T("research_hub.ui.complete_interoperability_bundle", "Complete interoperability bundle")))));
+        }))) : hasClaims ? /* @__PURE__ */ React.createElement("div", { className: "rh-callout", role: "status", style: { marginTop: "11px", color: "#166534", fontSize: "13px", lineHeight: 1.5, fontWeight: 800 } }, _alloE2T("research_hub.ui.every_current_claim_has_explicit_support", "Every current claim has explicit support, warrants are present, and counterevidence is represented.")) : null, /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": _alloE2T("research_hub.ui.portable_inquiry_exports", "Portable inquiry exports"), style: { marginTop: "12px", display: "flex", flexWrap: "wrap", gap: "8px" } }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: props.onDownloadGraph, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #475569", background: "#fff", color: "#334155", fontSize: "12px", fontWeight: 900 } }, _alloE2T("research_hub.ui.evidence_graph_json", "Evidence graph JSON")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: props.onDownloadAnnotations, disabled: !graph.counts.annotation, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #7c3aed", background: "#fff", color: "#6d28d9", fontSize: "12px", fontWeight: 900, opacity: graph.counts.annotation ? 1 : 0.5 } }, _alloE2T("research_hub.ui.w3c_annotations", "W3C annotations")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: props.onDownloadCitations, disabled: !citationCount, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #0369a1", background: "#fff", color: "#0369a1", fontSize: "12px", fontWeight: 900, opacity: citationCount ? 1 : 0.5 } }, _alloE2T("research_hub.ui.csl_citations", "CSL citations")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: props.onDownloadRoCrate, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #0f766e", background: "#fff", color: "#0f766e", fontSize: "12px", fontWeight: 900 } }, _alloE2T("research_hub.ui.ro_crate_1_3_metadata", "RO-Crate 1.3 metadata")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: props.onDownloadBundle, style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: 0, background: "#312e81", color: "#fff", fontSize: "12px", fontWeight: 900 } }, _alloE2T("research_hub.ui.complete_interoperability_bundle", "Complete interoperability bundle")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-rh-download-html": "true", onClick: props.onDownloadHtml, className: "rh-btn-sec", style: { minHeight: "44px", padding: "8px 11px", borderRadius: "8px", border: "1px solid #312e81", background: "#fff", color: "#312e81", fontSize: "12px", fontWeight: 900 } }, _alloE2T("research_hub.ui.printable_portfolio_html", "Printable portfolio (HTML)")))));
       }
       function researchId(prefix) {
         return String(prefix || "rh") + Date.now() + "_" + Math.floor(Math.random() * 1e6);
@@ -2163,20 +2199,27 @@ var require_tmp_research_hub_entry = __commonJS({
       function downloadTextFile(filename, text, mimeType) {
         var url = null;
         try {
+          var raw = String(filename || "research-hub-export.txt").trim();
+          var dot = raw.lastIndexOf(".");
+          var ext = dot > 0 && dot >= raw.length - 8 ? raw.slice(dot).replace(/[^a-zA-Z0-9.]/g, "") : "";
+          var stem = (ext ? raw.slice(0, dot) : raw).replace(/[\\/:*?"<>|\x00-\x1f]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 84) || "research-hub-export";
           var blob = new Blob([String(text == null ? "" : text)], { type: mimeType || "text/plain;charset=utf-8" });
           url = URL.createObjectURL(blob);
           var a = document.createElement("a");
           a.href = url;
-          a.download = filename;
+          a.download = stem + ext;
           document.body.appendChild(a);
           a.click();
-          a.remove();
           window.setTimeout(function() {
+            try {
+              if (a.parentNode) a.parentNode.removeChild(a);
+            } catch (_) {
+            }
             try {
               URL.revokeObjectURL(url);
             } catch (_) {
             }
-          }, 1e4);
+          }, 1500);
           return true;
         } catch (_) {
           if (url) {
@@ -2190,7 +2233,7 @@ var require_tmp_research_hub_entry = __commonJS({
       }
       function downloadJsonFile(filename, value) {
         try {
-          return downloadTextFile(filename, JSON.stringify(value, null, 2), "application/json");
+          return downloadTextFile(filename, JSON.stringify(value, null, 2), "application/json;charset=utf-8");
         } catch (_) {
           return false;
         }
@@ -2931,26 +2974,61 @@ var require_tmp_research_hub_entry = __commonJS({
         "your",
         "its"
       ]);
-      var PLACEHOLDER_BLACKLIST = ["test", "asdf", "idk", "untitled", "lorem ipsum", "placeholder", "science thing", "dunno", "whatever", "idc"];
+      var PLACEHOLDER_BLACKLIST = ["test", "testing", "asdf", "idk", "untitled", "lorem ipsum", "placeholder", "science thing", "dunno", "whatever", "idc", "none", "nothing", "n/a", "na", "skip", "pass", "blah"];
       var KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890"];
+      function hasNonLatinScript(text) {
+        if (!text || typeof text !== "string") return false;
+        return /[^\u0000-\u024F\s\d.,!?;:'"()\-\u2013\u2014\/\\[\]{}@#$%^&*_+=~`<>|\u00A0-\u00BF]/u.test(text);
+      }
+      function isCjkOrNoSpaceScript(text) {
+        if (!text || typeof text !== "string") return false;
+        return /[\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(text);
+      }
       function isPlausibleProse(text, minChars, opts) {
         opts = opts || {};
         var t = (text || "").trim();
-        if (t.length < minChars) return { ok: false, reason: "too_short" };
-        var distinctLetters = new Set(t.toLowerCase().match(/[a-z]/g) || []).size;
-        if (distinctLetters < 4) return { ok: false, reason: "low_letter_diversity" };
+        var cjkNoSpace = isCjkOrNoSpaceScript(t) && !/\s/.test(t);
+        var effMinChars = cjkNoSpace ? Math.min(minChars, Math.max(4, Math.ceil(minChars * 0.45))) : minChars;
+        if (t.length < effMinChars) return { ok: false, reason: "too_short" };
+        var allLetters = t.toLowerCase().match(/\p{L}/gu) || [];
+        var distinctLetters = new Set(allLetters).size;
+        var minDistinct = cjkNoSpace ? 3 : 4;
+        if (distinctLetters < minDistinct) return { ok: false, reason: "low_letter_diversity" };
         if (/(.)\1{5,}/.test(t)) return { ok: false, reason: "char_run_repeat" };
-        var tokens = t.split(/\s+/).filter(function(w) {
-          return /[a-z]/i.test(w);
-        });
-        if (tokens.length < (opts.minTokens || 2)) return { ok: false, reason: "too_few_words" };
-        for (var r = 0; r < KEYBOARD_ROWS.length; r++) {
-          var row = KEYBOARD_ROWS[r];
-          for (var i = 0; i < row.length - 4; i++) {
-            if (t.toLowerCase().indexOf(row.slice(i, i + 5)) !== -1) return { ok: false, reason: "keyboard_mash" };
+        var minTokens = opts.minTokens || 2;
+        var tokens;
+        if (cjkNoSpace) {
+          if (allLetters.length < Math.max(4, minTokens * 2)) return { ok: false, reason: "too_few_words" };
+          tokens = allLetters;
+        } else {
+          tokens = t.split(/\s+/).filter(function(w) {
+            return /\p{L}/u.test(w);
+          });
+          if (tokens.length < minTokens) return { ok: false, reason: "too_few_words" };
+          if (tokens.length >= 4) {
+            var normToks = tokens.map(function(w) {
+              return w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+            }).filter(Boolean);
+            var uniqueToks = new Set(normToks);
+            if (uniqueToks.size < Math.min(3, normToks.length)) return { ok: false, reason: "repetitive_tokens" };
+            if (!hasNonLatinScript(t)) {
+              var blSet = new Set(PLACEHOLDER_BLACKLIST);
+              var realToks = normToks.filter(function(w) {
+                if (blSet.has(w) || SHARED_STOP_WORDS.has(w)) return false;
+                if (w.length >= 5 && !/[aeiouy0-9]/.test(w)) return false;
+                return w.length >= 2;
+              });
+              if (realToks.length < 2) return { ok: false, reason: "placeholder_phrase" };
+            }
           }
         }
         var lower = t.toLowerCase();
+        for (var r = 0; r < KEYBOARD_ROWS.length; r++) {
+          var row = KEYBOARD_ROWS[r];
+          for (var i = 0; i < row.length - 4; i++) {
+            if (lower.indexOf(row.slice(i, i + 5)) !== -1) return { ok: false, reason: "keyboard_mash" };
+          }
+        }
         for (var b = 0; b < PLACEHOLDER_BLACKLIST.length; b++) {
           var bl = PLACEHOLDER_BLACKLIST[b];
           if (lower === bl || lower.indexOf(bl + " ") === 0) return { ok: false, reason: "placeholder_phrase" };
@@ -2974,7 +3052,16 @@ var require_tmp_research_hub_entry = __commonJS({
       function tokenJaccard(a, b) {
         function toks(s) {
           var set = /* @__PURE__ */ new Set();
-          normalizeForCompare(s).split(/\W+/).forEach(function(w) {
+          var norm = normalizeForCompare(s);
+          if (isCjkOrNoSpaceScript(norm) && !/\s/.test(norm)) {
+            var chars = norm.match(/\p{L}/gu) || [];
+            for (var i = 0; i < chars.length - 1; i++) set.add(chars[i] + chars[i + 1]);
+            if (set.size === 0) chars.forEach(function(c) {
+              set.add(c);
+            });
+            return set;
+          }
+          norm.split(/[^\p{L}\p{N}]+/u).forEach(function(w) {
             if (w.length > 2 && !SHARED_STOP_WORDS.has(w)) set.add(w);
           });
           return set;
@@ -3596,8 +3683,29 @@ var require_tmp_research_hub_entry = __commonJS({
           setReasoning(initialReasoning);
           setRecorded(false);
         }, [initialChoice, initialReasoning]);
-        var trimmedLen = reasoning.trim().length;
-        var canSubmit = !!choice && trimmedLen >= 8;
+        var swapOrder = (function() {
+          var seed = String(criterion || "") + "|" + String(strongExample || "") + "|" + String(weakExample || "");
+          var hash = 0;
+          for (var i = 0; i < seed.length; i += 1) hash = (hash << 5) - hash + seed.charCodeAt(i) | 0;
+          return Math.abs(hash) % 2 === 1;
+        })();
+        var strongSlot = swapOrder ? "B" : "A";
+        var slotAText = swapOrder ? weakExample : strongExample;
+        var slotBText = swapOrder ? strongExample : weakExample;
+        var trimmedReasoning = reasoning.trim();
+        var reasoningTokens = trimmedReasoning.toLowerCase().replace(/[^a-z0-9\s']/g, " ").split(/\s+/).filter(Boolean);
+        var rhFiller = { idk: 1, dunno: 1, none: 1, nothing: 1, na: 1, yes: 1, no: 1, ok: 1, okay: 1, better: 1, good: 1, bad: 1, whatever: 1, stuff: 1, things: 1, blah: 1, test: 1, asdf: 1, qwerty: 1 };
+        var uniqueMeaningful = {};
+        var meaningfulCount = 0;
+        reasoningTokens.forEach(function(w) {
+          var clean = w.replace(/'/g, "");
+          if (clean.length >= 3 && !rhFiller[clean] && !uniqueMeaningful[clean]) {
+            uniqueMeaningful[clean] = true;
+            meaningfulCount += 1;
+          }
+        });
+        var isNonEffortReasoning = !trimmedReasoning || trimmedReasoning.length < 12 || /(.)\1{5,}/.test(trimmedReasoning) || /^(?:i\s+don'?t\s+know|idk|none|nothing|n\/?a|asdf+|qwerty+|example\s+[ab]\s+is\s+(?:better|good)|\W)+[.!?]*$/i.test(trimmedReasoning) || reasoningTokens.length < 4 || meaningfulCount < 2;
+        var canSubmit = !!choice && !isNonEffortReasoning;
         var pickStyle = function(which) {
           var selected = choice === which;
           return {
@@ -3623,13 +3731,13 @@ var require_tmp_research_hub_entry = __commonJS({
           display: "flex",
           flexDirection: "column",
           gap: "10px"
-        } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("h3", { style: { margin: 0, fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2696\uFE0F "), t("research_hub.exemplar_pair_prompt") || "Which of these is stronger work, and why?"), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "12px", color: "#475569", fontStyle: "italic" } }, bt(criterion))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "10px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-subcard", onClick: function() {
+        } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("h3", { style: { margin: 0, fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2696\uFE0F "), t("research_hub.exemplar_pair_prompt") || "Which of these is stronger work, and why?"), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "12px", color: "#475569", fontStyle: "italic" } }, bt(criterion))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "10px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-subcard", "data-rh-exemplar-slot": "A", onClick: function() {
           setChoice("A");
           setRecorded(false);
-        }, "aria-pressed": choice === "A", style: pickStyle("A") }, /* @__PURE__ */ React.createElement("strong", { style: { display: "block", marginBottom: "4px", fontSize: "12px", color: "#7c3aed" } }, _alloE2T("research_hub.ui.example_a", "Example A")), bt(strongExample)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-subcard", onClick: function() {
+        }, "aria-pressed": choice === "A", style: pickStyle("A") }, /* @__PURE__ */ React.createElement("strong", { style: { display: "block", marginBottom: "4px", fontSize: "12px", color: "#7c3aed" } }, _alloE2T("research_hub.ui.example_a", "Example A")), bt(slotAText)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-subcard", "data-rh-exemplar-slot": "B", onClick: function() {
           setChoice("B");
           setRecorded(false);
-        }, "aria-pressed": choice === "B", style: pickStyle("B") }, /* @__PURE__ */ React.createElement("strong", { style: { display: "block", marginBottom: "4px", fontSize: "12px", color: "#7c3aed" } }, _alloE2T("research_hub.ui.example_b", "Example B")), bt(weakExample))), /* @__PURE__ */ React.createElement(
+        }, "aria-pressed": choice === "B", style: pickStyle("B") }, /* @__PURE__ */ React.createElement("strong", { style: { display: "block", marginBottom: "4px", fontSize: "12px", color: "#7c3aed" } }, _alloE2T("research_hub.ui.example_b", "Example B")), bt(slotBText))), /* @__PURE__ */ React.createElement(
           "textarea",
           {
             value: reasoning,
@@ -3653,7 +3761,7 @@ var require_tmp_research_hub_entry = __commonJS({
               minHeight: "50px"
             }
           }
-        ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", style: { fontSize: "12px", color: recorded ? "#166534" : "#475569", fontWeight: recorded ? 800 : 600 } }, recorded ? _alloE2T("research_hub.ui.exemplar_judgment_recorded", "Judgment recorded.") : !choice ? _alloE2T("research_hub.ui.exemplar_pick_hint", "Choose Example A or B, then explain why in at least 8 characters.") : trimmedLen < 8 ? _alloE2T("research_hub.ui.exemplar_chars_needed", "{n} more character(s) needed to record.", { n: 8 - trimmedLen }) : _alloE2T("research_hub.ui.exemplar_ready", "Ready to record your judgment.")), /* @__PURE__ */ React.createElement(
+        ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", style: { fontSize: "12px", color: recorded ? "#166534" : "#475569", fontWeight: recorded ? 800 : 600 } }, recorded ? _alloE2T("research_hub.ui.exemplar_judgment_recorded", "Judgment recorded.") : !choice ? _alloE2T("research_hub.ui.exemplar_pick_hint", "Choose Example A or B, then explain why in at least one complete thought.") : isNonEffortReasoning ? _alloE2T("research_hub.ui.exemplar_reason_needed", "Add a brief, specific reason (4+ meaningful words) explaining why it is stronger.") : _alloE2T("research_hub.ui.exemplar_ready", "Ready to record your judgment.")), /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -3662,7 +3770,7 @@ var require_tmp_research_hub_entry = __commonJS({
               if (!canSubmit) return;
               if (typeof onJudgment === "function") {
                 try {
-                  onJudgment({ choice, reasoning: reasoning.trim() });
+                  onJudgment({ choice, pickedStrong: choice === strongSlot, strongSlot, reasoning: trimmedReasoning });
                 } catch (_) {
                 }
               }
@@ -5466,6 +5574,45 @@ var require_tmp_research_hub_entry = __commonJS({
           if (!downloadJsonFile("alloflow-inquiry-interoperability-bundle.json", bundle)) addToast(tr(t, "research_hub.ui.interoperability_bundle_download_is_unavaila", "Interoperability bundle download is unavailable in this browser."), "error");
           else addToast(tr(t, "research_hub.ui.portable_portfolio_evidence_graph_annotation", "Portable portfolio, evidence graph, annotations, citations, and RO-Crate metadata downloaded as one validated bundle."), "success");
         };
+        var downloadPortfolioHtml = function() {
+          var esc = function(v) {
+            return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+          };
+          var rawLang = String(typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en").trim();
+          var safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : "en";
+          var isRtl = typeof document !== "undefined" && document.documentElement && document.documentElement.dir === "rtl" || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+          var claimsHtml = (evidenceGraph && Array.isArray(evidenceGraph.claimViews) ? evidenceGraph.claimViews : []).map(function(v) {
+            var rels = (v.relationships || []).map(function(r) {
+              return "<li><strong>" + esc(r.edge && r.edge.type) + "</strong> \u2190 " + esc(r.evidence && r.evidence.label) + (r.edge && r.edge.warrant ? "<br><em>Warrant:</em> " + esc(r.edge.warrant) : "") + "</li>";
+            }).join("");
+            return '<article class="card"><h3>' + esc(v.claim && v.claim.label) + "</h3>" + (rels ? "<ul>" + rels + "</ul>" : '<p class="muted">No linked evidence yet.</p>') + "</article>";
+          }).join("");
+          var refsHtml = (cslCitations || []).map(function(entry) {
+            var fmt = formatCslReference(entry);
+            return "<li>" + esc(fmt.text) + "</li>";
+          }).join("");
+          var auditHtml = inquiryAudit && Array.isArray(inquiryAudit.issues) && inquiryAudit.issues.length ? "<ul>" + inquiryAudit.issues.map(function(i) {
+            return "<li><strong>" + esc(i.severity) + ":</strong> " + esc(i.message) + "</li>";
+          }).join("") + "</ul>" : "<p>All current reasoning and provenance checks passed.</p>";
+          var hypothesisHtml = journal && (journal.hypothesis || journal.workingTheory) ? '<section class="card"><h2>Working Hypothesis / Thesis</h2><p>' + esc(journal.hypothesis || journal.workingTheory) + "</p></section>" : "";
+          var evidenceList = journal && Array.isArray(journal.evidenceCards) ? journal.evidenceCards : [];
+          var evidenceHtml = evidenceList.length ? "<h2>Evidence Cards (" + evidenceList.length + ")</h2><ul>" + evidenceList.map(function(ev) {
+            var label = ev && (ev.title || ev.label || ev.sourceTitle || ev.summary || ev.claim) || "Evidence item";
+            var note = ev && (ev.excerpt || ev.notes || ev.finding || ev.detail) || "";
+            return "<li><strong>" + esc(label) + "</strong>" + (note ? " \u2014 " + esc(note) : "") + "</li>";
+          }).join("") + "</ul>" : "";
+          var artifactsList = journal && Array.isArray(journal.capturedArtifacts) ? journal.capturedArtifacts : [];
+          var artifactsHtml = artifactsList.length ? "<h2>Captured Tool Artifacts (" + artifactsList.length + ")</h2><ul>" + artifactsList.map(function(art) {
+            return "<li><strong>" + esc(art && (art.title || art.label || art.toolName) || "Artifact") + "</strong>" + (art && art.summary ? " \u2014 " + esc(art.summary) : "") + "</li>";
+          }).join("") + "</ul>" : "";
+          var loopBacksList = journal && Array.isArray(journal.loopBacks) ? journal.loopBacks : [];
+          var loopBacksHtml = loopBacksList.length ? "<h2>Inquiry Revisions &amp; Loop-Backs (" + loopBacksList.length + ")</h2><ul>" + loopBacksList.map(function(lb) {
+            return "<li>" + esc(typeof lb === "string" ? lb : lb && (lb.reason || lb.note || lb.summary || lb.detail) || "Revision recorded") + "</li>";
+          }).join("") + "</ul>" : "";
+          var html = '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>` + esc(journal && journal.question || "Research Hub Inquiry Portfolio") + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:20px auto;padding:0 16px;color:#0f172a;background:#ffffff;line-height:1.55}h1{font-size:1.35rem;border-bottom:2px solid #312e81;padding-bottom:6px}h2{font-size:1.1rem;margin-top:20px;color:#1e293b}h3{font-size:0.98rem;margin:0 0 6px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}.muted{color:#475569;font-size:12px}footer{margin-top:24px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>' + esc(journal && journal.question || "Research Hub Inquiry Portfolio") + '</h1><p class="muted">Exported ' + esc((/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) + " \xB7 Reading level: " + esc(journal && journal.devLevel || "standard") + "</p>" + hypothesisHtml + "<h2>Claims &amp; Evidence</h2>" + (claimsHtml || '<p class="muted">No claims recorded yet.</p>') + evidenceHtml + artifactsHtml + loopBacksHtml + "<h2>Argument &amp; Evidence Audit</h2>" + auditHtml + (refsHtml ? "<h2>References (" + cslCitations.length + ")</h2><ol>" + refsHtml + "</ol>" : "") + "</main><footer>Generated locally by AlloFlow Research Hub.</footer></body></html>";
+          if (!downloadTextFile("alloflow-research-portfolio.html", html, "text/html;charset=utf-8")) addToast("Printable portfolio download is unavailable in this browser.", "error");
+          else addToast("Printable Research Hub portfolio (HTML) downloaded.", "success");
+        };
         var downloadToolArtifactArchive = function() {
           var artifacts = journal.capturedArtifacts || [];
           if (!artifacts.length) {
@@ -6108,7 +6255,7 @@ var require_tmp_research_hub_entry = __commonJS({
               setAuditOpen(!!(e && e.currentTarget && e.currentTarget.open));
             }, style: { marginTop: "12px", borderRadius: "12px", border: "1px solid " + (inquiryAudit.status === "ready" ? "#86efac" : inquiryAudit.status === "action_needed" ? "#fca5a5" : "#fcd34d"), background: inquiryAudit.status === "ready" ? "#f0fdf4" : inquiryAudit.status === "action_needed" ? "#fef2f2" : "#fffbeb" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", minHeight: "44px", boxSizing: "border-box", padding: "10px 12px", fontSize: "12px", fontWeight: 900, color: "#334155" } }, _alloE2T("research_hub.ui.argument_evidence_audit", "Argument & evidence audit:"), " ", inquiryAudit.status === "ready" ? _alloE2T("research_hub.ui.audit_ready", "ready") : inquiryAudit.counts.action + (" " + _alloE2T("research_hub.ui.action_2", "action /") + " ") + inquiryAudit.counts.review + (" " + _alloE2T("research_hub.ui.review_label", "review"))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 12px 12px", fontSize: "12px", color: "#475569" } }, inquiryAudit.issues.length ? /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" } }, inquiryAudit.issues.map(function(issue) {
               return /* @__PURE__ */ React.createElement("li", { key: issue.code }, /* @__PURE__ */ React.createElement("strong", null, issue.severity === "action" ? _alloE2T("research_hub.ui.address", "Address:") : _alloE2T("research_hub.ui.review_2", "Review:")), " ", issue.message);
-            })) : /* @__PURE__ */ React.createElement("span", null, _alloE2T("research_hub.ui.no_unsupported_claims_unvetted_linked_source", "No unsupported claims, unvetted linked sources, missing counterinterpretations, uninterpreted tool outputs, or incomplete reproducibility receipts were detected.")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "7px", fontStyle: "italic" } }, _alloE2T("research_hub.ui.this_is_a_reasoning_check_not", "This is a reasoning check, not an automatic grade. The portfolio export includes the audit and integration-health receipt.")))), /* @__PURE__ */ React.createElement(EvidenceGraphView, { graph: evidenceGraph, devLevel: journal.devLevel, citationCount: cslCitations.length, onSaveRelationship: saveEvidenceRelationship, onRemoveRelationship: removeEvidenceRelationship, onDownloadGraph: downloadEvidenceGraph, onDownloadAnnotations: downloadWebAnnotations, onDownloadCitations: downloadCslCitations, onDownloadRoCrate: downloadRoCrate, onDownloadBundle: downloadInteroperabilityBundle }), /* @__PURE__ */ React.createElement("details", { className: "rh-card", "data-research-citations-preview": "true", style: { marginTop: "12px", borderRadius: "12px", border: "1px solid #cbd5e1", background: "#ffffff" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", minHeight: "44px", boxSizing: "border-box", padding: "10px 12px", fontSize: "13px", fontWeight: 900, color: "#1e293b", background: "linear-gradient(90deg,#f8fafc,#eff6ff)" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DA} "), _alloE2T("research_hub.ui.citations_preview_title", "References & citation completeness"), " \xB7 ", cslCitations.length), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px 12px", fontSize: "12px", color: "#334155", display: "grid", gap: "8px" } }, cslCitations.length ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("ol", { style: { margin: 0, paddingLeft: "20px", display: "grid", gap: "8px" } }, cslCitations.map(function(entry, idx) {
+            })) : /* @__PURE__ */ React.createElement("span", null, _alloE2T("research_hub.ui.no_unsupported_claims_unvetted_linked_source", "No unsupported claims, unvetted linked sources, missing counterinterpretations, uninterpreted tool outputs, or incomplete reproducibility receipts were detected.")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "7px", fontStyle: "italic" } }, _alloE2T("research_hub.ui.this_is_a_reasoning_check_not", "This is a reasoning check, not an automatic grade. The portfolio export includes the audit and integration-health receipt.")))), /* @__PURE__ */ React.createElement(EvidenceGraphView, { graph: evidenceGraph, devLevel: journal.devLevel, citationCount: cslCitations.length, onSaveRelationship: saveEvidenceRelationship, onRemoveRelationship: removeEvidenceRelationship, onDownloadGraph: downloadEvidenceGraph, onDownloadAnnotations: downloadWebAnnotations, onDownloadCitations: downloadCslCitations, onDownloadRoCrate: downloadRoCrate, onDownloadBundle: downloadInteroperabilityBundle, onDownloadHtml: downloadPortfolioHtml }), /* @__PURE__ */ React.createElement("details", { className: "rh-card", "data-research-citations-preview": "true", style: { marginTop: "12px", borderRadius: "12px", border: "1px solid #cbd5e1", background: "#ffffff" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", minHeight: "44px", boxSizing: "border-box", padding: "10px 12px", fontSize: "13px", fontWeight: 900, color: "#1e293b", background: "linear-gradient(90deg,#f8fafc,#eff6ff)" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DA} "), _alloE2T("research_hub.ui.citations_preview_title", "References & citation completeness"), " \xB7 ", cslCitations.length), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px 12px", fontSize: "12px", color: "#334155", display: "grid", gap: "8px" } }, cslCitations.length ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("ol", { style: { margin: 0, paddingLeft: "20px", display: "grid", gap: "8px" } }, cslCitations.map(function(entry, idx) {
               var fmt = formatCslReference(entry);
               return /* @__PURE__ */ React.createElement("li", { key: entry.id || idx, className: "rh-subcard", style: { padding: "8px 10px", borderRadius: "8px", border: "1px solid #e2e8f0", background: "#f8fafc", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("div", null, fmt.text), fmt.missing.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", color: "#92400e", fontWeight: 700 } }, _alloE2T("research_hub.ui.citation_missing_fields", "Missing details to strengthen attribution: {fields}", { fields: fmt.missing.join(", ") })));
             })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "rh-btn-sec", onClick: copyBibliography, style: { minHeight: "44px", padding: "7px 12px", borderRadius: "8px", border: "1px solid #0369a1", background: "#fff", color: "#0369a1", fontWeight: 800, fontSize: "12px", cursor: "pointer" } }, _alloE2T("research_hub.ui.copy_bibliography", "Copy bibliography")), bibCopyStatus && /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", style: { fontSize: "12px", color: "#047857", fontWeight: 700 } }, bibCopyStatus))) : /* @__PURE__ */ React.createElement("div", { style: { color: "#475569" } }, _alloE2T("research_hub.ui.citations_empty", "Log sources or approve tool captures to preview formatted references and check bibliographic completeness.")))), /* @__PURE__ */ React.createElement("details", { className: "rh-card", "data-research-ethics-check": "true", style: { marginTop: "12px", borderRadius: "12px", border: "1px solid #c7d2fe", background: "#ffffff" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", minHeight: "44px", boxSizing: "border-box", padding: "10px 12px", fontSize: "13px", fontWeight: 900, color: "#1e293b", background: "linear-gradient(90deg,#f8fafc,#f5f3ff)" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F9ED} "), _alloE2T("research_hub.ui.ethics_self_check_title", "Research ethics & integrity self-check")), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px 12px", fontSize: "12px", color: "#334155", display: "grid", gap: "8px" } }, /* @__PURE__ */ React.createElement("p", { style: { margin: 0, color: "#475569", lineHeight: 1.5 } }, bt(_alloE2T("research_hub.ui.ethics_self_check_intro", "A non-punitive reflection guide tailored to your reading band. Use it to spot next steps before sharing or presenting your work."))), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "6px" } }, ethicsChecks.map(function(item) {
@@ -6298,6 +6445,8 @@ var require_tmp_research_hub_entry = __commonJS({
         };
         window.ResearchHub.helpers = {
           isPlausibleProse,
+          hasNonLatinScript,
+          isCjkOrNoSpaceScript,
           normalizeForCompare,
           tokenJaccard,
           MECHANISM_VERBS,

@@ -1056,6 +1056,336 @@
       "portfolioCategories": [
         "workforce-vocational"
       ]
+    },
+    {
+      "id": "epa-608-hvac-foundation-pilot",
+      "sourcePath": "test_prep/epa_608_hvac_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "isc2-cissp-foundation-pilot",
+      "sourcePath": "test_prep/isc2_cissp_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "irs-ea-see-foundation-pilot",
+      "sourcePath": "test_prep/irs_ea_see_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "comptia-cloud-plus-foundation-pilot",
+      "sourcePath": "test_prep/comptia_cloud_plus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "cna-nursing-assistant-foundation-pilot",
+      "sourcePath": "test_prep/cna_nursing_assistant_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nec-journeyman-electrician-foundation-pilot",
+      "sourcePath": "test_prep/nec_journeyman_electrician_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "finra-series-7-foundation-pilot",
+      "sourcePath": "test_prep/finra_series_7_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nremt-paramedic-foundation-pilot",
+      "sourcePath": "test_prep/nremt_paramedic_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "comptia-pentest-plus-foundation-pilot",
+      "sourcePath": "test_prep/comptia_pentest_plus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "state-insurance-producer-foundation-pilot",
+      "sourcePath": "test_prep/state_insurance_producer_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nha-cet-ekg-foundation-pilot",
+      "sourcePath": "test_prep/nha_cet_ekg_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "comptia-project-plus-foundation-pilot",
+      "sourcePath": "test_prep/comptia_project_plus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nasm-cpt-foundation-pilot",
+      "sourcePath": "test_prep/nasm_cpt_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "aws-dva-c02-foundation-pilot",
+      "sourcePath": "test_prep/aws_dva_c02_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "ase-automotive-master-foundation-pilot",
+      "sourcePath": "test_prep/ase_automotive_master_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nmls-safe-mlo-foundation-pilot",
+      "sourcePath": "test_prep/nmls_safe_mlo_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "azure-az-104-foundation-pilot",
+      "sourcePath": "test_prep/azure_az_104_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nha-cbcs-foundation-pilot",
+      "sourcePath": "test_prep/nha_cbcs_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "faa-part-107-uas-foundation-pilot",
+      "sourcePath": "test_prep/faa_part_107_uas_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "cncf-cka-kubernetes-foundation-pilot",
+      "sourcePath": "test_prep/cncf_cka_kubernetes_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "bacb-rbt-foundation-pilot",
+      "sourcePath": "test_prep/bacb_rbt_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "hashicorp-terraform-foundation-pilot",
+      "sourcePath": "test_prep/hashicorp_terraform_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "asq-six-sigma-green-belt-foundation-pilot",
+      "sourcePath": "test_prep/asq_six_sigma_green_belt_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "danb-dental-assistant-foundation-pilot",
+      "sourcePath": "test_prep/danb_dental_assistant_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "gcp-ace-cloud-engineer-foundation-pilot",
+      "sourcePath": "test_prep/gcp_ace_cloud_engineer_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "isaca-cism-foundation-pilot",
+      "sourcePath": "test_prep/isaca_cism_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "ascp-mlt-mls-foundation-pilot",
+      "sourcePath": "test_prep/ascp_mlt_mls_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "cfa-level-1-foundation-pilot",
+      "sourcePath": "test_prep/cfa_level_1_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "isc2-ccsp-foundation-pilot",
+      "sourcePath": "test_prep/isc2_ccsp_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "ardms-spi-ultrasound-foundation-pilot",
+      "sourcePath": "test_prep/ardms_spi_ultrasound_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "ncees-fe-engineering-foundation-pilot",
+      "sourcePath": "test_prep/ncees_fe_engineering_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "isaca-cisa-foundation-pilot",
+      "sourcePath": "test_prep/isaca_cisa_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "arrt-radiography-foundation-pilot",
+      "sourcePath": "test_prep/arrt_radiography_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
     }
   ]
 }

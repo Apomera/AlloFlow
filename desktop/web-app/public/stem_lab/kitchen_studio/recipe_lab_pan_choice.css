@@ -37,3 +37,28 @@
 .pan-choice-actions button,.pan-choice-card button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .pan-choice-comparison{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
 @media(forced-colors:active){.pan-choice-lesson button:disabled{opacity:1;color:GrayText;border-color:GrayText}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pan-choice-lesson, .pan-choice-card, #panChoiceKeyboardPanel, #panChoiceSelect, #panChoiceControl) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pan-choice-lesson > summary, #panChoiceSummary, .pan-choice-card[data-selected="true"], .pan-choice-status, .pan-choice-science) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pan-choice-lesson > summary::before, .pan-choice-card-heading span) {
+  color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pan-choice-lesson > summary small, .pan-choice-card .pan-choice-tradeoff, .pan-choice-body .pan-choice-model, .pan-choice-body .pan-choice-receipt) {
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pan-choice-lesson, .pan-choice-card, #panChoiceKeyboardPanel, .pan-choice-science, #panChoiceSummary) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .pan-choice-lesson, .pan-choice-card, .pan-choice-science { border-width: 2px; }
+}

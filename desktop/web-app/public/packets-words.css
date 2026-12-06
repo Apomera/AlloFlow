@@ -150,4 +150,103 @@
 @media (forced-colors: active) {
   .chip.is-editing { border-width: 3px; }
   .wl-pick:focus-within { outline: 3px solid Highlight; }
+  .wp, .wp-split li, .wp-chip, .wp-bank, .wp-bank-card, .wp-bank-spellings, .pick-list, .length-hand { border-color: CanvasText; }
+  .wp-bank-mode button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+}
+
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+html[data-theme="warm"] .wp,
+html[data-reading-theme="warm"] .wp,
+html[data-theme="sepia"] .wp,
+html[data-reading-theme="sepia"] .wp,
+html[data-theme="dim"] .wp,
+html[data-reading-theme="dim"] .wp,
+html[data-theme="dark"] .wp,
+html[data-reading-theme="dark"] .wp,
+html[class~="theme-dark"] .wp,
+html[data-theme="warm"] .pick-list,
+html[data-reading-theme="warm"] .pick-list,
+html[data-theme="sepia"] .pick-list,
+html[data-reading-theme="sepia"] .pick-list,
+html[data-theme="dim"] .pick-list,
+html[data-reading-theme="dim"] .pick-list,
+html[data-theme="dark"] .pick-list,
+html[data-reading-theme="dark"] .pick-list,
+html[class~="theme-dark"] .pick-list {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="contrast"] .btn:disabled,
+html[data-reading-theme="highContrast"] .btn:disabled,
+html[class~="theme-contrast"] .btn:disabled,
+html[data-theme="contrast"] .wp-chip-btn:disabled,
+html[data-reading-theme="highContrast"] .wp-chip-btn:disabled,
+html[class~="theme-contrast"] .wp-chip-btn:disabled,
+html[data-theme="contrast"] .wp-x:disabled,
+html[data-reading-theme="highContrast"] .wp-x:disabled,
+html[class~="theme-contrast"] .wp-x:disabled {
+  opacity: 1;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+}
+
+html[data-theme="contrast"] .chip.is-editing,
+html[data-reading-theme="highContrast"] .chip.is-editing,
+html[class~="theme-contrast"] .chip.is-editing {
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+html[data-theme="contrast"] .length-hand,
+html[data-reading-theme="highContrast"] .length-hand,
+html[class~="theme-contrast"] .length-hand,
+html[data-theme="contrast"] .wp-bank,
+html[data-reading-theme="highContrast"] .wp-bank,
+html[class~="theme-contrast"] .wp-bank,
+html[data-theme="contrast"] .wp-bank-card,
+html[data-reading-theme="highContrast"] .wp-bank-card,
+html[class~="theme-contrast"] .wp-bank-card,
+html[data-theme="contrast"] .wp-bank-spellings,
+html[data-reading-theme="highContrast"] .wp-bank-spellings,
+html[class~="theme-contrast"] .wp-bank-spellings,
+html[data-theme="contrast"] .wp-split li,
+html[data-reading-theme="highContrast"] .wp-split li,
+html[class~="theme-contrast"] .wp-split li,
+html[data-theme="contrast"] .wp-chip,
+html[data-reading-theme="highContrast"] .wp-chip,
+html[class~="theme-contrast"] .wp-chip,
+html[data-theme="contrast"] .pick-list,
+html[data-reading-theme="highContrast"] .pick-list,
+html[class~="theme-contrast"] .pick-list {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+html[data-theme="contrast"] .wp-bank-mode button[aria-pressed="true"],
+html[data-reading-theme="highContrast"] .wp-bank-mode button[aria-pressed="true"],
+html[class~="theme-contrast"] .wp-bank-mode button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (prefers-contrast: more) {
+  .btn:disabled,
+  .wp-chip-btn:disabled,
+  .wp-x:disabled {
+    opacity: 1;
+    border: 1px dashed var(--line-strong);
+  }
+  .chip.is-editing {
+    border: 3px solid var(--accent);
+    box-shadow: none;
+  }
+  .wp, .wp-split li, .wp-chip, .wp-bank, .wp-bank-card, .wp-bank-spellings, .pick-list, .length-hand {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
 }

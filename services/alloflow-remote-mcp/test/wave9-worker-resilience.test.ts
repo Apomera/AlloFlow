@@ -650,7 +650,16 @@ describe("Wave 9B: Attempt-2 localOutputsReady container preservation", () => {
 describe("Wave 9B: pilot capability truth alignment", () => {
   it("discloses bundled offline Tesseract language scope while preserving existing capability invariants", () => {
     expect(REMOTE_MCP_VERSION).toBe("0.3.0");
-    expect(BUNDLED_TESSERACT_LANGUAGES).toEqual(["eng"]);
+    expect(BUNDLED_TESSERACT_LANGUAGES).toEqual([
+      "eng",
+      "spa",
+      "ara",
+      "heb",
+      "urd",
+      "fra",
+      "por",
+      "som",
+    ]);
 
     for (const capabilities of [
       getRemoteCapabilities({}),
@@ -658,9 +667,18 @@ describe("Wave 9B: pilot capability truth alignment", () => {
     ]) {
       expect(capabilities.remediationCoverage).toMatchObject({
         effortProfiles: ["standard", "thorough"],
-        bundledTesseractLanguages: ["eng"],
+        bundledTesseractLanguages: [
+          "eng",
+          "spa",
+          "ara",
+          "heb",
+          "urd",
+          "fra",
+          "por",
+          "som",
+        ],
         privacySafeReportTool: true,
-        independentPdfUaValidation: false,
+        independentPdfUaValidation: true,
       });
       expect(capabilities.remediationCoverage.ocrLanguage).toContain("eng");
       expect(capabilities.remediationCoverage.ocrLanguage).toMatch(

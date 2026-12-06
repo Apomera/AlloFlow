@@ -55,7 +55,7 @@ const CONFIGS = {
   LessonMapView: {
     source: 'view_lesson_map_source.jsx',
     output: 'view_lesson_map_module.js',
-    exports: ['LessonMapView', 'LessonMapRail', 'parseLessonMapIntent'],
+    exports: ['LessonMapView', 'LessonMapRail', 'parseLessonMapIntent', 'formatLessonMapPlanForSpeech', 'applyLessonMapPlanVoiceRefinement', 'createLessonMapVoiceAdapter'],
   },
   LiveShareView: {
     source: 'live_share_source.jsx',

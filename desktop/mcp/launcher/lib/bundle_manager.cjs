@@ -425,6 +425,26 @@ function readCachedBundleIfValid(targetDir, expectedVersion, expectedSha256 = nu
   }
 }
 
+function swapDirAtomic(stagingDir, targetDir) {
+  const backupDir = `${targetDir}.old-${process.pid}-${Date.now()}`;
+  let backedUp = false;
+  if (fs.existsSync(targetDir)) {
+    fs.renameSync(targetDir, backupDir);
+    backedUp = true;
+  }
+  try {
+    fs.renameSync(stagingDir, targetDir);
+  } catch (err) {
+    if (backedUp && !fs.existsSync(targetDir) && fs.existsSync(backupDir)) {
+      try { fs.renameSync(backupDir, targetDir); } catch (_) {}
+    }
+    throw err;
+  }
+  if (backedUp) {
+    try { fs.rmSync(backupDir, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
 async function ensureBundle({
   version = PKG.version,
   bundlePath = null,
@@ -455,7 +475,9 @@ async function ensureBundle({
       if (fs.existsSync(siblingSums)) {
         try {
           expectedSha = parseSha256Sums(fs.readFileSync(siblingSums, 'utf8'), path.basename(absBundle));
-        } catch (_) {}
+        } catch (err) {
+          throw new Error(`Invalid sibling ${SUMS_FILENAME} beside ${absBundle}: ${(err && err.message) || err}`);
+        }
       }
     }
     if (expectedSha && actualSha !== expectedSha) {
@@ -478,8 +500,7 @@ async function ensureBundle({
         source: 'local',
         installedAt: new Date().toISOString(),
       }, null, 2), 'utf8');
-      fs.rmSync(targetDir, { recursive: true, force: true });
-      fs.renameSync(stagingDir, targetDir);
+      swapDirAtomic(stagingDir, targetDir);
       return {
         ...validateExtractedBundle(targetDir, validated.version),
         sha256: actualSha,
@@ -537,8 +558,7 @@ async function ensureBundle({
       releaseTag: 'mcpb-v' + version,
       installedAt: new Date().toISOString(),
     }, null, 2), 'utf8');
-    fs.rmSync(targetDir, { recursive: true, force: true });
-    fs.renameSync(stagingDir, targetDir);
+    swapDirAtomic(stagingDir, targetDir);
     const finalBundle = validateExtractedBundle(targetDir, version);
     return {
       ...finalBundle,
@@ -568,6 +588,7 @@ module.exports = {
   sha256File,
   extractZipSafe,
   validateExtractedBundle,
+  swapDirAtomic,
   resolveCheckoutBundle,
   readCachedBundleIfValid,
   ensureBundle,

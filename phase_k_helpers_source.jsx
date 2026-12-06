@@ -2345,34 +2345,89 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       if (saveType === 'teacher' && isLessonOnlyScope) {
           const envelopeApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.LessonFileEnvelope;
           const fallbackSanitizeHistory = (items) => {
-              const blockedTypes = new Set(['fluency-record', 'persona-reflection', 'persona-summary', 'persona-transcript', 'persona-session', 'persona-session-read-aloud', 'storyforge-submission', 'poettree-submission', 'litlab-submission', 'lingua-submission']);
+              const blockedTypes = new Set(['fluency-record', 'socratic-checkin', 'persona-reflection', 'persona-summary', 'persona-transcript', 'persona-session', 'persona-session-read-aloud', 'storyforge-submission', 'poettree-submission', 'litlab-submission', 'lingua-submission']);
               return (Array.isArray(items) ? items : []).reduce((acc, item) => {
                   if (!item || typeof item !== 'object') return acc;
                   const type = String(item.type || '').trim().toLowerCase();
                   if (blockedTypes.has(type) || /-submission$/.test(type)) return acc;
                   const data = item.data && typeof item.data === 'object' ? item.data : null;
                   if (data && (data.submissionCopy || data.isStudentSubmission)) return acc;
-                  if (type === 'adventure' && data && (data.kind === 'student-story' || data.kind === 'offline-adventure')) return acc;
+                  if (type === 'adventure' && data && (data.kind === 'student-story' || data.kind === 'offline-adventure' || data.kind === 'offline-reflection')) return acc;
+                  let cleanItem = item;
+                  let itemCloned = false;
+                  const ensureClone = () => { if (!itemCloned) { cleanItem = Object.assign({}, item); itemCloned = true; } };
+                  if (Object.prototype.hasOwnProperty.call(item, 'karaokeStudentAudio')) { ensureClone(); delete cleanItem.karaokeStudentAudio; }
+                  if (item.audio && typeof item.audio === 'object' && item.audio.source === 'human-student') { ensureClone(); delete cleanItem.audio; }
+                  if (type === 'persona' && Array.isArray(data)) {
+                      let personaChanged = false;
+                      const cleanPersonas = data.map((p) => {
+                          if (!p || typeof p !== 'object' || Array.isArray(p)) return p;
+                          if (!Object.prototype.hasOwnProperty.call(p, 'chatHistory') && !Object.prototype.hasOwnProperty.call(p, 'savedDialogue')) return p;
+                          personaChanged = true;
+                          const cp = Object.assign({}, p);
+                          delete cp.chatHistory; delete cp.savedDialogue;
+                          return cp;
+                      });
+                      if (personaChanged) { ensureClone(); cleanItem.data = cleanPersonas; }
+                  }
                   if (data && !Array.isArray(data)) {
                       const needsScrub = (type === 'adventure' && Object.prototype.hasOwnProperty.call(data, 'snapshot'))
+                          || (type === 'persona' && (Object.prototype.hasOwnProperty.call(data, 'chatHistory') || Object.prototype.hasOwnProperty.call(data, 'savedDialogue')))
                           || (type === 'word-sounds' && (data.audioRecording || data.studentAudio || data.attempts))
+                          || (type === 'memory-aid' && (Array.isArray(data.cards) || Object.prototype.hasOwnProperty.call(data, 'practiceAttempts') || Object.prototype.hasOwnProperty.call(data, 'retrievalAttempts')))
+                          || ((type === 'note-taking' || type === 'guided-notes') && (Array.isArray(data.blanks) || Object.prototype.hasOwnProperty.call(data, 'notesExtra') || Object.prototype.hasOwnProperty.call(data, 'studentNotes')))
+                          || type === 'applied-challenge'
+                          || Object.prototype.hasOwnProperty.call(data, 'karaokeStudentAudio')
                           || Object.prototype.hasOwnProperty.call(data, 'studentResponses')
                           || Object.prototype.hasOwnProperty.call(data, 'learnerResponses');
                       if (needsScrub) {
                           const cleanData = Object.assign({}, data);
                           if (type === 'adventure') delete cleanData.snapshot;
+                          if (type === 'persona') {
+                              delete cleanData.chatHistory;
+                              delete cleanData.savedDialogue;
+                          }
                           if (type === 'word-sounds') {
                               delete cleanData.audioRecording;
                               delete cleanData.studentAudio;
                               delete cleanData.attempts;
                           }
+                          if (type === 'memory-aid') {
+                              delete cleanData.practiceAttempts;
+                              delete cleanData.retrievalAttempts;
+                              if (Array.isArray(cleanData.cards)) {
+                                  cleanData.cards = cleanData.cards.map((c) => {
+                                      if (!c || typeof c !== 'object') return c;
+                                      const cc = Object.assign({}, c);
+                                      delete cc.studentDraft; delete cc.studentReasoning; delete cc.studentConnections; delete cc.feedback; delete cc.attempts; delete cc.practiceAttempts; delete cc.retrievalAttempts;
+                                      return cc;
+                                  });
+                              }
+                          }
+                          if (type === 'note-taking' || type === 'guided-notes') {
+                              delete cleanData.notesExtra; delete cleanData.studentNotes;
+                              if (Array.isArray(cleanData.blanks)) {
+                                  cleanData.blanks = cleanData.blanks.map((b) => {
+                                      if (!b || typeof b !== 'object') return b;
+                                      const cb = Object.assign({}, b);
+                                      delete cb.studentAnswer;
+                                      return cb;
+                                  });
+                              }
+                          }
+                          if (type === 'applied-challenge') {
+                              delete cleanData.workspace; delete cleanData.evidenceLedger; delete cleanData.selfCheck;
+                              delete cleanData.validationCycles; delete cleanData.sourceRecords; delete cleanData.reasoningReferences;
+                              delete cleanData.feedback; delete cleanData.teacherComment;
+                          }
+                          delete cleanData.karaokeStudentAudio;
                           delete cleanData.studentResponses;
                           delete cleanData.learnerResponses;
-                          acc.push(Object.assign({}, item, { data: cleanData }));
-                          return acc;
+                          ensureClone();
+                          cleanItem.data = cleanData;
                       }
                   }
-                  acc.push(item);
+                  acc.push(cleanItem);
                   return acc;
               }, []);
           };
@@ -2401,6 +2456,46 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       } else if (saveType === 'teacher') {
           dataStr = JSON.stringify({
               mode: isIndependentMode ? 'independent' : 'teacher',
+              // Preserve educator workspace settings & lesson metadata so reloading a
+              // teacher full backup never resets studentProjectSettings or drops topic/grade/DNA.
+              sourceTopic: sourceTopic || '',
+              ...(typeof deps.inputText === 'string' && deps.inputText ? { inputText: deps.inputText } : {}),
+              ...(gradeLevel ? { gradeLevel } : {}),
+              ...(Array.isArray(deps.targetStandards) && deps.targetStandards.length ? { targetStandards: deps.targetStandards } : {}),
+              ...(leveledTextLanguage ? { leveledTextLanguage } : {}),
+              ...(Array.isArray(deps.selectedLanguages) && deps.selectedLanguages.length ? { selectedLanguages: deps.selectedLanguages } : {}),
+              ...(deps.exportConfig && typeof deps.exportConfig === 'object' ? { exportConfig: deps.exportConfig } : {}),
+              ...(deps.persistedLessonDNA && typeof deps.persistedLessonDNA === 'object' ? { persistedLessonDNA: deps.persistedLessonDNA } : {}),
+              settings: {
+                  ...(studentProjectSettings && typeof studentProjectSettings === 'object' ? studentProjectSettings : {}),
+                  researchMode: Boolean(studentProjectSettings && studentProjectSettings.researchMode),
+                  defaultAdventureConfig: {
+                      difficulty: adventureDifficulty,
+                      mode: adventureInputMode,
+                      language: adventureLanguageMode,
+                      instructions: adventureCustomInstructions,
+                      chanceMode: adventureChanceMode,
+                      freeResponse: adventureFreeResponseEnabled,
+                      ...(deps.adventureRigorConfig && typeof deps.adventureRigorConfig === 'object' ? { rigorConfig: deps.adventureRigorConfig } : {}),
+                      typingPace: adventureTypingPaceEnabled,
+                      sceneReadingPractice: adventureFluencyEnabled,
+                      consistentCharacters: adventureConsistentCharacters,
+                      storyMode: isAdventureStoryMode,
+                      socialStoryMode: isSocialStoryMode,
+                      socialStoryFocus: socialStoryFocus,
+                      artStyle: adventureArtStyle,
+                      customArtStyle: adventureCustomArtStyle,
+                      protagonistAge: deps.adventureProtagonistAge || 'auto',
+                      lowQualityVisuals: useLowQualityVisuals,
+                      enableFactionResources: enableFactionResources,
+                      factionResourceMode: factionResourceMode
+                  },
+                  defaultPersonaConfig: {
+                      rigorLevel: ['accessible', 'standard', 'honors'].includes(deps.personaRigorLevel) ? deps.personaRigorLevel : 'standard',
+                      conventionsPolicy: ['content_only', 'coaching_0', 'light_10'].includes(deps.personaConventionsPolicy) ? deps.personaConventionsPolicy : 'content_only',
+                      choiceCoachingMode: ['summary_only', 'post_turn_tip'].includes(deps.personaChoiceCoachingMode) ? deps.personaChoiceCoachingMode : 'summary_only'
+                  }
+              },
               // Educator continuity: guided-tour resume point rides the project file
               // (Canvas wipes origin storage between sessions). null unless in guided mode.
               guidedTourProgress: deps.guidedTourProgress || null,
@@ -2454,8 +2549,16 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
               },
               // Stickers (annotation overlays placed on the output area) ride
               // the project JSON so a teacher's feedback / a student's marks
-              // survive save→load. Without this they're wiped on reload.
+              // survive save→load. Serialize both active stickers and full
+              // per-resource stickersByResource map so non-active resources
+              // are never lost.
               stickers: Array.isArray(stickers) ? stickers : [],
+              stickersByResource: (() => {
+                  const map = Object.assign({}, deps.stickersMapRef && deps.stickersMapRef.current && typeof deps.stickersMapRef.current === 'object' ? deps.stickersMapRef.current : {});
+                  const activeKey = (deps.generatedContent && deps.generatedContent.id) ? String(deps.generatedContent.id) : 'default';
+                  if (Array.isArray(stickers)) map[activeKey] = stickers;
+                  return map;
+              })(),
               ...(deps.adventureRigorConfig && typeof deps.adventureRigorConfig === 'object' ? { adventureRigorConfig: deps.adventureRigorConfig } : {}),
               personaRigorConfig: {
                   rigorLevel: ['accessible', 'standard', 'honors'].includes(deps.personaRigorLevel) ? deps.personaRigorLevel : 'standard',
@@ -2634,6 +2737,12 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
               // See teacher-save above — stickers persist with the project so
               // a student's marks aren't wiped on reload.
               stickers: Array.isArray(stickers) ? stickers : [],
+              stickersByResource: (() => {
+                  const map = Object.assign({}, deps.stickersMapRef && deps.stickersMapRef.current && typeof deps.stickersMapRef.current === 'object' ? deps.stickersMapRef.current : {});
+                  const activeKey = (deps.generatedContent && deps.generatedContent.id) ? String(deps.generatedContent.id) : 'default';
+                  if (Array.isArray(stickers)) map[activeKey] = stickers;
+                  return map;
+              })(),
               timestamp: new Date()
           }, null, 2);
           if (adventureState.turnCount > 0 || adventureState.xp > 0) {
@@ -4059,6 +4168,7 @@ const handleSaveReflection = async (deps) => {
               gradingPayload.targetStandards.length ? 'Also evaluate alignment with the supplied targetStandards.' : '',
               gradingPayload.targetDok ? 'Calibrate cognitive rigor to the supplied targetDok (Webb\'s DOK).' : '',
               gradingPayload.priorAttempt ? 'REVISION CONTEXT: Acknowledge honest growth over priorAttempt when warranted.' : '',
+              'SEPARATE SCORE FROM TONE: Keep notes encouraging and constructive, but keep scores strictly calibrated to evidence accuracy and own-words reasoning without rewarding unquoted source copy-pasting or out-of-range paragraph citations.',
               'ANTI-INFLATION: Do NOT inflate scores. A brief generic platitude with no specific interview/source detail must score <= 1 on evidence and <= 2 on insight.',
               'Write all notes and feedback in ' + feedbackLanguage + ' with a warm, constructive coaching tone.',
               'Return ONLY valid JSON with these fields:',
@@ -4097,7 +4207,13 @@ const handleSaveReflection = async (deps) => {
               }
           } catch (_) {}
           let gradingCallError = null;
-          const skipGradingAi = studentTextAiOff || reflectionSafetyPaused;
+          const isNonEffortReflectionDraft = Boolean(
+              !reflectionSafetyPaused &&
+              rigorApi &&
+              typeof rigorApi.isNonEffortReflection === 'function' &&
+              rigorApi.isNonEffortReflection(boundedReflectionInput)
+          );
+          const skipGradingAi = studentTextAiOff || reflectionSafetyPaused || isNonEffortReflectionDraft;
           const result = await Promise.race([
               skipGradingAi ? Promise.resolve(null) : callGemini(prompt, true, false, null, null, gradingController?.signal || null),
               ...(skipGradingAi ? [] : [gradingTimeoutPromise])
@@ -4139,8 +4255,8 @@ const handleSaveReflection = async (deps) => {
               ? Math.max(0, Math.min(100, Math.round(Number(activeRevision.score))))
               : null;
           let analyticResult = null;
-          if (!reflectionSafetyPaused && grading && typeof grading === 'object' && rigorApi && typeof rigorApi.normalizeReflectionRubricResult === 'function') {
-              analyticResult = rigorApi.normalizeReflectionRubricResult(grading, {
+          if (!reflectionSafetyPaused && rigorApi && typeof rigorApi.normalizeReflectionRubricResult === 'function' && (isNonEffortReflectionDraft || (grading && typeof grading === 'object'))) {
+              analyticResult = rigorApi.normalizeReflectionRubricResult(isNonEffortReflectionDraft ? {} : grading, {
                   studentText: boundedReflectionInput,
                   sourceExcerpt: rawSourceForGrading,
                   chatHistory: personaState.chatHistory,
@@ -4157,14 +4273,21 @@ const handleSaveReflection = async (deps) => {
                   feedback: 'We paused automatic grading here. Your wellbeing matters more than any reflection — please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).',
                   xpBonus: 0
               };
+          } else if (isNonEffortReflectionDraft && analyticResult) {
+              grading = {
+                  ...analyticResult,
+                  score: 0,
+                  xpBonus: 0
+              };
           } else if (!grading || typeof grading !== 'object' || !Number.isFinite(parsedScore)) {
               grading = {
                   score: null,
                   feedback: t('persona.grading_unavailable') || 'Your reflection was saved. Automatic feedback was unavailable this time - your teacher can review it.',
-                  xpBonus: 20
+                  xpBonus: 0
               };
           } else {
               const parsedXpBonus = Number(analyticResult ? analyticResult.xpBonus : grading.xpBonus);
+              const clampedScore = Math.max(0, Math.min(100, Math.round(parsedScore)));
               grading = {
                   ...grading,
                   ...(analyticResult ? {
@@ -4174,15 +4297,17 @@ const handleSaveReflection = async (deps) => {
                       strengths: analyticResult.strengths,
                       nextStep: analyticResult.nextStep,
                       evidenceCheck: analyticResult.evidenceCheck,
+                      verbatimCopyWarning: Boolean(analyticResult.verbatimCopyWarning),
+                      capsApplied: Array.isArray(analyticResult.capsApplied) ? analyticResult.capsApplied : [],
                       calibrated: analyticResult.calibrated,
                       canRevise: analyticResult.canRevise
                   } : {}),
-                  score: Math.max(0, Math.min(100, Math.round(parsedScore))),
+                  score: clampedScore,
                   feedback: typeof grading.feedback === 'string' && grading.feedback.trim()
                       ? grading.feedback.trim().slice(0, 4000)
                       : (analyticResult && analyticResult.feedback ? analyticResult.feedback : (t('persona.grading_unavailable') || 'Your reflection was saved.')),
-                  xpBonus: Number.isFinite(parsedXpBonus)
-                      ? Math.max(0, Math.min(50, Math.round(parsedXpBonus)))
+                  xpBonus: clampedScore >= 72 && Number.isFinite(parsedXpBonus)
+                      ? Math.max(0, Math.min(30, Math.round(parsedXpBonus)))
                       : 0
               };
           }
@@ -4192,7 +4317,11 @@ const handleSaveReflection = async (deps) => {
           const reflectionWordCount = boundedReflectionInput.split(/\s+/).filter(Boolean).length;
           const earnedBonusCap = reflectionWordCount >= 60 ? 30 : reflectionWordCount >= 30 ? 20 : reflectionWordCount >= 15 ? 10 : 0;
           grading.xpBonus = Math.min(grading.xpBonus, earnedBonusCap);
-          const totalXP = 10 + grading.xpBonus;
+          const totalXP = (reflectionSafetyPaused || isNonEffortReflectionDraft)
+              ? 0
+              : (typeof grading.score === 'number'
+                  ? (grading.score >= 72 ? (10 + grading.xpBonus) : 0)
+                  : 10);
           const transcriptSeparator = '\n\n---\n\n';
           const transcriptEntries = [];
           let transcriptCharCount = 0;
@@ -4308,6 +4437,8 @@ const handleSaveReflection = async (deps) => {
                       strengths: Array.isArray(grading.strengths) ? grading.strengths : [],
                       nextStep: grading.nextStep || '',
                       evidenceCheck: grading.evidenceCheck || null,
+                      verbatimCopyWarning: Boolean(grading.verbatimCopyWarning),
+                      capsApplied: Array.isArray(grading.capsApplied) ? grading.capsApplied : [],
                       calibrated: grading.calibrated === true
                   } : null,
                   targetStandards: gradingPayload.targetStandards,
@@ -4328,8 +4459,8 @@ const handleSaveReflection = async (deps) => {
               return [...list, newItem];
           });
           if (existingRevisionIdx < 0) {
-              handleScoreUpdate(totalXP, "Reflection Insight", newItem.id);
-          } else if (revisionDelta && revisionDelta > 0) {
+              if (totalXP > 0) handleScoreUpdate(totalXP, "Reflection Insight", newItem.id);
+          } else if (revisionDelta && revisionDelta > 0 && typeof grading.score === 'number' && grading.score >= 72) {
               handleScoreUpdate(Math.min(20, Math.round(revisionDelta / 2)), "Reflection Revision Growth", newItem.id);
           }
           try { if (typeof window !== 'undefined') window.__alloPersonaReflectionRevision = null; } catch (_) {}
@@ -4351,6 +4482,8 @@ const handleSaveReflection = async (deps) => {
               strengths: Array.isArray(grading.strengths) ? grading.strengths : [],
               nextStep: grading.nextStep || '',
               evidenceCheck: grading.evidenceCheck || null,
+              verbatimCopyWarning: Boolean(grading.verbatimCopyWarning),
+              capsApplied: Array.isArray(grading.capsApplied) ? grading.capsApplied : [],
               canRevise: grading.canRevise === true,
               revisionCount,
               revisionDelta,
@@ -4751,6 +4884,9 @@ const handleSocraticTeachBackCheck = async (explanationText, deps, opts = {}) =>
   if (!rigorApi || typeof rigorApi.buildTeachBackGradingPrompt !== 'function') {
       return { error: 'Teach-Back check is still loading. Please try again.' };
   }
+  if (typeof rigorApi.isNonEffortTeachBack === 'function' && rigorApi.isNonEffortTeachBack(cleanExplanation)) {
+      return { error: 'Try explaining the idea in 1–2 sentences using your own words — even a partial attempt helps!', nonEffort: true };
+  }
   const safeHistory = Array.isArray(history) ? history : [];
   const latestAnalysis = safeHistory.slice().reverse().find(h => h && h.type === 'analysis');
   const sourceText = (latestAnalysis && latestAnalysis.data && latestAnalysis.data.originalText)
@@ -4779,7 +4915,12 @@ const handleSocraticTeachBackCheck = async (explanationText, deps, opts = {}) =>
       } else {
           const text = typeof raw === 'string' ? raw : String(raw?.text || '');
           const cleaned = typeof cleanJson === 'function' ? cleanJson(text) : text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-          try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = {}; }
+          try { parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
+      }
+      const crit = parsed && typeof parsed === 'object' && parsed.criteria && typeof parsed.criteria === 'object' ? parsed.criteria : null;
+      const hasValidCriteria = !!crit && ['accuracy', 'evidence', 'clarity'].some(k => crit[k] && crit[k].score !== null && crit[k].score !== undefined && crit[k].score !== '' && Number.isFinite(Number(crit[k].score)));
+      if (!hasValidCriteria) {
+          return { error: 'Could not read a valid mastery check score. Your draft is still here — please try again.' };
       }
       const normalized = rigorApi.normalizeTeachBackResult(parsed, {
           explanationText: cleanExplanation,
@@ -4806,6 +4947,8 @@ const handleSocraticTeachBackCheck = async (explanationText, deps, opts = {}) =>
               proficiencyBand: normalized.proficiencyBand,
               criteria: normalized.criteria,
               evidenceCheck: normalized.evidenceCheck,
+              verbatimCopyWarning: !!normalized.verbatimCopyWarning,
+              capsApplied: Array.isArray(normalized.capsApplied) ? normalized.capsApplied : [],
               misconceptionFlag: normalized.misconceptionFlag || '',
               strengths: normalized.strengths,
               nextStep: normalized.nextStep || '',
@@ -4830,9 +4973,9 @@ const handleSocraticTeachBackCheck = async (explanationText, deps, opts = {}) =>
           });
       }
       if (typeof handleScoreUpdate === 'function') {
-          if (revisionCount === 0) {
+          if (revisionCount === 0 && normalized.xpEarned > 0) {
               try { handleScoreUpdate(normalized.xpEarned, 'Socratic Teach-Back Check', itemId); } catch (_) {}
-          } else if (normalized.revisionDelta > 0) {
+          } else if (revisionCount > 0 && normalized.revisionDelta > 0 && normalized.score >= 72) {
               try { handleScoreUpdate(10, 'Socratic Teach-Back Revision Growth', itemId + '-rev-' + revisionCount); } catch (_) {}
           }
       }

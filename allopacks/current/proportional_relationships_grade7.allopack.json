@@ -57,7 +57,19 @@
       "canonicalPath": "allopacks/current/proportional_relationships_grade7.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "Common Core State Standards: Mathematics",
+        "url": "https://www.thecorestandards.org/Math/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "Illustrative Mathematics: 6–8 Curriculum",
+        "url": "https://illustrativemathematics.org/6-8/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Proportional Relationships",
   "history": [

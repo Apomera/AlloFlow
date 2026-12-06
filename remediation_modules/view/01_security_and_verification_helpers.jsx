@@ -357,9 +357,12 @@ function _ensureDocxLib() {
 // namespace guaranteed on the root, or null on ANY failure (fail-soft —
 // callers keep the equation image + spoken alt).
 let _ommlToolsPromise = null;
-async function _latexToOmml(latex) {
+async function _latexToOmml(latex, opts) {
   try {
-    if (!latex || typeof window === 'undefined') return null;
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const displayMode = o.displayMode !== false;
+    const rawMathml = typeof o.mathml === 'string' && /<math[\s>]/i.test(o.mathml) ? o.mathml : '';
+    if ((!latex && !rawMathml) || typeof window === 'undefined') return null;
     if (window._isDesktopBundledApp === true) return null;
     const _loc = window.location;
     if (_loc && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(_loc.hostname || '') && String(_loc.pathname || '').indexOf('/app/') === 0) return null;
@@ -392,12 +395,16 @@ async function _latexToOmml(latex) {
       _ommlToolsPromise.catch(() => { _ommlToolsPromise = null; });
     }
     const tools = await _ommlToolsPromise;
-    const mathmlFull = window.temml.renderToString(String(latex), { displayMode: true });
+    const mathmlFull = rawMathml || window.temml.renderToString(String(latex), { displayMode });
     // temml may wrap the <math> element — extract it.
     const m = mathmlFull.match(/<math[\s\S]*<\/math>/);
     if (!m) return null;
     let omml = tools.mml2omml(m[0]);
     if (!omml || typeof omml !== 'string' || !/<m:o/.test(omml)) return null;
+    if (!displayMode && /<m:oMathPara\b/i.test(omml)) {
+      const innerMath = omml.match(/<m:oMath\b[\s\S]*<\/m:oMath>/i);
+      if (innerMath) omml = innerMath[0];
+    }
     if (!/xmlns:m=/.test(omml)) omml = omml.replace(/<m:(oMathPara|oMath)/, '<m:$1 xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"');
     return omml;
   } catch (_) { return null; }

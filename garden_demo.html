@@ -81,6 +81,114 @@
     .wishes, .wish-chip, .spoken { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; box-shadow: none !important; }
     .wishes h2, .wishes .note { color: CanvasText !important; }
   }
+  /* Theme, reading-theme, dark, high-contrast, and prefers-contrast parity */
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    color-scheme: light;
+    --wg-bg: #f6f0e2; --wg-surface: #fcf8ee; --wg-surface-alt: #efe6d2; --wg-ink: #221d14; --wg-muted: #524530;
+    --wg-border: #c9b896; --wg-link: #2b2780; --wg-badge-bg: #e5efe4; --wg-badge-ink: #154d2d; --wg-badge-border: #7ea87e;
+    --wg-mile-bg: #f5ebd0; --wg-mile-ink: #4e3406; --wg-mile-border: #c8a85a; --wg-cta-bg: #2b2780; --wg-cta-fg: #ffffff;
+    --wg-core-bg: #e2e8f8; --wg-core-ink: #1e3a8a;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    color-scheme: light;
+    --wg-bg: #efe3c8; --wg-surface: #f7eed9; --wg-surface-alt: #e6d7b6; --wg-ink: #241b0e; --wg-muted: #524026;
+    --wg-border: #b8a37b; --wg-link: #272276; --wg-badge-bg: #dde8da; --wg-badge-ink: #134427; --wg-badge-border: #6f986f;
+    --wg-mile-bg: #ebdcb8; --wg-mile-ink: #4a2f05; --wg-mile-border: #b89448; --wg-cta-bg: #272276; --wg-cta-fg: #ffffff;
+    --wg-core-bg: #dce3f2; --wg-core-ink: #1e3a8a;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    color-scheme: dark;
+    --wg-bg: #171e2b; --wg-surface: #212a3b; --wg-surface-alt: #283347; --wg-ink: #edf2f7; --wg-muted: #bcc8da;
+    --wg-border: #475772; --wg-link: #93c5fd; --wg-badge-bg: #152d22; --wg-badge-ink: #a7f3d0; --wg-badge-border: #34d399;
+    --wg-mile-bg: #2e2615; --wg-mile-ink: #fde68a; --wg-mile-border: #d97706; --wg-cta-bg: #2563eb; --wg-cta-fg: #ffffff;
+    --wg-core-bg: #1e3a5f; --wg-core-ink: #bfdbfe;
+  }
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+    color-scheme: dark;
+    --wg-bg: #0b1120; --wg-surface: #111827; --wg-surface-alt: #1e293b; --wg-ink: #f8fafc; --wg-muted: #cbd5e1;
+    --wg-border: #334155; --wg-link: #93c5fd; --wg-badge-bg: #0f291e; --wg-badge-ink: #a7f3d0; --wg-badge-border: #34d399;
+    --wg-mile-bg: #29200e; --wg-mile-ink: #fde68a; --wg-mile-border: #d97706; --wg-cta-bg: #2563eb; --wg-cta-fg: #ffffff;
+    --wg-core-bg: #1e3a5f; --wg-core-ink: #bfdbfe;
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+    color-scheme: dark;
+    --wg-bg: #000000; --wg-surface: #000000; --wg-surface-alt: #000000; --wg-ink: #ffffff; --wg-muted: #f8fafc;
+    --wg-border: #ffffff; --wg-link: #ffff00; --wg-badge-bg: #000000; --wg-badge-ink: #86efac; --wg-badge-border: #86efac;
+    --wg-mile-bg: #000000; --wg-mile-ink: #ffff00; --wg-mile-border: #ffff00; --wg-cta-bg: #ffff00; --wg-cta-fg: #000000;
+    --wg-core-bg: #ffff00; --wg-core-ink: #000000;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) body {
+    background: var(--wg-bg) !important;
+    background-image: none !important;
+    color: var(--wg-ink) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.header .sub, .cta .note) {
+    color: var(--wg-muted) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .header .badge {
+    background: var(--wg-badge-bg) !important;
+    color: var(--wg-badge-ink) !important;
+    border-color: var(--wg-badge-border) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .milestone {
+    background: var(--wg-mile-bg) !important;
+    color: var(--wg-mile-ink) !important;
+    border-color: var(--wg-mile-border) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pill {
+    background: var(--wg-surface) !important;
+    color: var(--wg-ink) !important;
+    border: 1px solid var(--wg-border) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .bed {
+    background: var(--wg-surface-alt) !important;
+    background-image: none !important;
+    border: 1px solid var(--wg-border) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.bed-header .label, .bed-header .count, .word-card .name) {
+    color: var(--wg-ink) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .word-card {
+    background: var(--wg-surface) !important;
+    color: var(--wg-ink) !important;
+    border-color: var(--wg-border) !important;
+    box-shadow: none !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .word-card .symbol {
+    background: var(--wg-surface-alt) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .word-card .translation {
+    color: var(--wg-link) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .word-card .core {
+    background: var(--wg-core-bg) !important;
+    color: var(--wg-core-ink) !important;
+  }
+  :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .cta a {
+    background: var(--wg-cta-bg) !important;
+    background-image: none !important;
+    color: var(--wg-cta-fg) !important;
+    box-shadow: none !important;
+  }
+  :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.wishes, .wish-chip, .bed, .pill, .word-card, .cta a) {
+    background: #000000 !important;
+    background-image: none !important;
+    border: 2px solid #ffffff !important;
+    transition: none !important;
+  }
+  :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .cta a {
+    background: #ffff00 !important;
+    color: #000000 !important;
+  }
+  :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.wishes h2, .wishes .note, .wish-chip) {
+    color: #ffffff !important;
+  }
+  :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :focus-visible {
+    outline: 3px solid #ffff00 !important;
+  }
+  @media (prefers-contrast: more) {
+    .bed, .pill, .word-card, .wishes, .wish-chip, .cta a { border-width: 2px; }
+  }
 </style>
 </head>
 <body>

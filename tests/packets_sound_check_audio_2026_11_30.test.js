@@ -408,8 +408,67 @@ for (const [name, openIt] of [['the live page', openPage], ['the downloaded file
       expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
       expect(timerEl.textContent).toBe('0.0 s');
     });
+
+    it('0.75x Slower audio toggle applies 0.75 playbackRate and records slowAudio in result JSON', async () => {
+      const t = await openIt('adult', { autoPlayVoice: false });
+      const slowBtn = t.$('sc-slow') || t.$('b-slow-audio');
+      expect(slowBtn).toBeTruthy();
+      expect(slowBtn.getAttribute('aria-pressed')).toBe('false');
+      slowBtn.click();
+      expect(slowBtn.getAttribute('aria-pressed')).toBe('true');
+      t.replay();
+      expect(t.kit.elements.length).toBeGreaterThan(0);
+      expect(t.kit.elements[0].playbackRate).toBe(0.75);
+      await playThrough(t);
+      t.$(t.$('sc-btn-quick') ? 'sc-btn-quick' : 'b-quick').click();
+      const res = await t.json();
+      expect(res.score.slowAudioUsed).toBe(true);
+      expect(res.items[0].slowAudio).toBe(true);
+    });
   });
 }
+
+describe('Sound Skills Check live page persists examiner audio preferences in localStorage', () => {
+  it('saves autoPlayVoice and slowAudio across reloads and clears them on Reset', async () => {
+    const dom1 = new JSDOM(read('packets-sound-check.html'), { url: 'https://packets.test/packets-sound-check.html', runScripts: 'outside-only' });
+    const w1 = dom1.window;
+    w1.AlloSoundCheckAudio = fakeBank();
+    for (const s of w1.document.querySelectorAll('script[src]')) {
+      const src = s.getAttribute('src');
+      if (src !== 'packets_sound_check_audio.js') w1.eval(read(src));
+    }
+    const autoBox1 = w1.document.getElementById('sc-autoplay-setup');
+    expect(autoBox1.checked).toBe(true);
+    autoBox1.checked = false;
+    autoBox1.dispatchEvent(new w1.Event('change', { bubbles: true }));
+    w1.document.getElementById('sc-slow').click();
+    const rawSaved = w1.localStorage.getItem('alloflow_sound_check_prefs_v1');
+    expect(JSON.parse(rawSaved)).toEqual({ autoPlayVoice: false, slowAudio: true });
+    w1.close();
+
+    // Fresh page load restores saved preferences cleanly
+    const dom2 = new JSDOM(read('packets-sound-check.html'), { url: 'https://packets.test/packets-sound-check.html', runScripts: 'outside-only' });
+    const w2 = dom2.window;
+    w2.localStorage.setItem('alloflow_sound_check_prefs_v1', rawSaved);
+    w2.AlloSoundCheckAudio = fakeBank();
+    for (const s of w2.document.querySelectorAll('script[src]')) {
+      const src = s.getAttribute('src');
+      if (src !== 'packets_sound_check_audio.js') w2.eval(read(src));
+    }
+    expect(w2.document.getElementById('sc-autoplay-setup').checked).toBe(false);
+    expect(w2.document.getElementById('sc-slow').getAttribute('aria-pressed')).toBe('true');
+
+    // Reset (#forget) clears prefs and restores defaults (autoPlayVoice: true, slowAudio: false)
+    const forgetBtn = w2.document.getElementById('forget');
+    if (forgetBtn) {
+      forgetBtn.click();
+      expect(w2.document.getElementById('sc-autoplay-setup').checked).toBe(true);
+      expect(w2.document.getElementById('sc-slow').getAttribute('aria-pressed')).toBe('false');
+      expect(w2.localStorage.getItem('alloflow_sound_check_prefs_v1')).toBeNull();
+    }
+    w2.close();
+  });
+});
 
 describe('the downloaded file carries the clips of its own form only', () => {
   const bank = fakeBank();

@@ -32,11 +32,32 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-timelinestudio-a11y-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-timelinestudio-a11y-css';
+    var SC = '[aria-labelledby="timeline-studio-title"]';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + suf; }).join(', '); };
     st.textContent = [
-      '[aria-labelledby="timeline-studio-title"] :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
-      '[aria-labelledby="timeline-studio-title"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #e11d48; outline-offset: 2px; }',
-      '@media (forced-colors: active) { [aria-labelledby="timeline-studio-title"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-      '@media (prefers-reduced-motion: reduce) { [aria-labelledby="timeline-studio-title"] * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }'
+      SC + ' :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
+      SC + ' :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #e11d48 !important; outline-offset: 2px !important; }',
+      '@media (forced-colors: active) { ' + SC + ' > div { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SC + ' button, ' + SC + ' input, ' + SC + ' select, ' + SC + ' textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media (prefers-reduced-motion: reduce) { ' + SC + ' * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
+      '@media screen {',
+      RT + ' ' + SC + ' > div, ' + RT + ' ' + SC + ' :where(div, section, aside, header, footer, article):is([class*="bg-"], [style*="background"]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + SC + ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      RT + ' ' + SC + ' :where(button, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border: 1px solid var(--allo-rt-border, #94a3b8) !important; }',
+      on(DARK, ' > div') + ' { background-color: #0f172a !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }',
+      on(DARK, ' :where(div, section, aside, header, footer, article):is([class*="bg-"], [style*="background"])') + ' { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #f1f5f9 !important; }',
+      on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button') + ' { background-color: #1e293b !important; background-image: none !important; color: #f8fafc !important; border: 1px solid #64748b !important; }',
+      on(HC, ' > div') + ', ' + on(HC, ' :where(div, section, aside, header, footer, article):is([class*="bg-"], [style*="background"])') + ' { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }',
+      on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #ffffff !important; }',
+      on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button') + ' { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button *') + ' { color: #ffff00 !important; }',
+      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -75,8 +96,9 @@
     doc = doc || (typeof document !== 'undefined' ? document : null);
     var root = doc && doc.documentElement, body = doc && doc.body;
     function has(c) { return !!((root && root.classList && root.classList.contains(c)) || (body && body.classList && body.classList.contains(c))); }
-    if (has('theme-contrast')) return 'contrast';
-    if (has('theme-dark')) return 'dark';
+    var rt = (root && root.getAttribute && root.getAttribute('data-reading-theme')) || (body && body.getAttribute && body.getAttribute('data-reading-theme')) || '';
+    if (has('theme-contrast') || rt === 'highContrast') return 'contrast';
+    if (has('theme-dark') || has('dark') || rt === 'dark') return 'dark';
     return 'light';
   }
 

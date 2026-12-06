@@ -7565,14 +7565,23 @@ mode === 'stretch' && (function() {
                     h('button', { type: 'button',
                       onClick: function() {
                         try {
-                          var win = window.open('', '_blank');
-                          try { if (win) win.opener = null; } catch (_) {}
-                          if (!win) { addToast(t('stem.geosandbox.net_popup', 'Allow pop-ups to print the net.'), 'info'); return; }
                           var _escHtml = function(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); };
                           var _netTitle = _escHtml(t('stem.geosandbox.net_title', 'Prism net'));
                           var _printLbl = _escHtml(t('common.print', 'Print'));
-                          win.document.write('<!doctype html><title>' + _netTitle + '</title><style>body{margin:24px;font-family:sans-serif}svg{width:100%;max-width:640px;height:auto}button{margin-bottom:16px;padding:8px 16px;font-weight:bold}@media print{button{display:none}}</style>' +
-                            '<button type="button" onclick="window.print()">' + _printLbl + '</button><h3>' + _netTitle + '</h3>' + svg.replace('width="' + W.toFixed(0) + '" height="' + H.toFixed(0) + '"', 'width="640"'));
+                          var _netLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+                          var _netDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(_netLang) ? 'rtl' : 'ltr';
+                          var _netHtml = '<!doctype html><html lang="' + _netLang + '" dir="' + _netDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + _netTitle + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{margin:24px;font-family:sans-serif;background:#ffffff;color:#0f172a}svg{width:100%;max-width:640px;height:auto}button{margin-bottom:16px;padding:8px 16px;font-weight:bold}@media print{button{display:none}}</style></head><body>' +
+                            '<button type="button" onclick="window.print()">' + _printLbl + '</button><h3>' + _netTitle + '</h3>' + svg.replace('width="' + W.toFixed(0) + '" height="' + H.toFixed(0) + '"', 'width="640"') + '</body></html>';
+                          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+                            var resNet = window.StemLab.openSafePopup(_netHtml, 'geosandbox-prism-net.html');
+                            if (resNet && !resNet.opened && resNet.downloaded) { addToast(t('stem.geosandbox.net_downloaded', 'Pop-up blocked — downloaded printable prism net HTML instead.'), 'info'); }
+                            else if (!resNet || (!resNet.opened && !resNet.downloaded)) { addToast(t('stem.geosandbox.net_popup', 'Allow pop-ups to print the net.'), 'info'); }
+                            return;
+                          }
+                          var win = window.open('', '_blank');
+                          try { if (win) win.opener = null; } catch (_) {}
+                          if (!win) { addToast(t('stem.geosandbox.net_popup', 'Allow pop-ups to print the net.'), 'info'); return; }
+                          win.document.write(_netHtml);
                           win.document.close();
                         } catch (e) {}
                       },

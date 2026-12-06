@@ -1,0 +1,74 @@
+{
+  "scc-term-outlier": {
+    "file": "scc-term-outlier.webp",
+    "alt": "A horizontal slate number line with seven cobalt blue dots tightly clustered on the left and a single distant bright coral dot highlighted far right inside a magnifying lens.",
+    "altSource": "vision",
+    "altHash": "img-2xj-ddb30b3e"
+  },
+  "scc-term-distribution": {
+    "file": "scc-term-distribution.webp",
+    "alt": "Nine vertical emerald and cobalt bars rising symmetrically to a central peak and tapering equally toward both ends beneath a smooth golden bell curve.",
+    "altSource": "vision",
+    "altHash": "img-4hr-5bc5c336"
+  },
+  "scc-term-standard-deviation": {
+    "file": "scc-term-standard-deviation.webp",
+    "alt": "A tall narrow emerald bell curve overlapping a low wide coral bell curve centered on the same vertical dashed axis, contrasting tight clustering with wide spread.",
+    "altSource": "vision",
+    "altHash": "img-3kr-79f4e9c1"
+  },
+  "scc-term-scatterplot": {
+    "file": "scc-term-scatterplot.webp",
+    "alt": "Blank L-shaped slate axes displaying twenty cobalt blue dots rising diagonally from lower left to upper right along a clean dashed green trend line.",
+    "altSource": "vision",
+    "altHash": "img-4er-fa01b893"
+  },
+  "scc-term-correlation": {
+    "file": "scc-term-correlation.webp",
+    "alt": "Two side-by-side blank coordinate frames comparing a tight upward-sloping band of emerald dots on the left with a tight downward-sloping band of coral dots on the right.",
+    "altSource": "vision",
+    "altHash": "img-4p3-300a08e5"
+  },
+  "scc-term-confounding-variable": {
+    "file": "scc-term-confounding-variable.webp",
+    "alt": "A bright golden sun at top center beaming two diverging downward rays onto a pink ice-cream cone on the lower left and teal swimming goggles on the lower right.",
+    "altSource": "vision",
+    "altHash": "img-6zf-b0c697d1"
+  },
+  "scc-term-randomized-experiment": {
+    "file": "scc-term-randomized-experiment.webp",
+    "alt": "A round translucent mixing drum channeling mixed blue and coral spheres evenly through a Y-shaped glass funnel into two balanced beakers holding equal color mixes.",
+    "altSource": "vision",
+    "altHash": "img-dcr-0f64d34e"
+  },
+  "scc-term-sampling-bias": {
+    "file": "scc-term-sampling-bias.webp",
+    "alt": "A wide circular crowd of blue, green, coral, and yellow dots with a brass scoop skimming exclusively yellow dots from one small corner while missing the rest.",
+    "altSource": "vision",
+    "altHash": "img-ll7-6970cf83"
+  },
+  "scc-panel-mean-vs-median": {
+    "file": "scc-panel-mean-vs-median.webp",
+    "alt": "Wooden seesaw beam holding six blue cubes clustered on the left beside a green vertical pin and one distant coral cube on the far right, pulling the blue triangular fulcrum far to the right.",
+    "altSource": "vision",
+    "altHash": "img-4tj-8cf10b9d"
+  },
+  "scc-panel-correlation-strength": {
+    "file": "scc-panel-correlation-strength.webp",
+    "alt": "Three blank coordinate plots side by side: tight upward blue dots along a green line on the left, a loose shapeless gray cloud in the middle, and tight downward amber dots along a coral line on the right.",
+    "altSource": "vision",
+    "altHash": "img-at7-cdbc89bc"
+  },
+  "scc-panel-spurious-confounder": {
+    "file": "scc-panel-spurious-confounder.webp",
+    "alt": "Causal diagram: a golden sun at top center sends downward arrows to an ice-cream cart at lower left and a swimming pool with a lifebuoy at lower right, while a dashed line with a red no-link symbol sits between them.",
+    "altSource": "vision",
+    "altHash": "img-97f-5f062840"
+  },
+  "scc-panel-observational-vs-experiment": {
+    "file": "scc-panel-observational-vs-experiment.webp",
+    "alt": "Split comparison: on the left an observer with teal binoculars watches pre-sorted red-cap and blue-cap benches; on the right a golden coin above a glass funnel sorts red-cap and blue-cap figures evenly into emerald and cobalt pods.",
+    "altSource": "vision",
+    "altHash": "img-l7j-0f546a4a"
+  }
+}

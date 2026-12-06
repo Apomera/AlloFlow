@@ -9255,10 +9255,12 @@
                 '</strong> ' + esc(t('stem.citylab.memo_robust', 'Whatever this plan does or does not achieve, it does not hinge on which end of the published range you believe.')) + '</p>');
         }
 
-        return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+        var clLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+        var clDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(clLang) ? 'rtl' : 'ltr';
+        return '<!doctype html><html lang="' + clLang + '" dir="' + clDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">' +
           '<meta name="viewport" content="width=device-width, initial-scale=1">' +
           '<title>' + esc(fmt(t('stem.citylab.memo_doc_title', 'Plan memo - {town}'), { town: scen.town })) + '</title><style>' +
-          'body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5}' +
+          ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,sans-serif;background:#ffffff;color:#0f172a;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5}' +
           'table{border-collapse:collapse;width:100%;margin:1rem 0}' +
           'th,td{border:1px solid #94a3b8;padding:.35rem .5rem;text-align:left;font-size:.9rem}' +
           'th{background:#f1f5f9}h1,h2{line-height:1.2}' +
@@ -9334,6 +9336,18 @@
 
       // Print through a new window: window.print() is ignored inside Canvas.
       function openMemo() {
+        var html = memoHtml();
+        if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+          var res = window.StemLab.openSafePopup(html, 'citylab-plan-memo.html');
+          if (res && res.opened) {
+            var okSafe = t('stem.citylab.memo_opened', 'The memo opened in a new window. Print it from there.');
+            setExportNote(okSafe); announceToSR(okSafe); return;
+          }
+          if (res && res.downloaded) {
+            var dlMsg = t('stem.citylab.memo_downloaded_fallback', 'Pop-up blocked — downloaded the printable HTML memo instead.');
+            setExportNote(dlMsg); announceToSR(dlMsg); return;
+          }
+        }
         var w = null;
         try { w = window.open('', '_blank'); } catch (_) { w = null; }
         try { if (w) w.opener = null; } catch (_) {}
@@ -9341,7 +9355,7 @@
           var m = t('stem.citylab.open_blocked', 'A new window could not be opened here. Use Download instead.');
           setExportNote(m); announceToSR(m); return;
         }
-        w.document.open(); w.document.write(memoHtml()); w.document.close();
+        w.document.open(); w.document.write(html); w.document.close();
         var ok = t('stem.citylab.memo_opened', 'The memo opened in a new window. Print it from there.');
         setExportNote(ok); announceToSR(ok);
       }

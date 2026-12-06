@@ -105,7 +105,7 @@ function RouteMap({ node, position, onChange, disabled, t }) {
     <div className="cer-directions" role="group" aria-label={tr(t, 'move_controls', 'Direction controls')} onKeyDown={onDirectionKeyDown}>{[['north', 'North', 0, 1], ['west', 'West', -1, 0], ['south', 'South', 0, -1], ['east', 'East', 1, 0]].map(([id, label, dx, dy]) => <button type="button" key={id} data-direction={id} disabled={disabled} aria-disabled={disabled || position[0] + dx < 1 || position[0] + dx > size || position[1] + dy < 1 || position[1] + dy > size} onClick={() => moveBy(dx, dy)}>{tr(t, id, label)}</button>)}</div>
   </>;
 }
-export function RoomView({ room, progress, onAction, disabled = false, notice = '', noticeTone = 'info', workspaceKey, activityData, pendingAction, solo = false, hintPolicy = 'open', t }) {
+export function RoomView({ room, progress, onAction, disabled = false, notice = '', noticeTone = 'info', workspaceKey, activityData, pendingAction, solo = false, hintPolicy = 'open', onReflectionDraftChange, onSafetyFlag, t }) {
   const [workspace, setWorkspace, storageStatus] = useRoomWorkspace(room, workspaceKey), detailRef = useRef(null), journalRef = useRef(null), focusSelection = useRef(false), submittedFocus = useRef(null), debriefRef = useRef(null), noticeRef = useRef(null), pendingControlRef = useRef(null);
   const md = cerMd();
   const [movementNotice, setMovementNotice] = useState('');
@@ -164,7 +164,7 @@ export function RoomView({ room, progress, onAction, disabled = false, notice = 
     <p ref={noticeRef} tabIndex={-1} data-action-feedback className={visibleNotice ? alertClass : 'sr-only'} role="status" aria-live="polite" aria-atomic="true">{visibleNotice}</p>
     <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{movementNotice}</p>
     <PendingActionNotice room={room} action={pendingAction} onSelect={id => selectObject(id, true)} onControlFocus={element => { pendingControlRef.current = element; }} t={t}/>
-    <RoomDebrief room={room} progress={progress} solo={solo} reflectionScope={workspaceKey} headingRef={debriefRef} onSelect={id => selectObject(id, true)} t={t}/>
+    <RoomDebrief room={room} progress={progress} solo={solo} reflectionScope={workspaceKey} onReflectionDraftChange={onReflectionDraftChange} onSafetyFlag={onSafetyFlag} headingRef={debriefRef} onSelect={id => selectObject(id, true)} t={t}/>
     <DiscoveryUpdate room={room} progress={progress} solo={solo} onSelect={id => selectObject(id, true)} t={t}/>
     <nav className="cer-row" aria-label={tr(t, 'areas', 'Room areas')}>{room.areas.map(area => { const areaNodes = room.nodes.filter(n => n.areaId === area.id); const areaSolved = areaNodes.filter(n => progress.solved?.[n.id] === true).length; const firstReady = areaNodes.find(n => progress.solved?.[n.id] !== true && engine.available(room, progress, n)); return <button type="button" key={area.id} data-area-id={area.id} data-area-solved={areaSolved} data-area-total={areaNodes.length} title={`${areaSolved} of ${areaNodes.length} complete`} aria-pressed={areaId === area.id} onClick={() => selectObject(firstReady?.id || areaNodes[0]?.id || selectedId)}>{md.inline(area.name)}</button>; })}</nav>
     <div className="cer-row cer-between"><p className="cer-muted" style={{ margin: '6px 0 4px' }}>{md.inline(room.areas.find(a => a.id === areaId)?.description)}</p><span className="cer-status-pill" data-active-area-progress>{activeAreaSolved === activeAreaNodes.length && activeAreaNodes.length > 0 ? `All ${activeAreaNodes.length} complete in this area` : `${activeAreaSolved}/${activeAreaNodes.length} complete in this area`}</span></div>
@@ -209,7 +209,7 @@ export function RoomView({ room, progress, onAction, disabled = false, notice = 
     {activityData && <TeamActivityBoard room={room} progress={progress} {...activityData} onSelect={id => selectObject(id, true)} t={t}/>}
   </div>;
 }
-export function ConnectedSolo({ room, user, onExit, t }) {
+export function ConnectedSolo({ room, user, onExit, onSafetyFlag, t }) {
   const storageKey = soloStorageKey(room, user?.uid);
   const [state, setState] = useState(() => { try { const raw = sessionStorage.getItem(storageKey); return restoreSolo(room, raw && raw.length < 120000 ? JSON.parse(raw) : null); } catch (_) { return restoreSolo(room, null); } });
   const [notice, setNotice] = useState(''), [noticeTone, setNoticeTone] = useState('info'), [storageError, setStorageError] = useState(false), [confirm, setConfirm] = useState(false);
@@ -233,12 +233,12 @@ export function ConnectedSolo({ room, user, onExit, t }) {
     <p className="cer-muted">{tr(t, 'solo_saved', 'Play independently with the same clues and puzzles. Progress and unfinished settings resume in this browser tab; no live session is needed.')}</p>
     {storageError && <p role="alert" className="cer-alert">{tr(t, 'solo_storage_error', 'Progress could not be saved in this tab. You can keep playing, but leave this room open to preserve your progress.')}</p>}
     {confirm && <div className="cer-alert" role="group" aria-label={tr(t, 'solo_restart', 'Restart solo room')} onKeyDown={event => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); setConfirm(false); restartRef.current?.focus(); } }}><p>{tr(t, 'solo_restart_confirm', 'Restart your solo attempt? Your discoveries, hints, and unfinished settings will reset.')}</p><div className="cer-row"><button type="button" onClick={restart}>{tr(t, 'solo_restart_yes', 'Reset my progress')}</button><button type="button" ref={cancelRef} onClick={() => { setConfirm(false); restartRef.current?.focus(); }}>{tr(t, 'cancel', 'Cancel')}</button></div></div>}
-    <RoomView key={workspaceKey} room={room} progress={state.progress} workspaceKey={workspaceKey} onAction={action} notice={notice} noticeTone={noticeTone} solo t={t}/>
+    <RoomView key={workspaceKey} room={room} progress={state.progress} workspaceKey={workspaceKey} onAction={action} notice={notice} noticeTone={noticeTone} solo onSafetyFlag={onSafetyFlag} t={t}/>
   </section>;
 }
 // learnerMode: an independent learner builds a room for themself, so it opens in play
 // view and keeps the solutions hidden until they choose to see them.
-export function ConnectedSetup({ callGemini, inputText, generatedContent, language = 'English', activeSessionCode, appId, sessionData, onClose, onLaunched, user, allowLive = !!activeSessionCode, learnerMode = false, t }) {
+export function ConnectedSetup({ callGemini, inputText, generatedContent, language = 'English', activeSessionCode, appId, sessionData, onClose, onLaunched, user, allowLive = !!activeSessionCode, learnerMode = false, onSafetyFlag, t }) {
   const source = useMemo(() => engine.sourceText(inputText, generatedContent), [inputText, generatedContent]), md = cerMd();
   const [room, setRoom] = useState(null), [stage, setStage] = useState(''), [error, setError] = useState('');
   const [library, setLibrary] = useState({ entries: [] }), [libraryChoice, setLibraryChoice] = useState(null), libraryCancelRef = useRef(null), libraryPickerRef = useRef(null), librarySummaryRef = useRef(null), previousLibraryChoice = useRef(null);
@@ -374,7 +374,7 @@ export function ConnectedSetup({ callGemini, inputText, generatedContent, langua
     <header className="cer-row cer-between"><h2>{tr(t, 'setup_title', 'Create an escape room')}</h2><button type="button" disabled={stage === 'launching'} onClick={onClose}>{tr(t, 'close', 'Close')}</button></header>
     {error && <p className="cer-alert cer-error" role="alert">{error}</p>}
     {failure && <div className="cer-row" data-generation-failure><button type="button" data-repair-again disabled={!!stage || !!libraryChoice || aiOff} title={aiDoor?.title || undefined} onClick={() => generate(failure.candidate)}>{tr(t, 'repair_again', 'Ask the AI to repair it again')}</button><details><summary>{tr(t, 'technical_details', 'Technical details')}</summary><p style={{ whiteSpace: 'pre-wrap' }}>{failure.detail}</p></details></div>}
-    {soloOpen && room ? <ConnectedSolo key={soloStorageKey(room, user?.uid)} room={room} user={user} onExit={() => setSoloOpen(false)} t={t}/> : <>
+    {soloOpen && room ? <ConnectedSolo key={soloStorageKey(room, user?.uid)} room={room} user={user} onExit={() => setSoloOpen(false)} onSafetyFlag={onSafetyFlag} t={t}/> : <>
     <p>{tr(t, 'setup_intro', 'AI creates connected clues from your lesson. Review the room, then play solo or launch it collaboratively from a live session.')}</p>
     <p className="cer-muted">{tr(t, 'room_language', 'Room language: {language}', { language })}</p>
     {aiDoor?.disabled && typeof window.AlloAiSetupNotice === 'function' && <div data-cer-ai-setup><window.AlloAiSetupNotice t={t}/></div>}
@@ -482,16 +482,17 @@ export function ConnectedHost({ sessionData, activeSessionCode, appId }) {
   }, [scope, state, sessionData?.roster, retry, roomValid]);
   return null;
 }
-export function ConnectedStudent({ sessionData, user, activeSessionCode, targetAppId, t }) {
+export function ConnectedStudent({ sessionData, user, activeSessionCode, targetAppId, onSafetyFlag, t }) {
   const state = sessionData?.escapeRoomState, room = state?.connectedRoom, progress = progressOf(state);
   const scope = targetAppId + ':' + activeSessionCode + ':' + state?.attemptId + ':' + user?.uid;
   const [pending, setPending] = useState(null), [sending, setSending] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [noticeTone, setNoticeTone] = useState('info'), [joining, setJoining] = useState(false), [slow, setSlow] = useState(false), [recovered, setRecovered] = useState(false);
-  const scopeRef = useRef(scope), pendingRef = useRef(null), mounted = useRef(true), joinRef = useRef(false), sendRef = useRef(null), overlayRef = useRef(null); scopeRef.current = scope;
+  const [endedReflection, setEndedReflection] = useState(null);
+  const scopeRef = useRef(scope), pendingRef = useRef(null), mounted = useRef(true), joinRef = useRef(false), sendRef = useRef(null), overlayRef = useRef(null), wasActiveDebriefRef = useRef(null), reflectionDraftRef = useRef(''), recoveryUrlsRef = useRef([]); scopeRef.current = scope;
   const storageKey = 'allo-connected-pending:' + scope, currentReceipt = matchingReceipt(progress, pending, user?.uid);
-  const overlayOpen = Boolean(room && state?.mode === 'connected-room' && state.isActive);
-  const invalid = useMemo(() => room ? engine.validateRoom(room) : ['missing'], [room]);
+  const overlayOpen = Boolean((room && state?.mode === 'connected-room' && state.isActive) || endedReflection);
+  const invalid = useMemo(() => !room ? ['missing'] : room._public ? engine.validatePublicRoom(room) : engine.validateRoom(room), [room]);
   const inRoster = Boolean(user?.uid && sessionData?.roster?.[user.uid]);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; recoveryUrlsRef.current.forEach(([url, timer]) => { clearTimeout(timer); try { URL.revokeObjectURL(url); } catch (_) {} }); }; }, []);
   useEffect(() => {
     if (!overlayOpen) return undefined;
     const lockState = typeof window !== 'undefined' ? (window.__alloScrollLockState = window.__alloScrollLockState || { count: 0, overflow: '' }) : null;
@@ -588,7 +589,45 @@ export function ConnectedStudent({ sessionData, user, activeSessionCode, targetA
     const request = { attemptId: state.attemptId, requestId: engine.identity('action'), nodeId, kind, value };
     pendingRef.current = request; setPending(request); setNotice(''); setNoticeTone('info'); try { sessionStorage.setItem(storageKey, JSON.stringify(request)); } catch (_) {} transmit(request);
   };
-  useEffect(() => { if (state?.isActive === false) try { sessionStorage.removeItem('allo-connected-workspace:' + scope); sessionStorage.removeItem(storageKey); } catch (_) {} }, [scope, state?.isActive]);
+  useEffect(() => {
+    if (room && state?.mode === 'connected-room' && state?.isActive) {
+      setEndedReflection(null);
+      if (engine.complete(room, progress)) {
+        wasActiveDebriefRef.current = { room, progress, scope };
+      } else {
+        wasActiveDebriefRef.current = null;
+      }
+      return;
+    }
+    if (state?.isActive === false) {
+      const prior = wasActiveDebriefRef.current;
+      const draftText = String(reflectionDraftRef.current || '').trim();
+      if (prior && prior.scope === scope && draftText) {
+        setEndedReflection({ room: prior.room, progress: prior.progress, text: draftText });
+      }
+      wasActiveDebriefRef.current = null;
+      try { sessionStorage.removeItem('allo-connected-workspace:' + scope); sessionStorage.removeItem(storageKey); } catch (_) {}
+    }
+  }, [scope, state?.isActive, state?.mode, room, progress]);
+  const downloadEndedReflection = (asHtml) => {
+    if (!endedReflection) return;
+    try {
+      const { room: savedRoom, progress: savedProgress, text: savedText } = endedReflection;
+      const content = asHtml
+        ? buildEscapeDebriefPortfolioHtml({ room: savedRoom, progress: savedProgress, reflectionText: savedText })
+        : (cerMd().plain(savedRoom?.title || 'Escape Room') + '\n\n' + savedText);
+      const mime = asHtml ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
+      const slug = String(cerMd().plain(savedRoom?.title || '') || 'escape-room').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'escape-room';
+      const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), link = document.createElement('a');
+      link.href = url;
+      link.download = asHtml ? `escape-debrief-portfolio-${slug}.html` : 'escape-room-reflection.txt';
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); const timer = setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} recoveryUrlsRef.current = recoveryUrlsRef.current.filter(([u]) => u !== url); }, 1500); recoveryUrlsRef.current.push([url, timer]); }
+    } catch (_) {}
+  };
+  if ((!room || state?.mode !== 'connected-room' || !state.isActive) && endedReflection) {
+    return <div ref={overlayRef} tabIndex={-1} className="cer cer-overlay" role="dialog" aria-modal="true" aria-label={tr(t, 'reflection_saved_after_end', 'Your saved escape room explanation')} data-cer-ended-reflection-recovery="true"><Styles/><div className="cer-shell"><section className="cer-panel"><h2>{tr(t, 'reflection_saved_after_end', 'Your escape room explanation was preserved')}</h2><p className="cer-muted">{tr(t, 'reflection_saved_after_end_help', 'Your teacher ended the live room, so we saved your written reflection on this device. You can download a copy before returning to the lesson.')}</p><div className="cer-evidence-context" dir="auto" style={{ whiteSpace: 'pre-wrap' }}>{endedReflection.text}</div><div className="cer-row"><button type="button" className="cer-primary" onClick={() => downloadEndedReflection(false)}>{tr(t, 'personal_reflection_download', 'Download my explanation')}</button><button type="button" onClick={() => downloadEndedReflection(true)}>{tr(t, 'personal_reflection_download_portfolio', 'Download debrief portfolio (HTML)')}</button><button type="button" onClick={() => setEndedReflection(null)}>{tr(t, 'close', 'Close')}</button></div></section></div></div>;
+  }
   if (!room || state?.mode !== 'connected-room' || !state.isActive) return null;
   if (invalid.length) return <div ref={overlayRef} tabIndex={-1} className="cer cer-overlay"><Styles/><div className="cer-shell"><p role="alert">{tr(t, 'invalid_room', 'This room could not be opened. Ask the teacher to regenerate it.')}</p></div></div>;
   const joined = state.teams?.[user?.uid] === 'All', atLimit = Object.keys(progress.receipts || {}).length >= 2048;
@@ -598,7 +637,7 @@ export function ConnectedStudent({ sessionData, user, activeSessionCode, targetA
     {state.isPaused && <p className="cer-alert cer-warn" role="status">{tr(t, 'paused', 'Room paused. You can still inspect objects and read the journal. Your draft is kept.')}</p>}
     {error && <p className="cer-alert cer-error" role="alert">{error}</p>}
 
-    <RoomView key={scope} workspaceKey={'allo-connected-workspace:' + scope} activityData={{ actions: state.teamProgress?.All?.connectedActions, attemptId: state.attemptId, uid: user?.uid }} room={room} progress={progress} onAction={action} pendingAction={pending ? { request: pending, sending, slow, error, needsRecovery: recovered && !samePendingRequest(state.teamProgress?.All?.connectedActions?.[user?.uid], pending), retryBlocked: sending || state.isPaused || atLimit, onRetry: () => transmit(pending), onCancel: cancelPending } : null} disabled={!joined || state.isPaused || atLimit} notice={notice} noticeTone={noticeTone} hintPolicy={state.hintPolicy || 'open'} t={t}/>
+    <RoomView key={scope} workspaceKey={'allo-connected-workspace:' + scope} activityData={{ actions: state.teamProgress?.All?.connectedActions, attemptId: state.attemptId, uid: user?.uid }} room={room} progress={progress} onAction={action} pendingAction={pending ? { request: pending, sending, slow, error, needsRecovery: recovered && !samePendingRequest(state.teamProgress?.All?.connectedActions?.[user?.uid], pending), retryBlocked: sending || state.isPaused || atLimit, onRetry: () => transmit(pending), onCancel: cancelPending } : null} disabled={!joined || state.isPaused || atLimit} notice={notice} noticeTone={noticeTone} hintPolicy={state.hintPolicy || 'open'} onReflectionDraftChange={val => { reflectionDraftRef.current = val; }} onSafetyFlag={onSafetyFlag} t={t}/>
   </div></div>;
 }
 export function ConnectedTeacher(props) {

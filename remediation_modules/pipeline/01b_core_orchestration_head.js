@@ -2587,8 +2587,30 @@ var createDocPipeline = function(deps) {
     }
     // Local text backends cannot ingest PDFs through the vision path —
     // reroute to the text-layer + local text model (see above).
+    var _explicitVisionOwner = (_visionOptions && typeof _visionOptions === 'object'
+      && _visionOptions.owner && typeof _visionOptions.owner === 'object'
+      && typeof _visionOptions.owner.aborted !== 'boolean'
+      && (_visionOptions.owner.runId !== undefined || _visionOptions.owner.documentEpoch !== undefined))
+      ? _visionOptions.owner : null;
+    if (_visionOptions && typeof _visionOptions === 'object' && Object.prototype.hasOwnProperty.call(_visionOptions, 'owner')) {
+      var _strippedVisionOpts = Object.assign({}, args[3] || _visionOptions);
+      delete _strippedVisionOpts.owner;
+      args[3] = _strippedVisionOpts;
+    }
     var _callStats = _pipelineStats;
-    var _callOwner = {
+    var _callOwner = _explicitVisionOwner ? {
+      runId: _explicitVisionOwner.runId || null,
+      documentEpoch: Object.prototype.hasOwnProperty.call(_explicitVisionOwner, 'documentEpoch') ? _explicitVisionOwner.documentEpoch : null,
+      operation: (_explicitVisionOwner.operation || (_visionOptions && _visionOptions.operation))
+        ? String(_explicitVisionOwner.operation || _visionOptions.operation).slice(0, 80) : 'vision',
+      chunkId: (_explicitVisionOwner.chunkId != null)
+        ? String(_explicitVisionOwner.chunkId).slice(0, 32)
+        : ((_visionOptions && _visionOptions.chunkId != null) ? String(_visionOptions.chunkId).slice(0, 32) : null),
+      passNumber: (_explicitVisionOwner.passNumber != null)
+        ? Math.max(0, Number(_explicitVisionOwner.passNumber) || 0)
+        : ((_visionOptions && _visionOptions.passNumber != null) ? Math.max(0, Number(_visionOptions.passNumber) || 0) : null),
+      stats: _callStats,
+    } : {
       runId: _callStats.runId || null,
       documentEpoch: Object.prototype.hasOwnProperty.call(_callStats, 'documentEpoch') ? _callStats.documentEpoch : null,
       operation: (_visionOptions && _visionOptions.operation) ? String(_visionOptions.operation).slice(0, 80) : 'vision',
@@ -3804,22 +3826,33 @@ var createDocPipeline = function(deps) {
           for (const sheet of nodes(doc, 'style')) {
             for (const rule of (sheet.textContent || '').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
               if (!/(?:display|visibility|content-visibility|opacity)\s*:/i.test(rule[2])) continue;
+              const decls = rule[2];
+              const ruleHidesContent = /(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|content-visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?(?:\s|!|;|$))/i.test(decls);
               for (const selector of rule[1].trim().split(',')) {
+                const trimmedSelector = selector.trim();
                 // The renderer emits this static print selector for upload controls.
                 // Match it directly so older DOM implementations need no :has support;
                 // its CSS specificity is label + input + [type] = (0, 1, 2).
-                const filePickerLabel = /^label:has\(\s*input\[\s*type\s*=\s*(?:"file"|'file'|file)\s*\]\s*\)$/i.test(selector.trim());
+                const filePickerLabel = /^label:has\(\s*input\[\s*type\s*=\s*(?:"file"|'file'|file)\s*\]\s*\)$/i.test(trimmedSelector);
+                // Interactive/pseudo-element rules (e.g. `.skip-link:focus { display: block; opacity: 1; }`)
+                // that NEVER declare a hiding value cannot hide static source content; skip them safely
+                // while keeping hiding pseudo-rules (like `p:hover { display: none; }`) fail-closed.
+                const safeRevealPseudoOnly = !ruleHidesContent
+                  && !/[|\\]/.test(trimmedSelector)
+                  && /:/.test(trimmedSelector)
+                  && !trimmedSelector.replace(/::?(?:focus(?:-visible|-within)?|hover|active|visited|before|after)\b/gi, '').includes(':');
+                if (safeRevealPseudoOnly) continue;
                 // Unknown and dynamic selectors remain uncheckable. Skipping them would
                 // let an unsupported hiding rule silently remove source content.
-                if (/[:|\\]/.test(selector) && !filePickerLabel) throw Error('Uncheckable visibility selector');
-                const ids = (selector.match(/#[\w-]+/g) || []).length;
-                const classes = (selector.match(/\.[\w-]+|\[[^\]]+\]/g) || []).length;
-                const types = (selector.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]/g, '').match(/[a-zA-Z][\w-]*/g) || []).length;
+                if (/[:|\\]/.test(trimmedSelector) && !filePickerLabel) throw Error('Uncheckable visibility selector');
+                const ids = (trimmedSelector.match(/#[\w-]+/g) || []).length;
+                const classes = (trimmedSelector.match(/\.[\w-]+|\[[^\]]+\]/g) || []).length;
+                const types = (trimmedSelector.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]/g, '').match(/[a-zA-Z][\w-]*/g) || []).length;
                 const specificity = filePickerLabel ? 102 : ids * 10000 + classes * 100 + types;
                 const matched = filePickerLabel
                   ? nodes(doc, 'label').filter(el => el.querySelector('input[type="file"]'))
-                  : nodes(doc, selector.trim());
-                for (const el of matched) applyStyle(el, rule[2], specificity);
+                  : nodes(doc, trimmedSelector);
+                for (const el of matched) applyStyle(el, decls, specificity);
               }
             }
           }
@@ -6910,17 +6943,41 @@ var createDocPipeline = function(deps) {
     fix_contrast: {
       category: 'VISUAL', wcag: '1.4.3', params: '{oldColor, newColor}',
       fn: function(html, p) {
-        if (!p.oldColor || !p.newColor) return html;
-        // Root-cause guard for the categoHistoryHistory-class corruption (2026-06-07):
-        // Gemini hallucinated {oldColor:'ry', newColor:'HistoryHistory'}, the dispatcher
-        // ran it unguarded, 'category'.replace(/ry/gi,'HistoryHistory') → 'categoHistoryHistory'
-        // scribbled across body text. Require oldColor to LOOK like a CSS color before
-        // executing the substitution. #hex / rgb(a) / hsl(a) / named (letters only, 3-30).
-        if (!/^(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\)|[a-zA-Z]{3,30})$/.test(String(p.oldColor).trim())) {
-          try { warnLog('[fix_contrast] rejected non-color oldColor (len=' + String(p.oldColor ?? '').length + ')'); } catch (_) {}
+        if (!p || !p.oldColor || !p.newColor) return html;
+        var oldCol = String(p.oldColor).trim();
+        var newCol = String(p.newColor).trim();
+        // Validate BOTH oldColor and newColor as strict CSS colors (hex / rgb(a) / hsl(a) / standard
+        // CSS named colors) and scope replacement strictly to <style> blocks and inline style attributes
+        // so prose words like "red", "white", "tan", or "gray" are never mutated outside CSS contexts.
+        var _isValidCssColor = function(val) {
+          if (/^#[0-9a-fA-F]{3,8}$/.test(val)) return true;
+          if (/^rgba?\(\s*\d{1,3}%?\s*[,\s]\s*\d{1,3}%?\s*[,\s]\s*\d{1,3}%?(?:\s*[,/]\s*(?:0|1|0?\.\d+|\d{1,3}%))?\s*\)$/i.test(val)) return true;
+          if (/^hsla?\(\s*\d{1,3}(?:deg|rad|turn)?\s*[,\s]\s*\d{1,3}%\s*[,\s]\s*\d{1,3}%(?:\s*[,/]\s*(?:0|1|0?\.\d+|\d{1,3}%))?\s*\)$/i.test(val)) return true;
+          return /^(?:black|silver|gray|grey|white|maroon|red|purple|fuchsia|green|lime|olive|yellow|navy|blue|teal|aqua|orange|aliceblue|antiquewhite|aquamarine|azure|beige|bisque|blanchedalmond|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|gainsboro|ghostwhite|gold|goldenrod|greenyellow|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|limegreen|linen|magenta|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|oldlace|olivedrab|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|rebeccapurple|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|thistle|tomato|turquoise|violet|wheat|whitesmoke|yellowgreen)$/i.test(val);
+        };
+        if (!_isValidCssColor(oldCol) || !_isValidCssColor(newCol)) {
+          try { warnLog('[fix_contrast] rejected non-color parameter'); } catch (_) {}
           return html;
         }
-        return html.replace(new RegExp(escapeForRegex(p.oldColor), 'gi'), p.newColor);
+        var isNamed = /^[a-z]+$/i.test(oldCol);
+        var colorRe = isNamed
+          ? new RegExp('(?<![a-zA-Z0-9_-])' + escapeForRegex(oldCol) + '(?![a-zA-Z0-9_-])', 'gi')
+          : new RegExp(escapeForRegex(oldCol), 'gi');
+        var replaceInCss = function(cssText) {
+          return String(cssText).replace(/((?:^|[;{])\s*(?:background-)?color\s*:\s*)([^;{}]+)/gi, function(m, prop, val) {
+            return prop + val.replace(colorRe, newCol);
+          });
+        };
+        var out = String(html).replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, function(m, open, body, close) {
+          return open + replaceInCss(body) + close;
+        });
+        out = out.replace(/(\bstyle\s*=\s*")([^"]*)(")/gi, function(m, pre, val, post) {
+          return pre + replaceInCss(val) + post;
+        });
+        out = out.replace(/(\bstyle\s*=\s*')([^']*)(')/gi, function(m, pre, val, post) {
+          return pre + replaceInCss(val) + post;
+        });
+        return out;
       }
     },
     // Deterministic per-element contrast fix driven by axe-core's reported data
@@ -6952,8 +7009,10 @@ var createDocPipeline = function(deps) {
       fn: function(html, p) {
         let idx = 0;
         return html.replace(/<img([^>]*)>/gi, function(m, attrs) {
-          if (idx++ !== (p.index || 0)) return m;
-          var cleaned = attrs.replace(/alt="[^"]*"/i, '').replace(/role="[^"]*"/i, '');
+          if (idx++ !== (p && p.index || 0)) return m;
+          var cleaned = attrs
+            .replace(/\s*\balt\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+            .replace(/\s*\brole\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
           return '<img alt="" role="presentation"' + cleaned + '>';
         });
       }
@@ -6961,23 +7020,63 @@ var createDocPipeline = function(deps) {
     fix_abbreviation: {
       category: 'VISUAL', wcag: '3.1.4', params: '{abbr, title}',
       fn: function(html, p) {
-        if (!p.abbr || !p.title) return html;
-        var re = new RegExp('\\b' + escapeForRegex(p.abbr) + '\\b');
-        var replaced = false;
-        return html.replace(re, function(m) {
-          if (replaced) return m;
-          replaced = true;
-          return '<abbr title="' + p.title.replace(/"/g, '&quot;') + '">' + m + '</abbr>';
-        });
+        if (!p || !p.abbr || !p.title) return html;
+        var abbrText = String(p.abbr).trim();
+        var titleText = String(p.title).trim();
+        if (!abbrText || !titleText) return html;
+        var safeTitle = titleText.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        var re = new RegExp('(?<![\\p{L}\\p{N}])' + escapeForRegex(abbrText) + '(?![\\p{L}\\p{N}])', 'u');
+        // Tag-aware text-node scan so <abbr> is never injected inside HTML attributes, URLs, or existing <abbr>/<a>/<code>/<style>/<script>.
+        var out = '', pos = 0, skipDepth = 0, replaced = false;
+        while (pos < html.length) {
+          var lt = html.indexOf('<', pos);
+          if (lt === -1) {
+            var tail = html.slice(pos);
+            if (!replaced && skipDepth === 0 && re.test(tail)) {
+              tail = tail.replace(re, function(m) { replaced = true; return '<abbr title="' + safeTitle + '">' + m + '</abbr>'; });
+            }
+            out += tail;
+            break;
+          }
+          if (lt > pos) {
+            var seg = html.slice(pos, lt);
+            if (!replaced && skipDepth === 0 && re.test(seg)) {
+              seg = seg.replace(re, function(m) { replaced = true; return '<abbr title="' + safeTitle + '">' + m + '</abbr>'; });
+            }
+            out += seg;
+          }
+          var gt = html.indexOf('>', lt);
+          if (gt === -1) { out += html.slice(lt); break; }
+          var tagStr = html.slice(lt, gt + 1);
+          var tm = tagStr.match(/^<(\/?)([a-zA-Z0-9:-]+)/);
+          if (tm) {
+            var tn = tm[2].toLowerCase();
+            if (tn === 'script' || tn === 'style' || tn === 'title' || tn === 'textarea' || tn === 'code' || tn === 'pre' || tn === 'noscript' || tn === 'abbr' || tn === 'a') {
+              skipDepth = tm[1] === '/' ? Math.max(0, skipDepth - 1) : skipDepth + 1;
+            }
+          }
+          out += tagStr;
+          pos = gt + 1;
+        }
+        return replaced ? out : html;
       }
     },
     fix_text_spacing: {
       category: 'VISUAL', wcag: '1.4.12', params: '{letterSpacing?, lineHeight?, wordSpacing?}',
       fn: function(html, p) {
+        if (!p || typeof p !== 'object') return html;
+        var spacingRe = /^(?:normal|-?\d+(?:\.\d+)?(?:em|rem|px|ch|%))$/i;
+        var lineHeightRe = /^(?:normal|\d+(?:\.\d+)?(?:em|rem|px|%)?)$/i;
         var css = '';
-        if (p.letterSpacing) css += 'letter-spacing:' + p.letterSpacing + ';';
-        if (p.wordSpacing) css += 'word-spacing:' + p.wordSpacing + ';';
-        if (p.lineHeight) css += 'line-height:' + p.lineHeight + ';';
+        if (p.letterSpacing != null && spacingRe.test(String(p.letterSpacing).trim())) {
+          css += 'letter-spacing:' + String(p.letterSpacing).trim() + ';';
+        }
+        if (p.wordSpacing != null && spacingRe.test(String(p.wordSpacing).trim())) {
+          css += 'word-spacing:' + String(p.wordSpacing).trim() + ';';
+        }
+        if (p.lineHeight != null && lineHeightRe.test(String(p.lineHeight).trim())) {
+          css += 'line-height:' + String(p.lineHeight).trim() + ';';
+        }
         if (!css) return html;
         var style = '<style id="alloflow-text-spacing">body{' + css + '}</style>';
         if (html.includes('</head>')) return html.replace('</head>', style + '</head>');
@@ -7001,20 +7100,77 @@ var createDocPipeline = function(deps) {
     fix_complex_table: {
       category: 'TABLE', wcag: '1.3.1', params: '{index, headerRowCount?, columnHeaders?}',
       fn: function(html, p) {
-        var tblIdx = 0;
+        var targetIdx = (p && p.index) || 0;
         var headerRowCount = Math.max(1, parseInt(p && p.headerRowCount, 10) || 1);
+        if (typeof DOMParser !== 'undefined') {
+          try {
+            var doc = new DOMParser().parseFromString(String(html), 'text/html');
+            var tables = doc.querySelectorAll('table');
+            var tbl = tables[targetIdx];
+            if (!tbl) return html;
+            var directThead = null, directTbody = null;
+            for (var ci = 0; ci < tbl.children.length; ci++) {
+              var ch = tbl.children[ci];
+              if (ch.tagName === 'THEAD' && !directThead) directThead = ch;
+              if (ch.tagName === 'TBODY' && !directTbody) directTbody = ch;
+            }
+            if (directThead && directTbody && directThead.querySelector('th[id]')) return html;
+            // Collect only THIS table's direct rows (preserving <caption>, <colgroup>, and nested tables inside cells).
+            var ownRows = [];
+            var sectionsToRemove = [];
+            Array.from(tbl.children).forEach(function(child) {
+              if (child.tagName === 'TR') { ownRows.push(child); }
+              else if (child.tagName === 'THEAD' || child.tagName === 'TBODY' || child.tagName === 'TFOOT') {
+                Array.from(child.children).forEach(function(r) { if (r.tagName === 'TR') ownRows.push(r); });
+                sectionsToRemove.push(child);
+              }
+            });
+            if (ownRows.length < 2) return html;
+            var idStamp = Date.now().toString(36) + '-' + (targetIdx + 1);
+            var thead = doc.createElement('thead');
+            var tbody = doc.createElement('tbody');
+            for (var ri = 0; ri < ownRows.length; ri++) {
+              var row = ownRows[ri];
+              if (ri < headerRowCount) {
+                var cellIdx = 0;
+                Array.from(row.children).forEach(function(cell) {
+                  if (cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
+                  var targetCell = cell;
+                  if (cell.tagName === 'TD') {
+                    targetCell = doc.createElement('th');
+                    for (var ai = 0; ai < cell.attributes.length; ai++) {
+                      targetCell.setAttribute(cell.attributes[ai].name, cell.attributes[ai].value);
+                    }
+                    while (cell.firstChild) targetCell.appendChild(cell.firstChild);
+                    row.replaceChild(targetCell, cell);
+                  }
+                  if (!targetCell.hasAttribute('scope')) targetCell.setAttribute('scope', 'col');
+                  if (!targetCell.getAttribute('id')) targetCell.setAttribute('id', 'th-' + idStamp + '-' + ri + '-' + cellIdx);
+                  cellIdx++;
+                });
+                thead.appendChild(row);
+              } else {
+                tbody.appendChild(row);
+              }
+            }
+            sectionsToRemove.forEach(function(sec) { if (sec.parentNode === tbl) tbl.removeChild(sec); });
+            tbl.appendChild(thead);
+            tbl.appendChild(tbody);
+            return _serializeDomEdit(html, doc);
+          } catch (_) { /* fall through to regex fallback */ }
+        }
+        var tblIdx = 0;
         return html.replace(/<table([^>]*)>([\s\S]*?)<\/table>/gi, function(m, attrs, content) {
-          if (tblIdx++ !== (p && p.index || 0)) return m;
+          if (tblIdx++ !== targetIdx) return m;
+          if (/<table\b/i.test(content)) return m; // do not corrupt nested tables on regex fallback
           if (/<thead/i.test(content) && /<tbody/i.test(content) && /id="[a-z0-9_-]+"/i.test(content)) return m;
+          var capMatch = content.match(/<caption\b[^>]*>[\s\S]*?<\/caption>/i);
+          var colgroupMatch = content.match(/<colgroup\b[^>]*>[\s\S]*?<\/colgroup>/i);
           var rowRegex = /<tr([^>]*)>([\s\S]*?)<\/tr>/gi;
           var rows = [];
           var r;
           while ((r = rowRegex.exec(content)) !== null) rows.push({ attrs: r[1], cells: r[2], full: r[0] });
           if (rows.length < 2) return m;
-          // 2026-10-16: one unique id per header CELL (every header row used to reuse the same
-          // positional ids, so multi-row headers produced duplicate ids), and no `headers`
-          // attribute on body cells: written by position it pointed spanned columns at the wrong
-          // header and, being explicit, overrode the browser's correct scope + span association.
           var idStamp = Date.now().toString(36) + '-' + tblIdx;
           var headerHtml = '<thead>';
           for (var h = 0; h < Math.min(headerRowCount, rows.length); h++) {
@@ -7034,7 +7190,7 @@ var createDocPipeline = function(deps) {
             bodyHtml += '<tr' + rows[b].attrs + '>' + rows[b].cells + '</tr>';
           }
           bodyHtml += '</tbody>';
-          return '<table' + attrs + '>' + headerHtml + bodyHtml + '</table>';
+          return '<table' + attrs + '>' + (capMatch ? capMatch[0] : '') + (colgroupMatch ? colgroupMatch[0] : '') + headerHtml + bodyHtml + '</table>';
         });
       }
     },
@@ -7058,6 +7214,24 @@ var createDocPipeline = function(deps) {
         var lbl = (p && p.label) || 'Sidebar';
         var sel = (p && p.selector) || 'sidebar';
         if (!SAFE_TAG_NAME.test(sel) && !/^[a-z0-9_-]+$/i.test(sel)) return html;
+        if (typeof DOMParser !== 'undefined') {
+          try {
+            var doc = new DOMParser().parseFromString(String(html), 'text/html');
+            if (doc.querySelector('aside')) return html;
+            var selLower = sel.toLowerCase();
+            var matchEl = Array.from(doc.querySelectorAll('div, section')).find(function(el) {
+              var cls = String(el.getAttribute('class') || '').toLowerCase();
+              var id = String(el.getAttribute('id') || '').toLowerCase();
+              return cls.indexOf(selLower) !== -1 || id.indexOf(selLower) !== -1;
+            });
+            if (!matchEl || !matchEl.parentNode) return html;
+            var aside = doc.createElement('aside');
+            aside.setAttribute('aria-label', String(lbl));
+            matchEl.parentNode.insertBefore(aside, matchEl);
+            aside.appendChild(matchEl);
+            return _serializeDomEdit(html, doc);
+          } catch (_) { /* fall through */ }
+        }
         // Wrap element with matching class or id.
         var re = new RegExp('<(div|section)([^>]*(?:class|id)="[^"]*' + escapeForRegex(sel) + '[^"]*"[^>]*)>([\\s\\S]*?)</\\1>', 'i');
         return html.replace(re, '<aside aria-label="' + lbl.replace(/"/g, '&quot;') + '"><$1$2>$3</$1></aside>');
@@ -7138,6 +7312,8 @@ var createDocPipeline = function(deps) {
     const axeResult = options.axeResult || null;
     const enableGeminiPass = options.enableGeminiPass !== false;
     const onProgress = options.onProgress || (function() {});
+    const _surgSignal = options.signal || ((typeof window !== 'undefined' && window.__alloPdfAbortSignal) ? window.__alloPdfAbortSignal : null);
+    const _surgOwner = (options.owner && typeof options.owner === 'object') ? options.owner : null;
 
     const violationLines = [];
     (aiIssues || []).forEach(function(i) {
@@ -7199,7 +7375,8 @@ var createDocPipeline = function(deps) {
           'Prescribe fixes using these tools (return ONLY a JSON array):\n\n' +
           SURGICAL_TOOL_PROMPT + '\n' +
           'Return ONLY a JSON array. Be specific — use the actual document content.';
-        const surgRaw = await callGemini(surgPrompt, true);
+        if (_surgSignal && _surgSignal.aborted) break;
+        const surgRaw = await callGemini(surgPrompt, true, false, null, null, _surgSignal || null, _surgOwner || null);
         const directives = repairAndParseJsonShared(surgRaw);
         if (Array.isArray(directives)) {
           for (let di = 0; di < directives.length; di++) {
@@ -7242,7 +7419,8 @@ var createDocPipeline = function(deps) {
             'RULES: Preserve ALL text content, ALL attributes (especially src= even if they look like placeholder tokens), ALL inline styles. Do NOT shorten, summarize, or drop content. IMAGE PLACEHOLDERS: Any src value or bare token matching __ALLOFLOW_DATAURL_*__ (including __ALLOFLOW_DATAURL_FINAL_N__) is a reference to an extracted image. Do NOT remove the containing <img> or <figure> element, do NOT modify the token text, do NOT replace the src with a description. Keep every such token exactly as-is.\n\n' +
             'HTML:\n"""\n' + _neutralizePromptFence(chunk) + '\n"""\n\n' +
             'Return ONLY the fixed fragment.';
-          let rewritten = _restoreNeutralizedPromptFences(stripFence(await callGemini(rewritePrompt, false)));
+          if (_surgSignal && _surgSignal.aborted) break;
+          let rewritten = _restoreNeutralizedPromptFences(stripFence(await callGemini(rewritePrompt, false, false, null, null, _surgSignal || null, _surgOwner || null)));
           if (_isJsonWrapped(rewritten)) {
             const unwrappedRw = _tryUnwrapJsonHtml(rewritten);
             if (unwrappedRw && unwrappedRw.length >= chunk.length * 0.9) {
@@ -7259,12 +7437,15 @@ var createDocPipeline = function(deps) {
           const lengthOk = rewritten && rewritten.length >= chunk.length * 0.9;
           const textOk = rewritten && textCharCount(rewritten) >= textCharCount(chunk) * 0.95;
           const tokensOk = tokensAfter >= tokensBefore;
-          if (rewritten && lengthOk && textOk && tokensOk) {
+          const gateCheck = (rewritten && lengthOk && textOk && tokensOk && typeof acceptFixedHtmlDetailed === 'function')
+            ? acceptFixedHtmlDetailed(rewritten, chunk)
+            : { accepted: Boolean(rewritten && lengthOk && textOk && tokensOk), reason: 'basic-gate' };
+          if (rewritten && lengthOk && textOk && tokensOk && gateCheck.accepted) {
             chunk = rewritten;
             geminiPassCount++;
           } else {
             rejectedChunks++;
-            warnLog('[SurgicalThenAI] Chunk ' + (ci + 1) + ' Gemini rewrite rejected (length=' + (rewritten ? rewritten.length : 0) + '/' + chunk.length + ', tokens=' + tokensAfter + '/' + tokensBefore + ')');
+            warnLog('[SurgicalThenAI] Chunk ' + (ci + 1) + ' Gemini rewrite rejected (length=' + (rewritten ? rewritten.length : 0) + '/' + chunk.length + ', tokens=' + tokensAfter + '/' + tokensBefore + (gateCheck && !gateCheck.accepted ? ', gate=' + gateCheck.reason : '') + ')');
           }
         } catch(rewriteErr) {
           warnLog('[SurgicalThenAI] Chunk ' + (ci + 1) + ' rewrite failed: ' + (rewriteErr && rewriteErr.message));
@@ -7353,11 +7534,23 @@ var createDocPipeline = function(deps) {
     }
     // Materialize. Cap clusters at 5 violations each — beyond that the prompt
     // gets diluted and Tier 3 is more efficient anyway.
+    const computeDomPath = (node, root) => {
+      const path = [];
+      let cur = node;
+      while (cur && cur !== root && cur.parentElement) {
+        const idx = Array.prototype.indexOf.call(cur.parentElement.children, cur);
+        if (idx < 0) return null;
+        path.unshift(idx);
+        cur = cur.parentElement;
+      }
+      return cur === root ? path : null;
+    };
     const result = [];
     for (const [anchor, meta] of clusters.entries()) {
       if (meta.selectors.length > 5) continue;
       result.push({
         anchorHtml: anchor.outerHTML,
+        domPath: computeDomPath(anchor, doc.body),
         ruleIds: Array.from(meta.ruleIds),
         targetedRules: Array.from(meta.targetedRules),
         violationCount: meta.selectors.length,
@@ -7367,9 +7560,9 @@ var createDocPipeline = function(deps) {
     return result;
   };
 
-  // Audit a small HTML subtree in isolation (no whole-document context).
+  // Audit a small HTML subtree in isolation (with parent document styles + iframe neutralization).
   // Returns an axe-style result scoped to the subtree's body.
-  const auditSubtreeIsolated = async (subtreeHtml) => {
+  const auditSubtreeIsolated = async (subtreeHtml, docStyleCss) => {
     if (!subtreeHtml || typeof window === 'undefined' || !window.document) return null;
     if (!window.axe) {
       // Cheap path: rely on the existing runAxeAudit lazy-loader by calling it
@@ -7377,7 +7570,9 @@ var createDocPipeline = function(deps) {
       try { await runAxeAudit('<!DOCTYPE html><html lang="en"><head><title>x</title></head><body></body></html>'); } catch { /* ignore */ }
       if (!window.axe) return null;
     }
-    const wrapped = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Subtree audit</title></head><body>' + subtreeHtml + '</body></html>';
+    const styleBlock = docStyleCss ? ('<style>' + String(docStyleCss).replace(/<\/style/gi, '<\\/style') + '</style>') : '';
+    const rawWrapped = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Subtree audit</title>' + styleBlock + '</head><body>' + subtreeHtml + '</body></html>';
+    const wrapped = (typeof _neutralizeForAuditFrame === 'function') ? _neutralizeForAuditFrame(rawWrapped) : rawWrapped;
     const iframe = document.createElement('iframe');
     iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:600px;height:400px;opacity:0;pointer-events:none';
     iframe.setAttribute('aria-hidden', 'true');
@@ -7388,7 +7583,11 @@ var createDocPipeline = function(deps) {
       idoc.open();
       idoc.write(wrapped);
       idoc.close();
-      await new Promise(r => setTimeout(r, 150));
+      if (typeof _waitAuditFrameReady === 'function') {
+        await _waitAuditFrameReady(iframe, 400).catch(() => {});
+      } else {
+        await new Promise(r => setTimeout(r, 150));
+      }
       // Inject axe into iframe
       await new Promise((resolve, reject) => {
         // (2026-09-06) Inline the engine source runAxeAudit already fetched when it has it: no
@@ -7477,13 +7676,13 @@ var createDocPipeline = function(deps) {
   //   2. No NEW rule violations may appear (i.e. for every rule present in the
   //      rewrite, its count must be ≤ the original's count for that rule).
   // If either check fails, revert to the original.
-  const acceptOrRevertSubtreeFix = async (originalHtml, rewrittenHtml, targetedRules) => {
+  const acceptOrRevertSubtreeFix = async (originalHtml, rewrittenHtml, targetedRules, docStyleCss) => {
     if (!rewrittenHtml || rewrittenHtml === originalHtml) {
       return { accepted: false, reason: 'no-change' };
     }
     const [origAudit, newAudit] = await Promise.all([
-      auditSubtreeIsolated(originalHtml),
-      auditSubtreeIsolated(rewrittenHtml)
+      auditSubtreeIsolated(originalHtml, docStyleCss),
+      auditSubtreeIsolated(rewrittenHtml, docStyleCss)
     ]);
     if (!origAudit || !newAudit) return { accepted: false, reason: 'audit-failed' };
     // Targeted rules must strictly decrease in aggregate
@@ -7526,6 +7725,10 @@ var createDocPipeline = function(deps) {
     stats.clustersConsidered = clusters.length;
     warnLog('[Tier2] considering ' + clusters.length + ' surgical cluster(s)' + (allClusters.length > clusters.length ? ' (capped from ' + allClusters.length + ')' : ''));
     // Process disjoint clusters in bounded batches of 3 (matching _GEMINI_MAX_CONCURRENT).
+    const docStyleCss = (String(htmlContent).match(/<style\b[^>]*>([\s\S]*?)<\/style>/gi) || [])
+      .map((b) => b.replace(/^<style\b[^>]*>|<\/style>$/gi, ''))
+      .join('\n')
+      .slice(0, 65536);
     const proposals = [];
     for (let bi = 0; bi < clusters.length; bi += 3) {
       if (_aborted()) break;
@@ -7534,12 +7737,37 @@ var createDocPipeline = function(deps) {
         if (_aborted()) return { cluster, rewritten: cluster.anchorHtml, verdict: { accepted: false, reason: 'aborted' } };
         const rewritten = await surgicalFixCluster(cluster, _opts);
         if (_aborted()) return { cluster, rewritten: cluster.anchorHtml, verdict: { accepted: false, reason: 'aborted' } };
-        const verdict = await acceptOrRevertSubtreeFix(cluster.anchorHtml, rewritten, cluster.targetedRules);
+        const verdict = await acceptOrRevertSubtreeFix(cluster.anchorHtml, rewritten, cluster.targetedRules, docStyleCss);
         return { cluster, rewritten, verdict };
       }));
       proposals.push(...batch);
     }
-    // Apply accepted rewrites largest-first and verify strict content preservation on each edit.
+    // Apply accepted rewrites via DOM node-path replacement first (avoiding fragile indexOf
+    // collisions on repeated siblings), falling back to exact substring splice if DOMParser is absent.
+    const replaceClusterCandidate = (docHtml, cluster, rewritten) => {
+      if (Array.isArray(cluster.domPath) && cluster.domPath.length && typeof DOMParser !== 'undefined') {
+        try {
+          const parsed = new DOMParser().parseFromString(docHtml, 'text/html');
+          let target = parsed && parsed.body;
+          for (let pi = 0; target && pi < cluster.domPath.length; pi++) {
+            target = target.children[cluster.domPath[pi]];
+          }
+          if (target && target.outerHTML === cluster.anchorHtml) {
+            const tpl = parsed.createElement('template');
+            tpl.innerHTML = rewritten;
+            const replacement = tpl.content.firstElementChild;
+            if (replacement && tpl.content.children.length === 1) {
+              target.replaceWith(replacement);
+              const doctype = /^<!DOCTYPE[^>]*>/i.test(docHtml) ? docHtml.match(/^<!DOCTYPE[^>]*>/i)[0] + '\n' : '';
+              return doctype + parsed.documentElement.outerHTML;
+            }
+          }
+        } catch (_) {}
+      }
+      const idx = docHtml.indexOf(cluster.anchorHtml);
+      if (idx === -1) return null;
+      return docHtml.substring(0, idx) + rewritten + docHtml.substring(idx + cluster.anchorHtml.length);
+    };
     let working = htmlContent;
     const unresolvedRules = new Set(truncatedRuleIds);
     const touchedRules = new Set();
@@ -7548,15 +7776,14 @@ var createDocPipeline = function(deps) {
       .sort((a, b) => b.cluster.anchorHtml.length - a.cluster.anchorHtml.length)
       .forEach(p => {
         (p.cluster.ruleIds || []).forEach((id) => touchedRules.add(id));
-        const idx = working.indexOf(p.cluster.anchorHtml);
-        if (idx === -1) {
+        const candidate = replaceClusterCandidate(working, p.cluster, p.rewritten);
+        if (candidate === null) {
           stats.rejected++;
           stats.rejections.push({ rules: p.cluster.ruleIds.join(','), reason: 'anchor-not-found-after-prior-replacement' });
           (p.cluster.ruleIds || []).forEach((id) => unresolvedRules.add(id));
           warnLog('[Tier2] anchor lost after sibling replacement — skipping ' + p.cluster.ruleIds.join(','));
           return;
         }
-        const candidate = working.substring(0, idx) + p.rewritten + working.substring(idx + p.cluster.anchorHtml.length);
         const contentGate = acceptFixedHtmlDetailed(candidate, working, { strictContent: true });
         if (!contentGate || !contentGate.accepted) {
           stats.rejected++;
@@ -7847,8 +8074,9 @@ var createDocPipeline = function(deps) {
   // API. Kept (unlike the deleted legacy batch loop) because it is a small, coherent,
   // documented tier of the surgical system; wire it or delete it deliberately, don't
   // "fix bugs" in it believing it runs.
-  const runTier3StructuralFix = async (htmlContent, axeResult, aiVerification, label) => {
+  const runTier3StructuralFix = async (htmlContent, axeResult, aiVerification, label, opts) => {
     if (!callGemini) return { html: htmlContent, skipped: true, reason: 'no-callGemini' };
+    const _t3Opts = opts && typeof opts === 'object' ? opts : {};
     const violationInstructions = buildTier3StructuralPromptText(axeResult, aiVerification);
     if (!violationInstructions) {
       return { html: htmlContent, skipped: true, reason: 'no-structural-violations-remaining' };
@@ -7870,7 +8098,11 @@ var createDocPipeline = function(deps) {
       '  the <html lang> attribute, the <title> tag, document outline structure.\n' +
       '- Preserve ALL text content. Preserve ALL inline styles. Preserve ALL data-* attributes.';
     try {
-      const fixed = await aiFixChunked(htmlContent, scopedInstructions, label || 'tier3-structural');
+      const fixed = await aiFixChunked(htmlContent, scopedInstructions, label || 'tier3-structural', null, {
+        signal: _t3Opts.signal || null,
+        owner: _t3Opts.owner || null,
+        shouldAbort: _t3Opts.shouldAbort || null,
+      });
       return { html: fixed || htmlContent, skipped: false, reason: 'applied' };
     } catch (e) {
       warnLog('[Tier3] structural fix call failed:', e && e.message);

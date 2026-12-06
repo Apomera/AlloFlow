@@ -796,6 +796,19 @@
     syncLearnerControls();
     drawKeep();
   }
+  function syncFilteredActionButton(btn, isFiltered, filteredLabel, filteredAria) {
+    if (!btn) return;
+    if (!btn.getAttribute('data-default-label')) {
+      btn.setAttribute('data-default-label', String(btn.textContent || '').trim());
+    }
+    if (isFiltered) {
+      btn.textContent = filteredLabel;
+      if (filteredAria) btn.setAttribute('aria-label', filteredAria);
+    } else {
+      btn.textContent = btn.getAttribute('data-default-label') || btn.textContent;
+      btn.removeAttribute('aria-label');
+    }
+  }
   function syncLearnerControls() {
     var list = model && Array.isArray(model.learners) ? model.learners : [];
     var idx = -1;
@@ -818,15 +831,15 @@
       studentDocxBtn.disabled = !cur;
       studentDocxBtn.textContent = cur ? ('Conference handout for ' + cur.label + ' (.docx)') : 'Student conference handout (.docx)';
     }
+    var shownCls = filteredLearners();
+    var hasClsFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+    var isClsFiltered = hasClsFilter && shownCls.length > 0 && shownCls.length < list.length;
     if (allStudentDocxBtn) {
       allStudentDocxBtn.hidden = list.length === 0;
       allStudentDocxBtn.disabled = list.length === 0;
-      var shownSub = filteredLearners();
-      var hasSubFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
-      var isSubFiltered = hasSubFilter && shownSub.length > 0 && shownSub.length < list.length;
-      if (isSubFiltered) {
-        allStudentDocxBtn.textContent = 'Filtered student conference handouts (' + shownSub.length + ' of ' + list.length + ', .zip)';
-        allStudentDocxBtn.setAttribute('aria-label', 'Download conference handouts for ' + shownSub.length + ' of ' + list.length + ' filtered students as a .zip');
+      if (isClsFiltered) {
+        allStudentDocxBtn.textContent = 'Filtered student conference handouts (' + shownCls.length + ' of ' + list.length + ', .zip)';
+        allStudentDocxBtn.setAttribute('aria-label', 'Download conference handouts for ' + shownCls.length + ' of ' + list.length + ' filtered students as a .zip');
       } else if (list.length > 0) {
         allStudentDocxBtn.textContent = 'All student conference handouts (.zip)';
         allStudentDocxBtn.setAttribute('aria-label', 'Download conference handouts for all ' + list.length + ' students as a .zip');
@@ -834,6 +847,35 @@
         allStudentDocxBtn.removeAttribute('aria-label');
       }
     }
+    var classDocxBtn = $('export-docx');
+    if (classDocxBtn) {
+      if (isClsFiltered) {
+        classDocxBtn.textContent = 'Filtered progress report (' + shownCls.length + ' of ' + list.length + ', .docx)';
+        classDocxBtn.setAttribute('aria-label', 'Download Word progress report for ' + shownCls.length + ' of ' + list.length + ' filtered students (.docx)');
+      } else {
+        classDocxBtn.textContent = 'Word progress report (.docx)';
+        classDocxBtn.removeAttribute('aria-label');
+      }
+    }
+    syncFilteredActionButton(
+      $('save-csv'),
+      isClsFiltered,
+      'Filtered summary (' + shownCls.length + ' of ' + list.length + ', CSV)',
+      'Save filtered summary CSV for ' + shownCls.length + ' of ' + list.length + ' students'
+    );
+    syncFilteredActionButton(
+      $('save-udl-csv'),
+      isClsFiltered,
+      'Filtered UDL & supports (' + shownCls.length + ' of ' + list.length + ', CSV)',
+      'Save filtered UDL and supports CSV for ' + shownCls.length + ' of ' + list.length + ' students'
+    );
+    syncFilteredActionButton(
+      mtssBtn,
+      isClsFiltered,
+      'Filtered MTSS triage (' + shownCls.length + ' of ' + list.length + ', JSON)',
+      'Export filtered MTSS triage JSON for ' + shownCls.length + ' of ' + list.length + ' students'
+    );
+    syncClassCopyButtonLabel();
     if (mtssBtn) mtssBtn.disabled = !(list.length > 0 && followupKit && typeof followupKit.buildMtssTriageExport === 'function');
     syncReportLangPreview();
   }
@@ -1599,12 +1641,12 @@
   };
   var SC_LEVEL_GROUPS = {
     1: { name: 'Level 1: Words and syllables', acts: ['syllable_counting', 'syllable_blending'] },
-    2: { name: 'Level 2: Rhyme and word families', acts: ['rhyming', 'word_families'] },
+    2: { name: 'Level 2: Rhyme and word families', acts: ['rhyming', 'isolation'] },
     3: { name: 'Level 3: Beginning sounds', acts: ['isolation', 'sound_sort'] },
     4: { name: 'Level 4: Ending and middle sounds', acts: ['isolation', 'segmentation'] },
     5: { name: 'Level 5: Blending and breaking 3 sounds', acts: ['blending', 'segmentation', 'mapping'] },
     6: { name: 'Level 6: Consonant blends', acts: ['blending', 'mapping', 'decoding'] },
-    7: { name: 'Level 7: Sound swaps and vowel changes', acts: ['manipulation', 'orthography'] },
+    7: { name: 'Level 7: Sound swaps and vowel changes', acts: ['orthography', 'word_scramble', 'spelling_bee'] },
   };
 
   function drawGroupAdaptiveSkillGroups() {
@@ -1643,6 +1685,7 @@
       var latestCat = null;
       var latestSc = null;
       (learner.sessions || []).forEach(function (s) {
+        if (!s || s.value === null || s.value === undefined) return;
         if (s.measure === 'word_reading_cat' || s.unit === 'tier_1_to_8') latestCat = s;
         else if (s.measure === 'sound_skills_check' || s.measure === 'sound_check') latestSc = s;
       });
@@ -1708,22 +1751,25 @@
       return btn;
     }
 
-    function makePracticeBtn(groupLabel, acts, words) {
+    function makePracticeBtn(groupLabel, acts, words, studentCodes) {
       var fallbackHref = 'packets-make.html#activities=' + encodeURIComponent(acts.join(','))
         + (words && words.length ? '&rehearse=' + encodeURIComponent(words.slice(0, 20).join(',')) : '');
       var link = navButton('Make Word Sounds packet', fallbackHref);
       link.setAttribute('aria-label', 'Make Word Sounds packet for ' + groupLabel);
       link.addEventListener('click', function (ev) {
         var handoff = window.AlloPacketHandoff;
-        if (!handoff || typeof handoff.redirectDraft !== 'function') return;
+        if (!handoff || typeof handoff.redirectDraft !== 'function' || !(words && words.length)) return;
         ev.preventDefault();
         var draft = {
           kind: 'word_sounds',
           activities: acts.slice(),
+          words: words.slice(0, 20),
           title: groupLabel + ' — Small-Group Practice',
         };
-        if (words && words.length) draft.words = words.slice(0, 20);
-        handoff.redirectDraft(draft, 'packets-make.html').catch(function () {
+        if (Array.isArray(studentCodes) && studentCodes.length) {
+          draft.studentCodes = studentCodes.slice(0, 40);
+        }
+        handoff.redirectDraft(draft, 'packets-make.html', true).catch(function () {
           window.open(fallbackHref, '_blank', 'noopener');
         });
       });
@@ -1745,7 +1791,7 @@
         var b = map[k];
         var sorted = b.names.slice().sort(function (a, c) { return a.toLowerCase() < c.toLowerCase() ? -1 : a.toLowerCase() > c.toLowerCase() ? 1 : 0; });
         var info = lookup[Number(k)] || null;
-        var actionCell = info ? makePracticeBtn(b.label, info.acts, b.words) : 'Extension or vocabulary practice';
+        var actionCell = info ? makePracticeBtn(b.label, info.acts, b.words, sorted) : 'Extension or vocabulary practice';
         return [
           b.label,
           String(sorted.length),
@@ -2304,8 +2350,27 @@
     host.appendChild(node);
     if (wasOpen && $('group-mtss-fold')) $('group-mtss-fold').open = true;
   }
+  function hasActiveSubgroupFilter() {
+    return !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+  }
+  function activeFilterZeroMatch() {
+    return !!(hasActiveSubgroupFilter() && model && Array.isArray(model.learners) && model.learners.length > 0 && filteredLearners().length === 0);
+  }
+  function learnerDateSpan(list) {
+    var dates = [];
+    (Array.isArray(list) ? list : []).forEach(function (l) {
+      if (!l || !Array.isArray(l.sessions)) return;
+      l.sessions.forEach(function (s) {
+        if (s && s.date) dates.push(String(s.date));
+      });
+    });
+    if (!dates.length) return '';
+    dates.sort();
+    return dateRange(dates[0], dates[dates.length - 1]);
+  }
   function formatClassSummary(mtssPayload) {
     if (!model || !Array.isArray(model.learners) || !model.learners.length) return '';
+    if (activeFilterZeroMatch()) return '';
     var shown = filteredLearners();
     var learners = shown.length ? shown : model.learners;
     var isFiltered = shown.length > 0 && shown.length !== model.learners.length;
@@ -2314,10 +2379,8 @@
     }, 0);
     var lines = [];
     lines.push('Class progress summary \u2014 ' + count(learners.length, 'student') + ' (' + count(totalSessions, 'result') + ')' + (isFiltered ? ' [filtered view]' : ''));
-    if (model.firstDate || model.lastDate) {
-      var span = dateRange(model.firstDate, model.lastDate);
-      if (span) lines.push('Dates: ' + span);
-    }
+    var span = isFiltered ? learnerDateSpan(learners) : ((model.firstDate || model.lastDate) ? dateRange(model.firstDate, model.lastDate) : '');
+    if (span) lines.push('Dates: ' + span);
     if (state.sample) lines.push('Note: Sample results (example code names and scores).');
 
     var scopedMid = activeMiddles();
@@ -2384,9 +2447,57 @@
       lines.push('Top class focus skills: ' + focusOrder.slice(0, 5).map(function (a) { return a + ' (' + focusCounts[a] + ')'; }).join(', '));
     }
 
+    var supCounts = Object.create(null);
+    var supOrder = [];
+    var flagCounts = Object.create(null);
+    var flagOrder = [];
+    learners.forEach(function (l) {
+      var info = collectLearnerNoteSupports(l);
+      var seenSup = Object.create(null);
+      info.supports.forEach(function (rawLbl) {
+        var baseLbl = String(rawLbl || '').replace(/\s*\(\d+\s+uses?\)$/i, '').trim();
+        if (!baseLbl || seenSup[baseLbl]) return;
+        seenSup[baseLbl] = true;
+        if (!supCounts[baseLbl]) { supCounts[baseLbl] = 0; supOrder.push(baseLbl); }
+        supCounts[baseLbl] += 1;
+      });
+      var seenFlag = Object.create(null);
+      info.flagLines.forEach(function (fl) {
+        if (!fl || seenFlag[fl]) return;
+        seenFlag[fl] = true;
+        if (!flagCounts[fl]) { flagCounts[fl] = 0; flagOrder.push(fl); }
+        flagCounts[fl] += 1;
+      });
+    });
+    supOrder.sort(function (a, b) { return supCounts[b] - supCounts[a]; });
+    if (supOrder.length) {
+      lines.push('');
+      lines.push('UDL supports noted: ' + supOrder.slice(0, 6).map(function (s) { return s + ' (' + count(supCounts[s], 'student') + ')'; }).join(', '));
+    }
+    flagOrder.sort(function (a, b) { return flagCounts[b] - flagCounts[a]; });
+    if (flagOrder.length) {
+      lines.push('');
+      lines.push('Check notes / flags: ' + flagOrder.slice(0, 5).map(function (fl) { return fl + ' (' + count(flagCounts[fl], 'student') + ')'; }).join('; '));
+    }
+
     lines.push('');
     lines.push('Code names only. Informal classroom progress data generated offline in this browser.');
     return lines.join('\n');
+  }
+  function syncClassCopyButtonLabel() {
+    var btn = $('copy-class-summary');
+    if (!btn || !model || !Array.isArray(model.learners)) return;
+    var total = model.learners.length;
+    var shownNow = filteredLearners();
+    var hasFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+    var isFilt = hasFilter && shownNow.length > 0 && shownNow.length < total;
+    if (isFilt) {
+      btn.textContent = 'Copy filtered summary (' + shownNow.length + ' of ' + total + ')';
+      btn.setAttribute('aria-label', 'Copy progress summary for ' + shownNow.length + ' of ' + total + ' filtered students');
+    } else {
+      btn.textContent = 'Copy class summary';
+      btn.removeAttribute('aria-label');
+    }
   }
   function drawGroupCopyBar(mtssPayload) {
     var viewGroup = $('view-group');
@@ -2433,7 +2544,7 @@
         var onCopied = function () {
           box.hidden = true;
           btn.textContent = 'Copied';
-          window.setTimeout(function () { btn.textContent = 'Copy class summary'; }, 2000);
+          window.setTimeout(syncClassCopyButtonLabel, 2000);
           var shownNow = filteredLearners();
           var isFiltCopy = !!(shownNow.length > 0 && shownNow.length < model.learners.length && (String(state.groupQuery || '').trim() || String(state.groupTier || '').trim()));
           saidSpan.textContent = isFiltCopy
@@ -2465,11 +2576,26 @@
     }
     bar._latestMtss = mtssPayload || null;
     bar.hidden = false;
+    syncClassCopyButtonLabel();
     if ($('copy-class-said')) { $('copy-class-said').textContent = ''; $('copy-class-said').hidden = true; }
     if ($('copy-class-box')) { $('copy-class-box').hidden = true; }
   }
+  function syncGroupTab(tabId) {
+    var nextTab = /^(overview|skills|supports|all)$/.test(tabId) ? tabId : 'overview';
+    state.groupTab = nextTab;
+    var viewGroup = $('view-group');
+    if (viewGroup) viewGroup.setAttribute('data-group-tab', nextTab);
+    var groupTabBar = $('group-tabs');
+    if (groupTabBar) {
+      var tabBtns = Array.prototype.slice.call(groupTabBar.querySelectorAll('[data-group-tab-btn]'));
+      tabBtns.forEach(function (b) {
+        var isOn = b.getAttribute('data-group-tab-btn') === nextTab;
+        b.setAttribute('aria-selected', String(isOn));
+        b.tabIndex = isOn ? 0 : -1;
+      });
+    }
+  }
   function drawGroup() {
-    drawMiddles();
     var viewGroup = $('view-group');
     var groupTable = $('group-table');
     var oldDup = $('code-name-dup-note');
@@ -2483,11 +2609,16 @@
     }
     var mtssPayload = buildMtssPayload();
     syncTierIndex(mtssPayload);
-    drawGroupCopyBar(mtssPayload);
     if (state.groupTier && !model.learners.some(function (l) { return lastTierByKey[l.key] === state.groupTier; })) {
       state.groupTier = '';
     }
     var existing = $('group-filter');
+    if (model.learners.length < 8) {
+      state.groupQuery = '';
+      if (existing) { existing.remove(); existing = null; }
+    }
+    drawMiddles();
+    drawGroupCopyBar(mtssPayload);
     if (model.learners.length >= 8) {
       if (!existing && viewGroup && groupTable) {
         var bar = el('div', 'group-filter no-print');
@@ -2518,6 +2649,9 @@
           drawGroupUdlSummary();
           drawGroupMtssHuddle();
           drawGroupFollowup();
+          syncClassCopyButtonLabel();
+          if ($('copy-class-said')) { $('copy-class-said').textContent = ''; $('copy-class-said').hidden = true; }
+          if ($('copy-class-box')) { $('copy-class-box').hidden = true; }
           setPrintHead();
           syncLearnerControls();
         };
@@ -2547,36 +2681,28 @@
         $('group-search').value = state.groupQuery || '';
         if ($('group-search-clear')) $('group-search-clear').hidden = !String(state.groupQuery || '').trim();
       }
-    } else {
-      state.groupQuery = '';
-      if (existing) existing.remove();
     }
     var groupTabBar = $('group-tabs');
     if (groupTabBar && !groupTabBar.getAttribute('data-wired')) {
       groupTabBar.setAttribute('data-wired', '1');
       var tabBtns = Array.prototype.slice.call(groupTabBar.querySelectorAll('[data-group-tab-btn]'));
-      var setGroupTab = function (tabId) {
-        var nextTab = /^(overview|skills|supports|all)$/.test(tabId) ? tabId : 'overview';
-        state.groupTab = nextTab;
-        if (viewGroup) viewGroup.setAttribute('data-group-tab', nextTab);
-        tabBtns.forEach(function (b) {
-          b.setAttribute('aria-selected', String(b.getAttribute('data-group-tab-btn') === nextTab));
-        });
-      };
       tabBtns.forEach(function (b) {
-        b.addEventListener('click', function () { setGroupTab(b.getAttribute('data-group-tab-btn')); });
+        b.addEventListener('click', function () { syncGroupTab(b.getAttribute('data-group-tab-btn')); });
       });
       groupTabBar.addEventListener('keydown', function (ev) {
-        if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+        if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight' && ev.key !== 'Home' && ev.key !== 'End') return;
         var idx = tabBtns.indexOf(doc.activeElement);
+        if (idx < 0 && ev.target) idx = tabBtns.indexOf(ev.target);
         if (idx < 0) return;
         ev.preventDefault();
-        var ni = (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
-        setGroupTab(tabBtns[ni].getAttribute('data-group-tab-btn'));
+        var ni = ev.key === 'Home' ? 0
+          : (ev.key === 'End' ? tabBtns.length - 1
+            : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length);
+        syncGroupTab(tabBtns[ni].getAttribute('data-group-tab-btn'));
         tabBtns[ni].focus();
       });
-      setGroupTab(state.groupTab || 'overview');
     }
+    syncGroupTab(state.groupTab || 'overview');
     drawGroupTierBar();
     drawGroupTables();
     drawGroupMissed();
@@ -3030,6 +3156,7 @@
 
     (sessions || []).forEach(function (s) {
       if (!s || s.mode !== 'probe' || !Array.isArray(s.items)) return;
+      if (Array.isArray(s.flags) && s.flags.indexOf('paper_examiner') >= 0 && s.items.length <= 1) return;
       var mathItems = s.items.filter(function (it) { return it && !it.practice && it.activity === 'math_computation'; });
       if (!mathItems.length) return;
       var lastAttemptedIdx = -1;
@@ -3418,6 +3545,101 @@
     }
     return box;
   }
+  function humanizeLearnerSupportKey(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    if (own(TOOL_NAMES, s)) return TOOL_NAMES[s];
+    var k = s.toLowerCase().replace(/[\s-]+/g, '_');
+    if (/^(?:workedexample|worked_example)$/.test(k)) return 'Worked examples';
+    if (/^(?:bilingual|bilingual_glossary|lang_|home_lang)/.test(k)) return 'Bilingual home-language support';
+    if (/^(?:planningtip|plantip|choiceplan)$/.test(k)) return 'Planning tips';
+    if (/^(?:hint|hints|hint_shown|adaptive|scaffold|tier_)/.test(k)) return 'Hints & adaptive scaffolds';
+    if (/^stretch/.test(k)) return 'Stretch challenge items';
+    if (/^(?:efchecklist|ef_checklist|calm|focustimer|focus_timer|sel_|playlistroadmap)/.test(k)) return 'Focus & self-regulation tools';
+    if (/^(?:lab_|manip_|regroup|balancestep)/.test(k)) return 'Interactive math or STEM lab tools';
+    if (k === 'aac_scan_used') return 'Switch scanning (AAC)';
+    if (/^aac_/.test(k)) return 'AAC communication board';
+    if (/^(?:read_aloud|readaloud)$/.test(k)) return 'Read aloud';
+    if (/^[a-z0-9]+_[a-z0-9_]+$/i.test(s)) {
+      var spaced = s.replace(/_/g, ' ');
+      return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+    }
+    return s;
+  }
+  function collectLearnerNoteSupports(learner) {
+    var supports = [];
+    var addSupport = function (label) {
+      if (label && supports.indexOf(label) < 0) supports.push(label);
+    };
+    var workedExUses = 0;
+    var flagLines = [];
+    var addFlag = function (code) {
+      if (!code || QUIET[code]) return;
+      var txt = own(NOTES, code) ? NOTES[code] : '';
+      if (txt && flagLines.indexOf(txt) < 0) flagLines.push(txt);
+    };
+    (learner && learner.sessions || []).forEach(function (sess) {
+      if (!sess) return;
+      if (Array.isArray(sess.supports)) {
+        sess.supports.forEach(function (sp) {
+          var lbl = humanizeLearnerSupportKey(sp);
+          if (lbl === 'Worked examples') workedExUses += 1;
+          addSupport(lbl);
+        });
+      }
+      if (sess.score && Array.isArray(sess.score.tools)) {
+        sess.score.tools.forEach(function (t) { addSupport(humanizeLearnerSupportKey(t)); });
+      }
+      (sess.items || []).forEach(function (it) {
+        if (!it || !it.supports) return;
+        var entries = [];
+        if (typeof it.supports === 'string') {
+          it.supports.split(/[;,]+/).forEach(function (tok) {
+            var m = /^([a-z0-9_]+)(?:\s*[:=]\s*(\d+))?$/i.exec(tok.trim());
+            if (m && (m[2] == null || Number(m[2]) > 0)) {
+              entries.push({ key: m[1], n: m[2] != null ? Number(m[2]) : 1 });
+            }
+          });
+        } else if (Array.isArray(it.supports)) {
+          it.supports.forEach(function (k) { entries.push({ key: k, n: 1 }); });
+        } else if (typeof it.supports === 'object') {
+          Object.keys(it.supports).forEach(function (k) {
+            var val = Number(it.supports[k]);
+            if (it.supports[k] && val !== 0) {
+              entries.push({ key: k, n: (isFinite(val) && val > 0) ? val : 1 });
+            }
+          });
+        }
+        entries.forEach(function (ent) {
+          var kl = String(ent.key || '').toLowerCase();
+          if (kl === 'source' || kl === 'slow' || kl === 'repeats' || kl === 'attempted' || kl === 'errors'
+            || kl === 'accuracy_pct' || kl === 'substitutions' || kl === 'omissions' || kl === 'insertions'
+            || kl === 'self_corrections' || kl === 'told_3s' || kl === 'wwr' || kl === 'level' || kl === 'tier'
+            || kl === 'b' || kl === 'automatic' || kl === 'correctslot' || kl === 'slot'
+            || kl === 'ms_after_audio' || kl === 'choice_listens' || kl === 'replays'
+            || kl === 'items_attempted' || kl === 'items_correct') return;
+          var lbl = humanizeLearnerSupportKey(ent.key);
+          if (lbl === 'Worked examples') workedExUses += ent.n;
+          addSupport(lbl);
+        });
+      });
+      if (sess.untimed || (Array.isArray(sess.flags) && sess.flags.indexOf('untimed') >= 0)) addSupport('Untimed accommodation');
+      if (sess.readAloudAccommodation) addSupport('Read aloud (Check)');
+      if (Array.isArray(sess.flags)) sess.flags.forEach(addFlag);
+      if (sess.score && Array.isArray(sess.score.flags)) sess.score.flags.forEach(addFlag);
+    });
+    if (workedExUses > 0) {
+      var weIdx = supports.indexOf('Worked examples');
+      var weLabel = 'Worked examples (' + count(workedExUses, 'use') + ')';
+      if (weIdx >= 0) supports[weIdx] = weLabel;
+      else supports.unshift(weLabel);
+    }
+    return { supports: supports, workedExUses: workedExUses, flagLines: flagLines };
+  }
+  function formatSeriesPointValue(series, pt) {
+    if (!pt || pt.value == null) return '';
+    return series && series.percent ? (pt.value + '%') : (pt.value + (series && series.unitName ? (' ' + series.unitName) : ''));
+  }
   function formatLearnerProgressNote(learner, seriesList) {
     if (!learner) return '';
     var lines = [];
@@ -3431,15 +3653,11 @@
       if (!pts.length) return;
       var firstPt = pts[0];
       var lastPt = pts[pts.length - 1];
-      var fmtVal = function (pt) {
-        if (!pt || pt.value == null) return '';
-        return series.percent ? (pt.value + '%') : (pt.value + (series.unitName ? (' ' + series.unitName) : ''));
-      };
-      var latestTxt = fmtVal(lastPt);
+      var latestTxt = formatSeriesPointValue(series, lastPt);
       if (!latestTxt) return;
       var line = '- ' + series.name + ': ' + latestTxt + (lastPt.date ? (' (' + lastPt.date + ')') : '');
       if (pts.length >= 2) {
-        var firstTxt = fmtVal(firstPt);
+        var firstTxt = formatSeriesPointValue(series, firstPt);
         if (firstTxt) line += ' \u00b7 ' + pts.length + ' points (start ' + firstTxt + ')';
       }
       measureLines.push(line);
@@ -3449,24 +3667,96 @@
       lines.push('Measures & practice:');
       measureLines.forEach(function (l) { lines.push(l); });
     }
-    var supports = [];
-    (learner.sessions || []).forEach(function (sess) {
-      var sups = sess && sess.supports;
-      if (Array.isArray(sups)) {
-        sups.forEach(function (sp) {
-          var s = String(sp || '').trim();
-          if (s && supports.indexOf(s) < 0) supports.push(s);
-        });
-      }
-      if (sess && sess.untimed && supports.indexOf('Untimed accommodation') < 0) supports.push('Untimed accommodation');
-      if (sess && sess.readAloudAccommodation && supports.indexOf('Read aloud (Check)') < 0) supports.push('Read aloud (Check)');
-    });
+    var collected = collectLearnerNoteSupports(learner);
+    var supports = collected.supports;
+    var workedExUses = collected.workedExUses;
+    var flagLines = collected.flagLines;
     if (supports.length) {
       lines.push('');
       lines.push('Supports noted: ' + supports.slice(0, 8).join(', '));
     }
+    if (flagLines.length) {
+      lines.push('');
+      lines.push('Check notes / flags: ' + flagLines.slice(0, 5).join('; '));
+    }
+    var noteLang = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
+    var noteFam = noteLang && Object.prototype.hasOwnProperty.call(REPORT_FAMILY_PREVIEW, noteLang) ? REPORT_FAMILY_PREVIEW[noteLang] : null;
+    if (noteFam) {
+      lines.push('');
+      lines.push(noteFam.heading);
+      lines.push(noteFam.aboutLabel + noteFam.aboutText);
+      lines.push(noteFam.celebrateText);
+      if (noteFam.supportsLabel && (workedExUses > 0 || supports.length)) {
+        var noteSupBits = [];
+        if (workedExUses > 0 && noteFam.workedExampleNote) noteSupBits.push(noteFam.workedExampleNote);
+        if (supports.length) noteSupBits.push(supports.slice(0, 5).join(', '));
+        lines.push(noteFam.supportsLabel + noteSupBits.join(' \u00b7 '));
+      }
+    }
     lines.push('');
     lines.push('Code name only. Informal classroom progress data generated offline in this browser.');
+    return lines.join('\n');
+  }
+  var FAMILY_LANG_SHORT = {
+    es: 'Spanish', fr: 'French', zh: 'Chinese', ar: 'Arabic', vi: 'Vietnamese',
+    pt: 'Portuguese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili', fa: 'Farsi / Dari',
+  };
+  function learnerFamilyButtonLabel(code) {
+    var c = String(code || '').trim().toLowerCase();
+    return (c && own(FAMILY_LANG_SHORT, c)) ? ('Copy family message (' + FAMILY_LANG_SHORT[c] + ')') : 'Copy family message';
+  }
+  function syncLearnerFamilyButtonLabel() {
+    var btn = $('copy-family-note');
+    if (!btn) return;
+    var code = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
+    btn.textContent = learnerFamilyButtonLabel(code);
+    btn.setAttribute('data-family-lang', code || 'en');
+  }
+  function formatLearnerFamilyMessage(learner, seriesList, explicitLang) {
+    if (!learner) return '';
+    var code = String(explicitLang != null ? explicitLang : (($('f-report-lang') && $('f-report-lang').value) || '')).trim().toLowerCase();
+    var pack = (code && Object.prototype.hasOwnProperty.call(REPORT_FAMILY_PREVIEW, code)) ? REPORT_FAMILY_PREVIEW[code] : null;
+    var lines = [];
+    if (pack) {
+      lines.push(pack.heading + ' \u2014 ' + learner.label);
+      lines.push(pack.aboutLabel + pack.aboutText);
+    } else {
+      lines.push('Family Summary \u2014 ' + learner.label);
+      lines.push('What this shows: Recent classroom practice and brief progress checks. It is a snapshot to guide instruction and home support, not a grade or a label.');
+    }
+    var acts = [];
+    (seriesList || []).slice(0, 5).forEach(function (series) {
+      var pts = (series.points || []).filter(function (p) { return p && p.value != null; });
+      if (!pts.length) return;
+      var latest = pts[pts.length - 1];
+      var valTxt = formatSeriesPointValue(series, latest);
+      if (valTxt) acts.push('- ' + series.name + ': ' + valTxt + (latest.date ? ' (' + latest.date + ')' : ''));
+    });
+    if (acts.length) {
+      lines.push('');
+      lines = lines.concat(acts);
+    }
+    var collected = collectLearnerNoteSupports(learner);
+    var supports = collected.supports;
+    var workedExUses = collected.workedExUses;
+    if (workedExUses > 0 || supports.length) {
+      lines.push('');
+      if (pack && pack.supportsLabel) {
+        var bits = [];
+        if (workedExUses > 0 && pack.workedExampleNote) bits.push(pack.workedExampleNote);
+        if (supports.length) bits.push(supports.slice(0, 6).join(', '));
+        lines.push(pack.supportsLabel + bits.join(' \u00b7 '));
+      } else {
+        var enBits = [];
+        if (workedExUses > 0) enBits.push('Used step-by-step worked examples during practice (practice only, never on checks).');
+        if (supports.length) enBits.push(supports.slice(0, 6).join(', '));
+        lines.push('Study supports used during practice: ' + enBits.join(' \u00b7 '));
+      }
+    }
+    lines.push('');
+    lines.push(pack ? pack.celebrateText : 'Celebrate effort, patience, and every steady step forward at home.');
+    lines.push('');
+    lines.push('Code name only. Informal classroom progress update generated offline in this browser.');
     return lines.join('\n');
   }
   function drawLearnerCopyBar(body, learner, seriesList) {
@@ -3476,6 +3766,11 @@
     var btn = button('btn btn-small', 'Copy student note');
     btn.id = 'copy-learner-summary';
     btn.setAttribute('data-copy-learner-summary', '1');
+    var famCodeNow = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
+    var famBtn = button('btn btn-small', learnerFamilyButtonLabel(famCodeNow));
+    famBtn.id = 'copy-family-note';
+    famBtn.setAttribute('data-copy-family-note', '1');
+    famBtn.setAttribute('data-family-lang', famCodeNow || 'en');
     var saidSpan = el('span', 'hint', '');
     saidSpan.id = 'copy-learner-said';
     saidSpan.setAttribute('role', 'status');
@@ -3483,15 +3778,15 @@
     var box = el('div', 'copy-summary-wrap');
     box.id = 'copy-learner-box';
     box.hidden = true;
-    add(bar, btn, saidSpan, box);
-    btn.addEventListener('click', function () {
-      var text = formatLearnerProgressNote(learner, seriesList);
+    add(bar, btn, famBtn, saidSpan, box);
+    var copyViaBar = function (targetBtn, restoreLabel, text, doneMsg, rtlDir) {
       if (!text) return;
       var manual = function () {
         box.textContent = '';
         var area = el('textarea', 'copy-summary-box');
         area.readOnly = true;
         area.rows = 8;
+        if (rtlDir) area.setAttribute('dir', 'rtl');
         area.setAttribute('aria-label', 'Student progress note text');
         area.value = text;
         box.appendChild(area);
@@ -3504,9 +3799,9 @@
       };
       var onCopied = function () {
         box.hidden = true;
-        btn.textContent = 'Copied';
-        window.setTimeout(function () { btn.textContent = 'Copy student note'; }, 2000);
-        saidSpan.textContent = 'Copied student progress note for ' + learner.label + '.';
+        targetBtn.textContent = 'Copied';
+        window.setTimeout(function () { targetBtn.textContent = restoreLabel(); }, 2000);
+        saidSpan.textContent = doneMsg;
         saidSpan.hidden = false;
         say(saidSpan.textContent);
       };
@@ -3529,6 +3824,30 @@
           execFallback();
         }
       } catch (_) { execFallback(); }
+    };
+    btn.addEventListener('click', function () {
+      copyViaBar(
+        btn,
+        function () { return 'Copy student note'; },
+        formatLearnerProgressNote(learner, seriesList),
+        'Copied student progress note for ' + learner.label + '.',
+        false
+      );
+    });
+    famBtn.addEventListener('click', function () {
+      var curCode = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
+      var isRtl = curCode === 'ar' || curCode === 'fa';
+      var langLabel = (curCode && own(FAMILY_LANG_SHORT, curCode)) ? (' (' + FAMILY_LANG_SHORT[curCode] + ')') : '';
+      copyViaBar(
+        famBtn,
+        function () {
+          var liveCode = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
+          return learnerFamilyButtonLabel(liveCode);
+        },
+        formatLearnerFamilyMessage(learner, seriesList, curCode),
+        'Copied family message' + langLabel + ' for ' + learner.label + '.',
+        isRtl
+      );
     });
     add(body, bar);
   }
@@ -3923,7 +4242,9 @@
     if (followupKit && typeof followupKit.renderL1TransferCard === 'function') {
       var l1Card = followupKit.renderL1TransferCard(doc, learner.sessions, {
         onLaunchFollowup: function (spec) {
-          launchFollowupSpec(spec).catch(function () {});
+          launchFollowupSpec(spec).catch(function () {
+            say('Could not open the follow-up maker in this browser.');
+          });
         },
         ensurePhonemeLookup: ensureL1PhonemeTools,
       });
@@ -4109,10 +4430,16 @@
   }
   function csvCellEsc(value) {
     var s = value === null || value === undefined ? '' : String(value);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function saveSummary() {
+    if (activeFilterZeroMatch()) {
+      var noneMsg = 'No students match the current filter. Clear or adjust the filter to save.';
+      setText('take-said', noneMsg);
+      say(noneMsg);
+      return;
+    }
     var shownGroup = filteredLearners();
     var isFilteredGroup = shownGroup.length > 0 && shownGroup.length < model.learners.length;
     var targetLearners = isFilteredGroup ? shownGroup : model.learners;
@@ -4128,6 +4455,12 @@
   }
   function saveUdlCsv() {
     if (!model || !model.learners.length || !followupKit || typeof followupKit.buildStudentProgressSummary !== 'function') return '';
+    if (activeFilterZeroMatch()) {
+      var noneMsg = 'No students match the current filter. Clear or adjust the filter to save.';
+      setText('take-said', noneMsg);
+      say(noneMsg);
+      return '';
+    }
     var shownGroup = filteredLearners();
     var isFilteredGroup = shownGroup.length > 0 && shownGroup.length < model.learners.length;
     var targetLearners = isFilteredGroup ? shownGroup : model.learners;
@@ -4225,7 +4558,6 @@
     var filtStudents = basePayload.students.filter(function (st) {
       return st && st.studentCode && shownLabels[String(st.studentCode)];
     });
-    if (!filtStudents.length) return { payload: basePayload, isFilteredGroup: false };
     var t1 = 0, t2 = 0, t3 = 0, unscored = 0;
     var mvSum = { improved: 0, steady: 0, intensified: 0, singleWindow: 0, multiWindow: 0 };
     filtStudents.forEach(function (st) {
@@ -4255,6 +4587,12 @@
     };
   }
   function exportMtssCsv(existingPayload) {
+    if (activeFilterZeroMatch()) {
+      var noneMsg = 'No students match the current filter. Clear or adjust the filter to export.';
+      setText('take-said', noneMsg);
+      say(noneMsg);
+      return '';
+    }
     var basePayload = existingPayload || buildMtssPayload();
     if (!basePayload || !followupKit || typeof followupKit.buildMtssCsv !== 'function') return '';
     var scoped = filterMtssPayloadForActiveGroup(basePayload);
@@ -4276,6 +4614,12 @@
     return '';
   }
   function exportMtssTriage() {
+    if (activeFilterZeroMatch()) {
+      var noneMsg = 'No students match the current filter. Clear or adjust the filter to export.';
+      setText('take-said', noneMsg);
+      say(noneMsg);
+      return '';
+    }
     var basePayload = buildMtssPayload();
     if (!basePayload) return '';
     var scoped = filterMtssPayloadForActiveGroup(basePayload);
@@ -4301,22 +4645,27 @@
     if (!doc || typeof doc.createElement !== 'function') return Promise.resolve(false);
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyScriptPromises[file];
+        if (!ok) {
+          delete lazyScriptPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = doc.querySelector && doc.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
           return;
         }
-        var sc = doc.createElement('script');
+        sc = doc.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -4443,7 +4792,7 @@
     var empty = { labels: [], hasWorkedExample: false };
     if (!model || !Array.isArray(model.learners) || !model.learners.length) return empty;
     var activeLearner = (state.view === 'learner' && learnerNamed(state.learner)) ? learnerNamed(state.learner) : null;
-    var targetLearners = activeLearner ? [activeLearner] : model.learners;
+    var targetLearners = activeLearner ? [activeLearner] : (hasActiveSubgroupFilter() ? filteredLearners() : model.learners);
     var sessions = [];
     targetLearners.forEach(function (l) {
       if (l && Array.isArray(l.sessions)) sessions = sessions.concat(l.sessions);
@@ -4789,10 +5138,10 @@
           date: gd ? ('by ' + showDate(gd)) : '',
         });
         if (gd) {
-          var combinedPts = (sr.points || []).concat(paperFor(learner, sr).map(function (p) {
-            return { date: p.date, value: Number(p.value) };
-          }));
-          var evaluated = evaluateAimlineRules(combinedPts, gv, gd);
+          var aimPts = sr.kind === 'paper'
+            ? paperFor(learner, sr).map(function (p) { return { date: p.date, value: Number(p.value) }; })
+            : (sr.points || []);
+          var evaluated = evaluateAimlineRules(aimPts, gv, gd);
           if (evaluated) {
             var aimEntry = {
               learner: learner.label,
@@ -4993,6 +5342,8 @@
     if (singleMode) {
       var dated = (onlyLearner.sessions || []).filter(function (s) { return s.date; });
       span = dated.length ? dateRange(dated[0].date, onlyLearner.lastDate || dated[dated.length - 1].date) : '';
+    } else if (isFilteredGroup) {
+      span = learnerDateSpan(learners);
     } else {
       span = model ? dateRange(model.firstDate, model.lastDate) : '';
     }
@@ -5022,7 +5373,7 @@
       var filterBits = [];
       var tierLabel = String(state.groupTier || '').trim();
       var queryLabel = String(state.groupQuery || '').trim();
-      if (tierLabel) filterBits.push(tierLabel);
+      if (tierLabel) filterBits.push(own(TIER_FILTER_LABELS, tierLabel) ? TIER_FILTER_LABELS[tierLabel] : tierLabel);
       if (queryLabel) filterBits.push('matching "' + queryLabel + '"');
       subtitleParts.push('Filtered group: ' + learners.length + ' of ' + allModelLearners.length + ' students' + (filterBits.length ? (' (' + filterBits.join(', ') + ')') : '') + '.');
     }
@@ -5073,6 +5424,12 @@
       say(emptyMsg);
       return Promise.resolve('');
     }
+    if (activeFilterZeroMatch()) {
+      var noneMsg = 'No students match the current filter. Clear or adjust the filter to download.';
+      setText('take-said', noneMsg);
+      say(noneMsg);
+      return Promise.resolve('');
+    }
     var btn = $('export-docx');
     if (btn) btn.disabled = true;
     var waitMsg = 'Preparing Word progress report (.docx)...';
@@ -5096,7 +5453,12 @@
         bilingualLang: eo.bilingualLang,
       });
       if (docxLib.downloadDocx(res, window, doc)) {
-        var okMsg = 'Saved ' + res.filename + ': ' + count(reportModel.rows.length, 'row') + ' across ' + count(reportModel.summary.students, 'student') + '.';
+        var shownGroup = filteredLearners();
+        var hasSubFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+        var isFilteredGroup = !!(hasSubFilter && model && Array.isArray(model.learners) && shownGroup.length > 0 && shownGroup.length < model.learners.length);
+        var okMsg = isFilteredGroup
+          ? ('Saved ' + res.filename + ': ' + count(reportModel.rows.length, 'row') + ' across ' + shownGroup.length + ' of ' + model.learners.length + ' filtered students.')
+          : ('Saved ' + res.filename + ': ' + count(reportModel.rows.length, 'row') + ' across ' + count(reportModel.summary.students, 'student') + '.');
         setText('take-said', okMsg);
         say(okMsg);
         return res.filename;
@@ -5105,7 +5467,7 @@
       setText('take-said', dlFail);
       say(dlFail);
       return '';
-    }, function () {
+    }).catch(function () {
       var errMsg = 'Could not create the Word progress report.';
       setText('take-said', errMsg);
       say(errMsg);
@@ -5155,7 +5517,7 @@
       setText('take-said', dlFail);
       say(dlFail);
       return '';
-    }, function () {
+    }).catch(function () {
       var errMsg = 'Could not create the student conference handout.';
       setText('take-said', errMsg);
       say(errMsg);
@@ -5188,6 +5550,12 @@
     return true;
   }
   function exportAllStudentConferenceZip(exportOpts) {
+    if (activeFilterZeroMatch()) {
+      var noneMsg = 'No students match the current filter. Clear or adjust the filter to download.';
+      setText('take-said', noneMsg);
+      say(noneMsg);
+      return Promise.resolve('');
+    }
     var eo = readReportExportOptions(exportOpts);
     var allLearners = model && Array.isArray(model.learners) ? model.learners : [];
     var shownGroup = filteredLearners();
@@ -5279,7 +5647,7 @@
         return zname;
       }
       return '';
-    }, function () {
+    }).catch(function () {
       var errMsg = 'Could not create the student conference handouts .zip.';
       setText('take-said', errMsg);
       say(errMsg);
@@ -5495,6 +5863,22 @@
       }
     }
 
+    var summaryFlags = [];
+    var pushSummaryFlag = function (code) {
+      if (!code || QUIET[code]) return;
+      var txt = own(NOTES, code) ? NOTES[code] : '';
+      if (txt && summaryFlags.indexOf(txt) < 0) summaryFlags.push(txt);
+    };
+    (learner.sessions || []).forEach(function (s) {
+      if (!s) return;
+      if (Array.isArray(s.flags)) s.flags.forEach(pushSummaryFlag);
+      if (s.score && Array.isArray(s.score.flags)) s.score.flags.forEach(pushSummaryFlag);
+    });
+    if (summaryFlags.length) {
+      lines.push('');
+      lines.push('Check notes / flags: ' + summaryFlags.slice(0, 5).join('; ') + '.');
+    }
+
     var langCode = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
     var famPack = langCode && Object.prototype.hasOwnProperty.call(REPORT_FAMILY_PREVIEW, langCode) ? REPORT_FAMILY_PREVIEW[langCode] : null;
     if (famPack) {
@@ -5659,9 +6043,16 @@
     hideSummaryBox();
     if ($('group-filter')) $('group-filter').remove();
     if ($('group-tier-bar')) $('group-tier-bar').remove();
+    if ($('code-name-dup-note')) $('code-name-dup-note').remove();
+    syncGroupTab('overview');
     lastTierByKey = Object.create(null);
     if ($('group-mtss-host')) { $('group-mtss-host').textContent = ''; $('group-mtss-host').hidden = true; }
-    if ($('group-udl-host')) { $('group-udl-host').textContent = ''; $('group-udl-host').hidden = true; }
+    if ($('group-udl')) { $('group-udl').textContent = ''; $('group-udl').hidden = true; }
+    if ($('group-copy-bar')) { $('group-copy-bar')._latestMtss = null; $('group-copy-bar').hidden = true; }
+    ['group-table', 'middles', 'group-missed', 'group-adaptive-skills', 'group-help-needed', 'group-followup', 'learner-body', 'check-body'].forEach(function (cid) {
+      var node = $(cid);
+      if (node) { node.textContent = ''; }
+    });
     $('files').value = '';
     go('empty', false);
     syncLearnerControls();
@@ -5760,6 +6151,7 @@
     seedReportExportDefaultsFromUdl();
     if ($('f-report-lang')) $('f-report-lang').addEventListener('change', function () {
       syncReportLangPreview();
+      syncLearnerFamilyButtonLabel();
       refreshProgressSummary();
     });
     // The same action from the quiet line near the top. The line goes once the file is saved, and the page says so there.

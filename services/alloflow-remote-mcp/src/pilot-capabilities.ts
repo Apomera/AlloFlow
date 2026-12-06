@@ -6,7 +6,16 @@ import {
 
 export const REMOTE_MCP_VERSION = "0.3.0";
 
-export const BUNDLED_TESSERACT_LANGUAGES = ["eng"] as const;
+export const BUNDLED_TESSERACT_LANGUAGES = [
+  "eng",
+  "spa",
+  "ara",
+  "heb",
+  "urd",
+  "fra",
+  "por",
+  "som",
+] as const;
 
 export const PILOT_TOOL_NAMES = [
   "remediation_capabilities",
@@ -48,16 +57,16 @@ export type RemoteCapabilities = {
   remediationCoverage: {
     effortProfiles: readonly ["standard", "thorough"];
     ocrLanguage: string;
-    bundledTesseractLanguages: readonly ["eng"];
+    bundledTesseractLanguages: typeof BUNDLED_TESSERACT_LANGUAGES;
     privacySafeReportTool: true;
-    independentPdfUaValidation: false;
+    independentPdfUaValidation: true;
   };
   admissionControl:
     "d1-backed-owner-and-institution-quotas";
   localCompanion: {
     available: true;
     transport: "stdio";
-    advertisedTools: 27;
+    advertisedTools: 47;
     note: string;
   };
   dataHandling: string;
@@ -68,10 +77,10 @@ export type RemoteCapabilities = {
 const REMEDIATION_COVERAGE: RemoteCapabilities["remediationCoverage"] = {
   effortProfiles: ["standard", "thorough"],
   ocrLanguage:
-    "Optional supported lower-case language tag such as en, es, or zh-hant. Offline Tesseract dual-engine verification covers bundled languages (eng) only; non-bundled languages rely on vision/text extraction rather than silent Tesseract fallback.",
+    "Optional supported lower-case language tag such as en, es, ar, he, ur, fr, pt, so, or zh-hant. Offline Tesseract dual-engine verification covers bundled languages (eng, spa, ara, heb, urd, fra, por, som); non-bundled languages rely on vision/text extraction rather than silent Tesseract fallback.",
   bundledTesseractLanguages: BUNDLED_TESSERACT_LANGUAGES,
   privacySafeReportTool: true,
-  independentPdfUaValidation: false,
+  independentPdfUaValidation: true,
 };
 const ADMISSION_CONTROL =
   "d1-backed-owner-and-institution-quotas" as const;
@@ -105,7 +114,7 @@ export function getRemoteCapabilities(env: PilotEnv): RemoteCapabilities {
       localCompanion: {
         available: true,
         transport: "stdio",
-        advertisedTools: 27,
+        advertisedTools: 47,
         note: "The local MCPB remains available for on-device workflows.",
       },
       dataHandling:
@@ -141,7 +150,7 @@ export function getRemoteCapabilities(env: PilotEnv): RemoteCapabilities {
     localCompanion: {
       available: true,
       transport: "stdio",
-      advertisedTools: 27,
+      advertisedTools: 47,
       note: "The local MCPB remains the working full-pipeline connector for Claude Desktop.",
     },
     dataHandling:

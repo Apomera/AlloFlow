@@ -22,6 +22,44 @@
   var GLOBAL = (typeof window === 'object' && window) ? window : (typeof globalThis === 'object' && globalThis ? globalThis : {});
   if (GLOBAL.AlloModules && typeof GLOBAL.AlloModules === 'object' && GLOBAL.AlloModules.ProvenanceModule) { try { console.log('[CDN] ProvenanceModule already loaded, skipping'); } catch (_) {} return; }
 
+  function _ensureProvenanceA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-provenance-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-provenance-a11y-css';
+    var SC = '[data-allo-provenance="true"]';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + suf; }).join(', '); };
+    st.textContent = [
+      SC + ' :where(button, input, textarea, label, a) { touch-action: manipulation; }',
+      SC + ' :where(button, input, textarea, a, [tabindex]):focus-visible { outline: 3px solid #4f46e5 !important; outline-offset: 2px !important; }',
+      '@media (prefers-reduced-motion: reduce) { ' + SC + ', ' + SC + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media (forced-colors: active) { ' + SC + ', ' + SC + ' :where(blockquote, table, th, td, div[style*="background"]) { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; } ' + SC + ' :where(button, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media screen {',
+      RT + ' ' + SC + ', ' + RT + ' ' + SC + ' :where(div, section, blockquote, table, tr, th, td):is([class*="bg-"], [style*="background"], blockquote) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + SC + ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div, blockquote, caption, th, td):not(.text-white):not(button[class*="bg-indigo-6"]):not(button[class*="bg-indigo-6"] *) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      RT + ' ' + SC + ' textarea { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      RT + ' ' + SC + ' button:not([class*="bg-indigo-6"]) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      RT + ' ' + SC + ' button[class*="bg-indigo-6"] { background: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }',
+      on(DARK, '') + ' { background: #0f172a !important; background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; color-scheme: dark; }',
+      on(DARK, ' :where(div, section, blockquote, table, tr, th, td):is([class*="bg-"], [style*="background"], blockquote)') + ' { background: #1e293b !important; background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div, blockquote, caption, th, td):not(.text-white)') + ' { color: #f1f5f9 !important; }',
+      on(DARK, ' textarea') + ' { background: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button:not([class*="bg-indigo-6"])') + ' { background: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button[class*="bg-indigo-6"]') + ' { background: #4338ca !important; color: #ffffff !important; border-color: #818cf8 !important; }',
+      on(HC, '') + ', ' + on(HC, ' :where(div, section, blockquote, table, tr, th, td):is([class*="bg-"], [style*="background"], blockquote)') + ' { background: #000000 !important; background-color: #000000 !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }',
+      on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div, blockquote, caption, th, td)') + ' { color: #ffffff !important; }',
+      on(HC, ' textarea') + ' { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button') + ' { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  _ensureProvenanceA11yCss();
+
   function _pvStr(v) {
     if (v === null || v === undefined) return '';
     if (typeof v === 'string') return v;
@@ -903,16 +941,16 @@
         : model.reason === 'no-access-assertion' || model.reason === 'no-purpose'
           ? t('fade.no_access', 'A support history is only opened deliberately, with a stated purpose.')
           : t('fade.unavailable', 'No support history is available here.');
-      return h('p', { role: 'status', style: { fontSize: '0.8rem', color: '#475569' } }, why);
+      return h('p', { 'data-allo-provenance': 'true', role: 'status', style: { fontSize: '0.8rem', color: '#475569' } }, why);
     }
     var supports = Array.isArray(model.supports) ? model.supports : [];
     if (!supports.length) {
-      return h('p', { role: 'status', style: { fontSize: '0.8rem', color: '#475569' } }, [
+      return h('p', { 'data-allo-provenance': 'true', role: 'status', style: { fontSize: '0.8rem', color: '#475569' } }, [
         h('span', { key: 'a' }, t('fade.none_recorded', 'No supports were recorded in these sessions. ')),
         h('span', { key: 'b' }, model.coverage)
       ]);
     }
-    return h('section', { 'aria-labelledby': fadeTitleId, style: { border: '1px solid #e2e8f0', borderRadius: 8, padding: 10, background: '#ffffff', color: '#0f172a' } }, [
+    return h('section', { 'data-allo-provenance': 'true', 'aria-labelledby': fadeTitleId, style: { border: '1px solid #e2e8f0', borderRadius: 8, padding: 10, background: '#ffffff', color: '#0f172a' } }, [
       h('h3', { key: 'h', id: fadeTitleId, style: { fontSize: '0.9rem', fontWeight: 700, margin: 0, color: '#0f172a' } },
         t('fade.title', 'Support over time') + (model.codename ? ' — ' + model.codename : '')),
       h('p', { key: 'note', style: { fontSize: '0.78rem', color: '#475569', marginTop: 6 } }, model.teamNote),
@@ -1233,7 +1271,7 @@
     // record is exactly the 'decline reads as concealment' failure. Amendment
     // and deletion rights run through the district under FERPA, which is where
     // they always ran — a self-serve button was never that mechanism.
-    return h('section', { className: 'rounded-3xl shadow-lg overflow-hidden shrink-0 mb-4 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700', 'aria-labelledby': workStoryTitleId },
+    return h('section', { 'data-allo-provenance': 'true', className: 'rounded-3xl shadow-lg overflow-hidden shrink-0 mb-4 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700', 'aria-labelledby': workStoryTitleId },
       h('div', { className: 'p-3' },
         h('h3', { id: workStoryTitleId, className: 'text-sm font-bold flex items-center gap-2' }, h('span', { 'aria-hidden': 'true' }, '📖'), t('work_story.title', 'Your Work Story')),
         h('p', { className: 'text-xs mt-1 text-slate-700 dark:text-slate-300' }, model.summary),
@@ -1368,7 +1406,7 @@
       } catch (_) { if (speechMountedRef.current) set(function (prev) { return Object.assign({}, prev, { speaking: false }); }); }
     };
 
-    return h('section', { className: 'rounded-2xl border border-indigo-200 bg-indigo-50 text-slate-900 p-3 mb-4', 'aria-labelledby': cpTitleId },
+    return h('section', { 'data-allo-provenance': 'true', className: 'rounded-2xl border border-indigo-200 bg-indigo-50 text-slate-900 p-3 mb-4', 'aria-labelledby': cpTitleId },
       h('h3', { id: cpTitleId, className: 'text-sm font-bold text-slate-900 flex items-center gap-1.5' }, h('span', { 'aria-hidden': 'true' }, '💬'), t('checkpoint.title', 'A quick check-in about your work')),
       h('blockquote', { className: 'text-xs mt-2 p-2 rounded bg-white text-slate-900 border-l-4 border-indigo-400' }, '“' + q.sourceExcerpt + '”'),
       h('p', { className: 'text-sm mt-2 font-medium text-slate-900' }, q.question),
@@ -1447,7 +1485,7 @@
       ? props.checkpoints.filter(function (c) { return c && typeof c === 'object'; })
       : [];
     var muted = { color: '#475569', fontSize: '0.8rem' };
-    return h('div', { style: { marginTop: 10, padding: '8px 10px', border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' } },
+    return h('div', { 'data-allo-provenance': 'true', style: { marginTop: 10, padding: '8px 10px', border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' } },
       h('div', { style: { fontWeight: 700, color: '#475569', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Work Story'),
       h('div', { style: { fontSize: '0.85rem', color: '#1e293b', marginTop: 4 } }, model.summaryLine),
       h('button', {

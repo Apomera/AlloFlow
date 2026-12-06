@@ -165,6 +165,59 @@
       button.act.primary, .stages button[aria-current="step"] { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }
       :focus-visible, .skip-link:focus { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
     }
+    :root[data-theme="light"], :root[data-reading-theme="default"] {
+      color-scheme: light;
+      --paper: #ffffff; --ground: #f2f6f5; --ink: #1d2a2e; --muted: #566468; --rule: #d3e0de;
+      --accent: #0e6e6b; --accent-ink: #ffffff; --frozen: #f7f4ec; --frozen-rule: #ddd2b8;
+      --warn: #8a5a12; --warn-bg: #fdf3e2; --stop: #8c2f2a; --stop-bg: #fbeceb;
+      --go: #1c6b3f; --go-bg: #e9f4ed; --demo: #5b3fa8; --demo-bg: #f0ebfb;
+    }
+    :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+      color-scheme: light;
+      --paper: #fcf8ee; --ground: #f6f0e2; --ink: #221d14; --muted: #524530; --rule: #d8ccb3;
+      --accent: #0d5c55; --accent-ink: #ffffff; --frozen: #efe6d2; --frozen-rule: #c8b896;
+      --warn: #6b4308; --warn-bg: #f5ebd0; --stop: #7f221d; --stop-bg: #f6e0de;
+      --go: #155330; --go-bg: #e5efe4; --demo: #462f8c; --demo-bg: #ebe4f6;
+    }
+    :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+      color-scheme: light;
+      --paper: #f7eed9; --ground: #efe3c8; --ink: #241b0e; --muted: #524026; --rule: #cbb996;
+      --accent: #0c544d; --accent-ink: #ffffff; --frozen: #e6d7b6; --frozen-rule: #b8a37b;
+      --warn: #613c06; --warn-bg: #ebdcb8; --stop: #751f1a; --stop-bg: #efd7d4;
+      --go: #144d2d; --go-bg: #dde8da; --demo: #3f2980; --demo-bg: #e2d9ef;
+    }
+    :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+      color-scheme: dark;
+      --paper: #212a3b; --ground: #171e2b; --ink: #edf2f7; --muted: #bcc8da; --rule: #3a4861;
+      --accent: #5eead4; --accent-ink: #07191a; --frozen: #272d38; --frozen-rule: #556178;
+      --warn: #fde68a; --warn-bg: #2e2615; --stop: #fca5a5; --stop-bg: #311c1c;
+      --go: #86efac; --go-bg: #152b20; --demo: #d8b4fe; --demo-bg: #271f3b;
+    }
+    :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+      color-scheme: dark;
+      --paper: #111827; --ground: #0b1120; --ink: #f8fafc; --muted: #cbd5e1; --rule: #334155;
+      --accent: #5eead4; --accent-ink: #041515; --frozen: #1a2232; --frozen-rule: #475569;
+      --warn: #fde68a; --warn-bg: #29200e; --stop: #fca5a5; --stop-bg: #2f1717;
+      --go: #86efac; --go-bg: #0f261b; --demo: #d8b4fe; --demo-bg: #221836;
+    }
+    :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+      color-scheme: dark;
+      --paper: #000000; --ground: #000000; --ink: #ffffff; --muted: #f8fafc; --rule: #ffffff;
+      --accent: #ffff00; --accent-ink: #000000; --frozen: #000000; --frozen-rule: #ffffff;
+      --warn: #ffff00; --warn-bg: #000000; --stop: #ff8080; --stop-bg: #000000;
+      --go: #86efac; --go-bg: #000000; --demo: #ffff00; --demo-bg: #000000;
+    }
+    :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.card, .banner, .stages button, button.act, .sugg, .out, .tier, input, select, textarea) {
+      border-width: 2px;
+      transition: none;
+    }
+    :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.stages button[disabled], button.act[disabled], .sugg[data-decision="rejected"]) {
+      opacity: 1;
+      border-style: dashed;
+    }
+    @media (prefers-contrast: more) {
+      .card, .banner, .stages button, button.act, .sugg, .out, .tier { border-width: 2px; }
+    }
   </style>
 </head>
 <body>

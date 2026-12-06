@@ -57,7 +57,19 @@
       "canonicalPath": "allopacks/current/chemical_reactions_grade8.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "Next Generation Science Standards (NGSS)",
+        "url": "https://www.nextgenscience.org/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "ACS: Middle School Chemistry",
+        "url": "https://www.acs.org/middleschoolchemistry.html",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Chemical Reactions and Conservation of Mass",
   "history": [

@@ -27,17 +27,71 @@
   reading-order sense, etc.). Big docs can take minutes (size-gate in the host).
 -->
 <style>
-  body { font-family: system-ui, Segoe UI, Roboto, sans-serif; max-width: 760px; margin: 20px auto; padding: 0 16px; background: #ffffff; color: #0f172a; }
-  h1 { font-size: 18px; margin: 0 0 12px; } #status { font-weight: 700; padding: 8px 12px; border-radius: 8px; background: #f1f5f9; }
-  input[type=file] { margin: 12px 0; min-height: 44px; padding: 8px 0; } ul { margin: 6px 0 0; padding-left: 20px; }
-  li { margin: 3px 0; font-size: 13px; } .pass { color: #15803d; } .fail { color: #b91c1c; }
-  .muted { color: #475569; font-size: 12px; } #report { margin-top: 12px; }
-  button { min-height: 44px; padding: 10px 14px; border-radius: 8px; border: 1px solid #475569; background: #f8fafc; color: #0f172a; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  :root {
+    color-scheme: light;
+    --bg: #ffffff; --panel: #f1f5f9; --text: #0f172a; --muted: #475569;
+    --btn-bg: #f8fafc; --btn-fg: #0f172a; --btn-line: #475569;
+    --pass: #15803d; --fail: #b91c1c; --ro-bg: #fef9c3; --ro-line: #1d4ed8; --focus: #1d4ed8;
+  }
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    color-scheme: light;
+    --bg: #fdf6ec; --panel: #f7ebd9; --text: #432714; --muted: #5c381c;
+    --btn-bg: #fffaf5; --btn-fg: #432714; --btn-line: #9a7449;
+    --pass: #14532d; --fail: #991b1b; --ro-bg: #fef3c7; --ro-line: #9a3412; --focus: #9a3412;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    color-scheme: light;
+    --bg: #f4ecd8; --panel: #ebe0c6; --text: #2a1f13; --muted: #523d28;
+    --btn-bg: #fffaf2; --btn-fg: #2a1f13; --btn-line: #8c7350;
+    --pass: #14532d; --fail: #991b1b; --ro-bg: #fef3c7; --ro-line: #7c3f00; --focus: #7c3f00;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    color-scheme: light;
+    --bg: #cfd5dc; --panel: #c2c9d1; --text: #000000; --muted: #1e293b;
+    --btn-bg: #d7dbe0; --btn-fg: #000000; --btn-line: #475569;
+    --pass: #14532d; --fail: #7f1d1d; --ro-bg: #fef3c7; --ro-line: #1e3a8a; --focus: #1e3a8a;
+  }
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+    color-scheme: dark;
+    --bg: #0f172a; --panel: #1e293b; --text: #f1f5f9; --muted: #cbd5e1;
+    --btn-bg: #1e293b; --btn-fg: #f1f5f9; --btn-line: #64748b;
+    --pass: #86efac; --fail: #fca5a5; --ro-bg: #1e3a8a; --ro-line: #93c5fd; --focus: #93c5fd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]) {
+      color-scheme: dark;
+      --bg: #0f172a; --panel: #1e293b; --text: #f1f5f9; --muted: #cbd5e1;
+      --btn-bg: #1e293b; --btn-fg: #f1f5f9; --btn-line: #64748b;
+      --pass: #86efac; --fail: #fca5a5; --ro-bg: #1e3a8a; --ro-line: #93c5fd; --focus: #93c5fd;
+    }
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+    color-scheme: dark;
+    --bg: #000000; --panel: #000000; --text: #ffffff; --muted: #ffffff;
+    --btn-bg: #000000; --btn-fg: #ffffff; --btn-line: #fbbf24;
+    --pass: #00ff66; --fail: #ff6b6b; --ro-bg: #000000; --ro-line: #ffff00; --focus: #ffff00;
+  }
+  :root[data-theme="contrast"] #status, :root[data-reading-theme="highContrast"] #status, html.theme-contrast #status { border: 2px solid #fbbf24; }
+  :root[data-theme="contrast"] button, :root[data-reading-theme="highContrast"] button, html.theme-contrast button { border: 2px solid #fbbf24; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+      color-scheme: dark;
+      --bg: #000000; --panel: #000000; --text: #ffffff; --muted: #ffffff;
+      --btn-bg: #000000; --btn-fg: #ffffff; --btn-line: #fbbf24;
+      --pass: #00ff66; --fail: #ff6b6b; --ro-bg: #000000; --ro-line: #ffff00; --focus: #ffff00;
+    }
+  }
+  body { font-family: system-ui, Segoe UI, Roboto, sans-serif; max-width: 760px; margin: 20px auto; padding: 0 16px; background: var(--bg); color: var(--text); }
+  h1 { font-size: 18px; margin: 0 0 12px; } #status { font-weight: 700; padding: 8px 12px; border-radius: 8px; background: var(--panel); color: var(--text); }
+  input[type=file] { margin: 12px 0; min-height: 44px; padding: 8px 0; color: var(--text); } ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 3px 0; font-size: 13px; } .pass { color: var(--pass); } .fail { color: var(--fail); }
+  .muted { color: var(--muted); font-size: 12px; } #report { margin-top: 12px; }
+  button { min-height: 44px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--btn-line); background: var(--btn-bg); color: var(--btn-fg); font: 600 13px system-ui, sans-serif; cursor: pointer; }
   button:disabled { opacity: 0.6; cursor: not-allowed; }
-  .ro-active { background: #fef9c3; border-left: 3px solid #1d4ed8; padding-left: 6px; border-radius: 4px; }
+  .ro-active { background: var(--ro-bg); border-left: 3px solid var(--ro-line); padding-left: 6px; border-radius: 4px; }
   .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 9999; min-height: 44px; display: inline-flex; align-items: center; background: #1e3a8a; color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
   .skip-link:focus { inset-inline-start: 12px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; }
-  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
   @media (forced-colors: active) {
@@ -64,6 +118,16 @@
   // Identify this document before either external runtime can fail or hang. The repeated pulse
   // closes the tiny window.open/iframe-listener race; it is stopped on ready, fatal boot error, or 90 ticks.
   (() => {
+    try {
+      const _tp = new URLSearchParams(window.location.search);
+      const _t = (_tp.get('theme') || _tp.get('readingTheme') || '').trim();
+      if (/^(light|dark|contrast|highContrast|warm|sepia|dim)$/.test(_t)) {
+        const _dt = _t === 'highContrast' ? 'contrast' : _t;
+        document.documentElement.setAttribute('data-theme', _dt);
+        if (/^(warm|sepia|dim)$/.test(_dt)) document.documentElement.setAttribute('data-reading-theme', _dt);
+        else if (_t === 'highContrast') document.documentElement.setAttribute('data-reading-theme', 'highContrast');
+      }
+    } catch (_) {}
     const driven = !!window.opener || (window.parent && window.parent !== window);
     let ticks = 0;
     const stopPulse = () => {

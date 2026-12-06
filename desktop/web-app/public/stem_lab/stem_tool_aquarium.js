@@ -911,7 +911,7 @@ window.StemLab = window.StemLab || {
       if (format === 'csv') {
         var rows = [['trial_hour','model_hour','parameter','unit','baseline','tank_a','tank_b','b_minus_a']];
         exp.series.forEach(function (point) { metrics.forEach(function (m) { var av = point.a[m[0]], bv = point.b[m[0]]; if (Number.isFinite(av) && Number.isFinite(bv)) rows.push([point.hour, (exp.baseline.simTick || 0) + point.hour, m[1], m[2], exp.baseline.waterChem[m[0]], av, bv, Number((bv-av).toFixed(6))]); }); });
-        return { extension: 'csv', mime: 'text/csv;charset=utf-8', body: rows.map(function (row) { return row.map(function (cell) { var s = String(cell === undefined ? '' : cell); if (typeof cell !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n') };
+        return { extension: 'csv', mime: 'text/csv;charset=utf-8', body: rows.map(function (row) { return row.map(function (cell) { var s = String(cell === undefined ? '' : cell); if (typeof cell !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n') };
       }
       var lines = ['AQUARIUM INVESTIGATION REPORT', '', 'Habitat: ' + exp.tank, 'Starting model hour: ' + (exp.baseline.simTick || 0), 'Hours observed: ' + exp.elapsed, 'A — ' + original, 'B — ' + changed, '', 'PREDICTION', exp.prediction, '', 'MEASURED EVIDENCE'];
       metrics.forEach(function (m) { var av = exp.a.waterChem[m[0]], bv = exp.b.waterChem[m[0]]; if (!Number.isFinite(av) || !Number.isFinite(bv)) return; lines.push(m[1] + ' (' + (m[2] || 'unitless') + '): start ' + Number(exp.baseline.waterChem[m[0]]).toFixed(3) + '; A ' + av.toFixed(3) + '; B ' + bv.toFixed(3) + '; B minus A ' + (bv-av).toFixed(3)); });
@@ -24870,6 +24870,11 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                     events: eventLog
                   }, null, 2);
                 } else {
+                  var csvSafe = function (v) {
+                    var s = String(v == null ? '' : v);
+                    if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+                    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+                  };
                   var csvHeader = ['tick','day','hour','phase','oxygen_mg_l','co2_mg_l','ammonia_ppm','nitrite_ppm','nitrate_ppm','mean_vitality','minimum_vitality','plant_biomass','plant_o2_produced','plant_nitrate_used','plant_herbivory','organism_o2_used','organism_ammonia_produced','oxygen_delta','co2_delta','ammonia_delta','nitrate_delta','surface_oxygen_exchange','co2_offgas','aeration_oxygen_added','stock_oxygen_produced','stock_oxygen_consumed','habitat_shelter','habitat_territory','habitat_open_swim','habitat_fit_average','habitat_fit_minimum'];
                   var csvRows = ecosystemExchangeHistory.map(function (point) {
                     var chemistry = point.chemistry || {};
@@ -24881,11 +24886,11 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                     var pointEquipment = point.equipment || {};
                     var pointStock = point.photosyntheticStock || {};
                     var pointHabitat = point.habitat || {};
-                    return [point.tick,point.day,point.hour,point.phase || '',chemistry.dissolvedO2,chemistry.co2,chemistry.ammonia,chemistry.nitrite,chemistry.nitrate,pointVitality.average,pointVitality.minimum,pointPlants.biomass,pointPlants.oxygenProduced,pointPlants.nitrateConsumed,pointPlants.herbivoryConsumed || 0,pointFish.oxygenConsumed,pointFish.ammoniaProduced,pointDelta.dissolvedO2,pointDelta.co2,pointDelta.ammonia,pointDelta.nitrate,pointAtmosphere.oxygenExchange,pointAtmosphere.co2Offgas,pointEquipment.oxygenAdded,pointStock.oxygenProduced,pointStock.oxygenConsumed,pointHabitat.shelterScore,pointHabitat.territoryScore,pointHabitat.openSwimScore,pointHabitat.fitAverage,pointHabitat.fitMinimum].join(',');
+                    return [point.tick,point.day,point.hour,point.phase || '',chemistry.dissolvedO2,chemistry.co2,chemistry.ammonia,chemistry.nitrite,chemistry.nitrate,pointVitality.average,pointVitality.minimum,pointPlants.biomass,pointPlants.oxygenProduced,pointPlants.nitrateConsumed,pointPlants.herbivoryConsumed || 0,pointFish.oxygenConsumed,pointFish.ammoniaProduced,pointDelta.dissolvedO2,pointDelta.co2,pointDelta.ammonia,pointDelta.nitrate,pointAtmosphere.oxygenExchange,pointAtmosphere.co2Offgas,pointEquipment.oxygenAdded,pointStock.oxygenProduced,pointStock.oxygenConsumed,pointHabitat.shelterScore,pointHabitat.territoryScore,pointHabitat.openSwimScore,pointHabitat.fitAverage,pointHabitat.fitMinimum].map(csvSafe).join(',');
                   });
                   fileBody = [csvHeader.join(',')].concat(csvRows).join('\n');
                 }
-                var evidenceBlob = new Blob([fileBody], { type: safeFormat === 'json' ? 'application/json' : 'text/csv' });
+                var evidenceBlob = new Blob([fileBody], { type: safeFormat === 'json' ? 'application/json;charset=utf-8' : 'text/csv;charset=utf-8' });
                 var evidenceUrl = URL.createObjectURL(evidenceBlob);
                 var evidenceLink = document.createElement('a');
                 evidenceLink.href = evidenceUrl;

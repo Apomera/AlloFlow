@@ -36,6 +36,83 @@ const _UI_LANGUAGE_SELECTOR_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media screen {
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-ui-language-selector="true"]:is([class*="bg-"]),
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :where(div,section,span,p,label)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) {
+    background-color: var(--allo-rt-surface, #faf3e0) !important;
+    color: var(--allo-rt-fg, #1f2937) !important;
+    border-color: var(--allo-rt-border, #d6cbb3) !important;
+  }
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-indigo-"]):not(.text-white) {
+    color: var(--allo-rt-fg, #1f2937) !important;
+  }
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :where(button,input,select) {
+    background-color: var(--allo-rt-surface-raised, #f4ead1) !important;
+    color: var(--allo-rt-fg, #1f2937) !important;
+    border-color: var(--allo-rt-border, #94a3b8) !important;
+  }
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"]) {
+    background-color: #4338ca !important;
+    color: #ffffff !important;
+    border-color: #4338ca !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-ui-language-selector="true"]:is([class*="bg-"]),
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-ui-language-selector="true"] :where(div,section,span,p,label)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-ui-language-selector="true"] :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-indigo-"]):not(.text-white) {
+    color: #e2e8f0 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-ui-language-selector="true"] :where(button,input,select) {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-ui-language-selector="true"] :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"]) {
+    background-color: #4338ca !important;
+    color: #ffffff !important;
+    border-color: #818cf8 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-ui-language-selector="true"] :focus-visible {
+    outline: 2px solid #93c5fd !important;
+    outline-offset: 2px !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"]:is([class*="bg-"]),
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :where(div,section,span,p,label)[class*="bg-"] {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :where(span,p,label,div) {
+    color: #ffffff !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :where(input,select) {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"] button {
+    background-color: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"] button * {
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"]) {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"]) * {
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 2px !important;
+  }
+}
 `;
 const _ensureUiLanguageSelectorA11yCss = () => {
   if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
@@ -45,6 +122,7 @@ const _ensureUiLanguageSelectorA11yCss = () => {
   s.textContent = _UI_LANGUAGE_SELECTOR_A11Y_CSS;
   document.head.appendChild(s);
 };
+try { _ensureUiLanguageSelectorA11yCss(); } catch (_) {}
 
 const UiLanguageSelector = (props = {}) => {
   const _langCtx = (typeof window !== 'undefined' && window.AlloLanguageContext) || LanguageContext;

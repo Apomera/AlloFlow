@@ -4,3 +4,27 @@
 .food-check-cues{margin:12px 0;padding:12px;border:1px solid #b8c7aa;border-radius:10px;background:#fffdf4}.food-check-cues>div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;margin:6px 0;font-size:12px;line-height:1.5}.food-check-cues dt{font-weight:750}.food-check-cues dd{margin:0;overflow-wrap:anywhere}@media(forced-colors:active){.food-check-cues{background:Canvas;color:CanvasText;border-color:CanvasText}}
 @media(prefers-reduced-motion:reduce){.food-check-panel,.food-check-panel *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){#foodCheckSvg:focus-visible{outline-color:Highlight}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.food-check-panel, .food-check-result, .food-check-cues) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .food-check-heading > span {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .food-check-result {
+  border-left-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .food-check-heading .eyebrow {
+  color: var(--muted);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.food-check-panel, .food-check-heading > span, .food-check-result, .food-check-cues) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .food-check-panel, .food-check-heading > span, .food-check-result, .food-check-cues { border-width: 2px; }
+}

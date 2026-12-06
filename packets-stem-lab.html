@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Make STEM quick checks</title>
@@ -127,7 +127,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 3.0 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 3.2 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -397,6 +397,7 @@
             <label class="choice-check" for="f-ws-easier"><input type="checkbox" id="f-ws-easier"> <span>Easier (2-choice)</span></label>
             <label class="choice-check" for="f-ws-font"><span>Print font</span> <select id="f-ws-font"><option value="arial" selected>Arial (Default)</option><option value="lexend">Lexend</option><option value="atkinson">Atkinson Hyperlegible</option><option value="opendyslexic">OpenDyslexic</option><option value="andika">Andika (SIL)</option></select></label>
             <label class="choice-check" for="f-ws-page-size"><span>Page size</span> <select id="f-ws-page-size"><option value="letter" selected>US Letter</option><option value="a4">A4</option></select></label>
+            <label class="choice-check" for="f-ws-reflection"><input type="checkbox" id="f-ws-reflection"> <span>Student self-reflection</span></label>
           </fieldset>
           <div class="paper-stem-bar">
             <label class="choice-check" for="f-paper-stem-key"><input type="checkbox" id="f-paper-stem-key" checked> <span>Include teacher answer key on Page 2</span></label>

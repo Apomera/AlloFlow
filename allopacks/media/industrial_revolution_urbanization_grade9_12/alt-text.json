@@ -1,0 +1,74 @@
+{
+  "ind-term-mechanization": {
+    "file": "ind-term-mechanization.webp",
+    "alt": "A wooden hand-weaving frame and shuttle on the left with a blue arrow pointing to interlocking brass and iron gears spinning green-and-gold woven cloth on the right.",
+    "altSource": "vision",
+    "altHash": "img-eq3-149fa502"
+  },
+  "ind-term-steam-engine": {
+    "file": "ind-term-steam-engine.webp",
+    "alt": "A riveted iron vertical boiler above a brick furnace connected by copper pipes and horizontal rods to a large spoked bronze flywheel, with white vapor curling from a top valve.",
+    "altSource": "vision",
+    "altHash": "img-bx3-b325e701"
+  },
+  "ind-term-factory-system": {
+    "file": "ind-term-factory-system.webp",
+    "alt": "A tall red-brick nineteenth-century multi-story mill building with arched windows, a tall smoking brick stack, and a blank round brass clock with hands mounted under the front gable.",
+    "altSource": "vision",
+    "altHash": "img-fzb-8c4abe83"
+  },
+  "ind-term-urbanization": {
+    "file": "ind-term-urbanization.webp",
+    "alt": "A winding green country lane past a small lone cottage transitioning diagonally upward into dense red-brick nineteenth-century rowhouses, horse carts, and smoking chimneys.",
+    "altSource": "vision",
+    "altHash": "img-h53-3cb69fb2"
+  },
+  "ind-term-enclosure": {
+    "file": "ind-term-enclosure.webp",
+    "alt": "Green rolling countryside farmland partitioned neatly into rectangular fields by dry-stone walls and wooden fences along a winding dirt lane past a small thatched cottage.",
+    "altSource": "vision",
+    "altHash": "img-len-adf0e1bf"
+  },
+  "ind-term-labor-union": {
+    "file": "ind-term-labor-union.webp",
+    "alt": "Five diverse nineteenth-century mill and foundry workers standing shoulder-to-shoulder with linked arms behind a wooden negotiation table holding a blank unrolled parchment.",
+    "altSource": "vision",
+    "altHash": "img-mqv-2dc98d41"
+  },
+  "ind-term-railroad": {
+    "file": "ind-term-railroad.webp",
+    "alt": "A black-and-brass nineteenth-century steam locomotive pulling wooden coaches across twin iron tracks spanning a tall curved red-brick arched bridge over a green valley.",
+    "altSource": "vision",
+    "altHash": "img-qr7-3ace4fb4"
+  },
+  "ind-term-reform": {
+    "file": "ind-term-reform.webp",
+    "alt": "A red-brick schoolhouse bell dome, an open blank book, a parchment scroll with a green wax seal, and a cast-iron municipal tap pouring clean blue water into a basin.",
+    "altSource": "vision",
+    "altHash": "img-b3r-16f9d62b"
+  },
+  "ind-panel-cottage-vs-factory": {
+    "file": "ind-panel-cottage-vs-factory.webp",
+    "alt": "Split comparison: left artisan spins wool on a wooden wheel beside a sunlit cottage window; right red-brick mill hall holds rows of belt-driven power looms beneath a blank brass clock.",
+    "altSource": "vision",
+    "altHash": "img-1alz-9bd03e10"
+  },
+  "ind-panel-why-britain": {
+    "file": "ind-panel-why-britain.webp",
+    "alt": "Four linked badges: underground coal and iron seams with a pickaxe, canal barge and ship at a stone port, stone-walled green fields beside brick houses, and coins with a gear blueprint and dividers.",
+    "altSource": "vision",
+    "altHash": "img-kfr-f8844dd5"
+  },
+  "ind-panel-urbanization-pressures": {
+    "file": "ind-panel-urbanization-pressures.webp",
+    "alt": "Split city comparison: left gloomy smoky brick alley with tall factory stacks and a wooden bucket well; right bright tree-lined street with clean brick homes, brass drinking fountain, and schoolhouse.",
+    "altSource": "vision",
+    "altHash": "img-vi7-7d26712d"
+  },
+  "ind-panel-reform-responses": {
+    "file": "ind-panel-reform-responses.webp",
+    "alt": "Three-station diagram: diverse workers linking arms at a table, a wax-sealed charter beside a balance scale and guarded gears, and a clean blue water fountain next to a child entering a schoolhouse.",
+    "altSource": "vision",
+    "altHash": "img-qc3-b095598e"
+  }
+}

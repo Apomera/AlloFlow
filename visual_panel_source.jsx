@@ -1,4 +1,40 @@
 var _alloW2PropT = null;
+function _ensureVisualPanelA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return;
+  if (document.getElementById('allo-visual-panel-a11y-css')) return;
+  try {
+    var st = document.createElement('style');
+    st.id = 'allo-visual-panel-a11y-css';
+    var SC = '[data-visual-panel-grid]';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + suf; }).join(', '); };
+    st.textContent = [
+      SC + ' :where(button, a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }',
+      SC + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }',
+      '@media (prefers-reduced-motion: reduce) { ' + SC + ', ' + SC + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media (forced-colors: active) { ' + SC + ' .visual-grid-controls, ' + SC + ' [data-vp-word-bank], ' + SC + ' [data-vp-student-compare], ' + SC + ' [role="dialog"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SC + ' button, ' + SC + ' input, ' + SC + ' select, ' + SC + ' textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media screen {',
+      RT + ' ' + SC + ' .visual-grid-controls, ' + RT + ' ' + SC + ' [data-vp-word-bank], ' + RT + ' ' + SC + ' [data-vp-student-compare], ' + RT + ' ' + SC + ' [role="dialog"], ' + RT + ' ' + SC + ' .visual-caption { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + SC + ' :where(button:not(.active), input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      RT + ' ' + SC + ' button.active { background: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }',
+      RT + ' ' + SC + ' :where(h2, h3, h4, p, span, label, figcaption):not(.active):not([data-label-place] *) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      on(DARK, ' .visual-grid-controls') + ', ' + on(DARK, ' [data-vp-word-bank]') + ', ' + on(DARK, ' [data-vp-student-compare]') + ', ' + on(DARK, ' [role="dialog"]') + ', ' + on(DARK, ' .visual-caption') + ' { background: #0f172a !important; background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      on(DARK, ' :where(button:not(.active), input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button.active') + ' { background: #4338ca !important; color: #ffffff !important; border-color: #818cf8 !important; }',
+      on(DARK, ' :where(h2, h3, h4, p, span, label, figcaption):not([data-label-place] *)') + ' { color: #f1f5f9 !important; }',
+      on(HC, ' .visual-grid-controls') + ', ' + on(HC, ' [data-vp-word-bank]') + ', ' + on(HC, ' [data-vp-student-compare]') + ', ' + on(HC, ' [role="dialog"]') + ', ' + on(HC, ' .visual-caption') + ' { background: #000000 !important; background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' :where(button, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button.active') + ' { box-shadow: inset 0 0 0 2px #ffff00 !important; }',
+      on(HC, ' :where(h2, h3, h4, p, span, label, figcaption)') + ' { color: #ffffff !important; }',
+      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  } catch (_) {}
+}
+_ensureVisualPanelA11yCss();
 function _alloW2T(key, fallback, params) {
   var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
   var val = null;

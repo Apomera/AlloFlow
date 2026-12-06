@@ -37,7 +37,7 @@
     return Object.prototype.toString.call(value) === '[object Object]' && Object.getPrototypeOf(proto) === null;
   }
   function isSafeReadRevision(value) {
-    return Number.isSafeInteger(value) && value >= 0;
+    return Number.isSafeInteger(value) && value >= 1 && value < Number.MAX_SAFE_INTEGER;
   }
   function normalizeExpectedRevision(expected) {
     if (Number.isSafeInteger(expected) && expected >= 1 && expected < Number.MAX_SAFE_INTEGER) return expected;

@@ -4182,9 +4182,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
     var parts = [];
-    parts.push('<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>Renewables Lab — Print Pack</title>');
+    parts.push('<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Renewables Lab — Print Pack</title>');
     parts.push('<style>');
-    parts.push('body{font-family:Georgia,serif;line-height:1.5;color:#111;max-width:740px;margin:24px auto;padding:0 20px;}');
+    parts.push(':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,serif;line-height:1.5;background:#ffffff;color:#111;max-width:740px;margin:24px auto;padding:0 20px;}');
     parts.push('h1{border-bottom:3px solid #16a34a;padding-bottom:6px;font-size:24px;}');
     parts.push('h2{margin-top:32px;color:#065f46;font-size:18px;border-bottom:1px solid #ccc;padding-bottom:4px;}');
     parts.push('h3{margin-top:20px;color:#0f172a;font-size:15px;}');
@@ -13799,7 +13799,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             return;
           }
           var html = buildPrintPackHtml(printSel);
-          // Open in a new tab; if blocked (popup blocker), fall back to a data URL.
+          // Open in a new tab; if blocked (popup blocker), download printable HTML or fall back.
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var resPack = window.StemLab.openSafePopup(html, 'renewables-print-pack.html');
+            if (resPack && resPack.opened) {
+              rnAnnounce(__alloT('stem.renewables.sr_print_pack_opened_in_a_new_tab_use_your_browser_s', 'Print pack opened in a new tab. Use your browser\'s File then Print menu.'));
+              return;
+            }
+            if (resPack && resPack.downloaded) {
+              rnAnnounce('Pop-up blocked — downloaded printable Renewables Lab pack HTML instead.');
+              return;
+            }
+          }
           var win = window.open('', '_blank');
           try { if (win) win.opener = null; } catch (_) {}
           if (win && win.document) {

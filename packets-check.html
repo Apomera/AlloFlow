@@ -140,7 +140,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the problem sets, about 2.8 MB.</p>
+      <p class="count-line" role="status">Getting the problem sets, about 3.2 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -385,6 +385,48 @@
           </p>
           <p id="batch-problem" class="actions-note" role="alert"></p>
           <p class="hint" id="learner-tip-line">Sharing by web link instead? Add <code>#learner=CodeName</code> to the end of the link, for example <code>#learner=BlueHeron7</code>. It stays on the student's device.</p>
+        </div>
+      </details>
+
+      <details class="batch" id="paper-score-fold" hidden>
+        <summary>Record a paper check score &amp; export</summary>
+        <div class="batch-body">
+          <p class="hint">Gave this check on paper? Enter the student's totals to open in <a href="packets-results.html">Add up results</a>, copy a family-friendly summary, or save a Word conference report (.docx). Scores stay in tab memory only.</p>
+          <div class="starter-row">
+            <label for="f-ps-learner">Student code name</label>
+            <input type="text" id="f-ps-learner" maxlength="40" autocomplete="off" placeholder="e.g. BlueHeron7">
+            <label for="f-ps-correct">Items correct</label>
+            <input type="number" id="f-ps-correct" min="0" max="200" step="1" value="0">
+            <label for="f-ps-attempted">Items attempted</label>
+            <input type="number" id="f-ps-attempted" min="0" max="200" step="1" value="0">
+          </div>
+          <div class="starter-row">
+            <label for="f-ps-digits">Digits correct (optional)</label>
+            <input type="number" id="f-ps-digits" min="0" max="400" step="1" value="">
+            <label for="f-ps-seconds">Seconds used</label>
+            <input type="number" id="f-ps-seconds" min="1" max="3600" step="1" value="120">
+            <label for="f-ps-lang">Family note language</label>
+            <select id="f-ps-lang">
+              <option value="">English only</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="fr">French (Français)</option>
+              <option value="zh">Chinese (简体中文)</option>
+              <option value="ar">Arabic (العربية)</option>
+              <option value="vi">Vietnamese (Tiếng Việt)</option>
+              <option value="pt">Portuguese (Português)</option>
+              <option value="so">Somali (Soomaali)</option>
+              <option value="ht">Haitian Creole (Kreyòl Ayisyen)</option>
+              <option value="sw">Swahili (Kiswahili)</option>
+              <option value="fa">Farsi / Dari (فارسی / دری)</option>
+            </select>
+          </div>
+          <p id="ps-preview" class="result-sub" role="status"></p>
+          <p class="row batch-row">
+            <button type="button" class="btn btn-primary" id="ps-open-results">Open in Add up results</button>
+            <button type="button" class="btn" id="ps-copy-summary">Copy score summary</button>
+            <button type="button" class="btn" id="ps-download-docx">Word conference report (.docx)</button>
+          </p>
+          <p id="ps-problem" class="actions-note" role="alert"></p>
         </div>
       </details>
     </section>

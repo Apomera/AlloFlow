@@ -756,12 +756,49 @@ function sectionNavigation(chapter) {
     '        </nav>',
   ].join('\n');
 }
+function loadChapterTranslations(slug) {
+  const filePath = path.join(SOURCE_ROOT, 'translations', slug + '.json');
+  if (!fs.existsSync(filePath)) return null;
+  const parsed = JSON.parse(normalizeEol(fs.readFileSync(filePath, 'utf8')));
+  if (!parsed || !Array.isArray(parsed.languages) || !parsed.languages.length) return null;
+  return parsed;
+}
+
+function chapterTranslationSwitcher(translationData) {
+  if (!translationData || !Array.isArray(translationData.languages) || !translationData.languages.length) return '';
+  const buttons = [
+    '          <button type="button" class="chapter-lang-switcher__btn" data-guide-lang="en" aria-pressed="true" lang="en">English</button>',
+    ...translationData.languages.map((entry) =>
+      '          <button type="button" class="chapter-lang-switcher__btn" data-guide-lang="' + escapeHtml(entry.code)
+      + '" aria-pressed="false" lang="' + escapeHtml(entry.code) + '"'
+      + (entry.dir === 'rtl' ? ' dir="rtl"' : '') + '>' + escapeHtml(entry.endonym) + '</button>'
+    ),
+  ].join('\n');
+  return [
+    '        <nav class="chapter-lang-switcher" aria-label="Read this guide in another language" data-chapter-lang-switcher>',
+    '          <span class="chapter-lang-switcher__label">Language:</span>',
+    '          <div class="chapter-lang-switcher__list">',
+    buttons,
+    '          </div>',
+    '          <p class="chapter-lang-switcher__status sr-only" role="status" aria-live="polite" data-chapter-lang-status></p>',
+    '        </nav>',
+  ].join('\n');
+}
+
 function buildChapterPage(md, manifest, chapters, chapter, chapterIndex, chapterBySource) {
   const rendered = renderChapter(md, chapter, {
     offline: false,
     chapter,
     chapterBySource,
   });
+  const translations = loadChapterTranslations(chapter.slug);
+  const switcherHtml = chapterTranslationSwitcher(translations);
+  const translatedHost = translations
+    ? [
+        '        <div class="chapter-translated-body" data-chapter-translated-body hidden></div>',
+        '        <script type="application/json" id="guide-chapter-translations">' + jsonForHtmlScript(translations) + '</script>',
+      ].join('\n')
+    : '';
   const main = [
     '    <main id="main-content" class="guide-main" tabindex="-1">',
     breadcrumbs(chapter.title),
@@ -772,13 +809,15 @@ function buildChapterPage(md, manifest, chapters, chapter, chapterIndex, chapter
     '        <p class="chapter-meta">Chapter ' + (chapterIndex + 1) + ' of ' + chapters.length
       + ' ' + MIDDOT + ' Verified <time datetime="' + escapeHtml(manifest.lastVerified) + '">'
       + escapeHtml(manifest.lastVerified) + '</time></p>',
+    switcherHtml,
     sectionNavigation(chapter),
     searchPanel(chapters, false),
     rendered.bodyHtml.trimEnd(),
+    translatedHost,
     '      </article>',
     previousNextNavigation(chapters, chapterIndex),
     '    </main>',
-  ].join('\n');
+  ].filter(Boolean).join('\n');
   return htmlDocument({
     pageFile: chapter.slug + '.html',
     breadcrumbTitle: chapter.title,

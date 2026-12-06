@@ -440,3 +440,55 @@
         outline-offset: 2px;
     }
 }
+
+/* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .home-entry-section {
+    background: var(--site-dark-bg);
+    color: var(--site-dark-ink);
+    border-bottom-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .home-entry-card {
+    background: var(--site-dark-card);
+    color: var(--site-dark-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-entry-heading h2, .home-entry-heading p, .home-entry-card h3, .home-entry-card p) {
+    color: var(--site-dark-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-entry-heading .promo-kicker, .home-entry-link) {
+    color: var(--site-dark-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .home-entry-number {
+    background: var(--site-btn-bg);
+    color: var(--site-btn-fg);
+    border: 1px solid var(--site-btn-bg);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.feedback-route-card, .feedback-guardrails, .feedback-context, .feedback-steps li, .noscript-nav) {
+    background: var(--site-surface);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+    box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.feedback-route-card h2, .feedback-route-card h3, .feedback-guardrails h2, .feedback-context h2, .feedback-steps strong, .feedback-guardrails strong, .feedback-context label, label[for="feedbackToolInput"]) {
+    color: var(--site-ink) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.feedback-context input, .feedback-context select, .feedback-context textarea, #feedbackToolInput) {
+    background: var(--site-surface);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.feedback-route-card p, .feedback-guardrails p, .feedback-guardrails li, .feedback-context p, .feedback-steps li) {
+    color: var(--site-muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-feedback-link, .noscript-nav a) {
+    color: var(--site-link);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-entry-card, .feedback-route-card, .feedback-guardrails, .feedback-context, .community-feedback-inner a) {
+    border-width: 2px;
+    transition: none;
+}
+@media (prefers-contrast: more) {
+    .home-entry-card, .feedback-route-card, .feedback-guardrails, .feedback-context {
+        border-width: 2px;
+    }
+}

@@ -65,6 +65,7 @@
 .print-cell-sym { font-size: 1.5rem; line-height: 1.1; }
 .print-cell-img { width: 2.5rem; height: 2.5rem; object-fit: contain; }
 .print-cell-lbl { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.print-cell-bi { font-size: 0.8rem; color: var(--muted); line-height: 1.25; }
 .print-cell-role { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
 
 .aac-sym-panel { margin-top: 0.6rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -94,6 +95,7 @@
   .print-folder { break-inside: avoid; page-break-inside: avoid; margin: 0 0 14pt; }
   .print-cell { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; min-height: 58pt; color: #111; }
   .print-cell-lbl { color: #111; }
+  .print-cell-bi { color: #222; }
   .print-cell-role { color: #333; }
   .print-cat-pronoun { background: #fff8c7; border-color: #9e6c00; }
   .print-cat-verb { background: #e3f7e8; border-color: #1c743a; }

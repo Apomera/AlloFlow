@@ -55,7 +55,19 @@
       "canonicalPath": "allopacks/current/day_night_sky_grade1.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "Next Generation Science Standards (NGSS)",
+        "url": "https://www.nextgenscience.org/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "NASA Space Place: Sun, Earth & Moon",
+        "url": "https://spaceplace.nasa.gov/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Day and Night, and Patterns in the Sky",
   "history": [

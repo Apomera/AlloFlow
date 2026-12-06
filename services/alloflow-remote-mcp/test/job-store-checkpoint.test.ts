@@ -97,6 +97,7 @@ function testDatabase(): {
     "0005_job_checkpoints.sql",
     "0006_throttle_wait_and_verification.sql",
     "0007_admission_control.sql",
+    "0008_review_html_artifact.sql",
   ]) {
     sqlite.exec(readFileSync(`${migrationDirectory}${migration}`, "utf8"));
   }

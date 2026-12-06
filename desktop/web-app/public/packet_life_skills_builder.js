@@ -161,8 +161,8 @@
   }
 
   function withCodeName(html, learner) {
+    if (typeof html !== 'string') return html;
     var clean = codeName(learner);
-    if (!clean) return html;
     var tag = '<script type="application/json" id="packet-manifest">';
     var start = html.indexOf(tag);
     if (start < 0) return html;
@@ -170,8 +170,13 @@
     var end = html.indexOf('</script>', bodyStart);
     if (end < 0) return html;
     try {
-      var obj = JSON.parse(html.slice(bodyStart, end));
-      obj.learner = clean;
+      var obj = JSON.parse(html.slice(bodyStart, end), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return html;
+      if (clean) obj.learner = clean;
+      else if (Object.prototype.hasOwnProperty.call(obj, 'learner')) delete obj.learner;
+      else return html;
       var json = JSON.stringify(obj)
         .replace(/</g, '\\u003c')
         .replace(/>/g, '\\u003e')
@@ -287,7 +292,18 @@
           storeItems.forEach(function (si) { if (picked.indexOf(si.id) >= 0) total += Math.round(Number(si.cents) || 0); });
           var sorted = picked.slice().sort();
           var resp = total + 'c:' + sorted.join(',');
-          if (ctx.check) { ctx.answer(resp); return; }
+          if (ctx.check) {
+            if (resp.length > 72) {
+              var fnv4 = function (s) {
+                var h = 2166136261 >>> 0;
+                for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                return ('0000' + (h & 0xffff).toString(16)).slice(-4);
+              };
+              resp = total + 'c#' + sorted.length + ':' + sorted.map(fnv4).join(',');
+            }
+            ctx.answer(resp);
+            return;
+          }
           var hasReq = requiredIds.every(function (rid) { return picked.indexOf(rid) >= 0; });
           var ok = total <= budgetCents && picked.length >= minItems && hasReq;
           var retryMsg = total > budgetCents
@@ -816,7 +832,18 @@
         on: { click: function () {
           if (locked || ctx.isDone()) return;
           var got = order.map(function (s) { return s.id; }).join('>');
-          if (ctx.check) { ctx.answer(got); return; }
+          if (ctx.check) {
+            if (got.length > 72) {
+              var f = function (s, seed) {
+                var h = seed >>> 0;
+                for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+                return ('00000000' + h.toString(16)).slice(-8);
+              };
+              got = 'h:' + f(got, 2166136261) + f('s2|' + got, 3735928559);
+            }
+            ctx.answer(got);
+            return;
+          }
           var want = String(item.targetOrder || rawSteps.map(function (s, i) { return String(s.id || ('s' + (i + 1))); }).join('>'));
           var ok = got === want;
           var wantIds = want.split('>');
@@ -1156,7 +1183,18 @@
           return;
         }
         var resp = garments.map(function (g) { return g.id + '=' + (assigned[String(g.id)] || ''); }).join(';');
-        if (ctx.check) { ctx.answer(resp); return; }
+        if (ctx.check) {
+          if (resp.length > 72) {
+            var f = function (s, seed) {
+              var h = seed >>> 0;
+              for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+              return ('00000000' + h.toString(16)).slice(-8);
+            };
+            resp = 'h:' + f(resp, 2166136261) + f('s2|' + resp, 3735928559);
+          }
+          ctx.answer(resp);
+          return;
+        }
         var wrong = garments.filter(function (g) { return assigned[String(g.id)] !== g.basket; });
         var ok = wrong.length === 0;
         ctx.answer(resp, ok, {
@@ -1548,9 +1586,11 @@
             click: function () {
               var open = exBox.hidden;
               exBox.hidden = !open;
+              exBox.setAttribute('role', 'status');
               exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
               exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
-              if (open && typeof ctx.support === 'function') ctx.support('workedExample');
+              if (typeof ctx.announce === 'function') ctx.announce(open ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+              if (open && !exBox._exLogged) { exBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
             },
           },
         });
@@ -1700,6 +1740,17 @@
           var bp = exp.split(':');
           var maxC = Number(bp[1]), minI = Number(bp[2]);
           var req = bp[3] ? bp[3].split(',').filter(Boolean) : [];
+          var hm = /^(\d+)c#(\d+):(.*)$/.exec(got);
+          if (hm) {
+            var hCents = Number(hm[1]), hCount = Number(hm[2]);
+            var hPicks = hm[3] ? hm[3].split(',').filter(Boolean) : [];
+            var fnv4 = function (s) {
+              var h = 2166136261 >>> 0;
+              for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+              return ('0000' + (h & 0xffff).toString(16)).slice(-4);
+            };
+            return { correct: hCents <= maxC && hCount >= minI && req.every(function (r) { return hPicks.indexOf(fnv4(r)) >= 0; }) };
+          }
           var gm = /^(\d+)c:(.*)$/.exec(got);
           if (!gm) return { correct: false };
           var cents = Number(gm[1]);
@@ -1796,7 +1847,18 @@
         };
       },
       score: function (item, expected, given) {
-        return { correct: String(given || '').trim() === String(expected || '').trim() };
+        var exp = String(expected || '').trim();
+        var got = String(given || '').trim();
+        if (got === exp) return { correct: true };
+        if (got.indexOf('h:') === 0 && exp) {
+          var f = function (s, seed) {
+            var h = seed >>> 0;
+            for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+            return ('00000000' + h.toString(16)).slice(-8);
+          };
+          return { correct: got === ('h:' + f(exp, 2166136261) + f('s2|' + exp, 3735928559)) };
+        }
+        return { correct: false };
       },
       render: wrapLifeRender(renderLifeKitchen, 'life_kitchen'),
     },
@@ -1844,7 +1906,18 @@
         };
       },
       score: function (item, expected, given) {
-        return { correct: String(given || '').trim() === String(expected || '').trim() };
+        var exp = String(expected || '').trim();
+        var got = String(given || '').trim();
+        if (got === exp) return { correct: true };
+        if (got.indexOf('h:') === 0 && exp) {
+          var f = function (s, seed) {
+            var h = seed >>> 0;
+            for (var hi = 0; hi < s.length; hi++) { h ^= s.charCodeAt(hi); h = Math.imul(h, 16777619) >>> 0; }
+            return ('00000000' + h.toString(16)).slice(-8);
+          };
+          return { correct: got === ('h:' + f(exp, 2166136261) + f('s2|' + exp, 3735928559)) };
+        }
+        return { correct: false };
       },
       render: wrapLifeRender(renderLifeLaundry, 'life_laundry'),
     },
@@ -2607,7 +2680,9 @@
     if (activity === 'life_kitchen') {
       return list.map(function (it) {
         if (it.task === 'sequence') {
-          return appendMetaSegments(['sequence', it.area || 'Kitchen', it.prompt || '', (it.steps || []).map(function (s) { return s.text || s; }).join('; ')], it).join(' | ');
+          var hasOrder = !it.shuffled || !!(it.targetOrder || it.target);
+          var stepStr = (it.steps || []).map(function (s) { return s.text || s; }).join('; ');
+          return appendMetaSegments(['sequence', it.area || 'Kitchen', it.prompt || '', (hasOrder ? '' : '? ') + stepStr], it).join(' | ');
         }
         var ch = (it.choices || []).map(function (c) { return (c.id === (it.targetId || it.target) ? '*' : '') + c.label; }).join('; ');
         return appendMetaSegments(['decision', it.area || 'Kitchen', it.prompt || '', ch], it).join(' | ');
@@ -2715,11 +2790,30 @@
         choiceCol = parts[4] || '';
       } else if (activity === 'life_kitchen') {
         var kKind = String(parts[0] || '').toLowerCase();
-        if (kKind === 'sequence') continue;
+        if (kKind === 'sequence') {
+          if (String(parts[3] || '').trim().indexOf('?') === 0) {
+            return 'Line ' + lineNum + ': Check files strip step order. Put the steps in the true order and remove the leading ? before making the file.';
+          }
+          continue;
+        }
         choiceCol = parts[3] != null ? parts[3] : (parts[2] || '');
       } else if (activity === 'life_laundry') {
         var lKind = String(parts[0] || '').toLowerCase();
-        if (lKind !== 'setting') continue;
+        if (lKind !== 'setting') {
+          var gSegs = String(parts[2] || '').split(';').map(function (s) { return s.trim(); }).filter(Boolean);
+          if (!gSegs.length) return 'Line ' + lineNum + ': enter at least 1 garment with =lights, =darks, or =delicates.';
+          for (var gi = 0; gi < gSegs.length; gi++) {
+            var eqAt = gSegs[gi].lastIndexOf('=');
+            var bkVal = eqAt > 0 ? gSegs[gi].slice(eqAt + 1).trim().toLowerCase() : '';
+            if (bkVal === '?') {
+              return 'Line ' + lineNum + ': Check files strip laundry basket answers. Replace each =? with =lights, =darks, or =delicates before making the file.';
+            }
+            if (!/^(lights|darks|delicates)$/.test(bkVal)) {
+              return 'Line ' + lineNum + ': every garment must end with =lights, =darks, or =delicates.';
+            }
+          }
+          continue;
+        }
         choiceCol = parts[3] || '';
       } else if (activity === 'life_signs') {
         choiceCol = parts[4] || '';
@@ -2794,7 +2888,7 @@
           if (!isFinite(cost) || !isFinite(paid) || paid < cost) return;
           var diff = paid - cost;
           out.push(applyParsedMeta({
-            id: 'lm-' + (i + 1), skill: 'money', word: 'Change $' + (diff / 100).toFixed(2),
+            id: 'lm-' + (i + 1), skill: 'money', word: 'Change $' + (paid / 100).toFixed(2) + ' - $' + (cost / 100).toFixed(2),
             task: 'make_change', costCents: cost, paidCents: paid, targetCents: diff,
             target: '$' + (diff / 100).toFixed(2),
             prompt: parts[3] || ('Total is $' + (cost / 100).toFixed(2) + ' and paid $' + (paid / 100).toFixed(2) + '. Count the exact change.'),
@@ -2834,7 +2928,9 @@
         var area = parts[1] || 'Kitchen & Home';
         var prK = parts[2] || 'Choose the safe action.';
         if (kKind === 'sequence') {
-          var stList = String(parts[3] || '').split(';').map(function (s, si) {
+          var rawStepsCol = String(parts[3] || '').trim();
+          if (rawStepsCol.indexOf('?') === 0) return;
+          var stList = rawStepsCol.split(';').map(function (s, si) {
             var t = s.trim();
             return t ? { id: 's' + (si + 1), text: t } : null;
           }).filter(Boolean);
@@ -2986,7 +3082,7 @@
     var cfg = options && typeof options === 'object' ? options : {};
     var starter = cfg.starterId ? findStarter(cfg.starterId) : null;
     var isMixed = cfg.activity === 'mixed' || (starter && starter.activity === 'mixed') || (Array.isArray(cfg.blocks) && cfg.blocks.length > 1);
-    var mode = cfg.mode === 'probe' ? 'probe' : 'practice';
+    var mode = (cfg.mode === 'probe' || cfg.mode === 'check') ? 'probe' : 'practice';
     var blocks = [];
     var activity = 'life_money';
 
@@ -3007,6 +3103,23 @@
       var cleanItems = (Array.isArray(b.items) ? b.items : []).slice(0, 16).map(function (it, idx) {
         var copy = clone(it);
         copy.id = str(copy.id, 40) || (b.activity + '-' + (idx + 1));
+        if (mode === 'probe') {
+          if (b.activity === 'life_money' && copy.task === 'make_change') {
+            copy.word = 'Make change ' + (idx + 1);
+          } else if (b.activity === 'life_kitchen' && copy.task === 'sequence' && Array.isArray(copy.steps) && copy.steps.length >= 2) {
+            var seenOpaque = Object.create(null);
+            copy.steps = copy.steps.map(function (st, si) {
+              var txt = str(st && st.text != null ? st.text : st, 180);
+              var opaqueId = 'k' + fnv1a(copy.id + ':' + si + ':' + txt).slice(0, 6);
+              while (seenOpaque[opaqueId]) opaqueId = 'k' + fnv1a(opaqueId + ':' + si).slice(0, 6);
+              seenOpaque[opaqueId] = true;
+              return { id: opaqueId, text: txt };
+            });
+            var sealedOrd = copy.steps.map(function (s) { return s.id; }).join('>');
+            copy.targetOrder = sealedOrd;
+            copy.target = sealedOrd;
+          }
+        }
         return copy;
       });
       return { activity: b.activity, items: cleanItems };
@@ -3217,6 +3330,7 @@
       timeLimitS: lesson.timeLimitS || null,
       blocks: clone(blocks),
       items: blocks.length === 1 ? clone(blocks[0].items) : [],
+      stretchItems: lesson.stretchItems && typeof lesson.stretchItems === 'object' ? clone(lesson.stretchItems) : {},
       adaptiveScaffold: !!lesson.adaptiveScaffold,
       homeLanguages: homeLanguages,
       bilingualGlossary: lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? clone(lesson.bilingual.glossary) : {},

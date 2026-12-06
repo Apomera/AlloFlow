@@ -1433,7 +1433,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return limited;
   }
 
-  var GIS_CSV_FORMULA_START = /^[=+\-@\t\r]/;
+  var GIS_CSV_FORMULA_START = /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/;
 
   function csvCell(value) {
     var text = String(value == null ? '' : value);
@@ -2374,7 +2374,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         escapeHTML(cell.afterClass) + '</td><td>' + number(before) + '</td><td>' + number(after) + '</td><td>' +
         number(change) + '</td><td>' + (cell.quality === 'cloud' ? 'Cloud masked' : 'Clear') + '</td></tr>';
     }).join('');
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    return '<!doctype html><html lang="' + String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || ''))) ? ' dir="rtl"' : ' dir="ltr"') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>' +
       '<title>Remote Sensing Evidence Report</title><style>' +
       'body{margin:0;background:#eef4f3;color:#172033;font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:30px}' +
       'header,section{background:#fff;border:1px solid #b7c8c6;border-radius:14px;padding:20px;margin-bottom:16px}header{border-top:8px solid #0f766e}' +
@@ -2477,7 +2477,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       return '<tr><th scope="row">' + escapeHTML(row.name || 'Record') + '</th><td>' + escapeHTML(row.geometry || 'Point') + '</td><td>' +
         escapeHTML(row.value == null ? '' : String(row.value)) + '</td></tr>';
     }).join('');
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    return '<!doctype html><html lang="' + String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || ''))) ? ' dir="rtl"' : ' dir="ltr"') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>' +
       '<title>' + escapeHTML(story.title) + '</title><style>' +
       'body{margin:0;background:#eef4f3;color:#172033;font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:30px}' +
       'header,section,article{background:#fff;border:1px solid #b7c8c6;border-radius:14px;padding:20px;margin-bottom:16px}header{border-top:8px solid #0f766e}' +
@@ -2571,7 +2571,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var rows = review.checks.map(function (item) {
       return '<tr><th scope="row">' + escapeHTML(item.label) + '</th><td>' + escapeHTML(item.status.toUpperCase()) + '</td><td>' + escapeHTML(item.message) + '</td><td>' + escapeHTML(item.recommendation) + '</td></tr>';
     }).join('');
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GIS Studio Data Quality Review</title><style>' +
+    return '<!doctype html><html lang="' + String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || ''))) ? ' dir="rtl"' : ' dir="ltr"') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><title>GIS Studio Data Quality Review</title><style>' +
       'body{margin:0;background:#eef4f3;color:#172033;font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:30px}header,section{background:#fff;border:1px solid #b7c8c6;border-radius:14px;padding:20px;margin-bottom:16px}header{border-top:8px solid #0f766e}h1{margin:.15rem 0}h2{color:#0f5f5a}.score{font-size:2.1rem;font-weight:900;color:#0f766e}.callout{border-left:5px solid #d97706;background:#fff7ed;padding:14px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:800;padding:.5rem 0}th,td{border:1px solid #9aa8b5;padding:7px;text-align:left}.actions button{padding:10px 14px}@media print{body{background:#fff}.actions{display:none}main{padding:0}header,section{break-inside:avoid-page}}' +
       '</style></head><body><main><header><p>GIS STUDIO</p><h1>Data Quality and Uncertainty Review</h1><p>Use this review before treating a mapped pattern as a conclusion. It separates data readiness from interpretation confidence.</p><p class="score">' + review.score + '/100</p><p>' + escapeHTML(review.summary) + ' ' + review.errors + ' required check' + (review.errors === 1 ? '' : 's') + '; ' + review.warnings + ' highlighted limitation' + (review.warnings === 1 ? '' : 's') + '.</p></header>' +
       '<div class="actions"><button type="button" onclick="window.print()">Print or save as PDF</button></div><section><h2>Review checklist</h2><ul>' + checklist + '</ul></section><section class="callout"><h2>Evidence readiness</h2><p>This score is a teaching aid, not a statistical confidence interval. A passing check means the project records a safeguard; it does not prove that the data are accurate or representative.</p></section><section><h2>Accessible quality table</h2><div class="table-wrap"><table><caption>Quality checks, messages, and next actions</caption><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">What GIS Studio found</th><th scope="col">Next action</th></tr></thead><tbody>' + rows + '</tbody></table></div></section><section><h2>Method and limitations</h2><p>Review the original source, collection method, units, coordinate precision, missing records, map projection, imagery dates, and any cloud mask. Spatial association remains descriptive until additional evidence supports an explanation.</p></section></main></body></html>';
@@ -2604,7 +2604,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var planProgress = inquiryPlanProgress(plan);
     var teacherReview = normalizeTeacherReview(model.teacherReview || {});
     var teacherProgress = teacherReviewProgress(teacherReview);
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GIS Studio Investigation Packet</title><style>' +
+    return '<!doctype html><html lang="' + String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || ''))) ? ' dir="rtl"' : ' dir="ltr"') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><title>GIS Studio Investigation Packet</title><style>' +
       'body{margin:0;background:#eef4f3;color:#172033;font:16px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:30px}header,section,article{background:#fff;border:1px solid #b7c8c6;border-radius:14px;padding:20px;margin-bottom:16px}header{border-top:8px solid #0f766e}h1{margin:.15rem 0}h2{color:#0f5f5a}h3{margin-bottom:4px}.kicker{color:#0f766e;font-weight:900;letter-spacing:.1em;font-size:.75rem}.meta{color:#52636f;font-size:.9rem}.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#ecfeff;border-radius:10px;padding:12px}.trail{padding-left:24px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:800;padding:.5rem 0}th,td{border:1px solid #9aa8b5;padding:7px;text-align:left}.callout{border-left:5px solid #d97706;background:#fff7ed;padding:14px}.actions button{padding:10px 14px}@media print{body{background:#fff}.actions{display:none}main{padding:0}header,section,article{break-inside:avoid-page}}' +
       '</style></head><body><main><header><p class="kicker">GIS STUDIO INVESTIGATION PACKET</p><h1>' + escapeHTML(model.title || 'Untitled GIS investigation') + '</h1><p>' + escapeHTML(story.subtitle) + '</p><p class="meta">Generated ' + escapeHTML(generated) + '. Teacher handoff format: claim, evidence sequence, quality review, and next questions in one accessible document.</p></header>' +
       '<div class="actions"><button type="button" onclick="window.print()">Print or save as PDF</button></div><section><h2>Investigation at a glance</h2><div class="hero"><div class="stat"><strong>' + escapeHTML(String(review.score)) + '/100</strong><br>evidence readiness</div><div class="stat"><strong>' + progress.frames + '</strong><br>evidence frames</div><div class="stat"><strong>' + progress.complete + '/' + progress.total + '</strong><br>reflection checks</div><div class="stat"><strong>' + escapeHTML(provenance.source || 'Not specified') + '</strong><br>source</div></div><div class="callout"><strong>Working claim:</strong> ' + escapeHTML(claim) + '</div></section>' +
@@ -2680,7 +2680,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     model = model || {};
     var review = normalizeTeacherReview(model.review || model), progress = teacherReviewProgress(review);
     var rubricRows = GIS_TEACHER_RUBRIC.map(function (item) { return '<tr><th scope="row">' + escapeHTML(item.label) + '</th><td>' + review.ratings[item.id] + ' / 3</td><td>' + escapeHTML(item.prompt) + '</td></tr>'; }).join('');
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GIS Studio Teacher Review</title><style>' +
+    return '<!doctype html><html lang="' + String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || ''))) ? ' dir="rtl"' : ' dir="ltr"') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><title>GIS Studio Teacher Review</title><style>' +
       'body{margin:0;background:#eef4f3;color:#172033;font:16px/1.55 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:30px}header,section{background:#fff;border:1px solid #b7c8c6;border-radius:14px;padding:20px;margin-bottom:16px}header{border-top:8px solid #0f766e}h1{margin:.15rem 0}h2{color:#0f5f5a}.score{font-size:2rem;font-weight:900;color:#0f766e}.callout{border-left:5px solid #d97706;background:#fff7ed;padding:14px}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:800;padding:.5rem 0}th,td{border:1px solid #9aa8b5;padding:7px;text-align:left}.actions button{padding:10px 14px}@media print{body{background:#fff}.actions{display:none}main{padding:0}header,section{break-inside:avoid-page}}' +
       '</style></head><body><main><header><p>GIS STUDIO</p><h1>Teacher Review</h1><p>Reviewer: ' + escapeHTML(review.reviewer || 'Not named') + '. Status: ' + escapeHTML(review.status) + '.</p><p class="score">' + progress.points + ' / ' + progress.max + '</p><p>' + progress.rated + ' of ' + progress.total + ' rubric areas rated.</p></header><div class="actions"><button type="button" onclick="window.print()">Print or save as PDF</button></div><section><h2>Overall feedback</h2><p>' + escapeHTML(review.overall || 'No overall feedback recorded yet.') + '</p><p><strong>Next revision:</strong> ' + escapeHTML(review.nextRevision || 'No next revision recorded yet.') + '</p></section><section><h2>Accessible rubric table</h2><table><caption>Teacher review rubric</caption><thead><tr><th scope="col">Area</th><th scope="col">Rating</th><th scope="col">Prompt</th></tr></thead><tbody>' + rubricRows + '</tbody></table></section><section class="callout"><h2>Review meaning</h2><p>Ratings guide revision and conversation; they are not a grade substitute or a claim that the mapped data are correct. Recheck the source and limitations before making decisions.</p></section></main></body></html>';
   }
@@ -3751,7 +3751,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         escapeHTML(model.unit || composition.unit || 'Not specified') + '</td></tr>';
     }).join('');
     var audit = auditMapComposition(Object.assign({}, model, composition));
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    return '<!doctype html><html lang="' + String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || ''))) ? ' dir="rtl"' : ' dir="ltr"') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>' +
       '<title>' + escapeHTML(composition.title || 'GIS Studio Map') + '</title><style>' +
       'body{margin:0;background:#eef4f3;color:#172033;font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:30px}' +
       'header,.map-card,section{background:#fff;border:1px solid #b7c8c6;border-radius:14px;padding:20px;margin-bottom:16px}' +
@@ -3872,7 +3872,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       (representedCoverage.length ? '<dt><strong>Represented areas</strong></dt><dd>' + escapeHTML(representedCoverage.join('; ')) + '</dd>' : '') +
       (coverageGaps.length ? '<dt><strong>Known gaps</strong></dt><dd>' + escapeHTML(coverageGaps.join('; ')) + '</dd>' : '') +
       '</dl><p><strong>Coverage statement:</strong> ' + escapeHTML(coverage.note || coverage.summary || 'Review geographic coverage before generalizing from this map.') + '</p></section>';
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    return '<!doctype html><html lang="' + String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || ''))) ? ' dir="rtl"' : ' dir="ltr"') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>' +
       '<title>' + escapeHTML(model.title || 'GIS Studio Evidence Report') + '</title><style>' +
       'body{font:16px/1.5 system-ui,sans-serif;color:#172033;background:#fff;margin:0}main{max-width:980px;margin:auto;padding:32px}' +
       'header{border-bottom:5px solid #0f766e;padding-bottom:18px}h1{margin:.2rem 0}h2{color:#0f5f5a;margin-top:2rem}' +
@@ -7633,20 +7633,41 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           announce(__alloT('stem.gisstudio.sr_accessible_gis_evidence_report_downloaded', 'Accessible GIS evidence report downloaded.'));
         }
 
-        function printEvidenceReport() {
-          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
-          if (!reportWindow) {
-            announce(__alloT('stem.gisstudio.sr_the_print_window_was_blocked_download_the_accessi', 'The print window was blocked. Download the accessible report instead.'));
+        function openGisPrint(html, fallbackFile, onDone, onBlocked) {
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var res = window.StemLab.openSafePopup(html, fallbackFile, { autoPrint: true, printDelayMs: 250 });
+            if (res && (res.opened || res.downloaded)) {
+              onDone(!res.opened && res.downloaded);
+              return;
+            }
+            onBlocked();
             return;
           }
+          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
+          if (!reportWindow) { onBlocked(); return; }
           reportWindow.opener = null;
           reportWindow.document.open();
-          reportWindow.document.write(buildEvidenceReport(makeEvidenceModel(), localeInfo));
+          reportWindow.document.write(html);
           reportWindow.document.close();
           reportWindow.focus();
           window.setTimeout(function () { reportWindow.print(); }, 250);
-          persist('gisEvidenceExported', true);
-          announce(__alloT('stem.gisstudio.sr_print_ready_gis_evidence_report_opened', 'Print-ready GIS evidence report opened.'));
+          onDone(false);
+        }
+
+        function printEvidenceReport() {
+          openGisPrint(
+            buildEvidenceReport(makeEvidenceModel(), localeInfo),
+            'gis-studio-evidence-report.html',
+            function (downloaded) {
+              persist('gisEvidenceExported', true);
+              announce(downloaded
+                ? 'Pop-up blocked — downloaded printable GIS evidence report HTML instead.'
+                : __alloT('stem.gisstudio.sr_print_ready_gis_evidence_report_opened', 'Print-ready GIS evidence report opened.'));
+            },
+            function () {
+              announce(__alloT('stem.gisstudio.sr_the_print_window_was_blocked_download_the_accessi', 'The print window was blocked. Download the accessible report instead.'));
+            }
+          );
         }
 
 
@@ -7703,19 +7724,19 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printRemoteSensingReport() {
-          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
-          if (!reportWindow) {
-            announce(__alloT('stem.gisstudio.sr_the_print_window_was_blocked_download_the_accessi_2', 'The print window was blocked. Download the accessible remote-sensing report instead.'));
-            return;
-          }
-          reportWindow.opener = null;
-          reportWindow.document.open();
-          reportWindow.document.write(buildRemoteSensingReport({ scene: remoteScene, state: remoteSensing }, localeInfo));
-          reportWindow.document.close();
-          reportWindow.focus();
-          window.setTimeout(function () { reportWindow.print(); }, 250);
-          persist('gisRemoteSensingCompleted', true);
-          announce(__alloT('stem.gisstudio.sr_print_ready_remote_sensing_report_opened', 'Print-ready remote-sensing report opened.'));
+          openGisPrint(
+            buildRemoteSensingReport({ scene: remoteScene, state: remoteSensing }, localeInfo),
+            'gis-studio-remote-sensing-report.html',
+            function (downloaded) {
+              persist('gisRemoteSensingCompleted', true);
+              announce(downloaded
+                ? 'Pop-up blocked — downloaded printable remote-sensing report HTML instead.'
+                : __alloT('stem.gisstudio.sr_print_ready_remote_sensing_report_opened', 'Print-ready remote-sensing report opened.'));
+            },
+            function () {
+              announce(__alloT('stem.gisstudio.sr_the_print_window_was_blocked_download_the_accessi_2', 'The print window was blocked. Download the accessible remote-sensing report instead.'));
+            }
+          );
         }
 
         function updateComposer(field, value) {
@@ -7795,19 +7816,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printComposerPackage() {
-          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
-          if (!reportWindow) {
-            setComposerStatus('The print window was blocked. Download the accessible map package instead.');
-            return;
-          }
-          reportWindow.opener = null;
-          reportWindow.document.open();
-          reportWindow.document.write(buildMapComposerReport(composerModel, localeInfo));
-          reportWindow.document.close();
-          reportWindow.focus();
-          window.setTimeout(function () { reportWindow.print(); }, 250);
-          persist('gisMapComposed', true);
-          announce(__alloT('stem.gisstudio.sr_print_ready_accessible_map_package_opened', 'Print-ready accessible map package opened.'));
+          openGisPrint(
+            buildMapComposerReport(composerModel, localeInfo),
+            'gis-studio-map-package.html',
+            function (downloaded) {
+              persist('gisMapComposed', true);
+              if (downloaded) setComposerStatus('Pop-up blocked — downloaded printable map package HTML instead.');
+              announce(downloaded
+                ? 'Pop-up blocked — downloaded printable map package HTML instead.'
+                : __alloT('stem.gisstudio.sr_print_ready_accessible_map_package_opened', 'Print-ready accessible map package opened.'));
+            },
+            function () {
+              setComposerStatus('The print window was blocked. Download the accessible map package instead.');
+            }
+          );
         }
 
         function updateStoryDraft(field, value) {
@@ -7906,10 +7928,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printStoryMapReport() {
-          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
-          if (!reportWindow) { setStoryStatus('The print window was blocked. Download the story-map report instead.'); return; }
-          reportWindow.opener = null; reportWindow.document.open(); reportWindow.document.write(buildStoryMapReport({ story: storyMap, rows: composerRows, generated: display.dateTime(new Date()) }, localeInfo)); reportWindow.document.close(); reportWindow.focus();
-          window.setTimeout(function () { reportWindow.print(); }, 250); persist('gisStoryMapExported', true); announce(__alloT('stem.gisstudio.sr_print_ready_story_map_opened', 'Print-ready story map opened.'));
+          openGisPrint(
+            buildStoryMapReport({ story: storyMap, rows: composerRows, generated: display.dateTime(new Date()) }, localeInfo),
+            'gis-studio-story-map.html',
+            function (downloaded) {
+              persist('gisStoryMapExported', true);
+              if (downloaded) setStoryStatus('Pop-up blocked — downloaded printable story-map HTML instead.');
+              announce(downloaded
+                ? 'Pop-up blocked — downloaded printable story-map HTML instead.'
+                : __alloT('stem.gisstudio.sr_print_ready_story_map_opened', 'Print-ready story map opened.'));
+            },
+            function () {
+              setStoryStatus('The print window was blocked. Download the story-map report instead.');
+            }
+          );
         }
 
         function updateQualityReviewCheck(field, value) {
@@ -7926,9 +7958,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printDataQualityReport() {
-          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
-          if (!reportWindow) { setQualityStatus('The print window was blocked. Download the quality review instead.'); return; }
-          reportWindow.opener = null; reportWindow.document.open(); reportWindow.document.write(buildDataQualityReport({ review: qualityReview, reviewState: qualityReviewState }, localeInfo)); reportWindow.document.close(); reportWindow.focus(); window.setTimeout(function () { reportWindow.print(); }, 250); persist('gisQualityReviewed', true); announce(__alloT('stem.gisstudio.sr_print_ready_data_quality_review_opened', 'Print-ready data quality review opened.'));
+          openGisPrint(
+            buildDataQualityReport({ review: qualityReview, reviewState: qualityReviewState }, localeInfo),
+            'gis-studio-data-quality-review.html',
+            function (downloaded) {
+              persist('gisQualityReviewed', true);
+              if (downloaded) setQualityStatus('Pop-up blocked — downloaded printable data quality review HTML instead.');
+              announce(downloaded
+                ? 'Pop-up blocked — downloaded printable data quality review HTML instead.'
+                : __alloT('stem.gisstudio.sr_print_ready_data_quality_review_opened', 'Print-ready data quality review opened.'));
+            },
+            function () {
+              setQualityStatus('The print window was blocked. Download the quality review instead.');
+            }
+          );
         }
 
         function investigationPacketModel() {
@@ -7943,9 +7986,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printInvestigationPacket() {
-          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
-          if (!reportWindow) { setPacketStatus('The print window was blocked. Download the packet instead.'); return; }
-          reportWindow.opener = null; reportWindow.document.open(); reportWindow.document.write(buildInvestigationPacketReport(investigationPacketModel(), localeInfo)); reportWindow.document.close(); reportWindow.focus(); window.setTimeout(function () { reportWindow.print(); }, 250); persist('gisInvestigationPacketStarted', true); persist('gisInvestigationPacketExported', true); announce(__alloT('stem.gisstudio.sr_print_ready_investigation_packet_opened', 'Print-ready Investigation Packet opened.'));
+          openGisPrint(
+            buildInvestigationPacketReport(investigationPacketModel(), localeInfo),
+            'gis-studio-investigation-packet.html',
+            function (downloaded) {
+              persist('gisInvestigationPacketStarted', true); persist('gisInvestigationPacketExported', true);
+              if (downloaded) setPacketStatus('Pop-up blocked — downloaded printable Investigation Packet HTML instead.');
+              announce(downloaded
+                ? 'Pop-up blocked — downloaded printable Investigation Packet HTML instead.'
+                : __alloT('stem.gisstudio.sr_print_ready_investigation_packet_opened', 'Print-ready Investigation Packet opened.'));
+            },
+            function () {
+              setPacketStatus('The print window was blocked. Download the packet instead.');
+            }
+          );
         }
 
         function updateInquiryPlanField(field, value) {
@@ -7988,9 +8042,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printTeacherReview() {
-          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
-          if (!reportWindow) { setTeacherReviewStatus('The print window was blocked. Download the teacher review instead.'); return; }
-          reportWindow.opener = null; reportWindow.document.open(); reportWindow.document.write(buildTeacherReviewReport({ review: teacherReview }, localeInfo)); reportWindow.document.close(); reportWindow.focus(); window.setTimeout(function () { reportWindow.print(); }, 250); persist('gisTeacherReviewStarted', true); announce(__alloT('stem.gisstudio.sr_print_ready_teacher_review_opened', 'Print-ready teacher review opened.'));
+          openGisPrint(
+            buildTeacherReviewReport({ review: teacherReview }, localeInfo),
+            'gis-studio-teacher-review.html',
+            function (downloaded) {
+              persist('gisTeacherReviewStarted', true);
+              if (downloaded) setTeacherReviewStatus('Pop-up blocked — downloaded printable teacher review HTML instead.');
+              announce(downloaded
+                ? 'Pop-up blocked — downloaded printable teacher review HTML instead.'
+                : __alloT('stem.gisstudio.sr_print_ready_teacher_review_opened', 'Print-ready teacher review opened.'));
+            },
+            function () {
+              setTeacherReviewStatus('The print window was blocked. Download the teacher review instead.');
+            }
+          );
         }
 
         function comparisonTable(series, side) {

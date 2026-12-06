@@ -246,11 +246,23 @@ var gameWordLetters = function(value) {
   return bare.replace(/[^\p{L}\p{M}\p{N}]/gu, '');
 };
 
-// Case folding for answer checks. toLowerCase is a no-op for scripts without
-// case (CJK, Arabic, Hebrew, Thai, Devanagari), which is the correct behaviour
-// rather than a special case.
+// Case + UDL diacritic/script folding for typed answer checks (WordScrambleGame).
+// Strips Latin combining marks (so "fotosintesis" matches "fotosíntesis") and
+// normalizes Arabic alef/yeh/harakat & Hebrew niqqud/finals consistently with
+// ClozeInput and CrosswordGame.
 var gameFoldAnswer = function(value) {
-  return gameWordLetters(value).toLowerCase();
+  var letters = gameWordLetters(value);
+  if (!letters) return '';
+  if (/[\u0600-\u06FF]/.test(letters)) {
+    return gameNormalizeGridLetters(letters, 'arabic').toLowerCase();
+  }
+  if (/[\u0590-\u05FF]/.test(letters)) {
+    return gameNormalizeGridLetters(letters, 'hebrew').toLowerCase();
+  }
+  try {
+    letters = letters.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
+  } catch (_e) {}
+  return letters.toLowerCase();
 };
 
 // Split a raw glossary term into the parts each activity needs:
@@ -2978,6 +2990,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     setItems(resetItems);
     setIsChecked(false);
     setScore(0);
+    scoreTrackerRef.current = makeSortScoreTracker();
     setAttempts(prev => prev + 1);
     setExplanations({});
     setLockedIds(new Set());
@@ -6008,6 +6021,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
   const crosswordCloseRef = useRef(null);
   const crosswordGridRef = useRef(null);
   const crosswordTouchInputRef = useRef(null);
+  const hintedCellsRef = useRef(new Set());
   useGameDialogFocus(crosswordDialogRef, crosswordCloseRef, onClose);
   const availableLangs = React.useMemo(() => {
     const langs = new Set();
@@ -6023,7 +6037,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
   useEffect(() => {
     setGrid([]); setClues({ across: [], down: [] }); setUserState({});
     setIsWon(false); setWasRevealed(false); setShowErrors(false); setScore(0);
-    setHintsUsed(0); setSelectedCell(null); setDirection('across');
+    setHintsUsed(0); hintedCellsRef.current = new Set(); setSelectedCell(null); setDirection('across');
     const prepared = buildCrosswordWords(data, crosswordLang);
     const words = prepared.words;
     setLayout({ script: prepared.script, isRtl: prepared.isRtl, considered: prepared.considered, placed: 0 });
@@ -6265,11 +6279,15 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
     let correct = true;
     let incorrectCount = 0;
     let currentScore = 0;
+    let totalCells = 0;
+    const hintedSet = hintedCellsRef.current;
     for(let r=0; r<grid.length; r++) {
       for(let c=0; c<grid[r].length; c++) {
          if (grid[r][c]) {
-            if (userState[`${r}-${c}`] === grid[r][c].char) {
-               currentScore += 2;
+            totalCells += 1;
+            const cellKey = `${r}-${c}`;
+            if (userState[cellKey] === grid[r][c].char) {
+               if (!hintedSet.has(cellKey)) currentScore += 2;
             } else {
                correct = false;
                incorrectCount += 1;
@@ -6277,20 +6295,24 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
          }
       }
     }
-    currentScore = Math.max(0, currentScore - hintsUsed);
+    const hintedCount = hintedSet.size;
+    const allHinted = totalCells > 0 && hintedCount >= totalCells;
+    const heavyHints = totalCells > 0 && hintedCount >= Math.ceil(totalCells * 0.5);
+    currentScore = allHinted ? 0 : Math.max(0, currentScore - hintsUsed);
     if (correct) {
         setIsWon(true);
+        if (allHinted) setWasRevealed(true);
         setAnnouncement(t('games.crossword.announce_complete'));
-        currentScore += 100;
+        if (!heavyHints) currentScore += 100;
         if (playSound) playSound('correct');
-        if (onScoreUpdate) onScoreUpdate(currentScore, "Crossword Challenge Complete");
+        if (onScoreUpdate && currentScore > 0) onScoreUpdate(currentScore, "Crossword Challenge Complete");
         if (onGameComplete) {
             onGameComplete('crossword', {
                 score: currentScore,
                 wordsSolved: clues.across.length + clues.down.length,
                 totalWords: clues.across.length + clues.down.length,
                 hintsUsed,
-                wasRevealed: false
+                wasRevealed: allHinted
             });
         }
     } else {
@@ -6332,6 +6354,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
     }
     if (emptyCells.length === 0) return;
     const pick = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    hintedCellsRef.current.add(`${pick.r}-${pick.c}`);
     setUserState(prev => ({ ...prev, [`${pick.r}-${pick.c}`]: pick.char }));
     setSelectedCell({ r: pick.r, c: pick.c });
     setHintsUsed(h => h + 1);

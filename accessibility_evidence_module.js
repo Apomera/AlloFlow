@@ -270,7 +270,7 @@ function attachEvidenceProvenance(result, input, profile) {
 }
 function _manifestVerificationProjection(result) {
   result = result && typeof result === 'object' ? result : {};
-  return {
+  var proj = {
     verificationState: result.verificationState || 'unavailable',
     executionState: result.executionState || 'unavailable',
     outcomeState: result.outcomeState || 'unknown',
@@ -280,6 +280,10 @@ function _manifestVerificationProjection(result) {
     reviewCount: _provenanceCount(result.reviewCount),
     reasons: Array.isArray(result.reasons) ? result.reasons.slice(0, 100) : [],
   };
+  if (result.wcag22Layout && typeof result.wcag22Layout === 'object') {
+    proj.wcag22Layout = result.wcag22Layout;
+  }
+  return proj;
 }
 
 function createEvidenceManifest(input) {
@@ -741,6 +745,25 @@ function deriveDocumentVerificationState(input) {
     && outcomeState === 'pass';
   // Build the result in a var (rather than a two-space `return {`) because the
   // pipeline-integrity checker locates the factory export through that token.
+  var wcag22Layout = null;
+  var rawWcag22 = axe && axe.wcag22LayoutChecks && typeof axe.wcag22LayoutChecks === 'object' ? axe.wcag22LayoutChecks : null;
+  if (rawWcag22 && rawWcag22.skipped === false) {
+    var reflowFailed = rawWcag22.reflow320 && rawWcag22.reflow320.passed === false;
+    var spacingFailed = rawWcag22.textSpacing && rawWcag22.textSpacing.passed === false;
+    var targetFailed = rawWcag22.targetSize && rawWcag22.targetSize.passed === false;
+    var layoutFailureCount = (reflowFailed ? 1 : 0) + (spacingFailed ? 1 : 0) + (targetFailed ? 1 : 0);
+    wcag22Layout = {
+      reflow320Passed: !reflowFailed,
+      textSpacingPassed: !spacingFailed,
+      targetSizePassed: !targetFailed,
+      failureCount: layoutFailureCount,
+    };
+    if (layoutFailureCount > 0) {
+      if (reflowFailed) reasons.push('wcag22-reflow-320px-overflow');
+      if (spacingFailed) reasons.push('wcag22-text-spacing-clipping');
+      if (targetFailed) reasons.push('wcag22-target-size-undersized');
+    }
+  }
   var result = {
     evidenceSchemaVersion: ACCESSIBILITY_EVIDENCE_SCHEMA_VERSION,
     evidenceProfile: 'document-remediation',
@@ -760,6 +783,7 @@ function deriveDocumentVerificationState(input) {
     knownFindingCount: knownFindingCount,
     knownFindings: knownFindings,
     scoreEvidence: scoreEvidence,
+    ...(wcag22Layout ? { wcag22Layout: wcag22Layout } : {}),
     reasons: reasons
   };
   return attachEvidenceProvenance(result, Object.assign({}, input, {

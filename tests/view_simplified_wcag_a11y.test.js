@@ -70,4 +70,26 @@ describe('Simplified View reduced motion and generated copies', () => {
     expect(moduleSource).toContain('focus-visible:ring-2');
     expect(publicModule).toBe(moduleSource);
   });
+
+  it('provides non-empty accessible fallbacks for audio/UI controls and themes teacher & bilingual cards', () => {
+    expect(source).not.toMatch(/var simplifiedAudio(?:Save|Stop|Play|Pause|Loading|Generate|Regenerate|Remove|Missing|Error|Copied)Label\s*=\s*_simplifiedSafeT\([^,]+,\s*'[^']+',\s*''\)/);
+    expect(source).not.toContain("_simplifiedSafeT(t, 'header.reading_theme_aria', '')");
+    expect(source).toContain("_simplifiedSafeT(t, 'simplified.target_level_label', 'Target Level')");
+    expect(source).toContain("_simplifiedSafeT(t, 'common.keep_original', 'Keep Original (Save New Version)')");
+    expect(source).toContain('handleToggleIsTeacherToolbarExpanded?.()');
+    for (const selector of [
+      '[data-role-card] details',
+      '[data-teacher-review-summary]',
+      '[data-narration-tools]',
+      '[data-adapted-word-help-teacher]',
+      '[data-adapted-word-help-student-view]',
+      '[data-reading-version-switch]',
+      '[data-reading-language]',
+      '[data-student-preview]>div',
+      '[data-student-preview-close]',
+      'label,legend,figcaption',
+    ]) {
+      expect(source).toContain(selector);
+    }
+  });
 });

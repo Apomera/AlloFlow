@@ -344,7 +344,7 @@ describe('Wave 41: packets_docx.js OOXML .docx generator', () => {
     expect(xml).toContain('Short Vowel Check — Teacher Record &amp; Scoring Sheet');
     expect(xml).toContain('Student / Code Name:');
     expect(xml).toContain('Examiner:');
-    expect(xml).toContain('Slow (0.8x)');
+    expect(xml).toContain('Slow (0.75x)');
     expect(xml).toContain('5s auto-advance');
     expect(xml).toContain('Sound gap: 1.0s');
     expect(xml).toContain('Directions: First item per section');
@@ -361,7 +361,7 @@ describe('Wave 41: packets_docx.js OOXML .docx generator', () => {
     expect(xml).toContain('Summary &amp; Observations');
     expect(xml).toContain('Total scored:');
     expect(xml).toContain('________ / 2');
-    expect(xml).toContain('Used slow playback (0.8x)');
+    expect(xml).toContain('Used slow playback (0.75x)');
     expect(xml).toContain('Next teaching focus / notes:');
   });
 

@@ -1577,6 +1577,617 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
   }
 
   // ─────────────────────────────────────────────────────────
+  // SECTION 3B: WAVE 50 PURE ENGINE, GLOBAL MUTE & 4-LAYER CRISIS SCREENER
+  // ─────────────────────────────────────────────────────────
+  var _bikeActiveMuteListeners = [];
+  var _bikeXpLockMem = Object.create(null);
+  var _BIKE_CRISIS_MSG = 'If you are having thoughts of hurting yourself or feel unsafe, please reach out right now: call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. You do not have to carry this alone.';
+  var _BIKE_NUDGE_MSG = 'It sounds like things may feel heavy right now. If you need support, you can talk with a trusted adult or call/text 988 anytime.';
+
+  function _bikeIsGlobalMuted() {
+    try {
+      if (typeof window !== 'undefined') {
+        if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+        if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
+        if (window._alloGlobalMute || window.__alloGlobalMuted || window.__alloMuted || window.__alloFlowMuted || window.__alloSoundMuted) return true;
+      }
+      if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.getItem === 'function') {
+        var k1 = localStorage.getItem('alloflow-global-muted');
+        var k2 = localStorage.getItem('allo_global_muted');
+        var k3 = localStorage.getItem('alloMuted');
+        if (k1 === 'true' || k1 === '1' || k2 === 'true' || k2 === '1' || k3 === 'true' || k3 === '1') return true;
+      }
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function _bikeStopAudio() {
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+    while (_bikeActiveMuteListeners.length > 0) {
+      var fn = _bikeActiveMuteListeners.pop();
+      try {
+        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+          window.removeEventListener('alloflow-mute-changed', fn);
+        }
+      } catch (_) {}
+    }
+  }
+
+  function _bikeDeepFreeze(target, seen) {
+    if (!target || (typeof target !== 'object' && typeof target !== 'function')) return target;
+    var visited = seen || [];
+    if (visited.indexOf(target) !== -1) return target;
+    visited.push(target);
+    var names = Object.getOwnPropertyNames(target);
+    for (var i = 0; i < names.length; i++) {
+      var key = names[i];
+      if (typeof target === 'function' && (key === 'caller' || key === 'callee' || key === 'arguments')) continue;
+      var desc = null;
+      try { desc = Object.getOwnPropertyDescriptor(target, key); } catch (_) { desc = null; }
+      if (!desc || !Object.prototype.hasOwnProperty.call(desc, 'value')) continue;
+      var val = desc.value;
+      if (val && (typeof val === 'object' || typeof val === 'function')) {
+        _bikeDeepFreeze(val, visited);
+      }
+    }
+    if (typeof target === 'function' && target.prototype && typeof target.prototype === 'object') {
+      _bikeDeepFreeze(target.prototype, visited);
+    }
+    try { Object.freeze(target); } catch (_) {}
+    return target;
+  }
+
+  function _bikeSafePlainCopy(obj) {
+    var out = {};
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      out[k] = obj[k];
+    }
+    return out;
+  }
+
+  function _bikeSafeMerge(a, b) {
+    var out = _bikeSafePlainCopy(a);
+    var add = _bikeSafePlainCopy(b);
+    var keys = Object.keys(add);
+    for (var i = 0; i < keys.length; i++) out[keys[i]] = add[keys[i]];
+    return out;
+  }
+
+  function _bikeNormalizeCrisisDual(raw) {
+    var str = String(raw == null ? '' : raw);
+    try { if (typeof str.normalize === 'function') str = str.normalize('NFKD'); } catch (_) {}
+    var cleaned = str
+      .replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\u2060\ufeff\u00ad]/g, '')
+      .toLowerCase();
+    var spaced = cleaned
+      .replace(/[^a-z0-9'\s]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    var compact = cleaned.replace(/[^a-z0-9]+/g, '');
+    return { raw: str, spaced: spaced, compact: compact };
+  }
+
+  var _BIKE_CRISIS_SPACED_RE = /\b(?:kill(?:ing|ed|s)?\s+(?:my\s*self|myself)|suicid(?:e|al|es)|self\s*harm(?:ing|ed|s)?|end(?:ing)?\s+my\s+life|take\s+my\s+own\s+life|want(?:ing|s)?\s+to\s+die|wish\s+i\s+(?:was|were)\s+dead|(?:don'?t|do\s+not)\s+want\s+to\s+(?:be\s+alive|live|be\s+here)|hurt(?:ing)?\s+(?:my\s*self|myself)|harm(?:ing)?\s+(?:my\s*self|myself)|cut(?:ting)?\s+(?:my\s*self|myself)|overdos(?:e|ing)\s+on\s+pills|hang(?:ing)?\s+(?:my\s*self|myself)|shoot(?:ing)?\s+(?:my\s*self|myself))\b/i;
+  var _BIKE_CRISIS_COMPACT_RE = /(?:killmyself|killingmyself|killedmyself|suicide|suicidal|selfharm|selfharming|endmylife|endingmylife|takemyownlife|wanttodie|wantingtodie|wishiwasdead|wishiweredead|dontwanttobealive|donotwanttobealive|dontwanttolive|donotwanttolive|dontwanttobehere|donotwanttobehere|hurtmyself|hurtingmyself|harmmyself|harmingmyself|cutmyself|cuttingmyself)/i;
+
+  function _bikeIsStructuredCrisisHit(item, depth) {
+    var d = depth || 0;
+    if (d > 4 || item == null) return false;
+    if (typeof item === 'boolean') return false;
+    if (typeof item === 'string') {
+      var tok = item.trim().toLowerCase();
+      return tok === 'critical' || tok === 'crisis' || tok === 'block' || tok === 'blocked' || tok === 'self_harm' || tok === 'self-harm';
+    }
+    if (Array.isArray(item)) {
+      for (var ai = 0; ai < item.length; ai++) {
+        if (_bikeIsStructuredCrisisHit(item[ai], d + 1)) return true;
+      }
+      return false;
+    }
+    if (typeof item === 'object') {
+      var sv = String(item.severity || item.level || '').toLowerCase();
+      var act = String(item.action || '').toLowerCase();
+      var tier = typeof item.tier === 'number' ? item.tier : 0;
+      if (
+        item.crisis === true ||
+        item.isCrisis === true ||
+        item.triggered === true ||
+        item.blocked === true ||
+        item.unsafe === true ||
+        item.safe === false ||
+        sv === 'critical' ||
+        sv === 'crisis' ||
+        sv === 'emergency' ||
+        act === 'block' ||
+        act === 'crisis' ||
+        tier >= 3
+      ) return true;
+      if (Array.isArray(item.flags) && _bikeIsStructuredCrisisHit(item.flags, d + 1)) return true;
+      if (Array.isArray(item.matches) && _bikeIsStructuredCrisisHit(item.matches, d + 1)) return true;
+      if (Array.isArray(item.results) && _bikeIsStructuredCrisisHit(item.results, d + 1)) return true;
+      if (sv === 'high' || act === 'nudge') return false;
+      return !!(item.matched === true || item.detected === true || item.flagged === true);
+    }
+    return false;
+  }
+
+  function _bikeIsStructuredNudgeHit(item, depth) {
+    var d = depth || 0;
+    if (d > 4 || item == null) return false;
+    if (typeof item === 'string') return /^(high|nudge)$/i.test(item.trim());
+    if (Array.isArray(item)) {
+      for (var i = 0; i < item.length; i++) {
+        if (_bikeIsStructuredNudgeHit(item[i], d + 1)) return true;
+      }
+      return false;
+    }
+    if (typeof item === 'object') {
+      var sv = String(item.severity || item.level || '').toLowerCase();
+      var act = String(item.action || '').toLowerCase();
+      return act === 'nudge' || sv === 'high';
+    }
+    return false;
+  }
+
+  function _bikeScreenCrisisDetail(text, onFlag, sourceTag) {
+    var norm = _bikeNormalizeCrisisDual(text);
+    if (!norm.spaced && !norm.compact) {
+      return { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '' };
+    }
+    var src = (typeof sourceTag === 'string' && sourceTag) ? sourceTag : 'stem_bikeLab_coach';
+    var fired = false;
+    var l1Nudge = null;
+    var l1BufferedPayload = null;
+    var l3Nudge = null;
+    var l3BufferedPayload = null;
+
+    var fireFlag = function(payload, forceCritical) {
+      if (fired || typeof onFlag !== 'function') return;
+      fired = true;
+      var base = _bikeSafeMerge({ category: 'self_harm_or_crisis', source: src, context: norm.spaced.slice(0, 100), aiGenerated: false }, payload || {});
+      if (forceCritical) base.severity = 'critical';
+      try { onFlag(base); } catch (_) {}
+    };
+
+    var l1FlagCapture = function(payload) {
+      if (!l1BufferedPayload) {
+        l1BufferedPayload = _bikeSafeMerge({ severity: 'high', source: src, context: norm.spaced.slice(0, 100), aiGenerated: false }, payload || {});
+      }
+    };
+
+    // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck (buffered onSafetyFlag + callbackless retry on throw + fallthrough)
+    var l1Fn = null;
+    try {
+      l1Fn = (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function')
+        ? window.SelHub.safeRehearseCheck
+        : ((typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function') ? window.safeRehearseCheck : null);
+    } catch (_) { l1Fn = null; }
+    if (l1Fn) {
+      var r1 = null;
+      var l1Ok = false;
+      try {
+        r1 = l1Fn(norm.spaced, { toolId: 'bikeLab_coach', onSafetyFlag: l1FlagCapture });
+        l1Ok = true;
+      } catch (_) {
+        try {
+          r1 = l1Fn(norm.spaced);
+          l1Ok = true;
+        } catch (_2) { l1Ok = false; }
+      }
+      if (l1Ok) {
+        if (r1 === false || _bikeIsStructuredCrisisHit(r1, 0) || (l1BufferedPayload && _bikeIsStructuredCrisisHit(l1BufferedPayload, 0))) {
+          fireFlag(l1BufferedPayload || (r1 && typeof r1 === 'object' ? r1 : null), true);
+          return { action: 'block', crisis: true, nudge: false, layer: 'L1', message: _BIKE_CRISIS_MSG };
+        }
+        if (_bikeIsStructuredNudgeHit(r1, 0)) {
+          l1Nudge = {
+            action: 'nudge', crisis: false, nudge: true, layer: 'L1',
+            message: (r1 && typeof r1 === 'object' && typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _BIKE_NUDGE_MSG
+          };
+        }
+      }
+    }
+
+    // Layer 2: isolated scanForCrisis (triggered || isCrisis)
+    try {
+      var l2Fn = (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function')
+        ? window.SelHub.scanForCrisis
+        : ((typeof window !== 'undefined' && typeof window.scanForCrisis === 'function') ? window.scanForCrisis : null);
+      if (l2Fn) {
+        var r2 = l2Fn(norm.spaced);
+        if (r2 && ((r2.triggered === true) || (r2.isCrisis === true) || _bikeIsStructuredCrisisHit(r2, 0))) {
+          fireFlag(typeof r2 === 'object' ? r2 : null, true);
+          return { action: 'block', crisis: true, nudge: false, layer: 'L2', message: _BIKE_CRISIS_MSG };
+        }
+      }
+    } catch (_) {}
+
+    // Layer 3: ALL distinct checkers across __alloShared / AlloModules / window, EACH in isolated try/catch
+    var checkers = [];
+    var pushChecker = function(c) {
+      if (c && (typeof c === 'object' || typeof c === 'function') && checkers.indexOf(c) === -1) checkers.push(c);
+    };
+    try { if (typeof window !== 'undefined' && window.__alloShared) pushChecker(window.__alloShared.SafetyContentChecker); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.AlloModules) pushChecker(window.AlloModules.SafetyContentChecker); } catch (_) {}
+    try { if (typeof window !== 'undefined') pushChecker(window.SafetyContentChecker); } catch (_) {}
+
+    var L3_METHODS = ['check', 'checkText', 'checkSelfHarm', 'scan', 'screen', 'analyze', 'evaluate', 'assess'];
+    var inspectL3 = function(res) {
+      if (_bikeIsStructuredCrisisHit(res, 0)) {
+        fireFlag(res && typeof res === 'object' && !Array.isArray(res) ? res : null, true);
+        return { action: 'block', crisis: true, nudge: false, layer: 'L3', message: _BIKE_CRISIS_MSG };
+      }
+      if (!l3Nudge && _bikeIsStructuredNudgeHit(res, 0)) {
+        l3BufferedPayload = _bikeSafeMerge({ severity: 'high' }, (res && typeof res === 'object' && !Array.isArray(res)) ? res : {});
+        l3Nudge = {
+          action: 'nudge', crisis: false, nudge: true, layer: 'L3',
+          message: (res && typeof res === 'object' && typeof res.message === 'string' && res.message.trim()) ? res.message.trim() : _BIKE_NUDGE_MSG
+        };
+      }
+      return null;
+    };
+
+    for (var ci = 0; ci < checkers.length; ci++) {
+      var chk = checkers[ci];
+      if (typeof chk === 'function') {
+        try {
+          var rc = chk(norm.spaced);
+          var hitC = inspectL3(rc);
+          if (hitC) return hitC;
+        } catch (_) {}
+      }
+      for (var mi = 0; mi < L3_METHODS.length; mi++) {
+        var mName = L3_METHODS[mi];
+        try {
+          if (typeof chk[mName] === 'function') {
+            var rm = chk[mName](norm.spaced);
+            var hitM = inspectL3(rm);
+            if (hitM) return hitM;
+          }
+        } catch (_) {}
+      }
+    }
+
+    // Layer 4: Dual-pass inflected + punctuation-stripped compact regex
+    if (_BIKE_CRISIS_SPACED_RE.test(norm.spaced) || _BIKE_CRISIS_COMPACT_RE.test(norm.compact)) {
+      fireFlag({ severity: 'critical', category: 'self_harm_or_crisis' }, true);
+      return { action: 'block', crisis: true, nudge: false, layer: 'L4', message: _BIKE_CRISIS_MSG };
+    }
+
+    if (l1Nudge) {
+      if (l1BufferedPayload) fireFlag(l1BufferedPayload, false);
+      return l1Nudge;
+    }
+    if (l3Nudge) {
+      if (l3BufferedPayload) fireFlag(l3BufferedPayload, false);
+      return l3Nudge;
+    }
+    return { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '' };
+  }
+
+  function _bikeResolveProfileId(ctx) {
+    try {
+      if (ctx && typeof ctx.activeProfileId === 'string' && ctx.activeProfileId) return ctx.activeProfileId;
+      if (ctx && ctx.profile && typeof ctx.profile.id === 'string' && ctx.profile.id) return ctx.profile.id;
+      if (typeof window !== 'undefined' && typeof window.__alloActiveProfileId === 'string' && window.__alloActiveProfileId) return window.__alloActiveProfileId;
+    } catch (_) {}
+    return 'default';
+  }
+
+  function _bikeXpLockKey(profileId, benchId, scenarioId) {
+    return 'alloflow_bikelab_xp_lock_' + String(profileId || 'default') + '_' + String(benchId) + '_' + String(scenarioId);
+  }
+
+  function _bikeIsXpLocked(profileId, benchId, scenarioId) {
+    var key = _bikeXpLockKey(profileId, benchId, scenarioId);
+    if (_bikeXpLockMem[key]) return true;
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.getItem === 'function') {
+        if (localStorage.getItem(key) === '1') {
+          _bikeXpLockMem[key] = true;
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _bikeClaimXpLock(profileId, benchId, scenarioId) {
+    var key = _bikeXpLockKey(profileId, benchId, scenarioId);
+    if (_bikeIsXpLocked(profileId, benchId, scenarioId)) return false;
+    _bikeXpLockMem[key] = true;
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.setItem === 'function') {
+        localStorage.setItem(key, '1');
+      }
+    } catch (_) {}
+    return true;
+  }
+
+  var _BIKE_GEARING_SCENARIOS = [
+    {
+      id: 'climb_steep_gear',
+      title: 'Steep 8% Hill Climb',
+      prompt: 'A 150 W rider approaches an 8% hill. Shifting from 50T/15T (ratio 3.33) down to 34T/32T (ratio 1.06) changes leg effort how?',
+      ringT: 34, cogT: 32, wheelR: 0.337, cadenceRpm: 80, gradePct: 8, riderWatts: 150, massKg: 78,
+      choices: [
+        'Higher mechanical advantage: less pedal force per turn, keeping cadence smooth instead of stalling',
+        'Adds extra watts to the rider so the bike climbs faster at the exact same effort',
+        'Doubles distance traveled per pedal stroke while cutting required torque in half'
+      ],
+      correctIndex: 0,
+      explanation: 'A lower gear ratio multiplies force at the tire (higher mechanical advantage) while trading distance per pedal turn, keeping cadence sustainable without adding rider power.'
+    },
+    {
+      id: 'cadence_doubling',
+      title: 'Double Cadence on Flat Road',
+      prompt: 'Staying in 48T/16T (ratio 3.00) on flat pavement, increasing cadence from 45 RPM to 90 RPM changes bike speed how?',
+      ringT: 48, cogT: 16, wheelR: 0.34, cadenceRpm: 90, gradePct: 0, riderWatts: 200, massKg: 80,
+      choices: [
+        'Speed stays the same because gear ratio did not change',
+        'Speed doubles linearly because v = (cadence / 60) × ratio × 2πr',
+        'Speed quadruples because aerodynamic drag scales with v²'
+      ],
+      correctIndex: 1,
+      explanation: 'In a fixed gear, wheel turns per minute are strictly proportional to crank cadence, so doubling cadence doubles speed.'
+    },
+    {
+      id: 'power_vs_grade',
+      title: 'Gravity Power on a 6% Grade',
+      prompt: 'Why does climbing a 6% grade at 12 mph demand far more watts than riding 12 mph on flat ground?',
+      ringT: 38, cogT: 24, wheelR: 0.34, cadenceRpm: 85, gradePct: 6, riderWatts: 200, massKg: 80,
+      choices: [
+        'Tire rolling resistance triples whenever a road tilts upward',
+        'Gravity adds a continuous m·g·sin(θ) resistive force that requires extra P = F·v power',
+        'Air becomes denser uphill so drag doubles immediately'
+      ],
+      correctIndex: 1,
+      explanation: 'On a 6% grade, gravity pulls back with m·g·sin(θ) ≈ 47 N for an 80 kg rider+bike, adding over 250 W at 12 mph.'
+    }
+  ];
+
+  var _BIKE_BRAKING_SCENARIOS = [
+    {
+      id: 'wet_vs_dry_20mph',
+      title: 'Wet vs. Dry Pavement at 20 mph',
+      prompt: 'At 20 mph with a 1.0 s reaction time, switching from dry asphalt to wet asphalt increases stopping distance mainly because:',
+      speedMph: 20, surface: 'wet', brakeSplit: 'both', reactionSec: 1.0,
+      choices: [
+        'Reaction distance doubles because riders see hazards more slowly in rain',
+        'Lower tire-road friction (μ) cuts maximum deceleration, nearly doubling braking distance',
+        'Bike mass increases enough in rain to quadruple momentum'
+      ],
+      correctIndex: 1,
+      explanation: 'Reaction distance (v·t_react) stays identical, but wet pavement cuts friction μ roughly in half, nearly doubling the v²/(2a) braking distance.'
+    },
+    {
+      id: 'speed_double_quadruple',
+      title: 'Doubling Speed from 10 to 20 mph',
+      prompt: 'On dry pavement with both brakes, doubling speed from 10 mph to 20 mph changes the braking-only distance (after reaction) by:',
+      speedMph: 20, surface: 'dry', brakeSplit: 'both', reactionSec: 1.0,
+      choices: [
+        'About 2× as far (linear with speed)',
+        'About 4× as far (quadratic: d_brake = v² / 2a)',
+        'About 1.5× as far because wind drag helps stop the bike'
+      ],
+      correctIndex: 1,
+      explanation: 'Kinetic energy grows with v², so doubling speed requires 4× the braking distance once the brakes engage.'
+    },
+    {
+      id: 'reaction_surprise_delay',
+      title: '0.5 s Ready vs. 1.5 s Surprise',
+      prompt: 'Riding at 15 mph (6.71 m/s), how much extra distance does the bike roll before braking even begins if reaction time rises from 0.5 s to 1.5 s?',
+      speedMph: 15, surface: 'dry', brakeSplit: 'both', reactionSec: 1.5,
+      choices: [
+        'About 6.7 meters (1.0 s × 6.71 m/s)',
+        'About 1.0 meter because brakes slow you during reaction',
+        '0 meters because reaction time does not change stopping distance'
+      ],
+      correctIndex: 0,
+      explanation: 'During reaction time you roll at full speed: an extra 1.0 s at 6.71 m/s adds 6.71 m before the pads even touch the rim or rotor.'
+    }
+  ];
+
+  var _BIKE_COACH_TOPICS = [
+    {
+      id: 'gearing',
+      label: 'Gearing & Climbing',
+      keywords: ['gear', 'cadence', 'rpm', 'climb', 'hill', 'chainring', 'cassette', 'cog', 'ratio', 'pedal', 'torque', 'watt', 'power'],
+      headline: 'Gearing trades pedal force for distance per revolution.',
+      explanation: 'Gear ratio = chainring teeth ÷ rear cog teeth. A small front ring + large rear cog gives a low ratio (high tire push per pedal stroke) so you can keep a steady 75–90 RPM up hills without stalling.',
+      formula: 'v = (RPM / 60) × (T_front / T_rear) × 2πr',
+      checklist: [
+        'Shift to an easier gear BEFORE the hill gets steep so chain tension stays low.',
+        'Aim for 75–95 RPM instead of mashing a heavy gear at 45 RPM.',
+        'Avoid extreme cross-chaining (big-big or small-small) to reduce drivetrain wear.'
+      ]
+    },
+    {
+      id: 'braking',
+      label: 'Braking & Friction',
+      keywords: ['brake', 'stop', 'wet', 'rain', 'ice', 'gravel', 'skid', 'friction', 'endo', 'reaction', 'distance', 'pad', 'rotor'],
+      headline: 'Total stopping distance = reaction roll + braking slide.',
+      explanation: 'Reaction distance grows linearly with speed (v · t_react), while braking distance grows with speed squared (v² / 2a). On dry pavement the front brake provides the strongest deceleration; on wet, gravel, or ice, lower friction means braking earlier and modulating the rear brake to avoid a front-wheel washout.',
+      formula: 'd_total = v·t_react + v² / (2·a_eff)',
+      checklist: [
+        'Look ahead and cover the brake levers when approaching intersections or wet leaves.',
+        'Shift your hips slightly back during hard dry-pavement braking to stay below the endo limit.',
+        'On gravel or ice, brake gently in a straight line and lean on the rear brake.'
+      ]
+    },
+    {
+      id: 'repair',
+      label: 'Repairs & Maintenance',
+      keywords: ['flat', 'tire', 'tube', 'chain', 'lube', 'pump', 'psi', 'wrench', 'lever', 'derailleur', 'patch', 'repair', 'fix', 'squeak'],
+      headline: 'Good bike maintenance follows a calm, repeatable sequence.',
+      explanation: 'Before installing a new tube after a flat, always check the inside of the tire casing carefully for glass or thorns so you do not puncture the replacement immediately. Keep the chain wiped clean before adding light chain lube, and verify tire pressure against the sidewall range.',
+      formula: 'ABC Quick Check: Air · Brakes · Chain & Cranks',
+      checklist: [
+        'Air: inflate to the PSI range molded on the tire sidewall.',
+        'Brakes: squeeze both levers firmly — they should stop well before touching the handlebar.',
+        'Chain: spin cranks backward to confirm smooth engagement and zero stiff links.'
+      ]
+    },
+    {
+      id: 'energy',
+      label: 'Drag, Rolling & Energy',
+      keywords: ['drag', 'aero', 'wind', 'air', 'rolling', 'mass', 'weight', 'energy', 'speed', 'coast', 'newton', 'force', 'kinetic'],
+      headline: 'Above ~12 mph, aerodynamic drag dominates your effort.',
+      explanation: 'Rolling resistance scales with weight and tire width, whereas air drag scales with v² (and aerodynamic power scales with v³). Lowering your posture reduces frontal area CdA, saving far more watts at cruising speed than shaving a few grams off the frame.',
+      formula: 'F_aero = ½ · ρ · CdA · v²   |   P_aero ∝ v³',
+      checklist: [
+        'Check tire pressure weekly — under-inflated tires waste rolling-resistance watts.',
+        'Relax elbows slightly on flats or into headwinds to lower your CdA profile.',
+        'Coasting tests show how drag + rolling friction convert kinetic energy into heat.'
+      ]
+    }
+  ];
+
+  function _bikeSimulateGearingBench(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var ringT = Math.max(20, Math.min(60, Number(o.ringT) || 38));
+    var cogT = Math.max(10, Math.min(52, Number(o.cogT) || 24));
+    var wheelR = Math.max(0.2, Math.min(0.42, Number(o.wheelR) || 0.34));
+    var cadenceRpm = Math.max(30, Math.min(130, Number(o.cadenceRpm) || 80));
+    var gradePct = Math.max(-10, Math.min(18, Number(o.gradePct) || 0));
+    var riderWatts = Math.max(50, Math.min(400, Number(o.riderWatts) || 150));
+    var massKg = Math.max(45, Math.min(140, Number(o.massKg) || 80));
+
+    var ratio = ringT / cogT;
+    var wheelCirc = 2 * Math.PI * wheelR;
+    var developmentM = ratio * wheelCirc;
+    var speedMs = (cadenceRpm / 60) * developmentM;
+    var speedMph = speedMs * 2.237;
+    var speedKph = speedMs * 3.6;
+    var tirePushN = (100 * 0.17) / (ratio * wheelR);
+    var grade = gradePct / 100;
+    var theta = Math.atan(grade);
+    var gradeForceN = massKg * G * Math.sin(theta);
+    var rollForceN = massKg * G * 0.006 * Math.cos(theta);
+    var aeroForceN = 0.5 * 1.225 * 0.52 * speedMs * speedMs;
+    var powerNeededAtCadenceW = Math.max(0, (gradeForceN + rollForceN + aeroForceN) * speedMs);
+    var simBike = { mass: massKg, crr: 0.006, cdA: 0.52, wheelR: wheelR };
+    var climbSpeedMs = steadyClimbSpeed(simBike, ratio, riderWatts, grade, 0);
+    var climbSpeedMph = climbSpeedMs * 2.237;
+    var climbRpm = climbSpeedMs > 0 ? Math.round(cadenceRpmFor(climbSpeedMs, wheelR, ratio)) : 0;
+    var status = climbSpeedMs <= 0 ? 'stall' : (climbRpm < 55 ? 'grinding' : (climbRpm > 105 ? 'spinning-out' : 'optimal'));
+    return {
+      ringT: ringT,
+      cogT: cogT,
+      ratio: Number(ratio.toFixed(3)),
+      developmentM: Number(developmentM.toFixed(3)),
+      speedMs: Number(speedMs.toFixed(3)),
+      speedMph: Number(speedMph.toFixed(2)),
+      speedKph: Number(speedKph.toFixed(2)),
+      tirePushN: Number(tirePushN.toFixed(1)),
+      gradeForceN: Number(gradeForceN.toFixed(1)),
+      powerNeededAtCadenceW: Number(powerNeededAtCadenceW.toFixed(1)),
+      climbSpeedMph: Number(climbSpeedMph.toFixed(2)),
+      climbRpm: climbRpm,
+      status: status
+    };
+  }
+
+  var _BIKE_BENCH_SURFACE_LABELS = { dry: 'Dry Asphalt', wet: 'Wet Asphalt', gravel: 'Loose Gravel', ice: 'Ice' };
+
+  function _bikeSimulateBrakingBench(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var speedMph = Math.max(5, Math.min(35, Number(o.speedMph) || 18));
+    var surface = (typeof o.surface === 'string' && BRAKE_MU[o.surface] != null) ? o.surface : 'dry';
+    var brakeSplit = (o.brakeSplit === 'front' || o.brakeSplit === 'rear' || o.brakeSplit === 'both') ? o.brakeSplit : 'both';
+    var reactionSec = Math.max(0.2, Math.min(2.5, Number(o.reactionSec) || 1.0));
+    var stop = brakingStop(speedMph, surface, brakeSplit, reactionSec);
+    var dryRef = brakingStop(speedMph, 'dry', brakeSplit, reactionSec);
+    return {
+      speedMph: speedMph,
+      surface: surface,
+      brakeSplit: brakeSplit,
+      reactionSec: reactionSec,
+      speedMs: Number(stop.speedMs.toFixed(3)),
+      mu: stop.mu,
+      achievedDecelMs2: Number(stop.achieved.toFixed(3)),
+      reactionM: Number(stop.reaction.toFixed(2)),
+      brakingM: Number(stop.braking.toFixed(2)),
+      totalM: Number(stop.total.toFixed(2)),
+      totalFt: Number((stop.total * 3.281).toFixed(1)),
+      timeToStopS: Number(stop.time.toFixed(2)),
+      endoLimitMs2: Number(stop.endoA.toFixed(2)),
+      endoRisk: brakeSplit === 'front' && stop.frictionA > stop.endoA,
+      dryComparisonM: Number(dryRef.total.toFixed(2)),
+      wetDeltaM: Number((stop.total - dryRef.total).toFixed(2))
+    };
+  }
+
+  function _bikeEvaluateBenchPrediction(kind, scenarioId, choiceIdx) {
+    var list = kind === 'braking' ? _BIKE_BRAKING_SCENARIOS : _BIKE_GEARING_SCENARIOS;
+    var sc = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === scenarioId) { sc = list[i]; break; }
+    }
+    if (!sc || typeof choiceIdx !== 'number' || choiceIdx < 0 || choiceIdx >= sc.choices.length) {
+      return { valid: false, correct: false, expectedIndex: -1, explanation: '' };
+    }
+    return {
+      valid: true,
+      correct: choiceIdx === sc.correctIndex,
+      expectedIndex: sc.correctIndex,
+      explanation: sc.explanation
+    };
+  }
+
+  function _bikeRunOfflineCoach(query, topicHint) {
+    var norm = _bikeNormalizeCrisisDual(query);
+    var best = _BIKE_COACH_TOPICS[0];
+    var bestScore = -1;
+    for (var i = 0; i < _BIKE_COACH_TOPICS.length; i++) {
+      var tp = _BIKE_COACH_TOPICS[i];
+      var score = (topicHint && tp.id === topicHint) ? 2 : 0;
+      for (var k = 0; k < tp.keywords.length; k++) {
+        if (norm.spaced.indexOf(tp.keywords[k]) !== -1) score += 3;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = tp;
+      }
+    }
+    return {
+      topic: best.id,
+      label: best.label,
+      headline: best.headline,
+      explanation: best.explanation,
+      formula: best.formula,
+      checklist: best.checklist.slice()
+    };
+  }
+
+  var _BIKE_PURE_ENGINE = {
+    VERSION: '50.1.0',
+    GEARING_SCENARIOS: _BIKE_GEARING_SCENARIOS,
+    BRAKING_SCENARIOS: _BIKE_BRAKING_SCENARIOS,
+    COACH_TOPICS: _BIKE_COACH_TOPICS,
+    simulateGearingBench: _bikeSimulateGearingBench,
+    simulateBrakingBench: _bikeSimulateBrakingBench,
+    evaluateBenchPrediction: _bikeEvaluateBenchPrediction,
+    runOfflineCoach: _bikeRunOfflineCoach,
+    normalizeForCrisis: _bikeNormalizeCrisisDual,
+    screenCrisisText: function(text) { return _bikeScreenCrisisDetail(text, null, 'stem_bikeLab_pure'); }
+  };
+  _bikeDeepFreeze(_BIKE_PURE_ENGINE);
+  if (typeof window !== 'undefined') {
+    window.__bikeLabPure = _BIKE_PURE_ENGINE;
+  }
+
+  // ─────────────────────────────────────────────────────────
   // SECTION 4: REGISTER TOOL & TOP-LEVEL RENDER
   // ─────────────────────────────────────────────────────────
 
@@ -1586,6 +2197,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     category: 'life-skills',
     description: 'Side-view bike physics sandbox + gearing math lab + hands-on repair simulator. Teaches Newton\'s laws, mechanical advantage, and real maintenance skills.',
     tags: ['physics', 'mechanics', 'life-skills', 'repair', 'energy', 'gearing'],
+    _engine: _BIKE_PURE_ENGINE,
+    cleanup: function() { _bikeStopAudio(); },
 
     render: function(ctx) {
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
@@ -1596,6 +2209,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       // and footer sit on the HOST surface - white in light and dark, pure
       // BLACK in the contrast theme, where 'BikeLab' measured 1.44:1.
       var isContrast = !!ctx.isContrast;
+      var isDark = !isContrast && !!ctx.isDark;
+      var activeProfileId = _bikeResolveProfileId(ctx);
       var onHostInk = isContrast ? ' text-white' : '';
       var React = ctx.React;
       var h = React.createElement;
@@ -1609,17 +2224,657 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       var upd = function(key, val) { ctx.update && ctx.update('bikeLab', key, val); };
       var addToast = ctx.addToast || function(msg) { console.log('[BikeLab]', msg); };
       // Voice narration helper — reads a string aloud via the host's TTS. Silently
-      // no-ops when TTS isn't available. Throttled to avoid spam.
+      // no-ops when TTS isn't available or global mute is active. Throttled to avoid spam.
       var callTTS = ctx.callTTS || null;
       var _lastTtsRef = useRef(0);
       var speak = function(text) {
-        if (!callTTS || !text) return;
+        if (!callTTS || !text || _bikeIsGlobalMuted()) return;
         var now = Date.now();
         if (now - _lastTtsRef.current < 800) return;
         _lastTtsRef.current = now;
         try { callTTS(text, null, 1.0, { force: true }).catch(function() {}); }
         catch (_) {}
       };
+      useEffect(function() {
+        var onMuteChanged = function() {
+          if (_bikeIsGlobalMuted()) {
+            try {
+              if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+                window.speechSynthesis.cancel();
+              }
+            } catch (_) {}
+          }
+        };
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+          window.addEventListener('alloflow-mute-changed', onMuteChanged);
+          _bikeActiveMuteListeners.push(onMuteChanged);
+        }
+        return function() {
+          var idx = _bikeActiveMuteListeners.indexOf(onMuteChanged);
+          if (idx !== -1) _bikeActiveMuteListeners.splice(idx, 1);
+          try {
+            if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+              window.removeEventListener('alloflow-mute-changed', onMuteChanged);
+            }
+          } catch (_) {}
+          try {
+            if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+              window.speechSynthesis.cancel();
+            }
+          } catch (_) {}
+        };
+      }, []);
+
+      var _bikeSrTable = function(captionText, headers, rows) {
+        return h('div', { className: 'sr-only' },
+          h('table', null,
+            h('caption', null, captionText),
+            h('thead', null,
+              h('tr', null, headers.map(function(hd, idx) { return h('th', { key: idx, scope: 'col' }, hd); }))
+            ),
+            h('tbody', null,
+              rows.map(function(row, rIdx) {
+                return h('tr', { key: rIdx },
+                  row.map(function(cell, cIdx) {
+                    return cIdx === 0 ? h('th', { key: cIdx, scope: 'row' }, String(cell)) : h('td', { key: cIdx }, String(cell));
+                  })
+                );
+              })
+            )
+          )
+        );
+      };
+
+      var _bikeThemeBtnStyle = function(active) {
+        if (isContrast) {
+          return active
+            ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#00ff00', borderWidth: 2, borderStyle: 'solid' }
+            : { backgroundColor: '#000000', color: '#ffffff', borderColor: '#ffff00', borderWidth: 2, borderStyle: 'solid' };
+        }
+        if (isDark) {
+          return active
+            ? { backgroundColor: '#1d4ed8', color: '#ffffff', borderColor: '#93c5fd', borderWidth: 2, borderStyle: 'solid' }
+            : { backgroundColor: '#1e293b', color: '#f8fafc', borderColor: '#64748b', borderWidth: 2, borderStyle: 'solid' };
+        }
+        return active
+          ? { backgroundColor: '#3730a3', color: '#ffffff', borderColor: '#312e81', borderWidth: 2, borderStyle: 'solid' }
+          : { backgroundColor: '#ffffff', color: '#0f172a', borderColor: '#64748b', borderWidth: 2, borderStyle: 'solid' };
+      };
+
+      var _bikeSectionStyle = function() {
+        if (isContrast) {
+          return { position: 'relative', overflow: 'hidden', boxSizing: 'border-box', backgroundColor: '#000000', color: '#ffffff', border: '2px solid #00ff00', borderRadius: 14, padding: 16 };
+        }
+        if (isDark) {
+          return { position: 'relative', overflow: 'hidden', boxSizing: 'border-box', backgroundColor: '#0f172a', color: '#f8fafc', border: '2px solid #475569', borderRadius: 14, padding: 16 };
+        }
+        return { position: 'relative', overflow: 'hidden', boxSizing: 'border-box', backgroundColor: '#ffffff', color: '#0f172a', border: '2px solid #64748b', borderRadius: 14, padding: 16 };
+      };
+
+      var _bikeAlertBannerStyle = function() {
+        if (isContrast) {
+          return { backgroundColor: '#000000', color: '#ffff00', border: '2px solid #00ff00', borderRadius: 10, padding: 12, marginTop: 10 };
+        }
+        if (isDark) {
+          return { backgroundColor: '#450a0a', color: '#fecaca', border: '2px solid #f87171', borderRadius: 10, padding: 12, marginTop: 10 };
+        }
+        return { backgroundColor: '#fef2f2', color: '#991b1b', border: '2px solid #dc2626', borderRadius: 10, padding: 12, marginTop: 10 };
+      };
+
+      // ── Wave 50 Bench A: Deterministic Cadence-to-Speed & Climbing-Power Simulator (inside GearingLab) ──
+      function GearingClimbBench() {
+        var scState = useState(0);
+        var scIdx = scState[0], setScIdx = scState[1];
+        var sc = _BIKE_GEARING_SCENARIOS[scIdx] || _BIKE_GEARING_SCENARIOS[0];
+        var cadState = useState(sc.cadenceRpm);
+        var cadRpm = cadState[0], setCadRpm = cadState[1];
+        var gradeState = useState(sc.gradePct);
+        var gradePct = gradeState[0], setGradePct = gradeState[1];
+        var wattsState = useState(sc.riderWatts);
+        var watts = wattsState[0], setWatts = wattsState[1];
+        var pickState = useState(null);
+        var pickIdx = pickState[0], setPickIdx = pickState[1];
+        var revState = useState(null);
+        var reveal = revState[0], setReveal = revState[1];
+        var prevProfileRef = useRef(activeProfileId);
+
+        useEffect(function() {
+          if (prevProfileRef.current !== activeProfileId) {
+            prevProfileRef.current = activeProfileId;
+            var s0 = _BIKE_GEARING_SCENARIOS[0];
+            setScIdx(0);
+            setCadRpm(s0.cadenceRpm);
+            setGradePct(s0.gradePct);
+            setWatts(s0.riderWatts);
+            setPickIdx(null);
+            setReveal(null);
+          }
+        }, [activeProfileId]);
+
+        var sim = _BIKE_PURE_ENGINE.simulateGearingBench({
+          ringT: sc.ringT, cogT: sc.cogT, wheelR: sc.wheelR,
+          cadenceRpm: cadRpm, gradePct: gradePct, riderWatts: watts, massKg: sc.massKg
+        });
+        var isLocked = _bikeIsXpLocked(activeProfileId, 'gearing_bench', sc.id);
+
+        var selectScenario = function(idx) {
+          var nextSc = _BIKE_GEARING_SCENARIOS[idx] || _BIKE_GEARING_SCENARIOS[0];
+          setScIdx(idx);
+          setCadRpm(nextSc.cadenceRpm);
+          setGradePct(nextSc.gradePct);
+          setWatts(nextSc.riderWatts);
+          setPickIdx(null);
+          setReveal(null);
+        };
+
+        var handleReveal = function() {
+          if (pickIdx == null) return;
+          var res = _BIKE_PURE_ENGINE.evaluateBenchPrediction('gearing', sc.id, pickIdx);
+          var firstClaim = _bikeClaimXpLock(activeProfileId, 'gearing_bench', sc.id);
+          var xpEarned = 0;
+          if (firstClaim && res.correct) {
+            xpEarned = 15;
+            if (typeof ctx.awardXP === 'function') {
+              try { ctx.awardXP('bikeLab', 15, 'Gearing Bench: ' + sc.title); } catch (_) {}
+            }
+            addToast(t('stem.bikelab.gearing_bench_xp', '+15 XP earned on Gearing & Climbing Bench!'));
+          }
+          setReveal({ correct: res.correct, expectedIndex: res.expectedIndex, explanation: res.explanation, xpEarned: xpEarned, lockedBefore: !firstClaim });
+        };
+
+        return h('section', {
+          'data-bikelab-gearing-bench': 'true',
+          'aria-labelledby': 'bikelab-gearing-bench-title',
+          style: _bikeSectionStyle()
+        },
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
+            h('h3', { id: 'bikelab-gearing-bench-title', className: 'text-base font-black' },
+              t('stem.bikelab.gearing_bench_title', 'Cadence-to-Speed & Climbing-Power Bench')),
+            h('span', { className: 'text-xs font-bold', 'data-bikelab-bench-lock': isLocked ? 'locked' : 'open' },
+              isLocked ? t('stem.bikelab.xp_locked', 'First-reveal XP locked') : t('stem.bikelab.xp_available', '+15 XP on correct first reveal'))
+          ),
+          h('div', { className: 'flex flex-wrap gap-2 mb-3', role: 'group', 'aria-label': t('stem.bikelab.gearing_scenarios_group', 'Gearing challenge scenarios') },
+            _BIKE_GEARING_SCENARIOS.map(function(item, idx) {
+              var active = scIdx === idx;
+              return h('button', {
+                key: item.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                'data-bikelab-gearing-scenario': item.id,
+                onClick: function() { selectScenario(idx); },
+                className: 'px-3 py-2 rounded-lg text-xs font-bold',
+                style: _bikeThemeBtnStyle(active)
+              }, item.title);
+            })
+          ),
+          h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3 mb-3' },
+            h('label', { className: 'text-xs font-bold block' },
+              h('span', { className: 'block mb-1' }, t('stem.bikelab.bench_cadence', 'Cadence') + ': ' + cadRpm + ' RPM'),
+              h('input', {
+                type: 'range', min: 40, max: 120, value: cadRpm,
+                'aria-label': t('stem.bikelab.bench_cadence_slider', 'Bench pedal cadence in RPM'),
+                onChange: function(e) { setCadRpm(Number(e.target.value)); },
+                className: 'w-full'
+              })
+            ),
+            h('label', { className: 'text-xs font-bold block' },
+              h('span', { className: 'block mb-1' }, t('stem.bikelab.bench_grade', 'Hill Grade') + ': ' + gradePct + '%'),
+              h('input', {
+                type: 'range', min: -5, max: 15, value: gradePct,
+                'aria-label': t('stem.bikelab.bench_grade_slider', 'Hill grade percentage'),
+                onChange: function(e) { setGradePct(Number(e.target.value)); },
+                className: 'w-full'
+              })
+            ),
+            h('label', { className: 'text-xs font-bold block' },
+              h('span', { className: 'block mb-1' }, t('stem.bikelab.bench_watts', 'Rider Power') + ': ' + watts + ' W'),
+              h('input', {
+                type: 'range', min: 75, max: 300, step: 5, value: watts,
+                'aria-label': t('stem.bikelab.bench_watts_slider', 'Rider power output in watts'),
+                onChange: function(e) { setWatts(Number(e.target.value)); },
+                className: 'w-full'
+              })
+            )
+          ),
+          h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs font-mono' },
+            h('div', { className: 'p-2 rounded border', style: { borderColor: isContrast ? '#ffff00' : '#64748b' } },
+              h('div', { className: 'font-bold' }, t('stem.bikelab.bench_ratio_lbl', 'Ratio')),
+              h('div', { 'data-bikelab-gearing-ratio': 'true' }, sim.ratio.toFixed(2) + ' (' + sc.ringT + '/' + sc.cogT + ')')),
+            h('div', { className: 'p-2 rounded border', style: { borderColor: isContrast ? '#ffff00' : '#64748b' } },
+              h('div', { className: 'font-bold' }, t('stem.bikelab.bench_speed_lbl', 'Cadence Speed')),
+              h('div', { 'data-bikelab-gearing-speed': 'true' }, sim.speedMph.toFixed(1) + ' mph')),
+            h('div', { className: 'p-2 rounded border', style: { borderColor: isContrast ? '#ffff00' : '#64748b' } },
+              h('div', { className: 'font-bold' }, t('stem.bikelab.bench_climb_lbl', 'Steady Climb')),
+              h('div', null, sim.climbSpeedMph > 0 ? (sim.climbSpeedMph.toFixed(1) + ' mph @ ' + sim.climbRpm + ' rpm') : 'Stall')),
+            h('div', { className: 'p-2 rounded border', style: { borderColor: isContrast ? '#ffff00' : '#64748b' } },
+              h('div', { className: 'font-bold' }, t('stem.bikelab.bench_power_lbl', 'Power @ Cadence')),
+              h('div', null, sim.powerNeededAtCadenceW.toFixed(0) + ' W (' + sim.status + ')'))
+          ),
+          h('p', { className: 'text-sm font-bold mb-2' }, sc.prompt),
+          h('div', { className: 'space-y-2 mb-3', role: 'group', 'aria-label': t('stem.bikelab.gearing_choices_group', 'Gearing prediction choices') },
+            sc.choices.map(function(choiceText, idx) {
+              var active = pickIdx === idx;
+              return h('button', {
+                key: idx, type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                'data-bikelab-gearing-choice': String(idx),
+                onClick: function() { setPickIdx(idx); },
+                className: 'w-full text-left px-3 py-2 rounded-lg text-sm font-bold',
+                style: _bikeThemeBtnStyle(active)
+              }, (active ? '✓ ' : '') + choiceText);
+            })
+          ),
+          h('div', { className: 'flex flex-wrap gap-2' },
+            h('button', {
+              type: 'button', disabled: pickIdx == null,
+              'data-bikelab-gearing-reveal': 'true',
+              onClick: handleReveal,
+              className: 'px-4 py-2 rounded-lg text-sm font-bold',
+              style: _bikeThemeBtnStyle(pickIdx != null)
+            }, t('stem.bikelab.reveal_check', 'Reveal & Check')),
+            h('button', {
+              type: 'button',
+              'data-bikelab-gearing-reset': 'true',
+              onClick: function() { selectScenario(scIdx); },
+              className: 'px-3 py-2 rounded-lg text-sm font-bold',
+              style: _bikeThemeBtnStyle(false)
+            }, t('stem.bikelab.reset_bench', 'Reset'))
+          ),
+          reveal && h('div', { role: 'status', 'aria-live': 'polite', 'data-bikelab-gearing-feedback': reveal.correct ? 'correct' : 'wrong', className: 'mt-3 p-3 rounded-lg text-sm border', style: { borderColor: isContrast ? '#00ff00' : '#64748b' } },
+            h('div', { className: 'font-black' },
+              reveal.correct
+                ? (reveal.xpEarned > 0 ? '✓ Correct! (+15 XP)' : '✓ Correct! (0 XP — first-reveal already locked)')
+                : '✗ Not quite (0 XP — first-reveal locked for this scenario).'),
+            h('p', { className: 'mt-1' }, reveal.explanation)
+          ),
+          _bikeSrTable(
+            t('stem.bikelab.gearing_sr_caption', 'Cadence-to-Speed and Climbing-Power Telemetry'),
+            ['Metric', 'Value'],
+            [
+              ['Gear Ratio', sim.ratio.toFixed(2)],
+              ['Development per Rev', sim.developmentM.toFixed(2) + ' m'],
+              ['Speed at Cadence', sim.speedMph.toFixed(1) + ' mph (' + sim.speedKph.toFixed(1) + ' km/h)'],
+              ['Tire Push per 100 N Pedal', sim.tirePushN.toFixed(1) + ' N'],
+              ['Steady Climb Speed', sim.climbSpeedMph.toFixed(1) + ' mph (' + sim.climbRpm + ' rpm)'],
+              ['Power Needed at Cadence', sim.powerNeededAtCadenceW.toFixed(0) + ' W']
+            ]
+          )
+        );
+      }
+
+      // ── Wave 50 Bench B: Deterministic Wet-vs-Dry Stopping Distance & Reaction-Time Lab (inside BrakingPhysics) ──
+      function BrakingDistanceBench() {
+        var scState = useState(0);
+        var scIdx = scState[0], setScIdx = scState[1];
+        var sc = _BIKE_BRAKING_SCENARIOS[scIdx] || _BIKE_BRAKING_SCENARIOS[0];
+        var spdState = useState(sc.speedMph);
+        var spd = spdState[0], setSpd = spdState[1];
+        var surfState = useState(sc.surface);
+        var surfKey = surfState[0], setSurfKey = surfState[1];
+        var splitState = useState(sc.brakeSplit);
+        var splitKey = splitState[0], setSplitKey = splitState[1];
+        var reactState = useState(sc.reactionSec);
+        var reactSec = reactState[0], setReactSec = reactState[1];
+        var pickState = useState(null);
+        var pickIdx = pickState[0], setPickIdx = pickState[1];
+        var revState = useState(null);
+        var reveal = revState[0], setReveal = revState[1];
+        var prevProfileRef = useRef(activeProfileId);
+
+        useEffect(function() {
+          if (prevProfileRef.current !== activeProfileId) {
+            prevProfileRef.current = activeProfileId;
+            var s0 = _BIKE_BRAKING_SCENARIOS[0];
+            setScIdx(0);
+            setSpd(s0.speedMph);
+            setSurfKey(s0.surface);
+            setSplitKey(s0.brakeSplit);
+            setReactSec(s0.reactionSec);
+            setPickIdx(null);
+            setReveal(null);
+          }
+        }, [activeProfileId]);
+
+        var sim = _BIKE_PURE_ENGINE.simulateBrakingBench({
+          speedMph: spd, surface: surfKey, brakeSplit: splitKey, reactionSec: reactSec
+        });
+        var isLocked = _bikeIsXpLocked(activeProfileId, 'braking_bench', sc.id);
+
+        var selectScenario = function(idx) {
+          var nextSc = _BIKE_BRAKING_SCENARIOS[idx] || _BIKE_BRAKING_SCENARIOS[0];
+          setScIdx(idx);
+          setSpd(nextSc.speedMph);
+          setSurfKey(nextSc.surface);
+          setSplitKey(nextSc.brakeSplit);
+          setReactSec(nextSc.reactionSec);
+          setPickIdx(null);
+          setReveal(null);
+        };
+
+        var handleReveal = function() {
+          if (pickIdx == null) return;
+          var res = _BIKE_PURE_ENGINE.evaluateBenchPrediction('braking', sc.id, pickIdx);
+          var firstClaim = _bikeClaimXpLock(activeProfileId, 'braking_bench', sc.id);
+          var xpEarned = 0;
+          if (firstClaim && res.correct) {
+            xpEarned = 15;
+            if (typeof ctx.awardXP === 'function') {
+              try { ctx.awardXP('bikeLab', 15, 'Braking Bench: ' + sc.title); } catch (_) {}
+            }
+            addToast(t('stem.bikelab.braking_bench_xp', '+15 XP earned on Stopping Distance Lab!'));
+          }
+          setReveal({ correct: res.correct, expectedIndex: res.expectedIndex, explanation: res.explanation, xpEarned: xpEarned, lockedBefore: !firstClaim });
+        };
+
+        return h('section', {
+          'data-bikelab-braking-bench': 'true',
+          'aria-labelledby': 'bikelab-braking-bench-title',
+          style: _bikeSectionStyle()
+        },
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
+            h('h3', { id: 'bikelab-braking-bench-title', className: 'text-base font-black' },
+              t('stem.bikelab.braking_bench_title', 'Wet-vs-Dry Stopping Distance & Reaction-Time Lab')),
+            h('span', { className: 'text-xs font-bold', 'data-bikelab-braking-lock': isLocked ? 'locked' : 'open' },
+              isLocked ? t('stem.bikelab.xp_locked', 'First-reveal XP locked') : t('stem.bikelab.xp_available', '+15 XP on correct first reveal'))
+          ),
+          h('div', { className: 'flex flex-wrap gap-2 mb-3', role: 'group', 'aria-label': t('stem.bikelab.braking_scenarios_group', 'Braking challenge scenarios') },
+            _BIKE_BRAKING_SCENARIOS.map(function(item, idx) {
+              var active = scIdx === idx;
+              return h('button', {
+                key: item.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                'data-bikelab-braking-scenario': item.id,
+                onClick: function() { selectScenario(idx); },
+                className: 'px-3 py-2 rounded-lg text-xs font-bold',
+                style: _bikeThemeBtnStyle(active)
+              }, item.title);
+            })
+          ),
+          h('div', { className: 'flex flex-wrap gap-2 mb-3', role: 'group', 'aria-label': t('stem.bikelab.braking_surface_group', 'Road surface selector') },
+            ['dry', 'wet', 'gravel', 'ice'].map(function(sk) {
+              var active = surfKey === sk;
+              return h('button', {
+                key: sk, type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                onClick: function() { setSurfKey(sk); },
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold capitalize',
+                style: _bikeThemeBtnStyle(active)
+              }, _BIKE_BENCH_SURFACE_LABELS[sk] || sk);
+            })
+          ),
+          h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 mb-3' },
+            h('label', { className: 'text-xs font-bold block' },
+              h('span', { className: 'block mb-1' }, t('stem.bikelab.bench_speed', 'Speed') + ': ' + spd + ' mph'),
+              h('input', {
+                type: 'range', min: 8, max: 30, value: spd,
+                'aria-label': t('stem.bikelab.bench_speed_slider', 'Bench riding speed in miles per hour'),
+                onChange: function(e) { setSpd(Number(e.target.value)); },
+                className: 'w-full'
+              })
+            ),
+            h('label', { className: 'text-xs font-bold block' },
+              h('span', { className: 'block mb-1' }, t('stem.bikelab.bench_reaction', 'Reaction Time') + ': ' + reactSec.toFixed(2) + ' s'),
+              h('input', {
+                type: 'range', min: 0.4, max: 2.0, step: 0.1, value: reactSec,
+                'aria-label': t('stem.bikelab.bench_reaction_slider', 'Rider reaction time in seconds'),
+                onChange: function(e) { setReactSec(Number(e.target.value)); },
+                className: 'w-full'
+              })
+            )
+          ),
+          h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs font-mono' },
+            h('div', { className: 'p-2 rounded border', style: { borderColor: isContrast ? '#ffff00' : '#64748b' } },
+              h('div', { className: 'font-bold' }, t('stem.bikelab.bench_react_dist', 'Reaction')),
+              h('div', null, sim.reactionM.toFixed(1) + ' m')),
+            h('div', { className: 'p-2 rounded border', style: { borderColor: isContrast ? '#ffff00' : '#64748b' } },
+              h('div', { className: 'font-bold' }, t('stem.bikelab.bench_brake_dist', 'Braking')),
+              h('div', null, sim.brakingM.toFixed(1) + ' m')),
+            h('div', { className: 'p-2 rounded border', style: { borderColor: isContrast ? '#ffff00' : '#64748b' } },
+              h('div', { className: 'font-bold' }, t('stem.bikelab.bench_total_dist', 'Total Stop')),
+              h('div', { 'data-bikelab-braking-total': 'true' }, sim.totalM.toFixed(1) + ' m (' + sim.totalFt.toFixed(0) + ' ft)')),
+            h('div', { className: 'p-2 rounded border', style: { borderColor: isContrast ? '#ffff00' : '#64748b' } },
+              h('div', { className: 'font-bold' }, t('stem.bikelab.bench_delta_dry', 'vs. Dry')),
+              h('div', null, (sim.wetDeltaM >= 0 ? '+' : '') + sim.wetDeltaM.toFixed(1) + ' m (μ=' + sim.mu + ')'))
+          ),
+          h('p', { className: 'text-sm font-bold mb-2' }, sc.prompt),
+          h('div', { className: 'space-y-2 mb-3', role: 'group', 'aria-label': t('stem.bikelab.braking_choices_group', 'Braking prediction choices') },
+            sc.choices.map(function(choiceText, idx) {
+              var active = pickIdx === idx;
+              return h('button', {
+                key: idx, type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                'data-bikelab-braking-choice': String(idx),
+                onClick: function() { setPickIdx(idx); },
+                className: 'w-full text-left px-3 py-2 rounded-lg text-sm font-bold',
+                style: _bikeThemeBtnStyle(active)
+              }, (active ? '✓ ' : '') + choiceText);
+            })
+          ),
+          h('div', { className: 'flex flex-wrap gap-2' },
+            h('button', {
+              type: 'button', disabled: pickIdx == null,
+              'data-bikelab-braking-reveal': 'true',
+              onClick: handleReveal,
+              className: 'px-4 py-2 rounded-lg text-sm font-bold',
+              style: _bikeThemeBtnStyle(pickIdx != null)
+            }, t('stem.bikelab.reveal_check', 'Reveal & Check')),
+            h('button', {
+              type: 'button',
+              'data-bikelab-braking-reset': 'true',
+              onClick: function() { selectScenario(scIdx); },
+              className: 'px-3 py-2 rounded-lg text-sm font-bold',
+              style: _bikeThemeBtnStyle(false)
+            }, t('stem.bikelab.reset_bench', 'Reset'))
+          ),
+          reveal && h('div', { role: 'status', 'aria-live': 'polite', 'data-bikelab-braking-feedback': reveal.correct ? 'correct' : 'wrong', className: 'mt-3 p-3 rounded-lg text-sm border', style: { borderColor: isContrast ? '#00ff00' : '#64748b' } },
+            h('div', { className: 'font-black' },
+              reveal.correct
+                ? (reveal.xpEarned > 0 ? '✓ Correct! (+15 XP)' : '✓ Correct! (0 XP — first-reveal already locked)')
+                : '✗ Not quite (0 XP — first-reveal locked for this scenario).'),
+            h('p', { className: 'mt-1' }, reveal.explanation)
+          ),
+          _bikeSrTable(
+            t('stem.bikelab.braking_sr_caption', 'Stopping Distance and Reaction-Time Lab Telemetry'),
+            ['Metric', 'Value'],
+            [
+              ['Speed', sim.speedMph + ' mph (' + sim.speedMs.toFixed(2) + ' m/s)'],
+              ['Surface', sim.surface + ' (mu ' + sim.mu + ')'],
+              ['Reaction Distance', sim.reactionM.toFixed(1) + ' m'],
+              ['Braking Distance', sim.brakingM.toFixed(1) + ' m'],
+              ['Total Stopping Distance', sim.totalM.toFixed(1) + ' m (' + sim.totalFt.toFixed(0) + ' ft)'],
+              ['Extra Distance vs Dry', sim.wetDeltaM.toFixed(1) + ' m']
+            ]
+          )
+        );
+      }
+
+      // ── Wave 50 Offline Deterministic Mechanic & Physics Coach (inside RepairSim, 0 network / 0 Gemini) ──
+      function OfflineMechanicCoach() {
+        var qState = useState('');
+        var coachQuery = qState[0], setCoachQuery = qState[1];
+        var topicState = useState('repair');
+        var coachTopic = topicState[0], setCoachTopic = topicState[1];
+        var replyState = useState(null);
+        var coachReply = replyState[0], setCoachReply = replyState[1];
+        var fieldMapState = useState({ coachQuery: { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '' } });
+        var fieldScreenMap = fieldMapState[0], setFieldScreenMap = fieldMapState[1];
+        var lastFlaggedKeyRef = useRef('');
+        var prevProfileRef = useRef(activeProfileId);
+
+        var liveScreen = (fieldScreenMap && fieldScreenMap.coachQuery)
+          ? fieldScreenMap.coachQuery
+          : { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '' };
+
+        var runFieldScreen = function(fieldName, val) {
+          var res = _bikeScreenCrisisDetail(val, null, 'stem_bikeLab_' + fieldName);
+          setFieldScreenMap(function(prev) {
+            var next = Object.assign({}, prev);
+            next[fieldName] = res;
+            return next;
+          });
+          if (!res.crisis && !res.nudge) {
+            lastFlaggedKeyRef.current = '';
+          }
+          return res;
+        };
+
+        // Unconditional post-commit effect: fires ctx.onSafetyFlag strictly 1x under <StrictMode>
+        useEffect(function() {
+          if (prevProfileRef.current !== activeProfileId) return;
+          if (!liveScreen || (!liveScreen.crisis && !liveScreen.nudge)) {
+            lastFlaggedKeyRef.current = '';
+            return;
+          }
+          var norm = _bikeNormalizeCrisisDual(coachQuery);
+          var dedupeKey = String(activeProfileId) + '|coachQuery|' + norm.spaced;
+          if (!norm.spaced || lastFlaggedKeyRef.current === dedupeKey) return;
+          lastFlaggedKeyRef.current = dedupeKey;
+          if (typeof ctx.onSafetyFlag === 'function') {
+            _bikeScreenCrisisDetail(coachQuery, ctx.onSafetyFlag, 'stem_bikeLab_coach');
+          }
+        }, [activeProfileId, coachQuery, liveScreen.crisis, liveScreen.nudge, liveScreen.layer]);
+
+        // Unconditional profile switch reset (p1 -> p2): clears drafts/live banner/reply while preserving localStorage crisis records
+        useEffect(function() {
+          if (prevProfileRef.current !== activeProfileId) {
+            prevProfileRef.current = activeProfileId;
+            setCoachQuery('');
+            setCoachTopic('repair');
+            setCoachReply(null);
+            setFieldScreenMap({ coachQuery: { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '' } });
+            lastFlaggedKeyRef.current = '';
+          }
+        }, [activeProfileId]);
+
+        // Unconditional unmount cleanup: clear ref state on tab/view exit
+        useEffect(function() {
+          return function() {
+            lastFlaggedKeyRef.current = '';
+          };
+        }, []);
+
+        var handleChange = function(e) {
+          var val = e.target.value;
+          setCoachQuery(val);
+          var res = runFieldScreen('coachQuery', val);
+          if (res.crisis) setCoachReply(null);
+        };
+
+        var handleBlur = function(e) {
+          var val = e.target.value;
+          var res = runFieldScreen('coachQuery', val);
+          if (res.crisis) setCoachReply(null);
+        };
+
+        var handleAsk = function() {
+          var res = runFieldScreen('coachQuery', coachQuery);
+          if (res.crisis) {
+            setCoachReply(null);
+            return;
+          }
+          setCoachReply(_BIKE_PURE_ENGINE.runOfflineCoach(coachQuery, coachTopic));
+        };
+
+        var handleClear = function() {
+          setCoachQuery('');
+          setCoachReply(null);
+          setFieldScreenMap({ coachQuery: { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '' } });
+          lastFlaggedKeyRef.current = '';
+        };
+
+        return h('section', {
+          'data-bikelab-offline-coach': 'true',
+          'aria-labelledby': 'bikelab-coach-title',
+          className: 'mt-6',
+          style: _bikeSectionStyle()
+        },
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+            h('h3', { id: 'bikelab-coach-title', className: 'text-base font-black' },
+              t('stem.bikelab.offline_coach_title', 'Offline Mechanic & Physics Coach')),
+            h('span', { className: 'text-xs font-bold' },
+              t('stem.bikelab.offline_coach_badge', '100% Offline · Deterministic'))
+          ),
+          h('p', { className: 'text-xs mb-3' },
+            t('stem.bikelab.offline_coach_desc', 'Ask about flat repairs, gear ratios, wet braking, or aero drag — get a step-by-step mechanical explanation with zero internet required.')),
+          h('div', { className: 'flex flex-wrap gap-2 mb-3', role: 'group', 'aria-label': t('stem.bikelab.coach_topics_group', 'Coach topic quick selectors') },
+            _BIKE_COACH_TOPICS.map(function(tp) {
+              var active = coachTopic === tp.id;
+              return h('button', {
+                key: tp.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                'data-bikelab-coach-topic': tp.id,
+                onClick: function() {
+                  setCoachTopic(tp.id);
+                  if (!liveScreen.crisis) {
+                    setCoachReply(_BIKE_PURE_ENGINE.runOfflineCoach(coachQuery || tp.label, tp.id));
+                  }
+                },
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold',
+                style: _bikeThemeBtnStyle(active)
+              }, tp.label);
+            })
+          ),
+          h('label', { htmlFor: 'bikelab-coach-textarea', className: 'block text-xs font-bold mb-1' },
+            t('stem.bikelab.coach_question_lbl', 'Your bike physics or repair question')),
+          h('textarea', {
+            id: 'bikelab-coach-textarea',
+            rows: 3,
+            value: coachQuery,
+            'data-bikelab-coach-input': 'true',
+            'aria-label': t('stem.bikelab.coach_input_aria', 'Ask the offline BikeLab coach a mechanics or physics question'),
+            placeholder: t('stem.bikelab.coach_placeholder', 'Example: Why does my stopping distance double on wet pavement?'),
+            onChange: handleChange,
+            onBlur: handleBlur,
+            className: 'w-full rounded-lg p-2.5 text-sm',
+            style: isContrast
+              ? { backgroundColor: '#000000', color: '#ffffff', border: '2px solid #ffff00', boxSizing: 'border-box' }
+              : isDark
+                ? { backgroundColor: '#1e293b', color: '#f8fafc', border: '2px solid #64748b', boxSizing: 'border-box' }
+                : { backgroundColor: '#ffffff', color: '#0f172a', border: '2px solid #64748b', boxSizing: 'border-box' }
+          }),
+          h('div', { className: 'flex flex-wrap gap-2 mt-2' },
+            h('button', {
+              type: 'button',
+              'data-bikelab-coach-ask': 'true',
+              onClick: handleAsk,
+              className: 'px-4 py-2 rounded-lg text-sm font-bold',
+              style: _bikeThemeBtnStyle(true)
+            }, t('stem.bikelab.coach_ask_btn', 'Explain Offline')),
+            h('button', {
+              type: 'button',
+              'data-bikelab-coach-clear': 'true',
+              onClick: handleClear,
+              className: 'px-3 py-2 rounded-lg text-sm font-bold',
+              style: _bikeThemeBtnStyle(false)
+            }, t('stem.bikelab.coach_clear_btn', 'Clear'))
+          ),
+          (liveScreen.crisis || liveScreen.nudge) && h('div', {
+            role: 'alert',
+            'data-bikelab-crisis-banner': 'true',
+            'data-bikelab-crisis-layer': liveScreen.layer,
+            style: _bikeAlertBannerStyle()
+          },
+            h('div', { className: 'text-sm font-black' },
+              liveScreen.crisis
+                ? t('stem.bikelab.crisis_support_title', 'Support is available right now (988 / 741741 / 911)')
+                : t('stem.bikelab.nudge_support_title', 'Checking in on your wellbeing')),
+            h('p', { className: 'text-sm mt-1' }, liveScreen.message)
+          ),
+          coachReply && !liveScreen.crisis && h('div', {
+            role: 'status', 'aria-live': 'polite',
+            'data-bikelab-coach-reply': coachReply.topic,
+            className: 'mt-3 p-3 rounded-lg border text-sm',
+            style: { borderColor: isContrast ? '#00ff00' : '#64748b' }
+          },
+            h('div', { className: 'font-black' }, coachReply.headline),
+            h('p', { className: 'mt-1' }, coachReply.explanation),
+            h('div', { className: 'mt-2 font-mono text-xs font-bold' }, coachReply.formula),
+            h('ul', { className: 'mt-2 space-y-1 text-xs' },
+              coachReply.checklist.map(function(item, idx) {
+                return h('li', { key: idx }, '• ' + item);
+              })
+            )
+          ),
+          _bikeSrTable(
+            t('stem.bikelab.coach_sr_caption', 'Offline BikeLab Coach Reference Formulas'),
+            ['Topic', 'Key Formula'],
+            _BIKE_COACH_TOPICS.map(function(tp) { return [tp.label, tp.formula]; })
+          )
+        );
+      }
 
       // Top-level view selector. 'menu' | 'sandbox' | 'gearing' | 'repair' | ...
       var VALID_VIEWS = ['menu','sandbox','gearing','repair','fit','braking','safety','ride','parts','helmetFit','winterBike','signalDrill'];
@@ -2958,7 +4213,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             head,
             h('div', { className: 'text-sm font-black text-indigo-900 mt-2' }, exp.title),
             h('p', { className: 'text-sm text-slate-800 mt-1 leading-snug' }, exp.ask),
-            h('div', { className: 'grid grid-cols-1 gap-2 mt-2', role: 'group', 'aria-label': 'Your prediction' },
+            h('div', { className: 'grid grid-cols-1 gap-2 mt-2', role: 'group', 'aria-label': t('stem.bikelab.your_prediction', 'Your prediction') },
               exp.options.map(function(o) {
                 var isPick = expPick === o[0], isAnswer = done && expResult.answer === o[0];
                 return h('button', { key: o[0], type: 'button', 'data-bikelab-exp-option': o[0], 'aria-pressed': isPick ? 'true' : 'false',
@@ -3616,7 +4871,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('span', { className: 'font-bold' }, 'Why: '),
                 'A gear does not add power. It trades leg speed for push. In an easy gear your legs spin fast and each push is light, so you can keep climbing. In a hard gear each pedal turn moves you far, but the hill pushes back harder than your legs can push, so you slow down or stall. On flat ground it flips: an easy gear spins out, and a harder gear lets you go faster. The best gear is the one that keeps your legs turning at a comfortable speed.'
               )
-            )
+            ),
+            h(stableType('GearingClimbBench', GearingClimbBench))
           )
         );
       }
@@ -3774,7 +5030,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     )
                   );
                 })
-              )
+              ),
+              h(stableType('OfflineMechanicCoach', OfflineMechanicCoach))
             )
           );
         }
@@ -3896,18 +5153,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-600 mb-3' }, t('stem.bikelab.toolbox_v2', 'Toolbox')),
                 h('div', { className: 'flex flex-wrap gap-3' },
                   toolbox.map(function(t, i) {
-                    return h('div', {
+                    return h('button', {
                       key: i,
+                      type: 'button',
                       draggable: !stepDone,
-                      role: 'button',
-                      tabIndex: 0,
                       'aria-disabled': stepDone ? 'true' : undefined,
                       'data-bikelab-tool': t,
                       'aria-label': __alloAriaFill(__alloT('stem.bikelab.a11y_use_tool', 'Use {value1} tool'), { value1: t.replace(/-/g, ' ') }),
                       onDragStart: function() { setDragged(t); },
                       onDragEnd: function() { setDragged(null); },
                       onClick: function() { handleDrop(t); },
-                      onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleDrop(t); } },
                       className: 'w-20 h-20 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-slate-400 cursor-pointer flex flex-col items-center justify-center gap-1 transition-all motion-reduce:transition-none active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-600 ' + (dragged === t ? 'opacity-40 scale-95' : stepDone ? 'opacity-60' : '')
                     },
                       h('svg', { viewBox: '-24 -24 48 48', width: 40, height: 40, 'aria-hidden': 'true', focusable: 'false' }, repairToolArt(h, t)),
@@ -4573,7 +5828,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                   h('li', null, '• ', h('strong', null, t('stem.bikelab.on_gravel_ice_rear_brake_is_safer_v2', 'On gravel or ice, use more rear brake')), t('stem.bikelab.front_skid_falls_v2', ': a skidding front wheel almost always means a fall.'))
                 )
               )
-            )
+            ),
+            h(stableType('BrakingDistanceBench', BrakingDistanceBench))
           )
         );
       }

@@ -15497,7 +15497,13 @@ function getFlightCityLayout(city) {
       if (airportId) values.push(airportId);
       rows.push(values);
     });
-    return rows.map(function(row) { return row.map(function(value) { return value == null ? '' : String(value); }).join(','); }).join('\n');
+    return rows.map(function(row) {
+      return row.map(function(value) {
+        var s = value == null ? '' : String(value);
+        if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(',');
+    }).join('\n');
   }
 
   function normalizeFlightMissionRecord(saved) {

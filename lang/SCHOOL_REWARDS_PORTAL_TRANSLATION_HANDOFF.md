@@ -1,6 +1,6 @@
 # School Rewards Portal Translation Handoff
 
-**As of:** 2026-10-13
+**As of:** 2026-12-06
 
 The School Rewards portal is the one AlloFlow surface that cannot use the shared
 translation helper or the 63 `lang/*.js` packs: Google serves it from the school's
@@ -30,19 +30,27 @@ the school name, and store window names. Those belong to the school.
 
 | Language | Coverage | Entries |
 | --- | --- | --- |
-| English (en) | 100% | 1275/1275 |
-| Español (es) | 100% | 1275/1275 |
+| English (en) | 100% | 1276/1276 |
+| العربية (ar) | 100% | 1276/1276 |
+| Español (es) | 100% | 1276/1276 |
+| Français (fr) | 100% | 1276/1276 |
+| Kreyòl Ayisyen (ht) | 100% | 1276/1276 |
+| Português (Brasil) (pt-BR) | 100% | 1276/1276 |
+| Русский (ru) | 100% | 1276/1276 |
+| Soomaali (so) | 100% | 1276/1276 |
+| Tiếng Việt (vi) | 100% | 1276/1276 |
+| 简体中文 (zh-CN) | 100% | 1276/1276 |
 
 A language is treated as complete at 95% or above; below that the menu
 shows the percentage so nobody chooses a language expecting a translated portal.
 
 ## Not covered by these packs
 
-Balance statement emails are rendered by `Code.gs`, not the portal, and exist only in
-English and Spanish. A student whose portal is set to another language still receives
-English email. That is a separate piece of work in `statementCopy_`.
+Balance statement emails are rendered by `Code.gs` (`statementCopy_`) and support English,
+Spanish, Haitian Creole, Somali, Arabic (RTL), Portuguese (Brazil), French, Vietnamese,
+Chinese (Simplified), and Russian. Other languages fall back to English until added.
 
-## Untranslated entries (0 of 1275)
+## Untranslated entries (0 of 1276)
 
 | Key | English | Have |
 | --- | --- | --- |

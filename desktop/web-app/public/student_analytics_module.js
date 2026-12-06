@@ -57,6 +57,50 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
   }
+  var SA_REPORT_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none';";
+  function _saReportLangDir() {
+    var lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+    var rawDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir) || '';
+    var dir = (rawDir === 'rtl' || rawDir === 'ltr') ? rawDir : (/^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(lang) ? 'rtl' : 'ltr');
+    return { lang: saEscapeReportText(lang), dir: dir };
+  }
+  function _saOpenOrDownloadReport(html, fallbackFilename, opts) {
+    opts = opts || {};
+    var w = null;
+    try { w = window.open('', '_blank'); } catch (_) { w = null; }
+    if (w) {
+      try { w.opener = null; } catch (_) {}
+      try {
+        w.document.write(html);
+        w.document.close();
+        if (opts.bindPrintBtnId) {
+          try {
+            var printBtn = w.document.getElementById && w.document.getElementById(opts.bindPrintBtnId);
+            if (printBtn) printBtn.addEventListener('click', function() { try { w.print(); } catch (_) {} });
+          } catch (_) {}
+        }
+        if (opts.autoPrint !== false) {
+          try { w.print(); } catch (_) {}
+        }
+        return true;
+      } catch (_) {}
+    }
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fallbackFilename || 'alloflow_report.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+      if (typeof opts.onFallback === 'function') opts.onFallback();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
 // ── Share & Collect bridge (survey delivery over the class mailbox) ──────
 // Suite question shapes -> the v13 survey wire items. Pure, exported for
@@ -1131,7 +1175,19 @@ try {
       importedName: linked ? null : (s.importedName || null),
       linkedToRoster: linked,
       stats: s.stats || {},
-      safetyFlags: Array.isArray(s.safetyFlags) ? s.safetyFlags.slice(0, 50) : [],
+      safetyFlags: Array.isArray(s.safetyFlags)
+        ? s.safetyFlags.slice(0, 50).map(function (flag) {
+            if (!flag || typeof flag !== 'object') return flag;
+            return {
+              category: flag.category || 'unknown',
+              severity: flag.severity || 'high',
+              timestamp: flag.timestamp || null,
+              source: flag.source || null,
+              messageIndex: flag.messageIndex != null ? flag.messageIndex : null,
+              redacted: true
+            };
+          })
+        : [],
       lastSession: s.lastSession || null,
       screeningHistory: _acKeptScreening(s.screeningHistory),
       data: _acTrimStudentData(s.data),
@@ -3547,10 +3603,49 @@ try {
   // Bot reference (used for alloBotRef.current.speak())
   var alloBotRef = window.alloBotRef || { current: null };
 
-  // Safety content checker
-  var SafetyContentChecker = window.SafetyContentChecker || {
-    check: function() { return []; },
-    categoryLabel: function(cat) { return cat || 'Unknown'; }
+  // Safety content checker (resolved dynamically on every call to prevent CDN load-race staleness)
+  var _SA_CRISIS_FALLBACK_RE = /\b(?:suicid(?:e|al)|kill\s+myself|killing\s+myself|hurt(?:ing)?\s+myself|harm(?:ing)?\s+myself|cut(?:ting)?\s+myself|self[\s-]?harm|want\s+to\s+die|wanna\s+die|end\s+my\s+life|end\s+it\s+all|take\s+my\s+(?:own\s+)?life|overdos(?:e|ing)|hang\s+myself|slit\s+my\s+wrists|not\s+safe\s+at\s+home|(?:he|she|dad|mom|parent|stepdad|stepmom|brother|uncle)\s+(?:hits|beats|hurts|abuses|touches)\s+me|being\s+abused|molest(?:ed|ing)?|bring\s+a\s+gun|shoot\s+(?:up|myself|them|him|her))\b/i;
+  var _SA_FALLBACK_LABELS = {
+    self_harm: 'Self-Harm / Crisis Concern',
+    harm_to_others: 'Safety / Harm to Others',
+    abuse_disclosure: 'Possible Abuse Disclosure',
+    bullying: 'Bullying Concern',
+    inappropriate_language: 'Inappropriate Language',
+    concerning_content: 'Concerning Content',
+    behavioral_rushing: 'Rapid / Rushing Responses',
+    behavioral_repetitive: 'Repetitive Responses',
+    behavioral_idle: 'Extended Idle Period'
+  };
+  var _resolveSafetyChecker = function() {
+    var live = (typeof window !== 'undefined') && (window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker) || (window.__alloShared && window.__alloShared.SafetyContentChecker));
+    if (live && typeof live.check === 'function') return live;
+    return null;
+  };
+  var SafetyContentChecker = {
+    check: function(text) {
+      var live = _resolveSafetyChecker();
+      if (live) {
+        try {
+          var res = live.check(text);
+          if (Array.isArray(res)) return res;
+        } catch (_) {}
+      }
+      var raw = String(text == null ? '' : text).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+      if (raw && _SA_CRISIS_FALLBACK_RE.test(raw)) {
+        return [{ category: 'self_harm', severity: 'critical', timestamp: new Date().toISOString(), source: 'fallback' }];
+      }
+      return [];
+    },
+    getCategoryLabel: function(cat, tFn) {
+      var live = _resolveSafetyChecker();
+      if (live && typeof live.getCategoryLabel === 'function') {
+        try { return live.getCategoryLabel(cat, tFn); } catch (_) {}
+      }
+      return _SA_FALLBACK_LABELS[cat] || String(cat || 'Unknown');
+    },
+    categoryLabel: function(cat, tFn) {
+      return SafetyContentChecker.getCategoryLabel(cat, tFn);
+    }
   };
 
   // Grade-subtest batteries constant
@@ -4991,7 +5086,7 @@ try {
     // ── Clinical Probe Report Generator ──
     var printClinicalProbeReport = function(probeType, results, grade, form, studentName) {
       var season = getSeason(); var seasonLabel = season.charAt(0).toUpperCase() + season.slice(1);
-      var dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      var dateStr = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'long', day: 'numeric' });
       var typeLabels = { nwf: 'Nonsense Word Fluency (NWF)', lnf: 'Letter Naming Fluency (LNF)', orf: 'Oral Reading Fluency (ORF)', math: 'Math Computation Fluency', missing_number: 'Missing Number Fluency', quantity_discrimination: 'Quantity Discrimination' };
       var probeLabel = typeLabels[probeType] || probeType;
       var formLabel = form === 'A' ? 'Fall' : form === 'B' ? 'Winter' : form === 'C' ? 'Spring' : (form || '');
@@ -5002,17 +5097,20 @@ try {
       else { primaryScore = results.correct || 0; primaryLabel = 'Items Correct'; secondaryRows = '<tr><td style="padding:6px 12px;border:1px solid #e2e8f0;font-size:13px">Attempted</td><td style="padding:6px 12px;border:1px solid #e2e8f0;font-size:13px;font-weight:700;text-align:center">' + (saEscapeReportText(results.total || 0)) + '</td></tr>'; }
       var normType = normTypeFor(probeType);
       var interp = interpretProbeResult(normType, primaryScore, grade, season, results);
-      var recsHtml = interp.recommendations.length > 0 ? '<h3 style="font-size:14px;font-weight:700;color:#1e3a5f;margin:20px 0 8px;border-left:4px solid ' + saEscapeReportText(interp.statusColor) + ';padding-left:8px">Recommendations</h3><ul style="margin:0;padding-left:20px">' + interp.recommendations.map(function(r) { return '<li style="font-size:12px;color:#334155;margin:4px 0;line-height:1.5">' + saEscapeReportText(r) + '</li>'; }).join('') + '</ul>' : '';
-      var html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Probe Report - ' + saEscapeReportText(probeLabel) + '</title><style>body{font-family:system-ui,sans-serif;max-width:700px;margin:0 auto;padding:2rem;color:#1e293b;line-height:1.6}h1{font-size:1.25rem;color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:0.5rem;margin:0 0 4px}h2{font-size:1rem;color:#334155;margin:16px 0 8px}.meta{color:#64748b;font-size:12px;margin-bottom:16px}.score-box{text-align:center;padding:20px;border-radius:12px;margin:16px 0}.score-num{font-size:3rem;font-weight:900}.status-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-weight:700;font-size:12px;margin-top:8px}table{width:100%;border-collapse:collapse;margin:8px 0}th{background:#f1f5f9;padding:6px 12px;border:1px solid #e2e8f0;font-size:11px;text-transform:uppercase;color:#64748b;text-align:left}.sig-line{margin-top:24px;display:flex;gap:24px}.sig-line div{flex:1;border-top:1px solid #cbd5e1;padding-top:4px;font-size:11px;color:#64748b}.footer{margin-top:24px;padding-top:12px;border-top:2px solid #e2e8f0;font-size:10px;color:#94a3b8;text-align:center}@media print{body{padding:0.5in}}</style></head><body>' +
+      var recsHtml = interp.recommendations.length > 0 ? '<h3 style="font-size:14px;font-weight:700;color:#1e3a5f;margin:20px 0 8px;border-inline-start:4px solid ' + saEscapeReportText(interp.statusColor) + ';padding-inline-start:8px">Recommendations</h3><ul style="margin:0;padding-inline-start:20px">' + interp.recommendations.map(function(r) { return '<li style="font-size:12px;color:#334155;margin:4px 0;line-height:1.5">' + saEscapeReportText(r) + '</li>'; }).join('') + '</ul>' : '';
+      var _ldProbe = _saReportLangDir();
+      var html = '<!DOCTYPE html><html lang="' + _ldProbe.lang + '" dir="' + _ldProbe.dir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + SA_REPORT_CSP + '"><meta name="referrer" content="no-referrer"><title>Probe Report - ' + saEscapeReportText(probeLabel) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,sans-serif;max-width:700px;margin:0 auto;padding:2rem;color:#1e293b;background:#ffffff;line-height:1.6}h1{font-size:1.25rem;color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:0.5rem;margin:0 0 4px}h2{font-size:1rem;color:#334155;margin:16px 0 8px}.meta{color:#475569;font-size:12px;margin-bottom:16px}.score-box{text-align:center;padding:20px;border-radius:12px;margin:16px 0}.score-num{font-size:3rem;font-weight:900}.status-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-weight:700;font-size:12px;margin-top:8px}table{width:100%;border-collapse:collapse;margin:8px 0}th{background:#f1f5f9;padding:6px 12px;border:1px solid #e2e8f0;font-size:11px;text-transform:uppercase;color:#475569;text-align:start}.sig-line{margin-top:24px;display:flex;gap:24px}.sig-line div{flex:1;border-top:1px solid #cbd5e1;padding-top:4px;font-size:11px;color:#475569}.footer{margin-top:24px;padding-top:12px;border-top:2px solid #e2e8f0;font-size:10px;color:#475569;text-align:center}@media print{body{padding:0.5in}}</style></head><body><main>' +
         '<h1>' + saEscapeReportText(probeLabel) + ' \u2014 Probe Report</h1>' +
         '<div class="meta"><strong>Student:</strong> ' + (saEscapeReportText(studentName || '________________')) + ' &bull; <strong>Date:</strong> ' + saEscapeReportText(dateStr) + ' &bull; <strong>Grade:</strong> ' + (saEscapeReportText(grade || '___')) + ' &bull; <strong>Form:</strong> ' + (saEscapeReportText(formLabel || '___')) + ' &bull; <strong>Season:</strong> ' + saEscapeReportText(seasonLabel) + '</div>' +
-        '<div class="score-box" style="background:' + saEscapeReportText(interp.statusColor) + '10"><div class="score-num" style="color:' + saEscapeReportText(interp.statusColor) + '">' + saEscapeReportText(primaryScore) + '</div><div style="font-size:13px;color:#475569;margin-top:4px">' + saEscapeReportText(primaryLabel) + '</div><div class="status-badge" style="background:' + saEscapeReportText(interp.statusColor) + '20;color:' + saEscapeReportText(interp.statusColor) + '">' + saEscapeReportText(interp.status) + '</div>' + (interp.benchmark50 !== null ? '<div style="font-size:11px;color:#64748b;margin-top:8px">' + saEscapeReportText(interp.pctOfBenchmark) + '% of ' + saEscapeReportText(seasonLabel) + ' benchmark (50th %ile: ' + saEscapeReportText(interp.benchmark50) + ')</div>' : '') + '</div>' +
-        '<h2>Score Details</h2><table><thead><tr><th>Metric</th><th style="text-align:center;width:120px">Value</th></tr></thead><tbody><tr><td style="padding:6px 12px;border:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#1e3a5f">' + saEscapeReportText(primaryLabel) + '</td><td style="padding:6px 12px;border:1px solid #e2e8f0;font-size:13px;font-weight:700;text-align:center;color:' + saEscapeReportText(interp.statusColor) + '">' + saEscapeReportText(primaryScore) + '</td></tr>' + secondaryRows + '</tbody></table>' +
-        '<h2>Interpretation</h2><p style="font-size:12px;color:#334155;background:' + saEscapeReportText(interp.statusColor) + '08;padding:10px 14px;border-radius:8px;border-left:4px solid ' + saEscapeReportText(interp.statusColor) + '">' + saEscapeReportText(interp.interpretation) + '</p>' + recsHtml +
-        '<div class="sig-line"><div>Examiner Signature</div><div>Date</div><div>Title</div></div>' +
-        '<div class="footer"><p>Generated by AlloFlow Assessment Center \u2022 ' + saEscapeReportText(dateStr) + '</p><p>Descriptive practice results. Reference comparisons require verified compatibility; no intervention tier is assigned. This is a screening tool, not a comprehensive evaluation.</p></div></body></html>';
-      var w = window.open('', '_blank'); if (w) { try { w.opener = null; } catch (_) {} }
-      if (w) { w.document.write(html); w.document.close(); w.print(); }
+        '<div class="score-box" style="background:' + saEscapeReportText(interp.statusColor) + '10"><div class="score-num" style="color:' + saEscapeReportText(interp.statusColor) + '">' + saEscapeReportText(primaryScore) + '</div><div style="font-size:13px;color:#475569;margin-top:4px">' + saEscapeReportText(primaryLabel) + '</div><div class="status-badge" style="background:' + saEscapeReportText(interp.statusColor) + '20;color:' + saEscapeReportText(interp.statusColor) + '">' + saEscapeReportText(interp.status) + '</div>' + (interp.benchmark50 !== null ? '<div style="font-size:11px;color:#475569;margin-top:8px">' + saEscapeReportText(interp.pctOfBenchmark) + '% of ' + saEscapeReportText(seasonLabel) + ' benchmark (50th %ile: ' + saEscapeReportText(interp.benchmark50) + ')</div>' : '') + '</div>' +
+        '<h2>Score Details</h2><table><thead><tr><th scope="col">Metric</th><th scope="col" style="text-align:center;width:120px">Value</th></tr></thead><tbody><tr><td style="padding:6px 12px;border:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#1e3a5f">' + saEscapeReportText(primaryLabel) + '</td><td style="padding:6px 12px;border:1px solid #e2e8f0;font-size:13px;font-weight:700;text-align:center;color:' + saEscapeReportText(interp.statusColor) + '">' + saEscapeReportText(primaryScore) + '</td></tr>' + secondaryRows + '</tbody></table>' +
+        '<h2>Interpretation</h2><p style="font-size:12px;color:#334155;background:' + saEscapeReportText(interp.statusColor) + '08;padding:10px 14px;border-radius:8px;border-inline-start:4px solid ' + saEscapeReportText(interp.statusColor) + '">' + saEscapeReportText(interp.interpretation) + '</p>' + recsHtml +
+        '<div class="sig-line"><div>Examiner Signature</div><div>Date</div><div>Title</div></div></main>' +
+        '<footer class="footer"><p>Generated by AlloFlow Assessment Center \u2022 ' + saEscapeReportText(dateStr) + '</p><p>Descriptive practice results. Reference comparisons require verified compatibility; no intervention tier is assigned. This is a screening tool, not a comprehensive evaluation.</p></footer></body></html>';
+      _saOpenOrDownloadReport(html, 'CONFIDENTIAL_Probe_Report_' + _acLocalDate(new Date()) + '.html', {
+        autoPrint: true,
+        onFallback: function() { addToast && addToast('Pop-up blocked — downloaded printable HTML report instead.', 'info'); }
+      });
     };
 
     // ── Progress Monitoring Summary ──
@@ -5025,12 +5123,22 @@ try {
       var getScore = function(item) { return item.wcpm || item.cls || item.correct || item.dcpm || item.itemsPerMin || item.score || 0; };
       var sections = [];
       Object.keys(byType).forEach(function(type) {
-        var items = byType[type].sort(function(a, b) { return new Date(a.date) - new Date(b.date); });
-        if (items.length < 2) return;
+        var dated = byType[type]
+          .map(function(p) {
+            var rawDate = p && (p.date || p.timestamp);
+            var ms = rawDate != null ? new Date(rawDate).getTime() : NaN;
+            return { probe: p, ms: ms };
+          })
+          .filter(function(entry) { return Number.isFinite(entry.ms); })
+          .sort(function(a, b) { return a.ms - b.ms; });
+        if (dated.length < 2) return;
+        var items = dated.map(function(entry) { return entry.probe; });
         var first = items[0], last = items[items.length - 1];
         var firstScore = getScore(first), lastScore = getScore(last), change = lastScore - firstScore;
-        var weeks = Math.max(1, Math.round((new Date(last.date) - new Date(first.date)) / (7 * 24 * 60 * 60 * 1000)));
+        var rawWeeks = (dated[dated.length - 1].ms - dated[0].ms) / (7 * 24 * 60 * 60 * 1000);
+        var weeks = Number.isFinite(rawWeeks) ? Math.max(1, Math.round(rawWeeks)) : 1;
         var weeklyGrowth = change / weeks;
+        var roundedWeekly = Math.round(weeklyGrowth * 10) / 10;
         var expectedRate = expectedRates[type] || 1.0;
         var adequacy = weeklyGrowth >= expectedRate * 1.5 ? 'strong' : weeklyGrowth >= expectedRate * 0.75 ? 'adequate' : weeklyGrowth >= 0 ? 'insufficient' : 'declining';
         var growthColor = { strong: '#16a34a', adequate: '#65a30d', insufficient: '#d97706', declining: '#dc2626' };
@@ -5044,14 +5152,14 @@ try {
             React.createElement("div", { className: "bg-slate-50 rounded-lg p-2" }, React.createElement("div", { className: "text-sm font-bold text-slate-700" }, firstScore), React.createElement("div", { className: "text-xs text-slate-600" }, "Baseline")),
             React.createElement("div", { className: "bg-slate-50 rounded-lg p-2" }, React.createElement("div", { className: "text-sm font-bold", style: { color: growthColor[adequacy] } }, lastScore), React.createElement("div", { className: "text-xs text-slate-600" }, "Latest")),
             React.createElement("div", { className: "bg-slate-50 rounded-lg p-2" }, React.createElement("div", { className: "text-sm font-bold", style: { color: change >= 0 ? '#16a34a' : '#dc2626' } }, (change >= 0 ? '+' : '') + Math.round(change * 10) / 10), React.createElement("div", { className: "text-xs text-slate-600" }, "Change")),
-            React.createElement("div", { className: "bg-slate-50 rounded-lg p-2" }, React.createElement("div", { className: "text-sm font-bold text-indigo-600" }, '+' + (Math.round(weeklyGrowth * 10) / 10) + '/wk'), React.createElement("div", { className: "text-xs text-slate-600" }, "Growth Rate"))
+            React.createElement("div", { className: "bg-slate-50 rounded-lg p-2" }, React.createElement("div", { className: "text-sm font-bold", style: { color: roundedWeekly >= 0 ? '#4f46e5' : '#dc2626' } }, (roundedWeekly >= 0 ? '+' : '') + roundedWeekly + '/wk'), React.createElement("div", { className: "text-xs text-slate-600" }, "Growth Rate"))
           ),
           React.createElement("div", { className: "flex justify-between text-xs text-slate-600" },
             React.createElement("span", null, items.length + " probes over " + Math.round(weeks) + " weeks"),
             React.createElement("span", null, "Expected: +" + expectedRate + "/wk")
           ),
           React.createElement("div", { className: "mt-1 text-xs text-slate-500 italic" }, "Growth is the slope between the first and latest probe (not a modeled trend line); read it with the probe count above."),
-          (adequacy === 'insufficient' || adequacy === 'declining') ? React.createElement("div", { className: "mt-2 text-xs px-2 py-1 rounded bg-amber-50", style: { borderLeft: '3px solid #d97706', color: '#92400e' } }, adequacy === 'declining' ? 'Performance declining. Consider changing intervention or diagnostic assessment.' : 'Growth rate below expected. Consider increasing intensity or changing approach.') : null
+          (adequacy === 'insufficient' || adequacy === 'declining') ? React.createElement("div", { className: "mt-2 text-xs px-2 py-1 rounded bg-amber-50", style: { borderInlineStart: '3px solid #d97706', color: '#92400e' } }, adequacy === 'declining' ? 'Performance declining. Consider changing intervention or diagnostic assessment.' : 'Growth rate below expected. Consider increasing intensity or changing approach.') : null
         ));
       });
       if (sections.length === 0) return null;
@@ -5066,7 +5174,7 @@ try {
       var insights = generateStudentInsights(studentName);
       var probes = (probeHistory && probeHistory[studentName]) || [];
       var interventions = (interventionLogs && interventionLogs[studentName]) || [];
-      var dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      var dateStr = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'long', day: 'numeric' });
       var season = getSeason(); var seasonLabel = season.charAt(0).toUpperCase() + season.slice(1);
       var student = importedStudents.find(function(s) { return (s.nickname || s.name) === studentName; });
       var stats = student ? student.stats || {} : {};
@@ -5084,7 +5192,7 @@ try {
       daSessions.forEach(function(sess) {
         if (!sess) return;
         var d = '--';
-        try { d = new Date(sess.dateStarted || sess.dateFinalized || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) {}
+        try { d = new Date(sess.dateStarted || sess.dateFinalized || Date.now()).toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) {}
         var domain = sess.isCustomBank ? 'custom probe' : (sess.domain || '--');
         var diffLabel = sess.difficulty ? ' / ' + sess.difficulty : '';
         var mi = typeof sess.modifiabilityIndex === 'number' ? sess.modifiabilityIndex.toFixed(2) : '--';
@@ -5100,23 +5208,28 @@ try {
       Object.keys(probesByType).forEach(function(type) { var p = probesByType[type]; var score = saAlloSheetScore(p, saAlloSheetRecordMeasure(p)); var normType = normTypeFor(type); var interp = interpretProbeResult(normType, score, p.grade, _seasonFromDate(p.timestamp), p); benchmarkRows += '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">'+(saEscapeReportText(typeLabels[type]||type))+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center;font-weight:700;color:'+saEscapeReportText(interp.statusColor)+'">'+saEscapeReportText(score)+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center">'+(saEscapeReportText(interp.benchmark50!==null?interp.benchmark50:'--'))+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px"><span style="color:'+saEscapeReportText(interp.statusColor)+';font-weight:700">'+saEscapeReportText(interp.status)+'</span></td></tr>'; });
       interventions.forEach(function(intv) { interventionRows += '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">'+(saEscapeReportText(intv.program||'--'))+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">'+(saEscapeReportText(intv.frequency||'--'))+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center">'+(saEscapeReportText(intv.minutes||'--'))+' min</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">'+(saEscapeReportText(intv.startDate||'--'))+'</td></tr>'; });
       var recommendation = 'Educator review required. Consider task demands, access needs, repeated observations and independent assessment evidence before changing instruction or services. Practice-data review groups do not assign an intervention tier.';
-      var html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>RTI Meeting Summary - ' + saEscapeReportText(studentName) + '</title><style>body{font-family:system-ui,sans-serif;max-width:750px;margin:0 auto;padding:1.5rem;color:#1e293b;line-height:1.5;font-size:12px}h1{font-size:16px;color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:6px;margin:0 0 4px}h2{font-size:13px;color:#1e3a5f;margin:14px 0 6px;border-left:4px solid #2563eb;padding-left:8px}.tier-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-weight:800;font-size:13px}table{width:100%;border-collapse:collapse;margin:6px 0}th{background:#f1f5f9;padding:5px 10px;border:1px solid #e2e8f0;font-size:10px;text-transform:uppercase;color:#64748b;text-align:left}.rec-box{padding:10px 14px;border-radius:8px;margin:10px 0;font-size:12px}.sig-line{display:flex;gap:20px;margin-top:16px}.sig-line div{flex:1;border-top:1px solid #cbd5e1;padding-top:3px;font-size:10px;color:#64748b}.footer{margin-top:16px;padding-top:8px;border-top:2px solid #e2e8f0;font-size:9px;color:#94a3b8;text-align:center}@media print{body{padding:0.4in}}</style></head><body>' +
-        '<h1>RTI Data Team Meeting Summary</h1><div style="color:#64748b;font-size:11px;margin-bottom:8px"><strong>Student:</strong> ' + saEscapeReportText(studentName) + ' &bull; <strong>Date:</strong> ' + saEscapeReportText(dateStr) + ' &bull; <strong>Season:</strong> ' + saEscapeReportText(seasonLabel) + '</div>' +
-        '<div style="margin:8px 0 12px"><span class="tier-badge" style="background:' + (saEscapeReportText(tierResult.bg||'#f1f5f9')) + ';color:' + (saEscapeReportText(tierResult.color||'#334155')) + ';border:2px solid ' + (saEscapeReportText(tierResult.border||'#cbd5e1')) + '">' + (saEscapeReportText(tierResult.emoji||'')) + ' ' + (saEscapeReportText(tierResult.label||'Not Classified')) + '</span></div>' +
-        (benchmarkRows ? '<h2>Current Benchmark Status</h2><table><thead><tr><th>Measure</th><th>Score</th><th>50th %ile</th><th>Status</th></tr></thead><tbody>' + benchmarkRows + '</tbody></table>' : '') +
-        (daRows ? '<h2>Dynamic Assessment Findings</h2><table><thead><tr><th>Date</th><th>Probe</th><th>Modifiability Index</th><th>Tier</th></tr></thead><tbody>' + daRows + '</tbody></table><div style="margin-top:4px;font-size:9px;color:#94a3b8;font-style:italic">Vygotsky/Feuerstein/Lidz dynamic assessment — measures growth in response to scaffolding rather than static ability. High modifiability with low static benchmarks is a strong intervention-responder signal.</div>' : '') +
-        (interventionRows ? '<h2>Intervention History</h2><table><thead><tr><th>Program</th><th>Frequency</th><th>Duration</th><th>Start Date</th></tr></thead><tbody>' + interventionRows + '</tbody></table>' : '<h2>Intervention History</h2><p style="color:#94a3b8;font-style:italic">No interventions logged.</p>') +
-        '<h2>Recommendation</h2><div class="rec-box" style="background:' + (saEscapeReportText(tierResult.bg||'#f1f5f9')) + ';border-left:4px solid ' + (saEscapeReportText(tierResult.color||'#64748b')) + '">' + saEscapeReportText(recommendation) + '</div>' +
-        '<h2>Team Decision</h2><div style="font-size:11px;line-height:2"><label><input type="checkbox" style="margin-right:4px"> Continue current intervention</label><br><label><input type="checkbox" style="margin-right:4px"> Modify intervention</label><br><label><input type="checkbox" style="margin-right:4px"> Move to higher tier</label><br><label><input type="checkbox" style="margin-right:4px"> Refer for comprehensive evaluation</label><br><label><input type="checkbox" style="margin-right:4px"> Other: _______________</label></div>' +
-        '<div class="sig-line"><div>Team Members Present</div><div>Date</div></div><div style="border-bottom:1px solid #e2e8f0;min-height:20px;margin-top:4px"></div>' +
-        '<div class="footer"><p>AlloFlow Assessment Center &bull; ' + saEscapeReportText(dateStr) + '</p><p>Descriptive practice results. Reference comparisons require verified compatibility; no intervention tier is assigned. Not a comprehensive evaluation.</p></div></body></html>';
-      var w = window.open('', '_blank'); if (w) { try { w.opener = null; } catch (_) {} } if (w) { w.document.write(html); w.document.close(); w.print(); }
+      var _rtiTextInk = function(c) { return c === '#16a34a' ? '#166534' : c === '#d97706' ? '#92400e' : c === '#dc2626' ? '#991b1b' : (c || '#334155'); };
+      var _ldMeet = _saReportLangDir();
+      var html = '<!DOCTYPE html><html lang="' + _ldMeet.lang + '" dir="' + _ldMeet.dir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + SA_REPORT_CSP + '"><meta name="referrer" content="no-referrer"><title>RTI Meeting Summary - ' + saEscapeReportText(studentName) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,sans-serif;max-width:750px;margin:0 auto;padding:1.5rem;color:#1e293b;background:#ffffff;line-height:1.5;font-size:12px}h1{font-size:16px;color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:6px;margin:0 0 4px}h2{font-size:13px;color:#1e3a5f;margin:14px 0 6px;border-inline-start:4px solid #2563eb;padding-inline-start:8px}.tier-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-weight:800;font-size:13px}table{width:100%;border-collapse:collapse;margin:6px 0}th{background:#f1f5f9;padding:5px 10px;border:1px solid #e2e8f0;font-size:10px;text-transform:uppercase;color:#475569;text-align:start}.rec-box{padding:10px 14px;border-radius:8px;margin:10px 0;font-size:12px}.sig-line{display:flex;gap:20px;margin-top:16px}.sig-line div{flex:1;border-top:1px solid #cbd5e1;padding-top:3px;font-size:10px;color:#475569}.footer{margin-top:16px;padding-top:8px;border-top:2px solid #e2e8f0;font-size:9px;color:#475569;text-align:center}@media print{body{padding:0.4in}}</style></head><body><main>' +
+        '<h1>RTI Data Team Meeting Summary</h1><div style="color:#475569;font-size:11px;margin-bottom:8px"><strong>Student:</strong> ' + saEscapeReportText(studentName) + ' &bull; <strong>Date:</strong> ' + saEscapeReportText(dateStr) + ' &bull; <strong>Season:</strong> ' + saEscapeReportText(seasonLabel) + '</div>' +
+        '<div style="margin:8px 0 12px"><span class="tier-badge" style="background:' + (saEscapeReportText(tierResult.bg||'#f1f5f9')) + ';color:' + (saEscapeReportText(_rtiTextInk(tierResult.color))) + ';border:2px solid ' + (saEscapeReportText(tierResult.border||'#cbd5e1')) + '">' + (saEscapeReportText(tierResult.emoji||'')) + ' ' + (saEscapeReportText(tierResult.label||'Not Classified')) + '</span></div>' +
+        (benchmarkRows ? '<h2>Current Benchmark Status</h2><table><thead><tr><th scope="col">Measure</th><th scope="col">Score</th><th scope="col">50th %ile</th><th scope="col">Status</th></tr></thead><tbody>' + benchmarkRows + '</tbody></table>' : '') +
+        (daRows ? '<h2>Dynamic Assessment Findings</h2><table><thead><tr><th scope="col">Date</th><th scope="col">Probe</th><th scope="col">Modifiability Index</th><th scope="col">Tier</th></tr></thead><tbody>' + daRows + '</tbody></table><div style="margin-top:4px;font-size:9px;color:#475569;font-style:italic">Vygotsky/Feuerstein/Lidz dynamic assessment — measures growth in response to scaffolding rather than static ability. High modifiability with low static benchmarks is a strong intervention-responder signal.</div>' : '') +
+        (interventionRows ? '<h2>Intervention History</h2><table><thead><tr><th scope="col">Program</th><th scope="col">Frequency</th><th scope="col">Duration</th><th scope="col">Start Date</th></tr></thead><tbody>' + interventionRows + '</tbody></table>' : '<h2>Intervention History</h2><p style="color:#475569;font-style:italic">No interventions logged.</p>') +
+        '<h2>Recommendation</h2><div class="rec-box" style="background:' + (saEscapeReportText(tierResult.bg||'#f1f5f9')) + ';border-inline-start:4px solid ' + (saEscapeReportText(_rtiTextInk(tierResult.color||'#475569'))) + '">' + saEscapeReportText(recommendation) + '</div>' +
+        '<h2>Team Decision</h2><div style="font-size:11px;line-height:2"><label><input type="checkbox" style="margin-inline-end:4px"> Continue current intervention</label><br><label><input type="checkbox" style="margin-inline-end:4px"> Modify intervention</label><br><label><input type="checkbox" style="margin-inline-end:4px"> Move to higher tier</label><br><label><input type="checkbox" style="margin-inline-end:4px"> Refer for comprehensive evaluation</label><br><label><input type="checkbox" style="margin-inline-end:4px"> Other: _______________</label></div>' +
+        '<div class="sig-line"><div>Team Members Present</div><div>Date</div></div><div style="border-bottom:1px solid #e2e8f0;min-height:20px;margin-top:4px"></div></main>' +
+        '<footer class="footer"><p>AlloFlow Assessment Center &bull; ' + saEscapeReportText(dateStr) + '</p><p>Descriptive practice results. Reference comparisons require verified compatibility; no intervention tier is assigned. Not a comprehensive evaluation.</p></footer></body></html>';
+      _saOpenOrDownloadReport(html, 'CONFIDENTIAL_RTI_Meeting_Summary_' + _acLocalDate(new Date()) + '.html', {
+        autoPrint: true,
+        onFallback: function() { addToast && addToast('Pop-up blocked — downloaded printable HTML report instead.', 'info'); }
+      });
     };
 
     // ── Class Screening Report Generator ──
     var printClassScreeningReport = function() {
       if (importedStudents.length === 0) { addToast && addToast(t('toasts.students_imported'), 'info'); return; }
-      var dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      var dateStr = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'long', day: 'numeric' });
       var season = getSeason(); var seasonLabel = season.charAt(0).toUpperCase() + season.slice(1);
       var studentData = importedStudents.map(function(s) {
         var name = s.nickname || s.name; var stats = s.stats || {}; var tier = classifyRTITier(stats);
@@ -5127,24 +5240,29 @@ try {
       });
       studentData.sort(function(a,b) { return b.tier.tier !== a.tier.tier ? b.tier.tier - a.tier.tier : a.name.localeCompare(b.name); });
       var tier3=studentData.filter(function(s){return s.tier.tier===3;}), tier2=studentData.filter(function(s){return s.tier.tier===2;}), tier1=studentData.filter(function(s){return s.tier.tier===1;}), n=studentData.length;
+      var _csTextInk = function(c) { return c === '#16a34a' ? '#166534' : c === '#d97706' ? '#92400e' : c === '#dc2626' ? '#991b1b' : (c || '#334155'); };
       var allRows = studentData.map(function(s) {
-        var cells=['orf','fluency','nwf','lnf','math','missing_number','quantity_discrimination'].map(function(t){var d=s.scores[t];if(!d)return'<td style="padding:4px 8px;border:1px solid #e2e8f0;text-align:center;color:#cbd5e1;font-size:11px">\u2014</td>';return'<td style="padding:4px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;font-size:12px;color:'+saEscapeReportText(d.interp.statusColor)+'">'+saEscapeReportText(d.score)+'</td>';}).join('');
-        return'<tr><td style="padding:4px 8px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">'+saEscapeReportText(s.name)+'</td><td style="padding:4px 8px;border:1px solid #e2e8f0;text-align:center"><span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;background:'+saEscapeReportText(s.tier.bg)+';color:'+saEscapeReportText(s.tier.color)+'">'+saEscapeReportText(s.tier.emoji)+' Review '+saEscapeReportText(s.tier.tier)+'</span></td>'+cells+'</tr>';
+        var cells=['orf','fluency','nwf','lnf','math','missing_number','quantity_discrimination'].map(function(t){var d=s.scores[t];if(!d)return'<td style="padding:4px 8px;border:1px solid #e2e8f0;text-align:center;color:#475569;font-size:11px">\u2014</td>';return'<td style="padding:4px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;font-size:12px;color:'+saEscapeReportText(_csTextInk(d.interp.statusColor))+'">'+saEscapeReportText(d.score)+'</td>';}).join('');
+        return'<tr><td style="padding:4px 8px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">'+saEscapeReportText(s.name)+'</td><td style="padding:4px 8px;border:1px solid #e2e8f0;text-align:center"><span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;background:'+saEscapeReportText(s.tier.bg)+';color:'+saEscapeReportText(_csTextInk(s.tier.color))+'">'+saEscapeReportText(s.tier.emoji)+' Review '+saEscapeReportText(s.tier.tier)+'</span></td>'+cells+'</tr>';
       }).join('');
-      var html='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Class Screening Report</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:1.5rem;color:#1e293b;line-height:1.5;font-size:12px}h1{font-size:16px;color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:6px;margin:0 0 4px}h2{font-size:13px;color:#1e3a5f;margin:14px 0 6px;border-left:4px solid #2563eb;padding-left:8px}table{width:100%;border-collapse:collapse;margin:6px 0}th{background:#f1f5f9;padding:5px 8px;border:1px solid #e2e8f0;font-size:9px;text-transform:uppercase;color:#64748b;text-align:center}th:first-child{text-align:left}.footer{margin-top:16px;padding-top:8px;border-top:2px solid #e2e8f0;font-size:9px;color:#94a3b8;text-align:center}@media print{body{padding:0.3in;font-size:10px}}</style></head><body>'+
+      var _ldScreen = _saReportLangDir();
+      var html='<!DOCTYPE html><html lang="'+_ldScreen.lang+'" dir="'+_ldScreen.dir+'"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+SA_REPORT_CSP+'"><meta name="referrer" content="no-referrer"><title>Class Screening Report</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:1.5rem;color:#1e293b;background:#ffffff;line-height:1.5;font-size:12px}h1{font-size:16px;color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:6px;margin:0 0 4px}h2{font-size:13px;color:#1e3a5f;margin:14px 0 6px;border-inline-start:4px solid #2563eb;padding-inline-start:8px}table{width:100%;border-collapse:collapse;margin:6px 0}th{background:#f1f5f9;padding:5px 8px;border:1px solid #e2e8f0;font-size:9px;text-transform:uppercase;color:#475569;text-align:center}th:first-child{text-align:start}.footer{margin-top:16px;padding-top:8px;border-top:2px solid #e2e8f0;font-size:9px;color:#475569;text-align:center}@media print{body{padding:0.3in;font-size:10px}}</style></head><body><main>'+
         '<h1>\uD83C\uDFEB Class Screening Report \u2014 '+saEscapeReportText(seasonLabel)+'</h1>'+
-        '<div style="color:#64748b;font-size:11px;margin-bottom:12px"><strong>Date:</strong> '+saEscapeReportText(dateStr)+' &bull; <strong>Students:</strong> '+saEscapeReportText(n)+'</div>'+
+        '<div style="color:#475569;font-size:11px;margin-bottom:12px"><strong>Date:</strong> '+saEscapeReportText(dateStr)+' &bull; <strong>Students:</strong> '+saEscapeReportText(n)+'</div>'+
         '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0">'+
-          '<div style="text-align:center;padding:12px;border-radius:10px;border:2px solid #86efac;background:#dcfce7"><div style="font-size:28px;font-weight:900;color:#16a34a">'+saEscapeReportText(tier1.length)+'</div><div style="font-size:10px;font-weight:700;color:#16a34a">\uD83D\uDFE2 Review group 1 ('+(saEscapeReportText(n?Math.round(tier1.length/n*100):0))+'%)</div></div>'+
-          '<div style="text-align:center;padding:12px;border-radius:10px;border:2px solid #fcd34d;background:#fef9c3"><div style="font-size:28px;font-weight:900;color:#d97706">'+saEscapeReportText(tier2.length)+'</div><div style="font-size:10px;font-weight:700;color:#d97706">\uD83D\uDFE1 Review group 2 ('+(saEscapeReportText(n?Math.round(tier2.length/n*100):0))+'%)</div></div>'+
-          '<div style="text-align:center;padding:12px;border-radius:10px;border:2px solid #fca5a5;background:#fee2e2"><div style="font-size:28px;font-weight:900;color:#dc2626">'+saEscapeReportText(tier3.length)+'</div><div style="font-size:10px;font-weight:700;color:#dc2626">\uD83D\uDD34 Review group 3 ('+(saEscapeReportText(n?Math.round(tier3.length/n*100):0))+'%)</div></div>'+
+          '<div style="text-align:center;padding:12px;border-radius:10px;border:2px solid #86efac;background:#dcfce7"><div style="font-size:28px;font-weight:900;color:#166534">'+saEscapeReportText(tier1.length)+'</div><div style="font-size:10px;font-weight:700;color:#166534">\uD83D\uDFE2 Review group 1 ('+(saEscapeReportText(n?Math.round(tier1.length/n*100):0))+'%)</div></div>'+
+          '<div style="text-align:center;padding:12px;border-radius:10px;border:2px solid #fcd34d;background:#fef9c3"><div style="font-size:28px;font-weight:900;color:#92400e">'+saEscapeReportText(tier2.length)+'</div><div style="font-size:10px;font-weight:700;color:#92400e">\uD83D\uDFE1 Review group 2 ('+(saEscapeReportText(n?Math.round(tier2.length/n*100):0))+'%)</div></div>'+
+          '<div style="text-align:center;padding:12px;border-radius:10px;border:2px solid #fca5a5;background:#fee2e2"><div style="font-size:28px;font-weight:900;color:#991b1b">'+saEscapeReportText(tier3.length)+'</div><div style="font-size:10px;font-weight:700;color:#991b1b">\uD83D\uDD34 Review group 3 ('+(saEscapeReportText(n?Math.round(tier3.length/n*100):0))+'%)</div></div>'+
         '</div>'+
-        '<h2>All Students by Measure</h2><table><thead><tr><th style="min-width:100px">Student</th><th>Review group</th><th>ORF</th><th>NWF</th><th>LNF</th><th>Math</th><th>MN</th><th>QD</th></tr></thead><tbody>'+allRows+'</tbody></table>'+
-        '<div style="margin-top:4px;font-size:9px;color:#94a3b8">Color: <span style="color:#16a34a;font-weight:700">green</span>=at/above, <span style="color:#d97706;font-weight:700">amber</span>=below, <span style="color:#dc2626;font-weight:700">red</span>=well below benchmark</div>'+
-        (tier3.length>0?'<h2>\uD83D\uDD34 Students for priority review</h2>'+tier3.map(function(s){return'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;margin:4px 0"><strong style="color:#991b1b">'+saEscapeReportText(s.name)+'</strong><span style="font-size:10px;color:#7f1d1d;margin-left:8px">'+saEscapeReportText(s.tier.reasons.slice(0,2).join('; '))+'</span></div>';}).join(''):'')+
-        '<h2>Notes</h2><div style="border:1px solid #e2e8f0;border-radius:8px;min-height:60px;padding:8px"></div>'+
-        '<div class="footer"><p>AlloFlow Assessment Center &bull; '+saEscapeReportText(dateStr)+'</p><p>Descriptive practice results. Reference comparisons require verified compatibility; no intervention tier is assigned.</p></div></body></html>';
-      var w=window.open('','_blank'); if (w) { try { w.opener = null; } catch (_) {} } if(w){w.document.write(html);w.document.close();w.print();}
+        '<h2>All Students by Measure</h2><table><thead><tr><th scope="col" style="min-width:100px">Student</th><th scope="col">Review group</th><th scope="col">ORF</th><th scope="col">Fluency</th><th scope="col">NWF</th><th scope="col">LNF</th><th scope="col">Math</th><th scope="col">MN</th><th scope="col">QD</th></tr></thead><tbody>'+allRows+'</tbody></table>'+
+        '<div style="margin-top:4px;font-size:9px;color:#475569">Color: <span style="color:#166534;font-weight:700">green</span>=at/above, <span style="color:#92400e;font-weight:700">amber</span>=below, <span style="color:#991b1b;font-weight:700">red</span>=well below benchmark</div>'+
+        (tier3.length>0?'<h2>\uD83D\uDD34 Students for priority review</h2>'+tier3.map(function(s){return'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;margin:4px 0"><strong style="color:#991b1b">'+saEscapeReportText(s.name)+'</strong><span style="font-size:10px;color:#7f1d1d;margin-inline-start:8px">'+saEscapeReportText(s.tier.reasons.slice(0,2).join('; '))+'</span></div>';}).join(''):'')+
+        '<h2>Notes</h2><div style="border:1px solid #e2e8f0;border-radius:8px;min-height:60px;padding:8px"></div></main>'+
+        '<footer class="footer"><p>AlloFlow Assessment Center &bull; '+saEscapeReportText(dateStr)+'</p><p>Descriptive practice results. Reference comparisons require verified compatibility; no intervention tier is assigned.</p></footer></body></html>';
+      _saOpenOrDownloadReport(html, 'CONFIDENTIAL_Class_Screening_Report_' + _acLocalDate(new Date()) + '.html', {
+        autoPrint: true,
+        onFallback: function() { addToast && addToast('Pop-up blocked — downloaded printable HTML report instead.', 'info'); }
+      });
     };
 
     const classifyScreeningRisk = results => {
@@ -5671,7 +5789,7 @@ try {
       var url = URL.createObjectURL(blob);
       var link = document.createElement('a');
       link.href = url;
-      link.download = 'AlloFlow_Session_Log_' + _acLocalDate(new Date()) + '.csv';
+      link.download = 'AlloFlow_CONFIDENTIAL_Session_Log_' + _acLocalDate(new Date()) + '.csv';
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
       setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
       addToast && addToast(t('toasts.session_log_exported') + log.length + ' sessions)', 'success');
@@ -5755,7 +5873,7 @@ try {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'AlloFlow_Study_Bundle_' + safeName + '_' + _acLocalDate(new Date()) + '.json';
+      link.download = 'AlloFlow_CONFIDENTIAL_Study_Bundle_' + safeName + '_' + _acLocalDate(new Date()) + '.json';
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
       addToast && addToast(t('toasts.study_bundle_exported_re_import'), 'success');
@@ -7422,7 +7540,7 @@ try {
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = 'Fidelity_Log_' + _acLocalDate(new Date()) + '.csv';
+          link.download = 'CONFIDENTIAL_Fidelity_Log_' + _acLocalDate(new Date()) + '.csv';
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
@@ -7438,10 +7556,21 @@ try {
               ...r
             }));
           });
-          const headers = ['Key', 'Type', 'Respondent', 'Timestamp', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5'];
-          const rows = allResponses.map(r => {
+          const metaKeys = new Set(['key', 'type', 'respondent', 'timestamp', 'timepoint', 'studyName', 'source', 'importKey']);
+          const qidList = [];
+          const qidSeen = new Set();
+          allResponses.forEach(r => {
             const questions = SURVEY_QUESTIONS[r.type] || [];
-            const scores = questions.map(q => r[q.id] ?? '');
+            questions.forEach(q => {
+              if (q && q.id && !qidSeen.has(q.id)) { qidSeen.add(q.id); qidList.push(q.id); }
+            });
+            Object.keys(r || {}).forEach(k => {
+              if (!metaKeys.has(k) && !qidSeen.has(k)) { qidSeen.add(k); qidList.push(k); }
+            });
+          });
+          const headers = ['Key', 'Type', 'Respondent', 'Timestamp', ...qidList];
+          const rows = allResponses.map(r => {
+            const scores = qidList.map(qid => r[qid] ?? '');
             return [r.key ?? '', r.type ?? '', r.respondent ?? '', r.timestamp ?? '', ...scores].map(_acCsvCell).join(',');
           });
           const csv = [headers.map(_acCsvCell).join(','), ...rows].join('\n');
@@ -7451,7 +7580,7 @@ try {
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = 'Survey_Responses_' + _acLocalDate(new Date()) + '.csv';
+          link.download = 'CONFIDENTIAL_Survey_Responses_' + _acLocalDate(new Date()) + '.csv';
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
@@ -8032,7 +8161,7 @@ try {
       if (!student) return;
       const rti = classifyRTITier(student.stats);
       const s = student.stats;
-      const date = new Date().toLocaleDateString('en-US', {
+      const date = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), {
         year: 'numeric',
         month: 'long',
         day: 'numeric'
@@ -8040,19 +8169,19 @@ try {
       const tierColors = {
         1: {
           bg: '#dcfce7',
-          color: '#16a34a',
+          color: '#166534',
           border: '#86efac',
           label: 'Current supports review'
         },
         2: {
           bg: '#fef9c3',
-          color: '#d97706',
+          color: '#92400e',
           border: '#fcd34d',
           label: 'Check supports'
         },
         3: {
           bg: '#fee2e2',
-          color: '#dc2626',
+          color: '#991b1b',
           border: '#fca5a5',
           label: 'Priority educator review'
         }
@@ -8061,7 +8190,7 @@ try {
       const metricBar = (label, value, max, unit, icon) => {
         const hasValue = value != null && value !== '' && Number.isFinite(Number(value));
         const pct = hasValue && max > 0 ? Math.min(100, Math.round(value / max * 100)) : 0;
-        const barColor = !hasValue ? '#64748b' : pct >= 80 ? '#16a34a' : pct >= 50 ? '#d97706' : '#dc2626';
+        const barColor = !hasValue ? '#475569' : pct >= 80 ? '#15803d' : pct >= 50 ? '#b45309' : '#b91c1c';
         return `
                 <div style="margin-bottom: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
@@ -8078,18 +8207,18 @@ try {
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;">
                 <div style="text-align: center; background: #f0fdfa; padding: 10px; border-radius: 8px; border: 1px solid #ccfbf1;">
                     <div style="font-size: 22px; font-weight: 800; color: #0f766e;">${Number.isFinite(Number(s.selToolsUsed)) ? Number(s.selToolsUsed) : 0}</div>
-                    <div style="font-size: 10px; color: #64748b; font-weight: 700;">SEL tools used</div>
+                    <div style="font-size: 10px; color: #475569; font-weight: 700;">SEL tools used</div>
                 </div>
                 <div style="text-align: center; background: #eef2ff; padding: 10px; border-radius: 8px; border: 1px solid #c7d2fe;">
-                    <div style="font-size: 22px; font-weight: 800; color: #4f46e5;">${Number.isFinite(Number(s.selReflectionCount)) ? Number(s.selReflectionCount) : 0}</div>
-                    <div style="font-size: 10px; color: #64748b; font-weight: 700;">reflection snapshots</div>
+                    <div style="font-size: 22px; font-weight: 800; color: #4338ca;">${Number.isFinite(Number(s.selReflectionCount)) ? Number(s.selReflectionCount) : 0}</div>
+                    <div style="font-size: 10px; color: #475569; font-weight: 700;">reflection snapshots</div>
                 </div>
                 <div style="text-align: center; background: #faf5ff; padding: 10px; border-radius: 8px; border: 1px solid #e9d5ff;">
-                    <div style="font-size: 22px; font-weight: 800; color: #7c3aed;">${Number.isFinite(Number(s.selStationsCompleted)) ? Number(s.selStationsCompleted) : 0}/${Number.isFinite(Number(s.selStationsTotal)) ? Number(s.selStationsTotal) : 0}</div>
-                    <div style="font-size: 10px; color: #64748b; font-weight: 700;">station quests</div>
+                    <div style="font-size: 22px; font-weight: 800; color: #6d28d9;">${Number.isFinite(Number(s.selStationsCompleted)) ? Number(s.selStationsCompleted) : 0}/${Number.isFinite(Number(s.selStationsTotal)) ? Number(s.selStationsTotal) : 0}</div>
+                    <div style="font-size: 10px; color: #475569; font-weight: 700;">station quests</div>
                 </div>
             </div>
-            <div style="font-size: 11px; color: #64748b; font-style: italic; margin-bottom: 12px;">Counts only; private reflection text is not included in this report block.</div>` : '';
+            <div style="font-size: 11px; color: #475569; font-style: italic; margin-bottom: 12px;">Counts only; private reflection text is not included in this report block.</div>` : '';
       let runningRecordHtml = '';
       const fluencyAssessments = student.data?.fluencyAssessments;
       if (fluencyAssessments?.length > 0) {
@@ -8097,33 +8226,33 @@ try {
         if (latest?.wordData) {
           const rr = calculateRunningRecordMetrics(latest.wordData, latest.insertions || []);
           if (rr) {
-            const accColor = rr.accuracy >= 95 ? '#16a34a' : rr.accuracy >= 90 ? '#d97706' : '#dc2626';
+            const accColor = rr.accuracy >= 95 ? '#166534' : rr.accuracy >= 90 ? '#92400e' : '#991b1b';
             const accLabel = rr.accuracy >= 95 ? 'Independent' : rr.accuracy >= 90 ? 'Instructional' : 'Frustrational';
             runningRecordHtml = `
                         <div style="margin-top: 24px; padding: 16px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px;">
-                            <h3 style="font-size: 15px; font-weight: 800; color: #4338ca; margin: 0 0 12px 0;">📖 Oral Reading Fluency</h3>
+                            <h3 style="font-size: 15px; font-weight: 800; color: #3730a3; margin: 0 0 12px 0;">📖 Oral Reading Fluency</h3>
                             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;">
                                 <div style="text-align: center; background: white; padding: 8px; border-radius: 8px; border: 1px solid #e0e7ff;">
-                                    <div style="font-size: 20px; font-weight: 800; color: #dc2626;">${saEscapeReportText(rr.substitutions)}</div>
-                                    <div style="font-size: 10px; color: #64748b; font-weight: 600;">Substitutions</div>
+                                    <div style="font-size: 20px; font-weight: 800; color: #b91c1c;">${saEscapeReportText(rr.substitutions)}</div>
+                                    <div style="font-size: 10px; color: #475569; font-weight: 600;">Substitutions</div>
                                 </div>
                                 <div style="text-align: center; background: white; padding: 8px; border-radius: 8px; border: 1px solid #e0e7ff;">
-                                    <div style="font-size: 20px; font-weight: 800; color: #ea580c;">${saEscapeReportText(rr.omissions)}</div>
-                                    <div style="font-size: 10px; color: #64748b; font-weight: 600;">Omissions</div>
+                                    <div style="font-size: 20px; font-weight: 800; color: #c2410c;">${saEscapeReportText(rr.omissions)}</div>
+                                    <div style="font-size: 10px; color: #475569; font-weight: 600;">Omissions</div>
                                 </div>
                                 <div style="text-align: center; background: white; padding: 8px; border-radius: 8px; border: 1px solid #e0e7ff;">
-                                    <div style="font-size: 20px; font-weight: 800; color: #7c3aed;">${saEscapeReportText(rr.insertions)}</div>
-                                    <div style="font-size: 10px; color: #64748b; font-weight: 600;">Insertions</div>
+                                    <div style="font-size: 20px; font-weight: 800; color: #6d28d9;">${saEscapeReportText(rr.insertions)}</div>
+                                    <div style="font-size: 10px; color: #475569; font-weight: 600;">Insertions</div>
                                 </div>
                                 <div style="text-align: center; background: white; padding: 8px; border-radius: 8px; border: 1px solid #e0e7ff;">
-                                    <div style="font-size: 20px; font-weight: 800; color: #2563eb;">${saEscapeReportText(rr.selfCorrections)}</div>
-                                    <div style="font-size: 10px; color: #64748b; font-weight: 600;">Self-Corrections</div>
+                                    <div style="font-size: 20px; font-weight: 800; color: #1d4ed8;">${saEscapeReportText(rr.selfCorrections)}</div>
+                                    <div style="font-size: 10px; color: #475569; font-weight: 600;">Self-Corrections</div>
                                 </div>
                             </div>
-                            <div style="display: flex; gap: 16px; font-size: 12px; color: #475569; align-items: center; flex-wrap: wrap;">
+                            <div style="display: flex; gap: 16px; font-size: 12px; color: #334155; align-items: center; flex-wrap: wrap;">
                                 <span><strong>Error Rate:</strong> 1:${saEscapeReportText(rr.errorRate)}</span>
                                 <span><strong>SC Rate:</strong> ${saEscapeReportText(rr.scRate)}</span>
-                                <span style="padding: 2px 10px; border-radius: 12px; font-weight: 700; background: ${accColor}20; color: ${accColor}; border: 1px solid ${accColor}40;">${accLabel} (${saEscapeReportText(rr.accuracy)}%)</span>
+                                <span style="padding: 2px 10px; border-radius: 12px; font-weight: 700; background: #ffffff; color: ${accColor}; border: 1px solid ${accColor};">${accLabel} (${saEscapeReportText(rr.accuracy)}%)</span>
                             </div>
                         </div>`;
           }
@@ -8134,7 +8263,7 @@ try {
                     <div style="margin-top: 8px; padding: 10px 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;">
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                           <span style="font-size: 13px; color: #166534; font-weight: 600;">Most recent oral reading probe:</span>
-                          <span style="font-size: 18px; font-weight: 800; color: #16a34a;">${Number(latest.wcpm)} WCPM</span>
+                          <span style="font-size: 18px; font-weight: 800; color: #166534;">${Number(latest.wcpm)} WCPM</span>
                           <span style="font-size: 11px; color: #166534;">${saEscapeReportText(_probeDate)}</span>
                         </div>
                         <div style="font-size: 11px; color: #475569; margin-top: 4px;">Single timed reading — a one-passage WCPM can vary by several words day to day. For decisions, use the median of 3 passages and read it alongside the progress trend.</div>
@@ -8143,30 +8272,36 @@ try {
       }
       const safeStudentName = saEscapeReportText(student.name);
       const safeDate = saEscapeReportText(date);
+      const _ldProg = _saReportLangDir();
       const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${_ldProg.lang}" dir="${_ldProg.dir}">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="${SA_REPORT_CSP}">
+    <meta name="referrer" content="no-referrer">
     <title>Progress Report - ${safeStudentName}</title>
     <style>
+        :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        @page { margin: 14mm; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; color: #1e293b; background: #f8fafc; padding: 32px; line-height: 1.5; }
         .report { max-width: 700px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); overflow: hidden; }
-        .header { padding: 28px 32px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; }
+        .header { padding: 28px 32px; background-color: #4338ca; background-image: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%); color: white; }
         .header h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
-        .header p { font-size: 13px; opacity: 0.85; }
+        .header p { font-size: 13px; opacity: 1; color: #eef2ff; }
         .content { padding: 28px 32px; }
         .tier-badge { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 12px; margin-bottom: 20px; }
         .section-title { font-size: 15px; font-weight: 800; color: #334155; margin: 20px 0 12px 0; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; }
-        .recommendations { padding-left: 20px; }
+        .recommendations { padding-inline-start: 20px; }
         .recommendations li { font-size: 13px; color: #475569; margin-bottom: 8px; line-height: 1.6; }
-        .footer { padding: 16px 32px; background: #f8fafc; border-top: 1px solid #e2e8f0; text-align: center; font-size: 11px; color: #94a3b8; }
-        .print-btn { display: block; margin: 16px auto; padding: 10px 28px; background: #4f46e5; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-        .print-btn:hover { background: #4338ca; }
+        .footer { padding: 16px 32px; background: #f8fafc; border-top: 1px solid #e2e8f0; text-align: center; font-size: 11px; color: #475569; }
+        .print-btn { display: block; margin: 16px auto; padding: 10px 28px; background: #4338ca; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .print-btn:hover { background: #3730a3; }
         @media print {
             body { padding: 0; background: white; }
             .report { box-shadow: none; border-radius: 0; }
-            .print-btn { display: none !important; }
+            .no-print, .print-btn { display: none !important; }
             .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .tier-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
@@ -8174,6 +8309,7 @@ try {
 </head>
 <body>
     <div class="report">
+        <main>
         <div class="header">
             <h1>${saEscapeReportText(t('print.student_progress_report'))}</h1>
             <p>${safeStudentName} &bull; ${safeDate}</p>
@@ -8183,11 +8319,11 @@ try {
                 <span style="font-size: 28px;">${rti.emoji}</span>
                 <div>
                     <div style="font-size: 16px; font-weight: 800; color: ${tc.color};">Review group ${rti.tier} — ${tc.label}</div>
-                    <div style="font-size: 11px; color: #64748b;">Practice-data review group only, not a validated screening tier. Review independent evidence; service placement is a team decision.</div>
+                    <div style="font-size: 11px; color: #334155;">Practice-data review group only, not a validated screening tier. Review independent evidence; service placement is a team decision.</div>
                 </div>
             </div>
             <div class="section-title">📊 Performance Summary</div>
-            <div style="font-size: 11px; color: #64748b; margin: -4px 0 10px 0; font-style: italic;">Each figure is the student's most recent single measure (a screening estimate from in-app activity), not a benchmark percentile; each bar is a relative activity indicator, not a norm.</div>
+            <div style="font-size: 11px; color: #475569; margin: -4px 0 10px 0; font-style: italic;">Each figure is the student's most recent single measure (a screening estimate from in-app activity), not a benchmark percentile; each bar is a relative activity indicator, not a norm.</div>
             ${metricBar('Quiz Average', s.quizAvg, 100, '%', '📝')}
             ${metricBar('Word Sounds Accuracy', s.wsAccuracy, 100, '%', '🔊')}
             ${metricBar('Fluency', s.fluencyWCPM, 150, ' WCPM', '📖')}
@@ -8205,18 +8341,19 @@ try {
             </ul>
             ${runningRecordHtml}
         </div>
-        <div class="footer">
+        </main>
+        <footer class="footer">
             Generated ${safeDate} &bull; Created with AlloFlow &bull; RTI Progress Monitoring System
-        </div>
+        </footer>
     </div>
-    <button class="print-btn" onclick="window.print()">🖨️ Print This Report</button>
+    <div class="no-print" role="region" aria-label="Print actions"><button type="button" id="sa-print-report-btn" class="print-btn">🖨️ Print This Report</button></div>
 </body>
 </html>`;
-      const reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
-      if (reportWindow) {
-        reportWindow.document.write(html);
-        reportWindow.document.close();
-      }
+      _saOpenOrDownloadReport(html, 'CONFIDENTIAL_Progress_Report_' + _acLocalDate(new Date()) + '.html', {
+        autoPrint: false,
+        bindPrintBtnId: 'sa-print-report-btn',
+        onFallback: function() { addToast && addToast('Pop-up blocked — downloaded printable HTML report instead.', 'info'); }
+      });
     };
     const extractSafetyFlags = data => {
       const flags = [];
@@ -8336,11 +8473,11 @@ try {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `class_analytics_${_acLocalDate(new Date())}.csv`;
+      link.download = `CONFIDENTIAL_class_analytics_${_acLocalDate(new Date())}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
     };
     const classSummary = React.useMemo(() => {
       if (importedStudents.length === 0) return null;
@@ -8876,6 +9013,7 @@ try {
       const colorMap = {
         self_harm: '#dc2626',
         harm_to_others: '#b91c1c',
+        abuse_disclosure: '#991b1b',
         bullying: '#ea580c',
         inappropriate_language: '#d97706',
         concerning_content: '#64748b'
@@ -8884,7 +9022,7 @@ try {
       flagsChartInstance.current = new Chart(flagsChartRef.current, {
         type: 'doughnut',
         data: {
-          labels: cats.map(c => t(`class_analytics.flag_${c === 'harm_to_others' ? 'harm_others' : c}`)),
+          labels: cats.map(c => SafetyContentChecker.getCategoryLabel(c, t)),
           datasets: [{
             data: cats.map(c => bd[c]),
             backgroundColor: cats.map(c => colorMap[c] || '#94a3b8')
@@ -8983,7 +9121,7 @@ try {
       };
     }, [selectedStudent, t, theme]);
     const generateStudentFriendlyReport = sessionData => {
-      const date = new Date().toLocaleDateString('en-US', {
+      const date = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), {
         year: 'numeric',
         month: 'long',
         day: 'numeric'
@@ -9022,14 +9160,14 @@ try {
       const growthCard = (label, startVal, endVal, unit) => {
         const safeLabel = saEscapeReportText(label);
         const safeUnit = saEscapeReportText(unit);
-        if (!Number.isFinite(startVal) || !Number.isFinite(endVal)) return '<div style="background:white;border-radius:12px;padding:14px;text-align:center;border:2px solid #64748b20"><div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">' + safeLabel + '</div><div style="font-size:24px;font-weight:800;color:#64748b">N/A</div><div style="font-size:10px;color:#94a3b8;margin-top:4px">Graded results are needed at both time points.</div></div>';
+        if (!Number.isFinite(startVal) || !Number.isFinite(endVal)) return '<div style="background:white;border-radius:12px;padding:14px;text-align:center;border:2px solid #64748b20"><div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">' + safeLabel + '</div><div style="font-size:24px;font-weight:800;color:#475569">N/A</div><div style="font-size:10px;color:#475569;margin-top:4px">Graded results are needed at both time points.</div></div>';
         const diff = Math.round(endVal - startVal);
-        const color = diff > 0 ? '#16a34a' : diff < 0 ? '#dc2626' : '#64748b';
+        const color = diff > 0 ? '#15803d' : diff < 0 ? '#b91c1c' : '#475569';
         const arrow = diff > 0 ? '↑' : diff < 0 ? '↓' : '→';
-        return '<div style="background:white;border-radius:12px;padding:14px;text-align:center;border:2px solid ' + color + '20"><div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">' + safeLabel + '</div><div style="font-size:24px;font-weight:800;color:' + color + '">' + arrow + ' ' + (diff > 0 ? '+' : '') + diff + safeUnit + '</div><div style="font-size:10px;color:#94a3b8;margin-top:4px">' + Math.round(startVal) + safeUnit + ' → ' + Math.round(endVal) + safeUnit + '</div></div>';
+        return '<div style="background:white;border-radius:12px;padding:14px;text-align:center;border:2px solid ' + color + '20"><div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">' + safeLabel + '</div><div style="font-size:24px;font-weight:800;color:' + color + '">' + arrow + ' ' + (diff > 0 ? '+' : '') + diff + safeUnit + '</div><div style="font-size:10px;color:#475569;margin-top:4px">' + Math.round(startVal) + safeUnit + ' → ' + Math.round(endVal) + safeUnit + '</div></div>';
       };
       const sessionRow = (snap, idx) => {
-        return '<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:8px 12px;font-size:12px;color:#64748b">' + (idx + 1) + '</td><td style="padding:8px 12px;font-size:12px;font-weight:600;color:#334155">' + saEscapeReportText(snap.date) + '</td><td style="padding:8px 12px;font-size:12px;color:#6366f1;font-weight:700">' + (snapshotWsAccuracy(snap) === null ? 'N/A' : Math.round(snapshotWsAccuracy(snap)) + '%') + '</td><td style="padding:8px 12px;font-size:12px;color:#16a34a;font-weight:700">' + Math.round(Number(snap.quizAvg) || 0) + '%</td><td style="padding:8px 12px;font-size:12px;color:#0891b2;font-weight:700">' + (Number.isFinite(Number(snap.totalActivities)) ? Number(snap.totalActivities) : 0) + '</td></tr>';
+        return '<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:8px 12px;font-size:12px;color:#475569">' + (idx + 1) + '</td><td style="padding:8px 12px;font-size:12px;font-weight:600;color:#334155">' + saEscapeReportText(snap.date) + '</td><td style="padding:8px 12px;font-size:12px;color:#4338ca;font-weight:700">' + (snapshotWsAccuracy(snap) === null ? 'N/A' : Math.round(snapshotWsAccuracy(snap)) + '%') + '</td><td style="padding:8px 12px;font-size:12px;color:#15803d;font-weight:700">' + Math.round(Number(snap.quizAvg) || 0) + '%</td><td style="padding:8px 12px;font-size:12px;color:#0e7490;font-weight:700">' + (Number.isFinite(Number(snap.totalActivities)) ? Number(snap.totalActivities) : 0) + '</td></tr>';
       };
       const getEncouragement = score => {
         if (score >= 90) return {
@@ -9049,18 +9187,19 @@ try {
           msg: 'Keep practicing — you are on your way!'
         };
       };
-      const statCard = (icon, label, value, color) => '<div style="background:white;border-radius:16px;padding:20px;text-align:center;border:2px solid ' + color + '20;box-shadow:0 2px 8px rgba(0,0,0,0.04)"><div style="font-size:32px;margin-bottom:8px">' + icon + '</div><div style="font-size:28px;font-weight:800;color:' + color + '">' + saEscapeReportText(value) + '</div><div style="font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.05em">' + saEscapeReportText(label) + '</div></div>';
+      const statCard = (icon, label, value, color) => '<div style="background:white;border-radius:16px;padding:20px;text-align:center;border:2px solid ' + color + '20;box-shadow:0 2px 8px rgba(0,0,0,0.04)"><div style="font-size:32px;margin-bottom:8px">' + icon + '</div><div style="font-size:28px;font-weight:800;color:' + color + '">' + saEscapeReportText(value) + '</div><div style="font-size:12px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:0.05em">' + saEscapeReportText(label) + '</div></div>';
       const quizEnc = avgQuizScore !== null ? getEncouragement(avgQuizScore) : {
         emoji: '\u{1F4DD}',
         msg: 'Try a quiz to see your score!'
       };
       const badgeHtml = badgeCount > 0 ? '<div style="margin-top:24px;padding:20px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:16px;border:2px solid #f59e0b40"><h3 style="font-size:18px;font-weight:800;color:#92400e;margin:0 0 12px">\u{1F3C5} My Badges (' + badgeCount + ')</h3><div style="display:flex;flex-wrap:wrap;gap:8px">' + Object.entries(badges).map(([name]) => '<span style="background:white;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;color:#92400e;border:1px solid #f59e0b60">\u{1F396}\u{FE0F} ' + saEscapeReportText(name) + '</span>').join('') + '</div></div>' : '';
       const strengthsHtml = masteredPhonemes.length > 0 ? '<div style="margin-top:20px;padding:20px;background:#f0fdf4;border-radius:16px;border:2px solid #86efac"><h3 style="font-size:18px;font-weight:800;color:#166534;margin:0 0 12px">\u{1F4AA} My Strengths</h3><div style="display:flex;flex-wrap:wrap;gap:8px">' + masteredPhonemes.slice(0, 12).map(([phoneme]) => '<span style="background:white;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;color:#166534;border:1px solid #86efac">✅ ' + saEscapeReportText(phoneme) + '</span>').join('') + '</div></div>' : '';
-      const growthHtml = hasHistory ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 16px">\u{1F4C8} My Growth Journey (' + snapshots.length + ' sessions)</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">' + growthCard('Word Sounds', snapshotWsAccuracy(first), snapshotWsAccuracy(latest), '%') + growthCard('Quiz Average', first.quizAvg || 0, latest.quizAvg || 0, '%') + growthCard('Activities', first.totalActivities || 0, latest.totalActivities || 0, '') + '</div><p style="font-size:12px;color:#64748b;text-align:center;font-style:italic">From ' + saEscapeReportText(first.date) + ' to ' + saEscapeReportText(latest.date) + '</p></div>' : '';
-      const historyHtml = snapshots.length > 0 ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 12px">\u{1F4CB} Session History</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0"><thead><tr style="background:#f8fafc"><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;text-align:left">#</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;text-align:left">Date</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;text-align:left">' + saEscapeReportText(t('learner.word_sounds')) + '</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;text-align:left">' + saEscapeReportText(t('learner.quiz_avg')) + '</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;text-align:left">' + saEscapeReportText(t('learner.activities')) + '</th></tr></thead><tbody>' + snapshots.map((s, i) => sessionRow(s, i)).join('') + '</tbody></table></div></div>' : '';
-      const html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' + saEscapeReportText(t('learner.my_learning_journey')) + '</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#dbeafe 0%,#ede9fe 50%,#fce7f3 100%);min-height:100vh;padding:32px}@media print{body{background:white;padding:16px}}</style></head><body><div style="max-width:700px;margin:0 auto"><div style="text-align:center;margin-bottom:32px"><div style="font-size:48px;margin-bottom:8px">\u{1F31F}</div><h1 style="font-size:32px;font-weight:800;color:#1e293b;margin-bottom:4px">' + saEscapeReportText(t('learner.my_learning_journey')) + '</h1><p style="color:#64748b;font-size:14px">' + saEscapeReportText(date) + (hasHistory ? ' • ' + snapshots.length + ' sessions tracked' + saEscapeReportText(dateRangeLabel) : '') + '</p></div><div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;border-radius:20px;padding:24px;text-align:center;margin-bottom:24px;box-shadow:0 8px 32px rgba(99,102,241,0.3)"><div style="font-size:14px;text-transform:uppercase;letter-spacing:0.1em;opacity:0.8;margin-bottom:8px">Level</div><div style="font-size:48px;font-weight:800">' + level + '</div><div style="font-size:16px;font-weight:600;margin-top:4px">' + xp + ' XP earned ' + quizEnc.emoji + '</div><div style="margin-top:12px;font-size:14px;opacity:0.9">' + quizEnc.msg + '</div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px">' + statCard('\u{1F4DA}', 'Activities', totalActivities, '#6366f1') + statCard('✅', 'Quiz Avg', avgQuizScore !== null ? avgQuizScore + '%' : '—', '#16a34a') + statCard('\u{1F524}', _acWsText(t, 'class_analytics.ws_accuracy_with_retries', 'Word accuracy (with second tries)'), wsAccuracy !== null ? wsAccuracy + '%' : '—', '#0891b2') + (wsFirstTryAccuracy !== null ? statCard('\u{1F3AF}', _acWsText(t, 'class_analytics.ws_first_try_label', 'First try'), wsFirstTryAccuracy + '%', '#0e7490') : '') + '</div>' + growthHtml + historyHtml + _acWsReportTablesHtml(t, sessionData?.wordSoundsState && typeof sessionData.wordSoundsState === 'object' ? sessionData.wordSoundsState : { history: wsHistory }) + badgeHtml + strengthsHtml + '<div style="margin-top:32px;text-align:center;color:#94a3b8;font-size:12px">Generated ' + saEscapeReportText(date) + ' • Created with AlloFlow • Keep learning! \u{1F680}</div></div></body></html>';
+      const growthHtml = hasHistory ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 16px">\u{1F4C8} My Growth Journey (' + snapshots.length + ' sessions)</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">' + growthCard('Word Sounds', snapshotWsAccuracy(first), snapshotWsAccuracy(latest), '%') + growthCard('Quiz Average', first.quizAvg || 0, latest.quizAvg || 0, '%') + growthCard('Activities', first.totalActivities || 0, latest.totalActivities || 0, '') + '</div><p style="font-size:12px;color:#475569;text-align:center;font-style:italic">From ' + saEscapeReportText(first.date) + ' to ' + saEscapeReportText(latest.date) + '</p></div>' : '';
+      const historyHtml = snapshots.length > 0 ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 12px">\u{1F4CB} Session History</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0"><thead><tr style="background:#f8fafc"><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">#</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">Date</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.word_sounds')) + '</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.quiz_avg')) + '</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.activities')) + '</th></tr></thead><tbody>' + snapshots.map((s, i) => sessionRow(s, i)).join('') + '</tbody></table></div></div>' : '';
+      const _ldJourney = _saReportLangDir();
+      const html = '<!DOCTYPE html><html lang="' + _ldJourney.lang + '" dir="' + _ldJourney.dir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + SA_REPORT_CSP + '"><meta name="referrer" content="no-referrer"><title>' + saEscapeReportText(t('learner.my_learning_journey')) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#dbeafe 0%,#ede9fe 50%,#fce7f3 100%);min-height:100vh;padding:32px;color:#1e293b}@media print{body{background:white;padding:16px}}</style></head><body><div style="max-width:700px;margin:0 auto"><main><div style="text-align:center;margin-bottom:32px"><div style="font-size:48px;margin-bottom:8px">\u{1F31F}</div><h1 style="font-size:32px;font-weight:800;color:#1e293b;margin-bottom:4px">' + saEscapeReportText(t('learner.my_learning_journey')) + '</h1><p style="color:#475569;font-size:14px">' + saEscapeReportText(date) + (hasHistory ? ' • ' + snapshots.length + ' sessions tracked' + saEscapeReportText(dateRangeLabel) : '') + '</p></div><div style="background-color:#4338ca;background-image:linear-gradient(135deg,#4338ca,#6d28d9);color:white;border-radius:20px;padding:24px;text-align:center;margin-bottom:24px;box-shadow:0 8px 32px rgba(67,56,202,0.3)"><div style="font-size:14px;text-transform:uppercase;letter-spacing:0.1em;color:#eef2ff;margin-bottom:8px">Level</div><div style="font-size:48px;font-weight:800">' + level + '</div><div style="font-size:16px;font-weight:600;margin-top:4px">' + xp + ' XP earned ' + quizEnc.emoji + '</div><div style="margin-top:12px;font-size:14px;color:#eef2ff">' + quizEnc.msg + '</div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px">' + statCard('\u{1F4DA}', 'Activities', totalActivities, '#4338ca') + statCard('✅', 'Quiz Avg', avgQuizScore !== null ? avgQuizScore + '%' : '—', '#15803d') + statCard('\u{1F524}', _acWsText(t, 'class_analytics.ws_accuracy_with_retries', 'Word accuracy (with second tries)'), wsAccuracy !== null ? wsAccuracy + '%' : '—', '#0e7490') + (wsFirstTryAccuracy !== null ? statCard('\u{1F3AF}', _acWsText(t, 'class_analytics.ws_first_try_label', 'First try'), wsFirstTryAccuracy + '%', '#0e7490') : '') + '</div>' + growthHtml + historyHtml + _acWsReportTablesHtml(t, sessionData?.wordSoundsState && typeof sessionData.wordSoundsState === 'object' ? sessionData.wordSoundsState : { history: wsHistory }) + badgeHtml + strengthsHtml + '</main><footer style="margin-top:32px;text-align:center;color:#475569;font-size:12px">Generated ' + saEscapeReportText(date) + ' • Created with AlloFlow • Keep learning! \u{1F680}</footer></div></body></html>';
       const blob = new Blob([html], {
-        type: 'text/html'
+        type: 'text/html;charset=utf-8'
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -9068,8 +9207,10 @@ try {
       // Local date (UTC read as tomorrow in the evening); the link outlives the click.
       const today = new Date();
       a.download = 'my_learning_journey_' + today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0') + '.html';
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
       if (addToast) addToast(t('toasts.1f4ca_progress_report_has_been'), 'success');
     };
     // WCAG 2.1.2 / 4.1.2: focus save+restore, a Tab focus-trap, and Escape-to-close
@@ -13095,25 +13236,32 @@ try {
           cursor: 'pointer'
         }
       }, "Log Intervention")));
-    })(), selectedStudent.safetyFlags.length > 0 && /*#__PURE__*/React.createElement("div", {
-      "data-help-key": "dashboard_detail_safety",
-      className: "mb-4 p-4 bg-rose-50 border border-rose-200 rounded-xl"
-    }, /*#__PURE__*/React.createElement("h4", {
-      className: "font-bold text-rose-700 mb-2 flex items-center gap-2"
-    }, /*#__PURE__*/React.createElement(AlertCircle, {
-      size: 16
-    }), t('class_analytics.flags_detected', {
-      count: selectedStudent.safetyFlags.length
-    })), /*#__PURE__*/React.createElement("div", {
-      className: "space-y-2"
-    }, (selectedStudent?.safetyFlags || []).map((flag, idx) => /*#__PURE__*/React.createElement("div", {
-      key: idx,
-      className: "bg-white p-2 rounded-lg border border-rose-100 text-sm"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "font-medium text-rose-600"
-    }, SafetyContentChecker.getCategoryLabel(flag.category, t)), /*#__PURE__*/React.createElement("div", {
-      className: "text-slate-600 text-xs mt-1 italic"
-    }, "\"", flag.context, "...\""))))), selectedStudent.data?.fluencyAssessments?.length > 0 && /*#__PURE__*/React.createElement("div", {
+    })(), selectedStudent.safetyFlags.length > 0 && (() => {
+      const hasCriticalFlag = (selectedStudent?.safetyFlags || []).some(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'harm_to_others' || f.category === 'abuse_disclosure'));
+      return /*#__PURE__*/React.createElement("div", {
+        "data-help-key": "dashboard_detail_safety",
+        role: hasCriticalFlag ? "alert" : "region",
+        "aria-live": hasCriticalFlag ? "assertive" : undefined,
+        className: "mb-4 p-4 bg-rose-50 border border-rose-200 rounded-xl"
+      }, /*#__PURE__*/React.createElement("h4", {
+        className: "font-bold text-rose-700 mb-2 flex items-center gap-2"
+      }, /*#__PURE__*/React.createElement(AlertCircle, {
+        size: 16
+      }), t('class_analytics.flags_detected', {
+        count: selectedStudent.safetyFlags.length
+      })), hasCriticalFlag && /*#__PURE__*/React.createElement("div", {
+        className: "mb-3 p-3 rounded-lg border-2 border-red-600 bg-red-50 text-red-950 text-xs space-y-1"
+      }, /*#__PURE__*/React.createElement("div", { className: "font-bold" }, "Immediate Safety & Mandated-Reporting Protocol"), /*#__PURE__*/React.createElement("p", null, "Review this flag immediately following your school crisis protocol. 24/7 crisis support: call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency."), /*#__PURE__*/React.createElement("div", { className: "flex flex-wrap gap-3 font-semibold" }, /*#__PURE__*/React.createElement("a", { href: "tel:988", className: "underline text-red-900" }, "Call 988"), /*#__PURE__*/React.createElement("a", { href: "sms:988", className: "underline text-red-900" }, "Text 988"), /*#__PURE__*/React.createElement("a", { href: "sms:741741", className: "underline text-red-900" }, "Text HOME to 741741"))), /*#__PURE__*/React.createElement("div", {
+        className: "space-y-2"
+      }, (selectedStudent?.safetyFlags || []).map((flag, idx) => /*#__PURE__*/React.createElement("div", {
+        key: idx,
+        className: "bg-white p-2 rounded-lg border border-rose-100 text-sm"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "font-medium text-rose-600"
+      }, SafetyContentChecker.getCategoryLabel(flag.category, t)), /*#__PURE__*/React.createElement("div", {
+        className: "text-slate-600 text-xs mt-1 italic"
+      }, flag.context ? ("\"" + flag.context + "...\"") : "Verbatim text omitted from persisted local storage for student privacy.")))));
+    })(), selectedStudent.data?.fluencyAssessments?.length > 0 && /*#__PURE__*/React.createElement("div", {
       className: "mb-4 space-y-3"
     }, (() => {
       const latest = selectedStudent.data.fluencyAssessments[selectedStudent.data.fluencyAssessments.length - 1];
@@ -13170,7 +13318,18 @@ try {
     })), (() => {
       const latest = selectedStudent.data.fluencyAssessments[selectedStudent.data.fluencyAssessments.length - 1];
       if (!latest?.wcpm) return null;
-      const result = getBenchmarkComparison(latest.wcpm, '2', 'winter');
+      const rawGrade = latest.grade || selectedStudent.grade || selectedStudent.data?.grade || selectedStudent.data?.gradeLevel || '';
+      const normGradeMatch = String(rawGrade).trim().match(/^(k|\d{1,2})/i);
+      const normGrade = normGradeMatch ? normGradeMatch[1].toUpperCase() : '';
+      const season = (typeof _seasonFromDate === 'function' ? _seasonFromDate(latest.date || latest.timestamp) : null) || (typeof getSeason === 'function' ? getSeason() : 'winter');
+      if (!normGrade) {
+        return /*#__PURE__*/React.createElement("div", {
+          className: "flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium bg-slate-100 text-slate-700 border-slate-300"
+        }, /*#__PURE__*/React.createElement("span", null, "Fluency (grade not recorded):"), /*#__PURE__*/React.createElement("span", {
+          className: "font-bold"
+        }, latest.wcpm, " WCPM"));
+      }
+      const result = getBenchmarkComparison(latest.wcpm, normGrade, season);
       if (!result) return null;
       const levelColors = {
         above: 'bg-emerald-100 text-emerald-700 border-emerald-200',
@@ -13180,7 +13339,7 @@ try {
       };
       return /*#__PURE__*/React.createElement("div", {
         className: `flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium ${levelColors[result.level] || 'bg-slate-100 text-slate-600 border-slate-200'}`
-      }, /*#__PURE__*/React.createElement("span", null, t('class_analytics.benchmark_vs') || 'vs. Benchmark', ":"), /*#__PURE__*/React.createElement("span", {
+      }, /*#__PURE__*/React.createElement("span", null, t('class_analytics.benchmark_vs') || 'vs. Benchmark', ` (Grade ${normGrade}, ${season}):`), /*#__PURE__*/React.createElement("span", {
         className: "font-bold"
       }, latest.wcpm, " WCPM"));
     })()), selectedStudent.data?.wordSoundsState && (selectedStudent.data.wordSoundsState.history?.length > 0 || selectedStudent.data.wordSoundsState.sessionScore || selectedStudent.data.wordSoundsState.wsSessions?.sessions?.length > 0) && /*#__PURE__*/React.createElement("div", {

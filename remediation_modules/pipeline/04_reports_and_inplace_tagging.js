@@ -187,14 +187,15 @@
       let pagesLabel = '';
       if (pagesArr.length > 0) {
         const display = pagesArr.length <= 8 ? pagesArr.join(', ') : (pagesArr.slice(0, 5).join(', ') + ', +' + (pagesArr.length - 5) + ' more');
-        pagesLabel = `<div style="font-size:11px;color:#94a3b8;margin-top:4px">Page${pagesArr.length === 1 ? '' : 's'}: ${display}</div>`;
+        pagesLabel = `<div style="font-size:11px;color:#475569;margin-top:4px">Page${pagesArr.length === 1 ? '' : 's'}: ${esc(display)}</div>`;
       }
-      return `<tr><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:13px;width:65%;word-wrap:break-word;overflow-wrap:break-word">${esc(issueText)}${pagesLabel}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:12px;color:#64748b;text-align:center;width:20%;font-family:monospace">${esc(wcag) || 'N/A'}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;text-align:center;width:15%">${i.count > 1 ? i.count : ''}</td></tr>`;
+      return `<tr><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:13px;width:65%;word-wrap:break-word;overflow-wrap:break-word">${esc(issueText)}${pagesLabel}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:12px;color:#475569;text-align:center;width:20%;font-family:monospace">${esc(wcag) || 'N/A'}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;text-align:center;width:15%">${i.count > 1 ? i.count : ''}</td></tr>`;
     }).join('');
 
-    let html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Audit Report - ${esc(fileName)}</title>
+    let html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Audit Report - ${esc(fileName)}</title>
 <style>
-body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 2rem; line-height: 1.6; color: #1e293b; }
+:root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 2rem; line-height: 1.6; color: #1e293b; background: #ffffff; }
 h1 { color: #1e3a5f; font-size: 1.5rem; border-bottom: 3px solid #2563eb; padding-bottom: 0.5rem; }
 h2 { color: #1e3a5f; font-size: 1.15rem; margin-top: 2rem; }
 .score-box { text-align: center; padding: 24px; border-radius: 12px; margin: 1.5rem 0; }
@@ -202,11 +203,12 @@ h2 { color: #1e3a5f; font-size: 1.15rem; margin-top: 2rem; }
 .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 1rem 0; }
 .meta-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; }
 .meta-val { font-size: 1.25rem; font-weight: 800; color: #1e3a5f; }
-.meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 600; }
+.meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; font-weight: 600; }
 table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
+thead { display: table-header-group; }
 th { background: #f1f5f9; padding: 8px; border: 1px solid #e2e8f0; text-align: left; font-size: 12px; font-weight: 700; }
-.pass-item { padding: 4px 0; font-size: 13px; color: #16a34a; page-break-inside: avoid; }
-.footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; font-size: 11px; color: #64748b; }
+.pass-item { padding: 4px 0; font-size: 13px; color: #166534; page-break-inside: avoid; }
+.footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; font-size: 11px; color: #475569; }
 h2, h3 { page-break-after: avoid; }
 table { page-break-inside: auto; }
 tr { page-break-inside: avoid; }
@@ -389,12 +391,12 @@ tr { page-break-inside: avoid; }
     const audit = isBeforeAfter ? (d.before?.audit || d) : d;
     if (audit.scores && audit.scores.length > 1) {
       html += `<h2>Cross-Pass Agreement Metrics</h2><div class="meta-grid">
-        <div class="meta-card"><div class="meta-val">${audit.ci95 ? audit.ci95[0] + '&ndash;' + audit.ci95[1] : 'N/A'}</div><div class="meta-label">95% Confidence Interval</div></div>
-        <div class="meta-card"><div class="meta-val">${audit.scoreSD ?? 'N/A'}</div><div class="meta-label">Standard Deviation</div></div>
-        <div class="meta-card"><div class="meta-val">${audit.reliabilityDegenerate ? 'N/A' : (audit.icc ?? 'N/A')}</div><div class="meta-label">Cross-pass agreement (heuristic index)</div></div>
-        ${(audit.cronbachAlpha !== null && audit.cronbachAlpha !== undefined && !audit.reliabilityDegenerate) ? '<div class="meta-card"><div class="meta-val">' + audit.cronbachAlpha + '</div><div class="meta-label">Cross-pass agreement (consistency heuristic)</div></div>' : ''}
+        <div class="meta-card"><div class="meta-val">${audit.ci95 ? esc(audit.ci95[0]) + '&ndash;' + esc(audit.ci95[1]) : 'N/A'}</div><div class="meta-label">95% Confidence Interval</div></div>
+        <div class="meta-card"><div class="meta-val">${esc(audit.scoreSD ?? 'N/A')}</div><div class="meta-label">Standard Deviation</div></div>
+        <div class="meta-card"><div class="meta-val">${audit.reliabilityDegenerate ? 'N/A' : esc(audit.icc ?? 'N/A')}</div><div class="meta-label">Cross-pass agreement (heuristic index)</div></div>
+        ${(audit.cronbachAlpha !== null && audit.cronbachAlpha !== undefined && !audit.reliabilityDegenerate) ? '<div class="meta-card"><div class="meta-val">' + esc(audit.cronbachAlpha) + '</div><div class="meta-label">Cross-pass agreement (consistency heuristic)</div></div>' : ''}
       </div>
-      <p style="font-size:12px;color:#64748b">AI passes: ${audit.auditorCount || audit.scores.length} | Individual scores: ${audit.scores.join(', ')} | SEM: &plusmn;${audit.scoreSEM || 'N/A'} | Range: ${audit.scoreRange || 'N/A'} | Reliability: ${audit.reliability || 'N/A'}</p>${audit.reliabilityDegenerate ? (audit.auditorCount < 2
+      <p style="font-size:12px;color:#475569">AI passes: ${esc(audit.auditorCount || audit.scores.length)} | Individual scores: ${esc(audit.scores.join(', '))} | SEM: &plusmn;${esc(audit.scoreSEM || 'N/A')} | Range: ${esc(audit.scoreRange || 'N/A')} | Reliability: ${esc(audit.reliability || 'N/A')}</p>${audit.reliabilityDegenerate ? (audit.auditorCount < 2
         ? '<p style="font-size:12px;color:#92400e;padding:6px 10px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px">&#9888; Single pass — no cross-pass agreement to report (index shows N/A).</p>'
         : '<p style="font-size:12px;color:#475569;padding:6px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px">All ' + (audit.auditorCount || audit.scores.length) + ' passes independently scored 0/100 — each pass&#39;s own findings exceeded the 100-point deduction scale: a unanimous verdict, not a scoring artifact. Only the variance-based agreement index is undefined at the floor (shown as N/A).</p>') : ''}`;
     }
@@ -457,20 +459,20 @@ tr { page-break-inside: avoid; }
             if (!wcag) { const m = (i.issue || '').match(/(\d+\.\d+\.\d+)/); if (m) wcag = m[1]; }
             let issueText = (i.issue || '').replace(/\s*\(?\s*(?:WCAG\s*)?\d+\.\d+\.\d+\s*\)?\s*$/gi, '').trim();
             if (issueText && !/[.!?)\]]$/.test(issueText)) issueText += '.';
-            html += `<tr><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:13px">${escHtml(issueText)}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:12px;color:#64748b;text-align:center;font-family:monospace">${escHtml(wcag) || 'N/A'}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;text-align:center;font-size:12px;font-weight:bold;color:#d97706">${i.severity || 'review'}</td></tr>`;
+            html += `<tr><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:13px">${escHtml(issueText)}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:12px;color:#475569;text-align:center;font-family:monospace">${escHtml(wcag) || 'N/A'}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;text-align:center;font-size:12px;font-weight:bold;color:#92400e">${escHtml(i.severity || 'review')}</td></tr>`;
           });
           html += `</tbody></table>`;
         } else {
-          html += `<div role="status" aria-live="polite" aria-atomic="true" aria-label="No AI-detected issues remaining. All WCAG 2.2 AA checks passed in AI verification." style="background:#dcfce7;border:2px solid #16a34a;border-radius:8px;padding:16px;text-align:center;margin:1rem 0"><div style="font-size:1.5rem;font-weight:900;color:#16a34a"><span aria-hidden="true">&#10003; </span>No AI-Detected Issues Remaining</div><div style="font-size:13px;color:#166534;margin-top:4px">All WCAG 2.2 AA checks passed in AI verification</div></div>`;
+          html += `<div role="status" aria-live="polite" aria-atomic="true" aria-label="No AI-detected issues remaining. All WCAG 2.2 AA checks passed in AI verification." style="background:#dcfce7;border:2px solid #166534;border-radius:8px;padding:16px;text-align:center;margin:1rem 0"><div style="font-size:1.5rem;font-weight:900;color:#166534"><span aria-hidden="true">&#10003; </span>No AI-Detected Issues Remaining</div><div style="font-size:13px;color:#166534;margin-top:4px">All WCAG 2.2 AA checks passed in AI verification</div></div>`;
         }
         // Show verified passes from AI audit
         const afterPasses = afterAiAudit.passes || [];
         if (afterPasses.length > 0) {
-          html += `<h3 style="color:#16a34a;margin-top:1rem">&#10003; Checks the AI review marked as passing (${afterPasses.length})</h3>`;
-          html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 8px">Checks that the AI auditor confirmed are now passing after remediation</p>`;
+          html += `<h3 style="color:#166534;margin-top:1rem">&#10003; Checks the AI review marked as passing (${afterPasses.length})</h3>`;
+          html += `<p style="font-size:11px;color:#475569;margin:4px 0 8px">Checks that the AI auditor confirmed are now passing after remediation</p>`;
           afterPasses.forEach(p => {
             const text = typeof p === 'string' ? p : p.description || p.id || '';
-            html += `<div class="pass-item">&#10003; ${text}</div>`;
+            html += `<div class="pass-item">&#10003; ${esc(text)}</div>`;
           });
         }
       }
@@ -601,11 +603,11 @@ tr { page-break-inside: avoid; }
 
     const _statusBadge = (status) => {
       const map = {
-        pass: { color: '#16a34a', bg: '#dcfce7', label: 'Passed' },
-        fail: { color: '#dc2626', bg: '#fee2e2', label: 'Failed' },
-        warn: { color: '#d97706', bg: '#fef3c7', label: 'Warning' },
-        manual: { color: '#7c3aed', bg: '#ede9fe', label: 'Manual Check' },
-        na: { color: '#64748b', bg: '#f1f5f9', label: 'Not Applicable' },
+        pass: { color: '#166534', bg: '#dcfce7', label: 'Passed' },
+        fail: { color: '#991b1b', bg: '#fee2e2', label: 'Failed' },
+        warn: { color: '#92400e', bg: '#fef3c7', label: 'Warning' },
+        manual: { color: '#5b21b6', bg: '#ede9fe', label: 'Manual Check' },
+        na: { color: '#475569', bg: '#f1f5f9', label: 'Not Applicable' },
       };
       const m = map[status] || map.na;
       return `<span style="display:inline-block;padding:2px 10px;background:${m.bg};color:${m.color};border-radius:9999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">${m.label}</span>`;
@@ -666,7 +668,7 @@ tr { page-break-inside: avoid; }
       // next to "No tagged PDF available · 0 rules checked". Even a current pass covers only the
       // machine-checkable PDF/UA-1 rules, so the label says exactly that and no more.
       conformanceLabel = 'No failures in veraPDF automated checks (ISO 14289-1)';
-      conformanceColor = '#16a34a';
+      conformanceColor = '#166534';
     }
 
     // Reliability block — pulled from auditResult
@@ -674,6 +676,7 @@ tr { page-break-inside: avoid; }
       <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Score Stability (cross-pass)</h2>
       <p style="font-size:13px;color:#475569;margin:0 0 12px">Source document scored across <strong>${ar.auditorCount} passes of a single AI model</strong> — self-consistency, not independent reviewers. Higher agreement means more <em>stable</em> (repeatable) scoring, not more <em>valid</em> scoring.</p>
       <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">
+        <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Metric</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Value</th></tr></thead>
         <tbody>
           <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600">Standard Deviation (across passes)</td><td style="padding:6px 10px;border:1px solid #e2e8f0">${ar.scoreSD ?? 'n/a'}</td></tr>
           <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600">Standard error of pass scores (SEM)</td><td style="padding:6px 10px;border:1px solid #e2e8f0">±${ar.scoreSEM ?? 'n/a'}</td></tr>
@@ -711,10 +714,10 @@ tr { page-break-inside: avoid; }
     const blendOk = fr._scoreIsBlended && aiAfter != null && detAfter != null;
     const _frIncomplete = !!fr._aiVerificationIncomplete;
     const _frEstimate = Number.isFinite(fr._estimatedMinimumScore) ? fr._estimatedMinimumScore : null;
-    const _frAfterColor = _frIncomplete ? '#64748b' : ((fr.afterScore || 0) >= 80 ? '#16a34a' : (fr.afterScore || 0) >= 50 ? '#d97706' : '#dc2626');
+    const _frAfterColor = _frIncomplete ? '#475569' : ((fr.afterScore || 0) >= 80 ? '#166534' : (fr.afterScore || 0) >= 50 ? '#92400e' : '#991b1b');
     const _scoreBlock = `
-      <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Content Audit Score <span style="font-size:12px;font-weight:600;color:#64748b">(HTML reconstruction — not the tagged-PDF bytes)</span></h2>
-      <p style="font-size:11px;color:#64748b;margin:0 0 8px;font-style:italic">This score measures the remediated HTML/text content (AI rubric + axe-core run on a reconstruction). It is NOT a PDF/UA conformance verdict for the tagged PDF you export — see the PDF/UA Validation section for that.</p>
+      <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Content Audit Score <span style="font-size:12px;font-weight:600;color:#475569">(HTML reconstruction — not the tagged-PDF bytes)</span></h2>
+      <p style="font-size:11px;color:#475569;margin:0 0 8px;font-style:italic">This score measures the remediated HTML/text content (AI rubric + axe-core run on a reconstruction). It is NOT a PDF/UA conformance verdict for the tagged PDF you export — see the PDF/UA Validation section for that.</p>
       <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center">
         ${fr.beforeScore != null ? `<div style="flex:0 0 auto;text-align:center;padding:12px 20px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0">
           <div style="font-size:24px;font-weight:700;color:#475569">${fr.beforeScore}</div>
@@ -726,7 +729,7 @@ tr { page-break-inside: avoid; }
           <div style="font-size:11px;color:#475569;font-weight:600;text-transform:uppercase">${_frIncomplete ? 'Post-Remediation (pending final AI)' : 'Post-Remediation'}</div>
           ${_frIncomplete && _frEstimate !== null ? `<div style="font-size:12px;color:#92400e;font-weight:700;margin-top:4px">Estimated minimum: ${_frEstimate}/100</div>` : ''}
         </div>
-        ${fr.beforeScore != null && !_frIncomplete && fr.afterScore != null ? `<div style="font-size:14px;color:${(fr.afterScore - fr.beforeScore) >= 0 ? '#16a34a' : '#dc2626'};font-weight:700">${(fr.afterScore - fr.beforeScore) >= 0 ? '+' : ''}${fr.afterScore - fr.beforeScore} points</div>` : ''}
+        ${fr.beforeScore != null && !_frIncomplete && fr.afterScore != null ? `<div style="font-size:14px;color:${(fr.afterScore - fr.beforeScore) >= 0 ? '#166534' : '#991b1b'};font-weight:700">${(fr.afterScore - fr.beforeScore) >= 0 ? '+' : ''}${fr.afterScore - fr.beforeScore} points</div>` : ''}
       </div>
       ${_frIncomplete ? `<p style="font-size:12px;color:#92400e;margin:0;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px">Final AI semantic audit incomplete, so the post-remediation score is not verified. Automated/structural checks scored ${detAfter ?? 'n/a'}${_frEstimate !== null ? `; estimated minimum from the last successful AI audit plus current automated checks is <strong>${_frEstimate}/100</strong>` : ''}. Complete the final audit for a verified score.</p>` : (blendOk ? `<p style="font-size:12px;color:#475569;margin:0">Headline is the <strong>weakest-layer score</strong> — the LOWER (more conservative) of the AI rubric (${aiOnly}) and the deterministic engine (axe-core / IBM Equal Access, ${axeOnly}). The weakest layer governs, so neither engine's high score can mask the other's low one.</p>` : '<p style="font-size:12px;color:#475569;margin:0">Score derived from the AI rubric only (the deterministic engine did not return a score for these bytes).</p>')}
     `;
@@ -750,14 +753,14 @@ tr { page-break-inside: avoid; }
       }
       const _vfr = _vera.failedRules || [];
       const _ok = _vera.compliant === true;
-      const _color = _ok ? '#16a34a' : '#dc2626';
+      const _color = _ok ? '#166534' : '#991b1b';
       const _bg = _ok ? '#dcfce7' : '#fee2e2';
       const _label = _ok ? '✓ No failures in veraPDF automated checks' : ('✕ ' + _vfr.length + ' rule' + (_vfr.length === 1 ? '' : 's') + ' failed');
-      const _rows = _vfr.map(f => '<tr><td style="padding:6px 10px;border:1px solid #e2e8f0;color:#dc2626;font-weight:700;white-space:nowrap">§' + _esc(f.clause) + ' t' + _esc(f.testNumber) + '</td><td style="padding:6px 10px;border:1px solid #e2e8f0">' + _esc(f.message) + (f.count > 1 ? ' <span style="color:#64748b">×' + f.count + '</span>' : '') + '</td></tr>').join('');
+      const _rows = _vfr.map(f => '<tr><td style="padding:6px 10px;border:1px solid #e2e8f0;color:#991b1b;font-weight:700;white-space:nowrap">§' + _esc(f.clause) + ' t' + _esc(f.testNumber) + '</td><td style="padding:6px 10px;border:1px solid #e2e8f0">' + _esc(f.message) + (f.count > 1 ? ' <span style="color:#475569">×' + f.count + '</span>' : '') + '</td></tr>').join('');
       return _h +
-        '<p style="font-size:12px;color:#64748b;margin:0 0 10px;font-style:italic">Result on the exported bytes from the open-source reference validator (veraPDF). It covers the machine-checkable PDF/UA-1 rules only; some PDF/UA requirements (alt-text quality, reading order, meaningful tags) can only be checked by a person. Independent of the content audit above — a high content score does not imply PDF/UA conformance. Not a certification of conformance.</p>' +
+        '<p style="font-size:12px;color:#475569;margin:0 0 10px;font-style:italic">Result on the exported bytes from the open-source reference validator (veraPDF). It covers the machine-checkable PDF/UA-1 rules only; some PDF/UA requirements (alt-text quality, reading order, meaningful tags) can only be checked by a person. Independent of the content audit above — a high content score does not imply PDF/UA conformance. Not a certification of conformance.</p>' +
         '<div style="margin:0 0 12px;padding:10px 16px;background:' + _bg + ';border:1px solid ' + _color + ';border-radius:6px;display:inline-block"><strong style="color:' + _color + ';font-size:14px">' + _label + '</strong></div>' +
-        (_rows ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px"><tbody>' + _rows + '</tbody></table>' : '');
+        (_rows ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px"><thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Clause</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Rule / Message</th></tr></thead><tbody>' + _rows + '</tbody></table>' : '');
     })();
 
     // Issue resolution block
@@ -807,32 +810,46 @@ tr { page-break-inside: avoid; }
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Accessibility Report — ${fileName}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta name="referrer" content="no-referrer">
+<title>Accessibility Report — ${fileName}</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; line-height: 1.6; }
+  :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; background: #ffffff; line-height: 1.6; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #1e3a5f; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; z-index: 100; }
+  .skip-link:focus { left: 12px; top: 12px; }
   h1 { font-size: 26px; margin: 0 0 4px; color: #0f172a; }
   h2 { font-size: 18px; margin-top: 28px; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
   .header { border-bottom: 3px solid #2563eb; padding-bottom: 16px; margin-bottom: 24px; }
-  .meta { font-size: 12px; color: #64748b; margin-top: 6px; }
+  .meta { font-size: 12px; color: #475569; margin-top: 6px; }
   .summary-card { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 2px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
   .summary-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
   .headline { font-size: 32px; font-weight: 900; line-height: 1.1; }
-  .headline-sub { font-size: 14px; color: #64748b; font-weight: 600; }
+  .headline-sub { font-size: 14px; color: #475569; font-weight: 600; }
   .stat-pill { display: inline-block; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 700; }
-  .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; }
+  .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #475569; }
+  thead { display: table-header-group; }
   details summary { outline: 2px solid transparent; outline-offset: 2px; }
   details summary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
-  a { color: #2563eb; }
+  a { color: #1d4ed8; }
   @media print {
     body { max-width: none; padding: 0.5in; }
     details { page-break-inside: avoid; }
-    table { page-break-inside: avoid; }
+    table { page-break-inside: auto; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+  }
+  @media (forced-colors: active) {
+    .summary-card, .stat-pill { border: 2px solid CanvasText; }
+    th, td { border: 1px solid CanvasText; }
+    a { text-decoration: underline; }
   }
 </style>
 </head>
 <body>
-<main>
+<a href="#a11y-report-main" class="skip-link">Skip to report content</a>
+<main id="a11y-report-main" role="main">
   <header class="header">
     <h1>♿ Accessibility Check Report</h1>
     <div class="meta"><strong>Document:</strong> ${fileName}</div>
@@ -848,11 +865,11 @@ tr { page-break-inside: avoid; }
         <div class="headline-sub">${checkSum.conformancePct}% of automated self-check rules passed · ${checkSum.pass + checkSum.fail + checkSum.warn} rules checked · automated checks cannot confirm conformance</div>
       </div>
       <div style="flex:1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <span class="stat-pill" style="background:#dcfce7;color:#16a34a">✓ ${checkSum.pass} Passed</span>
-        ${checkSum.fail > 0 ? `<span class="stat-pill" style="background:#fee2e2;color:#dc2626">✕ ${checkSum.fail} Failed</span>` : ''}
-        ${checkSum.warn > 0 ? `<span class="stat-pill" style="background:#fef3c7;color:#d97706">⚠ ${checkSum.warn} Warnings</span>` : ''}
-        ${checkSum.manual > 0 ? `<span class="stat-pill" style="background:#ede9fe;color:#7c3aed">👁 ${checkSum.manual} Manual Check</span>` : ''}
-        ${checkSum.na > 0 ? `<span class="stat-pill" style="background:#f1f5f9;color:#64748b">— ${checkSum.na} N/A</span>` : ''}
+        <span class="stat-pill" style="background:#dcfce7;color:#166534">✓ ${checkSum.pass} Passed</span>
+        ${checkSum.fail > 0 ? `<span class="stat-pill" style="background:#fee2e2;color:#991b1b">✕ ${checkSum.fail} Failed</span>` : ''}
+        ${checkSum.warn > 0 ? `<span class="stat-pill" style="background:#fef3c7;color:#92400e">⚠ ${checkSum.warn} Warnings</span>` : ''}
+        ${checkSum.manual > 0 ? `<span class="stat-pill" style="background:#ede9fe;color:#5b21b6">👁 ${checkSum.manual} Manual Check</span>` : ''}
+        ${checkSum.na > 0 ? `<span class="stat-pill" style="background:#f1f5f9;color:#475569">— ${checkSum.na} N/A</span>` : ''}
       </div>
     </div>
   </div>
@@ -884,12 +901,12 @@ tr { page-break-inside: avoid; }
     const passN = (pev.summary && pev.summary.pass) || 0;
     const failN = (pev.summary && pev.summary.fail) || 0;
     const overall = (pev.summary && pev.summary.overall) || 'UNKNOWN';
-    const ovColor = overall === 'PASS' ? '#16a34a' : (failN <= 2 ? '#d97706' : '#dc2626');
+    const ovColor = overall === 'PASS' ? '#166534' : (failN <= 2 ? '#92400e' : '#991b1b');
     const ovBg = overall === 'PASS' ? '#dcfce7' : (failN <= 2 ? '#fef3c7' : '#fee2e2');
     const rows = c.map(ch => {
       const mark = ch.status === 'pass' ? '✓' : (ch.status === 'warn' ? '⚠' : '✗');
-      const color = ch.status === 'pass' ? '#16a34a' : (ch.status === 'warn' ? '#d97706' : '#dc2626');
-      return `<tr><td style="padding:6px 10px;border:1px solid #e2e8f0;color:${color};font-weight:700;width:24px;text-align:center">${mark}</td><td style="padding:6px 10px;border:1px solid #e2e8f0">${_esc(ch.rule)}</td><td style="padding:6px 10px;border:1px solid #e2e8f0;font-size:11px;color:#64748b">${_esc(ch.detail || '')}</td></tr>`;
+      const color = ch.status === 'pass' ? '#166534' : (ch.status === 'warn' ? '#92400e' : '#991b1b');
+      return `<tr><td style="padding:6px 10px;border:1px solid #e2e8f0;color:${color};font-weight:700;width:24px;text-align:center">${mark}</td><td style="padding:6px 10px;border:1px solid #e2e8f0">${_esc(ch.rule)}</td><td style="padding:6px 10px;border:1px solid #e2e8f0;font-size:11px;color:#475569">${_esc(ch.detail || '')}</td></tr>`;
     }).join('');
     return `
   <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Independent Self-Check (Re-parsed Output Bytes)</h2>
@@ -899,9 +916,10 @@ tr { page-break-inside: avoid; }
   </p>
   <div style="margin:12px 0;padding:10px 16px;background:${ovBg};border:1px solid ${ovColor};border-radius:6px;display:inline-block">
     <strong style="color:${ovColor};font-size:13px">${overall}</strong>
-    <span style="color:#64748b;font-size:12px;margin-left:8px">${passN} pass · ${failN} fail · ${pev.byteLength || 0} bytes · ${pev.pageCount || 0} page(s)</span>
+    <span style="color:#475569;font-size:12px;margin-left:8px">${passN} pass · ${failN} fail · ${pev.byteLength || 0} bytes · ${pev.pageCount || 0} page(s)</span>
   </div>
   <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">
+    <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:center;padding:6px 10px;border:1px solid #cbd5e1;width:54px">Status</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Check</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Detail</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
   })()}
@@ -1402,12 +1420,22 @@ tr { page-break-inside: avoid; }
       for (const table of tables) {
         const trs = _directRows(table);
         if (trs.length === 0) continue;
-        // Pass 1a: full-TH first row → scope=col (column-header row pattern).
+        // Pass 1a: unscoped <th> in direct <thead> rows or trs[0] → scope=col
+        // (covers multi-row <thead> headers and mixed corner-<td>/<th> top rows).
+        const directTheadRows = Array.from(table.querySelectorAll('thead > tr')).filter((tr) => tr.closest && tr.closest('table') === table);
+        for (const htr of directTheadRows) {
+          for (const cell of Array.from(htr.children)) {
+            if (cell.tagName && cell.tagName.toLowerCase() === 'th' && !cell.getAttribute('scope')) {
+              cell.setAttribute('scope', 'col');
+            }
+          }
+        }
         if (trs[0]) {
           const firstRowCells = Array.from(trs[0].children);
-          const allThs = firstRowCells.length > 0 && firstRowCells.every(c => c.tagName && c.tagName.toLowerCase() === 'th');
-          if (allThs) {
-            for (const th of firstRowCells) {
+          const firstRowThs = firstRowCells.filter(c => c.tagName && c.tagName.toLowerCase() === 'th');
+          const allThs = firstRowCells.length > 0 && firstRowThs.length === firstRowCells.length;
+          if (allThs || firstRowThs.length >= 2) {
+            for (const th of firstRowThs) {
               if (!th.getAttribute('scope')) th.setAttribute('scope', 'col');
             }
           }
@@ -1675,6 +1703,12 @@ tr { page-break-inside: avoid; }
         let pdfRole = TAG_TO_PDF_ROLE[tag];
         if (!pdfRole && tag === 'pre') pdfRole = 'Code';
         if (!pdfRole && tag === 'math') pdfRole = 'Formula';
+        if (!pdfRole && tag === 'svg') {
+          const _svgNested = !!(el.parentNode && el.parentNode.closest && el.parentNode.closest('svg'));
+          const _svgDeco = el.getAttribute('aria-hidden') === 'true' || el.getAttribute('role') === 'presentation' || el.getAttribute('role') === 'none';
+          const _svgHasLabel = !!((el.getAttribute('aria-label') || '').trim() || (el.querySelector && el.querySelector('title') && (el.querySelector('title').textContent || '').trim()) || el.getAttribute('role') === 'img');
+          if (!_svgNested && !_svgDeco && _svgHasLabel) pdfRole = 'Figure';
+        }
         // Footnote / reference semantics (2026-06-13): note list-items and DPUB-ARIA footnotes get
         // the PDF/UA 'Note' standard structure type (ISO 32000 §14.8.4) so screen readers announce
         // them as footnotes, not generic list items.
@@ -1701,7 +1735,7 @@ tr { page-break-inside: avoid; }
         // image (both tags map to Figure) — skip the wrapper; the img itself
         // (and its alt) is the leaf. A <figure> WITHOUT an img (e.g. a styled
         // text callout) still becomes its own Figure.
-        if (tag === 'figure' && el.querySelector('img')) continue;
+        if (tag === 'figure' && el.querySelector('img, svg[role="img"], svg[aria-label]')) continue;
         // Inline <a> (2026-06-12): a flat Link leaf duplicates its parent
         // paragraph's text and can NEVER be content-linked (one MCID maps to
         // one StructElem; the anchor text lives inside the paragraph's line)
@@ -1837,9 +1871,25 @@ tr { page-break-inside: avoid; }
           } catch (_) {}
           return (mathEl.textContent || '').replace(/\s+/g, ' ').trim();
         };
+        const _resolveSvgAlt = (svgEl) => {
+          const aria = (svgEl.getAttribute && (svgEl.getAttribute('aria-label') || '').trim()) || '';
+          if (aria) return aria;
+          try {
+            const titleEl = svgEl.querySelector && svgEl.querySelector('title');
+            const titleTxt = titleEl ? (titleEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            if (titleTxt) return titleTxt;
+            const fig = svgEl.closest && svgEl.closest('figure');
+            const cap = fig && fig.querySelector && fig.querySelector('figcaption');
+            if (cap && cap.getAttribute('aria-hidden') !== 'true') {
+              const capTxt = (cap.textContent || '').replace(/\s+/g, ' ').trim();
+              if (capTxt) return capTxt;
+            }
+          } catch (_) {}
+          return '';
+        };
         const _urlMeta = (() => {
           try {
-            if (!el || !el.querySelectorAll || tag === 'img' || tag === 'math') return null;
+            if (!el || !el.querySelectorAll || tag === 'img' || tag === 'math' || tag === 'svg') return null;
             const anchors = Array.from(el.querySelectorAll('a[href]')).filter((a) => /^(?:https?:\/\/|mailto:)/i.test((a.getAttribute('href') || '').trim()));
             if (!anchors.length) return null;
             const linkHrefs = [];
@@ -1877,15 +1927,15 @@ tr { page-break-inside: avoid; }
           text: (pdfRole === 'Note' && el.querySelector && el.querySelector('.allo-fn-back'))
             ? _leafText(el).replace(/\s*↩\s*$/u, '').trim()
             : _leafText(el).trim(),
-          alt: tag === 'img' ? _resolveImgAlt(el) : (tag === 'math' ? _resolveMathAlt(el) : null),
+          alt: tag === 'img' ? _resolveImgAlt(el) : (tag === 'math' ? _resolveMathAlt(el) : (tag === 'svg' ? _resolveSvgAlt(el) : null)),
           isMathElement: tag === 'math',
           crop: tag === 'img' ? _alloFigureCrop(el) : null,
-          isDecorative: tag === 'img' && (
+          isDecorative: (tag === 'img' || tag === 'svg') && (
             el.getAttribute('role') === 'presentation'
             || el.getAttribute('role') === 'none'
             || el.getAttribute('aria-hidden') === 'true'
             || el.getAttribute('data-allo-kind') === 'decorative'
-            || (el.hasAttribute('alt') && el.getAttribute('alt') === '' && el.getAttribute('data-allo-kind') !== 'equation')
+            || (tag === 'img' && el.hasAttribute('alt') && el.getAttribute('alt') === '' && el.getAttribute('data-allo-kind') !== 'equation')
           ),
           level: HEADING_LEVEL[tag] || 0,
           // Stage 5: capture scope on TH cells so we can emit /Scope on the
@@ -1924,6 +1974,10 @@ tr { page-break-inside: avoid; }
           urlRestoredText: _urlMeta ? _urlMeta.urlRestoredText : '',
         });
       }
+      const _validBcp47 = (v) => {
+        const s = String(v || '').trim();
+        return /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(s) ? s : '';
+      };
       // Build a leaf StructElem (not a Sect) and register it. The parentRef
       // is the immediate parent — Sect or the StructTreeRoot.
       const buildLeaf = (item, parentRef) => {
@@ -1937,7 +1991,8 @@ tr { page-break-inside: avoid; }
           const lblText = item.isOrdered ? (item.liIndex + '.') : '•';
           const lblD = { Type: PDFName.of('StructElem'), S: PDFName.of('Lbl'), P: liRef, ActualText: PDFHexString.fromText(lblText) };
           const lBodyD = { Type: PDFName.of('StructElem'), S: PDFName.of('LBody'), P: liRef, ActualText: PDFHexString.fromText(item.text || '') };
-          if (item.lang) { lBodyD.Lang = PDFString.of(item.lang); }
+          const _liLang = _validBcp47(item.lang);
+          if (_liLang) { lBodyD.Lang = PDFString.of(_liLang); }
           const lblRef = item.noMarker ? null : context.register(context.obj(lblD));
           const lBodyRef = context.register(context.obj(lBodyD));
           context.assign(liRef, context.obj({ Type: PDFName.of('StructElem'), S: PDFName.of('LI'), P: parentRef, K: context.obj(lblRef ? [lblRef, lBodyRef] : [lBodyRef]) }));
@@ -2001,8 +2056,9 @@ tr { page-break-inside: avoid; }
         }
         // Stage 6a: /Lang overrides the document-level language for this
         // StructElem. SR readers use this to switch pronunciation voice
-        // on foreign-language passages.
-        if (item.lang) d.Lang = PDFString.of(item.lang);
+        // on foreign-language passages (validated against BCP-47).
+        const _itemLang = _validBcp47(item.lang);
+        if (_itemLang) d.Lang = PDFString.of(_itemLang);
         // Stage 5: emit /A << /O /Table /Scope /Column >> on TH StructElems.
         // PDF spec §14.8.5.7 puts /Scope inside the /A (attributes) dict with
         // owner /Table. Readers that honor this announce "column header" /
@@ -2117,13 +2173,15 @@ tr { page-break-inside: avoid; }
         // /Lang, and TH /ID + IDTree entries buildLeaf emits for ordinary leaf cells.
         for (const c of containers.values()) {
           const d = { Type: PDFName.of('StructElem'), S: PDFName.of(c.role), P: c.pRef, K: context.obj(c.kids) };
-          if (c.lang && !c.cellMeta) d.Lang = PDFString.of(c.lang);
+          const _cLang = _validBcp47(c.lang);
+          if (_cLang && !c.cellMeta) d.Lang = PDFString.of(_cLang);
           if (c.role === 'L' && c.listNumbering) {
             d.A = context.obj({ O: PDFName.of('List'), ListNumbering: PDFName.of(c.listNumbering) });
           }
           const m = c.cellMeta;
           if (m) {
-            if (m.lang) d.Lang = PDFString.of(m.lang);
+            const _mLang = _validBcp47(m.lang);
+            if (_mLang) d.Lang = PDFString.of(_mLang);
             const attrDict = { O: PDFName.of('Table') };
             let attrDirty = false;
             if (c.role === 'TH' && m.scope) {
@@ -6168,10 +6226,19 @@ tr { page-break-inside: avoid; }
       // Filter outline items down to headings only and build a tree by
       // level. Stack-based — pop lower-or-equal levels off the stack
       // when a new heading comes in, then push.
+      const _prunedHeadingSet = new Set(
+        (Array.isArray(_prunedSyntheticHeadings) ? _prunedSyntheticHeadings : [])
+          .map((r) => String((r && r.text) || '').toLowerCase().replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+      );
       const headingItems = [];
-      if (Array.isArray(_outlineItems)) {
+      if (Array.isArray(_outlineItems) && !_noPrintedHeadings) {
         for (const it of _outlineItems) {
-          if (it.level >= 1 && it.level <= 6 && it.text) headingItems.push(it);
+          if (it.level >= 1 && it.level <= 6 && it.text) {
+            const _normH = String(it.text).toLowerCase().replace(/\s+/g, ' ').trim();
+            if (_prunedHeadingSet.has(_normH)) continue;
+            headingItems.push(it);
+          }
         }
       }
       if (headingItems.length > 0 && pages.length > 0) {
@@ -6179,13 +6246,8 @@ tr { page-break-inside: avoid; }
         const firstPageRef = pages[0].ref;
         // ── Per-heading page mapping ──
         // Reuse pdfjsDocForTagging (already loaded earlier in this function
-        // for content-stream tagging). For each page, concatenate all
-        // pdf.js text items into a normalized blob, then for each heading,
-        // find the first page whose blob contains the heading text. This
-        // makes bookmarks actually navigate — clicking "Chapter 3" lands
-        // on the chapter, not on page 1. Fully best-effort: any failure
-        // falls through to firstPageRef so bookmarks still work, just
-        // generically.
+        // for content-stream tagging), and fall back to per-page OCR text on
+        // scanned PDFs so bookmarks navigate to real pages instead of page 1.
         const pageTexts = new Array(pages.length).fill('');
         try {
           if (pdfjsDocForTagging) {
@@ -6200,17 +6262,36 @@ tr { page-break-inside: avoid; }
         } catch (textErr) {
           try { warnLog('[createTaggedPdf] per-page text extract failed (non-fatal): ' + (textErr && textErr.message)); } catch(_) {}
         }
-        // (pdf.js worker doc is freed by the unconditional backstop just after this outline try/catch —
-        // its last use is the per-heading page mapping below. Freeing it ONLY here leaked it on the
-        // no-headings path; the backstop covers every path. See after the catch.)
+        if (isScanned && _ocrMapPresent) {
+          for (let _p = 0; _p < pages.length; _p++) {
+            if (!pageTexts[_p] || !pageTexts[_p].trim()) {
+              const _ocrTxt = _ocrPageText(_ocrEntryFor(_p));
+              if (_ocrTxt) pageTexts[_p] = _ocrTxt.toLowerCase().replace(/\s+/g, ' ');
+            }
+          }
+        }
+        // Monotonic cursor prevents a Page-1 Table of Contents from hijacking
+        // later chapter headings back to Page 1 while still allowing fallback.
+        let _bookmarkCursor = 0;
         const _findPageForHeading = (text) => {
           if (!text) return -1;
-          // Normalize the same way the page text was: lowercase, collapsed
-          // whitespace. Take the first 60 chars so we tolerate small
-          // discrepancies (trailing colons, trademark glyphs, etc.).
           const needle = text.toLowerCase().replace(/\s+/g, ' ').trim().substring(0, 60);
           if (needle.length < 3) return -1;
-          for (let _p = 0; _p < pageTexts.length; _p++) {
+          for (let _p = _bookmarkCursor; _p < pageTexts.length; _p++) {
+            if (pageTexts[_p] && pageTexts[_p].indexOf(needle) !== -1) {
+              if (_p === 0 && _bookmarkCursor === 0 && pageTexts.length > 1) {
+                for (let _later = 1; _later < pageTexts.length; _later++) {
+                  if (pageTexts[_later] && pageTexts[_later].indexOf(needle) !== -1) {
+                    _bookmarkCursor = _later;
+                    return _later;
+                  }
+                }
+              }
+              _bookmarkCursor = _p;
+              return _p;
+            }
+          }
+          for (let _p = 0; _p < _bookmarkCursor; _p++) {
             if (pageTexts[_p] && pageTexts[_p].indexOf(needle) !== -1) return _p;
           }
           return -1;
@@ -6691,7 +6772,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
           _xmpStamped
             ? (_uaDeclared
                 ? 'XMP metadata stream attached with pdfuaid:part 1 (evidence-based: 0 semantic leaves without content linkage after unify/re-pointing)'
-                : 'XMP attached WITHOUT the pdfuaid:part marker — declaration deliberately withheld: ' + _orphanedLeafCountAtStamp + ' of ' + _reachableLeafCountAtStamp + ' semantic leaf(s) remain without content linkage (' + (_orphanRolesAtStamp.join(', ') || 'roles n/a') + '), so a PDF/UA-1 claim would be refuted by validators. Tags, language, title, and metadata still ship.')
+                : 'XMP attached WITHOUT the pdfuaid:part marker — declaration deliberately withheld: ' + (_uaWithheldReason || (_orphanedLeafCountAtStamp + ' of ' + _reachableLeafCountAtStamp + ' semantic leaf(s) remain without content linkage (' + (_orphanRolesAtStamp.join(', ') || 'roles n/a') + ')')) + ', so a PDF/UA-1 claim would be refuted by validators. Tags, language, title, and metadata still ship.')
             : (meta ? 'A /Metadata stream exists but the PDF/UA-1 marker was NOT written this run — validators will not see pdfuaid:part 1'
                     : 'No XMP metadata stream — PDF/UA conformance not declared'));
       } catch (_) { _addCheck('Document', 'PDF/UA-1 declared (XMP)', 'fail', 'Could not read /Metadata'); }
@@ -7300,7 +7381,24 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     }
     if (!sanitizedHtml) return;
     const printWindow = window.open('', '_blank'); if (printWindow) { try { printWindow.opener = null; } catch (_) {} }
-    if (!printWindow) { addToast(t('toasts.pop_up_blocked_allow_pop_2'), 'error'); return; }
+    if (!printWindow) {
+      try {
+        const _safeStem = String(filename || 'accessible_document').replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'accessible_document';
+        const _blob = new Blob([sanitizedHtml], { type: 'text/html;charset=utf-8' });
+        const _url = URL.createObjectURL(_blob);
+        const _a = document.createElement('a');
+        _a.href = _url;
+        _a.download = _safeStem + '_accessible.html';
+        document.body.appendChild(_a);
+        _a.click();
+        document.body.removeChild(_a);
+        setTimeout(() => { try { URL.revokeObjectURL(_url); } catch (_) {} }, 1500);
+        if (typeof addToast === 'function') addToast('Pop-up blocked — downloaded printable accessible HTML instead.', 'info');
+      } catch (_) {
+        if (typeof addToast === 'function') addToast(t('toasts.pop_up_blocked_allow_pop_2'), 'error');
+      }
+      return;
+    }
     try {
       printWindow.document.open();
       printWindow.document.write(sanitizedHtml);
@@ -7327,22 +7425,30 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     // carry document structure into printed PDFs; Firefox/Safari generally do not) and
     // either way it is not AlloFlow's verified tagged output — the in-app tagged-PDF
     // download is. Say what this path actually is: a print-style copy.
-    printBanner.innerHTML = `<div role="status" aria-live="polite" aria-atomic="true" aria-label="Accessible document ready. Use Control P or Command P, then Save as PDF, for a print-style copy. For the tagged PDF, use AlloFlow's Download Tagged PDF button, and check its report before sharing." style="background:#2563eb;color:white;padding:12px 20px;font-family:system-ui;display:flex;align-items:center;justify-content:between;gap:12px;position:sticky;top:0;z-index:9999">
+    printBanner.innerHTML = `<div role="status" aria-live="polite" aria-atomic="true" aria-label="Accessible document ready. Use Control P or Command P, then Save as PDF, for a print-style copy. For the tagged PDF, use AlloFlow's Download Tagged PDF button, and check its report before sharing." style="background:#2563eb;color:white;padding:12px 20px;font-family:system-ui;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:9999">
       <span style="font-weight:bold"><span aria-hidden="true">♿ </span>Accessible Document Ready</span>
-      <span style="font-size:13px;opacity:0.9">Use <strong>Ctrl+P</strong> (or ⌘+P on Mac) → <strong>Save as PDF</strong> for a print-style copy · tag preservation depends on your browser — AlloFlow's <strong>Download Tagged PDF</strong> gives you the tagged copy; check its report before sharing</span>
-      <button type="button" onclick="document.getElementById('print-banner').remove();window.print()" aria-label="Save as PDF" style="margin-left:auto;background:white;color:#2563eb;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px"><span aria-hidden="true">📥 </span>Save as PDF</button>
-      <button type="button" onclick="document.getElementById('print-banner').remove()" aria-label="Dismiss this banner" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.3);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px"><span aria-hidden="true">✕</span></button>
+      <span style="font-size:13px;opacity:0.95">Use <strong>Ctrl+P</strong> (or ⌘+P on Mac) → <strong>Save as PDF</strong> for a print-style copy · tag preservation depends on your browser — AlloFlow's <strong>Download Tagged PDF</strong> gives you the tagged copy; check its report before sharing</span>
+      <button type="button" id="allo-print-save-btn" aria-label="Save as PDF" style="margin-inline-start:auto;background:white;color:#1d4ed8;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px"><span aria-hidden="true">📥 </span>Save as PDF</button>
+      <button type="button" id="allo-print-dismiss-btn" aria-label="Dismiss this banner" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.45);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px"><span aria-hidden="true">✕</span></button>
     </div>`;
     printWindow.document.body.insertBefore(printBanner, printWindow.document.body.firstChild);
+    try {
+      const _saveBtn = printWindow.document.getElementById('allo-print-save-btn');
+      if (_saveBtn) _saveBtn.addEventListener('click', () => { try { printBanner.remove(); printWindow.print(); } catch (_) {} });
+      const _dismissBtn = printWindow.document.getElementById('allo-print-dismiss-btn');
+      if (_dismissBtn) _dismissBtn.addEventListener('click', () => { try { printBanner.remove(); } catch (_) {} });
+    } catch (_) {}
     // Add print CSS: hide the banner + LOGICAL TEXT DISTRIBUTION across pages
     // (user request 2026-06-10). Headings never strand at a page bottom,
-    // figures/tables/list items never split mid-element, and orphan/widow
-    // control keeps at least 3 lines of a paragraph together at page breaks.
+    // figures/list items/rows never split mid-element, multi-page tables flow
+    // with repeated headers, and orphan/widow control keeps 3 lines together.
     const printStyle = printWindow.document.createElement('style');
-    printStyle.textContent = '@media print {'
+    printStyle.textContent = ':root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }'
+      + ' @media print {'
       + ' #print-banner { display: none !important; }'
       + ' h1, h2, h3, h4, h5, h6 { break-after: avoid-page; page-break-after: avoid; break-inside: avoid; page-break-inside: avoid; }'
-      + ' figure, table, img, blockquote, li, tr { break-inside: avoid-page; page-break-inside: avoid; }'
+      + ' table { break-inside: auto; page-break-inside: auto; } thead { display: table-header-group; }'
+      + ' figure, img, blockquote, li, tr { break-inside: avoid-page; page-break-inside: avoid; }'
       + ' p { orphans: 3; widows: 3; }'
       + ' h1 { break-before: auto; }'
       + '}';
@@ -9167,9 +9273,17 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     // and whitespace to one canonical form, so plain substring containment is the right test — it
     // also rejects truncated fragments contained in a longer existing sentence. A 10-char floor
     // avoids trivial matches.
+    const _isCjkText = (s) => /[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(String(s || ''));
     const _exactlyPresentInDoc = (sentence) => {
       const _n = normalize(sentence);
-      return !!(_n && _n.length >= 10 && fullDocText.indexOf(_n) !== -1);
+      const minLen = _isCjkText(_n) ? 4 : 10;
+      return !!(_n && _n.length >= minLen && fullDocText.indexOf(_n) !== -1);
+    };
+    const _tokenPresentInDoc = (w) => {
+      const _wc = String(w || '').normalize('NFKC').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      if (!_wc) return false;
+      if (_isCjkText(_wc)) return fullDocText.indexOf(_wc) !== -1;
+      return new RegExp('(?<![\\p{L}\\p{N}])' + escapeRe(_wc) + '(?![\\p{L}\\p{N}])', 'iu').test(fullDocText);
     };
     const restored = [];
     const usedSentenceIndices = new Set();
@@ -9256,10 +9370,10 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
         // Even without an anchor, check whole-doc presence before treating as orphan —
         // the sentence may already be in the References section (common) or elsewhere in
         // the body, and dumping it into the end-of-doc preserved section would duplicate.
-        const orphanContentWords = normalize(targetSentence).split(' ').filter(w => w.length >= 5).slice(0, 8);
+        const orphanContentWords = normalize(targetSentence).split(' ').filter(w => w.length >= (_isCjkText(w) ? 2 : 5)).slice(0, 8);
         if (orphanContentWords.length >= 3) {
           let docMatched = 0;
-          orphanContentWords.forEach(w => { const _wc = String(w).replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, ''); if (_wc && new RegExp('\\b' + escapeRe(_wc) + '\\b', 'i').test(fullDocText)) docMatched++; }); // L3: word-boundary, not substring ("states" is not "statements")
+          orphanContentWords.forEach(w => { if (_tokenPresentInDoc(w)) docMatched++; }); // Unicode-safe word boundary
           if (docMatched / orphanContentWords.length >= 0.8) {
             usedSentenceIndices.add(sentIdx);
             restored.push({ word: m.word, sentence: targetSentence, anchorScore: 0, alreadyPresent: true, matchedVia: 'whole-doc-orphan' });
@@ -9286,10 +9400,10 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
         restored.push({ word: m.word, sentence: targetSentence, anchorScore: Math.round(bestScore * 100) / 100, alreadyPresent: true, matchedVia: 'whole-doc-exact' });
         continue;
       }
-      const targetContentWords = normalize(targetSentence).split(' ').filter(w => w.length >= 5).slice(0, 8);
+      const targetContentWords = normalize(targetSentence).split(' ').filter(w => w.length >= (_isCjkText(w) ? 2 : 5)).slice(0, 8);
       if (targetContentWords.length >= 3) {
         let docMatched = 0;
-        targetContentWords.forEach(w => { const _wc = String(w).replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, ''); if (_wc && new RegExp('\\b' + escapeRe(_wc) + '\\b', 'i').test(fullDocText)) docMatched++; }); // L3: word-boundary, not substring
+        targetContentWords.forEach(w => { if (_tokenPresentInDoc(w)) docMatched++; }); // Unicode-safe word boundary
         if (docMatched / targetContentWords.length >= 0.8) {
           usedSentenceIndices.add(sentIdx);
           restored.push({ word: m.word, sentence: targetSentence, anchorScore: Math.round(bestScore * 100) / 100, alreadyPresent: true, matchedVia: 'whole-doc' });

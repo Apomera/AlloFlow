@@ -41,13 +41,47 @@
   without needing a bridge of its own.
 -->
 <style>
-  :root { --bg:#0f172a; --panel:#1e293b; --line:#334155; --text:#e2e8f0; --dim:#94a3b8; --accent:#6366f1; --accent2:#4f46e5; color-scheme: dark; }
+  :root { --bg:#0f172a; --panel:#1e293b; --aibar:#172033; --line:#334155; --control-line:#64748b; --text:#e2e8f0; --dim:#cbd5e1; --accent:#6366f1; --accent2:#4f46e5; --ailabel:#a5b4fc; --focus:#a5b4fc; --btn-fg:#ffffff; color-scheme: dark; }
+  :root[data-theme="light"], :root[data-reading-theme="default"] {
+    --bg:#f8fafc; --panel:#ffffff; --aibar:#f1f5f9; --line:#cbd5e1; --control-line:#475569; --text:#0f172a; --dim:#334155;
+    --accent:#1d4ed8; --accent2:#4338ca; --ailabel:#3730a3; --focus:#1d4ed8; --btn-fg:#ffffff; color-scheme: light;
+  }
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    --bg:#fdf6ec; --panel:#fffaf5; --aibar:#f7ebd9; --line:#d4b895; --control-line:#9a7449; --text:#432714; --dim:#5c381c;
+    --accent:#9a3412; --accent2:#7c2d12; --ailabel:#7c2d12; --focus:#9a3412; --btn-fg:#ffffff; color-scheme: light;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    --bg:#f4ecd8; --panel:#fffaf2; --aibar:#ebe0c6; --line:#c9b796; --control-line:#8c7350; --text:#2a1f13; --dim:#523d28;
+    --accent:#7c3f00; --accent2:#5c2d0c; --ailabel:#5c2d0c; --focus:#7c3f00; --btn-fg:#ffffff; color-scheme: light;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    --bg:#cfd5dc; --panel:#d7dbe0; --aibar:#c2c9d1; --line:#7a8694; --control-line:#475569; --text:#000000; --dim:#1e293b;
+    --accent:#1e3a8a; --accent2:#1e3a8a; --ailabel:#1e3a8a; --focus:#1e3a8a; --btn-fg:#ffffff; color-scheme: light;
+  }
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+    --bg:#0f172a; --panel:#1e293b; --aibar:#172033; --line:#334155; --control-line:#64748b; --text:#e2e8f0; --dim:#cbd5e1;
+    --accent:#6366f1; --accent2:#4f46e5; --ailabel:#a5b4fc; --focus:#a5b4fc; --btn-fg:#ffffff; color-scheme: dark;
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+    --bg:#000000; --panel:#000000; --aibar:#000000; --line:#fbbf24; --control-line:#fbbf24; --text:#ffffff; --dim:#ffffff;
+    --accent:#fbbf24; --accent2:#fbbf24; --ailabel:#ffff00; --focus:#ffff00; --btn-fg:#000000; color-scheme: dark;
+  }
+  :root[data-theme="contrast"] button.primary:hover, :root[data-reading-theme="highContrast"] button.primary:hover, html.theme-contrast button.primary:hover { background:#fde047; border-color:#fde047; color:#000000; }
+  :root[data-theme="contrast"] header, :root[data-reading-theme="highContrast"] header, html.theme-contrast header,
+  :root[data-theme="contrast"] .aibar, :root[data-reading-theme="highContrast"] .aibar, html.theme-contrast .aibar { border-bottom: 2px solid #fbbf24; }
+  :root[data-theme="contrast"] footer.privacy, :root[data-reading-theme="highContrast"] footer.privacy, html.theme-contrast footer.privacy { border-top: 2px solid #fbbf24; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+      --bg:#000000; --panel:#000000; --aibar:#000000; --line:#fbbf24; --control-line:#fbbf24; --text:#ffffff; --dim:#ffffff;
+      --accent:#fbbf24; --accent2:#fbbf24; --ailabel:#ffff00; --focus:#ffff00; --btn-fg:#000000;
+    }
+  }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
   .skip-link { position: fixed; left: 10px; top: -64px; z-index: 1000; padding: 10px 14px; border-radius: 8px; background: #fff; color: #0f172a; font-weight: 700; text-decoration: none; border: 2px solid #4f46e5; }
   .skip-link:focus { top: 10px; }
-  :focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #a5b4fc !important; outline-offset: 2px !important; }
+  :focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px !important; }
   :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } .skip-link { transition: none !important; } }
@@ -59,24 +93,24 @@
   .tpl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
   .tpl select { min-width: 0; max-width: 100%; }
   .tpl label { font-size: 11px; color: var(--dim); }
-  select, button.hdr { background: var(--bg); color: var(--text); border: 1px solid #64748b; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  select, button.hdr { background: var(--bg); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
   button.hdr:hover, select:hover { border-color: var(--accent); }
-  button.primary { background: var(--accent2); border-color: var(--accent2); color: #fff; font-weight: 700; }
-  button.primary:hover { background: #4338ca; border-color: #4338ca; }
+  button.primary { background: var(--accent2); border-color: var(--accent2); color: var(--btn-fg); font-weight: 700; }
+  button.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--btn-fg); }
   #excal { flex: 1 1 auto; min-height: 0; position: relative; }
   .loadmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 14px; text-align: center; padding: 24px; }
-  .privacy { padding: 5px 12px; background: var(--panel); border-top: 1px solid var(--line); font-size: 10.5px; color: #6b7aa8; flex: 0 0 auto; }
+  .privacy { padding: 5px 12px; background: var(--panel); border-top: 1px solid var(--line); font-size: 10.5px; color: var(--dim); flex: 0 0 auto; }
   /* Excalidraw renders light by default; give it a clean light ground below the dark chrome. */
   .excalidraw { --color-primary: #4f46e5; }
-  input.hdr { background: var(--bg); color: var(--text); border: 1px solid #64748b; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-family: inherit; }
+  input.hdr { background: var(--bg); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-family: inherit; }
   input.hdr::placeholder { color: var(--dim); }
-  input.hdr:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; border-color: var(--accent); }
+  input.hdr:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--accent); }
   .nameinput { max-width: 170px; }
   button.hdr:disabled { pointer-events: none; }
   button.hdr[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
   .flash { font-size: 11px; font-weight: 600; opacity: 0; transition: opacity .3s ease; white-space: nowrap; }
-  .aibar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 12px; background: #172033; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
-  .aibar .ailabel { font-size: 12px; font-weight: 700; color: #a5b4fc; white-space: nowrap; }
+  .aibar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 12px; background: var(--aibar); border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+  .aibar .ailabel { font-size: 12px; font-weight: 700; color: var(--ailabel); white-space: nowrap; }
   .aiinput { flex: 1 1 220px; min-width: 160px; max-width: 520px; }
   .aistatus { font-size: 11px; font-weight: 600; color: var(--dim); }
   .aibar button.hdr:disabled { opacity: 0.5; }
@@ -84,6 +118,14 @@
   select, button.hdr, input.hdr { min-height: 44px; font-size: 13px; }
   .tpl label, .aistatus, .flash { font-size: 12px; }
   .privacy { font-size: 12px; color: #94a3b8; }
+  :root[data-theme] .privacy, :root[data-reading-theme] .privacy, html.dark .privacy, html.theme-dark .privacy, html.theme-contrast .privacy { color: var(--dim); }
+  @media (prefers-contrast: more) { :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) .privacy { color: var(--dim); } }
+  @media print {
+    :root { color-scheme: light; }
+    body { background: #ffffff !important; color: #0f172a !important; }
+    .skip-link, header, .aibar, footer.privacy, .loadmsg { display: none !important; }
+    main, #excal { height: auto !important; min-height: 90vh; overflow: visible !important; }
+  }
 </style>
 </head>
 <body>
@@ -120,7 +162,7 @@
 </div>
 <main id="main" tabindex="-1"><div id="excal"><div class="loadmsg" id="loadmsg" role="status" aria-live="polite">Loading the whiteboard…</div></div></main>
 <footer class="privacy">Private by default: your drawing stays in this window. <strong>Export PNG</strong> and Excalidraw’s own Save (top-left, for an editable .excalidraw file or SVG) keep it on this device. <strong>Save to AlloFlow</strong> hands this drawing to your AlloFlow window so it joins your resource history — use that only when you want it saved there. <strong>AI assist</strong> sends your prompt (and, for image edits, the selected image) to Google’s Gemini through AlloFlow. <strong>Record drawing</strong> renders the diagram to an offscreen canvas on this device — it never captures your screen, so nothing else you have open can appear in the video.</footer>
-<script>(function(){function labelMenu(){var b=document.querySelector('#excal .main-menu-trigger');if(b&&!b.getAttribute('aria-label')&&!b.textContent.trim()){b.setAttribute('aria-label','Whiteboard menu');}}var root=document.getElementById('excal');if(root&&typeof MutationObserver==='function'){new MutationObserver(labelMenu).observe(root,{childList:true,subtree:true});labelMenu();}})();</script>
+<script>(function(){try{var _tp=new URLSearchParams(window.location.search);var _t=(_tp.get('theme')||_tp.get('readingTheme')||'').trim();if(/^(light|dark|contrast|highContrast|warm|sepia|dim)$/.test(_t)){var _dt=_t==='highContrast'?'contrast':_t;document.documentElement.setAttribute('data-theme',_dt);if(/^(warm|sepia|dim)$/.test(_dt))document.documentElement.setAttribute('data-reading-theme',_dt);else if(_t==='highContrast')document.documentElement.setAttribute('data-reading-theme','highContrast');}}catch(_){}function labelMenu(){var b=document.querySelector('#excal .main-menu-trigger');if(b&&!b.getAttribute('aria-label')&&!b.textContent.trim()){b.setAttribute('aria-label','Whiteboard menu');}}var root=document.getElementById('excal');if(root&&typeof MutationObserver==='function'){new MutationObserver(labelMenu).observe(root,{childList:true,subtree:true});labelMenu();}})();</script>
 
 <script>window.EXCALIDRAW_ASSET_PATH = "https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.17.6/dist/";</script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js" integrity="sha384-tMH8h3BGESGckSAVGZ82T9n90ztNXxvdwvdM6UoR56cYcf+0iGXBliJ29D+wZ/x8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -323,17 +365,21 @@
     if (!excalidrawAPI || typeof E.exportToBlob !== 'function') return;
     var els = excalidrawAPI.getSceneElements();
     if (!els || !els.length) { flash('Draw something first, or pick a template.', false); return; }
+    var nameEl = document.getElementById('nameInput');
+    var rawName = nameEl ? String(nameEl.value || '').trim().toLowerCase() : '';
+    var slug = rawName.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'alloflow-whiteboard';
     E.exportToBlob({
       elements: els, appState: excalidrawAPI.getAppState(), files: excalidrawAPI.getFiles(),
       mimeType: 'image/png', quality: 1, exportPadding: 16
     }).then(function (blob) {
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
-      a.href = url; a.download = 'alloflow-whiteboard.png';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
+      a.href = url; a.download = slug + '.png';
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000); }
+      flash('PNG exported \u2713', true);
       toOpener({ type: 'allocwb-export' });
-    }).catch(function (e) { console.warn('[Whiteboard] export failed', e); });
+    }).catch(function (e) { console.warn('[Whiteboard] export failed', e); flash('PNG export failed.', false); });
   }
 
   // Small inline status line in the header (also an aria-live region).
@@ -642,9 +688,13 @@
     try { ctx.drawImage(src, Math.round((REC_W - dw) / 2), Math.round((REC_H - dh) / 2), dw, dh); } catch (_) {}
   }
   function vttTime(s) {
-    s = Math.max(0, Number(s) || 0);
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + sec.toFixed(3).padStart(6, '0');
+    var totalMs = Math.max(0, Math.round((Number(s) || 0) * 1000));
+    var ms = totalMs % 1000;
+    var totalSec = Math.floor(totalMs / 1000);
+    var sec = totalSec % 60;
+    var m = Math.floor(totalSec / 60) % 60;
+    var h = Math.floor(totalSec / 3600);
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + '.' + String(ms).padStart(3, '0');
   }
   function buildVtt(cues) {
     var out = ['WEBVTT', ''];
@@ -820,7 +870,10 @@
       var stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
       var base = 'alloflow-diagram-' + stamp;
       downloadBlob(blob, base + '.webm');
-      if (cues.length) downloadBlob(new Blob([buildVtt(cues)], { type: 'text/vtt' }), base + '.vtt');
+      if (cues.length) {
+        var vttBlob = new Blob([buildVtt(cues)], { type: 'text/vtt;charset=utf-8' });
+        setTimeout(function () { try { downloadBlob(vttBlob, base + '.vtt'); } catch (_) {} }, 300);
+      }
       // Bonus looping GIF for slides / LMS posts, where a video often will not
       // autoplay or embed. Failure here must never lose the video the teacher
       // actually asked for, so it is strictly additive and swallows its errors.
@@ -830,7 +883,7 @@
         try {
           var gifBlob = window.AlloGif.encodeCanvasesToBlob(gifFrames, GIF_W, gifH, GIF_FPS);
           if (gifBlob && gifBlob.size) {
-            downloadBlob(gifBlob, base + '.gif');
+            setTimeout(function () { try { downloadBlob(gifBlob, base + '.gif'); } catch (_) {} }, 600);
             gifSaved = true;
             gifNote = ' Also saved a ' + GIF_SECONDS + 's looping GIF (' + Math.round(gifBlob.size / 1024) + ' KB)'
               + (totalSec > GIF_SECONDS + 0.5 ? ', time-lapsed from the full build' : '') + '.';

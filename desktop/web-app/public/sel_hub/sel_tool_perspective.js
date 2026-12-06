@@ -3118,12 +3118,21 @@ window.SelHub = window.SelHub || {
       var content = caseContent || scenContent || swapContent || storiesContent || exercisesContent || biasContent || emContent || hfContent || journalContent || guidedJContent || respondContent || coachContent || progressContent;
 
       var _pspBuildSummary = function() {
-        var hist = Array.isArray(d.history) ? d.history : [];
+        var hist = Array.isArray(d.practiceLog) ? d.practiceLog : (Array.isArray(d.history) ? d.history : []);
+        var caseNotes = (d.caseStudyNotes && typeof d.caseStudyNotes === 'object') ? d.caseStudyNotes : {};
+        var noteItems = Object.keys(caseNotes).map(function(k) {
+          var v = String(caseNotes[k] || '').trim();
+          return v ? (k + ': ' + v) : '';
+        }).filter(Boolean);
         var jEntries = Array.isArray(d.journalEntries) ? d.journalEntries : [];
         var lines = [
           'Perspective Taking Studio — Summary',
-          'Current tab: ' + activeTab + ' | Practice rounds: ' + hist.length + ' | Journal entries: ' + jEntries.length
+          'Current tab: ' + activeTab + ' | Practice rounds: ' + hist.length + ' | Case notes: ' + noteItems.length + ' | Journal entries: ' + jEntries.length + (d.emSaved ? ' | Empathy map saved' : '')
         ];
+        if (noteItems.length) {
+          lines.push('', 'CASE STUDY NOTES:');
+          noteItems.slice(-5).forEach(function(n) { lines.push('- ' + n); });
+        }
         if (jEntries.length) {
           lines.push('', 'RECENT REFLECTIONS:');
           jEntries.slice(-5).reverse().forEach(function(item) {

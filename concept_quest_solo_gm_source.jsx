@@ -208,7 +208,7 @@ function _cqGmAiUsable(fn) {
   return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked));
 }
 
-function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t, gmState, onChange, enabled, onEnabledChange, paused = false, hidden = false }) {
+function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t, gmState, onChange, enabled, onEnabledChange, onSafetyFlag, paused = false, hidden = false }) {
   // Narration uses the Assess view's light markdown (Concept Quest opens from it); plain text without it.
   const cqMd = window.AlloModules?.QuizView?.markdown || { inline: v => v == null ? '' : String(v), block: v => v == null ? '' : String(v), plain: v => v == null ? '' : String(v) };
   const helpers = ConceptQuestSoloGMHelpers;
@@ -240,6 +240,7 @@ function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t,
   const [failed, setFailed] = React.useState(false);
   const [intent, setIntent] = React.useState('investigate');
   const [draft, setDraft] = React.useState('');
+  const [safetyPauseMessage, setSafetyPauseMessage] = React.useState('');
   const requestRef = React.useRef({ id: 0, timer: null });
   const latestRef = React.useRef(null);
   const previousRef = React.useRef(current);
@@ -290,7 +291,53 @@ function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t,
   }, [ctx.scope, ctx.sceneKey, callGemini, aiEnabled, paused]);
   React.useEffect(() => { setDraft(''); retryRef.current = null; }, [ctx.scope]);
   const shown = current && current.sceneKey === ctx.sceneKey ? current : helpers.fallback(ctx, current, null, tr);
-  const send = action => { if (busy || !action?.text?.trim()) return; run({ intent: action.intent, text: action.text.trim().slice(0, helpers.LIMITS.input) }); setDraft(''); };
+  const checkSoloGmSafety = (rawText) => {
+    const clean = String(rawText || '').trim();
+    if (!clean || typeof window === 'undefined') return false;
+    let blocked = false;
+    let checkedBySelHub = false;
+    const flagFn = typeof onSafetyFlag === 'function' ? onSafetyFlag : null;
+    if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+      try {
+        const res = window.SelHub.safeRehearseCheck(clean, { toolId: 'concept_quest_solo_gm', onSafetyFlag: flagFn });
+        if (res && res.action) {
+          checkedBySelHub = true;
+          if (res.action === 'block' || res.action === 'crisis') blocked = true;
+        }
+      } catch (_) {}
+    }
+    if (!checkedBySelHub) {
+      const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
+      if (checker && typeof checker.check === 'function') {
+        try {
+          const flags = checker.check(clean);
+          const hit = Array.isArray(flags)
+            ? flags.find((f) => f && f.severity === 'critical')
+            : (flags && (flags.severity === 'critical' || flags.isUnsafe || flags.crisis) ? flags : null);
+          if (hit) {
+            blocked = true;
+            if (flagFn) {
+              try { flagFn({ tool: 'concept_quest_solo_gm', severity: 'critical', category: hit.category || 'safety', timestamp: Date.now() }); } catch (_) {}
+            }
+          }
+        } catch (_) {}
+      }
+    }
+    if (blocked) {
+      setSafetyPauseMessage('We paused the adventure guide here. Your wellbeing matters more than any game — please reach out to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).');
+      try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Concept Quest Solo', contentSnippet: clean }); } catch (_) {}
+      return true;
+    }
+    return false;
+  };
+  const send = action => {
+    if (busy || !action?.text?.trim()) return;
+    const trimmed = action.text.trim().slice(0, helpers.LIMITS.input);
+    if (checkSoloGmSafety(trimmed)) { setDraft(''); return; }
+    setSafetyPauseMessage('');
+    run({ intent: action.intent, text: trimmed });
+    setDraft('');
+  };
   const history = current?.history || [];
   const transcript = history.slice(0, current?.sceneKey === ctx.sceneKey && history[history.length - 1]?.role === 'gm' ? -1 : undefined);
   const controls = 'min-h-11 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
@@ -300,6 +347,7 @@ function ConceptQuestSoloGM({ quest, generatedContent, inputText, callGemini, t,
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-lg font-black text-indigo-950">{tr('solo_gm_title', 'Game master')}</h3><p className="mt-1 text-sm text-slate-600">{tr('solo_gm_intro', 'Investigate the scene, talk with your guide, or explain a lesson idea.')}</p></div><label className={`flex min-h-11 items-center gap-2 text-sm font-bold text-indigo-900 ${hasProvider ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}><input type="checkbox" checked={aiEnabled} disabled={!hasProvider} onChange={event => onEnabledChange?.(event.target.checked)} className="h-4 w-4 accent-indigo-700 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"/>{tr('solo_gm_ai_toggle', 'AI game master')}</label></div>
     {!hasProvider && <><p className="text-xs text-slate-600">{tr('solo_gm_no_provider', 'The adventure guide is available now. AI narration becomes available when your AI provider is connected.')}</p>{SetupNotice && !(typeof window !== 'undefined' && window.__alloStudentAiDisabled === true) && <SetupNotice t={t} kind="text" />}</>}
     {busy && <p role="status" className="text-sm text-indigo-800">{tr('solo_gm_thinking', 'Your game master is thinking. You can keep playing while the story catches up.')}</p>}
+    {safetyPauseMessage && <div role="alert" data-concept-quest-solo-gm-safety-pause="true" className="rounded-lg border-2 border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-950">{safetyPauseMessage}</div>}
     {failed && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"><p role="status">{tr('solo_gm_failed', 'AI narration is unavailable for this moment. Your adventure guide is ready and you can keep playing.')}</p><button type="button" disabled={busy} onClick={() => run(retryRef.current)} className={controls + ' mt-2 border border-amber-400 bg-white'}>{tr('solo_gm_retry', 'Retry AI narration')}</button></div>}
     <div data-gm-origin={current?.origin || 'scripted'} className="space-y-3"><div className="text-slate-800 leading-relaxed">{cqMd.block(shown.narrative)}</div>{shown.character?.dialogue && <div className="rounded-lg bg-indigo-50 p-3"><p className="font-bold text-indigo-950">{shown.character.name}</p><div className="mt-1 text-sm text-indigo-900">{cqMd.block(shown.character.dialogue)}</div></div>}{shown.feedback && <div className="rounded-lg border-l-4 border-teal-400 bg-teal-50 p-3 text-sm text-teal-950">{cqMd.block(shown.feedback)}</div>}{shown.evidence && <blockquote className="border-l-4 border-slate-300 pl-3 text-sm text-slate-700"><p className="font-bold">{tr('solo_gm_lesson_evidence', 'From your lesson')}</p><p className="mt-1">{cqMd.inline(shown.evidence)}</p></blockquote>}</div>
     <div role="group" className="flex flex-wrap gap-2" aria-label={tr('solo_gm_suggestions', 'Suggested actions')}>{shown.choices.map(choice => <button key={choice.id} type="button" disabled={busy} onClick={() => send({ intent: choice.intent, text: choice.prompt })} className={controls + ' border border-indigo-200 bg-indigo-50 text-indigo-900'}>{cqMd.inline(choice.label)}</button>)}</div>

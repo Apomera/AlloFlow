@@ -6542,7 +6542,13 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           rows.push(['mistake', 'times']);
           var tally = d.misTally && typeof d.misTally === 'object' ? d.misTally : {};
           Object.keys(tally).forEach(function(k) { rows.push([misOf(k).name, tally[k]]); });
-          return rows.map(function(r) { return r.map(function(cell) { var s = String(cell == null ? '' : cell); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\r\n');
+          return rows.map(function(r) {
+            return r.map(function(cell) {
+              var s = String(cell == null ? '' : cell);
+              if (typeof cell !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+              return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+            }).join(',');
+          }).join('\r\n');
         }
         function copyTeacherCsv() {
           var csv = teacherCsv();

@@ -50,7 +50,10 @@
       "stage4PageCount": 2,
       "stage4ChainedDecoded": true,
       "stage4FormXobjInlined": true,
-      "stage4UnsupportedFilterRejected": true
+      "stage4UnsupportedFilterRejected": true,
+      "validatorContainmentPassOk": true,
+      "validatorContainmentFailCaught": true,
+      "pdfUa2MarkersOk": true
     },
     "ocrAndSpaceSplit": {
       "csExtractedPageCount": 4,
@@ -120,7 +123,9 @@
       "wcag22DefectTextSpacingClipped": 1,
       "wcag22DefectTargetSizePassed": false,
       "wcag22DefectTargetUndersized": 1,
-      "wcag22CleanAllPassed": true
+      "wcag22CleanAllPassed": true,
+      "guardFocusAccepted": true,
+      "guardHidingRejected": true
     },
     "docBuilderBlocks": {
       "blockCount": 8,
@@ -138,6 +143,7 @@
       "epubRootXhtmlNamespaceOk": true,
       "epubOpfDeclaresSvg": true,
       "epubNavEntryCount": 5,
+      "epubHasLandmarksNav": true,
       "epubMimetypeStoredAt38": true,
       "daisyFileCount": 4,
       "daisyHasRequiredFiles": true,
@@ -147,7 +153,8 @@
       "brfGrade": 1,
       "brfAsciiOnly": true,
       "brfLinesOver40": 0,
-      "brfHasNumber128": true
+      "brfHasNumber128": true,
+      "docxOoxmlValid": true
     }
   }
 }

@@ -1066,14 +1066,72 @@ function FabStack(props) {
           }
         }
 
-        .theme-dark .alloflow-student-tools-panel { background: rgba(15, 23, 42, 0.97); border-color: #475569; }
-        .theme-dark .alloflow-student-tools-section + .alloflow-student-tools-section { border-top-color: #334155; }
-        .theme-dark .alloflow-student-tool-icon { background: rgba(30, 41, 59, 0.7); }
-        .theme-contrast .alloflow-student-tools-panel { background: #000000; border: 2px solid #ffff00; }
-        .theme-contrast .alloflow-student-tools-section + .alloflow-student-tools-section { border-top-color: #ffff00; }
-        .theme-contrast .alloflow-student-tool-icon { background: #000000; box-shadow: inset 0 0 0 1px #ffff00; }
-        .theme-dark .alloflow-magnifier-zoom { background: rgba(30, 41, 59, 0.7); border-color: #475569; }
-        .theme-contrast .alloflow-magnifier-zoom { background: #000000; border-color: #ffff00; }
+        @media screen {
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tools-panel {
+            background: var(--allo-rt-surface-raised, #fffaf5) !important;
+            border-color: var(--allo-rt-border, #a85b2f) !important;
+            color: var(--allo-rt-fg, #432714) !important;
+          }
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tools-panel :where(h2,h3,h4,p,span,strong,label,div) {
+            color: var(--allo-rt-fg, #432714) !important;
+          }
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tools-section + .alloflow-student-tools-section {
+            border-top-color: var(--allo-rt-border, #a85b2f) !important;
+          }
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tool:not([aria-pressed="true"]),
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tools-close,
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-magnifier-zoom {
+            background: var(--allo-rt-control, #fffaf5) !important;
+            border: 1.5px solid var(--allo-rt-border, #a85b2f) !important;
+            color: var(--allo-rt-fg, #432714) !important;
+          }
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tool[aria-pressed="true"] {
+            background: var(--allo-rt-fg, #432714) !important;
+            border: 1.5px solid var(--allo-rt-fg, #432714) !important;
+            color: var(--allo-rt-surface-raised, #fffaf5) !important;
+          }
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tool[aria-pressed="true"] * {
+            color: var(--allo-rt-surface-raised, #fffaf5) !important;
+          }
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tool[aria-pressed="true"] span[class*="bg-"] {
+            background-color: var(--allo-rt-surface-raised, #fffaf5) !important;
+            color: var(--allo-rt-fg, #432714) !important;
+          }
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tool-icon {
+            background: var(--allo-rt-surface-muted, #f6dcc9) !important;
+          }
+          :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .alloflow-student-tool[aria-pressed="true"] .alloflow-student-tool-icon {
+            background: transparent !important;
+          }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tools-panel { background: rgba(15, 23, 42, 0.97) !important; border-color: #475569 !important; color: #f1f5f9 !important; color-scheme: dark; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tools-panel :where(h2,h3,h4,p,span,strong,label,div) { color: #f1f5f9 !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tools-section + .alloflow-student-tools-section { border-top-color: #334155 !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tool:not([aria-pressed="true"]),
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tools-close { background: #1e293b !important; border: 1px solid #475569 !important; color: #f8fafc !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tool[aria-pressed="true"] { background: #4338ca !important; border: 1.5px solid #818cf8 !important; color: #ffffff !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tool[aria-pressed="true"] * { color: #ffffff !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tool[aria-pressed="true"] span[class*="bg-"] { background-color: #1e1b4b !important; color: #fde68a !important; border: 1px solid #818cf8 !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-student-tool-icon { background: rgba(30, 41, 59, 0.85) !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-magnifier-zoom { background: rgba(30, 41, 59, 0.9) !important; border-color: #475569 !important; color: #f8fafc !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-fab-stack button:not(.alloflow-student-tool):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-amber-600"]):not([class~="bg-amber-700"]) { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .alloflow-fab-stack :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tools-panel { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; color-scheme: dark; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tools-panel :where(h2,h3,h4,p,span,strong,label,div) { color: #ffffff !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tools-panel :where(h2,h3,h4) { color: #ffff00 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tools-section + .alloflow-student-tools-section { border-top-color: #ffff00 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tool:not([aria-pressed="true"]),
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tools-close { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tool:not([aria-pressed="true"]) * { color: #ffff00 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tool[aria-pressed="true"] { background: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tool[aria-pressed="true"] * { color: #000000 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tool[aria-pressed="true"] span[class*="bg-"] { background-color: #000000 !important; color: #ffff00 !important; border: 1px solid #000000 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tool-icon { background: #000000 !important; box-shadow: inset 0 0 0 1px #ffff00 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-student-tool[aria-pressed="true"] .alloflow-student-tool-icon { background: transparent !important; box-shadow: none !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-magnifier-zoom { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-fab-stack button:not(.alloflow-student-tool) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-fab-stack button:not(.alloflow-student-tool) * { color: #ffff00 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .alloflow-fab-stack :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+        }
         @media (forced-colors: active) {
           .alloflow-magnifier-zoom-option[aria-pressed="true"] {
             outline: 2px solid Highlight;

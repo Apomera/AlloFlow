@@ -34,6 +34,78 @@ const _UDL_GUIDE_BUTTON_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media screen {
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-udl-guide-button="true"][aria-expanded="false"] {
+    background-color: var(--allo-rt-surface-raised, #fffaf5) !important;
+    border-color: var(--allo-rt-border, #a85b2f) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-udl-guide-button="true"][aria-expanded="false"] :where(div,span) {
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-udl-guide-button="true"][aria-expanded="false"] [class*="bg-"] {
+    background-color: var(--allo-rt-surface-muted, #f6dcc9) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-udl-guide-button="true"][aria-expanded="true"] {
+    background-color: #3730a3 !important;
+    border-color: #4338ca !important;
+    color: #ffffff !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-udl-guide-button="true"][aria-expanded="true"] * {
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-guide-button="true"][aria-expanded="false"] {
+    background-color: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-guide-button="true"][aria-expanded="false"] :where(div,span) {
+    color: #f1f5f9 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-guide-button="true"][aria-expanded="false"] [class*="bg-"] {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-guide-button="true"][aria-expanded="true"] {
+    background-color: #4338ca !important;
+    border-color: #818cf8 !important;
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-guide-button="true"][aria-expanded="true"] * {
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-guide-button="true"]:focus-visible {
+    outline: 3px solid #93c5fd !important;
+    outline-offset: 2px !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-guide-button="true"][aria-expanded="false"] {
+    background-color: #000000 !important;
+    border: 2px solid #ffff00 !important;
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-guide-button="true"][aria-expanded="false"] :where(div,span) {
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-guide-button="true"][aria-expanded="false"] [class*="bg-"] {
+    background-color: #000000 !important;
+    border: 1.5px solid #ffff00 !important;
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-guide-button="true"][aria-expanded="true"] {
+    background-color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-guide-button="true"][aria-expanded="true"] * {
+    color: #000000 !important;
+    background-color: transparent !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-guide-button="true"]:focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 2px !important;
+  }
+}
 `;
 function _ensureUdlGuideButtonA11yCss() {
   if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
@@ -43,6 +115,7 @@ function _ensureUdlGuideButtonA11yCss() {
   s.textContent = _UDL_GUIDE_BUTTON_A11Y_CSS;
   document.head.appendChild(s);
 }
+_ensureUdlGuideButtonA11yCss();
 function _UdlGuideButtonA11yStyle() {
   React.useEffect(() => {
     _ensureUdlGuideButtonA11yCss();

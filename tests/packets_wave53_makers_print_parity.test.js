@@ -298,6 +298,7 @@ describe('Wave 53: Choice Maker Print Parity (Forms, Easier, Fonts, A4, Bilingua
     const bundleBytes = new Uint8Array(await bundleDl.blob.arrayBuffer());
     const files = parseZipToMap(bundleBytes);
     expect(Object.keys(files).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
@@ -407,6 +408,7 @@ describe('Wave 53: STEM Lab Maker Print Parity (Forms, Easier, Fonts, A4, Biling
     await until(() => downloads.length > beforeBundle, 'STEM Lab bundle download');
     const files = parseZipToMap(new Uint8Array(await downloads[downloads.length - 1].blob.arrayBuffer()));
     expect(Object.keys(files).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
@@ -525,6 +527,7 @@ describe('Wave 53: Life Skills Maker Print Parity (Forms, Easier, Fonts, A4, Bil
     await until(() => downloads.length > beforeBundle, 'Life Skills bundle download');
     const files = parseZipToMap(new Uint8Array(await downloads[downloads.length - 1].blob.arrayBuffer()));
     expect(Object.keys(files).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
@@ -635,6 +638,7 @@ describe('Wave 53: Manipulatives Maker Print Parity (Forms, Easier, Fonts, A4, B
     await until(() => downloads.length > beforeBundle, 'Manipulatives bundle download');
     const files = parseZipToMap(new Uint8Array(await downloads[downloads.length - 1].blob.arrayBuffer()));
     expect(Object.keys(files).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',

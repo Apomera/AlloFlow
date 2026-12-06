@@ -2852,7 +2852,7 @@ window.StemLab = window.StemLab || {
     if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
     var text = String(value);
     // Keep spreadsheet apps from running a cell as a formula.
-    if (/^[=+\-@]/.test(text)) text = "'" + text;
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
     return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
   }
 
@@ -8283,7 +8283,7 @@ window.StemLab = window.StemLab || {
     var learner = meta.learner ? fillTemplate(__alloT('stem.skatelab.report_learner', 'Learner: {name}'), { name: meta.learner }) : '';
     var dateText = meta.date ? fillTemplate(__alloT('stem.skatelab.report_date', 'Date: {date}'), { date: meta.date }) : '';
     var parts = [
-      '<!doctype html><html lang="' + e(meta.lang || 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + e(title) + '</title>',
+      '<!doctype html><html lang="' + e(meta.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + e(title) + '</title>',
       '<style>body{font:14px/1.45 system-ui,sans-serif;color:#111;background:#fff;margin:24px;max-width:960px}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:22px 0 6px;border-bottom:2px solid #333}table{border-collapse:collapse;width:100%;margin:6px 0}caption{text-align:left;font-weight:700;padding:4px 0}th,td{border:1px solid #777;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}.meta{color:#333;margin:0}.print{margin:12px 0;padding:8px 14px;font:inherit;font-weight:700;border:2px solid #111;border-radius:6px;background:#fff;color:#111;cursor:pointer}blockquote{margin:4px 0 10px;padding:6px 10px;border-left:4px solid #555;background:#f6f6f6}@media print{.print{display:none}body{margin:0}}</style></head><body>',
       '<h1>' + e(title) + '</h1>',
       learner ? '<p class="meta">' + e(learner) + '</p>' : '',

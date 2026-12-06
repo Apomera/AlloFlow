@@ -183,8 +183,8 @@
   }
 
   function withCodeName(html, learner) {
+    if (typeof html !== 'string') return html;
     var clean = codeName(learner);
-    if (!clean) return html;
     var tag = '<script type="application/json" id="packet-manifest">';
     var start = html.indexOf(tag);
     if (start < 0) return html;
@@ -192,8 +192,13 @@
     var end = html.indexOf('</script>', bodyStart);
     if (end < 0) return html;
     try {
-      var obj = JSON.parse(html.slice(bodyStart, end));
-      obj.learner = clean;
+      var obj = JSON.parse(html.slice(bodyStart, end), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return html;
+      if (clean) obj.learner = clean;
+      else if (Object.prototype.hasOwnProperty.call(obj, 'learner')) delete obj.learner;
+      else return html;
       var json = JSON.stringify(obj)
         .replace(/</g, '\\u003c')
         .replace(/>/g, '\\u003e')
@@ -345,9 +350,11 @@
         on: { click: function () {
           var show = exampleBox.hidden;
           exampleBox.hidden = !show;
+          exampleBox.setAttribute('role', 'status');
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
-          if (show) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
+          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -573,9 +580,11 @@
         on: { click: function () {
           var show = exampleBox.hidden;
           exampleBox.hidden = !show;
+          exampleBox.setAttribute('role', 'status');
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
-          if (show) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
+          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -910,9 +919,11 @@
         on: { click: function () {
           var show = exampleBox.hidden;
           exampleBox.hidden = !show;
+          exampleBox.setAttribute('role', 'status');
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
-          if (show) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
+          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -1170,9 +1181,11 @@
         on: { click: function () {
           var show = exampleBox.hidden;
           exampleBox.hidden = !show;
+          exampleBox.setAttribute('role', 'status');
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
-          if (show) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
+          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -1324,7 +1337,7 @@
       var pad = mn < 10 ? '0' + mn : String(mn);
       return h12 + ':' + pad + (showPeriod ? (' ' + (h24 < 12 ? 'AM' : 'PM')) : '');
     };
-    var handDesc = function (m) {
+    var handDesc = function (m, showPeriod) {
       var n = normMin(m);
       var h24 = Math.floor(n / 60);
       var h12 = h24 % 12 || 12;
@@ -1332,7 +1345,7 @@
       var minSlot = mn === 0 ? 12 : (mn % 5 === 0 ? mn / 5 : null);
       var hPart = mn === 0 ? ('pointing to ' + h12) : ('past ' + h12);
       var mPart = minSlot != null ? ('pointing to ' + minSlot) : ('at ' + mn + ' minutes');
-      return 'Analog clock face: hour hand ' + hPart + ', minute hand ' + mPart;
+      return 'Analog clock face: hour hand ' + hPart + ', minute hand ' + mPart + (showPeriod ? (' (' + (h24 < 12 ? 'AM' : 'PM') + ')') : '');
     };
     var fmtHop = function (delta) {
       return (delta > 0 ? '+' : '\u2212') + Math.abs(delta) + 'm';
@@ -1535,9 +1548,11 @@
         on: { click: function () {
           var show = exampleBox.hidden;
           exampleBox.hidden = !show;
+          exampleBox.setAttribute('role', 'status');
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
-          if (show) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
+          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -1589,18 +1604,24 @@
       minHand.setAttribute('data-angle', minAngle.toFixed(1));
 
       var showDigital = !digitalHidden || (locked && !ctx.check);
+      var period = h24 < 12 ? 'AM' : 'PM';
       var timeLabel = fmtTime(curMin, true);
       var shortLabel = fmtTime(curMin, useAmPm);
       digitalEl.hidden = !showDigital;
       digitalEl.textContent = showDigital ? timeLabel : '';
-      svg.setAttribute('aria-label', showDigital ? ('Analog clock showing ' + shortLabel) : handDesc(curMin));
+      svg.setAttribute('aria-label', showDigital ? ('Analog clock showing ' + shortLabel) : handDesc(curMin, useAmPm));
 
       if (toggleDigBtn) {
         toggleDigBtn.setAttribute('aria-pressed', showDigital ? 'true' : 'false');
         toggleDigBtn.textContent = showDigital ? 'Hide digital' : 'Show digital';
         toggleDigBtn.disabled = locked;
       }
-      if (amPmBtn) amPmBtn.disabled = locked;
+      if (amPmBtn) {
+        amPmBtn.disabled = locked;
+        amPmBtn.setAttribute('data-clk-period', period);
+        amPmBtn.textContent = 'Period: ' + period + ' (Switch)';
+        amPmBtn.setAttribute('aria-label', 'Currently ' + period + '. Switch AM and PM');
+      }
 
       while (trail.firstChild) trail.removeChild(trail.firstChild);
       if (hops.length) {
@@ -1623,7 +1644,7 @@
 
       var line = showDigital
         ? ('Clock shows ' + shortLabel + (hops.length ? (' (' + hops.length + (hops.length === 1 ? ' step)' : ' steps)')) : ''))
-        : ('Started at ' + fmtTime(startMin, useAmPm) + (hops.length ? (', ' + hops.length + (hops.length === 1 ? ' step taken (' : ' steps taken (') + hops.slice(-6).map(function (d) { return d === 720 ? 'AM/PM' : fmtHop(d); }).join(', ') + ')') : ' (0 steps taken)') + '. ' + handDesc(curMin));
+        : ('Started at ' + fmtTime(startMin, useAmPm) + (hops.length ? (', ' + hops.length + (hops.length === 1 ? ' step taken (' : ' steps taken (') + hops.slice(-6).map(function (d) { return d === 720 ? 'AM/PM' : fmtHop(d); }).join(', ') + ')') : ' (0 steps taken)') + '. ' + handDesc(curMin, useAmPm));
       readout.textContent = line;
       if (say) ctx.announce(line);
     };
@@ -1681,9 +1702,11 @@
         on: { click: function () {
           var show = exampleBox.hidden;
           exampleBox.hidden = !show;
+          exampleBox.setAttribute('role', 'status');
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
-          if (show) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
+          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -1916,18 +1939,30 @@
     var gridEl = ctx.el('div', { class: 'am-grid', role: 'group', 'aria-label': 'Interactive multiplication array grid', 'data-am-grid': '' });
     gridEl.style.gridTemplateColumns = 'repeat(' + maxCols + ', 36px)';
     var cellBtns = [];
+    var activeCellIdx = 0;
+    var syncCellRoving = function (nextIdx) {
+      if (!cellBtns.length) return;
+      activeCellIdx = Math.max(0, Math.min(cellBtns.length - 1, Number(nextIdx) || 0));
+      for (var ci = 0; ci < cellBtns.length; ci++) {
+        cellBtns[ci].tabIndex = ci === activeCellIdx ? 0 : -1;
+      }
+    };
     for (var r = 1; r <= maxRows; r++) {
       for (var c = 1; c <= maxCols; c++) {
         (function (rr, cc) {
+          var myIdx = (rr - 1) * maxCols + (cc - 1);
           var cb = ctx.el('button', {
             type: 'button',
             class: 'am-cell',
+            tabindex: myIdx === 0 ? '0' : '-1',
             'data-am-cell': rr + '-' + cc,
             'aria-pressed': 'false',
             'aria-label': 'Shade ' + rr + ' by ' + cc + ' rectangle',
             on: {
+              focus: function () { syncCellRoving(myIdx); },
               click: function () {
                 if (locked) return;
+                syncCellRoving(myIdx);
                 curRows = rr;
                 curCols = cc;
                 paintArray(true);
@@ -1938,9 +1973,13 @@
                 else if (e.key === 'ArrowLeft') nc = Math.max(1, cc - 1);
                 else if (e.key === 'ArrowDown') nr = Math.min(maxRows, rr + 1);
                 else if (e.key === 'ArrowUp') nr = Math.max(1, rr - 1);
+                else if (e.key === 'Home') nc = 1;
+                else if (e.key === 'End') nc = maxCols;
                 else return;
                 e.preventDefault();
-                var targetBtn = cellBtns[(nr - 1) * maxCols + (nc - 1)];
+                var targetIdx = (nr - 1) * maxCols + (nc - 1);
+                syncCellRoving(targetIdx);
+                var targetBtn = cellBtns[targetIdx];
                 if (targetBtn) targetBtn.focus();
               },
             },
@@ -2017,6 +2056,16 @@
       colInc.disabled = locked || curCols >= maxCols;
       resetBtn.disabled = locked || (curRows === 0 && curCols === 0);
       submitBtn.disabled = locked;
+      var activeAm = ctx.root.ownerDocument && ctx.root.ownerDocument.activeElement;
+      if (activeAm && activeAm.disabled && ctx.root.contains(activeAm) && !locked) {
+        var amFallback = activeAm === rowDec ? rowInc
+          : (activeAm === rowInc ? rowDec
+            : (activeAm === colDec ? colInc
+              : (activeAm === colInc ? colDec : submitBtn)));
+        if (amFallback && !amFallback.disabled && typeof amFallback.focus === 'function') {
+          try { amFallback.focus(); } catch (_) {}
+        }
+      }
       for (var i = 0; i < cellBtns.length; i++) {
         var r = Math.floor(i / maxCols) + 1;
         var c = (i % maxCols) + 1;
@@ -2120,7 +2169,9 @@
         manip_base_ten_practice_wrong: 'Target model: {answer}.',
       },
       prepare: function (raw) {
-        var tv = Math.max(0, Math.floor(Number(raw.targetValue != null ? raw.targetValue : raw.target) || 0));
+        var rawTv = raw.targetValue != null ? raw.targetValue : raw.target;
+        if (rawTv == null || rawTv === '' || !isFinite(Number(rawTv))) return { missing: ['targetValue'] };
+        var tv = Math.max(0, Math.floor(Number(rawTv)));
         var h = raw.targetBlocks ? Math.floor(Number(raw.targetBlocks.hundreds) || 0) : Math.floor(tv / 100);
         var t = raw.targetBlocks ? Math.floor(Number(raw.targetBlocks.tens) || 0) : Math.floor((tv % 100) / 10);
         var o = raw.targetBlocks ? Math.floor(Number(raw.targetBlocks.ones) || 0) : (tv % 10);
@@ -2128,7 +2179,7 @@
         var ans = exact ? (tv + ':' + h + 'H' + t + 'T' + o + 'O') : String(tv);
         var clean = {
           id: str(raw.id, 40) || ('b10-' + tv),
-          word: str(raw.word || ('Build ' + tv), 60),
+          word: str(raw.word || 'Base-ten problem', 60),
           prompt: str(raw.prompt || ('Build ' + tv + ' with base-ten blocks.'), 220),
           match: exact ? 'exact' : 'value',
           allowRegroup: raw.allowRegroup !== false,
@@ -2163,10 +2214,15 @@
         var task = raw.task === 'compare' ? 'compare' : raw.task === 'add' ? 'add' : 'build';
         var ans;
         if (task === 'compare') {
-          ans = str(raw.targetSymbol || raw.target || '=', 4);
+          var rawSym = str(raw.targetSymbol != null ? raw.targetSymbol : raw.target, 4);
+          if (rawSym !== '<' && rawSym !== '=' && rawSym !== '>') return { missing: ['targetSymbol'] };
+          ans = rawSym;
         } else {
-          var tn = Math.max(0, Math.floor(Number(raw.targetNum) || 0));
-          var td = Math.max(1, Math.floor(Number(raw.targetDen) || 1));
+          if (raw.targetNum == null || raw.targetNum === '' || !isFinite(Number(raw.targetNum)) || raw.targetDen == null || raw.targetDen === '' || !(Number(raw.targetDen) >= 1)) {
+            return { missing: ['targetNum', 'targetDen'] };
+          }
+          var tn = Math.max(0, Math.floor(Number(raw.targetNum)));
+          var td = Math.max(1, Math.floor(Number(raw.targetDen)));
           var modeTag = raw.match === 'exact' ? 'exact' : 'eq';
           var forbid = raw.forbidDenom ? ('!' + Number(raw.forbidDenom)) : '';
           ans = modeTag + ':' + tn + '/' + td + forbid;
@@ -2214,7 +2270,7 @@
         if (!isFinite(tv)) return { missing: ['targetValue'] };
         var clean = {
           id: str(raw.id, 40) || 'nl-1',
-          word: str(raw.word || String(tv), 60),
+          word: str(raw.word || 'Number line problem', 60),
           prompt: str(raw.prompt || 'Place the point on the number line.', 220),
           min: Number(raw.min != null ? raw.min : 0),
           max: Number(raw.max != null ? raw.max : 20),
@@ -2364,9 +2420,11 @@
       prepare: function (raw) {
         var task = raw.task === 'partial' ? 'partial' : 'array';
         if (task === 'partial') {
-          var fa = Math.max(11, Math.min(99, Math.floor(Number(raw.factorA) || 0)));
-          var fb = Math.max(2, Math.min(9, Math.floor(Number(raw.factorB) || 0)));
-          if (!(fa >= 11 && fb >= 2)) return { missing: ['factorA', 'factorB'] };
+          var rawFa = Math.floor(Number(raw.factorA));
+          var rawFb = Math.floor(Number(raw.factorB));
+          if (!(isFinite(rawFa) && rawFa >= 11 && isFinite(rawFb) && rawFb >= 2)) return { missing: ['factorA', 'factorB'] };
+          var fa = Math.min(99, rawFa);
+          var fb = Math.min(9, rawFb);
           var tp = Math.floor(fa / 10) * 10;
           var op = fa % 10;
           var ansP = 'partial:' + (tp * fb) + '+' + (op * fb) + '=' + (fa * fb);
@@ -2382,9 +2440,11 @@
             },
           };
         }
-        var tr = Math.max(1, Math.min(10, Math.floor(Number(raw.targetRows) || 0)));
-        var tc = Math.max(1, Math.min(10, Math.floor(Number(raw.targetCols) || 0)));
-        if (!(tr >= 1 && tc >= 1)) return { missing: ['targetRows', 'targetCols'] };
+        var rawTr = Math.floor(Number(raw.targetRows));
+        var rawTc = Math.floor(Number(raw.targetCols));
+        if (!(isFinite(rawTr) && rawTr >= 1 && isFinite(rawTc) && rawTc >= 1)) return { missing: ['targetRows', 'targetCols'] };
+        var tr = Math.min(10, rawTr);
+        var tc = Math.min(10, rawTc);
         var exact = raw.exactOrder === true;
         var mr = Math.max(8, Math.min(10, Math.floor(Number(raw.maxRows) || Math.max(8, tr + 2))));
         var mc = Math.max(8, Math.min(10, Math.floor(Number(raw.maxCols) || Math.max(8, tc + 2))));
@@ -2812,11 +2872,13 @@
     var list = Array.isArray(items) ? items : [];
     if (activity === 'manip_base_ten') {
       return list.map(function (it) {
-        var tv = Number(it.targetValue != null ? it.targetValue : it.target) || 0;
+        var hasTv = it.targetValue != null || (it.target != null && String(it.target).trim() !== '');
+        var tv = hasTv ? (Number(it.targetValue != null ? it.targetValue : it.target) || 0) : null;
+        var tvStr = hasTv ? String(tv) : '?';
         var st = it.start && (it.start.hundreds || it.start.tens || it.start.ones)
           ? ('start=' + (it.start.hundreds || 0) + ',' + (it.start.tens || 0) + ',' + (it.start.ones || 0))
           : '';
-        var cols = [String(tv), it.prompt || ('Build ' + tv + ' with base-ten blocks.')];
+        var cols = [tvStr, it.prompt || ('Build ' + tvStr + ' with base-ten blocks.')];
         if (it.match === 'exact' || st || it.hint || it.workedExample) cols.push(it.match === 'exact' ? 'exact' : 'value');
         if (st || it.hint) cols.push(st);
         if (it.hint) cols.push(it.hint);
@@ -2829,13 +2891,14 @@
         if (it.task === 'compare') {
           var r0 = (it.referenceBars && it.referenceBars[0]) || { num: 1, den: 2 };
           var r1 = (it.referenceBars && it.referenceBars[1]) || { num: 1, den: 4 };
-          var sym = it.targetSymbol || it.target || '=';
+          var sym = it.targetSymbol || it.target || '?';
           var cols = ['compare', r0.num + '/' + r0.den + ' ' + sym + ' ' + r1.num + '/' + r1.den, it.prompt || ''];
           if (it.hint) cols.push(it.hint);
           if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
           return cols.join(' | ');
         }
-        var frac = (it.targetNum || 1) + '/' + (it.targetDen || 2);
+        var hasFrac = it.targetNum != null && it.targetDen != null && Number(it.targetDen) > 0;
+        var frac = hasFrac ? (it.targetNum + '/' + it.targetDen) : '?';
         var kind = it.task === 'add' ? 'add' : (it.match === 'exact' ? 'exact' : 'equiv');
         var refs = Array.isArray(it.referenceBars) ? it.referenceBars.map(function (r) { return r.num + '/' + r.den; }).join('+') : '';
         var cols2 = [kind, frac, it.prompt || ('Build ' + frac + ' on the fraction bar.')];
@@ -2849,7 +2912,8 @@
       return list.map(function (it) {
         var range = (it.min != null ? it.min : 0) + '..' + (it.max != null ? it.max : 20);
         var dStr = (Number(it.denom) || 1) > 1 ? ('/' + it.denom) : '';
-        var cols = [String(it.start != null ? it.start : 0), String(it.targetValue != null ? it.targetValue : 0), range + dStr, it.prompt || ''];
+        var tStr = it.targetValue != null ? String(it.targetValue) : (it.target != null && String(it.target).trim() !== '' ? String(it.target) : '?');
+        var cols = [String(it.start != null ? it.start : 0), tStr, range + dStr, it.prompt || ''];
         if (it.hint) cols.push(it.hint);
         if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
         return cols.join(' | ');
@@ -2877,7 +2941,9 @@
         var isEl = it.task === 'elapsed';
         var ap = it.useAmPm === true || (isEl && it.useAmPm !== false);
         var startStr = fmtClockTok(it.startMin != null ? it.startMin : 720, ap);
-        var tgtStr = it.targetMin != null ? fmtClockTok(it.targetMin, ap) : String(it.target || startStr);
+        var tgtStr = it.targetMin != null
+          ? fmtClockTok(it.targetMin, ap)
+          : (it.target != null && String(it.target).trim() !== '' ? String(it.target) : '?');
         var cols = isEl
           ? ['elapsed', startStr, tgtStr, it.prompt || ('Start at ' + startStr + ' and move to ' + tgtStr + '.')]
           : ['set', tgtStr, it.prompt || ('Show ' + tgtStr + ' on the analog clock.')];
@@ -2892,7 +2958,7 @@
         var isPart = it.task === 'partial';
         var dims = isPart
           ? ((it.factorA || 14) + 'x' + (it.factorB || 6))
-          : ((it.targetRows || 4) + 'x' + (it.targetCols || 6));
+          : ((it.targetRows != null && it.targetCols != null) ? (it.targetRows + 'x' + it.targetCols) : '?');
         var cols = [isPart ? 'partial' : 'array', dims, it.prompt || (isPart ? ('Use the Tens and Ones area boxes to solve ' + dims + '.') : ('Build a ' + dims + ' multiplication array.'))];
         if (it.hint) cols.push(it.hint);
         if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
@@ -3232,13 +3298,19 @@
     var activity = ACTIVITIES.indexOf(cfg.activity) >= 0 ? cfg.activity : (starter ? starter.activity : 'manip_base_ten');
     if (!starter || starter.activity !== activity) starter = defaultStarterFor(activity);
 
-    var mode = cfg.mode === 'probe' ? 'probe' : 'practice';
+    var mode = (cfg.mode === 'probe' || cfg.mode === 'check') ? 'probe' : 'practice';
     var items = Array.isArray(cfg.items) && cfg.items.length ? clone(cfg.items) : clone(starter.items);
     if (!items.length) throw new Error('Add at least one manipulative problem.');
 
     items = items.slice(0, 20).map(function (it, idx) {
       var copy = clone(it);
       copy.id = str(copy.id, 40) || (activity + '-' + (idx + 1));
+      if (mode === 'probe') {
+        if (activity === 'manip_base_ten') copy.word = 'Base-ten ' + (idx + 1);
+        else if (activity === 'manip_number_line') copy.word = 'Number line ' + (idx + 1);
+        else if (activity === 'manip_fraction_bars') copy.word = 'Fraction bar ' + (idx + 1);
+        else if (activity === 'manip_clock' && copy.task === 'elapsed') copy.word = 'Elapsed time ' + (idx + 1);
+      }
       return copy;
     });
 

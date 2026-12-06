@@ -871,306 +871,327 @@ const ALLOFLOW_TEACH_LINES_PRESET = [
   }
 ];
 
+const ALLOFLOW_REDO_FAILED_PRESET = [
+  {
+    "key": "syl:m_er",
+    "itemMode": "syllable_clips",
+    "say": "mer",
+    "example": "hammer",
+    "part": "last syllable",
+    "hint": "Start with lips-closed nasal /m/ like mom + er — NOT /l/ like ler"
+  },
+  {
+    "key": "syl:f_er",
+    "itemMode": "syllable_clips",
+    "say": "fer",
+    "example": "different",
+    "part": "middle syllable",
+    "hint": "Start with top-teeth-on-bottom-lip /f/ like fish + er — NOT /s/ like ser"
+  },
+  {
+    "key": "syl:u_n",
+    "itemMode": "syllable_clips",
+    "say": "un",
+    "example": "under",
+    "part": "first syllable",
+    "hint": "Start directly with short-u vowel /ʌ/ like up + /n/ — NO /b/ or /g/ consonant before it"
+  },
+  {
+    "key": "syl:s_schwa_z",
+    "itemMode": "syllable_clips",
+    "say": "suhz",
+    "example": "houses",
+    "part": "last syllable",
+    "hint": "Unstressed schwa vowel /ə/ + /z/ like the ending of houses or faces — NOT sez"
+  },
+  {
+    "key": "syl:z_i_ng",
+    "itemMode": "syllable_clips",
+    "say": "zing",
+    "example": "amazing",
+    "part": "last syllable",
+    "hint": "Short-i vowel /ɪ/ + /ŋ/ rhyming with sing and ring — NOT long-e zeen"
+  },
+  {
+    "key": "syl:f_schwa",
+    "itemMode": "syllable_clips",
+    "say": "fuh",
+    "example": "forgive",
+    "part": "first syllable",
+    "hint": "Start with /f/ (top teeth on bottom lip) + soft unstressed schwa /ə/ — say ONLY fuh"
+  },
+  {
+    "key": "syl:v_schwa",
+    "itemMode": "syllable_clips",
+    "say": "vuh",
+    "example": "vanilla",
+    "part": "first syllable",
+    "hint": "Start with voiced /v/ (top teeth on bottom lip, voice buzzing) + soft schwa /ə/ — say ONLY vuh, NOT luh"
+  }
+];
+
 const ALLOFLOW_SYLLABLE_CLIPS_PRESET = [
   {
-    "key": "syl:l_ee",
-    "say": "lee",
-    "example": "only",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:schwa",
-    "say": "uh",
-    "example": "about",
-    "part": "unstressed first syllable"
-  },
-  {
-    "key": "syl:i_ng",
-    "say": "ing",
-    "example": "going",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:r_ee",
-    "say": "ree",
-    "example": "very",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:d_i",
-    "say": "dih",
-    "example": "different",
+    "key": "syl:m_ee",
+    "say": "mee",
+    "example": "medium",
     "part": "first syllable"
   },
   {
-    "key": "syl:t_e_d",
-    "say": "ted",
-    "example": "started",
-    "part": "last syllable"
+    "key": "syl:m_schwa",
+    "say": "muh",
+    "example": "museum",
+    "part": "first syllable",
+    "hint": "Soft unstressed /m/ + schwa /ə/ — say ONLY muh, like the start of museum"
   },
   {
-    "key": "syl:t_er",
-    "say": "ter",
-    "example": "water",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:r_i",
-    "say": "rih",
-    "example": "remember",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:ee",
-    "say": "ee",
-    "example": "even",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:er",
-    "say": "er",
-    "example": "better",
-    "part": "r-colored ending sound"
-  },
-  {
-    "key": "syl:s_schwa",
-    "say": "suh",
-    "example": "possible",
-    "part": "middle syllable"
-  },
-  {
-    "key": "syl:i_n",
-    "say": "in",
-    "example": "inside",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:n_ee",
-    "say": "nee",
-    "example": "many",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:t_i_ng",
-    "say": "ting",
-    "example": "sitting",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:b_i",
-    "say": "bih",
-    "example": "before",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:t_ee",
-    "say": "tee",
-    "example": "city",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:sh_schwa_n",
-    "say": "shun",
-    "example": "station",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:v_er",
-    "say": "ver",
-    "example": "over",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:d_i_ng",
-    "say": "ding",
-    "example": "standing",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:e",
-    "say": "eh",
-    "example": "every",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:k_i_ng",
-    "say": "king",
-    "example": "looking",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:n_i_ng",
-    "say": "ning",
-    "example": "morning",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:p_er",
-    "say": "per",
-    "example": "paper",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:d_er",
-    "say": "der",
-    "example": "under",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:d_ee",
-    "say": "dee",
-    "example": "ready",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:b_schwa_l",
-    "say": "bul",
-    "example": "table",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:l_i_ng",
-    "say": "ling",
-    "example": "feeling",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:dh_er",
-    "say": "ther",
-    "example": "mother",
-    "part": "last syllable (voiced th)"
-  },
-  {
-    "key": "syl:i",
-    "say": "ih",
-    "example": "imagine",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:i_k",
-    "say": "ik",
-    "example": "excited",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:d_e_d",
-    "say": "ded",
-    "example": "needed",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:p_i_ng",
-    "say": "ping",
-    "example": "sleeping",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:m_a",
-    "say": "mah",
-    "example": "magic",
-    "part": "short-a first syllable (ma as in magic)"
-  },
-  {
-    "key": "syl:k_schwa_n",
-    "say": "kun",
-    "example": "broken",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:w_i",
-    "say": "wih",
-    "example": "within",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:n_schwa",
-    "say": "nuh",
-    "example": "banana",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:t_schwa",
-    "say": "tuh",
-    "example": "together",
-    "part": "first syllable"
-  },
-  {
-    "key": "syl:k_u",
+    "key": "syl:k_schwa",
     "say": "kuh",
-    "example": "cover",
+    "example": "collect",
+    "part": "first syllable",
+    "hint": "Soft unstressed /k/ + schwa /ə/ — say ONLY kuh, like the start of collect"
+  },
+  {
+    "key": "syl:l_ie",
+    "say": "lie",
+    "example": "library",
     "part": "first syllable"
   },
   {
-    "key": "syl:s_i",
-    "say": "sih",
-    "example": "sister",
+    "key": "syl:b_er",
+    "say": "ber",
+    "example": "number",
+    "part": "last syllable"
+  },
+  {
+    "key": "syl:a_k",
+    "say": "ack",
+    "example": "action",
     "part": "first syllable"
   },
   {
-    "key": "syl:m_i",
-    "say": "mih",
-    "example": "middle",
+    "key": "syl:t_schwa_n",
+    "say": "tun",
+    "example": "button",
+    "part": "last syllable",
+    "hint": "Unstressed /t/ + schwa + /n/ — say ONLY tun, NOT but"
+  },
+  {
+    "key": "syl:t_e_n",
+    "say": "ten",
+    "example": "tennis",
     "part": "first syllable"
   },
   {
-    "key": "syl:a",
-    "say": "a",
-    "example": "apple",
-    "part": "short-a first sound"
+    "key": "syl:t_i_v",
+    "say": "tiv",
+    "example": "active",
+    "part": "last syllable",
+    "hint": "Short i + /v/ — say ONLY tiv, NOT ack"
   },
   {
-    "key": "syl:p_schwa",
-    "say": "puh",
-    "example": "police",
+    "key": "syl:s_e_n",
+    "say": "sen",
+    "example": "center",
     "part": "first syllable"
   },
   {
-    "key": "syl:m_schwa_n_t",
-    "say": "munt",
+    "key": "syl:l_oo",
+    "say": "loo",
+    "example": "lunar",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:l_oa",
+    "say": "low",
+    "example": "local",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:m_e_n",
+    "say": "men",
+    "example": "mention",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:r_ay",
+    "say": "ray",
+    "example": "raisin",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:m_schwa_n",
+    "say": "mun",
+    "example": "human",
+    "part": "last syllable",
+    "hint": "Unstressed /m/ + schwa + /n/ — say ONLY mun, NOT hyoo"
+  },
+  {
+    "key": "syl:k_o_n",
+    "say": "con",
+    "example": "concert",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:f_ie",
+    "say": "fie",
+    "example": "final",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:w_ay",
+    "say": "way",
+    "example": "wakeup",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:k_oa",
+    "say": "coe",
+    "example": "cocoa",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:m_oa",
+    "say": "moe",
     "example": "moment",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:s_ee",
-    "say": "see",
-    "example": "secret",
     "part": "first syllable"
   },
   {
-    "key": "syl:s_i_ng",
-    "say": "sing",
-    "example": "singing",
+    "key": "syl:p_r_schwa",
+    "say": "pruh",
+    "example": "pretend",
+    "part": "first syllable",
+    "hint": "Soft /pr/ + unstressed schwa /ə/ — say ONLY pruh"
+  },
+  {
+    "key": "syl:n_schwa_l",
+    "say": "nul",
+    "example": "final",
+    "part": "last syllable",
+    "hint": "Unstressed /n/ + schwa + /l/ — say ONLY nul, NOT fie"
+  },
+  {
+    "key": "syl:l_er",
+    "say": "ler",
+    "example": "learning",
     "part": "first syllable"
   },
   {
-    "key": "syl:l_schwa",
-    "say": "luh",
-    "example": "elephant",
-    "part": "middle syllable"
-  },
-  {
-    "key": "syl:l_i",
-    "say": "lih",
-    "example": "little",
+    "key": "syl:p_or",
+    "say": "por",
+    "example": "portrait",
     "part": "first syllable"
   },
   {
-    "key": "syl:t_schwa_l",
-    "say": "tul",
-    "example": "little",
-    "part": "last syllable"
-  },
-  {
-    "key": "syl:schwa_n",
-    "say": "un",
-    "example": "until",
+    "key": "syl:m_i_ng",
+    "say": "ming",
+    "example": "mingle",
     "part": "first syllable"
   },
   {
-    "key": "syl:o",
-    "say": "ah",
-    "example": "octopus",
-    "part": "short-o first syllable"
+    "key": "syl:d_ie",
+    "say": "die",
+    "example": "dinosaur",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:s_l_ee",
+    "say": "slee",
+    "example": "sleepy",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:r_oa",
+    "say": "row",
+    "example": "robot",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:m_a_n",
+    "say": "man",
+    "example": "magnet",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:k_schwa_l",
+    "say": "kul",
+    "example": "circle",
+    "part": "last syllable",
+    "hint": "Unstressed /k/ + schwa + /l/ — say ONLY kul, NOT sir"
+  },
+  {
+    "key": "syl:s_oo",
+    "say": "sue",
+    "example": "super",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:l_schwa_s",
+    "say": "lus",
+    "example": "atlas",
+    "part": "last syllable",
+    "hint": "Unstressed /l/ + schwa + /s/ — say ONLY lus, NOT at"
+  },
+  {
+    "key": "syl:m_i_s",
+    "say": "miss",
+    "example": "mistake",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:j_e_n",
+    "say": "jen",
+    "example": "gentle",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:s_e_p",
+    "say": "sep",
+    "example": "September",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:h_ar",
+    "say": "har",
+    "example": "harbor",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:s_schwa_n",
+    "say": "sun",
+    "example": "lesson",
+    "part": "last syllable",
+    "hint": "Unstressed /s/ + schwa + /n/ — say ONLY sun, NOT less"
+  },
+  {
+    "key": "syl:v_e_n",
+    "say": "ven",
+    "example": "vendor",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:m_ie",
+    "say": "my",
+    "example": "minus",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:g_r_ay",
+    "say": "gray",
+    "example": "gravy",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:t_ie",
+    "say": "tie",
+    "example": "tiger",
+    "part": "first syllable"
+  },
+  {
+    "key": "syl:b_ay",
+    "say": "bay",
+    "example": "baby",
+    "part": "first syllable"
   }
 ];
 
@@ -1727,6 +1748,12 @@ Return ONLY valid JSON (no markdown):
     } else if (mode === 'teach_lines') {
       items = ALLOFLOW_TEACH_LINES_PRESET;
       setBatchInput(items.map(it => `${it.key} | ${it.text}`).join('\n'));
+    } else if (mode === 'redo_failed') {
+      items = ALLOFLOW_REDO_FAILED_PRESET;
+      setBatchInput(items.map(it => it.itemMode === 'teach_lines'
+        ? `${it.key} | ${it.text}${it.hint ? ' | ' + it.hint : ''}`
+        : `${it.key} | ${it.say} | ${it.example} | ${it.part}${it.hint ? ' | ' + it.hint : ''}`
+      ).join('\n'));
     } else if (mode === 'syllable_clips') {
       items = ALLOFLOW_SYLLABLE_CLIPS_PRESET;
       setBatchInput(items.map(it => `${it.key} | ${it.say} | ${it.example} | ${it.part}`).join('\n'));
@@ -1737,7 +1764,8 @@ Return ONLY valid JSON (no markdown):
     const meta = {};
     const keys = [];
     items.forEach(it => {
-      meta[it.key] = { ...it, mode };
+      const effectiveMode = it.itemMode || mode;
+      meta[it.key] = { ...it, mode: effectiveMode };
       if (!batchResults[it.key] || batchResults[it.key].status === 'failed') {
         keys.push(it.key);
       }
@@ -1832,9 +1860,10 @@ Return ONLY valid JSON (no markdown):
       const say = meta?.say || word.replace(/^syl:/, '');
       const example = meta?.example || '';
       const part = meta?.part || 'syllable';
+      const hintLine = meta?.hint ? ` Crucial articulation note: ${meta.hint}.` : '';
       const refLine = example
-        ? `This is the ${part} of the word "${example}". Do NOT say the whole word "${example}" — say ONLY the single syllable "${say}" once, cleanly and naturally.`
-        : `Say ONLY the single spoken syllable "${say}" once, cleanly and naturally, with no extra words.`;
+        ? `This is the ${part} of the word "${example}". Do NOT say the whole word "${example}" — say ONLY the single syllable "${say}" once, cleanly and naturally.${hintLine}`
+        : `Say ONLY the single spoken syllable "${say}" once, cleanly and naturally, with no extra words.${hintLine}`;
       return [
         {
           voice: voices.primary,
@@ -1842,11 +1871,11 @@ Return ONLY valid JSON (no markdown):
         },
         {
           voice: voices.secondary,
-          prompt: `Pronounce ONLY the single syllable "${say}"${example ? ` (as heard in "${example}", without saying "${example}")` : ''}. Output just that one short syllable.`
+          prompt: `Pronounce ONLY the single syllable "${say}"${example ? ` (as heard in "${example}", without saying "${example}")` : ''}.${hintLine} Output just that one short syllable.`
         },
         {
           voice: voices.primary,
-          prompt: `Say only this one syllable: "${say}"`
+          prompt: `Say only this one syllable: "${say}"${hintLine}`
         }
       ];
     }
@@ -2566,20 +2595,20 @@ Return ONLY valid JSON (no markdown):
                   <button
                     type="button"
                     disabled={batchProgress.running}
-                    onClick={() => applyAlloFlowPreset('syllable_clips')}
-                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'syllable_clips' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
+                    onClick={() => applyAlloFlowPreset('redo_failed')}
+                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'redo_failed' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
                   >
-                    <div>🧱 Mix-and-Match Syllables (50)</div>
-                    <div className="text-[10px] font-normal text-slate-500">Top reusable spoken syllables</div>
+                    <div>🔁 Redo Failed Clips (7)</div>
+                    <div className="text-[10px] font-normal text-slate-500">Fix 7 flagged syllables</div>
                   </button>
                   <button
                     type="button"
                     disabled={batchProgress.running}
-                    onClick={() => applyAlloFlowPreset('syllable_words')}
-                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'syllable_words' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
+                    onClick={() => applyAlloFlowPreset('syllable_clips')}
+                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'syllable_clips' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
                   >
-                    <div>🔬 Paused Syllable Words (10)</div>
-                    <div className="text-[10px] font-normal text-slate-500">Side-by-side ear test words</div>
+                    <div>🧱 Remaining Closed Syllables (42)</div>
+                    <div className="text-[10px] font-normal text-slate-500">Grow 1,590 → ~3,180+ words</div>
                   </button>
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
@@ -2593,6 +2622,7 @@ Return ONLY valid JSON (no markdown):
                     <option value="words">Single Words (default)</option>
                     <option value="gap_clips">Gap Instructions / Prompts</option>
                     <option value="teach_lines">Articulatory Teach Lines</option>
+                    <option value="redo_failed">Redo Failed Clips (Mixed)</option>
                     <option value="syllable_clips">Isolated Mix-and-Match Syllables</option>
                     <option value="syllable_words">Syllable-Spaced Full Words</option>
                   </select>

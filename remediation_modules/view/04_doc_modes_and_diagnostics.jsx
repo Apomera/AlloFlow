@@ -36,6 +36,7 @@ const _READER_APP_CSS = `
 #allo-reader-panel[hidden]{display:none}
 #allo-reader-ruler{position:fixed;left:0;width:100%;height:2.4em;background:rgba(250,204,21,.16);border-top:2px solid rgba(250,204,21,.65);border-bottom:2px solid rgba(250,204,21,.65);pointer-events:none;z-index:2147483645;display:none}
 html[data-allo-ruler="1"] #allo-reader-ruler{display:block}
+@media screen{
 html[data-allo-theme="warm"] body{background:#fef3c7!important;color:#5c4033!important}
 html[data-allo-theme="sepia"] body{background:#f4ecd8!important;color:#5c4033!important}
 html[data-allo-theme="dark"] body{background:#1a1a2e!important;color:#e2e8f0!important}
@@ -44,7 +45,8 @@ html[data-allo-theme="blue"] body{background:#d6eaf8!important;color:#1b2631!imp
 html[data-allo-theme="green"] body{background:#e8f5e9!important;color:#1b5e20!important}
 html[data-allo-theme="rose"] body{background:#fce4ec!important;color:#880e4f!important}
 html[data-allo-theme="dyslexia"] body{background:#faf8ef!important;color:#1e293b!important}
-@media print{#allo-reader-bar,#allo-reader-ruler{display:none!important}}
+}
+@media print{#allo-reader-bar,#allo-reader-ruler{display:none!important}html[data-allo-theme] body{background:#fff!important;color:#111827!important;color-scheme:light!important}}
 `;
 function _rdEsc(s) {
   return String(s == null ? '' : s)
@@ -123,7 +125,7 @@ var ruler=$('allo-reader-ruler');
 d.addEventListener('mousemove',function(e){if(ruler&&root.getAttribute('data-allo-ruler')==='1')ruler.style.top=(e.clientY-ruler.offsetHeight/2)+'px';});
 var synth=window.speechSynthesis;
 function bodyText(){var b=d.body?d.body.cloneNode(true):null;if(!b)return '';var x=b.querySelector('#allo-reader-bar');if(x&&x.parentNode)x.parentNode.removeChild(x);var y=b.querySelector('#allo-reader-ruler');if(y&&y.parentNode)y.parentNode.removeChild(y);var hid=b.querySelectorAll('[hidden],[aria-hidden="true"],script,style');for(var h=0;h<hid.length;h++){if(hid[h]&&hid[h].parentNode)hid[h].parentNode.removeChild(hid[h]);}return (b.innerText||b.textContent||'').replace(/_{3,}/g,' blank ').replace(/[\u2702\u2610\u2611\u2713]/g,' ').replace(/\\s+/g,' ').trim();}
-function speak(){if(!synth)return;synth.cancel();var txt=bodyText();if(!txt)return;var rate=$('allo-rd-rate');var r=rate?parseFloat(rate.value)||1:1;var lang=(root.getAttribute('lang')||(d.body&&d.body.getAttribute('lang'))||'').trim();var parts=txt.match(/[^.!?]+[.!?]*\\s*/g)||[txt];var buf='',q=[];for(var i=0;i<parts.length;i++){buf+=parts[i];if(buf.length>180){q.push(buf);buf='';}}if(buf)q.push(buf);for(var j=0;j<q.length;j++){var u=new SpeechSynthesisUtterance(q[j]);u.rate=r;if(lang)u.lang=lang;synth.speak(u);}}
+function speak(){if(!synth)return;synth.cancel();var txt=bodyText();if(!txt)return;var rate=$('allo-rd-rate');var r=rate?parseFloat(rate.value)||1:1;var lang=(root.getAttribute('lang')||(d.body&&d.body.getAttribute('lang'))||'').trim();var parts=txt.match(/[^.!?\\u3002\\uFF01\\uFF1F\\u061F]+[.!?\\u3002\\uFF01\\uFF1F\\u061F]*\\s*/g)||[txt];var buf='',q=[];for(var i=0;i<parts.length;i++){buf+=parts[i];if(buf.length>180){q.push(buf);buf='';}}if(buf)q.push(buf);for(var j=0;j<q.length;j++){var u=new SpeechSynthesisUtterance(q[j]);u.rate=r;if(lang)u.lang=lang;synth.speak(u);}}
 on('allo-rd-play','click',speak);
 on('allo-rd-stop','click',function(){if(synth)synth.cancel();});
 apply();
@@ -154,13 +156,14 @@ const DOC_MODES = {
   chicago: { id: 'chicago', label: 'Chicago', icon: '📚', blurb: 'Chicago (notes–bibliography): Times New Roman 12pt, double-spaced, footnotes, hanging-indent Bibliography.', academic: true, refHeading: 'Bibliography', citation: '¹', css: _DOC_MODE_CSS_BASE + 'main h1{text-align:center}.allo-references h2{text-align:center}' },
 };
 
-async function _buildAccessibleOfficeExport({ html, title, format }) {
+async function _buildAccessibleOfficeExport({ html, title, format, includeTeacherOnly }) {
   if (!html || typeof html !== 'string') throw new Error('No document content is available.');
+  const specOpts = includeTeacherOnly === false ? { includeTeacherOnly: false } : undefined;
   const safeTitle = String(title || 'AlloFlow Document').replace(/[\\/:*?"<>|]+/g, '-').trim().substring(0, 100) || 'AlloFlow Document';
   if (format === 'pptx') {
     const P = await _ensurePptxLib();
     if (!P) throw new Error('The PowerPoint library could not load. Check the connection and try again.');
-    const spec = _htmlToDocxSpec(html);
+    const spec = _htmlToDocxSpec(html, specOpts);
     if (title) spec.title = String(title);
     const deck = _docxSpecToSlides(spec);
     if (!deck.slides.length) throw new Error('The document has no content that can be exported to slides.');
@@ -171,7 +174,7 @@ async function _buildAccessibleOfficeExport({ html, title, format }) {
   if (format === 'docx') {
     const d = await _ensureDocxLib();
     if (!d) throw new Error('The Word export library could not load. Check the connection and try again.');
-    const spec = _htmlToDocxSpec(html);
+    const spec = _htmlToDocxSpec(html, specOpts);
     const blob = await _buildDocxBlobFromSpec(spec, d, DOC_MODES.standard);
     return {
       blob,
@@ -183,14 +186,14 @@ async function _buildAccessibleOfficeExport({ html, title, format }) {
   if (format !== 'odt') throw new Error('Unsupported Office export format.');
   if (!window.JSZip) throw new Error('The compression library is still loading.');
   const zip = new window.JSZip();
-  const odtParts = _htmlToOdtPackageParts(html);
+  const odtParts = _htmlToOdtPackageParts(html, specOpts);
   zip.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE' });
   zip.file('META-INF/manifest.xml', _buildOdtManifestXml(odtParts.images));
   zip.file('content.xml', odtParts.contentXml);
   odtParts.images.forEach((image) => zip.file(image.path, image.base64, { base64: true }));
   const lang = ((html.match(/<html[^>]*lang=["']([^"']+)["']/i) || [])[1] || 'en').trim();
   const parsedOdtLang = _parseOdtBcp47(lang);
-  const rtl = /<(?:html|body)[^>]*\bdir=["']rtl/i.test(html);
+  const rtl = /<(?:html|body)[^>]*\bdir=["']rtl/i.test(html) || (!/<(?:html|body)[^>]*\bdir=["']ltr/i.test(html) && /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:[-_]|$)/i.test(lang));
   let styles = _ODT_STYLES_XML.replace('<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt"/>', '<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt" ' + parsedOdtLang.allAttrs + '/>');
   if (rtl) styles = styles.replace('<style:default-style style:family="paragraph">', '<style:default-style style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb"/>');
   zip.file('styles.xml', styles);
@@ -200,6 +203,156 @@ async function _buildAccessibleOfficeExport({ html, title, format }) {
     blob,
     fileName: safeTitle + '-accessible.odt',
     message: 'Accessible OpenDocument file downloaded. Verify it in LibreOffice or Word before distributing.',
+  };
+}
+
+// Safe DOM Bionic Reading (Wave 71C): parses HTML with DOMParser + TreeWalker,
+// skipping STYLE/SCRIPT/CODE/PRE/SVG/MATH/TEXTAREA/TITLE/NOSCRIPT/KBD/SAMP and
+// complex-shaping scripts (Arabic, Indic, Thai/Lao/Khmer/Myanmar/Tibetan, CJK/Hangul)
+// where mid-word <b> tags break cursive joining or conjunct shaping. Never mutates
+// CSS rules or HTML character entities.
+const _BIONIC_SKIP_TAGS = new Set(['STYLE', 'SCRIPT', 'CODE', 'PRE', 'SVG', 'MATH', 'TEXTAREA', 'TITLE', 'NOSCRIPT', 'KBD', 'SAMP', 'B', 'STRONG']);
+const _BIONIC_COMPLEX_SCRIPT_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\u0900-\u0DFF\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+function _applySafeBionicReadingHtml(rawHtml) {
+  const input = String(rawHtml == null ? '' : rawHtml);
+  if (!input.trim() || typeof DOMParser === 'undefined') return input;
+  try {
+    const hasDoctype = /^\s*<!DOCTYPE\b/i.test(input);
+    const hasHtmlRoot = /<html[\s>]/i.test(input);
+    const doc = new DOMParser().parseFromString(input, 'text/html');
+    if (!doc || !doc.body || typeof doc.createTreeWalker !== 'function') return input;
+    const textNodes = [];
+    const walker = doc.createTreeWalker(doc.body, typeof NodeFilter !== 'undefined' ? NodeFilter.SHOW_TEXT : 4);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !node.nodeValue.trim()) continue;
+      let skip = false;
+      let cur = node.parentNode;
+      while (cur && cur !== doc.body) {
+        if (cur.nodeType === 1 && _BIONIC_SKIP_TAGS.has(String(cur.tagName || '').toUpperCase())) {
+          skip = true;
+          break;
+        }
+        cur = cur.parentNode;
+      }
+      if (!skip) textNodes.push(node);
+    }
+    const wordRe = /\p{L}+/gu;
+    for (let i = 0; i < textNodes.length; i += 1) {
+      const tn = textNodes[i];
+      const text = tn.nodeValue || '';
+      wordRe.lastIndex = 0;
+      let match;
+      let lastIdx = 0;
+      let changed = false;
+      const frag = doc.createDocumentFragment();
+      while ((match = wordRe.exec(text)) !== null) {
+        const word = match[0];
+        const start = match.index;
+        if (start > lastIdx) frag.appendChild(doc.createTextNode(text.slice(lastIdx, start)));
+        const chars = Array.from(word);
+        if (chars.length <= 1 || _BIONIC_COMPLEX_SCRIPT_RE.test(word)) {
+          frag.appendChild(doc.createTextNode(word));
+        } else {
+          const boldLen = Math.ceil(chars.length / 2);
+          const b = doc.createElement('b');
+          b.setAttribute('data-allo-bionic', '1');
+          b.textContent = chars.slice(0, boldLen).join('');
+          frag.appendChild(b);
+          const rest = chars.slice(boldLen).join('');
+          if (rest) frag.appendChild(doc.createTextNode(rest));
+          changed = true;
+        }
+        lastIdx = start + word.length;
+      }
+      if (!changed) continue;
+      if (lastIdx < text.length) frag.appendChild(doc.createTextNode(text.slice(lastIdx)));
+      if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+    }
+    if (hasHtmlRoot && doc.documentElement) {
+      return (hasDoctype ? '<!DOCTYPE html>\n' : '') + doc.documentElement.outerHTML;
+    }
+    return doc.body.innerHTML;
+  } catch (_) {
+    return input;
+  }
+}
+
+// Multilingual sentence-boundary audio segmentation (~600 chars/segment): supports
+// Latin (. ! ?) as well as CJK (。 ！ ？) and Arabic (؟) terminators.
+function _splitMultilingualAudioSegments(fullText, maxLen = 600) {
+  const segments = [];
+  let remaining = String(fullText || '').trim();
+  const limit = Math.max(250, Number(maxLen) || 600);
+  const boundaryRe = /(?:[.!?](?=\s|$)|[\u3002\uFF01\uFF1F\u061F])\s*/g;
+  while (remaining.length > 0) {
+    if (remaining.length <= limit) {
+      segments.push(remaining);
+      break;
+    }
+    const windowStr = remaining.slice(0, limit + 200);
+    let splitAt = -1;
+    let fallbackAfter = -1;
+    boundaryRe.lastIndex = 0;
+    let m;
+    while ((m = boundaryRe.exec(windowStr)) !== null) {
+      const endPos = m.index + m[0].length;
+      if (endPos >= 200 && endPos <= limit) splitAt = endPos;
+      else if (endPos > limit && endPos <= limit + 200 && fallbackAfter < 0) fallbackAfter = endPos;
+    }
+    if (splitAt < 0) splitAt = fallbackAfter;
+    if (splitAt < 0) {
+      const ws = remaining.lastIndexOf(' ', limit);
+      splitAt = ws >= 200 ? ws + 1 : Math.min(remaining.length, 500);
+    }
+    const chunk = remaining.slice(0, splitAt).trim();
+    if (chunk) segments.push(chunk);
+    remaining = remaining.slice(splitAt).trim();
+  }
+  return segments;
+}
+
+// Multilingual document stats & guarded English-only Flesch-Kincaid readability.
+function _computePdfDocumentReadability(rawText, docLang) {
+  const text = String(rawText || '');
+  const words = text.split(/\s+/).filter((w) => w.length > 0);
+  const sentences = text.split(/[.!?\u3002\uFF01\uFF1F\u061F]+/).filter((s) => s.trim().length > 0);
+  const chars = text.replace(/\s/g, '').length;
+  const pages = Math.max(1, Math.ceil(words.length / 250));
+  const langNorm = String(docLang || '').trim().toLowerCase();
+  const explicitNonEnglish = !!langNorm && !/^en(?:[-_]|$)/.test(langNorm);
+  const allLetters = (text.match(/\p{L}/gu) || []).length;
+  const latinLetters = (text.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
+  const latinRatio = allLetters > 0 ? latinLetters / allLetters : 1;
+  const englishApplicable = !explicitNonEnglish && latinRatio >= 0.5 && words.length > 0;
+  if (!englishApplicable) {
+    return {
+      words, sentences, chars, pages,
+      englishApplicable: false,
+      fkGrade: null,
+      fkEase: null,
+      easeLabel: 'N/A (English-only metric)',
+    };
+  }
+  const syllables = words.reduce((sum, w) => {
+    const s = w.toLowerCase().replace(/[^a-z]/g, '');
+    if (s.length <= 3) return sum + 1;
+    const c = s.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').match(/[aeiouy]{1,2}/g);
+    return sum + (c ? c.length : 1);
+  }, 0);
+  const avgWords = sentences.length > 0 ? words.length / sentences.length : 0;
+  const avgSyllables = words.length > 0 ? syllables / words.length : 0;
+  const fkGrade = Math.max(0, Math.round((0.39 * avgWords + 11.8 * avgSyllables - 15.59) * 10) / 10);
+  const fkEase = Math.max(0, Math.round((206.835 - 1.015 * avgWords - 84.6 * avgSyllables) * 10) / 10);
+  const easeLabel = fkEase >= 80 ? '🟢 Easy' : fkEase >= 60 ? '🟡 Standard' : fkEase >= 40 ? '🟠 Difficult' : '🔴 Very Difficult';
+  return { words, sentences, chars, pages, englishApplicable: true, fkGrade, fkEase, easeLabel };
+}
+if (typeof window !== 'undefined') {
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.PdfAuditTextHelpers = {
+    applySafeBionicReading: _applySafeBionicReadingHtml,
+    splitMultilingualAudioSegments: _splitMultilingualAudioSegments,
+    computeDocumentReadability: _computePdfDocumentReadability,
   };
 }
 
@@ -314,6 +467,25 @@ function _narrationPrepareDocument(doc, options) {
       span.textContent = (idx > 0 ? ', ' : ' ') + (btn.textContent || '').trim();
       btn.replaceWith(span);
     });
+  });
+  doc.querySelectorAll('.alloflow-cloze-wordbank, .alloflow-sf-wordbank, .alloflow-cloze-bank, .alloflow-sf-bank').forEach((wrap) => {
+    Array.from(wrap.querySelectorAll('button.alloflow-cloze-chip, button.alloflow-sf-chip')).forEach((btn, idx) => {
+      const span = doc.createElement('span');
+      span.className = 'alloflow-wordbank-chip-text';
+      span.textContent = (idx > 0 ? ', ' : '') + (btn.textContent || '').replace(/^\+\s*/, '').trim();
+      btn.replaceWith(span);
+    });
+  });
+  doc.querySelectorAll('button.alloflow-cloze-chip, button.alloflow-sf-chip').forEach((btn) => {
+    const span = doc.createElement('span');
+    span.className = 'alloflow-wordbank-chip-text';
+    span.textContent = (btn.textContent || '').replace(/^\+\s*/, '').trim();
+    btn.replaceWith(span);
+  });
+  doc.querySelectorAll('button.alloflow-mindmap-toggle').forEach((btn) => {
+    const p = doc.createElement('p');
+    p.textContent = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    btn.replaceWith(p);
   });
   doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach(node=>node.remove());
   doc.querySelectorAll('[style]').forEach(node=>{if(node.style.display==='none'||node.style.visibility==='hidden')node.remove();});

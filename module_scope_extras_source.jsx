@@ -196,13 +196,34 @@ function _ensureErrorBoundaryA11yCss() {
   if (document.getElementById('allo-error-boundary-a11y-css')) return;
   const st = document.createElement('style');
   st.id = 'allo-error-boundary-a11y-css';
+  const SC = '[data-allo-error-boundary]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(', ');
   st.textContent =
     '[data-allo-error-boundary] button,[data-allo-error-boundary] summary,[data-allo-error-boundary] a{touch-action:manipulation;}' +
-    '[data-allo-error-boundary] button:focus-visible,[data-allo-error-boundary] summary:focus-visible,[data-allo-error-boundary] a:focus-visible{outline:2px solid #b91c1c;outline-offset:2px;}' +
-    '@media (forced-colors: active){[data-allo-error-boundary] button:focus-visible,[data-allo-error-boundary] summary:focus-visible,[data-allo-error-boundary] a:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
-    '@media (prefers-reduced-motion: reduce){[data-allo-error-boundary],[data-allo-error-boundary] *,[data-allo-error-boundary] *::before,[data-allo-error-boundary] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+    '[data-allo-error-boundary] button:focus-visible,[data-allo-error-boundary] summary:focus-visible,[data-allo-error-boundary] a:focus-visible{outline:2px solid #b91c1c !important;outline-offset:2px !important;}' +
+    '@media (forced-colors: active){[data-allo-error-boundary]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}[data-allo-error-boundary] button{background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}[data-allo-error-boundary] button:focus-visible,[data-allo-error-boundary] summary:focus-visible,[data-allo-error-boundary] a:focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}' +
+    '@media (prefers-reduced-motion: reduce){[data-allo-error-boundary],[data-allo-error-boundary] *,[data-allo-error-boundary] *::before,[data-allo-error-boundary] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' +
+    '@media screen{' +
+    `${RT} ${SC}{background:var(--allo-rt-surface,#faf5eb) !important;background-color:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}` +
+    `${RT} ${SC} :where(div,details,pre):is([class*="bg-"],[style*="background"]){background:var(--allo-rt-surface-raised,#fffdf8) !important;background-color:var(--allo-rt-surface-raised,#fffdf8) !important;color:var(--allo-rt-fg,#1f2937) !important;}` +
+    `${RT} ${SC} :where(h1,h2,h3,p,span,summary,pre,div):not(button *){color:var(--allo-rt-fg,#1f2937) !important;}` +
+    `${RT} ${SC} button{background:#b91c1c !important;color:#ffffff !important;border:1px solid #991b1b !important;}` +
+    `${on(DARK, '')}{background:#0f172a !important;background-color:#0f172a !important;color:#f1f5f9 !important;border:2px solid #ef4444 !important;color-scheme:dark;}` +
+    `${on(DARK, ' .bg-red-100')}{background:#450a0a !important;color:#fecaca !important;}` +
+    `${on(DARK, ' :where(h1,h2,h3,p,span,summary,pre,div):not(button *)')}{color:#f1f5f9 !important;}` +
+    `${on(DARK, ' button')}{background:#b91c1c !important;color:#ffffff !important;border:1px solid #f87171 !important;}` +
+    `${on(HC, '')},${on(HC, ' .bg-red-100')}{background:#000000 !important;background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark;}` +
+    `${on(HC, ' :where(h1,h2,h3,p,span,summary,pre,div)')}{color:#ffffff !important;}` +
+    `${on(HC, ' button')}{background:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}` +
+    `${on(HC, ' button *')}{color:#ffff00 !important;}` +
+    `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important;}` +
+    '}';
   document.head.appendChild(st);
 }
+_ensureErrorBoundaryA11yCss();
 
 class ErrorBoundary extends React.Component {
   static contextType = LanguageContext;

@@ -78,6 +78,20 @@
 .paper-maze-tally { display: flex; flex-wrap: wrap; gap: 0.75rem 1.4rem; margin: 0.5rem 0 0.85rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line-strong); border-radius: 8px; font-weight: 700; font-size: 0.95rem; }
 .paper-maze-key-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.35rem 0.85rem; font-size: 0.92rem; }
 .paper-maze-key-list li { padding: 0.2rem 0; border-bottom: 1px solid var(--line); }
+.paper-maze-sheet[data-print-font="arial"] { font-family: Arial, Helvetica, sans-serif; }
+.paper-maze-sheet[data-print-font="lexend"] { font-family: Lexend, Arial, Helvetica, sans-serif; }
+.paper-maze-sheet[data-print-font="atkinson"] { font-family: "Atkinson Hyperlegible", Arial, Helvetica, sans-serif; }
+.paper-maze-sheet[data-print-font="opendyslexic"] { font-family: OpenDyslexic, "Comic Sans MS", Arial, sans-serif; letter-spacing: 0.03em; word-spacing: 0.1em; }
+.paper-maze-sheet[data-print-font="andika"] { font-family: Andika, "Comic Sans MS", Arial, sans-serif; }
+.paper-maze-bilingual { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid var(--line-strong); border-left: 4px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.paper-maze-bilingual[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid var(--line-strong); border-right: 4px solid var(--line-strong); }
+.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); break-inside: avoid; page-break-inside: avoid; }
+.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink); margin-bottom: 8px; }
+.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }
+.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid var(--line-strong); background: var(--surface); }
+.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid var(--line-strong); }
 
 @media (forced-colors: active) {
   .band-pill[aria-pressed="true"] { forced-color-adjust: none; border: 2px solid Highlight; background: Highlight; color: HighlightText; }
@@ -92,7 +106,14 @@
 
 @media print {
   @page { margin: 14mm; }
+  @page mz-a4 { size: A4; margin: 12mm; }
+  @page mz-letter { size: letter; margin: 12mm; }
+  html[data-print-page-size="a4"] .paper-maze-sheet { page: mz-a4; }
+  html[data-print-page-size="letter"] .paper-maze-sheet { page: mz-letter; }
   html, body { background: #ffffff; color: #000000; }
+  .paper-maze-bilingual, .ws-self-reflect, .ws-checkbox { border-color: #000000; background: #ffffff; color: #000000; }
+  .ws-self-reflect-head, .ws-self-reflect-checks, .ws-self-reflect-prompt { color: #000000; }
+  .ws-self-reflect-line { border-bottom-color: #000000; }
   header.top, nav, .reopen, .steps, .actions, .batch, .about, footer.foot, .no-print,
   #step-1, #step-2, #loading, #load-problem, #making, #build-problem, #summary, #title-field, #after-save, #summary-list, #step-3-title, #step-3 > .kicker, h1, .scope { display: none !important; }
   .sheet { border: 0; padding: 0; margin: 0; background: #ffffff; }

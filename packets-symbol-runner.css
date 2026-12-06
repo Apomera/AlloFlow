@@ -210,3 +210,28 @@
   .sr-sub { margin-left: 0.75rem; }
   .asr-ran-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-fieldset, .sr-fieldset *, .sr-pics-panel, .sr-pics-panel *, .asr-stage, .asr-stage *, .asr-ran-grid, .asr-ran-grid * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .sr-fieldset, .sr-pics-panel, .sr-pic-card, .asr-summary, .asr-tricky-sym, .asr-ran-cell, .asr-input {
+    border-color: CanvasText;
+  }
+  .asr-ran-cell[data-active="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border: 2px solid Highlight;
+  }
+  .sr-pics-panel summary:focus-visible,
+  .asr-input:focus-visible,
+  .asr-ran-cell:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

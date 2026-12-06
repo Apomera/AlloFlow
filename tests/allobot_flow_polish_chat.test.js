@@ -330,4 +330,45 @@ describe('AlloBot completion handoff ownership and readiness', () => {
     expect(h.current().operationStatus).toBe('success'); expect(h.current().commandCompletion.actions).toHaveLength(3);
     expect(h.ctx.callGemini).not.toHaveBeenCalled(); expect(JSON.stringify(h.messages())).not.toContain('resourcePlan');
   });
+  it('runs a large multi-resource blueprint without tripping the School Store recognition guard, while blocking smuggled payloads', async () => {
+    const h = withCompletion(harness());
+    const sharedStandards = ['MS-PS3-3', 'MS-ESS3-3'];
+    const blueprint = {
+      title: 'Solar Energy 9-Resource Blueprint',
+      standards: sharedStandards,
+      lessonDNA: {
+        essentialQuestion: 'How do students recognize how sunlight becomes usable power?',
+        keyTerms: Array.from({ length: 12 }, (_, i) => `term-${i}`),
+        sharedStandards,
+      },
+      resourcePlan: Array.from({ length: 9 }, (_, idx) => ({
+        uiId: `plan-row-${idx}`,
+        tool: idx === 0 ? 'analysis' : idx === 8 ? 'lesson-plan' : `tool-${idx}`,
+        title: `Resource ${idx + 1}`,
+        directive: `Help students recognize key points of solar energy step ${idx + 1}.`,
+        settings: Object.fromEntries(Array.from({ length: 28 }, (_, k) => [`opt_${k}`, `val_${idx}_${k}`])),
+        standards: sharedStandards,
+      })),
+    };
+    h.ctx.isCurrentBlueprint = plan => plan === blueprint;
+    h.api.runCommandById.mockResolvedValue({ handled: true, ok: true, status: 'completed', narration: 'Lesson plan complete' });
+
+    // Stale copy of a large blueprint must silently no-op (no command, no School Store false alarm).
+    await h.send({ action: 'command-approved-blueprint', blueprint: { ...blueprint } });
+    expect(h.api.runCommandById).not.toHaveBeenCalled();
+    expect(h.messages()).toHaveLength(0);
+
+    // Smuggled extra key with award text must still be intercepted by the School Store boundary.
+    const smuggled = await h.send({ action: 'command-approved-blueprint', blueprint, extra: 'award Brave Fox 5 points for helping' });
+    expect(smuggled).toEqual({ ok: false, localOnly: true });
+    expect(h.api.runCommandById).not.toHaveBeenCalled();
+    expect(h.last().localOnly).toBe(true);
+    expect(JSON.stringify(h.messages())).not.toContain('Brave Fox');
+
+    // Genuine live blueprint approval must run cleanly without a School Store block.
+    await h.send({ action: 'command-approved-blueprint', blueprint });
+    expect(h.api.runCommandById).toHaveBeenCalledOnce();
+    expect(h.api.runCommandById.mock.calls[0][1]).toBe('run_lesson_blueprint');
+    expect(h.current().operationStatus).toBe('success');
+  });
 });

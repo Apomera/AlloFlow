@@ -24,6 +24,7 @@ function FormatReviewStyles() {
 export function coreFormatFeedback(node, value) {
   if (!node || typeof value !== 'string' || !value) return null;
   if (node.kind === 'settings' && Array.isArray(node.controls) && node.controls.length) {
+    if (node.controls.some(control => !control || !Number.isInteger(control.answer))) return null;
     const parts = value.split(',');
     if (parts.length !== node.controls.length) return null;
     const entries = node.controls.map((control, index) => {

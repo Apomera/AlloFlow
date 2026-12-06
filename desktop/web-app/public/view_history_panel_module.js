@@ -64,7 +64,7 @@ const HISTORY_PANEL_THEME_CSS = `
     --rp-success: #047857;
     --rp-success-soft: #ecfdf5;
     --rp-success-border: #a7f3d0;
-    --rp-warning: #b45309;
+    --rp-warning: #92400e;
     --rp-warning-soft: #fffbeb;
     --rp-danger: #b91c1c;
     --rp-danger-soft: #fef2f2;
@@ -80,7 +80,46 @@ const HISTORY_PANEL_THEME_CSS = `
     color-scheme: light;
   }
 
-  #tour-history-panel[data-history-theme="dark"] {
+  @media screen {
+    :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #tour-history-panel.allo-premium-history {
+      --rp-shell-start: var(--allo-rt-bg, #fff1e6);
+      --rp-shell-end: var(--allo-rt-surface, #fff3e8);
+      --rp-surface: var(--allo-rt-surface-raised, #fffaf5);
+      --rp-surface-translucent: var(--allo-rt-surface-raised, #fffaf5);
+      --rp-subtle: var(--allo-rt-surface-muted, #f6dcc9);
+      --rp-hover: var(--allo-rt-surface-hover, #f2cfb4);
+      --rp-border: var(--allo-rt-border, #a85b2f);
+      --rp-border-strong: var(--allo-rt-border, #a85b2f);
+      --rp-text: var(--allo-rt-fg, #432714);
+      --rp-text-strong: var(--allo-rt-fg, #432714);
+      --rp-muted: var(--allo-rt-muted, var(--allo-rt-fg, #432714));
+      --rp-faint: var(--allo-rt-muted, var(--allo-rt-fg, #432714));
+      --rp-accent: var(--allo-rt-link, #1d4ed8);
+      --rp-accent-soft: var(--allo-rt-surface-raised, #fffaf5);
+      --rp-accent-hover: var(--allo-rt-surface-hover, #f2cfb4);
+      --rp-accent-border: var(--allo-rt-border, #a85b2f);
+      --rp-primary: #1d4ed8;
+      --rp-primary-hover: #1e40af;
+      --rp-on-primary: #ffffff;
+      --rp-success: var(--allo-rt-ok, #126836);
+      --rp-success-soft: var(--allo-rt-surface-raised, #fffaf5);
+      --rp-success-border: var(--allo-rt-ok, #126836);
+      --rp-warning: var(--allo-rt-fg, #432714);
+      --rp-warning-soft: var(--allo-rt-surface-raised, #fffaf5);
+      --rp-danger: var(--allo-rt-err, #b21f24);
+      --rp-danger-soft: var(--allo-rt-surface-raised, #fffaf5);
+      --rp-violet: var(--allo-rt-link, #1d4ed8);
+      --rp-violet-soft: var(--allo-rt-surface-raised, #fffaf5);
+      --rp-violet-border: var(--allo-rt-border, #a85b2f);
+      --rp-sel: var(--allo-rt-err, #b21f24);
+      --rp-sel-soft: var(--allo-rt-surface-raised, #fffaf5);
+      --rp-focus: var(--allo-rt-focus, #1d4ed8);
+      --rp-focus-offset: var(--allo-rt-surface-raised, #fffaf5);
+    }
+  }
+
+  #tour-history-panel[data-history-theme="dark"],
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #tour-history-panel.allo-premium-history {
     --rp-shell-start: #172033;
     --rp-shell-end: #0f172a;
     --rp-surface: #162032;
@@ -97,9 +136,9 @@ const HISTORY_PANEL_THEME_CSS = `
     --rp-accent-soft: rgba(49, 46, 129, 0.38);
     --rp-accent-hover: rgba(67, 56, 202, 0.48);
     --rp-accent-border: #6366f1;
-    --rp-primary: #6366f1;
-    --rp-on-primary: #000000;
-    --rp-primary-hover: #818cf8;
+    --rp-primary: #4338ca;
+    --rp-on-primary: #ffffff;
+    --rp-primary-hover: #4f46e5;
     --rp-success: #6ee7b7;
     --rp-success-soft: rgba(6, 78, 59, 0.42);
     --rp-success-border: #047857;
@@ -119,7 +158,8 @@ const HISTORY_PANEL_THEME_CSS = `
     color-scheme: dark;
   }
 
-  #tour-history-panel[data-history-theme="contrast"] {
+  #tour-history-panel[data-history-theme="contrast"],
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history {
     --rp-shell-start: #000000;
     --rp-shell-end: #000000;
     --rp-surface: #000000;
@@ -164,13 +204,14 @@ const HISTORY_PANEL_THEME_CSS = `
     color: var(--rp-text) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 18px 46px var(--rp-shadow) !important;
   }
-  #tour-history-panel[data-history-theme="contrast"] {
+  #tour-history-panel[data-history-theme="contrast"],
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history {
     background: #000000 !important;
     border-color: var(--rp-border-strong) !important;
     border-width: 2px !important;
     box-shadow: none !important;
   }
-  #tour-history-panel[data-history-theme="contrast"] :where(div, span, p, label, h3, h4, time) {
+  :where(#tour-history-panel[data-history-theme="contrast"], :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history) :where(div, span, p, label, h3, h4, time) {
     color: inherit !important;
   }
 
@@ -184,7 +225,7 @@ const HISTORY_PANEL_THEME_CSS = `
   #tour-history-panel [class~="bg-indigo-50/80"],
   #tour-history-panel .bg-blue-50 { background-color: var(--rp-accent-soft) !important; }
   #tour-history-panel .bg-indigo-100 { background-color: var(--rp-accent-hover) !important; }
-  #tour-history-panel .bg-indigo-700 { background-color: var(--rp-primary) !important; }
+  #tour-history-panel .bg-indigo-700:not(:disabled) { background-color: var(--rp-primary) !important; }
   #tour-history-panel .bg-amber-50 { background-color: var(--rp-warning-soft) !important; }
   #tour-history-panel .bg-emerald-50,
   #tour-history-panel .bg-emerald-100 { background-color: var(--rp-success-soft) !important; }
@@ -213,8 +254,10 @@ const HISTORY_PANEL_THEME_CSS = `
   #tour-history-panel .text-white { color: var(--rp-on-primary) !important; }
   #tour-history-panel .bg-red-600 { background-color: #b91c1c !important; color: #ffffff !important; }
   #tour-history-panel [class~="hover:bg-red-700"]:hover { background-color: #991b1b !important; color: #ffffff !important; }
-  #tour-history-panel[data-history-theme="contrast"] .bg-red-600 { background-color: #ff6666 !important; color: #000000 !important; border: 2px solid #ffffff !important; }
-  #tour-history-panel[data-history-theme="contrast"] [class~="hover:bg-red-700"]:hover { background-color: #ffffff !important; color: #000000 !important; }
+  #tour-history-panel[data-history-theme="contrast"] .bg-red-600,
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history .bg-red-600 { background-color: #ff6666 !important; color: #000000 !important; border: 2px solid #ffffff !important; }
+  #tour-history-panel[data-history-theme="contrast"] [class~="hover:bg-red-700"]:hover,
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history [class~="hover:bg-red-700"]:hover { background-color: #ffffff !important; color: #000000 !important; }
   #tour-history-panel input::placeholder { color: var(--rp-faint) !important; opacity: 1; }
 
   #tour-history-panel .border-slate-200 { border-color: var(--rp-border) !important; }
@@ -256,7 +299,21 @@ const HISTORY_PANEL_THEME_CSS = `
     border-color: var(--rp-accent-border) !important;
   }
   #tour-history-panel button:disabled,
-  #tour-history-panel [aria-disabled="true"] { opacity: 0.58 !important; filter: saturate(0.55); }
+  #tour-history-panel [aria-disabled="true"]:not([aria-current="page"]) { opacity: 0.58 !important; filter: saturate(0.55); }
+  #tour-history-panel button.bg-indigo-700:disabled {
+    background-color: var(--rp-hover) !important;
+    border-color: var(--rp-border-strong) !important;
+    color: var(--rp-muted) !important;
+    opacity: 0.78 !important;
+  }
+  #tour-history-panel[data-history-theme="contrast"] button:disabled,
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history button:disabled {
+    background-color: #000000 !important;
+    border: 2px dashed #94a3b8 !important;
+    color: #cbd5e1 !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
   #tour-history-panel .shadow-sm { box-shadow: 0 1px 3px var(--rp-shadow) !important; }
   #tour-history-panel .rp-menu-surface { box-shadow: 0 18px 42px var(--rp-shadow-strong) !important; }
   #tour-history-panel .rp-dismiss-layer {
@@ -267,31 +324,27 @@ const HISTORY_PANEL_THEME_CSS = `
     padding: 0 !important;
   }
 
-  #tour-history-panel button:focus-visible,
-  #tour-history-panel input:focus-visible,
-  #tour-history-panel button,
-  #tour-history-panel a,
-  #tour-history-panel input,
-  #tour-history-panel select,
-  #tour-history-panel [role="menuitem"],
-  #tour-history-panel [role="button"] { touch-action: manipulation; }
+  #tour-history-panel :where(button, a, input, select, [role="menuitem"], [role="button"]) { touch-action: manipulation; }
 
-  #tour-history-panel select:focus-visible {
+  #tour-history-panel :where(button, a, input, select, [role="menuitem"], [role="button"]):focus-visible {
     outline: 3px solid var(--rp-focus) !important;
     outline-offset: 2px !important;
     --tw-ring-color: var(--rp-focus) !important;
     --tw-ring-offset-color: var(--rp-focus-offset) !important;
   }
-  #tour-history-panel[data-history-theme="contrast"] button:focus-visible,
-  #tour-history-panel[data-history-theme="contrast"] input:focus-visible,
-  #tour-history-panel[data-history-theme="contrast"] select:focus-visible {
+  #tour-history-panel[data-history-theme="contrast"] :where(button, a, input, select, [role="menuitem"], [role="button"]):focus-visible,
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history :where(button, a, input, select, [role="menuitem"], [role="button"]):focus-visible {
     outline-width: 4px !important;
     box-shadow: 0 0 0 2px var(--rp-focus-offset) !important;
   }
   #tour-history-panel[data-history-theme="contrast"] .shadow-sm,
   #tour-history-panel[data-history-theme="contrast"] .shadow-xl,
   #tour-history-panel[data-history-theme="contrast"] .shadow-2xl,
-  #tour-history-panel[data-history-theme="contrast"] .rp-menu-surface { box-shadow: none !important; }
+  #tour-history-panel[data-history-theme="contrast"] .rp-menu-surface,
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history .shadow-sm,
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history .shadow-xl,
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history .shadow-2xl,
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history .rp-menu-surface { box-shadow: none !important; }
 
   @media (forced-colors: active) {
     #tour-history-panel.allo-premium-history {
@@ -351,14 +404,16 @@ const HISTORY_PANEL_THEME_CSS = `
     --rp-phase-independentPractice: #fb923c; --rp-phase-independentPractice-ink: #9a3412; --rp-phase-independentPractice-tint: #fff7ed; --rp-phase-independentPractice-edge: #fed7aa;
     --rp-phase-closure: #e879f9; --rp-phase-closure-ink: #86198f; --rp-phase-closure-tint: #fdf4ff; --rp-phase-closure-edge: #f5d0fe;
   }
-  #tour-history-panel[data-history-theme="dark"] {
+  #tour-history-panel[data-history-theme="dark"],
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #tour-history-panel.allo-premium-history {
     --rp-phase-hook-ink: #fda4af; --rp-phase-hook-tint: rgba(136, 19, 55, 0.35); --rp-phase-hook-edge: #be123c;
     --rp-phase-directInstruction-ink: #7dd3fc; --rp-phase-directInstruction-tint: rgba(12, 74, 110, 0.40); --rp-phase-directInstruction-edge: #0369a1;
     --rp-phase-guidedPractice-ink: #6ee7b7; --rp-phase-guidedPractice-tint: rgba(6, 78, 59, 0.42); --rp-phase-guidedPractice-edge: #047857;
     --rp-phase-independentPractice-ink: #fdba74; --rp-phase-independentPractice-tint: rgba(124, 45, 18, 0.38); --rp-phase-independentPractice-edge: #c2410c;
     --rp-phase-closure-ink: #f0abfc; --rp-phase-closure-tint: rgba(112, 26, 117, 0.36); --rp-phase-closure-edge: #a21caf;
   }
-  #tour-history-panel[data-history-theme="contrast"] {
+  #tour-history-panel[data-history-theme="contrast"],
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-history-panel.allo-premium-history {
     --rp-phase-hook: #ff6699; --rp-phase-hook-ink: #ff6699; --rp-phase-hook-tint: #000000; --rp-phase-hook-edge: #ff6699;
     --rp-phase-directInstruction: #00ccff; --rp-phase-directInstruction-ink: #00ccff; --rp-phase-directInstruction-tint: #000000; --rp-phase-directInstruction-edge: #00ccff;
     --rp-phase-guidedPractice: #00ff00; --rp-phase-guidedPractice-ink: #00ff00; --rp-phase-guidedPractice-tint: #000000; --rp-phase-guidedPractice-edge: #00ff00;
@@ -1258,7 +1313,7 @@ function HistoryPanel(props) {
         "aria-label": isResourceFilterActive ? t("history.resource_count_filtered", { visible: filteredHistory.length, total: unitFilteredHistory.length }) : t("history.resource_count", { count: unitFilteredHistory.length })
       },
       isResourceFilterActive ? filteredHistory.length + " of " + unitFilteredHistory.length : unitFilteredHistory.length
-    )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 mt-1 pl-10 text-xs font-medium text-slate-500" }, isCanvas && canvasRecoverySaveStatus === "inactive" ? /* @__PURE__ */ React.createElement("span", { className: "flex min-h-11 items-center gap-1 text-slate-500" }, _alloS2T("history_panel.ui.live_session_device_recovery_is_off", "Live-session device recovery is off")) : isCanvas ? /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 mt-1 ps-10 text-xs font-medium text-slate-500" }, isCanvas && canvasRecoverySaveStatus === "inactive" ? /* @__PURE__ */ React.createElement("span", { className: "flex min-h-11 items-center gap-1 text-slate-500" }, _alloS2T("history_panel.ui.live_session_device_recovery_is_off", "Live-session device recovery is off")) : isCanvas ? /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1322,7 +1377,7 @@ function HistoryPanel(props) {
         role: "menu",
         "aria-label": t("history.more_actions_aria"),
         onKeyDown: handleMoreActionsMenuKeyDown,
-        className: "rp-menu-surface absolute right-0 top-full z-[90] mt-1 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white p-1.5 text-slate-700 shadow-2xl shadow-slate-900/15"
+        className: "rp-menu-surface absolute end-0 top-full z-[90] mt-1 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white p-1.5 text-slate-700 shadow-2xl shadow-slate-900/15"
       },
       !isCanvas && /* @__PURE__ */ React.createElement(
         "button",
@@ -1489,7 +1544,7 @@ function HistoryPanel(props) {
         "aria-label": t("history.delete_unit_tooltip")
       },
       /* @__PURE__ */ React.createElement(Trash2, { size: 14, "aria-hidden": "true" })
-    )), (unitFilteredHistory.length > 0 || isResourceFilterActive) && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm shadow-slate-900/5", role: "search", "aria-label": t("history.find_resources_aria") }, /* @__PURE__ */ React.createElement("div", { className: "relative min-w-[150px] flex-1" }, /* @__PURE__ */ React.createElement(Search, { size: 14, "aria-hidden": "true", className: "pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-600" }), /* @__PURE__ */ React.createElement(
+    )), (unitFilteredHistory.length > 0 || isResourceFilterActive) && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm shadow-slate-900/5", role: "search", "aria-label": t("history.find_resources_aria") }, /* @__PURE__ */ React.createElement("div", { className: "relative min-w-[150px] flex-1" }, /* @__PURE__ */ React.createElement(Search, { size: 14, "aria-hidden": "true", className: "pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-600", style: { insetInlineStart: "0.625rem" } }), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "search",
@@ -1505,9 +1560,10 @@ function HistoryPanel(props) {
         },
         placeholder: t("history.search_resources_placeholder"),
         "aria-label": t("history.search_resources_aria"),
-        className: "min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-8 pr-9 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+        style: { paddingInlineStart: "2rem", paddingInlineEnd: "2.25rem" },
+        className: "min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
       }
-    ), resourceSearch && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setResourceSearch(""), "aria-label": t("history.clear_resource_search_aria"), className: "absolute right-0 top-0 min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" }, /* @__PURE__ */ React.createElement(X, { size: 14, className: "mx-auto", "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: canFilterResourceLanguages ? "flex min-w-0 flex-1 basis-[248px] flex-wrap gap-2" : "contents" }, /* @__PURE__ */ React.createElement("select", { value: resourceTypeFilter, onChange: (e) => setResourceTypeFilter(e.target.value), "aria-label": t("history.filter_by_type_aria"), className: "min-h-11 min-w-[120px] flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" }, /* @__PURE__ */ React.createElement("option", { value: "all" }, t("history.all_types")), displayedResourceTypes.map((type) => /* @__PURE__ */ React.createElement("option", { key: type, value: type }, getResourceTypeLabel(type)))), canFilterResourceLanguages && /* @__PURE__ */ React.createElement(
+    ), resourceSearch && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setResourceSearch(""), "aria-label": t("history.clear_resource_search_aria"), className: "absolute end-0 top-0 min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" }, /* @__PURE__ */ React.createElement(X, { size: 14, className: "mx-auto", "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: canFilterResourceLanguages ? "flex min-w-0 flex-1 basis-[248px] flex-wrap gap-2" : "contents" }, /* @__PURE__ */ React.createElement("select", { value: resourceTypeFilter, onChange: (e) => setResourceTypeFilter(e.target.value), "aria-label": t("history.filter_by_type_aria"), className: "min-h-11 min-w-[120px] flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" }, /* @__PURE__ */ React.createElement("option", { value: "all" }, t("history.all_types")), displayedResourceTypes.map((type) => /* @__PURE__ */ React.createElement("option", { key: type, value: type }, getResourceTypeLabel(type)))), canFilterResourceLanguages && /* @__PURE__ */ React.createElement(
       "select",
       {
         "data-history-language-filter": true,
@@ -1615,7 +1671,7 @@ function HistoryPanel(props) {
                 setShowStemLab && setShowStemLab(true);
                 setStemLabTab && setStemLabTab("explore");
               },
-              className: "min-h-11 min-w-0 flex-grow rounded-lg text-left"
+              className: "min-h-11 min-w-0 flex-grow rounded-lg text-start"
             },
             /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800 truncate" }, st.name),
             /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, toolList.length, " tool", toolList.length !== 1 ? "s" : "")
@@ -1687,7 +1743,7 @@ function HistoryPanel(props) {
                 setShowSelHub && setShowSelHub(true);
                 setSelHubTab && setSelHubTab("explore");
               },
-              className: "min-h-11 min-w-0 flex-grow rounded-lg text-left"
+              className: "min-h-11 min-w-0 flex-grow rounded-lg text-start"
             },
             /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800 truncate" }, st.name),
             /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, toolList.length, " tool", toolList.length !== 1 ? "s" : "", questList.length > 0 ? " " + _alloS2T("history_panel.ui.quest", "\xB7 {v1} quest{v2}", { v1: questList.length, v2: questList.length !== 1 ? "s" : "" }) : "")
@@ -1834,7 +1890,7 @@ function HistoryPanel(props) {
               title: isResourceFilterActive ? t("history.clear_filters_to_reorder") : t("common.drag_to_reorder")
             },
             /* @__PURE__ */ React.createElement(GripVertical, { size: 14, "aria-hidden": "true" }),
-            /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-bold", "aria-hidden": "true" }, idx + 1)
+            /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold", "aria-hidden": "true" }, idx + 1)
           ), /* @__PURE__ */ React.createElement("div", { className: `self-center p-2 rounded-lg shrink-0 ${isCurrent ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600"}` }, getIconForType(itemType)), editingId === itemInstanceId ? /* @__PURE__ */ React.createElement("div", { className: "flex min-h-11 min-w-0 flex-grow items-center gap-1", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
             "input",
             {
@@ -1870,7 +1926,7 @@ function HistoryPanel(props) {
                 handleRestoreView(item);
               },
               style: { flexBasis: "10rem" },
-              className: `min-h-11 min-w-0 flex-grow rounded-lg px-2 py-1.5 text-left flex flex-col items-start gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${isCurrent ? "cursor-default bg-indigo-50/80 text-slate-900" : "hover:bg-slate-100 text-slate-800"} aria-disabled:opacity-60`,
+              className: `min-h-11 min-w-0 flex-grow rounded-lg px-2 py-1.5 text-start flex flex-col items-start gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${isCurrent ? "cursor-default bg-indigo-50/80 text-slate-900" : "hover:bg-slate-100 text-slate-800 aria-disabled:opacity-60"}`,
               "aria-label": [
                 isOpening ? t("common.loading") : "",
                 itemTitle,
@@ -1890,16 +1946,16 @@ function HistoryPanel(props) {
               "aria-busy": isOpening || void 0,
               "aria-disabled": isSyncMode || isCurrent
             },
-            /* @__PURE__ */ React.createElement("div", { className: "min-w-0 w-full" }, isOpening && /* @__PURE__ */ React.createElement("span", { role: "status", className: "inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), t("common.loading")), /* @__PURE__ */ React.createElement("div", { "data-history-resource-title": true, className: "text-sm font-bold leading-snug", style: { overflowWrap: "anywhere" }, title: itemTitle }, itemTitle), " ", /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-slate-500" }, /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-semibold ${isCurrent ? "border-indigo-200 bg-white text-indigo-700" : "border-slate-200 bg-slate-100 text-slate-600"}` }, itemTypeLabel), " ", itemLanguageBadge && /* @__PURE__ */ React.createElement("span", { "data-history-resource-languages": true, className: "rounded-full border border-slate-200 px-2 py-0.5 font-semibold", title: itemLanguageDetails || void 0 }, itemLanguageBadge), itemLanguageBadge && " ", itemPhase && /* @__PURE__ */ React.createElement("span", { "data-history-lesson-part": true, "data-lesson-phase": itemPhase, className: "rp-phase-chip rounded-full border px-2 py-0.5 font-semibold" }, itemPhaseLabel), itemPhase && " ", itemTextBadge && /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-semibold ${itemTextBadgeClass}` }, itemTextBadge.label), itemTextBadge && " ", itemOlderSourceLabel && /* @__PURE__ */ React.createElement("span", { "data-history-source-version": true, className: "rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-semibold text-amber-900", title: t("history.from_source_version_hint") || "Your source has changed since this was made. Open it to remake it from the current version." }, itemOlderSourceLabel), itemOlderSourceLabel && " ", itemDateLabel && /* @__PURE__ */ React.createElement("time", { dateTime: itemDateTime }, itemDateLabel)), " ", (itemUnit || itemFromDA || itemMeta) && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 items-center gap-1 truncate text-xs text-slate-500" }, itemUnit && /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-0.5 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-600" }, /* @__PURE__ */ React.createElement(Folder, { size: 8 }), " ", itemUnitName), itemUnit && " ", itemFromDA && /* @__PURE__ */ React.createElement(
+            /* @__PURE__ */ React.createElement("div", { className: "min-w-0 w-full" }, isOpening && /* @__PURE__ */ React.createElement("span", { role: "status", className: "inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), t("common.loading")), /* @__PURE__ */ React.createElement("div", { "data-history-resource-title": true, className: "text-sm font-bold leading-snug", style: { overflowWrap: "anywhere" }, title: itemTitle }, itemTitle), " ", /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-slate-500" }, /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-semibold ${isCurrent ? "border-indigo-200 bg-white text-indigo-700" : "border-slate-200 bg-slate-100 text-slate-600"}` }, itemTypeLabel), " ", itemLanguageBadge && /* @__PURE__ */ React.createElement("span", { "data-history-resource-languages": true, className: "rounded-full border border-slate-200 px-2 py-0.5 font-semibold", title: itemLanguageDetails || void 0 }, itemLanguageBadge), itemLanguageBadge && " ", itemPhase && /* @__PURE__ */ React.createElement("span", { "data-history-lesson-part": true, "data-lesson-phase": itemPhase, className: "rp-phase-chip rounded-full border px-2 py-0.5 font-semibold" }, itemPhaseLabel), itemPhase && " ", itemTextBadge && /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-semibold ${itemTextBadgeClass}` }, itemTextBadge.label), itemTextBadge && " ", itemOlderSourceLabel && /* @__PURE__ */ React.createElement("span", { "data-history-source-version": true, className: "rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-semibold text-amber-900", title: t("history.from_source_version_hint") || "Your source has changed since this was made. Open it to remake it from the current version." }, itemOlderSourceLabel), itemOlderSourceLabel && " ", itemDateLabel && /* @__PURE__ */ React.createElement("time", { dateTime: itemDateTime }, itemDateLabel)), " ", (itemUnit || itemFromDA || itemMeta) && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1.5 break-words text-xs text-slate-500" }, itemUnit && /* @__PURE__ */ React.createElement("span", { className: "inline-flex max-w-full items-center gap-0.5 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-600" }, /* @__PURE__ */ React.createElement(Folder, { size: 8 }), " ", /* @__PURE__ */ React.createElement("span", { className: "truncate" }, itemUnitName)), itemUnit && " ", itemFromDA && /* @__PURE__ */ React.createElement(
               "span",
               {
-                className: "bg-violet-100 text-violet-700 border border-violet-300 px-1 rounded font-bold",
+                className: "shrink-0 bg-violet-100 text-violet-700 border border-violet-300 px-1 rounded font-bold",
                 title: itemDaItemIndex !== null ? _alloS2T("history_panel.ui.auto_generated_by_dynamic_assessment_for", "Auto-generated by Dynamic Assessment for item {v1}", { v1: itemDaItemIndex + 1 }) : _alloS2T("history_panel.ui.auto_generated_by_dynamic_assessment", "Auto-generated by Dynamic Assessment")
               },
               /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F52C}"),
               " DA",
               itemDaItemIndex !== null ? ` \xB7 #${itemDaItemIndex + 1}` : ""
-            ), itemFromDA && itemMeta && " ", itemMeta && /* @__PURE__ */ React.createElement("span", null, isTeacherMode && !isIndependentMode ? itemMeta : safeSanitize(itemMeta))), " ", itemType === "word-sounds" && itemConfigSummary && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex items-center gap-1 truncate text-xs text-slate-500", title: itemConfigSummary }, /* @__PURE__ */ React.createElement("span", { className: "rounded border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-violet-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CB}"), " ", itemConfigSummary))),
+            ), itemFromDA && itemMeta && " ", itemMeta && /* @__PURE__ */ React.createElement("span", null, isTeacherMode && !isIndependentMode ? itemMeta : safeSanitize(itemMeta))), " ", itemType === "word-sounds" && itemConfigSummary && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1 text-xs text-slate-500", title: itemConfigSummary }, /* @__PURE__ */ React.createElement("span", { className: "max-w-full break-words rounded border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-violet-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CB}"), " ", itemConfigSummary))),
             " ",
             /* @__PURE__ */ React.createElement(
               "span",
@@ -2058,7 +2114,7 @@ function HistoryPanel(props) {
                   const rtiCsvCell = (val) => {
                     if (val == null) return "";
                     let s = String(val);
-                    const guarded = typeof val === "string" && (/^\s*[=+\-@|]/.test(s) || /^[\t\r\n]/.test(s));
+                    const guarded = typeof val === "string" && (/^[\s\v\f\u00A0\uFEFF]*[=+\-@|]/.test(s) || /^[\t\r\n]/.test(s));
                     if (guarded) s = "'" + s;
                     return guarded || /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
                   };
@@ -2096,14 +2152,15 @@ function HistoryPanel(props) {
                         URL.revokeObjectURL(url);
                       } catch (_) {
                       }
-                    }, 1e3);
+                    }, 1500);
                   }
                   addToast && addToast(_hpCopy(t, "history.rti_csv_downloaded", "CSV downloaded for RTI progress monitoring"), "success");
                 },
                 className: `min-h-11 rounded-lg px-2 text-xs font-semibold transition-colors flex items-center gap-1 ${isCurrent ? "text-emerald-800" : "text-emerald-700"} hover:bg-emerald-50`,
-                title: t("common.export_csv_for_rti")
+                title: t("common.export_csv_for_rti"),
+                "aria-label": `${t("common.export_csv_for_rti") || "Export CSV"}: ${itemTitle || "Word Sounds"}`
               },
-              /* @__PURE__ */ React.createElement(Download, { size: 12 }),
+              /* @__PURE__ */ React.createElement(Download, { size: 12, "aria-hidden": "true" }),
               " CSV"
             ),
             /* @__PURE__ */ React.createElement(

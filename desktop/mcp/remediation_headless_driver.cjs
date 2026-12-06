@@ -32,6 +32,14 @@ const path = require('path');
 const os = require('os');       // self-test scratch dir
 const http = require('http');   // self-test loopback model (127.0.0.1, no listener beyond the run)
 const { zipFileMap } = require('./zip_writer.cjs'); // ePub/DAISY packaging, no CDN, works offline
+const {
+  EXPORT_MODULE,
+  ALT_FORMATS: SHARED_ALT_FORMATS,
+  OFFLINE_REACT_STUB,
+  OFFLINE_JSZIP_SHIM,
+  OFFLINE_DOCX_SHIM,
+  installOfflineZipBridge,
+} = require('./offline_export_shims.cjs');
 const crypto = require('crypto');
 const { Worker } = require('worker_threads'); // background vendor hashing at boot
 const NarrationPlanner = require('./remediation_narration_plan.cjs');
@@ -1127,7 +1135,22 @@ async function withTransportGate(state, signal, operation) {
   }
 }
 
-async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transportState, baseUrl }) {
+function buildGeminiGenerationConfig(genOpts) {
+  const opts = genOpts && typeof genOpts === 'object' ? genOpts : {};
+  const cfg = {};
+  if (opts.jsonMode === true) cfg.responseMimeType = 'application/json';
+  if (Number.isFinite(Number(opts.temperature))) cfg.temperature = Number(opts.temperature);
+  if (Number.isFinite(Number(opts.maxOutputTokens)) && Number(opts.maxOutputTokens) > 0) {
+    cfg.maxOutputTokens = Math.min(65536, Math.max(1, Math.trunc(Number(opts.maxOutputTokens))));
+  }
+  const explicitSeed = opts.seed !== undefined ? Number(opts.seed)
+    : (process.env.ALLOFLOW_MCP_GEMINI_SEED !== undefined && process.env.ALLOFLOW_MCP_GEMINI_SEED !== ''
+      ? Number(process.env.ALLOFLOW_MCP_GEMINI_SEED) : NaN);
+  if (Number.isSafeInteger(explicitSeed)) cfg.seed = explicitSeed;
+  return Object.keys(cfg).length ? cfg : null;
+}
+
+async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transportState, baseUrl, generationConfig }) {
   // Key travels in the x-goog-api-key header, never the URL (2026-08-28): AI Studio now
   // issues AQ.-prefixed Authentication Keys that Google rejects on the legacy ?key= query
   // path (400 "API key not valid" / 401 ACCESS_TOKEN_TYPE_UNSUPPORTED), and headers also
@@ -1157,12 +1180,15 @@ async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transpo
       return { ok: false, error: abortEnvelope() };
     }
   }
+  const payload = { contents: [{ parts }] };
+  const resolvedGenCfg = buildGeminiGenerationConfig(generationConfig);
+  if (resolvedGenCfg) payload.generationConfig = resolvedGenCfg;
   let res;
   try {
     res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ contents: [{ parts }] }),
+      body: JSON.stringify(payload),
       signal,
     });
   } catch (e) {
@@ -1188,7 +1214,7 @@ async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transpo
     state.notBeforeAt = 0;
   }
   let body;
-  try { body = JSON.parse(bodyText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return { ok: true, text: '' }; } // empty/garbled 200 → empty (pipeline counts it transient by design)
+  try { body = JSON.parse(bodyText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return { ok: true, text: '', model, bodyBytes: Buffer.byteLength(bodyText, 'utf8') }; } // empty/garbled 200 → empty (pipeline counts it transient by design)
   const cand = body && body.candidates && body.candidates[0];
   if (cand && cand.finishReason === 'RECITATION') {
     return { ok: false, error: { message: 'RECITATION: content filter refused this content', originalMessage: 'finishReason=RECITATION', classification: { kind: 'content' } } };
@@ -1197,7 +1223,19 @@ async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transpo
     .map((p) => (p && typeof p.text === 'string') ? p.text : '')
     .join('');
   if (!text && log) log('Gemini returned an empty body (finishReason=' + ((cand && cand.finishReason) || 'none') + ')');
-  return { ok: true, text };
+  const usage = body && body.usageMetadata;
+  return {
+    ok: true,
+    text,
+    model,
+    modelVersion: (body && typeof body.modelVersion === 'string') ? body.modelVersion : model,
+    finishReason: (cand && typeof cand.finishReason === 'string') ? cand.finishReason : null,
+    bodyBytes: Buffer.byteLength(bodyText, 'utf8'),
+    candidateCount: Array.isArray(body && body.candidates) ? body.candidates.length : 0,
+    promptTokens: usage && Number.isFinite(Number(usage.promptTokenCount)) ? Number(usage.promptTokenCount) : null,
+    outputTokens: usage && Number.isFinite(Number(usage.candidatesTokenCount)) ? Number(usage.candidatesTokenCount) : null,
+    totalTokens: usage && Number.isFinite(Number(usage.totalTokenCount)) ? Number(usage.totalTokenCount) : null,
+  };
 }
 
 async function geminiGenerate(options) {
@@ -1222,7 +1260,9 @@ async function geminiCallWithFallback(opts) {
   const first = await geminiGenerate(opts);
   if (!first.ok && first.error && first.error.isConfig && FALLBACK_MODEL && FALLBACK_MODEL !== opts.model) {
     if (opts.log) opts.log('model ' + opts.model + ' unavailable — retrying on fallback ' + FALLBACK_MODEL);
-    return geminiGenerate(Object.assign({}, opts, { model: FALLBACK_MODEL }));
+    const fb = await geminiGenerate(Object.assign({}, opts, { model: FALLBACK_MODEL }));
+    if (fb && fb.ok) fb.fallbackUsed = true;
+    return fb;
   }
   return first;
 }
@@ -1527,6 +1567,40 @@ function createDriver(options) {
   const spawnProcess = typeof o.spawnProcess === 'function' ? o.spawnProcess : require('child_process').spawn;
   let browser = null;
   let activeRun = null; // context + abortable Node transports for the single in-flight run
+  let browserPagesOpened = 0;
+  let idleCloseTimer = null;
+  const BROWSER_IDLE_CLOSE_MS = Math.max(5000, Number(process.env.ALLOFLOW_MCP_BROWSER_IDLE_MS) || 300000);
+  const BROWSER_MAX_PAGES = Math.max(5, Number(process.env.ALLOFLOW_MCP_BROWSER_MAX_PAGES) || 80);
+  const BROWSER_MAX_RSS_MB = Math.max(256, Number(process.env.ALLOFLOW_MCP_BROWSER_MAX_RSS_MB) || 1536);
+
+  function clearIdleBrowserTimer() {
+    if (idleCloseTimer) { clearTimeout(idleCloseTimer); idleCloseTimer = null; }
+  }
+
+  function scheduleBrowserHousekeeping() {
+    clearIdleBrowserTimer();
+    if (!browser || activeRun) return;
+    const rssMb = Math.round(process.memoryUsage().rss / (1024 * 1024));
+    if (browserPagesOpened >= BROWSER_MAX_PAGES || rssMb >= BROWSER_MAX_RSS_MB) {
+      const stale = browser;
+      browser = null;
+      browserPagesOpened = 0;
+      log('recycling Chromium browser (pages=' + BROWSER_MAX_PAGES + ' or rss=' + rssMb + 'MB)');
+      Promise.resolve(stale.close()).catch(() => {});
+      return;
+    }
+    idleCloseTimer = setTimeout(() => {
+      idleCloseTimer = null;
+      if (!browser || activeRun) return;
+      const idleBrowser = browser;
+      browser = null;
+      browserPagesOpened = 0;
+      log('closing idle Chromium browser after ' + Math.round(BROWSER_IDLE_CLOSE_MS / 1000) + 's');
+      Promise.resolve(idleBrowser.close()).catch(() => {});
+    }, BROWSER_IDLE_CLOSE_MS);
+    if (typeof idleCloseTimer.unref === 'function') idleCloseTimer.unref();
+  }
+
   // (2026-08-16) The last completed run's diagnostic snapshot — the same numbers-only instrument
   // the Canvas 🧪 bundle exports (per-call ledger, outcomes, timings, throttle events, constants).
   // Captured in withRunPage before the run page closes; read via takeLastRunDiagnostics(). Never
@@ -1540,7 +1614,11 @@ function createDriver(options) {
   }
 
   async function getBrowser(signal) {
-    if (browser) return browser;
+    clearIdleBrowserTimer();
+    if (browser) {
+      browserPagesOpened += 1;
+      return browser;
+    }
     if (signal && signal.aborted) throw signal.reason || new Error('Run cancelled');
     if (typeof o.browserFactory === 'function') {
       browser = await abortablePromise(
@@ -1548,7 +1626,8 @@ function createDriver(options) {
         signal,
         (lateBrowser) => lateBrowser && lateBrowser.close && lateBrowser.close(),
       );
-      browser.on?.('disconnected', () => { browser = null; });
+      browserPagesOpened = 1;
+      browser.on?.('disconnected', () => { clearIdleBrowserTimer(); browser = null; browserPagesOpened = 0; });
       return browser;
     }
     // resolveChromium prefers @playwright/test (the repo e2e's browser revision) and falls
@@ -1559,12 +1638,11 @@ function createDriver(options) {
     const chromium = res.chromium;
     browser = await abortablePromise(chromium.launch({
       headless: process.env.ALLOFLOW_MCP_HEADFUL !== '1',
-      // CheerpJ (the veraPDF JVM) boots via timer/rAF loops that Chromium throttles for
-      // backgrounded/occluded content — in headless that throttling stalled the boot
-      // indefinitely ("CheerpJ runtime ready", then silence). These flags disable it.
-      args: ['--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
+      // Unified Chromium privacy/anti-telemetry + timer-throttling flags from remediation_pdf_core.cjs.
+      args: ChromiumPdf.CHROMIUM_PRIVACY_ARGS.slice(),
     }), signal, (lateBrowser) => lateBrowser && lateBrowser.close && lateBrowser.close());
-    browser.on('disconnected', () => { browser = null; });
+    browserPagesOpened = 1;
+    browser.on('disconnected', () => { clearIdleBrowserTimer(); browser = null; browserPagesOpened = 0; });
     return browser;
   }
 
@@ -1591,6 +1669,7 @@ function createDriver(options) {
       }
     }
     await Promise.allSettled(closing);
+    scheduleBrowserHousekeeping();
   }
 
   // ── Page rendering: the PDF as pictures ─────────────────────────────────────
@@ -1786,16 +1865,16 @@ function createDriver(options) {
         };
       }
     });
-    await page.exposeFunction('__mcpGeminiText', async (prompt) => {
+    await page.exposeFunction('__mcpGeminiText', async (prompt, genOpts) => {
       const parts = [{ text: String(prompt) }];
       if (modelBridge) return bridgeCall('text', prompt, parts);
-      if (providerTransport) return trackTransport(() => providerTransport.call({ kind: 'text', prompt, parts, signal: runOpts.signal, transportState }));
+      if (providerTransport) return trackTransport(() => providerTransport.call({ kind: 'text', prompt, parts, generationConfig: genOpts, signal: runOpts.signal, transportState }));
       return trackTransport(() => geminiCallWithFallback({
-        apiKey, baseUrl: explicitBaseUrl, model: DEFAULT_MODEL, parts, log: rlog,
+        apiKey, baseUrl: explicitBaseUrl, model: DEFAULT_MODEL, parts, generationConfig: genOpts, log: rlog,
         signal: runOpts.signal, transportState,
       }));
     });
-    await page.exposeFunction('__mcpGeminiVision', async (prompt, base64Data, mimeType) => {
+    await page.exposeFunction('__mcpGeminiVision', async (prompt, base64Data, mimeType, genOpts) => {
       const mime = mimeType || 'application/pdf';
       // Image mode: swap the attached document for its rendered pages. Scoped to PDFs on purpose
       // — audio/video transcription and already-image payloads pass through untouched, since the
@@ -1809,9 +1888,9 @@ function createDriver(options) {
         rlog('vision pages ' + selected.selection.window.first + '-' + selected.selection.window.last + ' were not rendered for this run; sending the attached bytes instead');
       }
       if (modelBridge) return bridgeCall('vision', visionPrompt, parts);
-      if (providerTransport) return trackTransport(() => providerTransport.call({ kind: 'vision', prompt: visionPrompt, parts, signal: runOpts.signal, transportState }));
+      if (providerTransport) return trackTransport(() => providerTransport.call({ kind: 'vision', prompt: visionPrompt, parts, generationConfig: genOpts, signal: runOpts.signal, transportState }));
       return trackTransport(() => geminiCallWithFallback({
-        apiKey, baseUrl: explicitBaseUrl, model: DEFAULT_MODEL, log: rlog, parts,
+        apiKey, baseUrl: explicitBaseUrl, model: DEFAULT_MODEL, log: rlog, parts, generationConfig: genOpts,
         signal: runOpts.signal, transportState,
       }));
     });
@@ -1874,13 +1953,57 @@ function createDriver(options) {
         if (envelope && envelope.isAbort) err.name = 'AbortError';
         throw err;
       };
-      const callGemini = async (prompt) => {
-        const r = await w.__mcpGeminiText(String(prompt));
+      const callGemini = async (prompt, jsonMode, _useSearch, temperature, maxOutputTokens, _signal, _useCodeExecution, transportTelemetry) => {
+        const genOpts = {};
+        if (jsonMode === true) genOpts.jsonMode = true;
+        if (Number.isFinite(Number(temperature))) genOpts.temperature = Number(temperature);
+        if (Number.isFinite(Number(maxOutputTokens)) && Number(maxOutputTokens) > 0) genOpts.maxOutputTokens = Number(maxOutputTokens);
+        const r = await w.__mcpGeminiText(String(prompt), genOpts);
+        if (transportTelemetry) {
+          try {
+            if (typeof transportTelemetry.onModel === 'function' && (r.modelVersion || r.model)) {
+              transportTelemetry.onModel(r.modelVersion || r.model);
+            }
+            if (typeof transportTelemetry.onResponseMeta === 'function') {
+              transportTelemetry.onResponseMeta({
+                finishReason: r.finishReason || null,
+                bodyBytes: r.bodyBytes || 0,
+                candidateCount: r.candidateCount || 0,
+                promptTokens: r.promptTokens ?? null,
+                outputTokens: r.outputTokens ?? null,
+                fallbackUsed: r.fallbackUsed === true,
+              });
+            }
+          } catch (_) {}
+        }
         if (!r.ok) rethrow(r.error);
         return r.text;
       };
-      const callGeminiVision = async (prompt, base64Data, mimeType) => {
-        const r = await w.__mcpGeminiVision(String(prompt), base64Data || '', mimeType || 'application/pdf');
+      const callGeminiVision = async (prompt, base64Data, mimeType, options) => {
+        const opts = options && typeof options === 'object' ? options : {};
+        const genOpts = {};
+        if (opts.jsonMode === true) genOpts.jsonMode = true;
+        if (Number.isFinite(Number(opts.temperature))) genOpts.temperature = Number(opts.temperature);
+        if (Number.isFinite(Number(opts.maxOutputTokens)) && Number(opts.maxOutputTokens) > 0) genOpts.maxOutputTokens = Number(opts.maxOutputTokens);
+        const r = await w.__mcpGeminiVision(String(prompt), base64Data || '', mimeType || 'application/pdf', genOpts);
+        const telemetry = opts.diagnosticTelemetry || null;
+        if (telemetry) {
+          try {
+            if (typeof telemetry.onModel === 'function' && (r.modelVersion || r.model)) {
+              telemetry.onModel(r.modelVersion || r.model);
+            }
+            if (typeof telemetry.onResponseMeta === 'function') {
+              telemetry.onResponseMeta({
+                finishReason: r.finishReason || null,
+                bodyBytes: r.bodyBytes || 0,
+                candidateCount: r.candidateCount || 0,
+                promptTokens: r.promptTokens ?? null,
+                outputTokens: r.outputTokens ?? null,
+                fallbackUsed: r.fallbackUsed === true,
+              });
+            }
+          } catch (_) {}
+        }
         if (!r.ok) rethrow(r.error);
         return r.text;
       };
@@ -3501,473 +3624,9 @@ function createDriver(options) {
   // generation lived INSIDE the PdfAuditView component as download handlers. That was extracted to
   // module scope on 2026-07-29 (view_pdf_audit_source.jsx, `_build*PackageFiles`), and the builders
   // are published as window.AlloModules.AltFormatExports. See exportAltFormat below.
-  const EXPORT_MODULE = 'view_pdf_audit_module.js';
-  // Minimal inert React/ReactDOM surface: view_pdf_audit_module.js destructures hooks at IIFE
-  // top-level, but AltFormatExports and AccessibleOfficeExport are pure DOM/string/ZIP builders
-  // that never mount a React tree. Stubbing locally avoids CDN fetches and keeps exports offline.
-  const OFFLINE_REACT_STUB = [
-    'window.React = window.React || {',
-    '  useState: function (v) { return [typeof v === "function" ? v() : v, function () {}]; },',
-    '  useEffect: function () {},',
-    '  useRef: function (v) { return { current: v }; },',
-    '  useMemo: function (fn) { return fn(); },',
-    '  useCallback: function (fn) { return fn; },',
-    '  useContext: function () { return null; },',
-    '  Fragment: Symbol("Fragment"),',
-    '  createElement: function () { return null; },',
-    '};',
-    'window.ReactDOM = window.ReactDOM || {};',
-  ].join('\n');
-  // Offline JSZip shim backed by desktop/mcp/zip_writer.cjs via exposeFunction('__alloOfflineZip').
-  // Supports file(name, data, opts) for UTF-8 strings, Uint8Array/ArrayBuffer, and { base64: true },
-  // { compression: 'STORE' } (for ODT's uncompressed leading mimetype entry), and generateAsync({ type }).
-  const OFFLINE_JSZIP_SHIM = [
-    'window.JSZip = function OfflineJSZip() {',
-    '  this._entries = [];',
-    '  this._storeFirst = null;',
-    '};',
-    'window.JSZip.prototype.file = function (name, data, opts) {',
-    '  var o = opts || {};',
-    '  var entryName = String(name);',
-    '  if (o.compression === "STORE" && !this._storeFirst) this._storeFirst = entryName;',
-    '  var isBase64 = o.base64 === true;',
-    '  var payload;',
-    '  if (isBase64) {',
-    '    payload = String(data || "");',
-    '  } else if (data instanceof Uint8Array || data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {',
-    '    var bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);',
-    '    var s = "";',
-    '    for (var i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));',
-    '    payload = btoa(s);',
-    '    isBase64 = true;',
-    '  } else {',
-    '    payload = String(data == null ? "" : data);',
-    '  }',
-    '  this._entries.push({ name: entryName, data: payload, isBase64: isBase64 });',
-    '  return this;',
-    '};',
-    'window.JSZip.prototype.generateAsync = async function (opts) {',
-    '  var o = opts || {};',
-    '  var b64 = await window.__alloOfflineZip({ entries: this._entries, storeFirst: this._storeFirst });',
-    '  if (o.type === "base64") return b64;',
-    '  var bin = atob(b64);',
-    '  var out = new Uint8Array(bin.length);',
-    '  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);',
-    '  if (o.type === "uint8array") return out;',
-    '  return new Blob([out], { type: o.mimeType || "application/zip" });',
-    '};',
-  ].join('\n');
-
-  // Offline OOXML DOCX builder shim implementing the window.docx surface consumed by
-  // AccessibleOfficeExport.build (view_pdf_audit_module.js) and backed by __alloOfflineZip.
-  // Keeps export_accessible_office (both DOCX and ODT) 100% offline under strictOffline.
-  const OFFLINE_DOCX_SHIM = '(' + function () {
-    function xmlEsc(v) {
-      return String(v == null ? '' : v)
-        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-    }
-    function bytesToB64(data) {
-      var bytes = data instanceof ArrayBuffer
-        ? new Uint8Array(data)
-        : (ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(0));
-      var s = '';
-      for (var i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-      return { b64: btoa(s), bytes: bytes };
-    }
-    function sniffImageType(bytes) {
-      if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) {
-        return { ext: 'png', mime: 'image/png' };
-      }
-      if (bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) {
-        return { ext: 'jpeg', mime: 'image/jpeg' };
-      }
-      if (bytes.length >= 6 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) {
-        return { ext: 'gif', mime: 'image/gif' };
-      }
-      if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) {
-        return { ext: 'webp', mime: 'image/webp' };
-      }
-      return { ext: 'png', mime: 'image/png' };
-    }
-    function TextRun(opts) { this._kind = 'text'; this.opts = opts || {}; }
-    function ExternalHyperlink(opts) { this._kind = 'hyperlink'; this.opts = opts || {}; }
-    function ImageRun(opts) { this._kind = 'image'; this.opts = opts || {}; }
-    function FootnoteReferenceRun(id) { this._kind = 'footnoteRef'; this.id = id; }
-    function PageBreak() { this._kind = 'pageBreak'; }
-    function Paragraph(opts) { this._kind = 'paragraph'; this.opts = opts || {}; }
-    function Table(opts) { this._kind = 'table'; this.opts = opts || {}; }
-    function TableRow(opts) { this._kind = 'tableRow'; this.opts = opts || {}; }
-    function TableCell(opts) { this._kind = 'tableCell'; this.opts = opts || {}; }
-    function Document(opts) { this._kind = 'document'; this.opts = opts || {}; }
-    var ImportedXmlComponent = {
-      fromXmlString: function (xml) { return { _kind: 'rawXml', xml: String(xml || '') }; },
-    };
-
-    function buildDocxEntries(docObj) {
-      var opts = (docObj && docObj.opts) || {};
-      var docLang = (opts.styles && opts.styles.default && opts.styles.default.document && opts.styles.default.document.run && opts.styles.default.document.run.language && opts.styles.default.document.run.language.value) || 'en';
-      var title = String(opts.title || 'AlloFlow Document');
-      var creator = String(opts.creator || 'AlloFlow');
-      var rels = [
-        { id: 'rId1', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles', target: 'styles.xml' },
-        { id: 'rId2', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering', target: 'numbering.xml' },
-      ];
-      var nextRelId = 3;
-      var footnoteRels = [];
-      var nextFootnoteRelId = 1;
-      var activeRelSink = {
-        add: function (rel) {
-          var id = 'rId' + (nextRelId++);
-          rels.push(Object.assign({ id: id }, rel));
-          return id;
-        },
-      };
-      var hasFootnotes = !!(opts.footnotes && Object.keys(opts.footnotes).length);
-      if (hasFootnotes) {
-        rels.push({ id: 'rId' + (nextRelId++), type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes', target: 'footnotes.xml' });
-      }
-      var mediaEntries = [];
-      var mediaExts = {};
-      var nextImgId = 1;
-      var numRefToId = Object.create(null);
-      var numConfigs = (opts.numbering && Array.isArray(opts.numbering.config)) ? opts.numbering.config : [];
-      for (var ni = 0; ni < numConfigs.length; ni++) {
-        if (numConfigs[ni] && numConfigs[ni].reference) numRefToId[numConfigs[ni].reference] = ni + 2;
-      }
-
-      function renderInline(item) {
-        if (!item) return '';
-        if (item._kind === 'rawXml') return item.xml;
-        if (item._kind === 'pageBreak') return '<w:r><w:br w:type="page"/></w:r>';
-        if (item._kind === 'footnoteRef') {
-          return '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="' + xmlEsc(item.id) + '"/></w:r>';
-        }
-        if (item._kind === 'hyperlink') {
-          var hLink = String((item.opts && item.opts.link) || '');
-          var hKids = Array.isArray(item.opts && item.opts.children) ? item.opts.children.map(renderInline).join('') : '';
-          if (!hLink) return hKids;
-          var rId = activeRelSink.add({ type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink', target: hLink, external: true });
-          return '<w:hyperlink r:id="' + rId + '" w:history="1">' + hKids + '</w:hyperlink>';
-        }
-        if (item._kind === 'image') {
-          var io = item.opts || {};
-          var enc = bytesToB64(io.data);
-          var info = sniffImageType(enc.bytes);
-          var imgIdx = nextImgId++;
-          var target = 'media/image' + imgIdx + '.' + info.ext;
-          mediaEntries.push({ name: 'word/' + target, data: enc.b64, isBase64: true });
-          mediaExts[info.ext] = info.mime;
-          var imgRelId = activeRelSink.add({ type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image', target: target });
-          var wPx = Math.max(1, Math.round((io.transformation && io.transformation.width) || 120));
-          var hPx = Math.max(1, Math.round((io.transformation && io.transformation.height) || 90));
-          var cx = wPx * 9525;
-          var cy = hPx * 9525;
-          var alt = io.altText || {};
-          var altName = xmlEsc(alt.name != null && alt.name !== '' ? alt.name : 'image' + imgIdx);
-          var altDesc = xmlEsc(alt.description != null ? alt.description : (alt.title != null ? alt.title : 'Image'));
-          var altTitle = xmlEsc(alt.title != null ? alt.title : (alt.description != null ? alt.description : 'Image'));
-          return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
-            + '<wp:extent cx="' + cx + '" cy="' + cy + '"/>'
-            + '<wp:docPr id="' + imgIdx + '" name="' + altName + '" descr="' + altDesc + '" title="' + altTitle + '"/>'
-            + '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
-            + '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-            + '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-            + '<pic:nvPicPr><pic:cNvPr id="' + imgIdx + '" name="' + altName + '" descr="' + altDesc + '"/><pic:cNvPicPr/></pic:nvPicPr>'
-            + '<pic:blipFill><a:blip r:embed="' + imgRelId + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
-            + '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
-            + '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
-        }
-        if (item._kind === 'text') {
-          var o = item.opts || {};
-          if (o.break) return '<w:r><w:br/></w:r>';
-          var rPr = [];
-          if (o.style) rPr.push('<w:rStyle w:val="' + xmlEsc(o.style) + '"/>');
-          if (o.font) rPr.push('<w:rFonts w:ascii="' + xmlEsc(o.font) + '" w:hAnsi="' + xmlEsc(o.font) + '"/>');
-          if (o.bold) rPr.push('<w:b/>');
-          if (o.italics) rPr.push('<w:i/>');
-          if (o.strike) rPr.push('<w:strike/>');
-          if (o.underline) rPr.push('<w:u w:val="single"/>');
-          if (o.highlight) rPr.push('<w:highlight w:val="' + xmlEsc(o.highlight) + '"/>');
-          if (o.size) rPr.push('<w:sz w:val="' + xmlEsc(o.size) + '"/><w:szCs w:val="' + xmlEsc(o.size) + '"/>');
-          if (o.superScript) rPr.push('<w:vertAlign w:val="superscript"/>');
-          else if (o.subScript) rPr.push('<w:vertAlign w:val="subscript"/>');
-          if (o.rightToLeft) rPr.push('<w:rtl/>');
-          if (o.language && o.language.value) rPr.push('<w:lang w:val="' + xmlEsc(o.language.value) + '"/>');
-          return '<w:r>' + (rPr.length ? '<w:rPr>' + rPr.join('') + '</w:rPr>' : '')
-            + '<w:t xml:space="preserve">' + xmlEsc(o.text == null ? '' : o.text) + '</w:t></w:r>';
-        }
-        return '';
-      }
-
-      function renderParagraph(p) {
-        var o = (p && p.opts) || {};
-        var pPr = [];
-        if (o.heading) pPr.push('<w:pStyle w:val="' + xmlEsc(o.heading) + '"/>');
-        if (o.bullet) {
-          pPr.push('<w:numPr><w:ilvl w:val="' + Math.max(0, Number(o.bullet.level || 0)) + '"/><w:numId w:val="1"/></w:numPr>');
-        } else if (o.numbering && o.numbering.reference) {
-          var numId = numRefToId[o.numbering.reference] || 2;
-          pPr.push('<w:numPr><w:ilvl w:val="' + Math.max(0, Number(o.numbering.level || 0)) + '"/><w:numId w:val="' + numId + '"/></w:numPr>');
-        }
-        if (o.bidirectional) pPr.push('<w:bidi/>');
-        if (o.indent) {
-          var indAttrs = [];
-          if (o.indent.left) indAttrs.push('w:left="' + Number(o.indent.left) + '"');
-          if (o.indent.hanging) indAttrs.push('w:hanging="' + Number(o.indent.hanging) + '"');
-          if (indAttrs.length) pPr.push('<w:ind ' + indAttrs.join(' ') + '/>');
-        }
-        if (o.alignment) pPr.push('<w:jc w:val="' + xmlEsc(o.alignment) + '"/>');
-        var kids = Array.isArray(o.children) ? o.children.map(renderInline).join('') : '';
-        return '<w:p>' + (pPr.length ? '<w:pPr>' + pPr.join('') + '</w:pPr>' : '') + kids + '</w:p>';
-      }
-
-      function renderTable(t) {
-        var o = (t && t.opts) || {};
-        var rows = Array.isArray(o.rows) ? o.rows : [];
-        var activeRowSpans = [];
-        var maxCols = 0;
-        var rowsXml = rows.map(function (row) {
-          var ro = (row && row.opts) || {};
-          var trPr = [];
-          if (ro.cantSplit) trPr.push('<w:cantSplit/>');
-          if (ro.tableHeader) trPr.push('<w:tblHeader/>');
-          var cells = Array.isArray(ro.children) ? ro.children : [];
-          var cellsXml = [];
-          var col = 0;
-          function emitCovered() {
-            while (activeRowSpans[col] && activeRowSpans[col].remaining > 0) {
-              var span = activeRowSpans[col];
-              cellsXml.push('<w:tc><w:tcPr>' + (span.colSpan > 1 ? '<w:gridSpan w:val="' + span.colSpan + '"/>' : '') + '<w:vMerge/></w:tcPr><w:p/></w:tc>');
-              span.remaining -= 1;
-              col += span.colSpan;
-            }
-          }
-          for (var ci = 0; ci < cells.length; ci++) {
-            emitCovered();
-            var co = (cells[ci] && cells[ci].opts) || {};
-            var cSpan = Math.min(256, Math.max(1, Math.trunc(Number(co.columnSpan) || 1)));
-            var rSpan = Math.min(1000, Math.max(1, Math.trunc(Number(co.rowSpan) || 1)));
-            var tcPr = [];
-            if (cSpan > 1) tcPr.push('<w:gridSpan w:val="' + cSpan + '"/>');
-            if (rSpan > 1) {
-              tcPr.push('<w:vMerge w:val="restart"/>');
-              activeRowSpans[col] = { remaining: rSpan - 1, colSpan: cSpan };
-            }
-            var bodyXml = Array.isArray(co.children) && co.children.length
-              ? co.children.map(renderBlock).join('')
-              : '<w:p/>';
-            cellsXml.push('<w:tc>' + (tcPr.length ? '<w:tcPr>' + tcPr.join('') + '</w:tcPr>' : '') + bodyXml + '</w:tc>');
-            col += cSpan;
-          }
-          emitCovered();
-          if (col > maxCols) maxCols = col;
-          return '<w:tr>' + (trPr.length ? '<w:trPr>' + trPr.join('') + '</w:trPr>' : '') + cellsXml.join('') + '</w:tr>';
-        }).join('');
-        var safeMaxCols = Math.min(256, Math.max(1, maxCols));
-        var gridColW = Math.max(720, Math.floor(9360 / safeMaxCols));
-        var tblGridXml = '<w:tblGrid>' + Array.from({ length: safeMaxCols }, function () {
-          return '<w:gridCol w:w="' + gridColW + '"/>';
-        }).join('') + '</w:tblGrid>';
-        return '<w:tbl><w:tblPr><w:tblStyle w:val="' + xmlEsc(o.style || 'TableGrid') + '"/>'
-          + '<w:tblW w:w="5000" w:type="pct"/>'
-          + (o.visuallyRightToLeft ? '<w:bidiVisual/>' : '')
-          + '</w:tblPr>' + tblGridXml + rowsXml + '</w:tbl>';
-      }
-
-      function renderBlock(block) {
-        if (!block) return '';
-        if (block._kind === 'paragraph') return renderParagraph(block);
-        if (block._kind === 'table') return renderTable(block);
-        return '';
-      }
-
-      var sections = Array.isArray(opts.sections) ? opts.sections : [];
-      var bodyParts = [];
-      for (var si = 0; si < sections.length; si++) {
-        var sec = sections[si] || {};
-        var secChildren = Array.isArray(sec.children) ? sec.children : [];
-        for (var bi = 0; bi < secChildren.length; bi++) bodyParts.push(renderBlock(secChildren[bi]));
-      }
-      if (!bodyParts.length) bodyParts.push('<w:p><w:r><w:t> </w:t></w:r></w:p>');
-
-      var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
-        + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
-        + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
-        + '<w:body>' + bodyParts.join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
-
-      var headingStyles = [1, 2, 3, 4, 5, 6].map(function (lvl) {
-        var sz = [36, 30, 26, 24, 22, 20][lvl - 1];
-        return '<w:style w:type="paragraph" w:styleId="Heading' + lvl + '">'
-          + '<w:name w:val="heading ' + lvl + '"/>'
-          + '<w:basedOn w:val="Normal"/><w:qFormat/>'
-          + '<w:pPr><w:keepNext/><w:outlineLvl w:val="' + (lvl - 1) + '"/></w:pPr>'
-          + '<w:rPr><w:b/><w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr></w:style>';
-      }).join('');
-      var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-        + '<w:docDefaults><w:rPrDefault><w:rPr><w:lang w:val="' + xmlEsc(docLang) + '"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults>'
-        + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
-        + headingStyles
-        + '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>'
-        + '<w:style w:type="character" w:styleId="FootnoteReference"><w:name w:val="footnote reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>'
-        + '<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders>'
-        + '<w:top w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:left w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
-        + '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:right w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
-        + '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
-        + '</w:tblBorders></w:tblPr></w:style></w:styles>';
-
-      var abstractNums = [
-        '<w:abstractNum w:abstractNumId="0">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (l) {
-          return '<w:lvl w:ilvl="' + l + '"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="&#x2022;"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="' + ((l + 1) * 720) + '" w:hanging="360"/></w:pPr></w:lvl>';
-        }).join('') + '</w:abstractNum>',
-      ];
-      var numMappings = ['<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'];
-      var totalOrdered = Math.max(numConfigs.length, 1);
-      for (var oi = 0; oi < totalOrdered; oi++) {
-        var absId = oi + 1;
-        var nId = oi + 2;
-        abstractNums.push('<w:abstractNum w:abstractNumId="' + absId + '">' + [0, 1, 2, 3, 4].map(function (l) {
-          return '<w:lvl w:ilvl="' + l + '"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%' + (l + 1) + '."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="' + ((l + 1) * 720) + '" w:hanging="360"/></w:pPr></w:lvl>';
-        }).join('') + '</w:abstractNum>');
-        numMappings.push('<w:num w:numId="' + nId + '"><w:abstractNumId w:val="' + absId + '"/></w:num>');
-      }
-      var numberingXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        + '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-        + abstractNums.join('') + numMappings.join('') + '</w:numbering>';
-
-      var footnotesXml = null;
-      var footnotesRelsXml = null;
-      if (hasFootnotes) {
-        var prevRelSink = activeRelSink;
-        activeRelSink = {
-          add: function (rel) {
-            var id = 'rId' + (nextFootnoteRelId++);
-            footnoteRels.push(Object.assign({ id: id }, rel));
-            return id;
-          },
-        };
-        var fnBody;
-        try {
-          fnBody = Object.keys(opts.footnotes).map(function (id) {
-            var entry = opts.footnotes[id] || {};
-            var kids = Array.isArray(entry.children) ? entry.children.map(renderBlock).join('') : '<w:p/>';
-            return '<w:footnote w:id="' + xmlEsc(id) + '">' + kids + '</w:footnote>';
-          }).join('');
-        } finally {
-          activeRelSink = prevRelSink;
-        }
-        footnotesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-          + '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
-          + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
-          + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
-          + '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>'
-          + '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>'
-          + fnBody + '</w:footnotes>';
-        if (footnoteRels.length) {
-          footnotesRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            + footnoteRels.map(function (r) {
-              return '<Relationship Id="' + xmlEsc(r.id) + '" Type="' + xmlEsc(r.type) + '" Target="' + xmlEsc(r.target) + '"'
-                + (r.external ? ' TargetMode="External"' : '') + '/>';
-            }).join('') + '</Relationships>';
-        }
-      }
-
-      var docRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        + rels.map(function (r) {
-          return '<Relationship Id="' + xmlEsc(r.id) + '" Type="' + xmlEsc(r.type) + '" Target="' + xmlEsc(r.target) + '"'
-            + (r.external ? ' TargetMode="External"' : '') + '/>';
-        }).join('') + '</Relationships>';
-
-      var rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
-        + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'
-        + '</Relationships>';
-
-      var coreXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"'
-        + ' xmlns:dc="http://purl.org/dc/elements/1.1/">'
-        + '<dc:title>' + xmlEsc(title) + '</dc:title>'
-        + '<dc:creator>' + xmlEsc(creator) + '</dc:creator>'
-        + '<dc:language>' + xmlEsc(docLang) + '</dc:language>'
-        + '</cp:coreProperties>';
-
-      var mediaDefaultTypes = Object.keys(mediaExts).map(function (ext) {
-        return '<Default Extension="' + xmlEsc(ext) + '" ContentType="' + xmlEsc(mediaExts[ext]) + '"/>';
-      }).join('');
-      var contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-        + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-        + '<Default Extension="xml" ContentType="application/xml"/>'
-        + mediaDefaultTypes
-        + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-        + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
-        + '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>'
-        + (footnotesXml ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : '')
-        + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
-        + '</Types>';
-
-      var entries = [
-        { name: '[Content_Types].xml', data: contentTypesXml, isBase64: false },
-        { name: '_rels/.rels', data: rootRelsXml, isBase64: false },
-        { name: 'docProps/core.xml', data: coreXml, isBase64: false },
-        { name: 'word/document.xml', data: documentXml, isBase64: false },
-        { name: 'word/_rels/document.xml.rels', data: docRelsXml, isBase64: false },
-        { name: 'word/styles.xml', data: stylesXml, isBase64: false },
-        { name: 'word/numbering.xml', data: numberingXml, isBase64: false },
-      ];
-      if (footnotesXml) entries.push({ name: 'word/footnotes.xml', data: footnotesXml, isBase64: false });
-      if (footnotesRelsXml) entries.push({ name: 'word/_rels/footnotes.xml.rels', data: footnotesRelsXml, isBase64: false });
-      for (var mi = 0; mi < mediaEntries.length; mi++) entries.push(mediaEntries[mi]);
-      return entries;
-    }
-
-    window.docx = window.docx || {
-      HeadingLevel: { HEADING_1: 'Heading1', HEADING_2: 'Heading2', HEADING_3: 'Heading3', HEADING_4: 'Heading4', HEADING_5: 'Heading5', HEADING_6: 'Heading6' },
-      AlignmentType: { CENTER: 'center', START: 'start', LEFT: 'left', RIGHT: 'right', BOTH: 'both' },
-      WidthType: { PERCENTAGE: 'pct', DXA: 'dxa', AUTO: 'auto' },
-      LevelFormat: { DECIMAL: 'decimal', BULLET: 'bullet' },
-      LineRuleType: { AUTO: 'auto' },
-      HighlightColor: { YELLOW: 'yellow' },
-      TextRun: TextRun,
-      ExternalHyperlink: ExternalHyperlink,
-      ImageRun: ImageRun,
-      FootnoteReferenceRun: FootnoteReferenceRun,
-      PageBreak: PageBreak,
-      Paragraph: Paragraph,
-      Table: Table,
-      TableRow: TableRow,
-      TableCell: TableCell,
-      Document: Document,
-      ImportedXmlComponent: ImportedXmlComponent,
-      Packer: {
-        toBlob: async function (docObj) {
-          var entries = buildDocxEntries(docObj);
-          var b64 = await window.__alloOfflineZip({ entries: entries, storeFirst: null });
-          var bin = atob(b64);
-          var out = new Uint8Array(bin.length);
-          for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-          return new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-        },
-      },
-    };
-  }.toString() + ')();';
-
-  async function installOfflineZipBridge(page) {
-    await page.exposeFunction('__alloOfflineZip', ({ entries, storeFirst }) => {
-      const fileMap = {};
-      for (const entry of (entries || [])) {
-        if (!entry || typeof entry.name !== 'string') continue;
-        fileMap[entry.name] = entry.isBase64 ? Buffer.from(String(entry.data || ''), 'base64') : String(entry.data || '');
-      }
-      return zipFileMap(fileMap, storeFirst || undefined).toString('base64');
-    });
-  }
+  // Offline export shims (EXPORT_MODULE, OFFLINE_REACT_STUB, OFFLINE_JSZIP_SHIM,
+  // OFFLINE_DOCX_SHIM, installOfflineZipBridge) are imported from ./offline_export_shims.cjs
+  // so Chromium and Node fast-path exporters share a single OOXML/ZIP implementation.
 
   async function exportAccessibleOffice(opts) {
     const o = opts || {};
@@ -4544,12 +4203,32 @@ function createDriver(options) {
     }, {html:o.html,checksSource:Verification.auditChecks.toString()}), o);
   }
 
+  function runAccessibleHtmlToolNode(opts) {
+    const o = opts || {};
+    if (o.mode !== 'outline' && o.mode !== 'edit') throw new Error('accessible_html_mode_unknown');
+    if (process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS === '1') return { supported: false, reason: 'disabled_by_env' };
+    let jsdomMod = null;
+    try { jsdomMod = require('jsdom'); } catch (_) { return { supported: false, reason: 'jsdom_unavailable' }; }
+    const JSDOM = jsdomMod && jsdomMod.JSDOM;
+    if (typeof JSDOM !== 'function') return { supported: false, reason: 'jsdom_invalid' };
+    const dom = new JSDOM('');
+    try {
+      const result = AccessibleHtmlEdit.accessibleHtmlTool(String(o.html || ''), o.mode, o.payload || {}, dom.window.DOMParser);
+      return { supported: true, result, executionEngine: 'node-jsdom' };
+    } finally {
+      try { if (dom.window && typeof dom.window.close === 'function') dom.window.close(); } catch (_) {}
+    }
+  }
+
   // Outline and structure edits of an accessible HTML document (2026-11-08; tools outline_accessible_html / edit_accessible_html).
-  // Pure DOM work in a bare browser page: no pipeline module, no model, no network. The function that does it is one
-  // self-contained source text (accessible_html_edit.cjs), also run against jsdom by its unit tests.
+  // Pure DOM work: runs in-process via jsdom when available (sub-10ms, zero Chromium), falling back to a bare browser page otherwise.
   async function accessibleHtmlTool(opts) {
     const o = opts || {};
     if (o.mode !== 'outline' && o.mode !== 'edit') throw new Error('accessible_html_mode_unknown');
+    try {
+      const fast = runAccessibleHtmlToolNode(o);
+      if (fast && fast.supported) return fast.result;
+    } catch (_) { /* fall through to Chromium */ }
     const b = await getBrowser();
     const context = await b.newContext({ serviceWorkers: 'block' });
     try {
@@ -4615,8 +4294,8 @@ function createDriver(options) {
   // The PDF is rebuilt from the original and the edited HTML by the same createTaggedPdf and the same byte checks as a
   // run. NO model is used (the page's model bridge refuses every call), so there is no AI review of the edits: the
   // evidence is the two deterministic engines on the edited HTML, the active-content scan and word coverage of the
-  // original, plus the person who made and approved the edit. Born-digital PDFs only: a scan's hidden text layer is
-  // drawn from page texts this path does not have. The result has the shape `remediate` returns, so one writer
+  // original, plus the person who made and approved the edit. Born-digital PDFs use their text layer; scanned PDFs
+  // use the saved <name>-scan-reading.json from the run so word boxes can be aligned. The result has the shape `remediate` returns, so one writer
   // serves both and the held-PDF release tool works on its output unchanged.
   async function finalizeEdited(opts) {
     loadVendorBundle();
@@ -4998,9 +4677,10 @@ function createDriver(options) {
   }
 
   async function close() {
+    clearIdleBrowserTimer();
     if (activeRun) await cancelActiveRun();
     if (verapdfServer) { try { verapdfServer.close(); } catch (_) {} verapdfServer = null; }
-    if (browser) { try { await browser.close(); } catch (_) {} browser = null; }
+    if (browser) { try { await browser.close(); } catch (_) {} browser = null; browserPagesOpened = 0; }
   }
 
   return {
@@ -5008,7 +4688,7 @@ function createDriver(options) {
     fixContrast, buildConformanceReport, generateResourcePack, describeImages, transcribeMedia, translateHtml,
     redactDocumentHtml, extractDocumentText, inspectFormFields, applyFormFields, simplifyHtml,
     auditWithBothEngines, htmlDerivatives, accessibleHtmlTool, exportAltFormat, auditHtml, finalizeEdited, readPdfAnnotations,
-    renderTypesetTaggedPdf,
+    renderTypesetTaggedPdf, getBrowser,
     cancelActiveRun, close,
     takeLastRunDiagnostics: () => lastRunDiagnostics,
     // Test-only surfaces for the agent-bridge end-to-end test: the same scripted replies and
@@ -5102,6 +4782,22 @@ module.exports = {
   resolveLocalSubstituteFont,
   ChromiumPdf,
   NodeExporters,
+  runAccessibleHtmlToolNode(opts) {
+    const o = opts || {};
+    if (o.mode !== 'outline' && o.mode !== 'edit') throw new Error('accessible_html_mode_unknown');
+    if (process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS === '1') return { supported: false, reason: 'disabled_by_env' };
+    let jsdomMod = null;
+    try { jsdomMod = require('jsdom'); } catch (_) { return { supported: false, reason: 'jsdom_unavailable' }; }
+    const JSDOM = jsdomMod && jsdomMod.JSDOM;
+    if (typeof JSDOM !== 'function') return { supported: false, reason: 'jsdom_invalid' };
+    const dom = new JSDOM('');
+    try {
+      const result = AccessibleHtmlEdit.accessibleHtmlTool(String(o.html || ''), o.mode, o.payload || {}, dom.window.DOMParser);
+      return { supported: true, result, executionEngine: 'node-jsdom' };
+    } finally {
+      try { if (dom.window && typeof dom.window.close === 'function') dom.window.close(); } catch (_) {}
+    }
+  },
   NORMALIZED_VENDOR_TEXT_PATHS,
   REPO_ROOT,
   ASSETS_ROOT,

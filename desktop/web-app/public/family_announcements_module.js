@@ -110,7 +110,7 @@ function famannSection(entry) {
   const lang = entry.lang;
   const esc = famannEscHtml;
   const body = esc(entry.text).replace(/\r?\n\r?\n/g, "</p>\n<p>").replace(/\r?\n/g, "<br>");
-  return '<section lang="' + esc(lang.tag) + '"' + (lang.rtl ? ' dir="rtl"' : "") + ">\n<h2>" + esc(lang.native) + ' <span class="lang-en" lang="en">(' + esc(lang.name) + ")</span></h2>\n<p>" + body + '</p>\n<p class="disclaimer" lang="en">' + esc(FAMANN_DISCLAIMER_EN) + "</p>\n</section>";
+  return '<section lang="' + esc(lang.tag) + '"' + (lang.rtl ? ' dir="rtl"' : "") + ">\n<h2>" + esc(lang.native) + ' <span class="lang-en" lang="en" dir="ltr">(' + esc(lang.name) + ")</span></h2>\n<p>" + body + '</p>\n<p class="disclaimer" lang="en" dir="ltr">' + esc(FAMANN_DISCLAIMER_EN) + "</p>\n</section>";
 }
 function famannPacketHtml(announcement, entries) {
   const esc = famannEscHtml;
@@ -121,9 +121,9 @@ function famannPacketHtml(announcement, entries) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <meta name="referrer" content="no-referrer">
-<title>` + esc(announcement.title || "School announcement") + " — " + esc(announcement.date || "") + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}\nh1{font-size:1.35rem;border-bottom:2px solid #047857;padding-bottom:.4rem}\nh2{font-size:1.1rem;margin-top:1.4rem}\n.lang-en{font-weight:400;color:#475569;font-size:.85em}\n.meta{color:#475569;font-size:.9rem}\n.disclaimer{font-size:.78rem;color:#64748b;border-top:1px dotted #cbd5e1;padding-top:.4rem}\nhr{border:none;border-top:2px solid #e2e8f0;margin:1.5rem 0}\nsection[dir="rtl"]{text-align:right}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<h1>' + esc(announcement.title || "School announcement") + '</h1>\n<p class="meta">' + esc(announcement.date || "") + '</p>\n<section lang="en">\n<h2>English</h2>\n<p>' + englishBody + "</p>\n</section>\n" + (sections ? "<hr>\n" + sections + "\n" : "") + "</body>\n</html>\n";
+<title>` + esc(announcement.title || "School announcement") + " — " + esc(announcement.date || "") + '</title>\n<style>\n:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}\n@page{margin:14mm}\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;background:#ffffff;color:#1e293b;line-height:1.6}\nh1{font-size:1.35rem;border-bottom:2px solid #047857;padding-bottom:.4rem}\nh2{font-size:1.1rem;margin-top:1.4rem}\n.lang-en{font-weight:400;color:#475569;font-size:.85em}\n.meta{color:#475569;font-size:.9rem}\n.disclaimer{font-size:.78rem;color:#475569;border-top:1px dotted #cbd5e1;padding-top:.4rem}\nhr{border:none;border-top:2px solid #e2e8f0;margin:1.5rem 0}\nsection[dir="rtl"]{text-align:right}\nsection{break-inside:avoid}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<main>\n<h1>' + esc(announcement.title || "School announcement") + '</h1>\n<p class="meta">' + esc(announcement.date || "") + '</p>\n<section lang="en">\n<h2>English</h2>\n<p>' + englishBody + "</p>\n</section>\n" + (sections ? "<hr>\n" + sections + "\n" : "") + "</main>\n</body>\n</html>\n";
 }
 function famannSingleHtml(announcement, entry) {
   const esc = famannEscHtml;
@@ -132,23 +132,69 @@ function famannSingleHtml(announcement, entry) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <meta name="referrer" content="no-referrer">
-<title>` + esc(announcement.title || "School announcement") + " — " + esc(entry.lang.native) + '</title>\n<style>\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}\nh1{font-size:1.3rem}\n.disclaimer{font-size:.78rem;color:#64748b;border-top:1px dotted #cbd5e1;padding-top:.4rem}\nsection[lang="en"]{border-top:2px solid #e2e8f0;margin-top:1.5rem;padding-top:.5rem;text-align:left}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n' + famannSection(entry) + '\n<section lang="en" dir="ltr">\n<h2>English</h2>\n<p>' + englishBody + "</p>\n</section>\n</body>\n</html>\n";
+<title>` + esc(announcement.title || "School announcement") + " — " + esc(entry.lang.native) + '</title>\n<style>\n:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}\n@page{margin:14mm}\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;background:#ffffff;color:#1e293b;line-height:1.6}\nh1{font-size:1.35rem;border-bottom:2px solid #047857;padding-bottom:.4rem}\n.meta{color:#475569;font-size:.9rem}\n.disclaimer{font-size:.78rem;color:#475569;border-top:1px dotted #cbd5e1;padding-top:.4rem}\nsection[lang="en"]{border-top:2px solid #e2e8f0;margin-top:1.5rem;padding-top:.5rem;text-align:left}\nsection{break-inside:avoid}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<main>\n<h1 lang="en" dir="ltr">' + esc(announcement.title || "School announcement") + "</h1>\n" + (announcement.date ? '<p class="meta" dir="ltr">' + esc(announcement.date) + "</p>\n" : "") + famannSection(entry) + '\n<section lang="en" dir="ltr">\n<h2>English</h2>\n<p>' + englishBody + "</p>\n</section>\n</main>\n</body>\n</html>\n";
 }
 function famannDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {
-    const url = URL.createObjectURL(new Blob([content], { type: mime }));
+    const raw = String(filename || "announcement.html").trim();
+    const dot = raw.lastIndexOf(".");
+    const ext = dot > 0 && dot >= raw.length - 8 ? raw.slice(dot).replace(/[^a-zA-Z0-9.]/g, "") : "";
+    const stem = (ext ? raw.slice(0, dot) : raw).replace(/[\\/:*?"<>|\x00-\x1f]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 84) || "announcement";
+    const fullMime = String(mime || "text/plain").indexOf("charset=") === -1 ? mime + ";charset=utf-8" : mime;
+    const url = URL.createObjectURL(new Blob([content], { type: fullMime }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = filename;
+    a.download = stem + ext;
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 4e3);
+    setTimeout(() => {
+      try {
+        if (a.parentNode) document.body.removeChild(a);
+      } catch (_) {
+      }
+      try {
+        URL.revokeObjectURL(url);
+      } catch (_) {
+      }
+    }, 1500);
     addToast(okMsg, "info");
   } catch (e) {
     addToast(failMsg + String(e && e.message), "error");
+  }
+}
+function famannPrintHtml(html, fallbackFilename, addToast, okMsg, failMsg) {
+  try {
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+    document.body.appendChild(frame);
+    frame.onload = () => {
+      let cleaned = false;
+      const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        try {
+          if (frame.parentNode) frame.parentNode.removeChild(frame);
+        } catch (_) {
+        }
+      };
+      try {
+        if (frame.contentWindow) frame.contentWindow.onafterprint = cleanup;
+      } catch (_) {
+      }
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch (_) {
+        famannDownload(fallbackFilename, "text/html;charset=utf-8", html, addToast, okMsg, failMsg);
+      }
+      setTimeout(cleanup, 6e4);
+    };
+    frame.srcdoc = html;
+  } catch (_) {
+    famannDownload(fallbackFilename, "text/html;charset=utf-8", html, addToast, okMsg, failMsg);
   }
 }
 function famannAnnounce(message) {
@@ -709,6 +755,7 @@ function FamilyAnnouncementsPanel(props) {
       if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
         u.onend = () => {
           speakingRef.current = false;
           if (faMountedRef.current) setIsSpeaking(false);
@@ -874,7 +921,14 @@ function FamilyAnnouncementsPanel(props) {
           className: "mt-1 w-full text-sm border border-slate-200 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         }
       ));
-    }), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tt("famann.integrity_note", "Translations are machine-assisted; review them (ideally with bilingual staff) before sending — you certify the final text. Every exported document carries a translation disclosure with a contact-the-office line, and each language section is properly lang-tagged and direction-aware so screen readers and RTL scripts work correctly.")))), tab === "saved" && viewSaved && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setViewId(null), className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "←"), " ", tt("famann.back_saved", "All announcements")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => exportPacketFor(viewSaved), className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬇️"), " ", tt("famann.export_packet", "Packet (all languages)")), /* @__PURE__ */ React.createElement(
+    }), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tt("famann.integrity_note", "Translations are machine-assisted; review them (ideally with bilingual staff) before sending — you certify the final text. Every exported document carries a translation disclosure with a contact-the-office line, and each language section is properly lang-tagged and direction-aware so screen readers and RTL scripts work correctly.")))), tab === "saved" && viewSaved && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setViewId(null), className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "←"), " ", tt("famann.back_saved", "All announcements")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => exportPacketFor(viewSaved), className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬇️"), " ", tt("famann.export_packet", "Packet (all languages)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      const ready = (viewSaved.langTags || []).map((tag) => {
+        const lang = famannLangByTag(tag);
+        const e = (viewSaved.translations || {})[tag];
+        return lang && e && e.text && e.status !== "error" ? { lang, ...e } : null;
+      }).filter(Boolean);
+      famannPrintHtml(famannPacketHtml(viewSaved, ready), "announcement-" + (viewSaved.date || famannToday()) + "-packet.html", addToast, tt("famann.export_toast", "Export started — check your downloads."), tt("famann.export_failed", "Export failed: "));
+    }, className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-bold hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "🖨️"), " ", tt("famann.print_packet", "Print")), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

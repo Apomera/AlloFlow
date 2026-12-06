@@ -24,12 +24,15 @@ export interface RemediationAuditCoverage {
 
 export type PdfUaNotRunReason =
   | "disabled_for_institution_pilot"
-  | "independent_validator_not_packaged";
+  | "independent_validator_not_packaged"
+  | "tagged_pdf_withheld_for_review";
 
 export interface RemediationReportExpectation {
   jobId: string;
-  resultSizeBytes: number;
-  resultSha256: string;
+  resultSizeBytes: number | null;
+  resultSha256: string | null;
+  htmlSizeBytes?: number | null;
+  htmlSha256?: string | null;
   targetScore: number;
   fixPasses: number;
   effortProfile: EffortProfile;
@@ -78,12 +81,19 @@ export interface PublicRemediationReport {
     remainingEqualAccessFailures: number | null;
     auditCoverage: RemediationAuditCoverage;
   };
-  artifact: {
-    kind: "tagged_pdf";
-    contentType: "application/pdf";
-    size: number;
-    sha256: string;
-  };
+  artifact:
+    | {
+        kind: "tagged_pdf";
+        contentType: "application/pdf";
+        size: number;
+        sha256: string;
+      }
+    | {
+        kind: "accessible_html";
+        contentType: "text/html; charset=utf-8";
+        size: number;
+        sha256: string;
+      };
   pdfUaValidation: PdfUaValidation;
 }
 
@@ -259,17 +269,44 @@ function validExpectedScore(value: unknown): value is number | null {
 
 function validateExpectation(
   expected: RemediationReportExpectation,
-): RemediationReportExpectation & { resultSha256: string } {
+): RemediationReportExpectation & {
+  resultSha256: string | null;
+  htmlSizeBytes: number | null;
+  htmlSha256: string | null;
+} {
+  if (expected === null || typeof expected !== "object") {
+    return fail("invalid_report_expectation");
+  }
+  const hasPdf =
+    expected.resultSizeBytes !== null || expected.resultSha256 !== null;
+  const pdfValid =
+    !hasPdf ||
+    (
+      typeof expected.resultSizeBytes === "number" &&
+      Number.isSafeInteger(expected.resultSizeBytes) &&
+      expected.resultSizeBytes >= 5 &&
+      typeof expected.resultSha256 === "string" &&
+      SHA256_RE.test(expected.resultSha256)
+    );
+  const htmlSizeBytes = expected.htmlSizeBytes ?? null;
+  const htmlSha256 = expected.htmlSha256 ?? null;
+  const hasHtml = htmlSizeBytes !== null || htmlSha256 !== null;
+  const htmlValid =
+    !hasHtml ||
+    (
+      typeof htmlSizeBytes === "number" &&
+      Number.isSafeInteger(htmlSizeBytes) &&
+      htmlSizeBytes >= 5 &&
+      typeof htmlSha256 === "string" &&
+      SHA256_RE.test(htmlSha256)
+    );
   if (
-    expected === null ||
-    typeof expected !== "object" ||
     typeof expected.jobId !== "string" ||
     expected.jobId.length < 1 ||
     expected.jobId.length > 128 ||
-    !Number.isSafeInteger(expected.resultSizeBytes) ||
-    expected.resultSizeBytes < 5 ||
-    typeof expected.resultSha256 !== "string" ||
-    !SHA256_RE.test(expected.resultSha256) ||
+    !pdfValid ||
+    !htmlValid ||
+    (!hasPdf && !hasHtml) ||
     !Number.isSafeInteger(expected.targetScore) ||
     expected.targetScore < 80 ||
     expected.targetScore > 100 ||
@@ -311,7 +348,11 @@ function validateExpectation(
   }
   return {
     ...expected,
-    resultSha256: expected.resultSha256.toLowerCase(),
+    resultSha256: expected.resultSha256
+      ? expected.resultSha256.toLowerCase()
+      : null,
+    htmlSizeBytes,
+    htmlSha256: htmlSha256 ? htmlSha256.toLowerCase() : null,
   };
 }
 
@@ -416,34 +457,63 @@ export function sanitizeRemediationReport(
   }
 
   const artifact = record(report.artifact);
-  if (
-    artifact.kind !== "tagged_pdf" ||
-    artifact.contentType !== "application/pdf"
-  ) {
+  const isPdfArtifact =
+    artifact.kind === "tagged_pdf" &&
+    artifact.contentType === "application/pdf";
+  const isReviewHtmlArtifact =
+    artifact.kind === "accessible_html" &&
+    artifact.contentType === "text/html; charset=utf-8";
+  if (!isPdfArtifact && !isReviewHtmlArtifact) {
     return fail("remediation_report_malformed");
   }
   const artifactSize = integer(artifact.size, 5, Number.MAX_SAFE_INTEGER);
   const artifactSha256 = normalizeSha256(artifact.sha256);
-  if (
-    artifactSize !== expected.resultSizeBytes ||
-    artifactSha256 !== expected.resultSha256
-  ) {
-    return fail("remediation_report_artifact_mismatch");
+  if (isPdfArtifact) {
+    if (
+      expected.resultSizeBytes === null ||
+      expected.resultSha256 === null ||
+      artifactSize !== expected.resultSizeBytes ||
+      artifactSha256 !== expected.resultSha256
+    ) {
+      return fail("remediation_report_artifact_mismatch");
+    }
+  } else {
+    if (
+      sanitizedDistributionLevel !== "review" ||
+      summary.taggedPdfDelivery !== "review-required"
+    ) {
+      return fail("remediation_report_malformed");
+    }
+    if (
+      expected.resultSha256 !== null ||
+      expected.htmlSizeBytes === null ||
+      expected.htmlSha256 === null ||
+      artifactSize !== expected.htmlSizeBytes ||
+      artifactSha256 !== expected.htmlSha256
+    ) {
+      return fail("remediation_report_artifact_mismatch");
+    }
   }
 
   let sanitizedPdfUaValidation: PdfUaValidation;
   try {
-    sanitizedPdfUaValidation = normalizePdfUaValidation(report.pdfUaValidation, { size: artifactSize, sha256: artifactSha256 }, { allowLegacyUnbound: true });
+    sanitizedPdfUaValidation = normalizePdfUaValidation(
+      report.pdfUaValidation,
+      isPdfArtifact
+        ? { size: artifactSize, sha256: artifactSha256 }
+        : undefined,
+      { allowLegacyUnbound: isPdfArtifact },
+    );
   } catch (_) {
     return fail("remediation_report_malformed");
   }
   const htmlVerificationState = verificationState(summary.htmlVerificationState ?? sanitizedVerificationState);
   const delivery = pdfDeliveryState({
-    hasPdf: true,
+    hasPdf: isPdfArtifact,
     pdfStatus: sanitizedPdfUaValidation.status === "compliant" ? "passed" : sanitizedPdfUaValidation.status,
     verificationState: sanitizedVerificationState,
     level: sanitizedDistributionLevel,
-    taggedPdfVerified: summary.taggedPdfDelivery === "verified",
+    taggedPdfVerified: isPdfArtifact && summary.taggedPdfDelivery === "verified",
   });
 
   return {
@@ -488,12 +558,19 @@ export function sanitizeRemediationReport(
       auditCoverage: sanitizedAuditCoverage,
       autoContinueRoundsRun,
     },
-    artifact: {
-      kind: "tagged_pdf",
-      contentType: "application/pdf",
-      size: artifactSize,
-      sha256: artifactSha256,
-    },
+    artifact: isPdfArtifact
+      ? {
+          kind: "tagged_pdf",
+          contentType: "application/pdf",
+          size: artifactSize,
+          sha256: artifactSha256,
+        }
+      : {
+          kind: "accessible_html",
+          contentType: "text/html; charset=utf-8",
+          size: artifactSize,
+          sha256: artifactSha256,
+        },
     pdfUaValidation: sanitizedPdfUaValidation,
   };
 }

@@ -289,7 +289,7 @@ describe('Phase 35 — submission_crypto_module.js hardening', () => {
     SC = window.AlloModules.SubmissionCrypto;
   });
 
-  it('rejects private keys on encrypt, public keys on decrypt, non-object payloads, and AES-128 downgrade attempts', async () => {
+  it('rejects private keys on encrypt, public keys on decrypt, non-object payloads, and malformed/downgraded KEM envelopes', async () => {
     const { publicJwk, privateJwk } = await SC.generateClassKeypair();
 
     await expect(SC.encryptSubmission({ a: 1 }, privateJwk)).rejects.toThrow(/private key/i);
@@ -299,17 +299,18 @@ describe('Phase 35 — submission_crypto_module.js hardening', () => {
     const blob = await SC.encryptSubmission({ ans: 'ok' }, publicJwk);
     await expect(SC.decryptSubmission(blob, publicJwk)).rejects.toThrow(/private JWK/i);
 
-    // Craft a blob with a wrapped 16-byte (AES-128) key — decryptSubmission must reject!
-    const subtle = window.crypto.subtle;
-    const pubKey = await subtle.importKey('jwk', publicJwk, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
-    const aes128 = await subtle.generateKey({ name: 'AES-GCM', length: 128 }, true, ['encrypt']);
-    const aes128Raw = await subtle.exportKey('raw', aes128);
-    const wrapped128 = new Uint8Array(await subtle.encrypt({ name: 'RSA-OAEP' }, pubKey, aes128Raw));
+    // Craft a blob with a truncated/downgraded wrappedKey (not 1120-byte X-Wing ciphertext) — decryptSubmission must reject!
     const b64 = (u8) => Buffer.from(u8).toString('base64');
     await expect(SC.decryptSubmission({
-      wrappedKey: b64(wrapped128),
+      wrappedKey: b64(new Uint8Array(256)),
       iv: b64(new Uint8Array(12)),
       ciphertext: b64(new Uint8Array(32)),
-    }, privateJwk)).rejects.toThrow(/256 bits/i);
+    }, privateJwk)).rejects.toThrow(/1120 bytes/i);
+
+    // Reject algorithm downgrade attempts on envelope metadata
+    await expect(SC.decryptSubmission({
+      ...blob,
+      alg: 'RSA-OAEP+AES-128-GCM',
+    }, privateJwk)).rejects.toThrow(/unsupported encryption algorithm/i);
   });
 });

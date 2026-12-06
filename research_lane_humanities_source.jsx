@@ -175,6 +175,8 @@ function _alloE2T(key, fallback, params) {
 
   var H = window.ResearchHub.helpers || {};
   var isPlausibleProse = H.isPlausibleProse || function () { return { ok: true }; };
+  var hasNonLatinScript = H.hasNonLatinScript || function (s) { return typeof s === 'string' && /[^\u0000-\u024F\s\d.,!?;:'"()\-\u2013\u2014\/\\[\]{}@#$%^&*_+=~`<>|\u00A0-\u00BF]/u.test(s); };
+  var isCjkOrNoSpaceScript = H.isCjkOrNoSpaceScript || function (s) { return typeof s === 'string' && /[\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(s); };
   var normalizeForCompare = H.normalizeForCompare || function (s) { return (s || '').toLowerCase(); };
   var tokenJaccard = H.tokenJaccard || function () { return 0; };
   var SHARED_STOP_WORDS = H.SHARED_STOP_WORDS || new Set();
@@ -558,21 +560,23 @@ function _alloE2T(key, fallback, params) {
   function contestabilityProbeGate(journal) {
     var floors = devFloors(journal.devLevel || '6_8');
     var qt = (journal.questionTitle || '').trim();
-    if (qt.length < floors.question || !qt.endsWith('?')) {
-      return { ok: false, reason: 'Author a question of at least ' + floors.question + ' chars that ends in a question mark.',
-               bypass_signals: ['question_too_short_or_no_qmark'] };
+    var qtProse = isPlausibleProse(qt, floors.question, { minTokens: 3 });
+    if (!qtProse.ok || !/[?\u061F\uFF1F]$/.test(qt)) {
+      return { ok: false, reason: 'Author a question of at least ' + floors.question + ' chars of real prose that ends in a question mark.',
+               bypass_signals: ['question_too_short_or_no_qmark'].concat(qtProse.ok ? [] : ['question_' + qtProse.reason]) };
     }
     // Anti-definitional regex: questions that ask for a definition or single fact are not contestable.
-    if (/\b(what (is|are|year|date|number)|how many|when (did|was)|who (is|was)|define|definition of)\b/i.test(qt) &&
+    if (!hasNonLatinScript(qt) && /\b(what (is|are|year|date|number)|how many|when (did|was)|who (is|was)|define|definition of)\b/i.test(qt) &&
         !/\b(should|ought|right|just|fair|legitimate|matter|count|owe|owed|responsible|account)\b/i.test(qt)) {
       return { ok: false, reason: 'Your question reads as definitional / factoid. A contestable question opens a position. Try "should...", "what should we owe...", "how should we count...".',
                bypass_signals: ['question_not_contestable'] };
     }
     var sn = (journal.stageNotes || {}).frame_question || {};
     var rat = (sn.contestabilityRationale || '').trim();
-    if (rat.length < floors.rationale) {
-      return { ok: false, reason: 'Write a contestability rationale of at least ' + floors.rationale + ' chars naming what makes this contestable AND for whom.',
-               bypass_signals: ['contestabilityRationale_short'] };
+    var ratProse = isPlausibleProse(rat, floors.rationale, { minTokens: 5 });
+    if (!ratProse.ok) {
+      return { ok: false, reason: 'Write a contestability rationale of at least ' + floors.rationale + ' chars of real prose naming what makes this contestable AND for whom.',
+               bypass_signals: ['contestabilityRationale_short', 'contestabilityRationale_' + ratProse.reason] };
     }
     var stakeholders = journal.questionStakeholders || [];
     if (stakeholders.length < 2) {
@@ -638,9 +642,10 @@ function _alloE2T(key, fallback, params) {
     }
     var sift = src.sift || {};
     var stop = sift.stop || {};
-    if (!stop.firstReactionText || stop.firstReactionText.trim().length < 40) {
-      return { ok: false, reason: 'Write your first reaction (≥40 chars) before AI probes this source.',
-               bypass_signals: ['stop_too_short'] };
+    var stopProse = isPlausibleProse(stop.firstReactionText || '', 40, { minTokens: 5 });
+    if (!stopProse.ok) {
+      return { ok: false, reason: 'Write your first reaction (≥40 chars of real prose) before AI probes this source.',
+               bypass_signals: ['stop_too_short', 'stop_' + stopProse.reason] };
     }
     var inv = sift.investigate || {};
     var indRef = (inv.independentSourceRef || '').trim();
@@ -658,15 +663,17 @@ function _alloE2T(key, fallback, params) {
       return { ok: false, reason: 'Your lateral-evidence note reads as boilerplate. Name what an independent source ACTUALLY said about this one.',
                bypass_signals: ['lateral_boilerplate'] };
     }
-    if (!(inv.lateralEvidence && inv.lateralEvidence.trim().length >= 40)) {
-      return { ok: false, reason: 'Lateral evidence needs ≥40 chars naming what independent coverage said.',
-               bypass_signals: ['lateral_too_short'] };
+    var latProse = isPlausibleProse(inv.lateralEvidence || '', 40, { minTokens: 5 });
+    if (!latProse.ok) {
+      return { ok: false, reason: 'Lateral evidence needs ≥40 chars of real prose naming what independent coverage said.',
+               bypass_signals: ['lateral_too_short', 'lateral_' + latProse.reason] };
     }
     var wmif = Array.isArray(inv.whoMadeItFacts) ? inv.whoMadeItFacts : [];
     var validFacts = wmif.filter(function (f) {
       if (!f || !f.text) return false;
-      var hasProperNoun = /\b[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*/.test(f.text);
-      var hasYear = /\b(18|19|20|21)\d{2}\b/.test(f.text);
+      var hasProperNoun = /\p{Lu}\p{L}+(?:\s+\p{Lu}\p{L}+)*/u.test(f.text)
+        || (hasNonLatinScript(f.text) && isPlausibleProse(f.text, 8, { minTokens: 2 }).ok);
+      var hasYear = /(?:18|19|20|21)\d{2}/.test(f.text);
       return hasProperNoun && hasYear;
     });
     if (validFacts.length < 2) {
@@ -689,10 +696,18 @@ function _alloE2T(key, fallback, params) {
       return { ok: false, reason: 'You already have 4 framings (the max). Probe the ones you have via warrant_lab instead.',
                bypass_signals: ['framings_at_max'] };
     }
-    if (Array.isArray(journal.framings) && journal.framings.length < 1) {
+    if (!Array.isArray(journal.framings) || journal.framings.length < 1) {
       // First framing — student must have at least one before AI helps
       return { ok: false, reason: 'Author your first framing yourself — pick a FRAMING_TAXONOMY chip and name what it foregrounds. AI helps you find the NEXT one.',
                bypass_signals: ['no_first_framing'] };
+    }
+    var hasPlausibleFraming = journal.framings.some(function (f) {
+      var fg = (f && typeof f === 'object' ? (f.whatItForegrounds || f.framingPrompt || '') : '').trim();
+      return isPlausibleProse(fg, 15, { minTokens: 3 }).ok;
+    });
+    if (!hasPlausibleFraming) {
+      return { ok: false, reason: 'Your framing needs at least 15 chars of real prose explaining what it foregrounds before AI voices counter-framings.',
+               bypass_signals: ['framing_foregrounds_thin'] };
     }
     // Lock once warrant_lab has any claimEvidenceLinks (prevents back-deriving
     // framings to fit a position — Engineering timing graft).
@@ -710,9 +725,11 @@ function _alloE2T(key, fallback, params) {
   function warrantQuestionerGate(journal, ctx) {
     var floors = devFloors(journal.devLevel || '6_8');
     var hp = journal.humanitiesPosition;
-    if (!hp || !hp.text || hp.text.trim().length < (floors.warrant ? floors.warrant + 10 : 60)) {
-      return { ok: false, reason: 'Author your position (≥' + (floors.warrant + 10) + ' chars) before AI probes your warrants.',
-               bypass_signals: ['no_position'] };
+    var posFloor = floors.warrant ? floors.warrant + 10 : 60;
+    var hpProse = isPlausibleProse((hp && hp.text) || '', posFloor, { minTokens: 6 });
+    if (!hp || !hp.text || !hpProse.ok) {
+      return { ok: false, reason: 'Author your position (≥' + posFloor + ' chars of real prose) before AI probes your warrants.',
+               bypass_signals: ['no_position', 'position_' + hpProse.reason] };
     }
     if (inDenylist(hp.text, THESIS_PLATITUDE_DENYLIST)) {
       return { ok: false, reason: 'Your position reads as a platitude. Take a real position.',
@@ -731,16 +748,17 @@ function _alloE2T(key, fallback, params) {
       return { ok: false, reason: 'Target link not found.', bypass_signals: ['target_link_missing'] };
     }
     var warrant = (targetLink.warrant || '').trim();
-    if (warrant.length < (floors.warrant || 50)) {
-      return { ok: false, reason: 'Author a warrant of ≥' + (floors.warrant || 50) + ' chars first.',
-               bypass_signals: ['warrant_too_short'] };
+    var warrantProse = isPlausibleProse(warrant, floors.warrant || 50, { minTokens: 6 });
+    if (!warrantProse.ok) {
+      return { ok: false, reason: 'Author a warrant of ≥' + (floors.warrant || 50) + ' chars of real prose first.',
+               bypass_signals: ['warrant_too_short', 'warrant_' + warrantProse.reason] };
     }
-    // Warrant must contain a marker token OR substring-link to a framing prompt
+    // Warrant must contain a marker token OR substring-link to a framing prompt (bypass English-only marker regex for non-Latin scripts)
     var frameLink = false;
     (journal.framings || []).forEach(function (f) {
       if (f.framingPrompt && normalizeForCompare(warrant).indexOf(normalizeForCompare(f.framingPrompt).slice(0, 20)) !== -1) frameLink = true;
     });
-    if (!WARRANT_MARKERS_RE.test(warrant) && !frameLink) {
+    if (!hasNonLatinScript(warrant) && !WARRANT_MARKERS_RE.test(warrant) && !frameLink) {
       return { ok: false, reason: 'Your warrant needs an inferential bridge token (e.g. since, because, treats X as, counts as) OR substring-link to a framing prompt.',
                bypass_signals: ['warrant_no_marker'] };
     }
@@ -780,10 +798,19 @@ function _alloE2T(key, fallback, params) {
     }
     var gc = (journal.genreChoice && journal.genreChoice.genre) || 'op_ed';
     var bounds = (floors.composition || {})[gc] || [200, 800];
-    var wc = (latest.bodyText.trim().split(/\s+/).filter(Boolean) || []).length;
+    var bodyTrimmed = latest.bodyText.trim();
+    var cjkBody = isCjkOrNoSpaceScript(bodyTrimmed) && !/\s/.test(bodyTrimmed);
+    var wc = cjkBody
+      ? Math.round((bodyTrimmed.match(/\p{L}/gu) || []).length / 2)
+      : (bodyTrimmed.split(/\s+/).filter(Boolean) || []).length;
     if (wc < bounds[0]) {
       return { ok: false, reason: 'Composition needs at least ' + bounds[0] + ' words for ' + gc + '.',
                bypass_signals: ['composition_below_floor'] };
+    }
+    var compProse = isPlausibleProse(bodyTrimmed, 80, { minTokens: 15 });
+    if (!compProse.ok) {
+      return { ok: false, reason: 'Your composition needs authentic varied prose (not repeated placeholder words) before standpoint mirroring.',
+               bypass_signals: ['composition_' + compProse.reason] };
     }
     var ps = journal.positionalitySnapshots || [];
     if (ps.length < 2) {
@@ -1080,8 +1107,8 @@ function _alloE2T(key, fallback, params) {
         return { __rejected: true, rejectReason: 'quoted_text_in_output', attemptedShapeKeys: ['*'] };
       }
     }
-    // Imperative verbs
-    var IMP = /\b(try|use|add|replace|swap|consider|should|must|need to)\b/i;
+    // Directive / clause-initial imperative commands only (never ban contestable "should" mid-question)
+    var IMP = /(?:^|[.!?;:]\s*)(?:try|use|add|replace|swap|consider)\b|\byou\s+(?:should|must|need\s+to)\b/i;
     var allQ = ['lateral_moves_still_missing_questions','whose_stake_in_publishing_this_questions','independent_coverage_gaps_questions','presentism_risks_in_my_reading_questions','what_the_original_audience_would_have_heard_questions','chain_of_transmission_blind_spots_questions']
       .reduce(function (acc, k) { return acc.concat(out[k] || []); }, []);
     for (var q = 0; q < allQ.length; q++) {
@@ -3783,13 +3810,16 @@ function _alloE2T(key, fallback, params) {
           )}
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {links.map(function (l) {
-              var warrantJaccard = hp && hp.text ? tokenJaccard(hp.text, l.warrant || '') : 0;
+              var warrantText = l.warrant || '';
+              var warrantJaccard = hp && hp.text ? tokenJaccard(hp.text, warrantText) : 0;
               var jaccardOk = warrantJaccard < 0.50;
-              var markerOk = WARRANT_MARKERS_RE.test(l.warrant || '');
-              var warrantTautology = !!(l.warrant && inDenylist(l.warrant, WARRANT_TAUTOLOGY_DENYLIST));
-              var warrantLenOk = (l.warrant || '').trim().length >= (floors.warrant || 50);
-              var qualifierOk = (l.qualifier || '').trim().length >= 20 && QUALIFIER_MARKERS_RE.test(l.qualifier || '');
-              var rebuttalOk = (l.rebuttal || '').trim().length >= floors.rebuttal && REBUTTAL_SHAPE_RE.test(l.rebuttal || '');
+              var markerOk = hasNonLatinScript(warrantText) || WARRANT_MARKERS_RE.test(warrantText);
+              var warrantTautology = !!(warrantText && inDenylist(warrantText, WARRANT_TAUTOLOGY_DENYLIST));
+              var warrantLenOk = isPlausibleProse(warrantText, floors.warrant || 50, { minTokens: 5 }).ok;
+              var qualText = l.qualifier || '';
+              var qualifierOk = isPlausibleProse(qualText, 20, { minTokens: 3 }).ok && (hasNonLatinScript(qualText) || QUALIFIER_MARKERS_RE.test(qualText));
+              var rebText = l.rebuttal || '';
+              var rebuttalOk = isPlausibleProse(rebText, floors.rebuttal || 35, { minTokens: 4 }).ok && (hasNonLatinScript(rebText) || REBUTTAL_SHAPE_RE.test(rebText));
               var linkProbes = probes.filter(function (p) { return p.linkId === l.id; });
               var evCount = (l.evidenceIds || []).length;
               var toulminScore = [evCount >= 1, warrantLenOk && jaccardOk && markerOk && !warrantTautology, qualifierOk, rebuttalOk, linkProbes.length >= 1].filter(Boolean).length;

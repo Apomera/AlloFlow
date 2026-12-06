@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 
 ENV NODE_ENV=production \
     PORT=8080 \
@@ -15,7 +15,20 @@ WORKDIR /app
 
 COPY runner/package.json runner/package-lock.json ./
 RUN apt-get update \
-    && apt-get install --no-install-recommends -y openjdk-17-jre-headless fonts-liberation fonts-dejavu-core \
+    && apt-get install --no-install-recommends -y \
+      openjdk-17-jre-headless \
+      fonts-liberation \
+      fonts-dejavu-core \
+      fonts-crosextra-tinos \
+      tesseract-ocr \
+      tesseract-ocr-eng \
+      tesseract-ocr-spa \
+      tesseract-ocr-ara \
+      tesseract-ocr-heb \
+      tesseract-ocr-urd \
+      tesseract-ocr-fra \
+      tesseract-ocr-por \
+      tesseract-ocr-som \
     && rm -rf /var/lib/apt/lists/* \
     && npm ci --ignore-scripts --omit=dev --no-audit --no-fund \
     && npx playwright install --with-deps chromium \

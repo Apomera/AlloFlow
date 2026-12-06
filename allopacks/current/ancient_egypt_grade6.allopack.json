@@ -55,7 +55,19 @@
       "canonicalPath": "allopacks/current/ancient_egypt_grade6.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "NCSS C3 Framework for Social Studies State Standards",
+        "url": "https://www.socialstudies.org/standards/c3",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "Smithsonian Learning Lab",
+        "url": "https://learninglab.si.edu/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Ancient Egypt and the Rise of River Civilizations",
   "history": [

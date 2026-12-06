@@ -136,11 +136,13 @@ const _resolveActiveRubric = (deps = {}, useFrozen = true) => {
     const stdInput = _cleanStdInput(deps.standardsInput);
     const dokVal = _cleanDok(deps.dokLevel);
     if (api && typeof api.buildActiveRubric === 'function') {
+        const readingSrc = resolveAdventureReadingSource(deps);
         return api.buildActiveRubric({
             gradeLevel: deps.gradeLevel,
             inputMode: deps.adventureInputMode || 'choice',
             isSocialStoryMode: !!deps.isSocialStoryMode,
             languageMode: deps.adventureLanguageMode || 'English',
+            hasSourceText: Boolean(readingSrc && typeof readingSrc.text === 'string' && readingSrc.text.trim()),
             rigorConfig,
             standardsContext: stdCtx,
             standardsInput: stdInput,
@@ -1353,21 +1355,26 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
     const reading = resolveAdventureReadingSource(deps);
     const readingHistory = getAdventureReadingHistory(history, reading);
     const sourceText = reading.text || '';
+    const currentSceneText = adventureState.currentScene?.text || '';
 
     // Pass 0: Instant client-side minimum-substance & verbatim-copy check (non-blocking override available).
-    if (isRigorousMode && !bypassPreflight && !commitFromReview && !existingReview && rubricApi && typeof rubricApi.checkPreflightEffort === 'function') {
-        const preflight = rubricApi.checkPreflightEffort(currentInput, {
-            gradeLevel: effectiveGrade,
-            gradeBand: activeRubric.gradeBand,
-            writingTask: currentWritingTask,
-            rigorMode: rigorConfig.rigorMode,
-            sourceText
-        });
-        if (!preflight.ok) {
-            setAdventureState(prev => ({ ...prev, preflightWarning: { ...preflight, draftText: currentInput } }));
-            if (typeof addToast === 'function') addToast(preflight.message, 'info');
-            return;
-        }
+    const preflightResult = (isRigorousMode && !commitFromReview && !existingReview && rubricApi && typeof rubricApi.checkPreflightEffort === 'function')
+      ? rubricApi.checkPreflightEffort(currentInput, {
+          gradeLevel: effectiveGrade,
+          gradeBand: activeRubric.gradeBand,
+          writingTask: currentWritingTask,
+          rigorMode: rigorConfig.rigorMode,
+          sourceText
+        })
+      : null;
+    const bypassedBriefWarning = Boolean(
+      bypassPreflight && preflightResult && !preflightResult.ok
+      && (preflightResult.warningCode === 'too_brief' || preflightResult.warningCode === 'non_effort')
+    );
+    if (!bypassPreflight && preflightResult && !preflightResult.ok) {
+        setAdventureState(prev => ({ ...prev, preflightWarning: { ...preflightResult, draftText: currentInput } }));
+        if (typeof addToast === 'function') addToast(preflightResult.message, 'info');
+        return;
     }
 
     SafetyContentChecker.aiCheck(currentInput, 'adventure', apiKey, handleAiSafetyFlag);
@@ -1402,12 +1409,15 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
               const evalPrompt = rubricApi.buildPass1EvaluationPrompt({
                   rubric: activeRubric,
                   sourceBundle: numberedSource,
-                  sceneText: adventureState.currentScene?.text || '',
+                  sourceText,
+                  sceneText: currentSceneText,
                   writingTask: currentWritingTask,
                   studentResponse: currentInput,
                   previousDraft: previousDraftText && previousDraftText !== currentInput ? previousDraftText : '',
                   assistedKnowledge: adventureState.assistedKnowledge || [],
                   languageMode: adventureLanguageMode || 'English',
+                  isSocialStoryMode: !!isSocialStoryMode,
+                  bypassedBriefWarning,
                   isDictated
               });
               const evalRaw = await callGemini(evalPrompt, true, false, 0);
@@ -1419,7 +1429,11 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
                   writingTask: currentWritingTask,
                   revisionAttempt: priorAttemptCount,
                   studentResponse: currentInput,
-                  sourceBundle: numberedSource
+                  sceneText: currentSceneText,
+                  sourceText,
+                  sourceBundle: numberedSource,
+                  isSocialStoryMode: !!isSocialStoryMode,
+                  bypassedBriefWarning
               });
               drafts = [...drafts, {
                   attempt: priorAttemptCount + 1,
@@ -1643,8 +1657,18 @@ const handleAdventureTextSubmit = async (overrideInput = null, deps) => {
           } else if (pacing.prepareFinalChallenge && adventureFreeResponseEnabled && isRigorousMode && !isSocialStoryMode) {
               climaxInstruction = `APPROACHING FINAL SYNTHESIS CHALLENGE: Prepare a culminating DOK 3–4 "writingTask" requiring the student to connect at least two distinct details from across the reading to defend a complete solution.`;
           }
+          const _singlePassSceneEcho = (!lockedEvaluation && isRigorousMode && !isSocialStoryMode && sourceText && rubricApi && typeof rubricApi.detectSceneEchoOverlap === 'function')
+            ? rubricApi.detectSceneEchoOverlap(currentInput, currentSceneText, currentWritingTask?.prompt || '', sourceText)
+            : null;
           const singlePassRubric = (!lockedEvaluation && isRigorousMode && rubricApi && typeof rubricApi.buildSinglePassRubricDirective === 'function')
-            ? rubricApi.buildSinglePassRubricDirective(activeRubric, currentWritingTask)
+            ? rubricApi.buildSinglePassRubricDirective(activeRubric, currentWritingTask, {
+                sceneEchoAlert: (_singlePassSceneEcho && _singlePassSceneEcho.isSceneEcho)
+                  ? 'SCENE ECHO ALERT: Student echoed the scene/prompt without adding facts from the reading; score textualEvidence=1 and reasoningAndThinking=1.'
+                  : '',
+                briefDraftAlert: bypassedBriefWarning
+                  ? 'BRIEF DRAFT ALERT: Student submitted a draft below the grade-band target length; do NOT award Proficient unless claim, reading evidence, and causal reasoning are all explicitly present.'
+                  : ''
+              })
             : { promptBlock: '', jsonKeysHint: '' };
           const outcomeJsonFields = `
                 "outcomeType": "strategic_success | partial_success | misconception | neutral",
@@ -1927,7 +1951,11 @@ Do NOT force all characters into every scene — let the narrative decide natura
                   writingTask: currentWritingTask,
                   revisionAttempt: priorAttemptCount,
                   studentResponse: currentInput,
-                  sourceBundle: numberedSource
+                  sceneText: currentSceneText,
+                  sourceText,
+                  sourceBundle: numberedSource,
+                  isSocialStoryMode: !!isSocialStoryMode,
+                  bypassedBriefWarning
               });
               if (!drafts.length) {
                   drafts = [{
@@ -1965,6 +1993,14 @@ Do NOT force all characters into every scene — let the narrative decide natura
               const summaryBits = [lockedEvaluation.strength, lockedEvaluation.draftComparison, lockedEvaluation.revisionDirective].filter(Boolean);
               if (summaryBits.length) data.evaluation = summaryBits.join(' ');
               _applyDeterministicClimaxLock(data, adventureState, lockedEvaluation.band);
+          } else if (isRigorousMode && adventureFreeResponseEnabled) {
+              // Never trust story-model XP when rubric scores are missing in rigorous free-response mode.
+              data.xpAwarded = 0;
+              data.xpChange = 0;
+              data.goldAwarded = 0;
+              data.needsTeacherReview = true;
+              data.rubricFallbackReason = 'missing_rubric_scores';
+              if (currentWritingTask) data.writingTask = currentWritingTask;
           } else {
               let xpVal = data.xpAwarded !== undefined ? data.xpAwarded : (data.xpChange || 0);
               xpVal = parseInt(xpVal, 10);

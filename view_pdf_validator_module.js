@@ -43,7 +43,7 @@
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function (win, hasModuleExports) {
   'use strict';
 
-  var LEAF_ROLES = ['H1','H2','H3','H4','H5','H6','P','Figure','Caption','BlockQuote','Lbl','LBody','TH','TD','Span','Link'];
+  var LEAF_ROLES = ['H1','H2','H3','H4','H5','H6','P','Figure','Formula','Caption','BlockQuote','Lbl','LBody','TH','TD','Span','Link','Note','Code'];
   var CONTAINER_ROLES = ['Document','Part','Article','Sect','Section','Div','NonStruct','Private','Table','TR','TBody','THead','TFoot','L','LI'];
 
   // ── Walk the StructTreeRoot once, collecting per-element facts ──
@@ -443,6 +443,18 @@
     var containment = { checked: 0, bad: [] };
     for (var ce = 0; ce < elems.length; ce++) {
       var el = elems[ce];
+      // Parent -> child constraint (ISO 14289-1 §7.2 t10): TR may contain only TH/TD;
+      // L may contain only Caption/LI/L; Table may contain only Caption/THead/TBody/TFoot/TR.
+      if (el.parentRole === 'TR' && el.role !== 'TH' && el.role !== 'TD') {
+        containment.checked++;
+        if (containment.bad.length < 8) containment.bad.push(el.role + ' directly in TR');
+      } else if (el.parentRole === 'L' && ['Caption', 'LI', 'L'].indexOf(el.role) === -1) {
+        containment.checked++;
+        if (containment.bad.length < 8) containment.bad.push(el.role + ' directly in L');
+      } else if (el.parentRole === 'Table' && ['Caption', 'THead', 'TBody', 'TFoot', 'TR'].indexOf(el.role) === -1) {
+        containment.checked++;
+        if (containment.bad.length < 8) containment.bad.push(el.role + ' directly in Table');
+      }
       var want = null;
       if (el.role === 'TH' || el.role === 'TD') want = ['TR'];
       else if (el.role === 'TR') want = ['Table', 'THead', 'TBody', 'TFoot'];
@@ -459,6 +471,7 @@
     var thElems = elems.filter(function (e) { return e.role === 'TH'; });
     var cellElems = elems.filter(function (e) { return e.role === 'TH' || e.role === 'TD'; });
     var figures = elems.filter(function (e) { return e.role === 'Figure'; });
+    var formulas = elems.filter(function (e) { return e.role === 'Formula'; });
 
     var checks = [];
     function pass(rule, ok, detail) { checks.push({ rule: rule, status: ok ? 'pass' : 'fail', detail: detail || '' }); }
@@ -480,6 +493,9 @@
     var _cellNoText = cellElems.filter(function (e) { return !e.hasActualText && !e.hasContent && !e.hasDescContent && !isEmptyCell(e); });
     pass('Every TH/TD has /ActualText', _cellNoText.length === 0, _cellNoText.length + '/' + cellElems.length + ' cells with neither linked content nor /ActualText');
     pass('Every Figure has /Alt', figures.length === 0 || figures.every(function (e) { return e.hasAlt; }), figures.length + ' figures');
+    if (formulas.length > 0) {
+      pass('Every Formula has /Alt or /ActualText', formulas.every(function (e) { return e.hasAlt || e.hasActualText; }), formulas.length + ' formulas');
+    }
     pass('Document is NOT encrypted (AT requires read access)', !isEncrypted);
     pass('Document title set in metadata (/Info /Title)', !!docTitle, docTitle ? String(docTitle).slice(0, 80) : '');
     pass('ViewerPreferences /DisplayDocTitle = true', String(displayDocTitle) === 'true', displayDocTitle ? String(displayDocTitle) : '(missing)');
@@ -582,6 +598,8 @@
         figureCount: figures.length,
         figuresWithAlt: figures.filter(function (e) { return e.hasAlt; }).length,
         figuresLinked: figures.filter(function (e) { return e.hasContent; }).length,
+        formulaCount: formulas.length,
+        formulasWithAlt: formulas.filter(function (e) { return e.hasAlt || e.hasActualText; }).length,
       },
       readingNotes: _readingNotes,
       checks: checks,

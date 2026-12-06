@@ -5,6 +5,7 @@
       "firebase.json",
       "firebase.*.json",
       "**/.*",
+      "!.well-known/**",
       "**/node_modules/**",
       "**/*.ps1",
       "stem_lab/*.txt",
@@ -38,11 +39,11 @@
           },
           {
             "key": "Content-Security-Policy",
-            "value": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+            "value": "default-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://cdn.sheetjs.com https://apis.google.com https://accounts.google.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; worker-src 'self' blob:; frame-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*"
           },
           {
             "key": "Content-Security-Policy-Report-Only",
-            "value": "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://cdn.sheetjs.com https://apis.google.com https://accounts.google.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; worker-src 'self' blob:; frame-src 'self' data: blob: https:; connect-src 'self' data: blob: https://alloflow-cdn.pages.dev https://alloflow.org https://alloflow.dev https://*.workers.dev https://generativelanguage.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.cloudfunctions.net https://*.run.app https://www.google.com https://www.gstatic.com https://accounts.google.com https://apis.google.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://cdn.sheetjs.com https://huggingface.co https://*.hf.co https://api.openai.com https://api.anthropic.com https://api.duckduckgo.com https://duckduckgo.com https://google.serper.dev https://raw.githubusercontent.com https://*.wikipedia.org https://*.wikimedia.org https://api.crossref.org https://*.ncbi.nlm.nih.gov http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*"
+            "value": "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://cdn.sheetjs.com https://apis.google.com https://accounts.google.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://alloflow-cdn.pages.dev https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; worker-src 'self' blob:; frame-src 'self' data: blob: https:; connect-src 'self' data: blob: https://alloflow-cdn.pages.dev https://alloflow.org https://alloflow.dev https://*.alloflow.dev wss://*.alloflow.dev https://*.workers.dev wss://*.workers.dev https://generativelanguage.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.cloudfunctions.net https://*.run.app https://www.google.com https://www.gstatic.com https://accounts.google.com https://apis.google.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://cdn.sheetjs.com https://huggingface.co https://*.hf.co https://api.openai.com https://api.anthropic.com https://api.duckduckgo.com https://duckduckgo.com https://google.serper.dev https://raw.githubusercontent.com https://*.wikipedia.org https://*.wikimedia.org https://api.crossref.org https://*.ncbi.nlm.nih.gov https://alphafold.ebi.ac.uk https://files.rcsb.org https://api.weather.gov https://services.swpc.noaa.gov https://globalsymbols.com https://corsproxy.io https://api.allorigins.win http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*"
           },
           {
             "key": "Referrer-Policy",
@@ -213,6 +214,44 @@
           {
             "key": "Referrer-Policy",
             "value": "no-referrer"
+          }
+        ]
+      },
+      {
+        "source": "/verapdf/**",
+        "headers": [
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cjrtnc.leaningtech.com blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: https://cdn.jsdelivr.net https://cjrtnc.leaningtech.com; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'self' https://alloflow-cdn.pages.dev https://*.alloflow-cdn.pages.dev https://alloflow.app https://*.alloflow.app https://alloflow.com https://*.alloflow.com https://alloflow.org https://*.alloflow.org https://*.usercontent.goog https://*.idx.google.com http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'"
+          }
+        ]
+      },
+      {
+        "source": "/.well-known/security.txt",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain; charset=utf-8"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'none'; frame-ancestors 'none'"
           }
         ]
       }

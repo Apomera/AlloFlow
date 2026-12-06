@@ -9,8 +9,8 @@ export const RUNNER_RELEASE_CONTRACT = {
     "checkpointEngineAbi": 1
   },
   "build": {
-    "runnerBuildSha256": "a34b534555d86ee454c90fa0fb990f79de22375294209c44a615c0192166aea9",
-    "manifestSha256": "6d91ed720b443e6adbd184cdb25b499c4e50de35f2aee047e67bf889060abe3e"
+    "runnerBuildSha256": "2e555ac487d662282009a08da286c6e7ed6a0c91b50cce800794955b80403004",
+    "manifestSha256": "a8e8795fd58ccd132215440b3bf720f489dd07d090667f7f45cf4b5bf8c27365"
   },
   "modelConfig": {
     "geminiBase": "http://gemini.internal/v1beta/models"
@@ -30,14 +30,18 @@ async function sha256Text(value: string): Promise<string> {
   ).join("");
 }
 
-export async function expectedRunnerBuildForModel(model: string) {
+export async function expectedRunnerBuildForModel(model: string, fallbackModel?: string) {
   if (model.length === 0 || model.length > 256) {
     throw new Error("invalid_runner_model");
+  }
+  const resolvedFallback = typeof fallbackModel === "string" && fallbackModel.trim().length > 0 ? fallbackModel.trim() : model;
+  if (resolvedFallback.length > 256) {
+    throw new Error("invalid_runner_fallback_model");
   }
   const modelConfigSha256 = await sha256Text(JSON.stringify({
     geminiBase: RUNNER_RELEASE_CONTRACT.modelConfig.geminiBase,
     geminiModel: model,
-    geminiFallbackModel: model,
+    geminiFallbackModel: resolvedFallback,
   }));
   const checkpointEngineSha256 = await sha256Text(
     "alloflow-checkpoint-engine-abi:" +

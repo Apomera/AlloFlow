@@ -500,7 +500,7 @@
     // Same rules as _acCsvCell (student_analytics_module.js).
     var cell = function (v) {
       var t = v == null ? '' : String(v);
-      if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t;
+      if (typeof v === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(t)) t = "'" + t;
       return '"' + t.replace(/"/g, '""') + '"';
     };
     var header = ['format', 'session_id', 'packet_id', 'packet_version', 'form', 'mode', 'learner', 'started_local', 'finished_local', 'duration_s',
@@ -11572,6 +11572,8 @@
     '.confer-tag{display:inline-block;padding:2px 8px;margin-inline-end:8px;border-radius:999px;font-size:.82rem;font-weight:700;border:1px solid currentColor}',
     '.confer-box{margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--soft);border-inline-start:4px solid var(--warn);overflow-wrap:anywhere}.confer-box p{margin:4px 0}',
     '@media (forced-colors:active){.confer-list li,.confer-box{border:1px solid CanvasText;border-inline-start:4px solid CanvasText}}',
+    '.af-credit{max-width:44rem;margin:18px auto 12px;padding:10px 16px 0;border-top:1px solid var(--line);text-align:center;font-size:.82rem;color:var(--muted)}',
+    '@media print{.af-credit{border-top-color:#cbd5e1;color:#475569}}',
     'label{display:block;margin:12px 0 4px;font-weight:600}input{font:inherit;width:100%;max-width:360px;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}',
     '.about ul{margin:0;padding-inline-start:20px}.about li{margin:8px 0;overflow-wrap:anywhere}',
     '.muted{color:var(--muted)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
@@ -16912,9 +16914,12 @@
       }
       labels.no_script = labels.check_no_script || labels.no_script;
     }
+    var includeAttribution = opts.includeAttribution !== false && lessonIn.includeAttribution !== false;
+    if (!includeAttribution) manifest.attributionHidden = true;
     // dir comes from the app (labels.dir) so Arabic, Farsi, Urdu, Hebrew... files read right to left.
     var dir = labels.dir === 'rtl' || labels.dir === 'ltr' ? ' dir="' + labels.dir + '"' : '';
     var openHere = typeof labels.open_here === 'string' ? labels.open_here : /^en(?:-|$)/i.test(String(labels.lang || 'en')) ? OPEN_HERE.replace('{address}', openAddress()) : '';
+    var creditFooter = includeAttribution ? '<p class="af-credit" data-af-credit>Made free with AlloFlow &middot; make your own at alloflow.dev</p>' : '';
     return '<!doctype html><html lang="' + escapeHtml(labels.lang || 'en') + '"' + dir + '><head><meta charset="utf-8">'
       + '<meta name="viewport" content="width=device-width,initial-scale=1">'
       + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">'
@@ -16922,7 +16927,7 @@
       + '<title>' + escapeHtml(lesson.title) + '</title><style>' + (FONT_CSS ? FONT_CSS + '\n' : '') + CSS + (hasReadAlong ? '\n' + RA_CSS : '') + (hasRaPos ? '\n' + RA_POS_CSS : '') + (hasRaChecks ? '\n' + RA_CHECKS_CSS : '') + (probe ? '\n' + CHECK_CSS : '') + (adaptiveOn ? '\n' + ADAPTIVE_CSS : '') + (bilingualData && bilingualMod.BILINGUAL_CSS ? '\n' + bilingualMod.BILINGUAL_CSS : '') + (extraCss ? '\n/*afextra-css*/\n' + extraCss + '\n/*end-afextra-css*/' : '') + (qrSpec ? '\n/*afqr-css*/\n' + QR_CSS + '\n/*end-afqr-css*/' : '') + (stationOn ? '\n/*afstation-css*/\n' + STATION_CSS + '\n/*end-afstation-css*/' : '') + '</style></head>'
       // #app holds a plain note for previews that do not run the file (Drive, Classroom, iPad Files);
       // the player replaces it as soon as it starts.
-      + '<body><main><h1>' + escapeHtml(lesson.title) + '</h1><div id="app"><p data-no-script>' + escapeHtml(labels.no_script) + '</p>' + (openHere ? '<p data-no-script data-open-here>' + escapeHtml(openHere) + '</p>' : '') + '</div><p id="live" class="sr" aria-live="polite"></p></main>'
+      + '<body><main><h1>' + escapeHtml(lesson.title) + '</h1><div id="app"><p data-no-script>' + escapeHtml(labels.no_script) + '</p>' + (openHere ? '<p data-no-script data-open-here>' + escapeHtml(openHere) + '</p>' : '') + '</div><p id="live" class="sr" aria-live="polite"></p>' + creditFooter + '</main>'
       + '<script type="application/json" id="packet-manifest">' + safeJson(manifest) + '</script>'
       + '<script>' + script + '</script></body></html>';
   }

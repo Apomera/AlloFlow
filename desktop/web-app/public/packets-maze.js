@@ -71,14 +71,14 @@
     splitLines(text).slice(0, 40).forEach(function (line) {
       var parts = line.split('|').map(function (p) { return p.trim(); });
       var en = parts[0] || '';
-      if (!en) return;
+      if (!en || en === '__proto__' || en === 'constructor' || en === 'prototype') return;
       var translations = {};
       parts.slice(1).forEach(function (pair) {
         var idx = pair.indexOf(':');
         if (idx > 0) {
           var code = pair.slice(0, idx).trim().toLowerCase();
           var val = pair.slice(idx + 1).trim();
-          if (code && val) translations[code] = val;
+          if (/^[a-z]{2,8}$/.test(code) && code !== '__proto__' && code !== 'constructor' && code !== 'prototype' && val) translations[code] = val;
         }
       });
       if (Object.keys(translations).length) out[en] = translations;
@@ -842,7 +842,7 @@
         var readyMode = res.mode === 'probe'
           ? (state.untimed ? 'Check \u00b7 Untimed' : ('Check \u00b7 ' + mins + ' min'))
           : 'Practice';
-        var readyGlossCount = Object.keys(gloss).length;
+        var readyGlossCount = res.mode === 'probe' ? 0 : Object.keys(gloss).length;
         window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
           bytes: res.bytes,
           homeLanguages: state.homeLanguages,
@@ -983,20 +983,24 @@
     return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
   }
 
-  function bilingualPack(langCode) {
+  function bilingualPack(langCode, isCheckArg) {
     var code = normalizeBilingualLang(langCode);
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
     var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
     var str = src && src.strings ? src.strings : null;
+    var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
+    var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
     return {
       code: code,
       name: (src && src.name) || (fb && fb.name) || code,
       nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
       dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
       directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
-      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      directionsText: isCheck
+        ? (checkIntro || (fb && fb.directionsText) || '')
+        : ((str && str.intro) || (fb && fb.directionsText) || ''),
       familyNoteHeading: (str && str.family_note_heading) || 'Family note',
       familyNote: (str && str.family_note) || ''
     };
@@ -1055,7 +1059,10 @@
       var norm = normalizeBilingualLang(c);
       if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
     });
-    var bilingualPacks = bilingualLangs.map(bilingualPack).filter(Boolean);
+    var isCheckMode = o.mode !== undefined
+      ? (o.mode === 'probe' || o.mode === 'check')
+      : !!(state && (state.mode === 'probe' || state.mode === 'check'));
+    var bilingualPacks = bilingualLangs.map(function (c) { return bilingualPack(c, isCheckMode); }).filter(Boolean);
     return {
       fontId: fontId,
       font: fontEntryFor(fontId),
@@ -1110,25 +1117,18 @@
   }
 
   function syncMazePrintPageStyle(opts) {
-    if (!document || !document.head) return;
-    var st = $('maze-print-page-style');
-    if (!st) {
-      st = document.createElement('style');
-      st.id = 'maze-print-page-style';
-      document.head.appendChild(st);
+    if (!document || !document.documentElement) return;
+    var legacy = $('maze-print-page-style');
+    if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
+    var ps = opts && opts.pageSize === 'a4' ? 'a4' : 'letter';
+    var fid = (opts && opts.fontId) ? String(opts.fontId) : 'arial';
+    document.documentElement.setAttribute('data-print-page-size', ps);
+    document.documentElement.setAttribute('data-print-font', fid);
+    var sheet = $('paper-maze-sheet');
+    if (sheet) {
+      sheet.setAttribute('data-print-page-size', ps);
+      sheet.setAttribute('data-print-font', fid);
     }
-    var extra = opts.fontId === 'opendyslexic' ? 'letter-spacing: 0.03em; word-spacing: 0.1em;' : '';
-    st.textContent = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }\n'
-      + '.paper-maze-sheet { font-family: ' + opts.font.css + '; ' + extra + ' }\n'
-      + '.paper-maze-bilingual { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; }\n'
-      + '.paper-maze-bilingual[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }\n'
-      + '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }\n'
-      + '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }\n'
-      + '.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #000000; margin-bottom: 8px; }\n'
-      + '.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }\n'
-      + '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }\n'
-      + '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }\n'
-      + '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }';
   }
 
   function drawPaperSheet(gen, res) {
@@ -1239,7 +1239,9 @@
       tally.appendChild(el('span', '', 'Elapsed seconds (if finished early): ______'));
       if (state.discontinueAfter3Errors) tally.appendChild(el('span', '', '3-in-a-row error point (if reached): ______'));
       page2.appendChild(tally);
-      page2.appendChild(el('p', 'hint', 'Early-finish proration: if all blanks are completed before ' + (mins * 60) + 's and elapsed >= 20s, prorated net = round(net \u00d7 ' + (mins * 60) + ' \u00f7 seconds).'));
+      if (res.mode === 'probe' && !state.untimed) {
+        page2.appendChild(el('p', 'hint', 'Early-finish proration: if all blanks are completed before ' + (mins * 60) + 's and elapsed >= 20s, prorated net = round(net \u00d7 ' + (mins * 60) + ' \u00f7 seconds).'));
+      }
       var keyList = el('ol', gen.items.length > 60 ? 'paper-maze-key-list paper-maze-key-list-dense' : 'paper-maze-key-list');
       gen.items.forEach(function (it) {
         var li = el('li', '');
@@ -1264,9 +1266,9 @@
     var gen = genArg || currentGenerated();
     var res = resArg || built;
     if (!gen || !Array.isArray(gen.items) || !gen.items.length) return '';
-    var opts = getPaperPrintOpts(overrides);
-    var mins = Math.max(1, Math.min(30, Number(state && state.timeMin) || 3));
     var isProbe = !res || res.mode === 'probe';
+    var opts = getPaperPrintOpts(Object.assign({ mode: isProbe ? 'probe' : 'practice' }, overrides || {}));
+    var mins = Math.max(1, Math.min(30, Number(state && state.timeMin) || 3));
     var timeLabel = isProbe
       ? (state && state.untimed ? 'Untimed accommodation' : (mins + ' minutes'))
       : 'Untimed practice';
@@ -1283,7 +1285,7 @@
       'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: ' + baseSize + '; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
       '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 10px; }',
       '.ws-title { margin: 0; font-size: 1.35em; font-weight: 700; color: #000000; }',
-      '.ws-meta { margin: 0; font-size: 0.9em; font-weight: 600; color: #808080; }',
+      '.ws-meta { margin: 0; font-size: 0.9em; font-weight: 600; color: #000000; }',
       '.ws-fields { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0; font-weight: 600; color: #000000; }',
       '.ws-dir { margin: 8px 0; padding: 6px 10px; border-left: 3px solid #000000; background: #ffffff; color: #000000; }',
       '.ws-bilingual-box { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
@@ -1299,14 +1301,14 @@
       '.paper-examples-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 0.9em; }',
       '.paper-examples-item { margin: 0; break-inside: avoid; }',
       '.ws-warmup { margin: 10px 0; padding: 8px 10px; border: 1.5px dashed #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
-      '.ws-warmup-lbl { margin: 0 0 4px; font-size: 0.85em; font-weight: 700; text-transform: uppercase; color: #808080; }',
+      '.ws-warmup-lbl { margin: 0 0 4px; font-size: 0.85em; font-weight: 700; text-transform: uppercase; color: #000000; }',
       '.ws-passage { margin-top: 10px; white-space: pre-wrap; color: #000000; }',
       '.ws-blank { display: inline; font-weight: 700; padding: 1px 5px; border: 1px solid #000000; background: #ffffff; color: #000000; white-space: nowrap; }',
       '.ws-key { padding-top: 4px; color: #000000; }',
       '.ws-key-break { break-before: page; page-break-before: always; }',
       '.ws-key h2 { margin: 0 0 8px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
       '.ws-tally { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; font-weight: 700; color: #000000; }',
-      '.ws-note { margin: 4px 0 8px; font-size: 0.88em; color: #808080; }',
+      '.ws-note { margin: 4px 0 8px; font-size: 0.88em; color: #000000; }',
       '.ws-key-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(' + (gen.items.length > 60 ? 4 : 3) + ', minmax(0, 1fr)); gap: ' + (gen.items.length > 60 ? '2px 10px' : '4px 12px') + '; font-size: ' + (gen.items.length > 60 ? '0.82em' : '0.92em') + '; line-height: ' + (gen.items.length > 60 ? '1.35' : '1.5') + '; }',
       '.ws-key-list li { padding: ' + (gen.items.length > 60 ? '1.5px 0' : '3px 0') + '; border-bottom: 1px solid #808080; }',
       '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
@@ -1368,8 +1370,10 @@
     if (opts.includeKey || opts.keyOnly) {
       body.push('<section class="ws-key' + (opts.keyOnly ? '' : ' ws-key-break') + '">');
       body.push('<h2>Teacher scoring key: ' + wsEsc(title) + (formLabel ? ' (' + wsEsc(formLabel) + ')' : '') + '</h2>');
-      body.push('<div class="ws-tally"><span>Correct: ______</span><span>Incorrect: ______</span><span>Maze net (Correct \u2212 Incorrect, floor 0): ______</span><span>Elapsed seconds: ______</span>' + (state.discontinueAfter3Errors ? '<span>3-in-a-row error point: ______</span>' : '') + '</div>');
-      body.push('<p class="ws-note">Early-finish proration: if all blanks are completed before ' + (mins * 60) + 's and elapsed >= 20s, prorated net = round(net \u00d7 ' + (mins * 60) + ' \u00f7 seconds).</p>');
+      body.push('<div class="ws-tally"><span>Correct: ______</span><span>Incorrect: ______</span><span>Maze net (Correct \u2212 Incorrect, floor 0): ______</span><span>Elapsed seconds: ______</span>' + (state && state.discontinueAfter3Errors ? '<span>3-in-a-row error point: ______</span>' : '') + '</div>');
+      if (isProbe && !(state && state.untimed)) {
+        body.push('<p class="ws-note">Early-finish proration: if all blanks are completed before ' + (mins * 60) + 's and elapsed >= 20s, prorated net = round(net \u00d7 ' + (mins * 60) + ' \u00f7 seconds).</p>');
+      }
       body.push('<ol class="ws-key-list">');
       gen.items.forEach(function (it) {
         var others = it.choices.filter(function (c) { return c.toLowerCase() !== String(it.answer || '').toLowerCase(); });
@@ -1412,7 +1416,7 @@
       if (existing) {
         if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
         existing.addEventListener('load', finish, { once: true });
-        existing.addEventListener('error', function () { zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
+        existing.addEventListener('error', function () { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_) {} zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
         return;
       }
       var s = document.createElement('script');
@@ -1420,7 +1424,7 @@
       s.async = true;
       s.setAttribute('data-allo-zip', '1');
       s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
-      s.addEventListener('error', function () { zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
+      s.addEventListener('error', function () { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (_) {} zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
       (document.head || document.body || document.documentElement).appendChild(s);
     });
     return zipLoadPromise;
@@ -1444,7 +1448,7 @@
       if (existing) {
         if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
         existing.addEventListener('load', finish, { once: true });
-        existing.addEventListener('error', function () { docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
+        existing.addEventListener('error', function () { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_) {} docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
         return;
       }
       var s = document.createElement('script');
@@ -1452,7 +1456,7 @@
       s.async = true;
       s.setAttribute('data-allo-docx', '1');
       s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
-      s.addEventListener('error', function () { docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
+      s.addEventListener('error', function () { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (_) {} docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
       (document.head || document.body || document.documentElement).appendChild(s);
     });
     return docxLoadPromise;
@@ -1487,7 +1491,7 @@
     var gen = genArg || currentGenerated();
     var res = resArg || built;
     if (!gen || !Array.isArray(gen.items) || !gen.items.length || !res) return null;
-    var opts = getPaperPrintOpts(overrides);
+    var opts = getPaperPrintOpts(Object.assign({ mode: res.mode === 'probe' ? 'probe' : 'practice' }, overrides || {}));
     var mins = Math.max(1, Math.min(30, Number(state.timeMin) || 3));
     var timeLimitLabel = res.mode === 'probe'
       ? (state.untimed ? 'Untimed accommodation' : (mins + ' minutes'))
@@ -1498,12 +1502,8 @@
     var warmup = (res.mode === 'probe' && state.includeWarmup !== false && Array.isArray(maze.WARMUP_ITEMS) && maze.WARMUP_ITEMS.length)
       ? maze.WARMUP_ITEMS.slice()
       : [];
-    var biDirSuffix = opts.bilingualPacks.length
-      ? ('  |  ' + opts.bilingualPacks.map(function (p) { return p.directionsHeading + ': ' + p.directionsText; }).join('  |  '))
-      : '';
     var directions = 'Directions: Read the passage quietly. At each bold bracketed group, circle the one word that makes the best sense in the sentence.'
-      + (res.mode === 'probe' && !state.untimed ? ' Work steadily until the ' + mins + '-minute timer ends.' : '')
-      + biDirSuffix;
+      + (res.mode === 'probe' && !state.untimed ? ' Work steadily until the ' + mins + '-minute timer ends.' : '');
     var stem = (res.plain || 'reading-maze').replace(/\.html$/i, '');
     var mzDocxGloss = res.mode === 'practice' ? parseGlossaryText(state.glossaryText) : null;
     var payload = {
@@ -1567,7 +1567,7 @@
       }
       announce('Downloaded ' + result.filename + '.');
       return true;
-    }, function (err) {
+    }).catch(function (err) {
       restore();
       $('build-problem').hidden = false;
       setText('build-problem-text', 'Could not create the Word file (' + ((err && err.message) || 'unknown error') + ').');
@@ -1595,11 +1595,38 @@
         var enc = new TextEncoder();
         var studentHtml = buildPrintableMazeHtml(gen, built, Object.assign({}, overrides || {}, { answerKey: false, keyOnly: false }));
         var keyHtml = buildPrintableMazeHtml(gen, built, Object.assign({}, overrides || {}, { answerKey: true, keyOnly: true }));
+        var mzOpts = getPaperPrintOpts(overrides);
+        var isCheckBundle = !!(state && state.mode === 'probe');
+        var minsBundle = Math.max(1, Math.min(30, Math.round(Number(state && state.timeMin) || 3)));
+        var bundleFiles = [
+          {
+            name: '01-Interactive-Packet.html',
+            role: 'Student digital',
+            note: isCheckBundle
+              ? (state && state.untimed ? 'Offline untimed Reading Maze check (open in any browser)' : ('Offline timed ' + minsBundle + '-minute Reading Maze check (open in any browser)'))
+              : 'Offline Reading Maze practice packet (open in any browser)',
+          },
+          { name: '02-Maze-Student-Worksheet.html', role: 'Student paper', note: 'Clean black-and-white student paper Maze sheet' },
+          { name: '03-Maze-Teacher-Key.html', role: 'Teacher only', note: 'Teacher scoring key — keep separate from students' },
+        ];
         zip.add('01-Interactive-Packet.html', enc.encode(built.html));
         zip.add('02-Maze-Student-Worksheet.html', enc.encode(studentHtml));
         zip.add('03-Maze-Teacher-Key.html', enc.encode(keyHtml));
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
+          bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: isCheckBundle ? 'Editable Word Maze check (.docx)' : 'Editable Word Maze worksheet (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+          zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+            title: (gen && gen.title) || (state && state.title) || (isCheckBundle ? 'Reading Maze Check' : 'Reading Maze Practice'),
+            maker: isCheckBundle ? 'Reading Maze Check Maker' : 'Reading Maze Practice Maker',
+            mode: isCheckBundle ? 'probe' : 'practice',
+            fontFamily: mzOpts && mzOpts.font ? mzOpts.font.docx : '',
+            pageSize: mzOpts ? mzOpts.pageSize : 'letter',
+            homeLanguages: state && state.homeLanguages,
+            stationMode: !!(state && state.stationMode),
+            files: bundleFiles,
+          })));
         }
         var parts = zip.finish();
         var stem = (built.plain || 'reading-maze').replace(/\.html$/i, '');
@@ -1619,7 +1646,7 @@
       builtDocx.options.zip = zipMod;
       var docxRes = docxMod.buildMazeWorksheetDocx(builtDocx.payload, builtDocx.options);
       return finishBundle(docxRes && docxRes.bytes ? { name: '04-Maze-Editable.docx', bytes: docxRes.bytes } : null);
-    }, function () {
+    }).catch(function () {
       return finishBundle(null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
@@ -1718,7 +1745,24 @@
     if (next === 3) {
       var p2 = validateStep2();
       setText('step-2-problem', p2);
-      if (p2) return;
+      if (p2) {
+        if (step !== 2) {
+          step = 2;
+          syncQrSwitch();
+          [1, 2, 3].forEach(function (n) {
+            var sec = $('step-' + n);
+            if (sec) sec.hidden = n !== 2;
+            var tab = document.querySelector('.step-tab[data-go="' + n + '"]');
+            if (tab) {
+              if (n === 2) tab.setAttribute('aria-current', 'step');
+              else tab.removeAttribute('aria-current');
+            }
+          });
+          drawStep2();
+          setText('step-2-problem', p2);
+        }
+        return;
+      }
     }
     step = next;
     syncQrSwitch();
@@ -1806,8 +1850,15 @@
     if ($('f-batch-names')) $('f-batch-names').value = res.learner || '';
     if ($('f-teacher-code')) $('f-teacher-code').value = '';
     remember();
-    gotoStep(2, false);
-    showReopenNote('Loaded "' + res.title + '" into the Maze editor.', res.notes, null);
+    var reopenErr = validateStep1();
+    if (reopenErr) {
+      gotoStep(1, false);
+      setText('step-1-problem', reopenErr);
+      showReopenNote('Loaded "' + res.title + '" into Step 1 — review the passage before continuing.', (res.notes || []).concat([reopenErr]), null);
+    } else {
+      gotoStep(2, false);
+      showReopenNote('Loaded "' + res.title + '" into the Maze editor.', res.notes, null);
+    }
   }
 
   function handleReopenFile(file) {
@@ -2075,6 +2126,65 @@
       $('download-bundle').addEventListener('click', function () { downloadMazeClassroomBundle(); });
     }
 
+    function formatMazeExaminerDirections() {
+      var isCheck = state && state.mode === 'probe';
+      var mins = Math.max(1, Math.min(30, Math.round(Number(state && state.timeMin) || 3)));
+      var title = String((state && state.title) || 'Maze Reading').trim();
+      var timing = isCheck
+        ? (state.untimed ? 'Untimed accommodation (no countdown clock)' : (mins + '-minute countdown'))
+        : 'Untimed practice mode';
+      var readAloudOn = !isCheck && !!(state && state.readAloud);
+      var lines = [];
+      lines.push('Maze Reading \u2014 Examiner Directions (' + title + ')');
+      lines.push('Mode: ' + (isCheck ? 'Timed reading check' : 'Practice') + ' \u00b7 Timing: ' + timing);
+      lines.push('Read aloud: ' + (readAloudOn ? 'On (students can hear sentences and choices read aloud)' : 'Off (silent independent reading)'));
+      lines.push('Say to student: "Read the passage carefully. Whenever you see three word choices in a box, pick the one word that makes the best sense in the sentence.' + (isCheck && !state.untimed ? (' Work steadily until the ' + mins + '-minute timer ends.') : '') + '"');
+      lines.push('Scoring guide: CBM-Maze score = correct minus incorrect (floor 0, up to 3 consecutive errors). Informal classroom check generated offline without AI.');
+      if (state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) {
+        lines.push('Home-language directions included: ' + state.homeLanguages.join(', ') + '.');
+      }
+      return lines.join('\n');
+    }
+    function mountMazeDirectionsCopy() {
+      var saveBtn = $('save');
+      if (!saveBtn || !saveBtn.parentNode || $('maze-copy-directions')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'maze-copy-directions';
+      btn.className = 'btn btn-text';
+      btn.textContent = 'Copy examiner directions';
+      btn.setAttribute('data-copy-examiner-directions', '1');
+      btn.addEventListener('click', function () {
+        var text = formatMazeExaminerDirections();
+        var onCopied = function () {
+          btn.textContent = 'Copied';
+          window.setTimeout(function () { btn.textContent = 'Copy examiner directions'; }, 2000);
+          setText('live-status', 'Copied examiner directions to clipboard.');
+        };
+        var execFallback = function () {
+          try {
+            if (document.body && typeof document.execCommand === 'function') {
+              var ta = document.createElement('textarea');
+              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.focus(); ta.select();
+              var ok = document.execCommand('copy'); document.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          setText('live-status', 'Could not copy examiner directions on this browser.');
+        };
+        try {
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+          } else {
+            execFallback();
+          }
+        } catch (_) { execFallback(); }
+      });
+      saveBtn.parentNode.appendChild(btn);
+    }
+    mountMazeDirectionsCopy();
+
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
     $('reopen-file').addEventListener('change', function (e) {
       if (e.target.files && e.target.files[0]) handleReopenFile(e.target.files[0]);
@@ -2131,6 +2241,7 @@
     $('reopen').hidden = false;
     state = recall();
     wireEvents();
+    window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);
     syncPaperControls();
     drawBilingualPills();

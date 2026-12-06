@@ -4,3 +4,53 @@
 @media(max-width:420px){.oil-studio.oil-measure-panel{padding:12px;border-radius:14px}.oil-studio-heading h3{font-size:1.2rem}.oil-studio-readings{gap:5px}.oil-studio-readings>div{padding:.65rem .3rem}.oil-studio-readings dd{font-size:1.1rem}.oil-studio-steps{gap:6px}.oil-studio-steps button{font-size:.8rem;padding:.65rem .4rem}.oil-studio .oil-measure-actions{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.oil-studio *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.oil-studio.oil-measure-panel,.oil-studio-readings>div,.oil-studio-measure,.oil-studio-instruction,.oil-studio-goal{background:Canvas;color:CanvasText;border:1px solid CanvasText}.oil-studio button{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}.oil-studio button:disabled{opacity:1;color:GrayText;border-color:GrayText}.oil-studio #oilMeasureSvg{forced-color-adjust:none;border:2px solid CanvasText}.oil-studio #oilMeasureSvg:focus-visible,.oil-studio button:focus-visible,.oil-studio summary:focus-visible,.oil-studio input:focus-visible{outline-color:Highlight}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.oil-studio.oil-measure-panel, .oil-studio-measure) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.oil-studio-instruction, .oil-studio-readings > div, .oil-studio-steps button) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .oil-studio-instruction {
+  border-left-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .oil-studio-goal {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.oil-studio-heading h3, .oil-studio-readings dd) {
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.oil-studio-eyebrow, .oil-studio-help, .oil-studio-readings dt, .oil-studio-note, .oil-studio-learning) {
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .oil-studio-steps button:hover:not(:disabled) {
+  background: var(--card);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .oil-studio-steps button:disabled {
+  opacity: 1;
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .oil-studio-measure #oilMeasureAmount {
+  accent-color: var(--green);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.oil-studio.oil-measure-panel, .oil-studio-goal, .oil-studio-readings > div, .oil-studio-measure, .oil-studio-steps button) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .oil-studio-steps button:disabled {
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  .oil-studio.oil-measure-panel, .oil-studio-readings > div, .oil-studio-measure, .oil-studio-steps button { border-width: 2px; }
+}

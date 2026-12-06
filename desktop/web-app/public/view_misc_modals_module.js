@@ -804,8 +804,20 @@ function _ensureMiscModalsA11yCss() {
   if (document.getElementById("allo-misc-modals-a11y-css")) return;
   const style = document.createElement("style");
   style.id = "allo-misc-modals-a11y-css";
-  style.textContent = '[data-misc-modal="true"] button,[data-misc-modal="true"] a,[data-misc-modal="true"] summary,[data-misc-modal="true"] [role="menuitem"],[data-misc-modal="true"] [role="button"],[data-misc-modal="true"] input,[data-misc-modal="true"] select,[data-misc-modal="true"] textarea{touch-action:manipulation}[data-misc-modal="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){[data-misc-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-misc-modal="true"],[data-misc-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  const RT = '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])';
+  const DK = ':is(.theme-dark,html.dark,[data-reading-theme="dark"])';
+  const HC = ':is(.theme-contrast,[data-reading-theme="highContrast"])';
+  const R = '[data-misc-modal="true"]';
+  const SOLID_EX = ':not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-indigo-9"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-teal-7"]):not([class*="bg-cyan-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-rose-6"]):not([class*="bg-rose-7"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-violet-6"]):not([class*="from-violet-7"]):not([class*="from-purple-6"]):not([class*="from-purple-7"]):not([class*="from-slate-8"]):not([class*="from-slate-9"])';
+  style.textContent = R + " button," + R + " a," + R + " summary," + R + ' [role="menuitem"],' + R + ' [role="button"],' + R + " input," + R + " select," + R + " textarea{touch-action:manipulation}" + R + " :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){" + R + " :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){" + R + "," + R + " *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}@media screen{" + /* Reading themes (warm, cream, sage, sky, dim) */
+  RT + " " + R + "{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + "{background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]){color:var(--allo-rt-fg,#1f2937)!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]){background-color:#4338ca!important;color:#ffffff!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}' + RT + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :where(button[class*="bg-"]' + SOLID_EX + "){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}' + RT + " " + R + " :where(input,select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}" + RT + " " + R + " :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#475569)!important;opacity:1!important}" + RT + " " + R + " kbd{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#94a3b8)!important}" + RT + " " + R + " a{color:var(--allo-rt-fg,#1f2937)!important}" + /* Dark mode */
+  DK + " " + R + "{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#334155!important}" + DK + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + "{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#334155!important}" + DK + " " + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white){color:#e2e8f0!important}' + DK + " " + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]){background-color:#3730a3!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]) *{color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' + DK + " " + R + " button" + SOLID_EX + "{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}" + DK + " " + R + " :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}" + DK + " " + R + " :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}" + DK + " " + R + " kbd{background-color:#0f172a!important;color:#f8fafc!important;border:1px solid #64748b!important}" + DK + " " + R + " a{color:#93c5fd!important}" + DK + " " + R + " :focus-visible{outline:2px solid #93c5fd!important;outline-offset:2px!important}" + /* High Contrast */
+  HC + " " + R + "{background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}" + HC + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]{background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' + HC + " " + R + " :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div){color:#ffffff!important}" + HC + " " + R + " a{color:#ffff00!important;text-decoration:underline!important}" + HC + " " + R + " button{background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}" + HC + " " + R + " button *{color:#ffff00!important}" + HC + " " + R + ' button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' + HC + " " + R + ' button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]) *{color:#000000!important}' + HC + " " + R + " :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}" + HC + " " + R + " :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}" + HC + " " + R + " :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}}";
   document.head.appendChild(style);
+}
+try {
+  _ensureMiscModalsA11yCss();
+} catch (_) {
 }
 function UDLGuideModal(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
@@ -1814,6 +1826,7 @@ function PlatformDiagnosticsSection(props) {
   const { t, onCloseModal } = props;
   const [platProbe, setPlatProbe] = React.useState(null);
   const [probeRunning, setProbeRunning] = React.useState(false);
+  const [copyStatus, setCopyStatus] = React.useState("");
   const runPlatformProbe = async () => {
     const rows = [];
     const add = (name, status, detail) => rows.push({ name, status, detail: String(detail || "") });
@@ -1882,7 +1895,7 @@ function PlatformDiagnosticsSection(props) {
         add("First page error", "info", "unreadable: " + e.message);
       }
       try {
-        const w = window.open("", "_blank", "noopener,noreferrer,width=80,height=60");
+        const w = window.open("", "_blank", "width=80,height=60");
         if (w) {
           try {
             w.opener = null;
@@ -2000,11 +2013,18 @@ function PlatformDiagnosticsSection(props) {
       try {
         const ta = document.createElement("textarea");
         ta.setAttribute("aria-label", _alloS2T("misc_modals.ui.clipboard_fallback_text", "Clipboard fallback text"));
+        ta.setAttribute("aria-hidden", "true");
+        ta.readOnly = true;
+        ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none";
         ta.value = "AlloFlow platform probe";
         document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(ta);
+        let ok = false;
+        try {
+          ta.select();
+          ok = document.execCommand("copy");
+        } finally {
+          ta.remove();
+        }
         add("Clipboard (fallback)", ok ? "pass" : "warn", ok ? "execCommand copy works \u2014 copy buttons function even where the API is blocked" : "execCommand returned false");
       } catch (e) {
         add("Clipboard (fallback)", "fail", String(e && e.message).slice(0, 120));
@@ -2086,31 +2106,45 @@ function PlatformDiagnosticsSection(props) {
   const probeReportText = () => !platProbe ? "" : "AlloFlow Platform Check \u2014 " + platProbe.when + "\n" + (typeof navigator !== "undefined" ? navigator.userAgent : "") + "\n\n" + platProbe.rows.map((row) => "[" + row.status.toUpperCase() + "] " + row.name + " \u2014 " + row.detail).join("\n");
   const copyProbeReport = async () => {
     const text = probeReportText();
+    if (!text) return;
+    let copied = false;
     try {
-      if (typeof window.alloCopyText === "function" && await window.alloCopyText(text)) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof window.alloCopyText === "function" && await window.alloCopyText(text)) copied = true;
+      else if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
-        return;
+        copied = true;
       }
     } catch (_) {
     }
-    try {
-      const ta = document.createElement("textarea");
-      ta.setAttribute("aria-label", _alloS2T("misc_modals.ui.clipboard_fallback_text", "Clipboard fallback text"));
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    } catch (_) {
+    if (!copied) {
+      let ta = null;
+      try {
+        ta = document.createElement("textarea");
+        ta.setAttribute("aria-label", _alloS2T("misc_modals.ui.clipboard_fallback_text", "Clipboard fallback text"));
+        ta.setAttribute("aria-hidden", "true");
+        ta.readOnly = true;
+        ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none";
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy") === true;
+      } catch (_) {
+      } finally {
+        try {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (_) {
+        }
+      }
     }
+    setCopyStatus(copied ? "copied" : "failed");
+    setTimeout(() => setCopyStatus(""), 2500);
   };
   return /* @__PURE__ */ React.createElement("section", { id: "ai-platform-diagnostics-section", "data-help-key": "ai_platform_diagnostics", className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-1.5 rounded-lg" }, /* @__PURE__ */ React.createElement(Cpu, { size: 14, className: "text-violet-600" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "ai-platform-diagnostics-title", className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("platform_diag.header") || "Platform & Browser Diagnostics"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, _alloS2T("misc_modals.ui.check_capabilities_that_affect_ai_files", "Check capabilities that affect AI, files, storage, and pop-up workflows.")))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runPlatformProbe, disabled: probeRunning, className: "bg-violet-600 text-white border-2 border-violet-600 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-700 disabled:opacity-60" }, "\u{1F52C} ", probeRunning ? _alloS2T("misc_modals.ui.running_platform_check", "Running platform check\u2026") : t("platform_diag.run") || "Run platform check"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-ignore": "true", "data-a11y-ignore": "diagnostic-confirm", onClick: runDialogProbe, className: "bg-white text-violet-700 border-2 border-violet-200 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-50" }, "\u{1F9EA} ", t("platform_diag.dialog") || "Test dialog"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-ignore": "true", onClick: () => {
     if (typeof window.__alloOpenDeviceStorageProbe === "function") {
       if (typeof onCloseModal === "function") onCloseModal();
       window.__alloOpenDeviceStorageProbe();
     }
-  }, className: "bg-white text-violet-700 border-2 border-violet-200 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-50" }, "\u{1F4BE} ", t("platform_diag.storage_probe") || "Test device storage")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-2" }, _alloS2T("misc_modals.ui.use_this_when_a_feature_behaves", "Use this when a feature behaves differently across environments. Copy the report and include it when asking for help.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("platform_diag.storage_probe_hint") || "Test device storage only checks whether this browser can keep data. To see, restore, or erase your saved resource packs, use Local storage and downloads above."), platProbe && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "mt-3 bg-white border border-slate-300 rounded-lg p-2 text-xs", role: "region", "aria-labelledby": "ai-platform-results-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("span", { id: "ai-platform-results-title", className: "font-bold text-slate-700" }, t("platform_diag.results") || "Results", " \u2014 ", platProbe.when), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: copyProbeReport, "aria-label": t("platform_diag.copy") || "Copy report", className: "min-h-11 shrink-0 px-2 py-0.5 bg-slate-100 rounded text-xs font-bold hover:bg-slate-200" }, "\u{1F4CB} ", t("platform_diag.copy") || "Copy report")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0.5" }, platProbe.rows.map((row, index) => /* @__PURE__ */ React.createElement("li", { key: index, className: "flex gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0 font-bold " + (row.status === "pass" ? "text-green-700" : row.status === "fail" ? "text-red-700" : row.status === "warn" ? "text-amber-700" : "text-slate-600") }, row.status === "pass" ? "\u2713" : row.status === "fail" ? "\u2717" : row.status === "warn" ? "\u26A0" : "\u2139"), /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, row.name, ":"), " ", row.detail))))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, _alloS2T("misc_modals.ui.platform_check_complete", "Platform check complete."), " ", platProbe.rows.length, " ", _alloS2T("misc_modals.ui.results_available", "results available."))));
+  }, className: "bg-white text-violet-700 border-2 border-violet-200 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-50" }, "\u{1F4BE} ", t("platform_diag.storage_probe") || "Test device storage")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-2" }, _alloS2T("misc_modals.ui.use_this_when_a_feature_behaves", "Use this when a feature behaves differently across environments. Copy the report and include it when asking for help.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("platform_diag.storage_probe_hint") || "Test device storage only checks whether this browser can keep data. To see, restore, or erase your saved resource packs, use Local storage and downloads above."), platProbe && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "mt-3 bg-white border border-slate-300 rounded-lg p-2 text-xs", role: "region", "aria-labelledby": "ai-platform-results-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("span", { id: "ai-platform-results-title", className: "font-bold text-slate-700" }, t("platform_diag.results") || "Results", " \u2014 ", platProbe.when), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: copyProbeReport, "aria-label": t("platform_diag.copy") || "Copy report", className: "min-h-11 shrink-0 px-2 py-0.5 bg-slate-100 rounded text-xs font-bold hover:bg-slate-200" }, copyStatus === "copied" ? "\u2713 " + (t("platform_diag.copied") || "Copied") : copyStatus === "failed" ? "\u26A0 " + (t("platform_diag.copy_failed") || "Copy failed") : "\u{1F4CB} " + (t("platform_diag.copy") || "Copy report"))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0.5" }, platProbe.rows.map((row, index) => /* @__PURE__ */ React.createElement("li", { key: index, className: "flex gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0 font-bold " + (row.status === "pass" ? "text-green-700" : row.status === "fail" ? "text-red-700" : row.status === "warn" ? "text-amber-700" : "text-slate-600") }, row.status === "pass" ? "\u2713" : row.status === "fail" ? "\u2717" : row.status === "warn" ? "\u26A0" : "\u2139"), /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, row.name, ":"), " ", row.detail))))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, _alloS2T("misc_modals.ui.platform_check_complete", "Platform check complete."), " ", platProbe.rows.length, " ", _alloS2T("misc_modals.ui.results_available", "results available."))));
 }
 function ModelDiagnosticsSection(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;

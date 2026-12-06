@@ -2,6 +2,74 @@
 (function () {
   'use strict';
   if (typeof window === 'undefined') return;
+  function _ensureResourceReadAloudA11yCss() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('allo-resource-read-aloud-a11y-css')) return;
+    try {
+      const s = document.createElement('style');
+      s.id = 'allo-resource-read-aloud-a11y-css';
+      const SCOPES = ['.resource-read-aloud', '.studio-sharing'];
+      const RT_LIGHT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+      const DARK_P = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+      const HC_P = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+      const on = (prefixes, suffix) => prefixes.map(p => SCOPES.map(sc => `${p} ${sc}${suffix}`).join(', ')).join(', ');
+      const selfOn = (prefixes, sel) => prefixes.map(p => `${p} ${sel}`).join(', ');
+      s.textContent = `
+.resource-read-aloud button, .resource-read-aloud a, .resource-read-aloud input, .studio-sharing summary, .studio-sharing select, .studio-sharing button, [data-resource-read-aloud-local="true"] { touch-action: manipulation; }
+.resource-read-aloud :focus-visible, .studio-sharing :focus-visible, [data-resource-read-aloud-local="true"]:focus-visible { outline: 3px solid #0f766e !important; outline-offset: 2px !important; }
+@media (prefers-reduced-motion: reduce) {
+  .resource-read-aloud, .resource-read-aloud *, .studio-sharing, .studio-sharing * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media (forced-colors: active) {
+  .resource-read-aloud, .studio-sharing, .resource-read-aloud li { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
+  .resource-read-aloud li[aria-current="step"] { border: 3px solid Highlight !important; }
+  .resource-read-aloud button, .studio-sharing button, .studio-sharing select, [data-resource-read-aloud-local="true"] { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
+  .resource-read-aloud a { color: LinkText !important; }
+  .resource-read-aloud :focus-visible, .studio-sharing :focus-visible, [data-resource-read-aloud-local="true"]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+}
+@media screen {
+  ${RT_LIGHT} .resource-read-aloud,
+  ${RT_LIGHT} .studio-sharing { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
+  ${RT_LIGHT} .resource-read-aloud button,
+  ${RT_LIGHT} .resource-read-aloud li:not([aria-current="step"]),
+  ${RT_LIGHT} .studio-sharing button,
+  ${RT_LIGHT} .studio-sharing select,
+  ${RT_LIGHT} [data-resource-read-aloud-local="true"] { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }
+  ${RT_LIGHT} .resource-read-aloud .text-slate-700,
+  ${RT_LIGHT} .resource-read-aloud label,
+  ${RT_LIGHT} .resource-read-aloud p,
+  ${RT_LIGHT} .studio-sharing summary,
+  ${RT_LIGHT} .studio-sharing label,
+  ${RT_LIGHT} .studio-sharing p { color: var(--allo-rt-fg, #1f2937) !important; }
+  ${RT_LIGHT} .resource-read-aloud a { color: var(--allo-rt-link, #1d4ed8) !important; }
+
+  ${selfOn(DARK_P, '.resource-read-aloud')} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${selfOn(DARK_P, '.studio-sharing')} { background-color: #2b2110 !important; color: #fef3c7 !important; border-color: #d97706 !important; }
+  ${selfOn(DARK_P, '[data-resource-read-aloud-local="true"]')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' button')}, ${on(DARK_P, ' select')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' button:hover:not(:disabled)')} { background-color: #334155 !important; }
+  ${selfOn(DARK_P, '.resource-read-aloud li')} { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${selfOn(DARK_P, '.resource-read-aloud li[aria-current="step"]')} { background-color: #134e4a !important; color: #ccfbf1 !important; border-color: #2dd4bf !important; }
+  ${selfOn(DARK_P, '.resource-read-aloud li[aria-current="step"] > button:first-child')} { background-color: transparent !important; color: #ccfbf1 !important; border-color: transparent !important; }
+  ${on(DARK_P, ' label')}, ${on(DARK_P, ' p')}, ${on(DARK_P, ' summary')} { color: #f1f5f9 !important; }
+  ${selfOn(DARK_P, '.studio-sharing p')}, ${selfOn(DARK_P, '.studio-sharing summary')}, ${selfOn(DARK_P, '.studio-sharing label')} { color: #fef3c7 !important; }
+  ${on(DARK_P, ' .text-slate-700')} { color: #cbd5e1 !important; }
+  ${selfOn(DARK_P, '.resource-read-aloud a')} { color: #5eead4 !important; }
+
+  ${selfOn(HC_P, '.resource-read-aloud')}, ${selfOn(HC_P, '.studio-sharing')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${selfOn(HC_P, '[data-resource-read-aloud-local="true"]')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+  ${on(HC_P, ' button')}, ${on(HC_P, ' select')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+  ${selfOn(HC_P, '.resource-read-aloud li')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+  ${selfOn(HC_P, '.resource-read-aloud li[aria-current="step"]')} { background-color: #000000 !important; color: #ffff00 !important; border: 3px solid #ffff00 !important; }
+  ${selfOn(HC_P, '.resource-read-aloud li[aria-current="step"] button')} { color: #ffff00 !important; border-color: #ffff00 !important; }
+  ${on(HC_P, ' label')}, ${on(HC_P, ' p')}, ${on(HC_P, ' span')}, ${on(HC_P, ' summary')} { color: #ffffff !important; }
+  ${selfOn(HC_P, '.resource-read-aloud a')} { color: #00ffff !important; }
+  ${on(HC_P, ' :focus-visible')}, ${selfOn(HC_P, '[data-resource-read-aloud-local="true"]:focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+}`;
+      document.head.appendChild(s);
+    } catch (_) {}
+  }
+  _ensureResourceReadAloudA11yCss();
   const adapters = new Map();
   const isBlockedKey = key => key === '__proto__' || key === 'constructor' || key === 'prototype';
   const text = value => typeof value === 'string' ? value.trim() : '';
@@ -225,7 +293,12 @@
   }
 
   const CLIP_EXT_BY_MIME = Object.assign(Object.create(null), {
-    'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/mpeg': '.mp3', 'audio/mp3': '.mp3', 'audio/ogg': '.ogg', 'audio/webm': '.webm', 'audio/mp4': '.m4a'
+    'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/wave': '.wav',
+    'audio/mpeg': '.mp3', 'audio/mp3': '.mp3',
+    'audio/ogg': '.ogg', 'audio/webm': '.webm',
+    'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a', 'audio/m4a': '.m4a',
+    'audio/aac': '.aac', 'audio/x-aac': '.aac',
+    'audio/flac': '.flac', 'audio/x-flac': '.flac'
   });
   function isSafeAudioUrl(raw) {
     return typeof raw === 'string' && !/[\u0000-\u001f\u007f]/.test(raw) && /^(?:blob:|data:audio\/)/i.test(raw.trim());
@@ -233,7 +306,7 @@
   function clipExtension(resource, segment) {
     const fp = fingerprint(segment.text);
     const entry = Object.values(resource?.karaokeAudio?.entries || {}).find(entry => entry && !entry.quarantine && entry?.identity?.segmentId === segment.segmentId && entry.identity.scopeId === segment.scopeId && entry.identity.spokenText === segment.text && (!entry.identity.spokenFingerprint || entry.identity.spokenFingerprint === fp));
-    const mime = typeof entry?.mime === 'string' ? entry.mime.toLowerCase() : '';
+    const mime = typeof entry?.mime === 'string' ? entry.mime.split(';')[0].trim().toLowerCase() : '';
     return Object.prototype.hasOwnProperty.call(CLIP_EXT_BY_MIME, mime) ? CLIP_EXT_BY_MIME[mime] : '';
   }
   function LocalText(props) {
@@ -259,7 +332,7 @@
       };
     }, []);
     React.useEffect(() => { stop(); setPlaying(false); setPaused(false); }, [props.text]);
-    return e(window.React.Fragment, null, e('button', { type: 'button', className: 'min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1', disabled: !spoken(props.text) || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function', onClick: () => {
+    return e(window.React.Fragment, null, e('button', { type: 'button', 'data-resource-read-aloud-local': 'true', className: 'min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1', disabled: !spoken(props.text) || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function', onClick: () => {
       if (playing) { stop(); setPlaying(false); setPaused(false); return; }
       if (window.__alloMuted) return;
       if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
@@ -270,7 +343,7 @@
       configureDeviceSpeech(utterance, props.language || props.resource?.language || props.resource?.data?.language || props.resource?.data?.lessonRef?.language || 'English', props.voiceSpeed, props.voiceVolume);
       setPlaying(true); setPaused(false);
       try { window.speechSynthesis.speak(utterance); } catch (_) { current.current = null; setPlaying(false); setPaused(false); }
-    } }, playing ? tr('stop', 'Stop reading') : props.cue ? tr('read_cue', 'Read cue aloud') : tr('read_work', 'Read my writing')), playing && e('button', { type: 'button', className: 'ms-2 min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1', onClick: () => { if (!current.current) return; try { if (paused) window.speechSynthesis.resume(); else window.speechSynthesis.pause(); setPaused(!paused); } catch (_) {} } }, paused ? tr('resume', 'Resume reading') : tr('pause', 'Pause reading')));
+    } }, playing ? tr('stop', 'Stop reading') : props.cue ? tr('read_cue', 'Read cue aloud') : tr('read_work', 'Read my writing')), playing && e('button', { type: 'button', 'data-resource-read-aloud-local': 'true', className: 'ms-2 min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1', onClick: () => { if (!current.current) return; try { if (paused) window.speechSynthesis.resume(); else window.speechSynthesis.pause(); setPaused(!paused); } catch (_) {} } }, paused ? tr('resume', 'Resume reading') : tr('pause', 'Pause reading')));
   }
   function CueControls(props) {
     const segment = enumerate(props.resource, { cardId: props.cardId, mode: 'cue' })[0];
@@ -453,7 +526,7 @@
       e('p', { role: 'status', 'aria-live': 'polite', className: (paused || message) ? 'mt-2 text-sm text-slate-700' : 'sr-only' }, paused ? tr('paused', 'Reading paused. Resume when you are ready.') : (message || '')),
       e('ol', { id: instance.current, hidden: !expanded, className: 'mt-3 max-h-80 space-y-2 overflow-auto' }, segments.map((segment, index) => {
         const downloadHref = states[index].status === 'ready' && isSafeAudioUrl(states[index].url || states[index].storedUrl) ? (states[index].url || states[index].storedUrl) : null;
-        return e('li', { key: segment.segmentId, className: 'rounded-xl border p-2 ' + (active === index ? 'border-teal-600 bg-teal-100 text-slate-950' : 'border-slate-200 bg-white text-slate-900'), 'aria-current': active === index ? 'step' : undefined },
+        return e('li', { key: segment.segmentId, lang: segment.language || resource?.language || undefined, className: 'rounded-xl border p-2 ' + (active === index ? 'border-teal-600 bg-teal-100 text-slate-950' : 'border-slate-200 bg-white text-slate-900'), 'aria-current': active === index ? 'step' : undefined },
           e('button', { type: 'button', className: 'min-h-11 w-full rounded-lg p-2 text-start text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1', onClick: () => play(index) }, segment.text),
           canPrepare && e('button', { type: 'button', className: buttonClass, disabled: busy || !effectiveRuntimeAi, onClick: () => prepare(segment), 'aria-label': tr('regenerate', 'Regenerate clip') + ': ' + segment.text }, tr('regenerate', 'Regenerate clip') + ' · ' + tr(states[index].status, states[index].status)),
           downloadHref && e('a', { className: 'inline-flex min-h-11 items-center rounded-lg px-3 text-sm underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1', href: downloadHref, download: 'read-aloud-' + (index + 1) + clipExtension(resource, segment) }, tr('download', 'Download clip')));

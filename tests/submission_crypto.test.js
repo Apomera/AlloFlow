@@ -47,13 +47,17 @@ describe('submission_crypto — public API surface', () => {
     expect(typeof SC.INLINE_ENCRYPT_SCRIPT).toBe('string');
   });
 
-  it('generateClassKeypair returns RSA-OAEP JWK halves', async () => {
+  it('generateClassKeypair returns X-Wing AKP JWK halves (ML-KEM-768 + X25519)', async () => {
     const { publicJwk, privateJwk } = await SC.generateClassKeypair();
-    expect(publicJwk.kty).toBe('RSA');
-    expect(privateJwk.kty).toBe('RSA');
-    // public key has no private-only params; private key does (d = private exponent)
+    expect(publicJwk.kty).toBe('AKP');
+    expect(publicJwk.alg).toBe('X-Wing');
+    expect(privateJwk.kty).toBe('AKP');
+    expect(privateJwk.alg).toBe('X-Wing');
+    // public key has no private seed; private key carries the 32-byte root seed (43 b64url chars)
+    expect(publicJwk.pub).toMatch(/^[A-Za-z0-9_-]{1622}$/);
+    expect(publicJwk.priv).toBeUndefined();
     expect(publicJwk.d).toBeUndefined();
-    expect(privateJwk.d).toBeTruthy();
+    expect(privateJwk.priv).toMatch(/^[A-Za-z0-9_-]{43}$/);
   });
 });
 
@@ -103,10 +107,10 @@ describe('submission_crypto — round-trip + key isolation', () => {
 });
 
 describe('submission_crypto — offline inline encryptor parity (no wire-format drift)', () => {
-  it('INLINE_ENCRYPT_SCRIPT advertises the same hybrid wire format', () => {
+  it('INLINE_ENCRYPT_SCRIPT advertises the same hybrid X-Wing wire format', () => {
     const s = SC.INLINE_ENCRYPT_SCRIPT;
-    expect(s).toContain('window.__alloflowEncryptSubmission');
-    expect(s).toContain('RSA-OAEP');
+    expect(s).toContain('__alloflowEncryptSubmission');
+    expect(s).toContain('X-Wing');
     expect(s).toContain('AES-GCM');
     expect(s).toContain('wrappedKey');
     expect(s).toContain('iv');

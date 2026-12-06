@@ -48,4 +48,191 @@
   .pack-actions .pack-open { background:Highlight; color:HighlightText; border-color:Highlight; }
   .pack-directory :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important; }
 }
+
+/* Theme, reading-theme, dark, and high-contrast parity */
+:root[data-theme="light"],
+:root[data-reading-theme="default"] {
+  color-scheme: light;
+}
+
+:root[data-theme="warm"],
+:root[data-reading-theme="warm"] {
+  --pack-bg: #faf5e8;
+  --pack-surface: #fffdf7;
+  --pack-surface-alt: #f3ead4;
+  --pack-ink: #241e14;
+  --pack-muted: #514430;
+  --pack-link: #2c2584;
+  --pack-border: #cbbca0;
+  --pack-route-bg: #e7f2e5;
+  --pack-route-ink: #14452b;
+  --pack-open-bg: #2c2584;
+  --pack-open-fg: #ffffff;
+  --pack-btn-bg: #fffdf7;
+  --pack-btn-fg: #2c2584;
+  --pack-btn-border: #8b7bc7;
+  --pack-focus: #2c2584;
+}
+
+:root[data-theme="sepia"],
+:root[data-reading-theme="sepia"] {
+  --pack-bg: #f4ebd8;
+  --pack-surface: #fbf5e6;
+  --pack-surface-alt: #ebdec2;
+  --pack-ink: #2a2015;
+  --pack-muted: #56442f;
+  --pack-link: #28217c;
+  --pack-border: #bfa984;
+  --pack-route-bg: #e2edd6;
+  --pack-route-ink: #164228;
+  --pack-open-bg: #28217c;
+  --pack-open-fg: #ffffff;
+  --pack-btn-bg: #fbf5e6;
+  --pack-btn-fg: #28217c;
+  --pack-btn-border: #8474bf;
+  --pack-focus: #28217c;
+}
+
+:root[data-theme="dim"],
+:root[data-reading-theme="dim"] {
+  color-scheme: dark;
+  --pack-bg: #181f2c;
+  --pack-surface: #212a3b;
+  --pack-surface-alt: #283347;
+  --pack-ink: #edf2f9;
+  --pack-muted: #bcc8da;
+  --pack-link: #93c5fd;
+  --pack-border: #43536b;
+  --pack-route-bg: #153328;
+  --pack-route-ink: #86efac;
+  --pack-open-bg: #1e40af;
+  --pack-open-fg: #ffffff;
+  --pack-btn-bg: #1b2434;
+  --pack-btn-fg: #93c5fd;
+  --pack-btn-border: #60a5fa;
+  --pack-focus: #93c5fd;
+}
+
+:root[data-theme="dark"],
+:root[data-reading-theme="dark"],
+html.dark,
+html.theme-dark {
+  color-scheme: dark;
+  --pack-bg: #0b1120;
+  --pack-surface: #111827;
+  --pack-surface-alt: #1a2333;
+  --pack-ink: #f8fafc;
+  --pack-muted: #cbd5e1;
+  --pack-link: #93c5fd;
+  --pack-border: #374151;
+  --pack-route-bg: #0d2f22;
+  --pack-route-ink: #86efac;
+  --pack-open-bg: #1e40af;
+  --pack-open-fg: #ffffff;
+  --pack-btn-bg: #111827;
+  --pack-btn-fg: #93c5fd;
+  --pack-btn-border: #60a5fa;
+  --pack-focus: #93c5fd;
+}
+
+:root[data-theme="contrast"],
+:root[data-reading-theme="highContrast"],
+html.theme-contrast {
+  color-scheme: dark;
+  --pack-bg: #000000;
+  --pack-surface: #000000;
+  --pack-surface-alt: #000000;
+  --pack-ink: #ffffff;
+  --pack-muted: #ffffff;
+  --pack-link: #ffff00;
+  --pack-border: #ffffff;
+  --pack-route-bg: #000000;
+  --pack-route-ink: #ffff00;
+  --pack-open-bg: #ffff00;
+  --pack-open-fg: #000000;
+  --pack-btn-bg: #000000;
+  --pack-btn-fg: #ffff00;
+  --pack-btn-border: #ffff00;
+  --pack-focus: #ffff00;
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-directory {
+  color: var(--pack-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-directory :is(h1, h2, h3, h4, summary, label, strong) {
+  color: var(--pack-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-directory a:not(.pack-open) {
+  color: var(--pack-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pack-review-note, .pack-preview figcaption, .pack-topic-meta, .pack-credit, .pack-resource-list li span, .pack-date, .pack-external-note) {
+  color: var(--pack-muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-gemini-help {
+  background: var(--pack-surface-alt);
+  color: var(--pack-ink);
+  border-color: var(--pack-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-filters {
+  background: var(--pack-surface-alt);
+  color: var(--pack-ink);
+  border: 1px solid var(--pack-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pack-filters input, .pack-filters select, .pack-copy-fallback input) {
+  background: var(--pack-surface);
+  color: var(--pack-ink);
+  border-color: var(--pack-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pack-filters button, .pack-actions button, .pack-actions a:not(.pack-open)) {
+  background: var(--pack-btn-bg);
+  color: var(--pack-btn-fg);
+  border-color: var(--pack-btn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pack-actions .pack-open, .download-btn, .filter-btn.active) {
+  background: var(--pack-open-bg);
+  color: var(--pack-open-fg);
+  border-color: var(--pack-open-bg);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .filter-btn {
+  background: var(--pack-btn-bg);
+  color: var(--pack-btn-fg);
+  border-color: var(--pack-btn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pack-topic, .lesson-card) {
+  background: var(--pack-surface);
+  color: var(--pack-ink);
+  border-color: var(--pack-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-sources {
+  background: var(--pack-surface-alt);
+  color: var(--pack-ink);
+  border-left-color: var(--pack-btn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-version .pack-core-route {
+  background: var(--pack-route-bg);
+  color: var(--pack-route-ink);
+  border: 1px solid var(--pack-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-other-versions {
+  border-top-color: var(--pack-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pack-directory :focus-visible {
+  outline: 3px solid var(--pack-focus);
+  outline-offset: 3px;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pack-topic, .pack-filters, .pack-gemini-help, .pack-sources, .pack-version .pack-core-route, .pack-filters input, .pack-filters select, .pack-filters button, .pack-actions button, .pack-actions a) {
+  border-width: 2px;
+}
+
+@media (prefers-contrast: more) {
+  .pack-topic, .pack-filters, .pack-gemini-help, .pack-sources, .pack-version .pack-core-route {
+    border: 2px solid currentColor;
+  }
+  .pack-directory :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
 :where(button, a, summary, input, select, textarea, label) { touch-action:manipulation; }

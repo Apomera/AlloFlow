@@ -5582,12 +5582,17 @@ window.StemLab = window.StemLab || {
             if (Math.abs(n + 1) < 0.35) return txt + ' — ' + __alloT('stem.physics.runlog_law_inverse', 'inverse: halve the gravity and the range roughly doubles');
             return txt;
           }
+          function physCsvCell(v) {
+            var s = String(v == null ? '' : v);
+            if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
+            return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+          }
           function physRunLogCsv() {
             var log = Array.isArray(d.runLog) ? d.runLog : [];
             if (!log.length) return null;
             var lines = ['run,angle_deg,velocity_mps,gravity_mps2,air_drag,mass_kg,launch_height_m,range_m,max_height_m,flight_time_s'];
             log.forEach(function (r) {
-              lines.push([r.n, r.angle, r.vel, r.grav, r.drag ? 'on' : 'off', r.mass, r.launchHeight, r.range.toFixed(2), r.maxH.toFixed(2), r.time.toFixed(3)].join(','));
+              lines.push([r.n, r.angle, r.vel, r.grav, r.drag ? 'on' : 'off', r.mass, r.launchHeight, r.range.toFixed(2), r.maxH.toFixed(2), r.time.toFixed(3)].map(physCsvCell).join(','));
             });
             return lines.join('\n');
           }
@@ -5609,7 +5614,7 @@ window.StemLab = window.StemLab || {
               var vx = p.mVx, vy = p.mVy;
               // Export the recorded numbers without display rounding so tiny heights
               // and neighboring event times remain distinct in a spreadsheet.
-              lines.push([p.t, p.mX, p.mY, vx, vy, Math.hypot(vx, vy)].join(','));
+              lines.push([p.t, p.mX, p.mY, vx, vy, Math.hypot(vx, vy)].map(physCsvCell).join(','));
             }
             return lines.join('\n');
           }
@@ -5656,7 +5661,7 @@ window.StemLab = window.StemLab || {
               document.body.appendChild(a);
               a.click();
               document.body.removeChild(a);
-              if (revoke) setTimeout(revoke, 0);
+              if (revoke) setTimeout(revoke, 1500);
               return true;
             } catch (e) { return false; }
           }

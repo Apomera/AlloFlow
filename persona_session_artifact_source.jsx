@@ -585,6 +585,8 @@ const PersonaSessionArtifact = (() => {
             + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; media-src data:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">\n'
             + '<title>' + escapeHtmlText(title) + '</title>\n'
             + '<style>\n'
+            + ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}\n'
+            + '@page{margin:14mm}\n'
             + 'body{font-family:Georgia,serif;line-height:1.7;color:#1f2937;max-width:760px;margin:0 auto;padding:32px 20px;background:#fbfaf7;}\n'
             + 'h1{font-family:system-ui,sans-serif;font-size:1.9em;margin:0 0 4px;color:#111827;}\n'
             + '.meta{color:#4b5563;font-style:italic;margin-bottom:8px;}\n'

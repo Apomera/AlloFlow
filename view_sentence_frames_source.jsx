@@ -105,9 +105,65 @@ function serializeScaffoldParagraph(text, responses, missing = '_____') {
   return scaffoldParagraphParts(text).map(part => part.responseKey
     ? (String((responses || {})[part.responseKey] || '').trim() || missing) : part.text).join('');
 }
+const _SCAFFOLD_NON_EFFORT_RE = /^(?:idk|i\s+don'?t\s+know|dunno|none|nothing|n\/?a|no\s+idea|not\s+sure|skip|pass|blank|whatever|stuff|things|yes|no|ok|okay|nope|nah|test(?:ing)?|blah+|(?:asdf)+|(?:qwerty)+|(?:zxcv)+|[?.!\s_-]+)+$/i;
+const _SCAFFOLD_FILLER_TOKENS = new Set(['idk', 'dunno', 'none', 'nothing', 'na', 'yes', 'no', 'ok', 'okay', 'nope', 'nah', 'skip', 'pass', 'blank', 'whatever', 'stuff', 'things', 'blah', 'test', 'testing', 'asdf', 'qwerty', 'zxcv', 'the', 'a', 'an', 'is', 'it', 'to', 'of', 'and', 'or', 'in', 'on', 'for', 'so', 'that', 'this', 'because', 'since', 'therefore']);
+
+function _scaffoldIsNonEffort(rawText) {
+  const s = String(rawText == null ? '' : rawText).trim();
+  if (!s) return true;
+  if (/^\d+(?:[.,:/-]\d+)*%?$/.test(s)) return false;
+  if (/[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(s)) return false;
+  if (/(.)\1{5,}/.test(s)) return true;
+  if (_SCAFFOLD_NON_EFFORT_RE.test(s)) return true;
+  const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  if (words.length <= 2 && words.every(w => w.length >= 6 && !/[aeiouy0-9]/.test(w))) return true;
+  return false;
+}
+
+function _scaffoldDetectVerbatimCopy(studentText, sourceText) {
+  const rawResp = String(studentText || '').trim();
+  const rawSrc = String(sourceText || '').trim();
+  if (!rawResp || !rawSrc) return { verbatimCopyWarning: false, overlapRatio: 0, maxConsecutive: 0 };
+  const unquoted = rawResp
+    .replace(/"[^"]{4,}"/g, ' ')
+    .replace(/\u201C[^\u201D]{4,}\u201D/g, ' ')
+    .trim();
+  const tok = (t) => t.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const sWords = tok(unquoted);
+  const srcWords = tok(rawSrc);
+  if (sWords.length < 12 || srcWords.length < 12) return { verbatimCopyWarning: false, overlapRatio: 0, maxConsecutive: 0 };
+  const SHINGLE = 5;
+  const srcSet = Object.create(null);
+  for (let i = 0; i <= srcWords.length - SHINGLE; i++) srcSet[srcWords.slice(i, i + SHINGLE).join(' ')] = true;
+  const total = Math.max(1, sWords.length - SHINGLE + 1);
+  let matched = 0;
+  let curRun = 0;
+  let maxRun = 0;
+  for (let j = 0; j <= sWords.length - SHINGLE; j++) {
+    if (srcSet[sWords.slice(j, j + SHINGLE).join(' ')]) {
+      matched++;
+      curRun++;
+      if (curRun > maxRun) maxRun = curRun;
+    } else {
+      curRun = 0;
+    }
+  }
+  const overlapRatio = matched / total;
+  const maxConsecutive = maxRun > 0 ? (maxRun + SHINGLE - 1) : 0;
+  return {
+    verbatimCopyWarning: overlapRatio >= 0.65 || maxConsecutive >= 14,
+    overlapRatio: Number(overlapRatio.toFixed(3)),
+    maxConsecutive
+  };
+}
+
 function isScaffoldParagraphComplete(text, responses) {
   const blanks = scaffoldParagraphParts(text).filter(part => part.responseKey);
-  return blanks.length > 0 && blanks.every(part => String((responses || {})[part.responseKey] || '').trim());
+  return blanks.length > 0 && blanks.every(part => {
+    const val = String((responses || {})[part.responseKey] || '').trim();
+    return Boolean(val) && !_scaffoldIsNonEffort(val);
+  });
 }
 
 function scaffoldEscapeHtml(value) {
@@ -119,12 +175,13 @@ function scaffoldEscapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function scaffoldAuditDraft(data, responses) {
+function scaffoldAuditDraft(data, responses, sourceText = '') {
   const safeData = data && typeof data === 'object' ? data : {};
   const resp = responses && typeof responses === 'object' ? responses : {};
   const evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to|in conclusion)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
   let totalCount = 0;
   let answeredCount = 0;
+  let nonEffortCount = 0;
   let assembled = '';
   const entries = [];
   if (safeData.mode === 'paragraph' && typeof safeData.text === 'string') {
@@ -133,8 +190,12 @@ function scaffoldAuditDraft(data, responses) {
     totalCount = blanks.length;
     blanks.forEach((b, i) => {
       const val = String(resp[b.responseKey] || '').trim();
-      if (val) answeredCount += 1;
-      entries.push({ prompt: `Blank ${i + 1} (${b.text.replace(/[\[\]]/g, '').trim() || 'fill-in'})`, response: val });
+      const isNonEffort = Boolean(val) && _scaffoldIsNonEffort(val);
+      if (val) {
+        if (isNonEffort) nonEffortCount += 1;
+        else answeredCount += 1;
+      }
+      entries.push({ prompt: `Blank ${i + 1} (${b.text.replace(/[\[\]]/g, '').trim() || 'fill-in'})`, response: val, isNonEffort });
     });
     assembled = serializeScaffoldParagraph(safeData.text, resp, '_____').trim();
   } else {
@@ -144,28 +205,61 @@ function scaffoldAuditDraft(data, responses) {
       if (item.isSelected === false || item.selected === false) return;
       totalCount += 1;
       const ans = String(resp[idx] || '').trim();
-      if (ans) answeredCount += 1;
-      entries.push({ prompt: item.text.trim(), response: ans, tier: item.tier || '' });
+      const isNonEffort = Boolean(ans) && _scaffoldIsNonEffort(ans);
+      if (ans) {
+        if (isNonEffort) nonEffortCount += 1;
+        else answeredCount += 1;
+      }
+      entries.push({ prompt: item.text.trim(), response: ans, tier: item.tier || '', isNonEffort });
     });
     assembled = entries
-      .filter(e => e.response)
+      .filter(e => e.response && !e.isNonEffort)
       .map(e => (e.prompt.includes('___') ? e.prompt.replace(/_{2,}/, () => e.response) : `${e.prompt} ${e.response}`))
       .join('\n\n');
   }
-  const studentOnlyText = entries.map(e => e.response).filter(Boolean).join(' ');
-  const wordCount = studentOnlyText ? studentOnlyText.split(/\s+/).filter(Boolean).length : 0;
+  const studentOnlyText = entries.filter(e => e.response && !e.isNonEffort).map(e => e.response).join(' ');
+  const wordTokens = studentOnlyText ? studentOnlyText.split(/\s+/).filter(Boolean) : [];
+  const wordCount = wordTokens.length;
   const wordBank = (Array.isArray(safeData.wordBank) ? safeData.wordBank : []).filter(w => typeof w === 'string' && w.trim()).map(w => w.trim());
-  const normCombined = (studentOnlyText + ' ' + assembled).toLowerCase();
-  const usedWordBank = wordBank.filter(w => normCombined.includes(w.toLowerCase()));
+  const normStudentOnly = studentOnlyText.toLowerCase();
+  const usedWordBank = wordBank.filter(w => {
+    const needle = w.toLowerCase();
+    if (!normStudentOnly || !needle) return false;
+    if (/^[a-z0-9\s'-]+$/i.test(needle)) {
+      const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i').test(normStudentOnly);
+    }
+    return normStudentOnly.indexOf(needle) !== -1;
+  });
+  const copyCheck = _scaffoldDetectVerbatimCopy(studentOnlyText, sourceText);
+  const meaningfulTokens = new Set(
+    normStudentOnly.replace(/[^a-z0-9\u00C0-\u024F\s]/g, ' ').split(/\s+/)
+      .filter(w => w.length >= 3 && !_SCAFFOLD_FILLER_TOKENS.has(w))
+  );
+  const hasNonLatin = /[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(studentOnlyText);
+  const hasReasoningOrEvidence = Boolean(
+    studentOnlyText
+    && !copyCheck.verbatimCopyWarning
+    && evidenceRe.test(studentOnlyText)
+    && (hasNonLatin || (wordCount >= 6 && meaningfulTokens.size >= 3))
+  );
+  const capsApplied = [];
+  if (nonEffortCount > 0) capsApplied.push('non_effort_cap');
+  if (copyCheck.verbatimCopyWarning) capsApplied.push('verbatim_source_copy_cap');
+  const masteryDraft = (resp.__masteryDraft && typeof resp.__masteryDraft === 'object') ? resp.__masteryDraft : null;
   return {
     totalCount,
     answeredCount,
+    nonEffortCount,
     completionPct: totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0,
     wordCount,
     usedWordBank,
     usedWordBankCount: usedWordBank.length,
     totalWordBankCount: wordBank.length,
-    hasReasoningOrEvidence: Boolean(studentOnlyText && evidenceRe.test(studentOnlyText)),
+    hasReasoningOrEvidence,
+    verbatimCopyWarning: copyCheck.verbatimCopyWarning,
+    capsApplied,
+    masteryDraft,
     assembled,
     entries
   };
@@ -281,7 +375,11 @@ function scaffoldBuildPortfolioHtml(opts) {
     ? `<section class="card"><h2>Draft Coaching Summary</h2>${typeof gradingSession.finalScore === 'number' ? `<p><strong>Score:</strong> ${esc(gradingSession.finalScore)}/100</p>` : ''}${gradingSession.feedback.feedback?.strength ? `<p><strong>Strength:</strong> ${esc(gradingSession.feedback.feedback.strength)}</p>` : ''}${gradingSession.feedback.feedback?.improvement ? `<p><strong>Next Step:</strong> ${esc(gradingSession.feedback.feedback.improvement)}</p>` : ''}</section>`
     : '';
 
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>:root{color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:${p.text};line-height:1.6;background:${p.bg}}header{border-bottom:3px solid ${p.accent};padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:${p.h1}}h2{font-size:15px;margin:0 0 10px;color:${p.h2};border-left:4px solid ${p.h2Bar};padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:${p.muted}}.card{background:${p.cardBg};border:1px solid ${p.border};border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:${p.overrideBg};border:2px solid ${p.overrideBorder}}.draft{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.75;background:${p.draftBg};border-left:3px solid ${p.draftBorder};padding:12px;border-radius:6px;color:${p.text}}.wb{font-size:12px;margin:10px 0 0}.chip{display:inline-block;background:${p.chipBg};border:1px solid ${p.chipBorder};color:${p.chipText};font-weight:700;padding:1px 8px;border-radius:999px;margin:2px}.row{border-top:1px solid ${p.rowBorder};padding-top:10px;margin-top:10px}.row:first-child{border-top:none;padding-top:0;margin-top:0}.p{font-size:13px;color:${p.promptText};margin-bottom:4px}.r{white-space:pre-wrap;font-size:13px;background:${p.respBg};padding:8px 10px;border-radius:6px;color:${p.text}}footer{margin-top:18px;padding-top:8px;border-top:1px solid ${p.rowBorder};font-size:11px;color:${p.muted};text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#be123c!important}h1{color:#4c0519!important}h2{color:#881337!important;border-left-color:#e11d48!important}.meta,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.draft{background:#f8fafc!important;border-left-color:#e11d48!important;color:#0f172a!important}.chip{background:#ecfdf5!important;border-color:#6ee7b7!important;color:#065f46!important}.p{color:#334155!important}.r{background:#f8fafc!important;color:#0f172a!important}}</style></head><body><header><h1>&#9997;&#65039; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)</span><span><strong>Student Words:</strong> ${audit.wordCount}</span><span>${audit.hasReasoningOrEvidence ? '&#10003; Includes Evidence / Reasoning' : 'Tip: Add reasoning or text evidence'}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header><main>${overrideHtml}<section class="card"><h2>Assembled Student Draft</h2><div class="draft">${audit.assembled ? esc(audit.assembled) : '(No responses written yet.)'}</div>${wbHtml}</section>${masteryHtml}<section class="card"><h2>Prompt-by-Prompt Responses</h2>${itemsHtml || '<p>No prompts available.</p>'}</section></main><footer>Generated by AlloFlow Writing Scaffolds &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
+  const _sfRawLang = String(cfg.lang || cfg.language || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+  const _sfLangMap = { english: 'en', spanish: 'es', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt', arabic: 'ar', hebrew: 'he', persian: 'fa', farsi: 'fa', urdu: 'ur', pashto: 'ps', chinese: 'zh', 'chinese (simplified)': 'zh-Hans', 'chinese (traditional)': 'zh-Hant', vietnamese: 'vi', korean: 'ko', japanese: 'ja', russian: 'ru', ukrainian: 'uk', somali: 'so', 'haitian creole': 'ht', swahili: 'sw', tagalog: 'tl', hindi: 'hi' };
+  const _sfLang = _sfLangMap[_sfRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_sfRawLang) ? _sfRawLang : 'en');
+  const _sfDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_sfLang) ? 'rtl' : 'ltr';
+  return `<!DOCTYPE html><html lang="${esc(_sfLang)}" dir="${_sfDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>:root{color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:${p.text};line-height:1.6;background:${p.bg}}header{border-bottom:3px solid ${p.accent};padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:${p.h1}}h2{font-size:15px;margin:0 0 10px;color:${p.h2};border-inline-start:4px solid ${p.h2Bar};padding-inline-start:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:${p.muted}}.card{background:${p.cardBg};border:1px solid ${p.border};border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:${p.overrideBg};border:2px solid ${p.overrideBorder}}.draft{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.75;background:${p.draftBg};border-inline-start:3px solid ${p.draftBorder};padding:12px;border-radius:6px;color:${p.text}}.wb{font-size:12px;margin:10px 0 0}.chip{display:inline-block;background:${p.chipBg};border:1px solid ${p.chipBorder};color:${p.chipText};font-weight:700;padding:1px 8px;border-radius:999px;margin:2px}.row{border-top:1px solid ${p.rowBorder};padding-top:10px;margin-top:10px}.row:first-child{border-top:none;padding-top:0;margin-top:0}.p{font-size:13px;color:${p.promptText};margin-bottom:4px}.r{white-space:pre-wrap;font-size:13px;background:${p.respBg};padding:8px 10px;border-radius:6px;color:${p.text}}footer{margin-top:18px;padding-top:8px;border-top:1px solid ${p.rowBorder};font-size:11px;color:${p.muted};text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#be123c!important}h1{color:#4c0519!important}h2{color:#881337!important;border-inline-start-color:#e11d48!important}.meta,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.draft{background:#f8fafc!important;border-inline-start-color:#e11d48!important;color:#0f172a!important}.chip{background:#ecfdf5!important;border-color:#6ee7b7!important;color:#065f46!important}.p{color:#334155!important}.r{background:#f8fafc!important;color:#0f172a!important}}</style></head><body><header><h1>&#9997;&#65039; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)</span><span><strong>Student Words:</strong> ${audit.wordCount}</span><span>${audit.hasReasoningOrEvidence ? '&#10003; Includes Evidence / Reasoning' : 'Tip: Add reasoning or text evidence'}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header><main>${overrideHtml}<section class="card"><h2>Assembled Student Draft</h2><div class="draft">${audit.assembled ? esc(audit.assembled) : '(No responses written yet.)'}</div>${wbHtml}</section>${masteryHtml}<section class="card"><h2>Prompt-by-Prompt Responses</h2>${itemsHtml || '<p>No prompts available.</p>'}</section></main><footer>Generated by AlloFlow Writing Scaffolds &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
 }
 
 function _scaffoldTranslationTarget(artifact) {
@@ -604,14 +702,37 @@ function SentenceFramesView(props) {
       if (draftCopiedTimerRef.current) clearTimeout(draftCopiedTimerRef.current);
       draftCopiedTimerRef.current = setTimeout(() => { draftCopiedTimerRef.current = null; if (scaffoldMountedRef.current) setDraftCopied(false); }, 2000);
     };
+    const fallbackCopyDraft = () => {
+      let ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = assembled;
+          ta.readOnly = true;
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) markCopied();
+        }
+      } catch (_) {} finally {
+        try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (_) {}
+      }
+    };
+    const tryNavCopy = () => {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(assembled)).then(markCopied).catch(fallbackCopyDraft);
+      } else {
+        fallbackCopyDraft();
+      }
+    };
     if (typeof copyToClipboard === 'function') {
       copyToClipboard(assembled);
       markCopied();
     } else if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
-      window.alloCopyText(assembled);
-      markCopied();
-    } else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(assembled).then(markCopied).catch(() => {});
+      Promise.resolve(window.alloCopyText(assembled)).then((ok) => { if (ok) markCopied(); else tryNavCopy(); }).catch(tryNavCopy);
+    } else {
+      tryNavCopy();
     }
   };
   const handleListenAssembledDraft = () => {
@@ -674,6 +795,7 @@ function SentenceFramesView(props) {
       responses: currentRespMap,
       audit: scaffoldDraftAudit,
       gradingSession: isSessionOpen || gradingSession?.feedback ? gradingSession : null,
+      language: leveledTextLanguage || generatedContent?.config?.language || 'en',
       readingTheme: activeTheme
     });
     const slug = String(generatedContent?.title || 'writing-scaffolds').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'writing-scaffolds';
@@ -683,27 +805,30 @@ function SentenceFramesView(props) {
     link.href = url;
     link.download = `writing-portfolio-${slug}.html`;
     document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    try { link.click(); } finally { link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
     announceScaffold(label('scaffolds.portfolio_downloaded_sr', 'Writing portfolio HTML downloaded.'));
   };
   const draftStats = (() => {
     if (scaffoldData?.mode === 'paragraph' && typeof scaffoldData?.text === 'string') {
       const blanks = scaffoldParagraphParts(scaffoldData.text).filter(p => p.responseKey);
-      const filled = blanks.filter(p => String(safeRespVal(currentRespMap, p.responseKey) || '').trim()).length;
-      const words = blanks.map(p => String(safeRespVal(currentRespMap, p.responseKey) || '')).join(' ').split(/\s+/).filter(Boolean).length;
-      return { filled, total: blanks.length, words, isParagraph: true };
+      const vals = blanks.map(p => String(safeRespVal(currentRespMap, p.responseKey) || '').trim());
+      const nonEffortCount = vals.filter(v => v && _scaffoldIsNonEffort(v)).length;
+      const substantive = vals.filter(v => v && !_scaffoldIsNonEffort(v));
+      const words = substantive.join(' ').split(/\s+/).filter(Boolean).length;
+      return { filled: substantive.length, total: blanks.length, nonEffortCount, words, isParagraph: true };
     }
-    let total = 0, filled = 0;
+    let total = 0, filled = 0, nonEffortCount = 0;
     const chunks = [];
     usableItems.forEach((item, idx) => {
       if (!isUsableItem(item)) return;
       total += 1;
       const v = String(safeRespVal(currentRespMap, idx) || '').trim();
-      if (v) { filled += 1; chunks.push(v); }
+      if (v) {
+        if (_scaffoldIsNonEffort(v)) nonEffortCount += 1;
+        else { filled += 1; chunks.push(v); }
+      }
     });
-    return { filled, total, words: chunks.join(' ').split(/\s+/).filter(Boolean).length, isParagraph: false };
+    return { filled, total, nonEffortCount, words: chunks.join(' ').split(/\s+/).filter(Boolean).length, isParagraph: false };
   })();
   const studentCombinedLower = Object.values(currentRespMap).filter(v => typeof v === 'string').join(' ').toLowerCase();
   const isWordBankTermUsed = (word) => {
@@ -1235,7 +1360,26 @@ function SentenceFramesView(props) {
                                     )}
                                 </div>
                         </div>
-                        {generatedContent?.data?.rubric && (
+                        {isTeacherMode && !isParentMode && typeof handleScaffoldTextChange === 'function' && (
+                            <div className="mb-3 rounded-lg border border-rose-200 bg-rose-50/70 p-3 flex flex-wrap items-center justify-between gap-2">
+                                <label htmlFor={`scaffolds-conventions-${generatedContent?.id || 'active'}`} className="text-xs font-bold text-slate-800">
+                                    {label('scaffolds.conventions_weight_label', 'Writing conventions weight (teacher setting):')}
+                                </label>
+                                <select
+                                    id={`scaffolds-conventions-${generatedContent?.id || 'active'}`}
+                                    data-scaffolds-conventions-select="true"
+                                    value={['coaching_0', 'balanced_15', 'strict_35', 'language_50'].includes(generatedContent?.data?.conventionsPolicy) ? generatedContent.data.conventionsPolicy : 'coaching_0'}
+                                    onChange={(e) => { const nextVal = e.target.value; handleScaffoldTextChange('conventionsPolicy', nextVal); }}
+                                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                >
+                                    <option value="coaching_0">{label('scaffolds.conventions_0', 'Coaching only (0% — UDL default)')}</option>
+                                    <option value="balanced_15">{label('scaffolds.conventions_15', 'Balanced conventions (15%)')}</option>
+                                    <option value="strict_35">{label('scaffolds.conventions_35', 'Strict grammar & mechanics (35%)')}</option>
+                                    <option value="language_50">{label('scaffolds.conventions_50', 'Language & grammar focus (50%)')}</option>
+                                </select>
+                            </div>
+                        )}
+                        {(generatedContent?.data?.rubric || effectiveEditingScaffolds) && (
                             <div data-scaffolds-rubric-box="true" className={`bg-white p-4 rounded-xl border border-slate-400 relative shadow-sm transition-all motion-reduce:transition-none ${rubricZoom ? 'text-xs' : ''}`}>
                                 <style>{`
                                     .rubric-container { max-width: none !important; width: 100% !important; }
@@ -1249,12 +1393,13 @@ function SentenceFramesView(props) {
                                 `}</style>
                                 {effectiveEditingScaffolds ? (
                                     <textarea
+                                        data-scaffolds-rubric-editor="true"
                                         aria-label={t('scaffolds.edit_rubric') || 'Edit rubric'}
                                         value={generatedContent?.data?.rubric ?? ''}
                                         onChange={(e) => { if (typeof handleScaffoldTextChange === 'function') handleScaffoldTextChange('rubric', e.target.value); }}
                                         className="w-full text-sm bg-transparent border border-slate-400 hover:border-indigo-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600 focus:bg-slate-50 rounded p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 resize-y font-medium text-slate-700 transition-all motion-reduce:transition-none font-mono"
-                                        rows={safeGetRows(generatedContent?.data?.rubric)}
-                                        placeholder={t('scaffolds.rubric_placeholder')}
+                                        rows={Math.max(4, safeGetRows(generatedContent?.data?.rubric))}
+                                        placeholder={label('scaffolds.rubric_placeholder', 'Write your own rubric criteria here (no AI required)...')}
                                     />
                                 ) : (
                                     <div tabIndex={0} role="region" aria-label={t('scaffolds.rubric') || 'Rubric'} style={{ maxWidth: 'none', width: '100%' }} className="rubric-container w-full prose prose-sm max-w-none text-slate-700 leading-relaxed overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
@@ -1316,6 +1461,11 @@ function SentenceFramesView(props) {
                                                     <strong className="text-orange-800 mb-1 flex items-center gap-1"><ArrowUpRight size={12} aria-hidden="true"/> {t('dashboard.grading.grow_label')}</strong>
                                                     <p className="text-orange-800">{bt(gradeText(gradeFeedback.grow))}</p>
                                                 </div>
+                                                {gradingResult?.verbatimCopyWarning && (
+                                                    <div data-scaffolds-verbatim-warning="true" className="bg-amber-50 p-3 rounded border border-amber-300 text-xs font-semibold text-amber-950">
+                                                        {label('scaffolds.verbatim_copy_notice', 'Originality check: A large share of this draft matches the lesson passage without quotation marks. Encourage short quoted citations paired with own-words explanation.')}
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                         <button
@@ -1343,6 +1493,8 @@ SentenceFramesView.helpers = {
   scaffoldParagraphParts,
   serializeScaffoldParagraph,
   isScaffoldParagraphComplete,
+  isNonEffort: _scaffoldIsNonEffort,
+  detectVerbatimCopy: _scaffoldDetectVerbatimCopy,
   scaffoldAuditDraft,
   scaffoldBuildPortfolioHtml
 };

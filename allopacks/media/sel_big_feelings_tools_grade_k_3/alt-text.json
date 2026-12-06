@@ -1,0 +1,74 @@
+{
+  "sbf-term-emotion": {
+    "file": "sbf-term-emotion.webp",
+    "alt": "Four circular weather-face medallions in a two-by-two grid: a smiling golden sun, a peaceful pale-blue breeze cloud, a sad rainy cloud, and an angry purple thundercloud.",
+    "altSource": "vision",
+    "altHash": "img-b7b-a31db548"
+  },
+  "sbf-term-body-clue": {
+    "file": "sbf-term-body-clue.webp",
+    "alt": "A standing child with rosy cheeks shows pink pulsing rings over their chest and two tiny yellow butterflies fluttering gently near their tummy.",
+    "altSource": "vision",
+    "altHash": "img-8mj-8e6e1cdf"
+  },
+  "sbf-term-calm-down-corner": {
+    "file": "sbf-term-calm-down-corner.webp",
+    "alt": "A cozy teal tufted floor chair holds a stuffed brown teddy bear and a sparkling turquoise glitter bottle beside a woven basket of mint ear headphones and picture books.",
+    "altSource": "vision",
+    "altHash": "img-l9z-7484e03d"
+  },
+  "sbf-term-belly-breathing": {
+    "file": "sbf-term-belly-breathing.webp",
+    "alt": "A peaceful child sits cross-legged on a lavender cushion with both hands on their tummy, blowing a gentle pastel breeze toward a yellow daisy and floating bubbles.",
+    "altSource": "vision",
+    "altHash": "img-bz3-f04f88fb"
+  },
+  "sbf-term-frustration": {
+    "file": "sbf-term-frustration.webp",
+    "alt": "A frowning child sits at a wooden table beside a tumbled pile of colorful wooden blocks with a small gray cloud puff overhead while resting their hands calmly flat.",
+    "altSource": "vision",
+    "altHash": "img-d1j-3c9747c8"
+  },
+  "sbf-term-sensory-tool": {
+    "file": "sbf-term-sensory-tool.webp",
+    "alt": "Four quiet classroom items in a two-by-two grid on white: a smiling coral squishy ball, a corked purple-and-teal glitter swirl jar, teal headphones, and a wooden rainbow pop toy.",
+    "altSource": "vision",
+    "altHash": "img-g1n-f13bbd01"
+  },
+  "sbf-term-self-talk": {
+    "file": "sbf-term-self-talk.webp",
+    "alt": "A smiling child looks upward toward a glowing pastel thought bubble containing a green two-leaf sprout rising beneath a bright golden star.",
+    "altSource": "vision",
+    "altHash": "img-947-4cef6e06"
+  },
+  "sbf-term-trusted-adult": {
+    "file": "sbf-term-trusted-adult.webp",
+    "alt": "A child clutching a smiling plush star talks gently with a warm bespectacled grown-up kneeling at eye level with open hands beside a low wooden bench.",
+    "altSource": "vision",
+    "altHash": "img-ifb-f83b87c1"
+  },
+  "sbf-panel-feeling-thermometer": {
+    "file": "sbf-panel-feeling-thermometer.webp",
+    "alt": "Four rounded vertical weather columns span left to right: a rainy blue zone with a tired child hugging a pillow, a sunny green zone with a calm reader, a breezy yellow zone with a wiggly child, and a stormy coral zone with a child pausing safely.",
+    "altSource": "vision",
+    "altHash": "img-y6v-10d24a05"
+  },
+  "sbf-panel-body-clues-map": {
+    "file": "sbf-panel-body-clues-map.webp",
+    "alt": "A centered child on cream displays four visual feeling signals: rosy cheeks with a worried brow, pink pulsing rings over the chest, tense shoulders with clenched fists, and three glowing yellow butterflies near the stomach.",
+    "altSource": "vision",
+    "altHash": "img-a1b-05de8304"
+  },
+  "sbf-panel-breathing-tools": {
+    "file": "sbf-panel-breathing-tools.webp",
+    "alt": "Four vertical panels show safe calming strategies left to right: blowing a colorful pinwheel, tracing five fingers, pressing both palms gently against a sunlit wall, and wearing teal headphones while watching a sparkling blue glitter jar.",
+    "altSource": "vision",
+    "altHash": "img-y6z-ed180703"
+  },
+  "sbf-panel-storm-to-calm": {
+    "file": "sbf-panel-storm-to-calm.webp",
+    "alt": "Three classroom panels show calming down step by step: a frustrated boy pausing beside a scattered puzzle under a storm cloud, breathing calmly on a teal cushion with a glitter jar, and smiling as he finishes the rainbow puzzle with a teacher.",
+    "altSource": "vision",
+    "altHash": "img-1883-6ee3bfa2"
+  }
+}

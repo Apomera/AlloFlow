@@ -2,6 +2,62 @@
 (function () {
   'use strict';
   if (typeof window !== 'object' || !window) return;
+  function _ensureStudioResponseA11yCss() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('allo-studio-response-a11y-css')) return;
+    try {
+      const s = document.createElement('style');
+      s.id = 'allo-studio-response-a11y-css';
+      const SC = '[data-studio-response-ui]';
+      const RT_LIGHT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+      const DARK_P = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+      const HC_P = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+      const on = (prefixes, suffix) => prefixes.map(p => `${p} ${SC}${suffix}`).join(', ');
+      const selfOn = (prefixes, sel) => prefixes.map(p => `${p} ${sel}`).join(', ');
+      s.textContent = `
+${SC} button, ${SC} summary { touch-action: manipulation; }
+${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }
+@media (prefers-reduced-motion: reduce) {
+  ${SC}, ${SC} * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media (forced-colors: active) {
+  ${SC}, ${SC} li { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }
+  ${SC} button, ${SC} summary { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
+  ${SC} :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+}
+@media screen {
+  ${RT_LIGHT} [data-studio-response-ui] { color: var(--allo-rt-fg, #1f2937) !important; }
+  ${RT_LIGHT} [data-studio-response-ui] p,
+  ${RT_LIGHT} [data-studio-response-ui] span,
+  ${RT_LIGHT} [data-studio-response-ui] .text-slate-600,
+  ${RT_LIGHT} [data-studio-response-ui] .text-slate-700,
+  ${RT_LIGHT} [data-studio-response-ui="backup-msg"] { color: var(--allo-rt-fg, #1f2937) !important; }
+  ${RT_LIGHT} [data-studio-response-ui="conflict"] { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #b45309) !important; }
+  ${RT_LIGHT} [data-studio-response-ui="conflict"] li,
+  ${RT_LIGHT} [data-studio-response-ui] button,
+  ${RT_LIGHT} [data-studio-response-ui] summary { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }
+
+  ${selfOn(DARK_P, '[data-studio-response-ui]')} { color: #f1f5f9 !important; }
+  ${selfOn(DARK_P, '[data-studio-response-ui="conflict"]')} { background-color: #3b2608 !important; color: #fef3c7 !important; border-color: #d97706 !important; }
+  ${selfOn(DARK_P, '[data-studio-response-ui="conflict"] p')} { color: #fef3c7 !important; }
+  ${selfOn(DARK_P, '[data-studio-response-ui="conflict"] li')} { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #b45309 !important; }
+  ${selfOn(DARK_P, '[data-studio-response-ui="conflict"] li p')} { color: #f1f5f9 !important; }
+  ${on(DARK_P, ' button')}, ${on(DARK_P, ' summary')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' button.border-amber-700')} { background-color: #78350f !important; color: #fef3c7 !important; border-color: #f59e0b !important; }
+  ${on(DARK_P, ' button:hover:not(:disabled)')} { background-color: #334155 !important; }
+  ${on(DARK_P, ' .text-slate-600')}, ${on(DARK_P, ' .text-slate-700')}, ${selfOn(DARK_P, '[data-studio-response-ui="backup-msg"]')} { color: #cbd5e1 !important; }
+
+  ${selfOn(HC_P, '[data-studio-response-ui]')} { background-color: #000000 !important; color: #ffffff !important; }
+  ${selfOn(HC_P, '[data-studio-response-ui="conflict"]')}, ${selfOn(HC_P, '[data-studio-response-ui="conflict"] li')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, ' p')}, ${on(HC_P, ' span')}, ${selfOn(HC_P, '[data-studio-response-ui="backup-msg"]')} { color: #ffffff !important; }
+  ${on(HC_P, ' button')}, ${on(HC_P, ' summary')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+  ${on(HC_P, ' button[aria-pressed="true"]')} { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; box-shadow: inset 0 0 0 2px #ffff00 !important; }
+  ${on(HC_P, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+}`;
+      document.head.appendChild(s);
+    } catch (_) {}
+  }
+  _ensureStudioResponseA11yCss();
   const _srStr = v => {
     if (v === undefined || v === null) return '';
     if (typeof v === 'string') return v;
@@ -440,7 +496,8 @@
       const title = parts[0] === resource?.id ? (resource?.title || resource?.data?.title || tr('work_conflict_activity', 'This activity')) : parts[0];
       return title ? _srStr(title) + ' · ' + readable : readable;
     };
-    return React.createElement('section', { className: 'mb-3 rounded-xl border border-amber-500 bg-amber-50 p-3', role: 'region', 'aria-label': tr('work_conflict_title', 'Choose which saved changes to keep') },
+    _ensureStudioResponseA11yCss();
+    return React.createElement('section', { 'data-studio-response-ui': 'conflict', className: 'mb-3 rounded-xl border border-amber-500 bg-amber-50 p-3 text-slate-900', role: 'region', 'aria-label': tr('work_conflict_title', 'Choose which saved changes to keep') },
       React.createElement('p', { role: 'alert' }, conflict.reason === 'changed-again'
         ? tr('work_conflict_changed', 'The work changed again. Review the updated comparison before choosing.')
         : tr('work_conflict', 'Another tab changed the same work. Your changes are still here, but have not been saved. Changes to other fields are kept.')),
@@ -539,13 +596,14 @@
         if (isCurrentAttempt()) setBackupMessage(tr('backup_restored', 'Backup restored to this workspace. Check the save status before leaving.'));
       } catch (_) { if (isCurrentAttempt()) setBackupMessage(tr('backup_invalid', 'Choose a text backup downloaded from this resource. Your current work has not changed.')); }
     };
+    _ensureStudioResponseA11yCss();
     return React.createElement(React.Fragment, null,
-      React.createElement('div', { className: 'mb-3 flex flex-wrap items-center gap-3', role: 'region', 'aria-label': tr('mode_label', 'Workspace mode'), 'aria-live': 'polite' },
+      React.createElement('div', { 'data-studio-response-ui': 'mode', className: 'mb-3 flex flex-wrap items-center gap-3', role: 'region', 'aria-label': tr('mode_label', 'Workspace mode'), 'aria-live': 'polite' },
         isTeacherMode && React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', 'aria-pressed': preview, onClick: () => { setPreview(!preview); setPreviewResponse(null); } }, preview ? tr('close_preview', 'Close student preview') : tr('preview', 'Preview as student')),
         preview && React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', onClick: () => setPreviewResponse(null) }, tr('reset_preview', 'Reset preview')),
         React.createElement('span', { role: 'status' }, preview ? tr('preview_private', 'Preview work is temporary and is never submitted.') : isTeacherMode ? tr('authoring', 'Teacher authoring') : tr(resource.type === 'applied-challenge' && ['idle','saved'].includes(studentWorkStatus || 'idle') ? (studentWorkStatus === 'saved' ? 'local_saved' : 'local_idle') : studentWorkStatus || 'idle', ({ conflict: 'Unsaved changes need review', saving: 'Saving…', saved: resource.type === 'applied-challenge' ? 'Saved on this device · Not submitted' : 'Saved on this device', error: 'Could not save on this device. Keep this page open and download your work.', idle: resource.type === 'applied-challenge' ? 'Work stays on this device · Not submitted' : 'Learner workspace' })[studentWorkStatus || 'idle'] || 'Learner workspace'))),
       !isTeacherMode && props.studentWorkConflict && React.createElement(WorkConflict, { conflict: props.studentWorkConflict, status: studentWorkStatus, onResolve: props.onResolveWorkConflict, onDownload: download, resource, t: viewProps.t }),
-      !isTeacherMode && React.createElement(resource.type === 'applied-challenge' ? 'details' : 'div', { className: 'mb-3 flex flex-wrap items-center gap-2 studio-recovery', ...(resource.type === 'applied-challenge' ? { open: studentWorkStatus === 'error' || undefined } : {}) },
+      !isTeacherMode && React.createElement(resource.type === 'applied-challenge' ? 'details' : 'div', { 'data-studio-response-ui': 'recovery', className: 'mb-3 flex flex-wrap items-center gap-2 studio-recovery', ...(resource.type === 'applied-challenge' ? { open: studentWorkStatus === 'error' || undefined } : {}) },
         resource.type === 'applied-challenge' && React.createElement('summary', { className: 'min-h-11 cursor-pointer rounded-xl border px-3 py-2 text-sm font-semibold' }, tr('work_menu', 'My work: backup and restore')),
         studentWorkStatus === 'error' && typeof props.onRetrySave === 'function' && React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border border-amber-700 px-3 py-2 focus-visible:ring-2', onClick: props.onRetrySave }, tr('retry_save', 'Retry save')),
         React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', onClick: download }, tr('download_work', 'Download my work')),
@@ -553,7 +611,7 @@
         React.createElement('input', { ref: backupInput, type: 'file', accept: '.json,application/json', hidden: true, onChange: restore, 'aria-label': tr('restore_work', 'Restore text backup') }),
         React.createElement('p', { className: 'w-full text-xs text-slate-700' }, tr('local_not_submitted', 'Saving on this device does not submit your work to your teacher.')),
         React.createElement('p', { role: 'status', className: 'w-full text-xs text-slate-700' }, backupMessage || tr('backup_note', 'Text backup: writing and feedback only. Images and recordings are not included. This does not submit your work.'))),
-      !isTeacherMode && resource.type === 'applied-challenge' && backupMessage && React.createElement('p', { className: 'mb-2 text-xs text-slate-600', role: 'status' }, backupMessage),
+      !isTeacherMode && resource.type === 'applied-challenge' && backupMessage && React.createElement('p', { 'data-studio-response-ui': 'backup-msg', className: 'mb-2 text-xs text-slate-600', role: 'status' }, backupMessage),
       React.createElement(View, { ...viewProps, key: identity, generatedContent: shown, referenceResource: resource, isTeacherMode: isTeacherMode && !preview, learnerReadOnly: isTeacherMode && !preview, previewMode: preview, activeProfileId: viewProps.activeProfileId, handleNoteUpdate }));
   }
   if (!window.AlloModules || typeof window.AlloModules !== 'object') window.AlloModules = {};

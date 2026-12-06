@@ -1,0 +1,74 @@
+{
+  "ks-term-living": {
+    "file": "ks-term-living.webp",
+    "alt": "A bright green two-leaf sprout rising from soil sits beside a fluffy brown bunny nibbling a dandelion leaf under soft golden sparkles.",
+    "altSource": "vision",
+    "altHash": "img-dt3-a53a642f"
+  },
+  "ks-term-nonliving": {
+    "file": "ks-term-nonliving.webp",
+    "alt": "A smooth speckled gray river stone, a small red-and-blue toy sailboat with white sails, and a yellow beach pail with a red shovel sit side by side.",
+    "altSource": "vision",
+    "altHash": "img-8wn-d96ed261"
+  },
+  "ks-term-sunlight": {
+    "file": "ks-term-sunlight.webp",
+    "alt": "A smiling golden orb in the upper right sends warm diagonal rays down onto a perked-up green leafy plant in a terracotta pot on a wooden table.",
+    "altSource": "vision",
+    "altHash": "img-hlj-7d5f20c8"
+  },
+  "ks-term-water": {
+    "file": "ks-term-water.webp",
+    "alt": "A smiling blue sprinkling can pours glistening clear droplets onto a small green sprout while a bluebird sips from a shallow blue dish beside it.",
+    "altSource": "vision",
+    "altHash": "img-ebj-a4c51a09"
+  },
+  "ks-term-air": {
+    "file": "ks-term-air.webp",
+    "alt": "Swirling pale-blue breeze ribbons sweep tiny fluffy dandelion seeds past swaying green leafy stems and a fluttering orange monarch butterfly.",
+    "altSource": "vision",
+    "altHash": "img-gdf-7c6a83c7"
+  },
+  "ks-term-food": {
+    "file": "ks-term-food.webp",
+    "alt": "A fluffy reddish-brown squirrel holds a golden oak acorn in its paws beside a plump orange-breasted robin holding a shiny red berry in its beak.",
+    "altSource": "vision",
+    "altHash": "img-jlf-c9d1674e"
+  },
+  "ks-term-shelter": {
+    "file": "ks-term-shelter.webp",
+    "alt": "Two smiling fuzzy baby birds sit snug inside a woven brown twig nest tucked safely beneath green oak leaves while pale-blue raindrops fall above.",
+    "altSource": "vision",
+    "altHash": "img-tof-68f6faa5"
+  },
+  "ks-term-habitat": {
+    "file": "ks-term-habitat.webp",
+    "alt": "A circular forest pond scene showing a leafy oak tree, yellow and white wildflowers, a smiling green frog on a lily pad, and two orange fish swimming below.",
+    "altSource": "vision",
+    "altHash": "img-swb-81f59931"
+  },
+  "ks-panel-living-vs-nonliving": {
+    "file": "ks-panel-living-vs-nonliving.webp",
+    "alt": "A split park scene separated by a dashed center line shows a tall sunflower, butterfly, and hopping bunny on sunny grass on the left opposite a gray boulder, red wooden wagon, and striped blue ball on stone tiles on the right.",
+    "altSource": "vision",
+    "altHash": "img-1irb-5c26dd37"
+  },
+  "ks-panel-plant-needs": {
+    "file": "ks-panel-plant-needs.webp",
+    "alt": "Cross-section diagram of a yellow-flowered green plant with roots spreading in brown soil beneath warm sunbeams on the left, swirling pale-blue breeze ribbons brushing its leaves, and raindrops falling from a smiling cloud on the right.",
+    "altSource": "vision",
+    "altHash": "img-y3b-049d5b16"
+  },
+  "ks-panel-animal-needs": {
+    "file": "ks-panel-animal-needs.webp",
+    "alt": "A sunlit woodland clearing shows a spotted fawn eating from a berry bush on the left, a raccoon drinking from a blue brook in the center, a bluebird gliding along breeze swirls above, and a red fox resting beneath an oak tree hollow on the right.",
+    "altSource": "vision",
+    "altHash": "img-2dvv-297f5980"
+  },
+  "ks-panel-care-for-garden": {
+    "file": "ks-panel-care-for-garden.webp",
+    "alt": "Two terracotta planter boxes sit side by side on a wooden bench: the sunlit left box holds three tall lush green bean sprouts with water droplets in dark moist soil, while the shaded right box holds three wilted drooping sprouts in cracked dry soil.",
+    "altSource": "vision",
+    "altHash": "img-ssz-b264b460"
+  }
+}

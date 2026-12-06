@@ -68,6 +68,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             case 'storyforge-config': return '📖 StoryForge Assignment';
             case 'storyforge-submission': return '📖 Story Submission';
             case 'note-taking': return t('sidebar.tool_note_taking') || 'Note-Taking Templates';
+            case 'guided-notes': return t('note_taking.heading_guided_notes') || 'Guided Notes';
             case 'anchor-chart': return t('sidebar.tool_anchor_chart') || 'Anchor Chart';
             case 'memory-aid': return t('sidebar.tool_memory_aid') || 'Memory Aid Studio';
             case 'applied-challenge': return t('sidebar.tool_applied_challenge') || 'Applied Challenge Studio';
@@ -123,7 +124,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
     };
     const _fallbackInteractiveObjectProfileFor = (item) => {
         const type = item && item.type ? String(item.type) : '';
-        const unsupported = new Set(['adventure', 'persona', 'word-sounds', 'storyforge-config', 'storyforge-submission', 'poettree-config', 'poettree-submission', 'litlab-config', 'litlab-submission', 'math-fluency-probe', 'explore-challenge', 'stem-assessment']);
+        const unsupported = new Set(['adventure', 'persona', 'storyforge-config', 'storyforge-submission', 'poettree-config', 'poettree-submission', 'litlab-config', 'litlab-submission', 'math-fluency-probe', 'explore-challenge', 'stem-assessment']);
         const interactive = new Set(['glossary', 'quiz', 'sentence-frames', 'concept-sort', 'fluency-record']);
         return {
             profileVersion: 'fallback',
@@ -218,16 +219,35 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         }
     };
     const _screenExportCrisis = (text) => {
-        const s = String(text || '');
-        if (!s.trim()) return false;
+        let s = String(text || '').slice(0, 20000);
+        try { s = s.normalize('NFKC'); } catch (_) {}
+        s = s
+            .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
+            .replace(/[\u2018\u2019\u02BC\uFF07]/g, "'")
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (!s) return false;
         try {
-            const checker = typeof window !== 'undefined' && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker);
+            const checker = typeof window !== 'undefined' && (
+                (window.__alloShared && window.__alloShared.SafetyContentChecker)
+                || window.SafetyContentChecker
+                || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+            );
             if (checker && typeof checker.check === 'function') {
-                const flags = checker.check(s);
-                if (Array.isArray(flags) && flags.some(f => f && f.category === 'self_harm')) return true;
+                const res = checker.check(s);
+                const flags = Array.isArray(res) ? res : (res && typeof res === 'object' ? [res] : []);
+                if (flags.some(f => f && (
+                    f.severity === 'critical' || f.severity === 'crisis' || f.level === 'critical'
+                    || f.category === 'self_harm' || f.category === 'harm_to_others' || f.category === 'abuse_disclosure'
+                    || f.blocked === true || f.crisis === true
+                ))) return true;
+            }
+            if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+                const scan = window.SelHub.scanForCrisis(s);
+                if (scan && scan.triggered) return true;
             }
         } catch (_) {}
-        return /\b(?:kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|suicidal|hurt\s+myself|self[-\s]?harm|cut\s+myself|overdose\s+on|shoot\s+myself|hang\s+myself)\b/i.test(s);
+        return /\b(?:kill(?:ing)?\s+my\s*self|end(?:ing)?\s+my\s+life|end\s+it\s+all|take\s+my\s+(?:own\s+)?life|want\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|don'?t\s+(?:want\s+to|wanna)\s+(?:live|be\s+alive|be\s+here)|do\s+not\s+want\s+to\s+(?:live|be\s+alive|be\s+here)|better\s+off\s+dead|no\s+reason\s+to\s+live|commit\s+suicide|suicid(?:e|al)|kms|unaliv(?:e|ing)\s+myself|hurt(?:ing)?\s+myself|harm(?:ing)?\s+myself|self[-\s]?harm|cut(?:ting)?\s+myself|slit\s+my\s+wrists?|overdos(?:e|ing)|shoot\s+myself|hang(?:ing)?\s+myself|burn(?:ing)?\s+myself|jump\s+off\s+a\s+(?:bridge|roof|building)|shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|weapon|knife)|bomb\s+(?:the\s+|my\s+)?school|being\s+abused|abusing\s+me|beats\s+me|not\s+safe\s+at\s+home|(?:he|she|they)\s+hits\s+me)\b/i.test(s);
     };
     const _jsonForHtmlScript = (value) => String(_safeExportStringify(value == null ? null : value)).replace(/</g, '\\u003c');
     const _safeXmlIdentifier = (prefix, raw, idx) => {
@@ -610,23 +630,26 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         } catch (_) { return 'unknown'; }
     };
 
-    const buildProvenanceRecord = (item) => {
+    const buildProvenanceRecord = (item, options = null) => {
         const c = (item && item.config) || {};
         const custom = typeof c.customInstructions === 'string' ? c.customInstructions.trim() : '';
         const instructionalText = _instructionalTextForExport(item);
         const rawInstructionalText = item && (item.instructionalText || c.instructionalText || item.textProfile || c.textProfile) || {};
         const modelCalibrationTarget = rawInstructionalText && rawInstructionalText.complexity
             ? rawInstructionalText.complexity.calibrationTarget || '' : '';
-        return {
+        const deidentify = Boolean(options && typeof options === 'object' && options.deidentify === true);
+        const rawTitle = String((item && (item.title || item.meta)) || '').trim();
+        const rawInterests = Array.isArray(c.interests) ? c.interests : [];
+        const record = {
             id: item && item.id,
             type: item && item.type,
-            title: (item && (item.title || item.meta)) || '',
+            title: rawTitle,
             generatedAt: (item && item.timestamp) || null,
             // Settings, as resolved by the branch that built this artifact.
             grade: c.grade || '',
             language: c.language || '',
             standards: c.standards || '',
-            interests: Array.isArray(c.interests) ? c.interests : [],
+            interests: rawInterests,
             dok: c.dok || '',
             useEmojis: !!c.useEmojis,
             imageStyle: c.imageStyle || '',
@@ -658,8 +681,48 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             complexityMethod: instructionalText.complexity.method || '',
             complexityStatus: instructionalText.complexity.status || '',
             // Provenance-only diagnostic. This is not the educator-facing
-            // target and is intentionally absent from student package manifests.
             modelCalibrationTarget,
+        };
+        if (!deidentify) return record;
+        const idx = Number.isInteger(options && options.index) ? options.index : 0;
+        const scrub = (options && typeof options.scrubText === 'function')
+            ? options.scrubText
+            : ((input) => typeof input === 'string'
+                ? input
+                    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[EMAIL]')
+                    .replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, '[PHONE]')
+                    .replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]')
+                : input);
+        const transform = (options && typeof options.transformValue === 'function')
+            ? options.transformValue
+            : ((val) => (typeof val === 'string' ? scrub(val) : val));
+        const safeText = (v) => (typeof v === 'string' ? scrub(v) : v);
+        const cleanedInterests = rawInterests
+            .map((entry) => String(entry == null ? '' : entry).trim())
+            .filter(Boolean);
+        return {
+            ...record,
+            // FERPA 99.31(b): never emit raw educator-authored titles or student-specific
+            // interest strings in a de-identified research bundle. Retain deterministic
+            // equality tokens so researchers can link identical conditions without PII.
+            title: 'Resource ' + String(idx + 1).padStart(3, '0'),
+            titleDigest: rawTitle ? _fnv1a32(rawTitle) : null,
+            titleLength: rawTitle.length,
+            grade: safeText(record.grade),
+            language: safeText(record.language),
+            standards: safeText(record.standards),
+            interests: [],
+            interestsCount: cleanedInterests.length,
+            interestsDigests: cleanedInterests.map((entry) => _fnv1a32(entry.toLowerCase())),
+            dok: safeText(record.dok),
+            imageStyle: safeText(record.imageStyle),
+            rosterGroupId: record.rosterGroupId ? ('group_' + _fnv1a32(String(record.rosterGroupId)).replace(/^fnv1a32:/, '')) : null,
+            instructionalText: transform(record.instructionalText),
+            sourceInstructionalText: record.sourceInstructionalText ? transform(record.sourceInstructionalText) : null,
+            sourceFamilyId: record.sourceFamilyId ? ('family_' + _fnv1a32(record.sourceFamilyId).replace(/^fnv1a32:/, '')) : null,
+            unitId: record.unitId ? ('unit_' + _fnv1a32(record.unitId).replace(/^fnv1a32:/, '')) : null,
+            requestedGrade: safeText(record.requestedGrade),
+            modelCalibrationTarget: safeText(record.modelCalibrationTarget),
         };
     };
 
@@ -785,6 +848,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             fidelityLog: transformMeasureRoot(rawMeasures.fidelityLog, false),
             externalCBMScores: transformMeasureRoot(rawMeasures.externalCBMScores, true),
             interventionLogs: transformMeasureRoot(rawMeasures.interventionLogs, true),
+            _scrubText: scrubText,
+            _transformValue: transformValue,
         };
     };
 
@@ -794,16 +859,34 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             externalCBMScores, interventionLogs, addToast, history,
         } = liveRef.current;
         const deidentify = Boolean(rawOptions && typeof rawOptions === 'object' && rawOptions.deidentify === true);
+        const items = Array.isArray(history) ? history : [];
         const measures = deidentify
             ? _deidentifyResearchMeasures({ probeHistory, surveyResponses, fidelityLog, externalCBMScores, interventionLogs })
             : { probeHistory, surveyResponses, fidelityLog, externalCBMScores, interventionLogs };
-        const items = Array.isArray(history) ? history : [];
-        const researchBundle = {
+        const researchBundle = deidentify ? {
             exportVersion: 2,
             provenanceSchemaVersion: 2,
             appBuild: _appBuild(),
             exportDate: new Date().toISOString(),
-            ...(deidentify ? { deidentified: true, deidentificationPolicy: 'ferpa-99.31b-study-bundle' } : {}),
+            deidentified: true,
+            deidentificationPolicy: 'ferpa-99.31b-study-bundle',
+            generatedResources: items.map((item, index) => buildProvenanceRecord(item, {
+                deidentify: true,
+                index,
+                scrubText: measures._scrubText,
+                transformValue: measures._transformValue,
+            })),
+            probeHistory: measures.probeHistory,
+            surveyResponses: measures.surveyResponses,
+            fidelityLog: measures.fidelityLog,
+            sessionCounter,
+            externalCBMScores: measures.externalCBMScores,
+            interventionLogs: measures.interventionLogs,
+        } : {
+            exportVersion: 2,
+            provenanceSchemaVersion: 2,
+            appBuild: _appBuild(),
+            exportDate: new Date().toISOString(),
             // The measurement half of a study was already here; the materials
             // half was not. Without it a researcher has scores with no record of
             // what the students actually read or how it was configured.
@@ -866,15 +949,44 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         '\n            <response_label ident="' + prefix + '_' + index + '">\n              <material>\n                <mattext texttype="text/plain">' + _escapeExportText(value) + '</mattext>\n              </material>\n            </response_label>'
     ).join('');
 
-    const _qtiWrapItemXml = ({ itemId, title, metadata, presentation, processing }) =>
+    const _qtiWrapItemXml = ({ itemId, title, metadata, presentation, processing, feedback }) =>
         '\n    <item ident="' + itemId + '" title="' + _escapeExportText(title) + '">' +
         (metadata || '') +
         '\n      <presentation>' + presentation + '\n      </presentation>' +
         (processing || '') +
+        (feedback || '') +
         '\n    </item>';
+    const _qtiBuildFeedbackBlocks = (q, index, origOrder, responseId) => {
+        const exp = String((q && (q.explanation || q.rationale)) || '').trim();
+        const rawOptFb = Array.isArray(q && q.optionFeedback) ? q.optionFeedback : [];
+        const conds = [];
+        const blocks = [];
+        if (exp) {
+            const gId = 'FB_GEN_' + index;
+            conds.push('\n        <respcondition continue="Yes" title="General feedback">\n          <conditionvar><other/></conditionvar>\n          <displayfeedback feedbacktype="Response" linkrefid="' + gId + '"/>\n        </respcondition>');
+            blocks.push('\n      <itemfeedback ident="' + gId + '">\n        <flow_mat>\n          <material>\n            <mattext texttype="text/plain">' + _escapeExportText(exp) + '</mattext>\n          </material>\n        </flow_mat>\n      </itemfeedback>');
+        }
+        if (Array.isArray(origOrder) && rawOptFb.length) {
+            origOrder.forEach((origIdx, shownIdx) => {
+                const fb = String(rawOptFb[origIdx] || '').trim();
+                if (!fb) return;
+                const fId = 'FB_OPT_' + index + '_' + shownIdx;
+                conds.push('\n        <respcondition continue="Yes" title="Option feedback ' + (shownIdx + 1) + '">\n          <conditionvar>\n            <varequal respident="' + responseId + '">OPT_' + shownIdx + '</varequal>\n          </conditionvar>\n          <displayfeedback feedbacktype="Response" linkrefid="' + fId + '"/>\n        </respcondition>');
+                blocks.push('\n      <itemfeedback ident="' + fId + '">\n        <flow_mat>\n          <material>\n            <mattext texttype="text/plain">' + _escapeExportText(fb) + '</mattext>\n          </material>\n        </flow_mat>\n      </itemfeedback>');
+            });
+        }
+        return { condsXml: conds.join(''), feedbackXml: blocks.join('') };
+    };
 
     const _qtiScoreOutcomeXml = (maxValue = 1) =>
         '\n      <resprocessing>\n        <outcomes>\n          <decvar varname="SCORE" vartype="Decimal" defaultval="0" minvalue="0" maxvalue="' + _escapeExportText(maxValue) + '"/>\n        </outcomes>';
+
+    const _qtiStemWithPassage = (q, stemText) => {
+        const base = String(stemText == null ? '' : stemText).trim();
+        const pas = q && typeof (q.passage || q.stimulus) === 'string' ? String(q.passage || q.stimulus).trim() : '';
+        if (!pas || base.includes(pas)) return base;
+        return pas + '\n\n' + base;
+    };
 
     const _qtiAutoTextItemXml = ({ q, index, itemType, acceptedAnswers }) => {
         const responseId = 'RESPONSE_' + index;
@@ -884,31 +996,36 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             '\n        <respcondition continue="No" title="Correct">\n          <conditionvar>\n            <varequal respident="' + responseId + '" case="' + ((q.fillBlankPolicy === 'exact' || q.caseSensitive === true) ? 'Yes' : 'No') + '">' + _escapeExportText(answer) + '</varequal>\n          </conditionvar>\n          <setvar action="Set" varname="SCORE">1</setvar>\n        </respcondition>'
         ).join('');
         const wordBank = itemType === 'fill-blank' ? _exportWordBankPromptSuffix(q, 'qti:wb:' + index) : '';
-        const promptText = String(q.question == null ? '' : q.question) + (wordBank ? '\n\n' + wordBank : '');
+        const promptText = _qtiStemWithPassage(q, String(q.question == null ? '' : q.question) + (wordBank ? '\n\n' + wordBank : ''));
         const presentation =
             '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(promptText) + '</mattext>\n        </material>' +
             '\n        <response_str ident="' + responseId + '" rcardinality="Single">\n          <render_fib fibtype="String" rows="1" maxchars="250">\n            <response_label ident="' + responseId + '_LABEL"/>\n          </render_fib>\n        </response_str>';
+        const fbData = _qtiBuildFeedbackBlocks(q, index, null, responseId);
         return _qtiWrapItemXml({
             itemId: 'Q_' + index + '_' + generateUUID().slice(0, 8),
             title: 'Question ' + (index + 1),
             metadata: _qtiItemMetadataXml(itemType, 'short_answer_question'),
             presentation,
-            processing: _qtiScoreOutcomeXml(1) + answerConditions + '\n      </resprocessing>'
+            processing: _qtiScoreOutcomeXml(1) + fbData.condsXml + answerConditions + '\n      </resprocessing>',
+            feedback: fbData.feedbackXml
         });
     };
 
     const _qtiManualTextItemXml = ({ q, index, itemType, prompt, scoringGuide, title }) => {
-        const text = String(prompt == null ? q.question : prompt).trim();
+        const text = _qtiStemWithPassage(q, String(prompt == null ? q.question : prompt).trim());
         if (!text) return null;
         const responseId = 'RESPONSE_' + index;
         const presentation =
             '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(text) + '</mattext>\n        </material>' +
             '\n        <response_str ident="' + responseId + '" rcardinality="Single">\n          <render_fib fibtype="String" rows="6" columns="80">\n            <response_label ident="' + responseId + '_LABEL"/>\n          </render_fib>\n        </response_str>';
+        const fbData = _qtiBuildFeedbackBlocks(q, index, null, responseId);
         return _qtiWrapItemXml({
             itemId: 'Q_' + index + '_' + generateUUID().slice(0, 8),
             title: title || 'Question ' + (index + 1),
             metadata: _qtiItemMetadataXml(itemType, 'essay_question', { manual: true, scoringGuide }),
-            presentation
+            presentation,
+            processing: fbData.condsXml ? (_qtiScoreOutcomeXml(0) + fbData.condsXml + '\n      </resprocessing>') : '',
+            feedback: fbData.feedbackXml
         });
     };
     const _normExportQuizType = (raw) => {
@@ -919,6 +1036,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         if (kl === 'order' || kl === 'ordering') return 'ordering';
         if (kl === 'multiselect' || kl === 'multi-select' || kl === 'multi_select') return 'multi-select';
         if (kl === 'fillblank' || kl === 'fill-blank' || kl === 'fill_blank') return 'fill-blank';
+        if (kl === 'likert' || kl === 'likert-scale' || kl === 'rating') return 'likert';
+        if (kl === 'opinion-mcq' || kl === 'opinion' || kl === 'poll') return 'opinion-mcq';
         return k;
     };
     const _resolveExportChoiceIdx = (opts, candidate) => {
@@ -1101,6 +1220,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
     const _qtiSingleChoiceItemXml = (q, index, shuffleChoices = false) => {
         const cleaned = _cleanExportChoiceOptions(q, q && q.options);
         let options = cleaned.options;
+        let origOrder = cleaned.origIndices.slice();
         let correctIndex = _resolveCleanedMcqIdx(q, cleaned);
         if (!String(q.question == null ? '' : q.question).trim() || options.length < 2 || correctIndex < 0) return null;
         if (shuffleChoices && !cleaned.isTf) {
@@ -1108,6 +1228,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const remapped = shuffled.cleanOrder.indexOf(correctIndex);
             if (remapped >= 0) {
                 options = shuffled.options;
+                origOrder = shuffled.origOrder;
                 correctIndex = remapped;
             }
         }
@@ -1116,24 +1237,28 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             ? ('\n        <response_str ident="REASON_' + index + '" rcardinality="Single">\n          <render_fib fibtype="String" rows="4" columns="80">\n            <response_label ident="REASON_' + index + '_LABEL"/>\n          </render_fib>\n        </response_str>')
             : '';
         const presentation =
-            '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(String(q.question) + _assessmentExportReasoningPrompt(q)) + '</mattext>\n        </material>' +
+            '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(_qtiStemWithPassage(q, String(q.question) + _assessmentExportReasoningPrompt(q))) + '</mattext>\n        </material>' +
             '\n        <response_lid ident="' + responseId + '" rcardinality="Single">\n          <render_choice shuffle="No">' +
             _qtiChoiceLabelsXml(options, 'OPT') +
             '\n          </render_choice>\n        </response_lid>' + reasoningXml;
+        const fbData = _qtiBuildFeedbackBlocks(q, index, origOrder, responseId);
         const processing = _qtiScoreOutcomeXml(1) +
+            fbData.condsXml +
             '\n        <respcondition continue="No" title="Correct">\n          <conditionvar>\n            <varequal respident="' + responseId + '">OPT_' + correctIndex + '</varequal>\n          </conditionvar>\n          <setvar action="Set" varname="SCORE">1</setvar>\n        </respcondition>\n      </resprocessing>';
         return _qtiWrapItemXml({
             itemId: 'Q_' + index + '_' + generateUUID().slice(0, 8),
             title: 'Question ' + (index + 1),
             metadata: _qtiItemMetadataXml('mcq', 'multiple_choice_question'),
             presentation,
-            processing
+            processing,
+            feedback: fbData.feedbackXml
         });
     };
 
     const _qtiMultiSelectItemXml = (q, index, partialCredit, shuffleChoices = false) => {
         const cleaned = _cleanExportChoiceOptions(q, q && q.options);
         let options = cleaned.options;
+        let origOrder = cleaned.origIndices.slice();
         let correctIndices = _resolveCleanedMultiIndices(q, cleaned) || [];
         if (!String(q.question == null ? '' : q.question).trim() || options.length < 2 || !correctIndices.length) return null;
         if (shuffleChoices) {
@@ -1141,6 +1266,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const remapped = correctIndices.map((ci) => shuffled.cleanOrder.indexOf(ci)).filter((ci) => ci >= 0);
             if (remapped.length === correctIndices.length) {
                 options = shuffled.options;
+                origOrder = shuffled.origOrder;
                 correctIndices = remapped;
             }
         }
@@ -1149,7 +1275,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             ? ('\n        <response_str ident="REASON_' + index + '" rcardinality="Single">\n          <render_fib fibtype="String" rows="4" columns="80">\n            <response_label ident="REASON_' + index + '_LABEL"/>\n          </render_fib>\n        </response_str>')
             : '';
         const presentation =
-            '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(String(q.question) + _assessmentExportReasoningPrompt(q)) + '</mattext>\n        </material>' +
+            '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(_qtiStemWithPassage(q, String(q.question) + _assessmentExportReasoningPrompt(q))) + '</mattext>\n        </material>' +
             '\n        <response_lid ident="' + responseId + '" rcardinality="Multiple">\n          <render_choice shuffle="No" minnumber="1" maxnumber="' + options.length + '">' +
             _qtiChoiceLabelsXml(options, 'OPT') +
             '\n          </render_choice>\n        </response_lid>' + reasoningXml;
@@ -1173,12 +1299,14 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 '\n          <conditionvar>\n            <and>\n              ' + exactConditions + '\n            </and>\n          </conditionvar>' +
                 '\n          <setvar action="Set" varname="SCORE">1</setvar>\n        </respcondition>';
         }
+        const fbData = _qtiBuildFeedbackBlocks(q, index, origOrder, responseId);
         return _qtiWrapItemXml({
             itemId: 'Q_' + index + '_' + generateUUID().slice(0, 8),
             title: 'Question ' + (index + 1),
             metadata: _qtiItemMetadataXml('multi-select', 'multiple_answers_question'),
             presentation,
-            processing: _qtiScoreOutcomeXml(1) + conditions + '\n      </resprocessing>'
+            processing: _qtiScoreOutcomeXml(1) + fbData.condsXml + conditions + '\n      </resprocessing>',
+            feedback: fbData.feedbackXml
         });
     };
 
@@ -1203,11 +1331,12 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 correctEvidenceIndex = remEv;
             }
         }
-        const answerId = 'ANSWER_' + index;
-        const evidenceId = 'EVIDENCE_' + index;
+        const answerId = 'response_answer_' + index;
+        const evidenceId = 'response_evidence_' + index;
         const evidencePrompt = q.evidencePrompt || 'Which evidence or reason best supports that answer?';
+        const aeStem = _qtiStemWithPassage(q, String(q.question) + '\n\nAnswer: [answer_' + index + ']\n' + evidencePrompt + ' [evidence_' + index + ']');
         const presentation =
-            '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(q.question) + '</mattext>\n        </material>' +
+            '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(aeStem) + '</mattext>\n        </material>' +
             '\n        <response_lid ident="' + answerId + '" rcardinality="Single">\n          <render_choice shuffle="No">' +
             _qtiChoiceLabelsXml(answers, 'ANS') +
             '\n          </render_choice>\n        </response_lid>' +
@@ -1224,12 +1353,14 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             conditions =
                 '\n        <respcondition continue="No" title="Correct answer and evidence">\n          <conditionvar>\n            <and>\n              <varequal respident="' + answerId + '">ANS_' + correctAnswerIndex + '</varequal>\n              <varequal respident="' + evidenceId + '">EVID_' + correctEvidenceIndex + '</varequal>\n            </and>\n          </conditionvar>\n          <setvar action="Set" varname="SCORE">1</setvar>\n        </respcondition>';
         }
+        const fbData = _qtiBuildFeedbackBlocks(q, index, null, answerId);
         return _qtiWrapItemXml({
             itemId: 'Q_' + index + '_' + generateUUID().slice(0, 8),
             title: 'Question ' + (index + 1),
             metadata: _qtiItemMetadataXml('answer-evidence', 'multiple_dropdowns_question'),
             presentation,
-            processing: _qtiScoreOutcomeXml(1) + conditions + '\n      </resprocessing>'
+            processing: _qtiScoreOutcomeXml(1) + fbData.condsXml + conditions + '\n      </resprocessing>',
+            feedback: fbData.feedbackXml
         });
     };
     const _hasExportNumericKey = (value) => (typeof value === 'number' || typeof value === 'string')
@@ -1258,7 +1389,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const unitCondition = unitTests.length > 1 ? '<or>' + unitTests.join('') + '</or>' : unitTests[0];
 
         let presentation =
-            '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(prompt) + '</mattext>\n        </material>' +
+            '\n        <material>\n          <mattext texttype="text/plain">' + _escapeExportText(_qtiStemWithPassage(q, prompt)) + '</mattext>\n        </material>' +
             '\n        <response_num ident="' + valueId + '" rcardinality="Single" numtype="Decimal">\n          <render_fib fibtype="Decimal" rows="1" maxchars="40">\n            <response_label ident="' + valueId + '_LABEL"/>\n          </render_fib>\n        </response_num>';
         if (units.length) {
             presentation +=
@@ -1279,12 +1410,14 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 '\n        <respcondition continue="No" title="Correct value and unit">\n          <conditionvar><and>' + valueCondition + unitCondition + '</and></conditionvar>\n          <setvar action="Set" varname="SCORE">1</setvar>\n        </respcondition>';
         }
 
+        const fbData = _qtiBuildFeedbackBlocks(q, index, null, valueId);
         return _qtiWrapItemXml({
             itemId: 'Q_' + index + '_' + generateUUID().slice(0, 8),
             title: 'Question ' + (index + 1),
             metadata: _qtiItemMetadataXml('numeric-response', 'numerical_question'),
             presentation,
-            processing: _qtiScoreOutcomeXml(1) + conditions + '\n      </resprocessing>'
+            processing: _qtiScoreOutcomeXml(1) + fbData.condsXml + conditions + '\n      </resprocessing>',
+            feedback: fbData.feedbackXml
         });
     };
 
@@ -1446,6 +1579,21 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         }
         if (type === 'answer-evidence') return _qtiAnswerEvidenceItemXml(q, index, partialCredit, shuffleChoices);
         if (type === 'numeric-response') return _qtiNumericItemXml(q, index, partialCredit);
+        if (type === 'likert' || type === 'opinion-mcq') {
+            const rawOpts = type === 'likert'
+                ? (Array.isArray(q.scale) && q.scale.length ? q.scale : (Array.isArray(q.options) && q.options.length ? q.options : ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree']))
+                : (Array.isArray(q.options) ? q.options : []);
+            const opts = _cleanExportChoiceOptions(q, rawOpts).options;
+            const listLabel = type === 'likert' ? 'Scale options:\n' : 'Choices:\n';
+            const optsBlock = opts.length ? ('\n\n' + listLabel + opts.map((o, oi) => (type === 'likert' ? (oi + 1) + '. ' : String.fromCharCode(65 + oi) + '. ') + o).join('\n')) : '';
+            return _qtiManualTextItemXml({
+                q,
+                index,
+                itemType: type,
+                prompt: String(q.question || '') + optsBlock + _assessmentExportReasoningPrompt(q),
+                scoringGuide: q.rubric || 'Opinion / reflection survey item (ungraded).'
+            });
+        }
         return _qtiManualTextItemXml({
             q,
             index,
@@ -1660,7 +1808,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     ? Boolean(effH5pCfg.includeTeacherKey)
                     : (effH5pCfg.includeAnswerKey !== undefined ? Boolean(effH5pCfg.includeAnswerKey) : null)));
         const allowH5pSolutions = !isAssessmentH5p;
-        const allowH5pSampleKey = allowH5pSolutions && explicitH5pKey !== false;
+        const allowH5pSampleKey = allowH5pSolutions && explicitH5pKey === true;
         const shuffleH5pChoices = Boolean(options && options.shuffleChoices !== undefined ? options.shuffleChoices : effH5pCfg.shuffleChoices === true);
         // Messages through t(); a key it echoes falls back to the English here.
         const h5pText = (key, fallback, params) => {
@@ -1682,7 +1830,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const plain = (value) => (type === 'quiz' ? _exportQuizPlain(value) : String(value == null ? '' : value)).trim();
         const richText = (value) => `<p>${_escapeExportText(plain(value))}</p>`;
         const language = String(_exportLanguage() || 'und').toLowerCase().split(/[-_]/)[0];
-        const h5pLanguage = /^[a-z]{2}$/.test(language) ? language : 'und';
+        const h5pLanguage = /^[a-z]{2,3}$/.test(language) ? language : 'und';
         const rawTitle = plain(generatedContent.title || sourceTopic || 'AlloFlow activity');
         const title = rawTitle || 'AlloFlow activity';
         const tx = (key, fallback) => {
@@ -1744,14 +1892,24 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const createQuestionSetBuilder = () => {
             const questions = [];
             const used = new Set();
-            const addMulti = (prompt, opts, correctIndices, mediaAsset = null, mediaAlt = '') => {
+            const addMulti = (prompt, opts, correctIndices, mediaAsset = null, mediaAlt = '', feedbackMeta = null) => {
                 const clean = Array.isArray(opts) ? opts.map(plain) : [];
                 const keys = (correctIndices || []).filter((index) => Number.isInteger(index) && index >= 0 && index < clean.length);
                 if (!plain(prompt) || clean.length < 2 || clean.some((option) => !option) || !keys.length) return false;
+                const optFb = allowH5pSolutions && feedbackMeta && Array.isArray(feedbackMeta.optionFeedback) ? feedbackMeta.optionFeedback : [];
+                const expFb = allowH5pSolutions && feedbackMeta && feedbackMeta.explanation ? plain(feedbackMeta.explanation) : '';
                 const params = {
                     question: richText(prompt),
-                    answers: clean.map((option, index) => ({ correct: keys.includes(index), tipsAndFeedback: { tip: '', chosenFeedback: '', notChosenFeedback: '' }, text: richText(option) })),
-                    overallFeedback: [{ from: 0, to: 100, feedback: '' }],
+                    answers: clean.map((option, index) => ({
+                        correct: keys.includes(index),
+                        tipsAndFeedback: {
+                            tip: '',
+                            chosenFeedback: optFb[index] ? richText(optFb[index]) : '',
+                            notChosenFeedback: '',
+                        },
+                        text: richText(option),
+                    })),
+                    overallFeedback: [{ from: 0, to: 100, feedback: expFb }],
                     behaviour: { enableRetry: allowH5pSolutions, enableSolutionsButton: allowH5pSolutions, enableCheckButton: allowH5pSolutions, type: keys.length > 1 ? 'multi' : 'single', singlePoint: false, randomAnswers: false, showSolutionsRequiresInput: true, confirmCheckDialog: false, confirmRetryDialog: false, autoCheck: false, passPercentage: 100, showScorePoints: true },
                     UI: { checkAnswerButton: 'Check', submitAnswerButton: 'Submit', showSolutionButton: 'Show solution', tryAgainButton: 'Retry', tipsLabel: 'Show tip', scoreBarLabel: 'You got :num out of :total points', tipAvailable: 'Tip available', feedbackAvailable: 'Feedback available', correctAnswer: 'Correct answer', shouldCheck: 'Should have been checked', shouldNotCheck: 'Should not have been checked', noInput: 'Please answer before viewing the solution', a11yCheck: 'Check the answers.', a11yShowSolution: 'Show the solution.', a11yRetry: 'Retry the task.' },
                 };
@@ -1775,11 +1933,16 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 return true;
             };
             const addBlanks = (prompt, answerValues, caseSensitive = false, instructionExtra = '') => {
-                const answers = Array.from(new Set((answerValues || []).map((value) => plain(value).replace(/[*/:]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean)));
+                // Preserve math ratios/fractions (e.g. 3:4, 1/2) when single answer; only strip H5P '*' delimiter (and '/' when multiple alternatives are joined with '/').
+                const rawAnswers = Array.from(new Set((answerValues || []).map((value) => plain(value).replace(/\*/g, '×').replace(/\s+/g, ' ').trim()).filter(Boolean)));
+                const answers = rawAnswers.length > 1
+                    ? rawAnswers.map((v) => v.replace(/\//g, ' per ').replace(/:/g, ' to ').trim()).filter(Boolean)
+                    : rawAnswers;
                 if (!plain(prompt) || !answers.length) return false;
                 const token = 'ALLOFLOWBLANKTOKEN';
-                const withToken = /_{3,}/.test(prompt) ? plain(prompt).replace(/_{3,}/, token) : plain(prompt) + ' ' + token;
-                const line = richText(withToken).replace(token, () => '*' + answers.map(_escapeExportText).join('/') + '*');
+                const withToken = /_{3,}/.test(prompt) ? plain(prompt).replace(/_{3,}/g, token) : plain(prompt) + ' ' + token;
+                const blankExpr = '*' + answers.map(_escapeExportText).join('/') + '*';
+                const line = richText(withToken).split(token).join(blankExpr);
                 questions.push({
                     library: 'H5P.Blanks 1.14', subContentId: generateUUID(),
                     params: {
@@ -1862,6 +2025,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 if (!q) return true;
                 if (_normExportQuizType(q.type) !== 'mcq' || _qHasImage(q)) return false;
                 if (q.requireReasoning || q.explanationPrompt) return false;
+                if (plain(q.passage || q.stimulus || '')) return false;
+                if (allowH5pSolutions && (plain(q.explanation || q.rationale || '') || (Array.isArray(q.optionFeedback) && q.optionFeedback.some((fb) => plain(fb))))) return false;
                 const cleaned = _cleanExportChoiceOptions(q, q.options, plain);
                 return cleaned.options.length <= 4;
             });
@@ -1913,7 +2078,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 rawQuestions.forEach((question, questionIndex) => {
                     const q = question || {};
                     const kind = _normExportQuizType(q.type);
-                    const prompt = plain(q.question);
+                    const basePrompt = plain(q.question);
+                    const pasTxt = plain(q.passage || q.stimulus || '');
+                    const prompt = basePrompt ? (pasTxt && !basePrompt.includes(pasTxt) ? (pasTxt + '\n\n' + basePrompt) : basePrompt) : pasTxt;
                     if (!prompt) { omitted += 1; return; }
                     let included = false;
                     const adaptation = _assessmentManualPolicyAdaptation(q, questionIndex, shuffleH5pChoices);
@@ -1924,17 +2091,19 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     } else if (kind === 'mcq') {
                         const cleaned = _cleanExportChoiceOptions(q, q.options, plain);
                         let options = cleaned.options;
+                        let origOrder = cleaned.origIndices.slice();
                         let key = _resolveCleanedMcqIdx(q, cleaned);
                         if (shuffleH5pChoices && !cleaned.isTf && options.length >= 2 && key >= 0) {
                             const shuffled = _shuffleCleanedChoices(cleaned, 'h5p:mcq:' + questionIndex + ':' + prompt);
                             const remapped = shuffled.cleanOrder.indexOf(key);
-                            if (remapped >= 0) { options = shuffled.options; key = remapped; }
+                            if (remapped >= 0) { options = shuffled.options; origOrder = shuffled.origOrder; key = remapped; }
                         }
                         const qImgAsset = _qHasStemImage(q) ? addEmbeddedAsset(q.image || q.imageUrl || q.stimulusImage || q.media, 'image', questionIndex) : null;
                         const qOptImgs = _qOptionImages(q);
                         if (qOptImgs.length) mediaOmitted += qOptImgs.length;
                         const qImgAlt = plain(q.imageAltText || q.imageAlt || q.alt || prompt);
-                        included = addMulti(prompt, options, [key], qImgAsset, qImgAlt);
+                        const mappedOptFb = Array.isArray(q.optionFeedback) ? origOrder.map(oi => plain(q.optionFeedback[oi] || '')) : [];
+                        included = addMulti(prompt, options, [key], qImgAsset, qImgAlt, { explanation: q.explanation || q.rationale || '', optionFeedback: mappedOptFb });
                         if (included && (q.requireReasoning || q.explanationPrompt)) {
                             addEssay((plain(q.explanationPrompt) || 'Explain your reasoning.') + ' (' + prompt + ')', plain(q.explanation || q.rubric || q.sampleAnswer || ''));
                             manualReview += 1;
@@ -1942,17 +2111,19 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     } else if (kind === 'multi-select') {
                         const cleaned = _cleanExportChoiceOptions(q, q.options, plain);
                         let options = cleaned.options;
+                        let origOrder = cleaned.origIndices.slice();
                         let indices = _resolveCleanedMultiIndices(q, cleaned);
                         if (shuffleH5pChoices && options.length >= 2 && indices && indices.length) {
                             const shuffled = _shuffleCleanedChoices(cleaned, 'h5p:ms:' + questionIndex + ':' + prompt);
                             const remapped = indices.map((ci) => shuffled.cleanOrder.indexOf(ci)).filter((ci) => ci >= 0);
-                            if (remapped.length === indices.length) { options = shuffled.options; indices = remapped; }
+                            if (remapped.length === indices.length) { options = shuffled.options; origOrder = shuffled.origOrder; indices = remapped; }
                         }
                         const msImgAsset = _qHasStemImage(q) ? addEmbeddedAsset(q.image || q.imageUrl || q.stimulusImage || q.media, 'image', questionIndex) : null;
                         const msOptImgs = _qOptionImages(q);
                         if (msOptImgs.length) mediaOmitted += msOptImgs.length;
                         const msImgAlt = plain(q.imageAltText || q.imageAlt || q.alt || prompt);
-                        included = !!indices && addMulti(prompt, options, indices, msImgAsset, msImgAlt);
+                        const mappedMsOptFb = Array.isArray(q.optionFeedback) ? origOrder.map(oi => plain(q.optionFeedback[oi] || '')) : [];
+                        included = !!indices && addMulti(prompt, options, indices, msImgAsset, msImgAlt, { explanation: q.explanation || q.rationale || '', optionFeedback: mappedMsOptFb });
                         if (included && (q.requireReasoning || q.explanationPrompt)) {
                             addEssay((plain(q.explanationPrompt) || 'Explain your reasoning.') + ' (' + prompt + ')', plain(q.explanation || q.rubric || q.sampleAnswer || ''));
                             manualReview += 1;
@@ -1971,6 +2142,14 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     } else if (kind === 'short-answer' || kind === 'self-explanation' || kind === 'reasoning') {
                         included = addEssay(prompt + _assessmentExportCriteriaPrompt(q), plain(q.expectedAnswer || q.sampleAnswer || q.correctAnswer || q.rubric));
                         if (included) manualReview += 1;
+                    } else if (kind === 'likert' || kind === 'opinion-mcq') {
+                        const rawScale = kind === 'likert'
+                            ? (Array.isArray(q.scale) && q.scale.length ? q.scale : (Array.isArray(q.options) && q.options.length ? q.options : ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree']))
+                            : (Array.isArray(q.options) ? q.options : []);
+                        const optsTxt = _cleanExportChoiceOptions(q, rawScale, plain).options;
+                        const choiceSuffix = optsTxt.length ? (' Choices: ' + optsTxt.map((o, oi) => (kind === 'likert' ? (oi + 1) + '. ' : String.fromCharCode(65 + oi) + '. ') + o).join(' | ')) : '';
+                        included = addEssay(prompt + choiceSuffix + _assessmentExportReasoningPrompt(q), 'Opinion / reflection item (no single right answer).');
+                        if (included) { adapted += 1; manualReview += 1; }
                     } else if (kind === 'matching') {
                         const pairs = Array.isArray(q.pairs) ? q.pairs.filter((p) => p && plain(p.left || p.prompt) && plain(p.right || p.match || p.answer)) : [];
                         if (pairs.length >= 2) {
@@ -2094,7 +2273,23 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 if (Array.isArray(src)) return src.flatMap(collectTerms);
                 if (typeof src === 'object') {
                     if (src.isSelected === false || src.selected === false) return [];
-                    if (src.term || src.word) return [plain(src.term || src.word)];
+                    const found = [];
+                    if (src.term || src.word) found.push(plain(src.term || src.word));
+                    if (src.translations && typeof src.translations === 'object' && !Array.isArray(src.translations)) {
+                        const passageLang = String((generatedContent && (generatedContent.config?.language || generatedContent.language)) || '').trim().toLowerCase();
+                        Object.entries(src.translations).forEach(([langKey, val]) => {
+                            if (passageLang && !langKey.toLowerCase().includes(passageLang) && !passageLang.includes(langKey.toLowerCase())) return;
+                            const trTerm = typeof val === 'string' ? val : (val && typeof val === 'object' ? (val.term || val.word || '') : '');
+                            if (trTerm) found.push(plain(trTerm));
+                        });
+                        if (found.length <= 1) {
+                            Object.values(src.translations).forEach((val) => {
+                                const trTerm = typeof val === 'string' ? val : (val && typeof val === 'object' ? (val.term || val.word || '') : '');
+                                if (trTerm) found.push(plain(trTerm));
+                            });
+                        }
+                    }
+                    if (found.length) return found;
                     if (src.data || src.terms || src.items || src.entries || src.glossary) {
                         return collectTerms(src.data || src.terms || src.items || src.entries || src.glossary);
                     }
@@ -2212,10 +2407,15 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     else omitted += 1;
                 });
             } else if (templateType === 'lab' || templateType === 'lab-report' || nt.hypothesis || nt.conclusion || Array.isArray(nt.materials) || Array.isArray(nt.procedure)) {
+                const materialsVal = Array.isArray(nt.materials) ? nt.materials.map((m) => plain((m && (m.text || m.name)) || m)).filter(Boolean).join('; ') : plain(nt.materials);
+                const procVal = Array.isArray(nt.procedure) ? nt.procedure.map((p) => plain((p && p.text) || p)).filter(Boolean).join('; ') : plain(nt.procedure);
+                const dataVal = Array.isArray(nt.data) ? nt.data.map((row) => plain(typeof row === 'object' && row ? Object.values(row).join(': ') : row)).filter(Boolean).join('; ') : plain(nt.data);
                 const parts = [
                     ['Research Question', nt.question],
                     ['Hypothesis', nt.hypothesis],
-                    ['Procedure / Observations', nt.data || (Array.isArray(nt.procedure) ? nt.procedure.map((p) => plain((p && p.text) || p)).filter(Boolean).join('; ') : '')],
+                    ['Materials', materialsVal],
+                    ['Procedure', procVal],
+                    ['Data / Observations', dataVal],
                     ['Analysis (CER)', nt.analysis],
                     ['Conclusion', nt.conclusion],
                 ];
@@ -2242,9 +2442,12 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 const notes = Array.isArray(nt.notes) ? nt.notes : [];
                 const count = Math.max(cues.length, notes.length);
                 for (let ci = 0; ci < count; ci++) {
-                    const cueTxt = plain(cues[ci] && typeof cues[ci] === 'object' ? (cues[ci].text || cues[ci].cue || cues[ci].label) : cues[ci]);
+                    const cueObj = cues[ci] && typeof cues[ci] === 'object' ? cues[ci] : null;
+                    const cueTxt = plain(cueObj ? (cueObj.text || cueObj.cue || cueObj.label) : cues[ci]);
+                    const cueGuide = plain(cueObj && cueObj.guidance);
                     const noteTxt = plain(notes[ci] && typeof notes[ci] === 'object' ? (notes[ci].text || notes[ci].note || notes[ci].content) : notes[ci]);
-                    const qPrompt = cueTxt || (noteTxt ? `Cornell Note ${ci + 1}` : '');
+                    const basePrompt = cueTxt || (noteTxt ? `Cornell Note ${ci + 1}` : '');
+                    const qPrompt = basePrompt && cueGuide ? `${basePrompt} (${cueGuide})` : basePrompt;
                     if (qPrompt && addEssay(qPrompt, allowH5pSampleKey ? noteTxt : '')) manualReview += 1;
                 }
                 if (plain(nt.summary) && addEssay('Summary: Synthesize the main ideas from your Cornell notes.', allowH5pSampleKey ? plain(nt.summary) : '')) manualReview += 1;
@@ -2252,6 +2455,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             if (!finalize(templateType === 'guided-notes' ? 'guided-notes' : 'study-notes')) return false;
         } else {            const rawData = generatedContent && generatedContent.data;
             const rawCards = (Array.isArray(rawData) ? rawData : (Array.isArray(rawData?.terms) ? rawData.terms : (Array.isArray(rawData?.entries) ? rawData.entries : (Array.isArray(rawData?.words) ? rawData.words : (Array.isArray(rawData?.cards) ? rawData.cards : (Array.isArray(rawData?.items) ? rawData.items : [])))))).filter((c) => c && c.isSelected !== false && c.selected !== false);
+            const h5pAudioIndex = type === 'glossary' ? _flashcardAudioIndex(generatedContent) : null;
             const dialogs = rawCards.map((card, index) => {
                 const rawFront = type === 'glossary' ? (card?.term ?? card?.word ?? card?.phrase) : (card?.front ?? card?.term ?? card?.question);
                 const rawBack = type === 'glossary' ? (card?.def ?? card?.definition ?? card?.meaning) : (card?.back ?? card?.definition ?? card?.answer);
@@ -2265,11 +2469,27 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 let backTip = '';
                 if (type === 'glossary') {
                     const pos = plain(_glossaryPlainText(card?.partOfSpeech || card?.pos || ''));
-                    const exampleTxt = plain(_glossaryPlainText(card?.example || card?.contextSentence || ''));
+                    const tierTxt = plain(_glossaryPlainText(card?.tier || ''));
+                    const sylParts = Array.isArray(card?.syllables) ? card.syllables.map(p => plain(typeof p === 'object' ? (p?.syllable || p?.text || '') : p)).filter(Boolean) : [];
+                    const phon = plain(card?.phoneticSpelling || '');
+                    const ipa = plain(card?.ipa || '');
+                    const pronBits = [sylParts.length ? sylParts.join('·') : '', phon ? '/' + phon.replace(/^\/+|\/+$/g, '') + '/' : '', ipa].filter(Boolean);
+                    const exampleTxt = plain(_glossaryPlainText(card?.example || card?.exampleSentence || card?.sentence || ''));
+                    const contextTxt = plain(_glossaryPlainText(card?.contextSentence || ''));
                     const hintParts = [];
                     if (pos) hintParts.push(`(${pos})`);
+                    if (tierTxt) hintParts.push(`[${tierTxt}]`);
+                    if (pronBits.length) hintParts.push(pronBits.join(' · '));
                     if (exampleTxt) hintParts.push(exampleTxt);
+                    else if (contextTxt) hintParts.push(contextTxt);
                     if (hintParts.length) frontTip = richText(hintParts.join(' '));
+                    const backTipLines = [];
+                    if (exampleTxt && contextTxt && contextTxt.toLowerCase() !== exampleTxt.toLowerCase()) {
+                        backTipLines.push(`${tx('glossary.context_sentence_label', 'In the text:')} ${contextTxt}`);
+                    }
+                    const etymTxt = plain(_glossaryPlainText(card?.etymology || (card?.etymologyByLang && typeof card.etymologyByLang === 'object' ? Object.values(card.etymologyByLang).find(v => typeof v === 'string' && v.trim()) : '') || ''));
+                    const rootTxt = Array.isArray(card?.roots) ? card.roots.filter(r => r && r.root).map(r => `${plain(r.root)}${r.meaning ? ' = ' + plain(r.meaning) : ''}`).join(', ') : '';
+                    if (etymTxt || rootTxt) backTipLines.push(`${tx('glossary.etymology_label', 'Word roots')}: ${[etymTxt, rootTxt].filter(Boolean).join(' · ')}`);
                     const trObj = card?.translations;
                     if (trObj && typeof trObj === 'object' && !Array.isArray(trObj)) {
                         const trLines = Object.keys(trObj).map((lang) => {
@@ -2278,8 +2498,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             const lbl = _glossaryLanguageLabel(lang) || lang;
                             return `${lbl}: ${norm.spoken}`;
                         }).filter(Boolean);
-                        if (trLines.length) backTip = richText(trLines.join('\n'));
+                        backTipLines.push(...trLines);
                     }
+                    if (backTipLines.length) backTip = richText(backTipLines.join('\n'));
                 }
                 const dialog = { text: richText(front), answer: richText(back), tips: { front: frontTip, back: backTip } };
                 const imageValue = card?.image ?? card?.imageUrl ?? card?.png;
@@ -2290,7 +2511,15 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     dialog.imageAltText = explicitAlt || front;
                     if (!explicitAlt) derivedImageAltCount += 1;
                 }
-                const audioValue = card?.audio ?? card?.audioUrl ?? card?.pronunciationAudio;
+                let audioValue = card?.audio ?? card?.audioUrl ?? card?.pronunciationAudio;
+                if (!audioValue && type === 'glossary') {
+                    const prepClip = h5pAudioIndex ? _flashcardClip(h5pAudioIndex, card, 'term', null, generatedContent) : null;
+                    if (prepClip && prepClip.src) audioValue = prepClip.src;
+                    else if (card?._ttsAssets && typeof card._ttsAssets === 'object') {
+                        const cand = card._ttsAssets.term || card._ttsAssets.word || Object.values(card._ttsAssets)[0];
+                        audioValue = typeof cand === 'string' ? cand : (cand?.src || cand?.audio || cand?.dataUri || '');
+                    }
+                }
                 const audio = addEmbeddedAsset(audioValue, 'audio', index);
                 if (audio) {
                     dialog.audio = [audio];
@@ -2444,14 +2673,21 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             'udl-advice': 'includeUdlAdvice', 'directions': 'includeDirections', 'dbq': 'includeDbq',
             'lesson-plan': 'includeLessonPlan', 'anchor-chart': 'includeAnchorChart', 'gemini-bridge': 'includeGeminiBridge',
             'memory-aid': 'includeMemoryAid', 'applied-challenge': 'includeAppliedChallenge',
-            'note-taking': 'includeNoteTaking', 'faq': 'includeFaq', 'study-guide': 'includeStudyGuide',
+            'note-taking': 'includeNoteTaking', 'guided-notes': 'includeNoteTaking', 'faq': 'includeFaq', 'study-guide': 'includeStudyGuide',
             'word-wall': 'includeWordWall', 'fluency-record': 'includeFluencyRecord',
             'alignment-report': 'includeAlignmentReport', 'brainstorm': 'includeBrainstorm', 'image': 'includeImage',
+            'word-sounds': 'includeWordSounds', 'word_sounds': 'includeWordSounds',
         };
         const _imsKeyFor = (it) => (_imsContract?.isSupportedOriginal?.(it) ? 'includeOriginalReading' : _IMS_TYPE_TO_KEY[it?.type]);
         const _imsScopeIds = Array.isArray(options.builderResourceIds)
             ? options.builderResourceIds
             : (Array.isArray(_imsCfg.builderResourceIds) ? _imsCfg.builderResourceIds : null);
+        const _imsCanonicalTeacherTypes = new Set([
+            'lesson-plan', 'udl-advice', 'brainstorm', 'alignment-report', 'analysis',
+            'video-ref', 'persona-transcript', 'persona-reflection', 'persona-summary',
+            'persona-session', 'persona-session-read-aloud', 'gemini-bridge', 'fluency-record',
+        ]);
+        const _imsIsStudentGuide = (it) => !!(it && it.type === 'lesson-plan' && ['study', 'family'].includes(it.config && it.config.generationInputs && it.config.generationInputs.mode));
         let _rawImsHistory = _readingSourcePairsForExport(history).filter((it) => {
             if (!it || typeof it !== 'object') return false;
             if (_imsScopeIds) {
@@ -2460,8 +2696,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             }
             const k = _imsKeyFor(it);
             if (k && _imsCfg[k] === false) return false;
+            if (it.type === 'guided-notes' && _imsCfg.includeGuidedNotes === false) return false;
             if (k === 'includeUdlAdvice' && _imsCfg.includeUdl === false) return false;
-            if (_imsHideTeacher && ['alignment-report', 'lesson-plan', 'udl-advice', 'analysis'].includes(it.type)) return false;
+            if (_imsHideTeacher && ((it.data && it.data.submissionCopy) || (_imsCanonicalTeacherTypes.has(it.type) && !_imsIsStudentGuide(it)))) return false;
             return true;
         });
         if (Array.isArray(_imsCfg.resourceOrder) && _imsCfg.resourceOrder.length > 0) {
@@ -2486,12 +2723,26 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 return ra !== rb ? ra - rb : a.idx - b.idx;
             }).map((e) => e.it);
         }
+        const _IMS_ANSWER_KEY_ATTRS = [
+            'data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices',
+            'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index',
+            'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers',
+            'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index',
+            'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key',
+            'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone',
+            'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter',
+        ];
         const _stripTeacherForIms = (htmlStr, assessmentMode) => {
             let out = String(htmlStr || '');
             if (!out.trim()) return out;
             const eh = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.ExportHandlers;
             const sanFn = eh && (eh.sanitizeAssessmentStudentHtml || eh._alloSanitizeAssessmentStudentHtml);
-            if (_imsHideTeacher && typeof DOMParser !== 'undefined') {
+            if (_imsHideTeacher) {
+                if (typeof DOMParser === 'undefined') {
+                    const err = new Error('Could not safely remove teacher-only sections from IMS export (DOMParser unavailable).');
+                    err._alloTeacherStripFailed = true;
+                    throw err;
+                }
                 try {
                     const doc = new DOMParser().parseFromString(out, 'text/html');
                     let domMutated = false;
@@ -2501,10 +2752,15 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         sec.remove();
                         domMutated = true;
                     });
-                    doc.querySelectorAll('.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key],[data-teacher-only],.teacher-only,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback').forEach((n) => {
+                    doc.querySelectorAll('.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key],[data-teacher-only],.teacher-only,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback').forEach((n) => {
                         n.remove();
                         domMutated = true;
                     });
+                    if (assessmentMode) {
+                        _IMS_ANSWER_KEY_ATTRS.forEach((attr) => {
+                            doc.querySelectorAll('[' + attr + ']').forEach((node) => { node.removeAttribute(attr); domMutated = true; });
+                        });
+                    }
                     if (assessmentMode && typeof sanFn !== 'function') {
                         doc.querySelectorAll('.quiz-results,.alloflow-score-bar,[data-allo-self-check-btn],.quiz-check-btn,.alloflow-cs-check-btn,.alloflow-cloze-check-btn,.alloflow-venn-check-btn,.alloflow-venn-check-button,.alloflow-match-check-btn,.alloflow-tl-check-btn,.alloflow-quiz-glyph').forEach((n) => {
                             n.remove();
@@ -2532,27 +2788,46 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             out = doc.body.innerHTML;
                         }
                     }
-                } catch (_) {}
+                } catch (stripErr) {
+                    const failErr = new Error('Could not safely remove teacher-only content from IMS export: ' + (stripErr && stripErr.message ? stripErr.message : 'stripping failed'));
+                    failErr._alloTeacherStripFailed = true;
+                    throw failErr;
+                }
             }
             if (assessmentMode) {
-                if (typeof sanFn === 'function') {
-                    out = sanFn(out);
-                } else {
-                    out = out
-                        .replace(/ data-correct="[^"]*"/g, ' data-correct=""')
-                        .replace(/ data-fill-answers="[^"]*"/g, '')
-                        .replace(/ data-(?:correct-multi|sequence-key|relation-key|answer-evidence-key|numeric-key|cloze-answer|matching-key|ordering-key|expected-letter|answer-zone|correct-label|term-index|def-letter)="[^"]*"/g, '')
-                        .replace(/(<div[^>]*class="alloflow-cs-strip"[^>]*?) data-category-id="[^"]*"/g, '$1 data-category-id=""')
-                        .replace(/(<div[^>]*class="alloflow-tl-strip"[^>]*?) data-original-index="[^"]*"/g, '$1 data-original-index=""');
-                    if (/<\/head>/i.test(out) && !/id="alloflow-assessment-export-safety"/i.test(out)) {
-                        out = out.replace(/<\/head>/i, '<style id="alloflow-assessment-export-safety">.quiz-check-btn,.alloflow-cs-check-btn,.alloflow-cloze-check-btn,.alloflow-venn-check-btn,.alloflow-venn-check-button,.alloflow-match-check-btn,.alloflow-tl-check-btn,[data-allo-self-check-btn]{display:none !important}</style></head>');
+                try {
+                    if (typeof sanFn === 'function') {
+                        out = sanFn(out);
+                    } else {
+                        out = out
+                            .replace(/ data-correct="[^"]*"/g, ' data-correct=""')
+                            .replace(/ data-fill-answers="[^"]*"/g, '')
+                            .replace(/ data-(?:correct-multi|sequence-key|relation-key|answer-evidence-key|numeric-key|cloze-answer|matching-key|ordering-key|expected-letter|answer-zone|correct-label|term-index|def-letter)="[^"]*"/g, '')
+                            .replace(/(<div[^>]*class="alloflow-cs-strip"[^>]*?) data-category-id="[^"]*"/g, '$1 data-category-id=""')
+                            .replace(/(<div[^>]*class="alloflow-tl-strip"[^>]*?) data-original-index="[^"]*"/g, '$1 data-original-index=""');
+                        if (/<\/head>/i.test(out) && !/id="alloflow-assessment-export-safety"/i.test(out)) {
+                            out = out.replace(/<\/head>/i, '<style id="alloflow-assessment-export-safety">.quiz-check-btn,.alloflow-cs-check-btn,.alloflow-cloze-check-btn,.alloflow-venn-check-btn,.alloflow-venn-check-button,.alloflow-match-check-btn,.alloflow-tl-check-btn,[data-allo-self-check-btn]{display:none !important}</style></head>');
+                        }
                     }
+                } catch (assessErr) {
+                    const failErr = new Error('Could not safely sanitize assessment answers for IMS export: ' + (assessErr && assessErr.message ? assessErr.message : 'sanitization failed'));
+                    failErr._alloTeacherStripFailed = true;
+                    throw failErr;
                 }
             }
             return out;
         };
         const sourceHistory = _rawImsHistory;
-        const liveHtml = typeof options.liveHtml === 'string' ? _stripTeacherForIms(options.liveHtml.trim(), _imsIsAssessment) : '';
+        let liveHtml = '';
+        if (typeof options.liveHtml === 'string') {
+            try {
+                liveHtml = _stripTeacherForIms(options.liveHtml.trim(), _imsIsAssessment);
+            } catch (stripErr) {
+                warnLog('IMS student key-strip aborted export', stripErr);
+                addToast(stripErr && stripErr.message ? stripErr.message : 'IMS export stopped: could not verify teacher answer keys were removed.', 'error');
+                return false;
+            }
+        }
         const liveTitle = String(options.liveTitle || sourceTopic || t('export.ims_resource_pack') || 'AlloFlow Document').trim();
         if (sourceHistory.length === 0 && !liveHtml) {
             addToast(t('export_status.no_content'), "error");
@@ -2583,6 +2858,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 }, extra || {});
             }
         };
+        let _imsStripAbortError = null;
         if (liveHtml) {
             packagedEntries.push({
                 item: { id: 'builder-live-document', type: 'builder-document', title: liveTitle },
@@ -2596,6 +2872,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 completeDocument: true,
             });
         } else sourceHistory.forEach((item, originalIndex) => {
+            if (_imsStripAbortError) return;
             try {
                 const profile = getInteractiveObjectProfileFor(item);
                 if (!profile.canExportIms) {
@@ -2609,7 +2886,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 const _imsItemCfg = _imsWantTeacherKey
                     ? Object.assign({}, _imsBaseCfg, { includeTeacherKey: true, audience: 'teacher' })
                     : Object.assign({}, _imsBaseCfg, { annotations: [], includeTeacherKey: false, audience: 'student' });
-                const rawImsItemHtml = generateResourceHTML(item, false, studentResponses, _imsItemCfg);
+                const rawImsItemHtml = generateResourceHTML(item, _imsWantTeacherKey, studentResponses, _imsItemCfg);
                 const html = _stripTeacherForIms(rawImsItemHtml, _imsIsAssessment);
                 if (html && String(html).trim() !== '') {
                     packagedEntries.push({ item, html, profile, originalIndex });
@@ -2620,6 +2897,10 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     }));
                 }
             } catch (err) {
+                if (err && err._alloTeacherStripFailed) {
+                    _imsStripAbortError = err;
+                    return;
+                }
                 warnLog('IMS resource render failed', err);
                 skippedEntries.push(safeManifestItem(item, {
                     originalIndex,
@@ -2628,6 +2909,11 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 }));
             }
         });
+        if (_imsStripAbortError) {
+            warnLog('IMS student key-strip aborted export', _imsStripAbortError);
+            addToast(_imsStripAbortError.message || 'IMS export stopped: could not verify teacher answer keys were removed.', 'error');
+            return false;
+        }
         if (!packagedEntries.length) {
             addToast(_alloW2T("export.ui.no_ims_compatible_resources_are_ready", "No IMS-compatible resources are ready to package yet."), 'error');
             return false;
@@ -2658,6 +2944,11 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     });
                 }
             } catch (err) {
+                if (err && err._alloTeacherStripFailed) {
+                    warnLog('IMS full-page key-strip aborted export', err);
+                    addToast(err.message || 'IMS export stopped: could not verify teacher answer keys were removed.', 'error');
+                    return false;
+                }
                 warnLog('IMS full-page render failed; packaging separate resources', err);
             }
         }
@@ -2826,9 +3117,10 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             'udl-advice': 'includeUdlAdvice', 'directions': 'includeDirections', 'dbq': 'includeDbq',
             'lesson-plan': 'includeLessonPlan', 'anchor-chart': 'includeAnchorChart', 'gemini-bridge': 'includeGeminiBridge',
             'memory-aid': 'includeMemoryAid', 'applied-challenge': 'includeAppliedChallenge',
-            'note-taking': 'includeNoteTaking', 'faq': 'includeFaq', 'study-guide': 'includeStudyGuide',
+            'note-taking': 'includeNoteTaking', 'guided-notes': 'includeNoteTaking', 'faq': 'includeFaq', 'study-guide': 'includeStudyGuide',
             'word-wall': 'includeWordWall', 'fluency-record': 'includeFluencyRecord',
             'alignment-report': 'includeAlignmentReport', 'brainstorm': 'includeBrainstorm', 'image': 'includeImage',
+            'word-sounds': 'includeWordSounds', 'word_sounds': 'includeWordSounds',
         };
         const _slideContract = typeof window !== 'undefined' ? window.AlloModules?.InstructionalContext : null;
         const _slideKeyFor = (it) => (_slideContract?.isSupportedOriginal?.(it) ? 'includeOriginalReading' : _SLIDE_TYPE_TO_KEY[it?.type]);
@@ -2875,22 +3167,36 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             || explicitSlideTeacherKey === false
         ) ? 'student' : 'teacher';
         const showSlideAnswerKey = slideAudience !== 'student' && !isAssessmentSlides && explicitSlideTeacherKey !== false;
-        const _teacherOnlySlides = new Set(['alignment-report', 'lesson-plan', 'udl-advice', 'analysis', 'gemini-bridge']);
+        const _teacherOnlySlides = new Set([
+            'lesson-plan', 'udl-advice', 'brainstorm', 'alignment-report', 'analysis',
+            'video-ref', 'persona-transcript', 'persona-reflection', 'persona-summary',
+            'persona-session', 'persona-session-read-aloud', 'gemini-bridge', 'fluency-record',
+        ]);
+        const _slideIsStudentGuide = (it) => !!(it && it.type === 'lesson-plan' && ['study', 'family'].includes(it.config && it.config.generationInputs && it.config.generationInputs.mode));
+        const _isTeacherOnlySlideItem = (it) => !!(it && ((it.data && it.data.submissionCopy) || (_teacherOnlySlides.has(it.type) && !_slideIsStudentGuide(it))));
         const _slideCandidates = _readingSourcePairsForExport(_rawHistory).filter((it) => !_slideToggleOff(it));
-        const history = _slideCandidates.filter((it) => showSlideAnswerKey || !_teacherOnlySlides.has(it?.type));
+        const history = _slideCandidates.filter((it) => showSlideAnswerKey || !_isTeacherOnlySlideItem(it));
         // Named in a notice after the export so a student deck never drops them silently.
-        const _teacherOnlyLeftOut = isAssessmentSlides ? [] : _slideCandidates.filter((it) => !showSlideAnswerKey && _teacherOnlySlides.has(it?.type));
+        const _teacherOnlyLeftOut = isAssessmentSlides ? [] : _slideCandidates.filter((it) => !showSlideAnswerKey && _isTeacherOnlySlideItem(it));
         if (Object.prototype.hasOwnProperty.call(options, 'liveHtml')) {
             try {
                 if (typeof options.liveHtml !== 'string' || !options.liveHtml.trim()) throw new Error('The editable preview is not ready.');
                 let liveSlideHtml = options.liveHtml;
-                if (!showSlideAnswerKey && typeof DOMParser !== 'undefined') {
+                if (!showSlideAnswerKey) {
+                    if (typeof DOMParser === 'undefined') {
+                        throw new Error('Slides export stopped: could not verify teacher answer keys were removed.');
+                    }
                     try {
                         const sdoc = new DOMParser().parseFromString(liveSlideHtml, 'text/html');
-                        sdoc.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key]').forEach((n) => n.remove());
+                        sdoc.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-quiz-check-btn,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key]').forEach((n) => n.remove());
+                        ['data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
+                            sdoc.querySelectorAll('[' + attr + ']').forEach((node) => node.removeAttribute(attr));
+                        });
                         if (/<html[\s>]/i.test(liveSlideHtml) && sdoc.documentElement) liveSlideHtml = (/^\s*<!DOCTYPE/i.test(liveSlideHtml) ? '<!DOCTYPE html>\n' : '') + sdoc.documentElement.outerHTML;
                         else if (sdoc.body) liveSlideHtml = sdoc.body.innerHTML;
-                    } catch (_) {}
+                    } catch (slideStripErr) {
+                        throw new Error('Slides export stopped: could not safely remove teacher answer keys (' + (slideStripErr && slideStripErr.message ? slideStripErr.message : 'stripping failed') + ').');
+                    }
                 }
                 const eh = typeof window !== 'undefined' && window.AlloModules?.ExportHandlers;
                 const sanFn = eh && (eh.sanitizeAssessmentStudentHtml || eh._alloSanitizeAssessmentStudentHtml);
@@ -2901,7 +3207,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     api = window.AlloModules?.AccessibleOfficeExport;
                 }
                 if (!api?.build) throw new Error('The document slide exporter is still loading. Please try again.');
-                const result = await api.build({ html: liveSlideHtml, title: options.liveTitle || sourceTopic, format: 'pptx' });
+                const result = await api.build({ html: liveSlideHtml, title: options.liveTitle || sourceTopic, format: 'pptx', includeTeacherOnly: showSlideAnswerKey });
                 if (!result?.blob) throw new Error('The slide export did not produce a file.');
                 const url = URL.createObjectURL(result.blob), anchor = document.createElement('a');
                 try { anchor.href = url; anchor.download = result.fileName; document.body.appendChild(anchor); anchor.click(); }
@@ -2957,6 +3263,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const _pptxContentLangName = options.language || exportConfig?.language || (history.find(h => h && typeof h.language === 'string' && h.language && h.language !== 'English')?.language) || '';
             const _pptxContentLang = (_pptxContentLangName && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function') ? window.languageToTTSCode(_pptxContentLangName) : '';
             pptx.lang = _pptxContentLang || (document.documentElement && document.documentElement.lang) || 'en';
+            const _pptxIsRtl = /^(?:ar|he|iw|fa|ur|ps|sd|ug|yi|ckb|dv|syr)(?:[-_]|$)/i.test(String(pptx.lang || ''))
+                || /^(?:arabic|hebrew|persian|farsi|urdu|pashto|sindhi|uyghur|yiddish|kurdish.*sorani|dhivehi|syriac)$/i.test(String(_pptxContentLangName || ''));
+            if (_pptxIsRtl) pptx.rtlMode = true;
             const addA11yNotes = (slide, title, content) => { try { slide.addNotes(title + (content ? ': ' + content.substring(0, 500) : '')); } catch(e) {} };
             const addSlideTitle = (slide, text) => slide.addText(text, { placeholder: 'slideTitle' });
             const titleSlide = pptx.addSlide({ masterName: "MASTER_TITLE" });
@@ -2975,17 +3284,30 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             };
             const resourceText = (value, seen) => {
                 if (value == null) return '';
-                if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value);
+                if (typeof value === 'string') {
+                    if (/^data:(?:image|audio|video)\//i.test(value.trim())) return '';
+                    return value;
+                }
+                if (typeof value === 'number' || typeof value === 'boolean') return String(value);
                 if (typeof value !== 'object') return '';
                 seen = seen || new Set(); if (seen.has(value)) return ''; seen.add(value);
-                const parts = Array.isArray(value) ? value.map((v) => resourceText(v, seen)) : Object.keys(value).filter((k) => !/^(id|color|imageUrl|url)$/i.test(k)).map((k) => resourceText(value[k], seen));
+                const parts = Array.isArray(value)
+                    ? value.map((v) => resourceText(v, seen))
+                    : Object.keys(value).filter((k) => !/^(id|color|imageUrl|url|coverImage|derivatives|audio|audioRecording|_ttsAssets|ttsAssets|imageData|base64|karaokeAudio)$/i.test(k)).map((k) => resourceText(value[k], seen));
                 return parts.filter(Boolean).join('\n');
             };
             // Every history item either gets slides or is NAMED in the closing
             // toast. Before 2026-09-02 anything outside the handled types was
             // dropped silently while the toast still said "PowerPoint downloaded!".
             const skipped = [];
-            const SKIPPED_TYPES = new Set(['persona', 'adventure', 'gemini-bridge', 'word-sounds', 'storyforge-config', 'storyforge-submission', 'stem-assessment', 'fluency-record']);
+            const SKIPPED_TYPES = new Set([
+                'persona', 'persona-reflection', 'persona-summary', 'adventure', 'gemini-bridge', 'word-sounds', 'word_sounds',
+                'storyforge-config', 'storyforge-submission', 'poettree-config', 'poettree-submission',
+                'litlab-config', 'litlab-submission', 'lingua-config', 'lingua-submission',
+                'math-fluency-probe', 'math-fluency-maze', 'explore-challenge', 'stem-assessment',
+                'fluency-record', 'video-ref', 'video-transcript', 'readingBook', 'readingSet',
+                'manipulative-resource', 'aac-board', 'socratic-checkin',
+            ]);
             const _exportHandlers = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.ExportHandlers) || null;
             const _summarizeResource = _exportHandlers && typeof _exportHandlers.summarizeResourceText === 'function' ? _exportHandlers.summarizeResourceText : null;
             const _memoryAidRules = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.MemoryAid && window.AlloModules.MemoryAid.exportRules) || null;
@@ -3057,16 +3379,40 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const supports = readingContract.validateReadingSupports(item, item.readingSupports);
                     if (supports.annotations.length) addTextSlides('Word help: ' + itemTitle, supports.annotations.map(annotation => annotation.quote + ': ' + annotation.text).join('\n\n'));
                 } else if (type === 'simplified') {
-                    const rawTextData = typeof item.data === 'string' ? item.data : '';
+                    const _rawSlideStr = typeof item.data === 'string' ? item.data : '';
+                    const _slideFilterReading = (txt) => {
+                        if (typeof txt !== 'string') return txt;
+                        let out = txt.replace(/\r?\n---\s*ENGLISH TRANSLATION\s*---\r?\n[\s\S]*$/i, '');
+                        if (!showSlideAnswerKey) {
+                            const srcs = (typeof window !== 'undefined') && (window.AlloModules?.StudentSources || window.AlloModules?.TextPipelineHelpers?.studentSources);
+                            out = typeof srcs?.publicText === 'function'
+                                ? srcs.publicText(out, item.studentSources)
+                                : out.replace(/\n*^#{1,6}[ \t]+(?:Your Document References|Research Review)[ \t]*:?[ \t]*[\s\S]*$/mi, '').trim();
+                            out = out.replace(/\[\[([^\]]+)\]\]/g, '________').replace(/\{\{([^}]+)\}\}/g, '________');
+                        }
+                        return out;
+                    };
+                    const rawTextData = _slideFilterReading(_rawSlideStr);
                     const textData = rawTextData.replace(/\[\[CHART:\s*(\{[\s\S]*?\})\s*\]\]/gi, (_, jsonBody) => {
                         try {
                             const spec = JSON.parse(jsonBody);
-                            const pts = Array.isArray(spec.points || spec.data || spec.values) ? (spec.points || spec.data || spec.values) : [];
                             const unit = spec.unit ? String(spec.unit) : '';
-                            const summary = pts.map((p) => {
-                                if (p && typeof p === 'object') return String(p.label ?? p.name ?? p.x ?? '') + ': ' + String(p.value ?? p.y ?? '') + unit;
-                                return String(p ?? '');
-                            }).filter(Boolean).join(', ');
+                            let summary = '';
+                            if (Array.isArray(spec.labels) && Array.isArray(spec.series) && spec.series.length) {
+                                summary = spec.series.map((sr) => {
+                                    const sName = sr && sr.name ? String(sr.name) + ' (' : '';
+                                    const sVals = (Array.isArray(sr && sr.values) ? sr.values : []).map((v, i) => (spec.labels[i] != null ? spec.labels[i] + ': ' : '') + v + unit).join(', ');
+                                    return sName ? (sName + sVals + ')') : sVals;
+                                }).filter(Boolean).join(' | ');
+                            } else if (Array.isArray(spec.labels) && Array.isArray(spec.values)) {
+                                summary = spec.labels.map((lb, i) => String(lb) + ': ' + String(spec.values[i] ?? '') + unit).join(', ');
+                            } else {
+                                const pts = Array.isArray(spec.points || spec.data || spec.values) ? (spec.points || spec.data || spec.values) : [];
+                                summary = pts.map((p) => {
+                                    if (p && typeof p === 'object') return String(p.label ?? p.name ?? p.x ?? '') + ': ' + String(p.value ?? p.y ?? '') + unit;
+                                    return String(p ?? '');
+                                }).filter(Boolean).join(', ');
+                            }
                             return (spec.title ? String(spec.title) + ': ' : 'Chart: ') + (summary || '');
                         } catch (_) {
                             return '';
@@ -3081,11 +3427,12 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         const rawText = para.replace(/\[(.*?)\]\(.*?\)/g, '$1').replace(/\*\*/g, '').replace(/\*/g, '');
                         if (currentSlideLen + rawText.length > MAX_SLIDE_CHARS && currentSlideObjects.length > 0) {
                             const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
-                            addA11yNotes(slide, itemTitle, rawText.substring(0, 300));
+                            const slideNotesText = currentSlideObjects.map((o) => (o && o.text) || '').join('').trim();
+                            addA11yNotes(slide, itemTitle, slideNotesText.substring(0, 300));
                             addSlideTitle(slide, itemTitle);
                             slide.addText(currentSlideObjects, {
                                 x: 0.5, y: 1.0, w: 9, h: 4.0,
-                                fontSize: 14, color: darkText, valign: 'top', align: 'left',
+                                fontSize: 14, color: darkText, valign: 'top', align: _pptxIsRtl ? 'right' : 'left',
                                 lineSpacing: 18, fit: 'shrink', margin: 0.05
                             });
                             currentSlideObjects = [];
@@ -3099,10 +3446,15 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         parts.forEach(part => {
                             const linkMatch = part.match(/^\[(.*?)\]\((.*?)\)$/);
                             if (linkMatch) {
-                                currentSlideObjects.push({
-                                    text: linkMatch[1],
-                                    options: { hyperlink: { url: linkMatch[2] }, color: "3B82F6" }
-                                });
+                                const safeSlideUrl = /^(?:https?:\/\/|mailto:)/i.test(String(linkMatch[2] || '').trim()) ? String(linkMatch[2]).trim() : '';
+                                if (safeSlideUrl) {
+                                    currentSlideObjects.push({
+                                        text: linkMatch[1],
+                                        options: { hyperlink: { url: safeSlideUrl }, color: "3B82F6" }
+                                    });
+                                } else {
+                                    currentSlideObjects.push({ text: linkMatch[1] });
+                                }
                             } else if (part) {
                                 currentSlideObjects.push({
                                     text: part.replace(/\*\*/g, '').replace(/\*/g, '')
@@ -3113,12 +3465,13 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     });
                     if (currentSlideObjects.length > 0) {
                         const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
-                        addA11yNotes(slide, itemTitle, textData.substring(0, 300));
+                        const finalNotesText = currentSlideObjects.map((o) => (o && o.text) || '').join('').trim();
+                        addA11yNotes(slide, itemTitle, finalNotesText.substring(0, 300));
                         addSlideTitle(slide, itemTitle);
                         slide.addText(currentSlideObjects, {
                             x: 0.5, y: 1.0, w: 9, h: 4.0,
-                            fontSize: 14, color: darkText, valign: 'top', align: 'left',
-                            lineSpacing: 18
+                            fontSize: 14, color: darkText, valign: 'top', align: _pptxIsRtl ? 'right' : 'left',
+                            lineSpacing: 18, fit: 'shrink', margin: 0.05
                         });
                     }
                 } else if (type === 'glossary') {
@@ -3128,6 +3481,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             : (Array.isArray(item.data?.items) ? item.data.items
                                 : (Array.isArray(item.data?.entries) ? item.data.entries : [])));
                     const entries = rawEntries.filter((entry) => entry && entry.isSelected !== false && entry.selected !== false);
+                    const hideSlideGlossDefs = !showSlideAnswerKey && (isAssessmentSlides || Boolean(item.data && !Array.isArray(item.data) && item.data.interactive && item.data.interactive.armed === true));
                     const glossaryRows = entries.map((entry) => {
                         const values = entry.translations;
                         const languages = values && typeof values === 'object' && !Array.isArray(values) ? Object.keys(values) : [];
@@ -3138,15 +3492,27 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         const labels = new Map();
                         translations.forEach(({ label }) => labels.set(label, (labels.get(label) || 0) + 1));
                         const cleanTerm = _glossaryPlainText(entry.term || entry.word || '').trim();
+                        const cleanPos = _glossaryPlainText(entry.pos || entry.partOfSpeech || '').trim();
+                        const cleanTier = _glossaryPlainText(entry.tier || '').trim();
+                        const sylParts = Array.isArray(entry.syllables) ? entry.syllables.map(p => _glossaryPlainText(typeof p === 'object' ? (p?.syllable || p?.text || '') : p).trim()).filter(Boolean) : [];
+                        const cleanPhon = _glossaryPlainText(entry.phoneticSpelling || '').trim();
+                        const cleanIpa = _glossaryPlainText(entry.ipa || '').trim();
+                        const termMeta = [cleanPos, cleanTier, sylParts.length ? sylParts.join('·') : '', cleanPhon ? '/' + cleanPhon.replace(/^\/+|\/+$/g, '') + '/' : '', cleanIpa].filter(Boolean).join(' · ');
+                        const termDisplay = termMeta ? `${cleanTerm}\n${termMeta}` : cleanTerm;
                         const cleanDef = _glossaryPlainText(entry.def || entry.definition || entry.meaning || '').trim();
-                        const cleanExample = _glossaryPlainText(entry.example || entry.contextSentence || '').trim();
-                        const defWithExample = cleanExample
-                            ? `${cleanDef}\n${(t('glossary.example_label') && t('glossary.example_label') !== 'glossary.example_label' ? t('glossary.example_label') : 'Example')}: ${cleanExample}`
-                            : cleanDef;
+                        const cleanExample = _glossaryPlainText(entry.example || entry.exampleSentence || entry.sentence || '').trim();
+                        const cleanContext = _glossaryPlainText(entry.contextSentence || '').trim();
+                        const cleanEtym = _glossaryPlainText(entry.etymology || (entry.etymologyByLang && typeof entry.etymologyByLang === 'object' ? Object.values(entry.etymologyByLang).find(v => typeof v === 'string' && v.trim()) : '') || '').trim();
+                        const rootList = Array.isArray(entry.roots) ? entry.roots.filter(r => r && r.root).map(r => `${_glossaryPlainText(r.root).trim()}${r.meaning ? ' = ' + _glossaryPlainText(r.meaning).trim() : ''}`).join(', ') : '';
+                        const defLines = [cleanDef];
+                        if (cleanExample) defLines.push(`${(t('glossary.example_label') && t('glossary.example_label') !== 'glossary.example_label' ? t('glossary.example_label') : 'Example')}: ${cleanExample}`);
+                        if (cleanContext && cleanContext.toLowerCase() !== cleanExample.toLowerCase()) defLines.push(`${(t('glossary.context_sentence_label') && t('glossary.context_sentence_label') !== 'glossary.context_sentence_label' ? t('glossary.context_sentence_label') : 'In the text:')} ${cleanContext}`);
+                        if (cleanEtym || rootList) defLines.push(`${(t('glossary.etymology_label') && t('glossary.etymology_label') !== 'glossary.etymology_label' ? t('glossary.etymology_label') : 'Word roots')}: ${[cleanEtym, rootList].filter(Boolean).join(' · ')}`);
+                        const defWithExample = hideSlideGlossDefs ? '________' : defLines.filter(Boolean).join('\n');
                         return {
-                            term: cleanTerm,
+                            term: termDisplay,
                             definition: defWithExample,
-                            translations: translations.map(({ language, label, text }) => (label ? label + (labels.get(label) > 1 ? ' (' + language + ')' : '') + ': ' : '') + text).join('\n')
+                            translations: hideSlideGlossDefs ? '' : translations.map(({ language, label, text }) => (label ? label + (labels.get(label) > 1 ? ' (' + language + ')' : '') + ': ' : '') + text).join('\n')
                         };
                     });
                     const hasTrans = glossaryRows.some((entry) => !!entry.translations);
@@ -3227,6 +3593,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             return [_exportQuizPlain(ansVal), evVal ? 'Evidence: ' + _exportQuizPlain(evVal) : ''].filter(Boolean).join(' | ');
                         }
                         if (qt === 'relation-mismatch') return Number.isInteger(q.wrongPairIndex) ? `Pair #${q.wrongPairIndex + 1}` + (q.correctPartnerForWrong ? ` -> ${_exportQuizPlain(q.correctPartnerForWrong)}` : '') : _exportQuizPlain(q.correctAnswer || '');
+                        if (qt === 'likert' || qt === 'opinion-mcq') return 'Opinion / reflection item (no single right answer)';
                         return _exportQuizPlain(q.expectedAnswer || q.sampleAnswer || q.correctAnswer || q.rubric || 'Teacher-reviewed response');
                     };
                     questions.forEach((q, i) => {
@@ -3234,9 +3601,11 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         const qt = _normExportQuizType(q.type);
                         const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
                         addSlideTitle(slide, t('export.slides_question_title', { number: i + 1 }));
-                        slide.addText(_pptxQuizRuns(q.question, { fontSize: 18, bold: true, color: darkText }, themeColor), {
+                        const qPas = _exportQuizPlain(q.passage || q.stimulus || '');
+                        const qStemCombined = qPas ? (qPas.slice(0, 220) + '\n\n' + String(q.question || '')) : q.question;
+                        slide.addText(_pptxQuizRuns(qStemCombined, { fontSize: qPas ? 15 : 18, bold: true, color: darkText }, themeColor), {
                             x: 0.5, y: 1.0, w: 9, h: 1.2,
-                            fontSize: 18, color: darkText, valign: 'top', fit: 'shrink', margin: 0.04,
+                            fontSize: qPas ? 15 : 18, color: darkText, valign: 'top', fit: 'shrink', margin: 0.04,
                         });
                         const _pptxKeepMdOpt = (v) => {
                             const raw = String(v == null ? '' : v).trim();
@@ -3245,7 +3614,11 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         const evList = qt === 'answer-evidence' ? _cleanExportChoiceOptions(q, q.evidenceOptions, _exportQuizPlain).options : [];
                         const optionCards = qt === 'answer-evidence'
                             ? _cleanExportChoiceOptions(q, q.answerOptions, _pptxKeepMdOpt).options
-                            : ((qt === 'mcq' || qt === 'multi-select') ? _cleanExportChoiceOptions(q, q.options, _pptxKeepMdOpt).options : []);
+                            : ((qt === 'mcq' || qt === 'multi-select' || qt === 'opinion-mcq')
+                                ? _cleanExportChoiceOptions(q, q.options, _pptxKeepMdOpt).options
+                                : (qt === 'likert'
+                                    ? _cleanExportChoiceOptions(q, (Array.isArray(q.scale) && q.scale.length ? q.scale : (Array.isArray(q.options) && q.options.length ? q.options : ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree'])), _pptxKeepMdOpt).options
+                                    : []));
                         if (optionCards.length > 0) {
                             const availH = evList.length ? 2.15 : 2.75;
                             const step = (optionCards.length > 4 || evList.length) ? Math.min(0.65, availH / optionCards.length) : 0.7;
@@ -3371,23 +3744,39 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     }
                 } else if (type === 'image') {
                     const imgData = item.data && typeof item.data === 'object' ? item.data : null;
-                    const planPanels = imgData && imgData.visualPlan && Array.isArray(imgData.visualPlan.panels)
-                        ? imgData.visualPlan.panels.filter((p) => p && p.imageUrl)
+                    const annos = imgData && imgData.annotations && typeof imgData.annotations === 'object' ? imgData.annotations : {};
+                    const imgOv = annos.imageOverrides && typeof annos.imageOverrides === 'object' ? annos.imageOverrides : {};
+                    const capOv = annos.captionOverrides && typeof annos.captionOverrides === 'object' ? annos.captionOverrides : {};
+                    const _pptxImageSrcOpt = (rawSrc) => {
+                        const s = String(rawSrc || '').trim();
+                        if (/^https:\/\//i.test(s)) return { path: s };
+                        return { data: s };
+                    };
+                    const rawPlanPanels = imgData && imgData.visualPlan && Array.isArray(imgData.visualPlan.panels)
+                        ? imgData.visualPlan.panels
                         : [];
+                    const orderedPanels = rawPlanPanels.length && Array.isArray(annos.panelOrder) && annos.panelOrder.length === rawPlanPanels.length
+                        ? annos.panelOrder.map((origIdx) => rawPlanPanels[origIdx] ? Object.assign({ _origIdx: origIdx }, rawPlanPanels[origIdx]) : null).filter(Boolean)
+                        : rawPlanPanels.map((p, idx) => (p ? Object.assign({ _origIdx: idx }, p) : null)).filter(Boolean);
+                    const planPanels = orderedPanels.filter((p) => {
+                        const pKey = p.id || String(p._origIdx);
+                        return !!(imgOv[pKey] || imgOv[p._origIdx] || p.imageUrl);
+                    });
                     if (planPanels.length > 0) {
                         planPanels.forEach((panel, pIdx) => {
                             const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
                             const slideHeading = planPanels.length > 1 ? `${itemTitle} (${pIdx + 1}/${planPanels.length})` : itemTitle;
                             addSlideTitle(slide, slideHeading);
-                            const pptAlt = panel.decorative ? '' : (panel.alt || panel.altText || imgData.altText || imgData.alt || imgData.description || item.title || 'Visual support image');
-                            slide.addImage({
-                                data: panel.imageUrl,
+                            const pKey = panel.id || String(panel._origIdx);
+                            const pSrc = imgOv[pKey] || imgOv[panel._origIdx] || panel.imageUrl;
+                            const visibleCaption = capOv[pKey] || capOv[panel._origIdx] || panel.caption || (pIdx === 0 ? (imgData.caption || '') : '');
+                            const pptAlt = panel.decorative ? '' : (panel.alt || panel.altText || visibleCaption || imgData.altText || imgData.alt || imgData.description || item.title || 'Visual support image');
+                            slide.addImage(Object.assign(_pptxImageSrcOpt(pSrc), {
                                 x: 'center', y: 1.0,
                                 w: 8, h: 3.5,
                                 sizing: { type: 'contain', w: 9, h: 3.5 },
                                 altText: pptAlt
-                            });
-                            const visibleCaption = panel.caption || (pIdx === 0 ? (imgData.caption || '') : '');
+                            }));
                             if (visibleCaption) {
                                 slide.addText(visibleCaption, {
                                     x: 0.5, y: 4.6, w: 9, h: 0.6,
@@ -3400,13 +3789,12 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
                         addSlideTitle(slide, itemTitle);
                         const pptAlt = imgData.decorative ? '' : (imgData.altText || imgData.alt || imgData.description || item.title || 'Visual support image');
-                        slide.addImage({
-                            data: imgData.imageUrl,
+                        slide.addImage(Object.assign(_pptxImageSrcOpt(imgData.imageUrl), {
                             x: 'center', y: 1.0,
                             w: 8, h: 3.5,
                             sizing: { type: 'contain', w: 9, h: 3.5 },
                             altText: pptAlt
-                        });
+                        }));
                         if (imgData.caption) {
                             slide.addText(imgData.caption, {
                                 x: 0.5, y: 4.6, w: 9, h: 0.6,
@@ -3601,12 +3989,16 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         });
                     }
                 } else if (type === 'timeline') {
-                    const timelineItems = Array.isArray(item.data)
+                    const rawTimelineItems = Array.isArray(item.data)
                         ? item.data
                         : (Array.isArray(item.data && item.data.items)
                             ? item.data.items
                             : (Array.isArray(item.data && item.data.events) ? item.data.events : []));
-                    if (!timelineItems.length) { skipped.push(itemTitle); return; }
+                    if (!rawTimelineItems.length) { skipped.push(itemTitle); return; }
+                    const _maskTimelineSlide = isAssessmentSlides && !showSlideAnswerKey;
+                    const timelineItems = _maskTimelineSlide
+                        ? _detShuffleList(rawTimelineItems, `${item.id || 'tl'}:assess`, (e) => (e && (e.event || e.title || e.description)) || '')
+                        : rawTimelineItems;
                     const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
                     addSlideTitle(slide, itemTitle);
                     addA11yNotes(slide, itemTitle, 'Timeline with ' + timelineItems.length + ' events');
@@ -3622,7 +4014,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             const yBase = 1.0 + (idx * 0.8);
                             currentSlide.addShape(pptx.ShapeType.line, { x: 1.0, y: yBase, w: 0, h: 0.8, line: { color: "CBD5E1", width: 2 } });
                             currentSlide.addShape(pptx.ShapeType.ellipse, { x: 0.9, y: yBase, w: 0.2, h: 0.2, fill: { color: themeColor } });
-                            currentSlide.addText(clip((tItem && tItem.date) || '', 80), {
+                            currentSlide.addText(_maskTimelineSlide ? 'Date: ________' : clip((tItem && tItem.date) || '', 80), {
                                 x: 1.3, y: yBase - 0.1, w: 2.0, h: 0.4,
                                 fontSize: 12, bold: true, color: themeColor
                             });
@@ -3802,27 +4194,43 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         addA11yNotes(slide, itemTitle, (bank.length ? 'Word Bank: ' + bank.join(', ') : itemTitle));
                     }
                 } else if (type === 'faq') {
-                    const faqItems = Array.isArray(item.data)
+                    const rawFaqItems = Array.isArray(item.data)
                         ? item.data
                         : (Array.isArray(item.data?.faqs) ? item.data.faqs : (Array.isArray(item.data?.questions) ? item.data.questions : (Array.isArray(item.data?.items) ? item.data.items : null)));
+                    const faqItems = rawFaqItems ? rawFaqItems.filter((entry) => entry && (typeof entry === 'string' || (entry.isSelected !== false && entry.selected !== false))) : null;
+                    const hideFaqAnswers = isAssessmentSlides && !showSlideAnswerKey;
                     if (faqItems && faqItems.length) {
-                        const runs = [];
-                        faqItems.slice(0, 12).forEach((entry, fi) => {
-                            if (typeof entry === 'string') {
-                                runs.push(heading(`Q${fi + 1}. ${clip(entry, 300)}`));
-                                return;
+                        const FAQ_PER_SLIDE = 4;
+                        let emittedFaq = 0;
+                        for (let start = 0; start < faqItems.length; start += FAQ_PER_SLIDE) {
+                            const slice = faqItems.slice(start, start + FAQ_PER_SLIDE);
+                            const runs = [];
+                            slice.forEach((entry, offset) => {
+                                const fi = start + offset;
+                                if (typeof entry === 'string') {
+                                    runs.push(heading(`Q${fi + 1}. ${clip(entry, 300)}`));
+                                    return;
+                                }
+                                if (!entry || typeof entry !== 'object') return;
+                                const qTxt = clip(entry.question || entry.q || entry.prompt || '', 300);
+                                const aTxt = clip(entry.answer || entry.a || entry.response || '', 500);
+                                const evTxt = clip(entry.evidence || entry.quote || entry.sourceRef || '', 260);
+                                if (qTxt) runs.push(heading(`Q${fi + 1}. ${qTxt}`));
+                                if (!hideFaqAnswers && aTxt) {
+                                    runs.push(body(aTxt, 13));
+                                    if (evTxt) runs.push({ text: 'Evidence: ' + evTxt, options: { fontSize: 11.5, italic: true, color: "475569", breakLine: true, bullet: false } });
+                                } else if (qTxt && hideFaqAnswers) {
+                                    runs.push(body('Response: ________________________', 13));
+                                }
+                            });
+                            if (runs.length) {
+                                emittedFaq += 1;
+                                addRichSlide(itemTitle + (start > 0 ? ' (Cont.)' : ''), runs, runs.map((r) => r.text).join('\n'));
                             }
-                            if (!entry || typeof entry !== 'object') return;
-                            const qTxt = clip(entry.question || entry.q || entry.prompt || '', 300);
-                            const aTxt = clip(entry.answer || entry.a || entry.response || '', 500);
-                            if (qTxt) runs.push(heading(`Q${fi + 1}. ${qTxt}`));
-                            if (showSlideAnswerKey && aTxt) runs.push(body(aTxt, 13));
-                            else if (qTxt && !showSlideAnswerKey) runs.push(body('Response: ________________________', 13));
-                        });
-                        if (!runs.length) { skipped.push(itemTitle); return; }
-                        addRichSlide(itemTitle, runs, runs.map((r) => r.text).join('\n'));
-                    } else if (!showSlideAnswerKey) {
-                        addTextSlides(itemTitle, 'Frequently Asked Questions (Answers withheld in student / assessment copy).');
+                        }
+                        if (!emittedFaq) { skipped.push(itemTitle); return; }
+                    } else if (hideFaqAnswers) {
+                        addTextSlides(itemTitle, 'Frequently Asked Questions (Answers withheld in assessment copy).');
                     } else {
                         const text = resourceText(item.data).replace(/\n{3,}/g, '\n\n').trim();
                         addTextSlides(itemTitle, text || itemTitle);
@@ -3852,10 +4260,40 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         });
                         return out;
                     };
-                    const text = (type === 'brainstorm' && Array.isArray(item.data) && _describeActivity
-                        ? item.data.map(entry => (entry && (entry.kind === 'discussion' || entry.kind === 'jigsaw'))
-                            ? _describeActivity(entry, _activityLabels(), { audience: slideAudience })
-                            : resourceText(entry)).filter(Boolean).join('\n\n')
+                    const _bsSlideEntries = (type === 'brainstorm' && Array.isArray(item.data))
+                        ? (showSlideAnswerKey
+                            ? item.data
+                            : item.data.filter((entry) => entry && (entry.kind === 'discussion' || entry.kind === 'jigsaw')))
+                        : null;
+                    if (type === 'brainstorm' && Array.isArray(item.data) && (!_bsSlideEntries || !_bsSlideEntries.length)) {
+                        skipped.push(itemTitle);
+                        return;
+                    }
+                    const _scrubBrainstormEntry = (entry) => {
+                        if (!entry || typeof entry !== 'object' || showSlideAnswerKey) return entry;
+                        const clean = { ...entry };
+                        delete clean.facilitationNotes;
+                        delete clean.teacherNotes;
+                        delete clean.answerKey;
+                        delete clean.expectedAnswer;
+                        delete clean.sampleAnswer;
+                        if (Array.isArray(clean.accountabilityCheck)) {
+                            clean.accountabilityCheck = clean.accountabilityCheck.map((chk) => {
+                                if (!chk || typeof chk !== 'object') return chk;
+                                const copy = { ...chk };
+                                delete copy.answer;
+                                delete copy.expectedAnswer;
+                                delete copy.sampleAnswer;
+                                delete copy.rubric;
+                                return copy;
+                            });
+                        }
+                        return clean;
+                    };
+                    const text = (_bsSlideEntries
+                        ? _bsSlideEntries.map((entry) => (entry && (entry.kind === 'discussion' || entry.kind === 'jigsaw'))
+                            ? (_describeActivity ? _describeActivity(entry, _activityLabels(), { audience: slideAudience }) : resourceText(_scrubBrainstormEntry(entry)))
+                            : resourceText(_scrubBrainstormEntry(entry))).filter(Boolean).join('\n\n')
                         : resourceText(item.data)).replace(/\n{3,}/g, '\n\n').trim();
                     const chunks = chunkText(text || itemTitle, 760);
                     chunks.forEach((chunk, index) => {
@@ -3969,9 +4407,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             addRichSlide(itemTitle + ' \u00B7 ' + (si + 1) + '/' + sections.length, runs, noteParts.join(' | '));
                         });
                     }
-                } else if (type === 'note-taking' && item.data && typeof item.data === 'object') {
+                } else if ((type === 'note-taking' || type === 'guided-notes') && item.data && typeof item.data === 'object') {
                     const nt = item.data;
-                    const tt = String(nt.templateType || '').toLowerCase();
+                    const tt = String(nt.templateType || (type === 'guided-notes' ? 'guided-notes' : '')).toLowerCase();
                     const cues = Array.isArray(nt.cues) ? nt.cues : [];
                     const notes = Array.isArray(nt.notes) ? nt.notes : [];
                     if (tt === 'guided-notes' || Array.isArray(nt.blanks)) {
@@ -3981,7 +4419,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         const runs = [];
                         blanks.forEach((b, bi) => {
                             if (!b || typeof b !== 'object') return;
-                            const ans = showSlideAnswerKey ? clip(b.answer || b.expected || b.studentAnswer, 120) : clip(b.studentAnswer, 120);
+                            const ans = showSlideAnswerKey ? clip(b.answer || b.expected || b.studentAnswer, 120) : (isAssessmentSlides ? '' : clip(b.studentAnswer, 120));
                             const blankText = ans ? '[' + ans + ']' : '_____';
                             const before = clip(b.before || b.prefix, 220);
                             const after = clip(b.after || b.suffix, 220);
@@ -3989,7 +4427,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             const line = ((bi + 1) + '. ' + (before ? before + ' ' : '') + blankText + joinAfter).trim();
                             runs.push(body(line, 13));
                         });
-                        if (extra) { runs.push(heading(_nsT('note_taking.own_notes', 'My Own Notes'))); runs.push(body(extra, 12)); }
+                        if (extra && (!isAssessmentSlides || showSlideAnswerKey)) { runs.push(heading(_nsT('note_taking.own_notes', 'My Own Notes'))); runs.push(body(extra, 12)); }
                         if (!runs.length) { skipped.push(itemTitle); return; }
                         addRichSlide(itemTitle, runs, runs.map((r) => r.text).join('\n'));
                     } else if (tt === 'q-and-a' || Array.isArray(nt.pairs)) {
@@ -4000,7 +4438,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             const runs = [];
                             chunk.forEach((p, ci) => {
                                 const qTxt = clip(p.question || p.prompt, 260);
-                                const aTxt = showSlideAnswerKey ? clip(p.answer || p.sampleAnswer, 400) : clip(p.studentAnswer, 400);
+                                const aTxt = showSlideAnswerKey ? clip(p.answer || p.sampleAnswer, 400) : (isAssessmentSlides ? '' : clip(p.studentAnswer, 400));
                                 if (qTxt) runs.push(heading('Q' + (start + ci + 1) + '. ' + qTxt));
                                 runs.push(body(aTxt || 'Response: ________________________', 13));
                             });
@@ -4291,8 +4729,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         });
                         addRichSlide(itemTitle + (start ? ' (Cont.)' : ''), runs, chunk.map((e) => [e.term, e.def, e.ex].filter(Boolean).join(' — ')).join('\n'));
                     }
-                } else if (type === 'lesson-plan' && showSlideAnswerKey && item.data && typeof item.data === 'object') {
+                } else if (type === 'lesson-plan' && (showSlideAnswerKey || _slideIsStudentGuide(item)) && item.data && typeof item.data === 'object') {
                     const lp = item.data;
+                    const lpIsStudent = !showSlideAnswerKey;
                     const runs = [];
                     // The app's own lesson plan writes essentialQuestion, objectives[],
                     // materialsNeeded[] and hook..closure; the other names are older shapes.
@@ -4300,26 +4739,39 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     if (lp.objective || lp.learningObjective) { runs.push(heading('Objective')); runs.push(body(clip(lp.objective || lp.learningObjective, 450), 13)); }
                     const objs = listOf(lp.objectives, 5);
                     if (objs.length) { runs.push(heading('Objectives')); objs.forEach((o) => runs.push(bullet(clip(o, 220)))); }
-                    const stds = listOf(lp.standards || lp.alignedStandards, 5);
+                    const scList = listOf(lp.successCriteria, 5);
+                    if (scList.length) { runs.push(heading('Success Criteria')); scList.forEach((s) => runs.push(bullet(clip(s, 220)))); }
+                    const stds = !lpIsStudent ? listOf(lp.standards || lp.alignedStandards, 5) : [];
                     if (stds.length) { runs.push(heading('Standards')); stds.forEach((s) => runs.push(bullet(s))); }
                     const mats = listOf(lp.materials || lp.materialsNeeded, 6);
                     if (mats.length) { runs.push(heading('Materials')); mats.forEach((m) => runs.push(bullet(m))); }
                     // The teaching sequence goes on its own slide so neither one shrinks to fit.
                     const seq = [];
                     [['hook', 'Hook'], ['directInstruction', 'Direct instruction'], ['guidedPractice', 'Guided practice'], ['independentPractice', 'Independent practice'], ['closure', 'Closure']].forEach(([field, label]) => {
-                        const val = typeof lp[field] === 'string' ? clip(lp[field], 260) : '';
+                        const rawVal = lp[field];
+                        const val = typeof rawVal === 'string' ? clip(rawVal, 260) : (rawVal && typeof rawVal === 'object' ? clip(rawVal.en || rawVal.text || rawVal.description || '', 260) : '');
                         if (val) { seq.push(heading(label)); seq.push(bullet(val)); }
                     });
                     const closureOnSeq = seq.length > 0 && typeof lp.closure === 'string' && !!lp.closure.trim();
-                    const steps =Array.isArray(lp.stages) ? lp.stages : (Array.isArray(lp.phases) ? lp.phases : (Array.isArray(lp.steps) ? lp.steps : (Array.isArray(lp.activities) ? lp.activities : [])));
+                    const steps = Array.isArray(lp.stages) ? lp.stages : (Array.isArray(lp.phases) ? lp.phases : (Array.isArray(lp.steps) ? lp.steps : (Array.isArray(lp.activities) ? lp.activities : [])));
                     steps.slice(0, 8).forEach((st, si) => {
                         const sTitle = typeof st === 'string' ? '' : clip(st && (st.phase || st.stage || st.title || st.label || `Phase ${si + 1}`), 120);
                         const sBody = typeof st === 'string' ? clip(st, 300) : clip(st && (st.activity || st.description || st.instructions || st.text || st.content), 300);
                         if (sTitle) runs.push(heading(sTitle));
                         if (sBody) runs.push(bullet(sBody));
                     });
-                    const lpWrapUp = lp.assessment || (closureOnSeq ? '' : lp.closure);
-                    if (lpWrapUp) { runs.push(heading(lp.assessment ? 'Assessment' : 'Closure')); runs.push(body(clip(lpWrapUp, 400), 13)); }
+                    const extList = (Array.isArray(lp.extensions) ? lp.extensions : (lp.extensions ? [lp.extensions] : [])).slice(0, 4).map((ext) => {
+                        if (typeof ext === 'string') return clip(ext, 240);
+                        if (!ext || typeof ext !== 'object') return '';
+                        const parts = [ext.title, ext.description].filter(Boolean).map((v) => clip(v, 180));
+                        if (!lpIsStudent && ext.guide) parts.push('Guide: ' + clip(typeof ext.guide === 'object' ? (ext.guide.en || ext.guide.text || '') : ext.guide, 180));
+                        return parts.join(' — ');
+                    }).filter(Boolean);
+                    if (extList.length) { seq.push(heading('Extensions')); extList.forEach((ex) => seq.push(bullet(ex))); }
+                    const assessIdeas = !lpIsStudent ? listOf(lp.assessmentIdeas, 4) : [];
+                    if (assessIdeas.length) { seq.push(heading('Assessment Ideas')); assessIdeas.forEach((a) => seq.push(bullet(a))); }
+                    const lpWrapUp = (!lpIsStudent && lp.assessment) || (closureOnSeq ? '' : lp.closure);
+                    if (lpWrapUp) { runs.push(heading(!lpIsStudent && lp.assessment ? 'Assessment' : 'Closure')); runs.push(body(clip(lpWrapUp, 400), 13)); }
                     if (!runs.length && !seq.length) {
                         const lines = _summarizeResource ? _summarizeResource(item, { maxChars: 2400, hideAnswers: !showSlideAnswerKey, assessmentMode: isAssessmentSlides }) : [];
                         if (!lines.length) { skipped.push(itemTitle); return; }
@@ -4330,11 +4782,18 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     }
                 } else if (type === 'alignment-report' && showSlideAnswerKey && item.data && typeof item.data === 'object') {
                     const ar = item.data;
-                    const comp = ar.comprehensive && ar.comprehensive.overall ? ar.comprehensive.overall : null;
-                    const reports = Array.isArray(ar.reports) ? ar.reports : (Array.isArray(ar.standards) ? ar.standards : (Array.isArray(ar.items) ? ar.items : []));
+                    const compRoot = ar.comprehensive && typeof ar.comprehensive === 'object' ? ar.comprehensive : null;
+                    const comp = compRoot && compRoot.overall ? compRoot.overall : null;
+                    const reports = Array.isArray(ar.reports) && ar.reports.length
+                        ? ar.reports
+                        : (compRoot && compRoot.standards && Array.isArray(compRoot.standards.perStandard) && compRoot.standards.perStandard.length
+                            ? compRoot.standards.perStandard
+                            : (Array.isArray(ar.standards) ? ar.standards : (Array.isArray(ar.items) ? ar.items : [])));
                     const runs = [];
-                    if (comp && typeof comp.score === 'number') {
-                        runs.push(heading(`Readiness Score: ${comp.score}/100${comp.label ? ' — ' + comp.label : ''}`));
+                    const _arScore = comp && typeof comp.score === 'number' ? comp.score : (comp && typeof comp.provisionalScore === 'number' ? comp.provisionalScore : null);
+                    if (_arScore !== null) {
+                        const _arProv = comp && typeof comp.score !== 'number' && typeof comp.provisionalScore === 'number' ? ' (Provisional)' : '';
+                        runs.push(heading(`Readiness Score: ${Math.round(_arScore)}/100${_arProv}${comp.label ? ' — ' + comp.label : ''}`));
                     }
                     if (typeof ar.summary === 'string' && ar.summary.trim()) {
                         runs.push(body(clip(ar.summary, 400), 13));
@@ -4342,11 +4801,29 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     reports.slice(0, 8).forEach((r) => {
                         if (typeof r === 'string') { runs.push(bullet(clip(r, 260))); return; }
                         if (!r || typeof r !== 'object') return;
-                        const label = clip(r.standard || r.title || r.dimension || r.name || 'Criterion', 140);
-                        const st = r.status ? ` [${r.status}]` : '';
-                        const sum = r.summary || r.notes || r.rationale ? ` — ${clip(r.summary || r.notes || r.rationale, 200)}` : '';
+                        const label = clip(r.standard || r.code || r.title || r.dimension || r.name || 'Criterion', 140);
+                        const det = r.overallDetermination || r.status || r.alignment || r.rating || '';
+                        const st = det ? ` [${det}]` : '';
+                        const sumTxt = r.adminRecommendation || r.summary || r.notes || r.rationale || (r.analysis && r.analysis.textAlignment && r.analysis.textAlignment.evidence) || '';
+                        const sum = sumTxt ? ` — ${clip(sumTxt, 200)}` : '';
                         runs.push(bullet(`${label}${st}${sum}`));
                     });
+                    if (compRoot) {
+                        const dimRuns = [];
+                        const _arDimKeys = ['standards', 'udl', 'accessibility', 'differentiation', 'cognitiveLoad', 'culturalResponsiveness', 'factCheck', 'vocabulary', 'assessmentRigor'];
+                        _arDimKeys.forEach((dk) => {
+                            const entry = compRoot[dk];
+                            if (!entry || typeof entry !== 'object') return;
+                            const dStatus = entry.status || entry.rating || '';
+                            const dNote = clip(entry.overallNarrative || entry.narrative || entry.notes || entry.summary || entry.reason || '', 180);
+                            if (dStatus || dNote) dimRuns.push(bullet(`${dk}${dStatus ? ' [' + dStatus + ']' : ''}${dNote ? ' — ' + dNote : ''}`));
+                        });
+                        if (dimRuns.length) {
+                            if (runs.length) addRichSlide(itemTitle, runs, runs.map((r) => r.text).join('\n'));
+                            addRichSlide(itemTitle + ' · Dimensions', dimRuns, dimRuns.map((r) => r.text).join('\n'));
+                            return;
+                        }
+                    }
                     if (!runs.length) {
                         const lines = _summarizeResource ? _summarizeResource(item, { maxChars: 2400, hideAnswers: !showSlideAnswerKey, assessmentMode: isAssessmentSlides }) : [];
                         if (!lines.length) { skipped.push(itemTitle); return; }
@@ -4429,7 +4906,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const current = liveRef.current || {};
         const studentAiBlocked = _storybookStudentAiBlocked(current);
         const {
-            adventureState, sourceTopic, generatedContent,
+            adventureState, sourceTopic, generatedContent, exportConfig,
             setShowStorybookExportModal, setIsProcessing,
             rehydrateHistoryWithImages, parseMarkdownToHTML,
             prepareReadAloudArtifactAudio, prepareStorybookSummary,
@@ -4494,7 +4971,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const summaryLanguage = String(leveledTextLanguage || currentUiLanguage || _exportLanguage() || 'English').replace(/[\r\n<>`]/g, ' ').trim().slice(0, 80) || 'English';
             const safeTopic = String(sourceTopic || "General").replace(/<\/?\s*UNTRUSTED_(?:TOPIC|JOURNEY_LOG)(?:\s[^>]*)?>/gi, '').slice(0, 500);
             const safeHistory = String(historyText || '').replace(/<\/?\s*UNTRUSTED_(?:TOPIC|JOURNEY_LOG)(?:\s[^>]*)?>/gi, '').substring(0, 15000);
-            const storybookCrisisFlag = _screenExportCrisis(historyText);
+            const storybookCrisisFlag = _screenExportCrisis(historyText) || _screenExportCrisis(sourceTopic);
             if (storybookCrisisFlag) {
                 try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal(); } catch (_) {}
             }
@@ -4840,7 +5317,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                   <h2 style="text-align: center; text-transform: uppercase; letter-spacing: 2px; color: #64748b; margin-bottom: 40px;">${_escapeExportText(strLogHeader)}</h2>
                   <div class="log-section">${(typeof window !== 'undefined' && typeof window.__alloIsBionicOn === 'function' && window.__alloIsBionicOn() && typeof window.__alloBionicHtml === 'function') ? window.__alloBionicHtml(chaptersHtml) : chaptersHtml}</div>
                   <p class="media-availability" role="status">${_escapeExportText([mediaSummary, pictureSummary].filter(Boolean).join(' '))}</p>
-                  <div style="text-align: center; margin-top: 50px; color: #64748b; font-size: 0.8em;">${_escapeExportText(strFooter)}</div>
+                  ${exportConfig?.includeAttribution !== false ? `<footer class="alloflow-export-footer" data-af-credit style="text-align: center; margin-top: 50px; color: #475569; font-size: 0.8em;">${_escapeExportText((!strFooter || /^generated via alloflow\.?$/i.test(String(strFooter).trim())) ? 'Made free with AlloFlow \u00b7 make your own at alloflow.dev' : `${strFooter} \u00b7 alloflow.dev`)}</footer>` : ''}
                   ${embeddedArtifact}
                   ${readerScript}
               </body>
@@ -5354,13 +5831,16 @@ function flashcardExportImageAlt(item) {
             if (ipa) bits.push('<span class="card-ipa">' + cleanText(ipa) + '</span>');
             const pos = typeof item.pos === 'string' ? item.pos.trim() : (typeof item.partOfSpeech === 'string' ? item.partOfSpeech.trim() : '');
             if (pos) bits.push('<span class="card-pos">' + cleanText(pos) + '</span>');
+            const tier = typeof item.tier === 'string' ? item.tier.trim() : '';
+            if (tier) bits.push('<span class="card-tier fc-field-tier" data-fc-field="tier" style="display:inline-block;padding:1px 6px;border-radius:999px;font-weight:700;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;">' + cleanText(tier) + '</span>');
             return bits.length ? `<div class="card-details fc-field-details" data-fc-field="details">${bits.join(' <span aria-hidden="true">·</span> ')}</div>` : '';
         };
+        const _fcExampleOf = c => [c && c.example, c && c.exampleSentence, c && c.sentence].find(v => typeof v === 'string' && v.trim()) || '';
         const deckHas = {
             image: cards.some(c => typeof c.image === 'string' && c.image.trim()),
-            details: cards.some(c => (Array.isArray(c.syllables) && c.syllables.length) || (typeof c.phoneticSpelling === 'string' && c.phoneticSpelling.trim()) || (typeof c.ipa === 'string' && c.ipa.trim()) || (typeof c.pos === 'string' && c.pos.trim()) || (typeof c.partOfSpeech === 'string' && c.partOfSpeech.trim())),
+            details: cards.some(c => (Array.isArray(c.syllables) && c.syllables.length) || (typeof c.phoneticSpelling === 'string' && c.phoneticSpelling.trim()) || (typeof c.ipa === 'string' && c.ipa.trim()) || (typeof c.pos === 'string' && c.pos.trim()) || (typeof c.partOfSpeech === 'string' && c.partOfSpeech.trim()) || (typeof c.tier === 'string' && c.tier.trim())),
             translation: cards.some(c => c.translations && typeof c.translations === 'object' && Object.keys(c.translations).some(k => _flashcardTranslation(c, k).usable)),
-            example: cards.some(c => typeof c.example === 'string' && c.example.trim()),
+            example: cards.some(c => !!_fcExampleOf(c).trim()),
             context: cards.some(c => typeof c.contextSentence === 'string' && c.contextSentence.trim()),
             etymology: cards.some(c => (typeof c.etymology === 'string' && c.etymology.trim()) || (c.etymologyByLang && typeof c.etymologyByLang === 'object' && Object.values(c.etymologyByLang).some(v => typeof v === 'string' && v.trim())) || (Array.isArray(c.roots) && c.roots.length > 0)),
         };
@@ -5369,9 +5849,9 @@ function flashcardExportImageAlt(item) {
             { id: 'image', label: uiText('flashcards.field_images', 'Images'), show: deckHas.image },
             { id: 'details', label: uiText('flashcards.field_pronunciation', 'Pronunciation & POS'), show: deckHas.details },
             { id: 'translation', label: uiText('flashcards.field_translations', 'Translations'), show: !isLanguageMode && deckHas.translation },
-            { id: 'example', label: uiText('flashcards.field_example', 'Example sentence'), show: !isLanguageMode && deckHas.example },
-            { id: 'context', label: uiText('flashcards.field_context', 'In the text'), show: !isLanguageMode && deckHas.context },
-            { id: 'etymology', label: uiText('flashcards.field_etymology', 'Word roots'), show: !isLanguageMode && deckHas.etymology },
+            { id: 'example', label: uiText('flashcards.field_example', 'Example sentence'), show: deckHas.example },
+            { id: 'context', label: uiText('flashcards.field_context', 'In the text'), show: deckHas.context },
+            { id: 'etymology', label: uiText('flashcards.field_etymology', 'Word roots'), show: deckHas.etymology },
         ].filter(item => item.show);
         const startBlackAndWhite = audioOptions.blackAndWhite === true;
         let htmlBody = `
@@ -5503,6 +5983,16 @@ function flashcardExportImageAlt(item) {
                 const showDefinitionLanguage = !!_glossaryPlainText(item.def || item.definition).trim() && languageKey(definitionLanguage) !== languageKey(termLanguage);
                 const termAttrs = sideLangAttrs(termLanguage), definitionAttrs = sideLangAttrs(definitionLanguage);
                 const tr = sideLangAttrs(lang);
+                const exampleSentence = _fcExampleOf(item).trim();
+                const exampleLabel = exampleSentence ? uiLabel('glossary.example_sentence_label', 'Example sentence:') : null;
+                const exampleHtml = exampleSentence ? `<div class="def-text fc-field-example" data-example-sentence data-fc-field="example" style="margin-top:8px;"><strong class="lang-label"${exampleLabel.attrs}>${_escapeExportText(exampleLabel.text)}</strong> <span${definitionAttrs}>${cleanText(exampleSentence)}</span></div>` : '';
+                const contextSentence = typeof item.contextSentence === 'string' ? item.contextSentence.trim() : '';
+                const quoteLanguage = typeof item.contextSentenceLanguage === 'string' && item.contextSentenceLanguage.trim() || definitionLanguage;
+                const contextLabel = contextSentence ? uiLabel('glossary.context_sentence_label', 'In the text:') : null;
+                const quote = contextSentence ? `<div class="def-text fc-field-context" data-context-sentence data-fc-field="context" style="margin-top:8px;"><strong class="lang-label"${contextLabel.attrs}>${_escapeExportText(contextLabel.text)}</strong> <q${sideLangAttrs(quoteLanguage)}>${cleanText(contextSentence)}</q></div>` : '';
+                const originHtml = renderWordOrigin(item, definitionLanguage);
+                const rootsHtml = Array.isArray(item.roots) && item.roots.length > 0 ? `<div class="etym-roots">${item.roots.map(r => renderRoot(r, definitionLanguage)).join(' ')}</div>${(() => { const seen = new Set(); const allRel = []; item.roots.forEach(r => { if (Array.isArray(r.related)) r.related.forEach(w => { const k = String(w || '').trim(); if (k && !seen.has(k.toLowerCase())) { seen.add(k.toLowerCase()); allRel.push(k); } }); }); const relatedLabel = allRel.length ? uiLabel('export.related_words_label', 'Related words:') : null; return allRel.length > 0 ? `<div class="etym-related"><strong lang="${_escapeExportText(relatedLabel.language)}" dir="auto">${_escapeExportText(relatedLabel.text)}</strong> ${allRel.slice(0, 6).map(w => `<bdi lang="" dir="auto">${cleanText(w)}</bdi>`).join(', ')}</div>` : ''; })()}` : '';
+                const etymologyBlock = (originHtml || rootsHtml) ? `<div class="fc-field-etymology" data-fc-field="etymology" style="width:100%;">${originHtml}${rootsHtml}</div>` : '';
                 if (isLanguageMode) {
                     frontContent = `
                         <div class="lang-label">${_escapeExportText(termLabel)}</div>
@@ -5514,7 +6004,7 @@ function flashcardExportImageAlt(item) {
                     backContent = `
                         <div class="lang-label">${targetLabelHtml}</div>
                         <div class="primary-text"${tr}>${cleanText(transTerm)}</div>
-                        <div class="def-text fc-field-def" data-fc-field="def"${tr}>${cleanText(transDef)}</div>
+                        <div class="def-text fc-field-def" data-fc-field="def"${tr}>${cleanText(transDef)}</div>${exampleHtml}${quote}${etymologyBlock}
                     `;
                 } else {
                     frontContent = `
@@ -5523,16 +6013,6 @@ function flashcardExportImageAlt(item) {
                         ${renderCardDetails(item)}
                         ${transTerm ? `<div class="secondary-text fc-field-translation" data-fc-field="translation"${tr}>${cleanText(transTerm)}</div><div class="lang-label fc-field-translation" data-fc-field="translation" style="margin-top:2px;">${targetLabelHtml}</div>` : ''}
                     `;
-                    const exampleSentence = typeof item.example === 'string' ? item.example.trim() : '';
-                    const exampleLabel = exampleSentence ? uiLabel('glossary.example_sentence_label', 'Example sentence:') : null;
-                    const exampleHtml = exampleSentence ? `<div class="def-text fc-field-example" data-example-sentence data-fc-field="example" style="margin-top:8px;"><strong class="lang-label"${exampleLabel.attrs}>${_escapeExportText(exampleLabel.text)}</strong> <span${definitionAttrs}>${cleanText(exampleSentence)}</span></div>` : '';
-                    const contextSentence = typeof item.contextSentence === 'string' ? item.contextSentence.trim() : '';
-                    const quoteLanguage = typeof item.contextSentenceLanguage === 'string' && item.contextSentenceLanguage.trim() || definitionLanguage;
-                    const contextLabel = contextSentence ? uiLabel('glossary.context_sentence_label', 'In the text:') : null;
-                    const quote = contextSentence ? `<div class="def-text fc-field-context" data-context-sentence data-fc-field="context" style="margin-top:8px;"><strong class="lang-label"${contextLabel.attrs}>${_escapeExportText(contextLabel.text)}</strong> <q${sideLangAttrs(quoteLanguage)}>${cleanText(contextSentence)}</q></div>` : '';
-                    const originHtml = renderWordOrigin(item, definitionLanguage);
-                    const rootsHtml = Array.isArray(item.roots) && item.roots.length > 0 ? `<div class="etym-roots">${item.roots.map(r => renderRoot(r, definitionLanguage)).join(' ')}</div>${(() => { const seen = new Set(); const allRel = []; item.roots.forEach(r => { if (Array.isArray(r.related)) r.related.forEach(w => { const k = String(w || '').trim(); if (k && !seen.has(k.toLowerCase())) { seen.add(k.toLowerCase()); allRel.push(k); } }); }); const relatedLabel = allRel.length ? uiLabel('export.related_words_label', 'Related words:') : null; return allRel.length > 0 ? `<div class="etym-related"><strong lang="${_escapeExportText(relatedLabel.language)}" dir="auto">${_escapeExportText(relatedLabel.text)}</strong> ${allRel.slice(0, 6).map(w => `<bdi lang="" dir="auto">${cleanText(w)}</bdi>`).join(', ')}</div>` : ''; })()}` : '';
-                    const etymologyBlock = (originHtml || rootsHtml) ? `<div class="fc-field-etymology" data-fc-field="etymology" style="width:100%;">${originHtml}${rootsHtml}</div>` : '';
                     backContent = `
                         <div class="def-text fc-field-def" data-fc-field="def"><strong class="lang-label">${_escapeExportText(definitionLabel)}:</strong> <span${definitionAttrs}>${cleanText(item.def || item.definition)}</span></div>
                         ${transDef ? `<div class="def-trans fc-field-translation" data-fc-field="translation"><strong class="lang-label">${targetLabelHtml}:</strong> <span${tr}>${cleanText(transDef)}</span></div>` : ''}${exampleHtml}${quote}${etymologyBlock}
@@ -5547,9 +6027,25 @@ function flashcardExportImageAlt(item) {
                         : uiText('flashcards.play_definition', 'Play the definition of {term}', { term })) + backContent;
                 }
                 const rawImage = typeof item.image === 'string' ? item.image.trim() : '';
+                const _isSafeSvgDataUrl = (u) => {
+                    if (!/^data:image\/svg\+xml(?:;|,)/i.test(u)) return false;
+                    const commaIdx = u.indexOf(',');
+                    if (commaIdx < 0) return false;
+                    const header = u.slice(0, commaIdx);
+                    const body = u.slice(commaIdx + 1);
+                    let decoded = '';
+                    try {
+                        if (/;base64/i.test(header)) {
+                            decoded = typeof atob === 'function' ? atob(body.replace(/\s+/g, '')) : Buffer.from(body.replace(/\s+/g, ''), 'base64').toString('utf8');
+                        } else {
+                            decoded = decodeURIComponent(body);
+                        }
+                    } catch (_) { return false; }
+                    return !/<script\b|<foreignObject\b|<iframe\b|<object\b|<embed\b|\bon[a-z]+\s*=|javascript\s*:|xlink:href\s*=\s*["']?\s*javascript:/i.test(decoded);
+                };
                 const image = rawImage && !/[\u0000-\u001F\u007F]/.test(rawImage) && (
                     /^data:image\/(?:png|jpe?g|gif|webp|avif)(?:;|,)/i.test(rawImage)
-                    || (/^data:image\/svg\+xml(?:;|,)/i.test(rawImage) && !/<script|\bon[a-z]+\s*=|javascript:/i.test(rawImage))
+                    || _isSafeSvgDataUrl(rawImage)
                     || _isSafeExportHttpUrl(rawImage)
                 ) ? rawImage : '';
                 if (image) {
@@ -6407,27 +6903,70 @@ function flashcardExportImageAlt(item) {
         if (/^[\s]*[=+\-@|]|^[\t\r\n]/.test(text)) text = "'" + text;
         return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
     };
+    const _gxPos = item => _gxOneLine(item && (item.pos || item.partOfSpeech || ''));
+    const _gxPronunciation = item => {
+        if (!item || typeof item !== 'object') return '';
+        const syl = Array.isArray(item.syllables) ? item.syllables.map(p => _gxOneLine(typeof p === 'object' ? (p?.syllable || p?.text || '') : p)).filter(Boolean).join('·') : '';
+        const phon = _gxOneLine(item.phoneticSpelling || '');
+        const ipa = _gxOneLine(item.ipa || '');
+        return [syl, phon ? '/' + phon.replace(/^\/+|\/+$/g, '') + '/' : '', ipa].filter(Boolean).join(' · ');
+    };
+    const _gxExample = item => _gxOneLine(item && (item.example || item.exampleSentence || item.sentence || ''));
+    const _gxContext = item => _gxOneLine(item && item.contextSentence || '');
+    const _gxEtymology = item => {
+        if (!item || typeof item !== 'object') return '';
+        const prose = _gxOneLine(item.etymology || (item.etymologyByLang && typeof item.etymologyByLang === 'object' ? Object.values(item.etymologyByLang).find(v => typeof v === 'string' && v.trim()) : '') || '');
+        const roots = Array.isArray(item.roots) ? item.roots.filter(r => r && r.root).map(r => `${_gxOneLine(r.root)}${r.meaning ? ' = ' + _gxOneLine(r.meaning) : ''}`).join('; ') : '';
+        return [prose, roots].filter(Boolean).join(' · ');
+    };
     // A spreadsheet has no comment line, so dictionary-made rows carry the credit in a last Source column.
+    // Rich linguistic columns appear dynamically only when at least one entry has them, keeping sparse decks backwards-compatible.
     const _gxCsv = (entries, languages, credit = '') => {
-        const rows = [[_gxText('output.col_term', 'Term'), _gxText('output.col_def', 'Definition'), _gxText('export.word_list_col_tier', 'Tier')].concat(languages, credit ? [_gxText('flashcards.credit_source', 'Source')] : [])];
-        entries.forEach(item => rows.push([_gxTerm(item), _gxDefinition(item), item.tier].concat(languages.map(lang => _gxTranslation(item, lang)),
-            credit ? [item.defSource === 'dictionary' || item.defSource === 'dictionary-edited' ? credit : ''] : [])));
+        const extraCols = [
+            { label: _gxText('export.word_list_col_pos', 'Part of Speech'), get: _gxPos },
+            { label: _gxText('export.word_list_col_pronunciation', 'Pronunciation'), get: _gxPronunciation },
+            { label: _gxText('export.word_list_col_example', 'Example'), get: _gxExample },
+            { label: _gxText('export.word_list_col_context', 'In the text'), get: _gxContext },
+            { label: _gxText('export.word_list_col_etymology', 'Word Roots'), get: _gxEtymology },
+        ].filter(col => entries.some(item => !!col.get(item)));
+        const rows = [[_gxText('output.col_term', 'Term'), _gxText('output.col_def', 'Definition'), _gxText('export.word_list_col_tier', 'Tier')].concat(languages, extraCols.map(c => c.label), credit ? [_gxText('flashcards.credit_source', 'Source')] : [])];
+        entries.forEach(item => rows.push([_gxTerm(item), _gxDefinition(item), item.tier].concat(
+            languages.map(lang => _gxTranslation(item, lang)),
+            extraCols.map(c => c.get(item)),
+            credit ? [item.defSource === 'dictionary' || item.defSource === 'dictionary-edited' ? credit : ''] : []
+        )));
         return String.fromCharCode(0xFEFF) + rows.map(row => row.map(_gxCsvCell).join(',')).join('\r\n') + '\r\n';
     };
-    const _gxPairs = (entries, back, resource = liveRef.current?.generatedContent) => entries.map(item => ({
-        front: _gxOneLine(_gxTerm(item)),
-        back: _gxOneLine(back === 'definition' ? _gxDefinition(item) : _gxTranslation(item, back)),
-        tags: _gxOneLine(item.tier).replace(/\s+/g, '_'),
-        frontLanguage: _glossarySourceLanguage(resource, item, 'termLanguage'),
-        backLanguage: back === 'definition' ? _glossarySourceLanguage(resource, item, 'definitionLanguage') : back,
-    })).filter(pair => pair.front && pair.back);
+    const _gxPairs = (entries, back, resource = liveRef.current?.generatedContent) => entries.map(item => {
+        const noteParts = [
+            _gxPos(item) ? `(${_gxPos(item)})` : '',
+            _gxPronunciation(item),
+            _gxExample(item) ? `Example: ${_gxExample(item)}` : '',
+            (_gxContext(item) && _gxContext(item).toLowerCase() !== _gxExample(item).toLowerCase()) ? `In the text: ${_gxContext(item)}` : '',
+            _gxEtymology(item) ? `Word roots: ${_gxEtymology(item)}` : '',
+        ].filter(Boolean);
+        return {
+            front: _gxOneLine(_gxTerm(item)),
+            back: _gxOneLine(back === 'definition' ? _gxDefinition(item) : _gxTranslation(item, back)),
+            tags: _gxOneLine(item.tier).replace(/\s+/g, '_'),
+            notes: noteParts.join(' · '),
+            frontLanguage: _glossarySourceLanguage(resource, item, 'termLanguage'),
+            backLanguage: back === 'definition' ? _glossarySourceLanguage(resource, item, 'definitionLanguage') : back,
+        };
+    }).filter(pair => pair.front && pair.back);
     const _gxQuizlet = pairs => pairs.map(pair => pair.front + '\t' + pair.back).join('\n');
     // Anki ignores raw # comment records. Quoting preserves valid #include or
     // #hashtag terms, in addition to escaping quotes already inside a field.
     const _gxAnkiField = text => (text.includes('"') || text.startsWith('#') ? '"' + text.replace(/"/g, '""') + '"' : text);
-    const _gxAnki = (pairs, credit = '') => '#separator:tab\n#html:false\n#columns:Front\tBack\tTags\n#tags column:3\n'
-        + pairs.map(pair => [pair.front, pair.back, pair.tags].map(_gxAnkiField).join('\t')).join('\n') + '\n'
-        + (credit ? '# ' + credit.replace(/[\r\n\t]+/g, ' ') + '\n' : '');
+    const _gxAnki = (pairs, credit = '') => {
+        const hasNotes = pairs.some(pair => !!pair.notes);
+        const header = hasNotes
+            ? '#separator:tab\n#html:false\n#columns:Front\tBack\tTags\tNotes\n#tags column:3\n'
+            : '#separator:tab\n#html:false\n#columns:Front\tBack\tTags\n#tags column:3\n';
+        return header
+            + pairs.map(pair => (hasNotes ? [pair.front, pair.back, pair.tags, pair.notes] : [pair.front, pair.back, pair.tags]).map(_gxAnkiField).join('\t')).join('\n') + '\n'
+            + (credit ? '# ' + credit.replace(/[\r\n\t]+/g, ' ') + '\n' : '');
+    };
     const _gxFileName = (kind, extension) => {
         const { generatedContent } = liveRef.current || {};
         let title = '';

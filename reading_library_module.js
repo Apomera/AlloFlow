@@ -2261,10 +2261,6 @@
       setGenOpen(false);
       var w;
       try { w = window.open('', '_blank'); if (w) { try { w.opener = null; } catch (_) {} } } catch (_) { w = null; }
-      if (!w || !w.document) {
-        props.addToast && props.addToast(tr('readinglib_print_blocked', 'Your browser blocked the print window — allow pop-ups and try again.'), 'error');
-        return;
-      }
       var paras = exportPageTexts().map(function (t) {
         return t.split(/\n{2,}/).map(function (par) {
           return '<p>' + escapeHtml(par).replace(/\n/g, '<br>') + '</p>';
@@ -2273,14 +2269,32 @@
       var srcLine = escapeHtml(bookSourceName) + ' — ' + escapeHtml(book.license || 'CC BY 4.0') +
         (isMirroredOpenStax ? '<br>Access for free at ' + escapeHtml(bookAttributionUrl) : '');
       var aiNote = txReady ? '<p class="ai">🤖 ' + escapeHtml(tr('readinglib_attr_ai_translated', 'AI-translated into') + ' ' + translation.language + ' — ' + tr('readinglib_print_ai_note', 'AI translation, not reviewed by the publisher.')) + '</p>' : '';
-      var html = '<!doctype html><html' + (displayRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>' + escapeHtml(displayTitle) + '</title>' +
-        '<style>body{font-family:Georgia,"Times New Roman",serif;max-width:720px;margin:32px auto;padding:0 20px;line-height:1.65;color:#111}' +
-        'h1{font-size:1.6rem;margin:0 0 .3em}p{margin:0 0 .8em}.attr{color:#555;font-size:.85rem}.foot{color:#555;font-size:.8rem;border-top:1px solid #ccc;margin-top:24px;padding-top:8px}' +
-        '.ai{color:#92400e;background:#fef3c7;padding:8px 10px;border-radius:6px;font-size:.85rem;margin:8px 0}@media print{body{margin:0}}</style></head><body>' +
+      var _printLangMap = { english: 'en', spanish: 'es', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt', arabic: 'ar', chinese: 'zh', japanese: 'ja', korean: 'ko', russian: 'ru', hindi: 'hi', vietnamese: 'vi', tagalog: 'tl', hebrew: 'he', urdu: 'ur', persian: 'fa', farsi: 'fa', ukrainian: 'uk', polish: 'pl', turkish: 'tr', dutch: 'nl' };
+      var _rawPrintLang = String(displayLanguage || 'en').trim().toLowerCase();
+      var _printLang = _printLangMap[_rawPrintLang] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_rawPrintLang) ? _rawPrintLang : 'en');
+      var html = '<!doctype html><html lang="' + escapeHtml(_printLang) + '"' + (displayRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + escapeHtml(displayTitle) + '</title>' +
+        '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,"Times New Roman",serif;max-width:720px;margin:32px auto;padding:0 20px;line-height:1.65;color:#111;background:#ffffff}' +
+        'h1{font-size:1.6rem;margin:0 0 .3em}p{margin:0 0 .8em}.attr{color:#475569;font-size:.85rem}.foot{color:#475569;font-size:.8rem;border-top:1px solid #cbd5e1;margin-top:24px;padding-top:8px}' +
+        '.ai{color:#92400e;background:#fef3c7;padding:8px 10px;border-radius:6px;font-size:.85rem;margin:8px 0}@media print{body{margin:0}}</style></head><body><main>' +
         '<h1>' + escapeHtml(displayTitle) + '</h1>' +
         (attributionLine(book) ? '<p class="attr">' + escapeHtml(attributionLine(book)) + '</p>' : '') +
         aiNote + paras +
-        '<p class="foot">' + srcLine + '</p></body></html>';
+        '</main><footer class="foot">' + srcLine + '</footer></body></html>';
+      if (!w || !w.document) {
+        try {
+          var slug = String(displayTitle || 'reading').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'reading';
+          var dlBlob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var dlUrl = URL.createObjectURL(dlBlob);
+          var dlA = document.createElement('a');
+          dlA.href = dlUrl; dlA.download = slug + '-printable.html';
+          document.body.appendChild(dlA); dlA.click(); document.body.removeChild(dlA);
+          setTimeout(function () { try { URL.revokeObjectURL(dlUrl); } catch (_) {} }, 1500);
+          props.addToast && props.addToast(tr('readinglib_print_downloaded', 'Pop-ups were blocked — downloaded printable HTML instead.'), 'info');
+        } catch (_) {
+          props.addToast && props.addToast(tr('readinglib_print_blocked', 'Your browser blocked the print window — allow pop-ups and try again.'), 'error');
+        }
+        return;
+      }
       try {
         w.document.open(); w.document.write(html); w.document.close(); w.focus();
         setTimeout(function () { try { w.print(); } catch (_) {} }, 350);

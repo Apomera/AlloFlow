@@ -38,16 +38,37 @@ function _alloF2T(key, english, params) {
     document.body.appendChild(liveRegion);
   })();
 
-  // WCAG 2.2 AA: accessibility CSS (reduced motion + touch-action + visible focus + forced-colors)
+  // WCAG 2.2 AA: accessibility + universal Reading-Theme / Dark / High-Contrast CSS
   if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById('cs-a11y-css')) {
     var csA11yStyle = document.createElement('style');
     csA11yStyle.id = 'cs-a11y-css';
+    var csRt = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var csDark = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var csHc = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var csOn = function (ps, suf) { return ps.map(function (p) { return p + ' .cs-root' + suf; }).join(', '); };
     csA11yStyle.textContent = [
+      '.cs-root { color: #f8fafc; }',
       '@media (prefers-reduced-motion: reduce) { .cs-root *, .cs-root *::before, .cs-root *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
       '.cs-root button, .cs-root input, .cs-root select, .cs-root textarea, .cs-root [role="tab"], .cs-root [role="button"] { touch-action: manipulation; }',
       '.cs-root button:focus-visible, .cs-root input:focus-visible, .cs-root select:focus-visible, .cs-root textarea:focus-visible, .cs-root [tabindex]:focus-visible { outline: 3px solid #818cf8 !important; outline-offset: 2px !important; border-radius: 6px; }',
       '.cs-root :focus:not(:focus-visible) { outline: none !important; }',
-      '@media (forced-colors: active) { .cs-root button:focus-visible, .cs-root input:focus-visible, .cs-root select:focus-visible, .cs-root textarea:focus-visible, .cs-root [tabindex]:focus-visible { outline: 3px solid CanvasText !important; } }'
+      '@media (forced-colors: active) { .cs-root, .cs-root [role="dialog"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } .cs-root button, .cs-root input, .cs-root select, .cs-root textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } .cs-root button:focus-visible, .cs-root input:focus-visible, .cs-root select:focus-visible, .cs-root textarea:focus-visible, .cs-root [tabindex]:focus-visible { outline: 3px solid Highlight !important; } }',
+      '@media screen {',
+      csRt + ' .cs-root, ' + csRt + ' .cs-root :where(div, section, aside, header, footer, article):is([style*="background"], [class*="bg-"]):not([data-cs-stage]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      csRt + ' .cs-root :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      csRt + ' .cs-root :where(button, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border: 1px solid var(--allo-rt-border, #94a3b8) !important; }',
+      csOn(csDark, '') + ' { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }',
+      csOn(csDark, ' :where(div, section, aside, header, footer, article):is([style*="background"], [class*="bg-"]):not([data-cs-stage])') + ' { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      csOn(csDark, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #f1f5f9 !important; }',
+      csOn(csDark, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      csOn(csDark, ' button') + ' { background-color: #1e293b !important; background-image: none !important; color: #f8fafc !important; border: 1px solid #64748b !important; }',
+      csOn(csHc, '') + ', ' + csOn(csHc, ' :where(div, section, aside, header, footer, article):is([style*="background"], [class*="bg-"])') + ' { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }',
+      csOn(csHc, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #ffffff !important; }',
+      csOn(csHc, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      csOn(csHc, ' button') + ' { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      csOn(csHc, ' button *') + ' { color: #ffff00 !important; }',
+      csOn(csHc, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
     ].join('\n');
     document.head.appendChild(csA11yStyle);
   }
@@ -369,13 +390,18 @@ function _alloF2T(key, english, params) {
   }
   function downloadText(filename, text, mime) {
     try {
-      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      var contentType = mime || 'text/plain;charset=utf-8';
+      if (contentType === 'application/json') contentType = 'application/json;charset=utf-8';
+      var blob = new Blob([text], { type: contentType });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url; a.download = csSanitizeFilename(filename, 'download.txt');
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-    } catch (e) {}
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
   // Pull a string[] out of an AI reply that should be a JSON array but often arrives
   // fenced, wrapped in prose, or with literal newlines inside strings. Tries: whole-text
@@ -1138,10 +1164,11 @@ function _alloF2T(key, english, params) {
       if (!source || !source.length) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.nothing_to_export_yet", "Nothing to export yet"), 'info'); return; }
       var rawBase = (vfile && vfile.name ? vfile.name.replace(/\.[^.]+$/, '') : 'captions') + (translated ? '.' + capLang.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '');
       var base = csSanitizeFilename(rawBase, 'captions');
-      if (kind === 'srt') downloadText(base + '.srt', buildSrt(source), 'text/plain;charset=utf-8');
-      else if (kind === 'vtt') downloadText(base + '.vtt', buildVtt(source), 'text/vtt;charset=utf-8');
-      else downloadText(base + '.txt', source.map(function (s) { return s.text; }).join('\n'), 'text/plain;charset=utf-8');
-      if (addToast) addToast((_alloF2T("cinematic_studio.ui.exported", "Exported") + " ") + base + '.' + kind, 'success');
+      var ok = false;
+      if (kind === 'srt') ok = downloadText(base + '.srt', buildSrt(source), 'text/plain;charset=utf-8');
+      else if (kind === 'vtt') ok = downloadText(base + '.vtt', buildVtt(source), 'text/vtt;charset=utf-8');
+      else ok = downloadText(base + '.txt', source.map(function (s) { return s.text; }).join('\n'), 'text/plain;charset=utf-8');
+      if (addToast) addToast(ok ? ((_alloF2T("cinematic_studio.ui.exported", "Exported") + " ") + base + '.' + kind) : _alloF2T("cinematic_studio.ui.caption_export_failed", "Could not export captions in this browser."), ok ? 'success' : 'error');
     }
 
     // ── Wave 3: Compose handlers ──
@@ -1222,8 +1249,8 @@ function _alloF2T(key, english, params) {
     function downloadStoryboard() {
       if (!cStoryboard) return;
       var name = (cStoryboard.sb.title || 'storyboard').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'storyboard';
-      downloadText(name + '.storyboard.json', JSON.stringify(cStoryboard.sb, null, 2), 'application/json');
-      if (addToast) addToast((_alloF2T("cinematic_studio.ui.downloaded", "Downloaded") + " ") + name + _alloF2T("cinematic_studio.ui.storyboard_json", ".storyboard.json"), 'success');
+      var ok = downloadText(name + '.storyboard.json', JSON.stringify(cStoryboard.sb, null, 2), 'application/json;charset=utf-8');
+      if (addToast) addToast(ok ? ((_alloF2T("cinematic_studio.ui.downloaded", "Downloaded") + " ") + name + _alloF2T("cinematic_studio.ui.storyboard_json", ".storyboard.json")) : _alloF2T("cinematic_studio.ui.storyboard_download_failed", "Could not download storyboard in this browser."), ok ? 'success' : 'error');
     }
 
     // ── small render helpers ──

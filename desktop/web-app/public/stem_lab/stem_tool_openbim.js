@@ -563,9 +563,6 @@
   }
 
   function printProject(recipe) {
-    var popup = window.open('', '_blank', 'width=900,height=700');
-    try { if (popup) popup.opener = null; } catch (_) {}
-    if (!popup) return false;
     var escape = function (value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
     var storeys = recipe.storeys.map(function (storey) {
       return '<section><h2>' + escape(storey.name) + '</h2><p>' + escape(storey.spaces.join(' | ')) + '</p></section>';
@@ -575,7 +572,17 @@
     }).join('');
     var questions = (recipe.reviewQuestions || []).map(function (item) { return '<li>' + escape(item) + '</li>'; }).join('');
     var proxyNote = recipe.architectureStudio ? '<p><strong>Architecture Studio handoff:</strong> ' + escape(recipe.architectureStudio.blockCount) + ' source blocks export as approximate, unclassified proxy boxes.</p>' : '';
-    popup.document.write('<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>' + escape(recipe.name) + '</title><style>@page{margin:.55in}body{font:12px/1.5 system-ui,sans-serif;color:#172033;max-width:900px;margin:auto}h1{font-size:28px}h2{font-size:17px}header{border-bottom:3px solid #155e75}table{width:100%;border-collapse:collapse}th,td{text-align:left;border:1px solid #a8b4c5;padding:7px;vertical-align:top}.notice{margin-top:18px;padding:12px;background:#eef6f8;border:1px solid #88b8c3}@media print{button{display:none}}</style></head><body><header><p>AlloFlow OpenBIM Companion</p><h1>' + escape(recipe.name) + '</h1><p>' + escape(recipe.brief) + '</p></header><h2>Spatial plan</h2>' + storeys + '<h2>Semantic element inventory</h2><table><thead><tr><th scope="col">IFC class</th><th scope="col">Name</th><th scope="col">Count</th><th scope="col">Storey</th></tr></thead><tbody>' + elements + '</tbody></table>' + proxyNote + '<h2>Questions for the next review</h2><ul>' + questions + '</ul><div class="notice"><strong>Concept-model boundary:</strong> ' + escape(recipe.interoperability.limitations) + '</div><p>Prepared for IFC4 exchange. Continue in Bonsai using the exported recipe and IfcOpenShell starter script.</p><button type="button" onclick="window.print()">Print this project brief</button></body></html>');
+    var obLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+    var obDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(obLang) ? 'rtl' : 'ltr';
+    var html = '<!doctype html><html lang="' + obLang + '" dir="' + obDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + escape(recipe.name) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:.55in}body{font:12px/1.5 system-ui,sans-serif;background:#ffffff;color:#172033;max-width:900px;margin:auto}h1{font-size:28px}h2{font-size:17px}header{border-bottom:3px solid #155e75}table{width:100%;border-collapse:collapse}th,td{text-align:start;border:1px solid #a8b4c5;padding:7px;vertical-align:top}.notice{margin-top:18px;padding:12px;background:#eef6f8;border:1px solid #88b8c3}@media print{button{display:none}}</style></head><body><main><header><p>AlloFlow OpenBIM Companion</p><h1>' + escape(recipe.name) + '</h1><p>' + escape(recipe.brief) + '</p></header><h2>Spatial plan</h2>' + storeys + '<h2>Semantic element inventory</h2><table><thead><tr><th scope="col">IFC class</th><th scope="col">Name</th><th scope="col">Count</th><th scope="col">Storey</th></tr></thead><tbody>' + elements + '</tbody></table>' + proxyNote + '<h2>Questions for the next review</h2><ul>' + questions + '</ul><div class="notice"><strong>Concept-model boundary:</strong> ' + escape(recipe.interoperability.limitations) + '</div><p>Prepared for IFC4 exchange. Continue in Bonsai using the exported recipe and IfcOpenShell starter script.</p><button type="button" onclick="window.print()">Print this project brief</button></main></body></html>';
+    if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+      var res = window.StemLab.openSafePopup(html, 'openbim-project-brief.html', { features: 'width=900,height=700' });
+      return !!(res && (res.opened || res.downloaded));
+    }
+    var popup = window.open('', '_blank', 'width=900,height=700');
+    try { if (popup) popup.opener = null; } catch (_) {}
+    if (!popup) return false;
+    popup.document.write(html);
     popup.document.close();
     return true;
   }

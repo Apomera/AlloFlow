@@ -264,11 +264,28 @@ function notFound(jobId) { return { ok: false, errors: [{ code: 'job-not-found',
 
 // Tool registry: validation plus deterministic local draft jobs.
 
-function toolEntry(name, description, inputSchema) {
+function toolEntry(name, description, inputSchema, outputSchema) {
   const annotations = Contracts.getMcpAnnotations(name);
   if (!annotations) throw new Error('Tool "' + name + '" missing from the classification table');
-  return { name, title: annotations.title, description, inputSchema, annotations };
+  return Object.assign(
+    { name, title: annotations.title, description, inputSchema, annotations },
+    outputSchema ? { outputSchema } : {},
+  );
 }
+
+const OUT_OBJ = (properties, required) => ({
+  type: 'object',
+  properties,
+  additionalProperties: true,
+  ...(required && required.length ? { required } : {}),
+});
+const OUT_BOOL = { type: 'boolean' };
+const OUT_STR = { type: 'string' };
+const OUT_NUM = { type: 'number' };
+const OUT_ARR = { type: 'array' };
+const OUT_REPORT = OUT_OBJ({ ok: OUT_BOOL, errors: OUT_ARR, warnings: OUT_ARR, value: {}, media: {} }, ['ok']);
+const OUT_JOB_CREATED = OUT_OBJ({ job: { type: 'object' }, resultAvailable: OUT_BOOL }, ['job', 'resultAvailable']);
+const OUT_JOB_READ = OUT_OBJ({ ok: OUT_BOOL, job: {}, operation: OUT_STR, result: {}, errors: OUT_ARR, jobId: OUT_STR });
 
 const PROVENANCE_INPUT_SCHEMA = {
   type: 'object',
@@ -468,7 +485,8 @@ const TOOLS = [
   toolEntry(
     'capabilities',
     'Report which AI modalities, permissions, and catalog operations this AlloFlow deployment provides. Call this first to learn what the workspace can do. Read-only; never returns secrets.',
-    { type: 'object', properties: {}, additionalProperties: false }
+    { type: 'object', properties: {}, additionalProperties: false },
+    OUT_OBJ({ schemaVersion: OUT_STR, deploymentMode: OUT_STR, text: {}, vision: {}, imageGeneration: {}, imageEditing: {}, speech: {}, webSearch: {}, catalog: {}, permissions: {} }, ['schemaVersion', 'deploymentMode'])
   ),
   toolEntry(
     'blueprint_validate',
@@ -478,31 +496,36 @@ const TOOLS = [
       properties: { blueprint: BLUEPRINT_INPUT_SCHEMA },
       required: ['blueprint'],
       additionalProperties: false
-    }
+    },
+    OUT_OBJ({ ok: OUT_BOOL, errors: OUT_ARR, warnings: OUT_ARR, value: {}, media: {}, requiredCapabilities: OUT_ARR }, ['ok'])
   ),
   toolEntry(
     'blueprint_create',
     'Create a deterministic local Blueprint draft from an explicit plan and audience settings. Returns a completed local job; call job_get_result for the Blueprint. Does not call AI, analyze source text, use the network, or spend quota.',
-    { type: 'object', properties: { request: CREATE_REQUEST_INPUT_SCHEMA }, required: ['request'], additionalProperties: false }
+    { type: 'object', properties: { request: CREATE_REQUEST_INPUT_SCHEMA }, required: ['request'], additionalProperties: false },
+    OUT_JOB_CREATED
   ),
   toolEntry(
     'blueprint_revise',
     'Apply explicit field and plan changes to a Blueprint draft using the pure Agent Core revision service. Any prior approval is invalidated. Returns a completed local job; call job_get_result for the revised Blueprint. No AI call.',
-    { type: 'object', properties: { blueprint: BLUEPRINT_INPUT_SCHEMA, changes: REVISION_INPUT_SCHEMA }, required: ['blueprint', 'changes'], additionalProperties: false }
+    { type: 'object', properties: { blueprint: BLUEPRINT_INPUT_SCHEMA, changes: REVISION_INPUT_SCHEMA }, required: ['blueprint', 'changes'], additionalProperties: false },
+    OUT_JOB_CREATED
   ),
   toolEntry(
     'blueprint_preview',
     'Preview ordered Blueprint steps and missing local capabilities without executing or generating anything. Returns a completed local job; call job_get_result for the preview.',
-    { type: 'object', properties: { blueprint: BLUEPRINT_INPUT_SCHEMA }, required: ['blueprint'], additionalProperties: false }
+    { type: 'object', properties: { blueprint: BLUEPRINT_INPUT_SCHEMA }, required: ['blueprint'], additionalProperties: false },
+    OUT_JOB_CREATED
   ),
   toolEntry(
     'media_plan',
     'Create a capability-aware dry-run plan for bounded image generation or editing requests. Uses only the runtime-configured credential-free media inventory, never accepts pricing or credentials from the agent, performs no provider call, writes no asset, and always leaves execution unauthorized.',
-    { type: 'object', properties: { batch: MEDIA_BATCH_INPUT_SCHEMA }, required: ['batch'], additionalProperties: false }
+    { type: 'object', properties: { batch: MEDIA_BATCH_INPUT_SCHEMA }, required: ['batch'], additionalProperties: false },
+    OUT_OBJ({ schemaVersion: OUT_STR, planId: OUT_STR, status: OUT_STR, ready: OUT_BOOL, items: OUT_ARR, errors: OUT_ARR, estimate: {}, batchPolicy: {}, issues: OUT_ARR, executionAuthorized: OUT_BOOL })
   ),
-  toolEntry('job_get', 'Read status metadata for a local in-process Agent Core job. Jobs do not survive connector restart.', JOB_ID_INPUT_SCHEMA),
-  toolEntry('job_cancel', 'Request cancellation of a queued, running, or input-required local job. Current deterministic draft jobs normally complete immediately and therefore cannot be cancelled.', JOB_ID_INPUT_SCHEMA),
-  toolEntry('job_get_result', 'Read the result of a completed local in-process Agent Core job. Returns a Blueprint or side-effect-free preview, never execution output.', JOB_ID_INPUT_SCHEMA),
+  toolEntry('job_get', 'Read status metadata for a local in-process Agent Core job. Jobs do not survive connector restart.', JOB_ID_INPUT_SCHEMA, OUT_JOB_READ),
+  toolEntry('job_cancel', 'Request cancellation of a queued, running, or input-required local job. Current deterministic draft jobs normally complete immediately and therefore cannot be cancelled.', JOB_ID_INPUT_SCHEMA, OUT_JOB_READ),
+  toolEntry('job_get_result', 'Read the result of a completed local in-process Agent Core job. Returns a Blueprint or side-effect-free preview, never execution output.', JOB_ID_INPUT_SCHEMA, OUT_JOB_READ),
   toolEntry(
     'artifact_validate',
     'Structurally validate an AlloFlow Artifact 1.0 envelope for known type, size, provenance, and safety constraints. This does not assess content quality or pedagogical completeness. Read-only.',
@@ -511,37 +534,44 @@ const TOOLS = [
       properties: { artifact: ARTIFACT_INPUT_SCHEMA },
       required: ['artifact'],
       additionalProperties: false
-    }
+    },
+    OUT_REPORT
   ),
   toolEntry(
     'resource_pack_capabilities',
     'Discover supported AlloPack resource types, native data contracts and examples, notebook templates, attachment slots, and size limits for a profile. Defaults to native. Format support does not imply an AI provider, renderer execution, publication, or educator approval. Read-only; no network or generation.',
-    { type: 'object', properties: { profile: { ...PACK_PROFILE_SCHEMA, default: 'native' } }, additionalProperties: false }
+    { type: 'object', properties: { profile: { ...PACK_PROFILE_SCHEMA, default: 'native' } }, additionalProperties: false },
+    OUT_OBJ({ ok: OUT_BOOL, profile: OUT_STR, resourceTypes: OUT_ARR, contracts: {}, limits: {}, imageFormats: OUT_ARR, attachmentSlots: {}, limitations: OUT_ARR }, ['ok', 'profile'])
   ),
   toolEntry(
     'resource_pack_generate',
     'Assemble a fresh agent-authored AlloPack. Set request.profile=native for all supported native resource formats; call resource_pack_capabilities for contracts and examples. Default text and explicit illustrated profiles retain their original subsets. For existing packs use validate/export to preserve their complete envelope. The host supplies content and images; no model call, image generation, file read, or network request. Returns a completed job; call job_get_result.',
-    { type: 'object', properties: { request: RESOURCE_PACK_REQUEST_INPUT_SCHEMA }, required: ['request'], additionalProperties: false }
+    { type: 'object', properties: { request: RESOURCE_PACK_REQUEST_INPUT_SCHEMA }, required: ['request'], additionalProperties: false },
+    OUT_JOB_CREATED
   ),
   toolEntry(
     'resource_pack_validate',
     'Validate renderer shapes, references, privacy and size, preserving the complete accepted pack. profile=native covers the full supported native resource catalog, notebook templates and saved image state. profile=illustrated retains the still-image subset; default text retains its original subset. Checks embedded media and alt metadata. Validation does not execute interactive resources or establish visual correctness or educator approval. Read-only.',
-    PACK_ARGUMENT_SCHEMA
+    PACK_ARGUMENT_SCHEMA,
+    OUT_REPORT
   ),
   toolEntry(
     'resource_pack_preview',
     'Return a structured teacher-review summary with resource order, media statistics, warnings and a review checklist. Use the same profile used to validate the pack: text, illustrated or native. This is not a rendered student preview and does not execute interactive content. Read-only.',
-    PACK_ARGUMENT_SCHEMA
+    PACK_ARGUMENT_SCHEMA,
+    OUT_OBJ({ ok: OUT_BOOL, warnings: OUT_ARR, errors: OUT_ARR, value: {}, studentSafe: OUT_BOOL, metadataOnly: OUT_BOOL, reviewRequired: OUT_BOOL, title: OUT_STR, sourceTopic: OUT_STR, media: {}, resources: OUT_ARR, teacherReview: {} }, ['ok'])
   ),
   toolEntry(
     'resource_pack_export',
     'Export a validated AlloPack as a .allopack.json payload. profile=illustrated or native returns compact JSON, preserving images, captions, labels, credits, provenance and all accepted fields without normalizing them away. The connector does not execute resources, write files or publish.',
-    PACK_ARGUMENT_SCHEMA
+    PACK_ARGUMENT_SCHEMA,
+    OUT_OBJ({ ok: OUT_BOOL, filename: OUT_STR, contentType: OUT_STR, bytes: OUT_NUM, json: OUT_STR, warnings: OUT_ARR }, ['ok', 'filename', 'json'])
   ),
   toolEntry(
     'resource_pack_attach_image',
     'Attach host-supplied artwork to an existing resource target. profile=illustrated supports glossary, panel, anchor and sort. profile=native adds single, timeline, frame, override, memory and challenge targets, plus GIF. A frame replacement also requires re-encoded playbackDataUrl. Returns a validated copy with native accessibility fields and preserves review gates; never mutates input. No generation, network fetch or file reads. Default altSource=planning does not claim visual review.',
-    { type: 'object', required: ['pack', 'profile', 'attachment'], properties: { pack: RESOURCE_PACK_INPUT_SCHEMA, profile: { type: 'string', enum: ['illustrated', 'native'] }, attachment: IMAGE_ATTACHMENT_SCHEMA }, additionalProperties: false }
+    { type: 'object', required: ['pack', 'profile', 'attachment'], properties: { pack: RESOURCE_PACK_INPUT_SCHEMA, profile: { type: 'string', enum: ['illustrated', 'native'] }, attachment: IMAGE_ATTACHMENT_SCHEMA }, additionalProperties: false },
+    OUT_REPORT
   )
 ];
 

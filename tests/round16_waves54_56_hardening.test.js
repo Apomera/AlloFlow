@@ -113,7 +113,8 @@ describe('Round 16 — Wave 55: Desktop MCP Stdio & Remediation Toolchain', () =
     expect(prepared.html).toContain("<title>Budget $&amp; $` $&apos; 2026</title>");
     expect(prepared.html).not.toContain('<title>Budget <head>');
 
-    const src = fs.readFileSync(path.join(ROOT, 'desktop/mcp/remediation_chromium_pdf.cjs'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'desktop/mcp/remediation_chromium_pdf.cjs'), 'utf8')
+      + '\n' + fs.readFileSync(path.join(ROOT, 'desktop/mcp/remediation_pdf_core.cjs'), 'utf8');
     expect(src).toContain('maxOutputLength: 64 * 1024 * 1024');
     expect(src).toContain('maxOutputLength: 16 * 1024 * 1024');
   });
@@ -133,8 +134,9 @@ describe('Round 16 — Wave 55: Desktop MCP Stdio & Remediation Toolchain', () =
     expect(valSrc).toContain('SIGKILL');
 
     const drvSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
-    expect(drvSrc).toContain('Math.min(256, Math.max(1, Math.trunc(Number(co.columnSpan) || 1)))');
-    expect(drvSrc).toContain('var numRefToId = Object.create(null);');
+    const shimSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/offline_export_shims.cjs'), 'utf8');
+    expect(drvSrc + '\n' + shimSrc).toContain('Math.min(256, Math.max(1, Math.trunc(Number(co.columnSpan) || 1)))');
+    expect(drvSrc + '\n' + shimSrc).toContain('var numRefToId = Object.create(null);');
     expect(drvSrc).toContain("b.newContext({ serviceWorkers: 'block' })");
     expect(drvSrc).not.toContain('b.newContext()');
 

@@ -1,4 +1,8 @@
-:root {
+:root,
+:root[data-theme="dark"],
+:root[data-reading-theme="dark"],
+html.dark,
+html.theme-dark {
   color-scheme: dark;
   --bg: #08111f;
   --surface: #111c2f;
@@ -18,7 +22,8 @@
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-:root[data-theme="light"] {
+:root[data-theme="light"],
+:root[data-reading-theme="default"] {
   color-scheme: light;
   --bg: #eef3fa;
   --surface: #ffffff;
@@ -37,7 +42,69 @@
   --shadow: 0 16px 36px rgb(33 49 77 / 15%);
 }
 
-:root[data-theme="contrast"] {
+:root[data-theme="warm"],
+:root[data-reading-theme="warm"] {
+  color-scheme: light;
+  --bg: #fdf6ec;
+  --surface: #fffaf5;
+  --surface-2: #f7ebd9;
+  --surface-3: #efe0c6;
+  --text: #432714;
+  --muted: #5c381c;
+  --line: #9a7449;
+  --accent: #7c2d12;
+  --accent-strong: #5c1d0c;
+  --accent-text: #ffffff;
+  --good: #14532d;
+  --warn: #7c2d12;
+  --danger: #991b1b;
+  --focus: #9a3412;
+  --shadow: none;
+}
+
+:root[data-theme="sepia"],
+:root[data-reading-theme="sepia"] {
+  color-scheme: light;
+  --bg: #f4ecd8;
+  --surface: #fffaf2;
+  --surface-2: #ebe0c6;
+  --surface-3: #e0d1b0;
+  --text: #2a1f13;
+  --muted: #523d28;
+  --line: #8c7350;
+  --accent: #5c2d0c;
+  --accent-strong: #431e08;
+  --accent-text: #ffffff;
+  --good: #14532d;
+  --warn: #713f12;
+  --danger: #991b1b;
+  --focus: #7c3f00;
+  --shadow: none;
+}
+
+:root[data-theme="dim"],
+:root[data-reading-theme="dim"] {
+  color-scheme: light;
+  --bg: #cfd5dc;
+  --surface: #d7dbe0;
+  --surface-2: #c2c9d1;
+  --surface-3: #b4beca;
+  --text: #000000;
+  --muted: #1e293b;
+  --line: #475569;
+  --accent: #1e3a8a;
+  --accent-strong: #172554;
+  --accent-text: #ffffff;
+  --good: #14532d;
+  --warn: #713f12;
+  --danger: #7f1d1d;
+  --focus: #1e3a8a;
+  --shadow: none;
+}
+
+:root[data-theme="contrast"],
+:root[data-reading-theme="highContrast"],
+html.theme-contrast {
   color-scheme: dark;
   --bg: #000000;
   --surface: #000000;
@@ -45,7 +112,7 @@
   --surface-3: #111111;
   --text: #ffffff;
   --muted: #ffffff;
-  --line: #ffffff;
+  --line: #fbbf24;
   --accent: #ffff00;
   --accent-strong: #ffff00;
   --accent-text: #000000;
@@ -54,6 +121,27 @@
   --danger: #ff8080;
   --focus: #00ffff;
   --shadow: none;
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+    color-scheme: dark;
+    --bg: #000000;
+    --surface: #000000;
+    --surface-2: #080808;
+    --surface-3: #111111;
+    --text: #ffffff;
+    --muted: #ffffff;
+    --line: #fbbf24;
+    --accent: #ffff00;
+    --accent-strong: #ffff00;
+    --accent-text: #000000;
+    --good: #00ff80;
+    --warn: #ffff00;
+    --danger: #ff8080;
+    --focus: #00ffff;
+    --shadow: none;
+  }
 }
 
 * {
@@ -67,12 +155,14 @@ body {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at 12% -10%, rgb(92 104 255 / 18%), transparent 34rem),
-    var(--bg);
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 12% -10%, rgb(92 104 255 / 18%), transparent 34rem);
   color: var(--text);
   font-size: 15px;
   line-height: 1.5;
+}
+:is(:root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"], :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) body {
+  background-image: none;
 }
 
 button,
@@ -202,6 +292,10 @@ h3 {
   background: rgb(255 255 255 / 92%);
 }
 
+:is(:root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"], :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .app-header {
+  background: var(--surface);
+}
+
 .brand,
 .header-actions,
 .section-heading,
@@ -229,6 +323,11 @@ h3 {
   color: #08111f;
   font-size: 1.35rem;
   font-weight: 900;
+}
+
+:is(:root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"], :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .brand-mark {
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .header-actions {
@@ -270,6 +369,18 @@ h3 {
 :root[data-theme="light"] .privacy-banner {
   background: #fff4cf;
   color: #4b3400;
+}
+
+:is(:root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) .privacy-banner {
+  background: var(--surface-2);
+  color: var(--text);
+  border-bottom-color: var(--line);
+}
+
+:is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .privacy-banner {
+  background: #000000;
+  color: #ffff00;
+  border-bottom-color: #fbbf24;
 }
 
 .app-layout {
@@ -1635,5 +1746,65 @@ footer a {
   #editorView:focus-within,
   #gristFrame:focus {
     box-shadow: inset 0 0 0 3px Highlight;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --accent: #1d4ed8;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  button,
+  .button-row,
+  .view-tabs,
+  .advanced-connection,
+  .skip-link,
+  #newSheetForm,
+  dialog {
+    display: none !important;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    page-break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th,
+  td {
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+  }
+
+  th {
+    background: #f1f5f9 !important;
   }
 }

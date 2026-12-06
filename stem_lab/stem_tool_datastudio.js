@@ -131,7 +131,7 @@ window.StemLab = window.StemLab || {
   }
   function dataStudioCSVCell(value, protectFormula) {
     var text = String(value == null ? '' : value);
-    if (protectFormula && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
+    if (protectFormula && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
     return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
   }
   function serializeDataStudioCSV(rows) {

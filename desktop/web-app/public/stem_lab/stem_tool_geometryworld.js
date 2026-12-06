@@ -8770,7 +8770,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       if (!snapshots.length) page('Concept snapshots', '<p>No concept snapshots have been saved for this lesson. Use Concept snapshots in the lesson to capture an example and explain it.</p>' + work('Concept I want to capture', 200, 'sketch'), 'snapshot-empty');
     }
     var css = '@page{size:letter portrait;margin:.55in}*{box-sizing:border-box}body{margin:0;background:#e8eced;color:#172a2c;font:11pt/1.42 Arial,sans-serif}.print-actions{position:sticky;top:0;background:#173c37;padding:12px;text-align:center;color:white;z-index:1}.print-actions button{padding:10px 18px;font:700 14px Arial;background:white;border:1px solid #b5c8c1;border-radius:5px;cursor:pointer}.print-actions p{margin:5px 0 0;font-size:12px}.sheet-page{width:7.4in;min-height:9.7in;margin:20px auto;padding:0;background:#fff;box-shadow:0 2px 15px #0002;break-after:page;page-break-after:always}.sheet-page:last-child{break-after:auto;page-break-after:auto}header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #527369;padding:8px 0;font-size:8pt;font-weight:700;letter-spacing:.04em}header span:last-child{text-align:right}h1{font-size:21pt;line-height:1.2;margin:20px 0 12px;color:#173c37}h2{font-size:12pt;line-height:1.3;margin:13px 0 5px}p{margin:7px 0;white-space:pre-line}li{margin:3px 0}ol{padding-left:25px}.lead{font-size:15pt;font-weight:bold}.identity{font-size:10pt;margin:18px 0}.notice{padding:12px;border-left:3px solid #527369;background:#f1f5f3;margin:15px 0}.context{font-size:9pt;color:#415951;line-height:1.4;margin-bottom:14px}.question{break-inside:avoid;page-break-inside:avoid;margin-bottom:16px}.question-text{font-weight:700}.choices{display:flex;flex-wrap:wrap;gap:3px 30px;padding-left:23px;margin:8px 0;font-size:10pt}.choices li{padding-left:1px;margin:0 8px 0 0}.work-space{position:relative;border:1px solid #9aa9a4;margin:8px 0;padding:7px;break-inside:avoid;page-break-inside:avoid}.work-label{font-size:8.5pt;color:#40524c}.ruled{background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#e1e6e3 26px,transparent 27px)}.sketch{background:#fff}.answer-line{font-size:10pt;margin:10px 0}.answer{padding:7px;border-left:3px solid #56756b;background:#f2f5f3}.moment{width:100%;max-height:4.7in;object-fit:contain;border:1px solid #8da49a}footer{margin-top:18px;border-top:1px solid #bdc9c4;padding-top:7px;font-size:8pt;display:flex;justify-content:space-between}@media screen{.sheet-page{padding:25px;width:8in}}@media print{body{background:white}.print-actions{display:none}.sheet-page{width:auto;min-height:0;margin:0;box-shadow:none}h1,h2{break-after:avoid;page-break-after:avoid}p{orphans:3;widows:3}.ruled{background:none}.work-space{border-color:#89988f}a{color:inherit}}';
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(model.title) + ' — ' + title + '</title><style>' + css + '</style></head><body><nav class="print-actions" aria-label="Print worksheet"><button type="button" onclick="window.print()">Print / save PDF</button><p>' + esc(title) + ' · ' + pages.length + ' sections · Letter or A4 portrait</p></nav>' + pages.map(function(p, i) { return p.replace('</article>', '<footer><span>AlloFlow Geometry World · ' + esc(title) + '</span><span>' + (i + 1) + ' / ' + pages.length + '</span></footer></article>'); }).join('') + '</body></html>';
+    var gwLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+    var gwDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(gwLang) ? 'rtl' : 'ltr';
+    return '<!DOCTYPE html><html lang="' + gwLang + '" dir="' + gwDir + '"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(model.title) + ' — ' + title + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + '</style></head><body><nav class="print-actions" aria-label="Print worksheet"><button type="button" onclick="window.print()">Print / save PDF</button><p>' + esc(title) + ' · ' + pages.length + ' sections · Letter or A4 portrait</p></nav>' + pages.map(function(p, i) { return p.replace('</article>', '<footer><span>AlloFlow Geometry World · ' + esc(title) + '</span><span>' + (i + 1) + ' / ' + pages.length + '</span></footer></article>'); }).join('') + '</body></html>';
   }
 
   // ── Physical Manipulative Bridge Card ──
@@ -8779,9 +8781,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var m = enrichMeasurement(measurement);
     var physicalPieces = m.hasFractions ? m.formattedOccupiedVolume + ' cubic units of pieces' : m.count + ' unit cubes';
     var materialPieces = Object.keys(m.materialCounts || {}).map(function(type) { return m.materialCounts[type] + ' ' + type; }).join(', ');
-    var h = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="UTF-8"><title>Build This! \u2014 Physical Manipulative Card</title>'
+    var h = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Build This! \u2014 Physical Manipulative Card</title>'
       + '<style>'
-      + 'body{font-family:Arial,sans-serif;max-width:500px;margin:24px auto;color:#1a1a1a}'
+      + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:Arial,sans-serif;max-width:500px;margin:24px auto;background:#ffffff;color:#1a1a1a}'
       + '.card{border:3px solid #7c3aed;border-radius:16px;padding:24px;background:linear-gradient(135deg,#faf5ff,#ede9fe)}'
       + 'h1{font-size:22px;color:#4c1d95;text-align:center;margin:0 0 4px}'
       + '.subtitle{text-align:center;color:#7c3aed;font-size:13px;margin-bottom:16px}'
@@ -16623,8 +16625,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           // Also open printable MTSS report for teacher's RTI binder
           var r = report;
           var tierColor = r.rtiTierSuggestion.indexOf('Tier 1') >= 0 ? '#22c55e' : r.rtiTierSuggestion.indexOf('Tier 2') >= 0 ? '#f59e0b' : '#ef4444';
-          var h = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="UTF-8"><title>MTSS Progress Report</title>'
-            + '<style>body{font-family:Arial,sans-serif;max-width:700px;margin:24px auto;color:#1e293b;line-height:1.5}'
+          var h = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>MTSS Progress Report</title>'
+            + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;max-width:700px;margin:24px auto;background:#ffffff;color:#1e293b;line-height:1.5}'
             + 'h1{font-size:20px;border-bottom:2px solid #334155;padding-bottom:8px}'
             + 'h2{font-size:15px;color:#475569;margin:18px 0 6px}'
             + '.tier{display:inline-block;background:' + tierColor + ';color:#fff;padding:6px 16px;border-radius:8px;font-size:18px;font-weight:700;margin:8px 0}'
@@ -16784,8 +16786,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h += '<div class="footer">AlloFlow Geometry World \u2022 MTSS Progress Report \u2022 Generated ' + new Date().toLocaleString() + '<br>For educator use in RTI documentation. IEP goal suggestions are drafts \u2014 professional judgment required.<br>This report exports as JSON for longitudinal accumulation across sessions.</div>';
           h += '</body></html>';
 
-          var win = window.open('', '_blank');
-          if (win) { win.opener = null; win.document.write(h); win.document.close(); }
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            window.StemLab.openSafePopup(h, 'geometryworld-mtss-report.html');
+          } else {
+            var win = window.open('', '_blank');
+            if (win) { win.opener = null; win.document.write(h); win.document.close(); }
+          }
 
           return report;
         };
@@ -17532,11 +17538,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var pure = window.StemLab && window.StemLab.geometryWorldBuilderPure;
           options.snapshots = pure && pure.lessonConceptSnapshots ? pure.lessonConceptSnapshots(target, d.lessonActivityProgress || {}) : [];
         }
+        var wsHtml = generateWorksheetHTML(target, options);
+        if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+          var resWs = window.StemLab.openSafePopup(wsHtml, 'geometryworld-worksheet.html');
+          if (resWs && resWs.opened) {
+            if (eng && eng.logEvent) eng.logEvent('worksheet_preview', {lesson:target.title, format:mode || 'student'});
+            if (addToast) addToast('Print preview opened. Choose Print / save PDF in the new tab.', 'success');
+            return true;
+          }
+          if (resWs && resWs.downloaded) {
+            if (eng && eng.logEvent) eng.logEvent('worksheet_preview', {lesson:target.title, format:mode || 'student'});
+            if (addToast) addToast('Pop-up blocked — downloaded printable HTML worksheet instead.', 'info');
+            return true;
+          }
+        }
         var win = window.open('', '_blank');
         if (!win) { if (addToast) addToast('Allow pop-ups to open the print preview, then try again.', 'info'); return false; }
         win.opener = null;
         try {
-          win.document.open(); win.document.write(generateWorksheetHTML(target, options)); win.document.close();
+          win.document.open(); win.document.write(wsHtml); win.document.close();
           if (eng && eng.logEvent) eng.logEvent('worksheet_preview', {lesson:target.title, format:mode || 'student'});
           if (addToast) addToast('Print preview opened. Choose Print / save PDF in the new tab.', 'success');
           return true;
@@ -18271,9 +18291,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               className: 'gw-measure-build-card gw-focusable',
               onClick: function() {
                 var card = generateManipulativeCard(measureResult, currentLesson.title);
-                var win = window.open('', '_blank');
-                if (win) { win.opener = null; win.document.write(card); win.document.close(); win.print(); }
-                if (addToast) addToast('\uD83E\uDDF1 Build card ready to print!', 'success');
+                if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+                  var resBuild = window.StemLab.openSafePopup(card, 'geometryworld-build-card.html', { autoPrint: true, printDelayMs: 250 });
+                  if (resBuild && !resBuild.opened && resBuild.downloaded && addToast) addToast('Pop-up blocked — downloaded printable Build Card HTML instead.', 'info');
+                  else if (addToast) addToast('\uD83E\uDDF1 Build card ready to print!', 'success');
+                } else {
+                  var win = window.open('', '_blank');
+                  if (win) { win.opener = null; win.document.write(card); win.document.close(); win.print(); }
+                  if (addToast) addToast('\uD83E\uDDF1 Build card ready to print!', 'success');
+                }
                 var eng = window[engineKey];
                 if (eng && eng.logEvent) eng.logEvent('manipulative_card', { L: measureResult.L, W: measureResult.W, H: measureResult.H, V: measuredVolume(measureResult), boundingVolume: measureResult.boundingVolume });
               },

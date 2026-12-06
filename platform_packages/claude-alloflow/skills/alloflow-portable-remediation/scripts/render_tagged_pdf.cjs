@@ -13,6 +13,16 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
+// When running inside the AlloFlow repo, share the canonical PDF/HTML engine from
+// desktop/mcp/remediation_pdf_core.cjs so resource-scanner hardening and PDF/UA finalization
+// stay single-sourced. When distributed as a standalone portable skill copy, fall back cleanly
+// to the embedded implementations below.
+let SHARED_PDF_CORE = null;
+try {
+  const corePath = path.resolve(__dirname, '..', '..', '..', 'desktop', 'mcp', 'remediation_pdf_core.cjs');
+  if (fs.existsSync(corePath)) SHARED_PDF_CORE = require(corePath);
+} catch (_) {}
+
 const MAX_HTML_BYTES = 8 * 1024 * 1024;
 const MAX_MATHML_FRAGMENTS = 128;
 const MAX_MATHML_FRAGMENT_BYTES = 128 * 1024;
@@ -132,22 +142,39 @@ function validateInputs(htmlPath, pdfPath) {
     throw new Error('PDF output directory does not exist.');
   }
   const html = fs.readFileSync(resolvedHtml, 'utf8');
-  if (/<(?:script|iframe|object|embed|base)\b/i.test(html) || /\son[a-z]+\s*=/i.test(html)) {
-    throw new Error('Active HTML content is not allowed.');
-  }
-  if (/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?\s*refresh\b/i.test(html)) {
-    throw new Error('Meta refresh navigation is not allowed.');
-  }
-  const resourceUrls = [];
-  html.replace(/<(?:img|link|source)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi, (_, url) => {
-    resourceUrls.push(url);
-    return _;
-  });
-  if (resourceUrls.some((url) => !String(url).startsWith('data:'))) {
-    throw new Error('External or file-backed resources are not allowed; embed images as data URLs.');
-  }
-  if (/@import\b/i.test(html) || /url\(\s*["']?(?!data:)/i.test(html)) {
-    throw new Error('External CSS resources are not allowed.');
+  if (SHARED_PDF_CORE && typeof SHARED_PDF_CORE.prepareHtmlForChromiumPdf === 'function') {
+    SHARED_PDF_CORE.prepareHtmlForChromiumPdf(html);
+  } else {
+    if (/<(?:script|iframe|object|embed|base)\b/i.test(html) || /\son[a-z]+\s*=/i.test(html)) {
+      throw new Error('Active HTML content is not allowed.');
+    }
+    if (/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?\s*refresh\b/i.test(html)) {
+      throw new Error('Meta refresh navigation is not allowed.');
+    }
+    if (/\b(?:javascript|vbscript)\s*:/i.test(html) || /\bdata\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(html)) {
+      throw new Error('Active HTML URL schemes are not allowed.');
+    }
+    const resourceUrls = [];
+    html.replace(/<(?:img|link|source|image|video|audio|track)\b[^>]*>/gi, (tag) => {
+      tag.replace(/\b(?:src|href|xlink:href|poster)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi, (_, d, s, u) => {
+        resourceUrls.push(d ?? s ?? u ?? '');
+        return _;
+      });
+      tag.replace(/\bsrcset\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (_, d, s) => {
+        for (const candidate of String(d ?? s ?? '').split(',')) {
+          const first = candidate.trim().split(/\s+/)[0];
+          if (first) resourceUrls.push(first);
+        }
+        return _;
+      });
+      return tag;
+    });
+    if (resourceUrls.some((url) => !String(url).trim().toLowerCase().startsWith('data:'))) {
+      throw new Error('External or file-backed resources are not allowed; embed images as data URLs.');
+    }
+    if (/@import\b/i.test(html) || /url\(\s*["']?(?!data:|#)/i.test(html)) {
+      throw new Error('External CSS resources are not allowed.');
+    }
   }
   return { htmlPath: resolvedHtml, pdfPath: resolvedPdf, html };
 }
@@ -251,9 +278,13 @@ function xmlEscape(value) {
 }
 
 function buildXmpPacket(title, pdfuaPart) {
-  const identification = pdfuaPart
-    ? `\n   <pdfuaid:part>${pdfuaPart}</pdfuaid:part>`
-    : '';
+  if (SHARED_PDF_CORE && typeof SHARED_PDF_CORE.buildXmpPacket === 'function') {
+    return SHARED_PDF_CORE.buildXmpPacket(title, pdfuaPart);
+  }
+  const partNum = pdfuaPart === 2 || pdfuaPart === '2' ? 2 : (pdfuaPart === 1 || pdfuaPart === '1' ? 1 : null);
+  const identification = partNum === 2
+    ? `\n   <pdfuaid:part>2</pdfuaid:part>\n   <pdfuaid:rev>2024</pdfuaid:rev>`
+    : (partNum === 1 ? `\n   <pdfuaid:part>1</pdfuaid:part>` : '');
   const xml = `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -1456,10 +1487,10 @@ function structuralMarkers(pdfPath) {
 async function render() {
   const input = validateInputs(arg('--html'), arg('--pdf'));
   const pdfuaIdArg = arg('--pdfua-id') || 'none';
-  if (!['1', 'none'].includes(pdfuaIdArg)) {
-    throw new Error('--pdfua-id must be "1" or "none".');
+  if (!['1', '2', 'none'].includes(pdfuaIdArg)) {
+    throw new Error('--pdfua-id must be "1", "2", or "none".');
   }
-  const pdfuaPart = pdfuaIdArg === '1' ? 1 : null;
+  const pdfuaPart = pdfuaIdArg === '2' ? 2 : (pdfuaIdArg === '1' ? 1 : null);
   const disableFinalize = process.env.ALLOFLOW_PORTABLE_DISABLE_UA_FINALIZE === '1';
   const attachMathMlAf = !disableFinalize && !process.argv.includes('--no-mathml-af');
   const mathInstrumented = attachMathMlAf

@@ -29,7 +29,7 @@
   (function (root, factory) {
   if (root && root.window) root = root.window;
   var existing = root && root.AlloModules && root.AlloModules.WordSoundsReadiness;
-  var api = existing && existing.VERSION === 9 && typeof existing.portable === 'function' ? existing : factory(root || {});
+  var api = existing && existing.VERSION === 10 && typeof existing.portable === 'function' ? existing : factory(root || {});
   if (root) {
     root.AlloModules = root.AlloModules || {};
     root.AlloModules.WordSoundsReadiness = api;
@@ -2165,13 +2165,15 @@
         language
       });
       const hints = isSyllableLanguageSupported(language) && Object.prototype.hasOwnProperty.call(SYLLABLE_RECORDING_HINTS, targetWord) && SYLLABLE_RECORDING_HINTS[targetWord];
+      const ortho = !hints && isSyllableLanguageSupported(language) ? syllableOrthoParts(targetWord) : null;
+      const orthoMatches = ortho && ortho.length >= 2 && (!count.count || ortho.length === count.count) ? ortho : null;
       return {
         targetWord,
         reviewRequired: true,
-        syllables: hints ? [...hints] : [],
-        count: count.count || hints?.length || null,
+        syllables: hints ? [...hints] : orthoMatches ? [...orthoMatches] : [],
+        count: count.count || hints?.length || orthoMatches?.length || null,
         stressPatterns: count.stressPatterns,
-        source: hints ? 'recording_hints' : count.source
+        source: hints ? 'recording_hints' : orthoMatches ? 'syllable_table' : count.source
       };
     };
     const syllableAssetSource = asset => {
@@ -2259,7 +2261,165 @@
         }))
       };
     };
-    const resolveSyllableTask = (word, prepared, language) => {
+    const PURE_VOWEL_PHONEME_KEYS = new Set(['a', 'e', 'i', 'o', 'u', 'ay', 'ee', 'ie', 'oa', 'oo', 'oo_short', 'oy', 'ow', 'aw', 'ar', 'or', 'er', 'air', 'ear', 'schwa']);
+    const SYLLABLE_BANK_VOWELS = new Set([...PURE_VOWEL_PHONEME_KEYS, 'ir', 'ur']);
+    // Strict short lax vowels in US English do not end a clean open spoken syllable.
+    // Keeping the following consonant as coda prevents TTS vowel lowering (e.g. sih -> seh),
+    // unless orthography explicitly marks an open syllable before a consonant onset (be|gin).
+    const STRICT_LAX_VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'oo_short']);
+    const SYLLABLE_BANK_ONSETS = new Set(['p', 'b', 't', 'd', 'k', 'g', 'f', 'v', 'th', 'dh', 's', 'z', 'sh', 'zh', 'h', 'ch', 'j', 'm', 'n', 'l', 'r', 'w', 'y', 'p_l', 'p_r', 'b_l', 'b_r', 't_r', 't_w', 'd_r', 'd_w', 'k_l', 'k_r', 'k_w', 'g_l', 'g_r', 'g_w', 'f_l', 'f_r', 'th_r', 'th_w', 'sh_r', 's_p', 's_t', 's_k', 's_f', 's_m', 's_n', 's_l', 's_w', 's_p_l', 's_p_r', 's_t_r', 's_k_l', 's_k_r', 's_k_w']);
+    const syllableOrthoInfo = word => {
+      const root = typeof globalThis !== 'undefined' ? globalThis : null;
+      const table = root?.AlloModules?.SyllableTableEn;
+      if (!table || typeof table.lookup !== 'function') return null;
+      const entry = table.lookup(normalize(word));
+      if (!entry) return null;
+      const parts = Array.isArray(entry.parts) && entry.parts.length >= 2 ? entry.parts : null;
+      const count = Number.isInteger(entry.count) ? entry.count : Array.isArray(entry.parts) ? entry.parts.length : null;
+      return {
+        count,
+        parts
+      };
+    };
+    const syllableOrthoParts = word => syllableOrthoInfo(word)?.parts || null;
+    const syllableBankKeySet = explicit => {
+      if (explicit instanceof Set) return explicit;
+      if (Array.isArray(explicit)) return new Set(explicit.filter(k => typeof k === 'string' && k));
+      if (explicit && typeof explicit === 'object') return new Set(Object.keys(explicit).filter(k => explicit[k]));
+      const root = typeof globalThis !== 'undefined' ? globalThis : null;
+      const cache = root && root._CACHE_SYLLABLE_AUDIO_BANK;
+      return cache && typeof cache === 'object' ? new Set(Object.keys(cache)) : null;
+    };
+    const hasDoubledOrthoBoundary = (leftPart, rightPart) => {
+      const l = normalize(leftPart),
+        r = normalize(rightPart);
+      if (!l || !r) return false;
+      const last = l[l.length - 1],
+        first = r[0];
+      // Doubled consonant (rab|bit, but|ter, lit|tle, mid|dle, ap|ple) or C-le onset after matching stop.
+      return /[bcdfghjklmnpqrstvwxz]/.test(last) && (last === first || /^[bcdfgkpstz]le$/.test(r) && last === first);
+    };
+    // Deterministic closed-lax spoken syllable splitter over Orton-Gillingham phonemes.
+    // Returns { sylKeys: string[], displayParts: string[] } or null for single-syllable / invalid input.
+    const syllabifyPhonemesForBlending = (word, phonemes, orthoParts) => {
+      const targetWord = normalize(word);
+      if (!targetWord || !Array.isArray(phonemes) || phonemes.length < 2) return null;
+      const normPh = phonemes.map(p => {
+        const k = soundKey(p);
+        return k === 'ir' || k === 'ur' ? 'er' : k;
+      }).filter(Boolean);
+      if (normPh.length !== phonemes.length) return null;
+      const vIdx = [];
+      normPh.forEach((p, idx) => {
+        if (SYLLABLE_BANK_VOWELS.has(p)) vIdx.push(idx);
+      });
+      if (vIdx.length < 2) return null;
+      const cleanOrtho = Array.isArray(orthoParts) && orthoParts.length === vIdx.length ? orthoParts.map(part => String(part || '').trim()).filter(Boolean) : null;
+      const matchedOrtho = cleanOrtho && cleanOrtho.length === vIdx.length ? cleanOrtho : null;
+      const sylArrays = Array.from({
+        length: vIdx.length
+      }, () => []);
+      // Push leading onset + first vowel.
+      for (let i = 0; i <= vIdx[0]; i++) sylArrays[0].push(normPh[i]);
+      for (let k = 0; k < vIdx.length - 1; k++) {
+        const a = vIdx[k],
+          b = vIdx[k + 1];
+        const cluster = normPh.slice(a + 1, b);
+        let splitInCluster = cluster.length;
+        for (let j = 0; j <= cluster.length; j++) {
+          const onset = cluster.slice(j).join('_');
+          if (j === cluster.length || SYLLABLE_BANK_ONSETS.has(onset)) {
+            splitInCluster = j;
+            break;
+          }
+        }
+        let coda = cluster.slice(0, splitInCluster);
+        let onset = cluster.slice(splitInCluster);
+        const openOrthoBeforeConsonant = matchedOrtho && /[aeiouy]$/.test(normalize(matchedOrtho[k])) && /^[bcdfghjklmnpqrstvwxz]/.test(normalize(matchedOrtho[k + 1]));
+        if (STRICT_LAX_VOWELS.has(normPh[a]) && cluster.length >= 1 && splitInCluster === 0 && !openOrthoBeforeConsonant) {
+          if (cluster.length === 1 && matchedOrtho && hasDoubledOrthoBoundary(matchedOrtho[k], matchedOrtho[k + 1])) {
+            // Ambisyllabic boundary (rab|bit -> r_a_b + b_i_t, lit|tle -> l_i_t + t_schwa_l).
+            coda = [cluster[0]];
+            onset = [cluster[0]];
+          } else {
+            coda = [cluster[0]];
+            onset = cluster.slice(1);
+          }
+        }
+        coda.forEach(p => sylArrays[k].push(p));
+        onset.forEach(p => sylArrays[k + 1].push(p));
+        sylArrays[k + 1].push(normPh[b]);
+      }
+      // Push final coda after last vowel.
+      for (let i = vIdx[vIdx.length - 1] + 1; i < normPh.length; i++) sylArrays[vIdx.length - 1].push(normPh[i]);
+      const sylKeys = sylArrays.map(arr => arr.join('_'));
+      if (sylKeys.some(k => !k || !/^[a-z0-9_]+$/.test(k))) return null;
+      const displayParts = matchedOrtho ? matchedOrtho.slice() : sylKeys.map(k => k.replace(/_/g, ''));
+      return {
+        sylKeys,
+        displayParts
+      };
+    };
+    const syllableBankReady = task => {
+      if (!task || task.supported !== true || task.version !== 1 || task.contentStatus !== 'syllable_bank') return false;
+      if (!task.targetWord || task.targetWord !== normalize(task.targetWord)) return false;
+      if (!Array.isArray(task.syllables) || task.syllables.length < 2 || task.syllables.length > 8) return false;
+      if (!Array.isArray(task.audioUnits) || task.audioUnits.length !== task.syllables.length) return false;
+      return task.audioUnits.every((unit, i) => unit && typeof unit.sylKey === 'string' && /^[a-z0-9_]+$/.test(unit.sylKey) && (unit.bankSource === 'syllables' || unit.bankSource === 'phonemes') && unit.key === 'syl:' + unit.sylKey && typeof unit.text === 'string' && unit.text === task.syllables[i]);
+    };
+    const resolveSyllableBankTask = (word, options = {}) => {
+      const targetWord = normalize(word);
+      if (!targetWord || !/[aeiouy]/.test(targetWord) || !isSyllableLanguageSupported(options.language)) return null;
+      const sylSet = syllableBankKeySet(options.syllableBank);
+      if (!sylSet || !sylSet.size) return null;
+      const phSet = options.phonemeBank instanceof Set ? options.phonemeBank : Array.isArray(options.phonemeBank) ? new Set(options.phonemeBank) : PURE_VOWEL_PHONEME_KEYS;
+      const orthoInfo = !Array.isArray(options.orthoParts) ? syllableOrthoInfo(targetWord) : null;
+      if (orthoInfo && orthoInfo.count === 1) return null;
+      const orthoParts = Array.isArray(options.orthoParts) ? options.orthoParts : orthoInfo?.parts || null;
+      if (Array.isArray(options.orthoParts) && options.orthoParts.length === 1) return null;
+      const dictEntry = !Array.isArray(options.phonemes) ? dictionarySounds(targetWord) : null;
+      const forms = Array.isArray(options.phonemes) ? [options.phonemes] : dictEntry ? [dictEntry.sounds, ...(dictEntry.alternates || [])] : [];
+      for (const form of forms) {
+        const split = syllabifyPhonemesForBlending(targetWord, form, orthoParts);
+        if (!split) continue;
+        const units = [];
+        let allCovered = true;
+        for (let i = 0; i < split.sylKeys.length; i++) {
+          const sylKey = split.sylKeys[i];
+          const text = split.displayParts[i];
+          if (sylSet.has(sylKey)) {
+            units.push({
+              key: 'syl:' + sylKey,
+              sylKey,
+              text,
+              bankSource: 'syllables'
+            });
+          } else if (PURE_VOWEL_PHONEME_KEYS.has(sylKey) && phSet.has(sylKey)) {
+            units.push({
+              key: 'syl:' + sylKey,
+              sylKey,
+              text,
+              bankSource: 'phonemes'
+            });
+          } else {
+            allCovered = false;
+            break;
+          }
+        }
+        if (allCovered && units.length >= 2) {
+          return {
+            version: 1,
+            supported: true,
+            contentStatus: 'syllable_bank',
+            targetWord,
+            syllables: [...split.displayParts],
+            audioUnits: units
+          };
+        }
+      }
+      return null;
+    };
+    const resolveSyllableTask = (word, prepared, language, options) => {
       const targetWord = normalize(word);
       const needsRecording = () => ({
         version: 1,
@@ -2299,21 +2459,38 @@
         };
       }
       const parts = isSyllableLanguageSupported(language) && compoundParts(targetWord);
-      if (!parts) return needsRecording();
-      return {
-        version: 1,
-        supported: true,
-        contentStatus: 'curated_compound',
-        targetWord,
-        syllables: [...parts],
-        audioUnits: parts.map(text => ({
-          key: text,
-          text
-        }))
-      };
+      if (parts) {
+        return {
+          version: 1,
+          supported: true,
+          contentStatus: 'curated_compound',
+          targetWord,
+          syllables: [...parts],
+          audioUnits: parts.map(text => ({
+            key: text,
+            text
+          }))
+        };
+      }
+      if (prepared?.contentStatus === 'syllable_bank' && isSyllableLanguageSupported(language) && syllableBankReady(prepared) && prepared.targetWord === targetWord) {
+        return {
+          ...prepared,
+          syllables: [...prepared.syllables],
+          audioUnits: prepared.audioUnits.map(unit => ({
+            ...unit
+          }))
+        };
+      }
+      const bankTask = isSyllableLanguageSupported(language) ? resolveSyllableBankTask(targetWord, {
+        ...(options && typeof options === 'object' ? options : {}),
+        language
+      }) : null;
+      if (bankTask) return bankTask;
+      return needsRecording();
     };
     const syllableReady = task => {
       if (task?.contentStatus === 'teacher_recorded') return reviewedSyllableReady(task) && !(task.version === 2 && task.language === 'en');
+      if (task?.contentStatus === 'syllable_bank') return syllableBankReady(task);
       if (!task || task.supported !== true || task.version !== 1 || task.contentStatus !== 'curated_compound') return false;
       const expected = resolveSyllableTask(task.targetWord, null, 'en');
       return expected.supported && Array.isArray(task.syllables) && Array.isArray(task.audioUnits) && task.syllables.length === expected.syllables.length && task.audioUnits.length === expected.audioUnits.length && expected.syllables.every((part, i) => task.syllables[i] === part && task.audioUnits[i]?.key === part && task.audioUnits[i]?.text === part);
@@ -2697,7 +2874,7 @@
                 mismatch: false,
                 unknown: false,
                 regeneratable: false
-              });else if (!unit.asset && syllableReady(board)) add(unit.text);
+              });else if (board.contentStatus === 'syllable_bank') return;else if (!unit.asset && syllableReady(board)) add(unit.text);
             });
             add('Listen to the syllables and blend them together');
           }
@@ -4410,6 +4587,9 @@
     };
     // END WORD SOUNDS SOUND DICTIONARY
     return {
+      PURE_VOWEL_PHONEME_KEYS,
+      syllabifyPhonemesForBlending,
+      resolveSyllableBankTask,
       OG_CONVENTIONS,
       SOUND_SOURCES,
       arpabetToSounds,
@@ -4541,7 +4721,7 @@
   }
   const WS_CORE = createWordSoundsCore();
   // END GENERATED WORD SOUNDS CORE
-  var VERSION = 9,
+  var VERSION = 10,
     MAX_TARGETS = 1024,
     MAX_WORDS = 200,
     MAX_CLIP_CHARS = 512 * 1024;
@@ -4564,7 +4744,8 @@
     instruction: '__ALLO_INSTRUCTION_AUDIO',
     feedback: '__ALLO_INSTRUCTION_AUDIO',
     isolation: '__ALLO_ISOLATION_AUDIO',
-    'letter-name': '__ALLO_LETTER_NAME_AUDIO_BANK'
+    'letter-name': '__ALLO_LETTER_NAME_AUDIO_BANK',
+    syllable: '__ALLO_SYLLABLE_AUDIO_BANK'
   };
   var receipts = new Map(),
     activeRuns = new Map(),
@@ -4998,9 +5179,17 @@
             blendIssues.push('Syllable blending for ' + wordOf(item) + ' needs checked syllable audio and answer choices; use the syllable bank or add reviewed word-specific recordings.');
           } else {
             blendReady += 1;
-            if (board.contentStatus !== 'teacher_recorded') board.audioUnits.forEach(function (unit) {
-              add(unit.key, 'speech');
-            });
+            if (board.contentStatus === 'syllable_bank') {
+              board.audioUnits.forEach(function (unit) {
+                var sylKey = unit && typeof unit.sylKey === 'string' ? unit.sylKey : String(unit && unit.key || '').replace(/^syl:/, '');
+                if (!sylKey) return;
+                add(sylKey, unit.bankSource === 'phonemes' ? 'phoneme' : 'syllable');
+              });
+            } else if (board.contentStatus !== 'teacher_recorded') {
+              board.audioUnits.forEach(function (unit) {
+                add(unit.key, 'speech');
+              });
+            }
           }
         }
         if (['blending', 'segmentation', 'isolation', 'counting', 'mapping'].indexOf(activity) !== -1) (Array.isArray(item.phonemes) ? item.phonemes : []).forEach(sound);
@@ -5134,7 +5323,7 @@
         source = 'resource';
       } else {
         var bankKey = Object.prototype.hasOwnProperty.call(BANKS, target.category) ? BANKS[target.category] : '';
-        var bank = (options.banks && Object.prototype.hasOwnProperty.call(options.banks, target.category) ? options.banks[target.category] : null) || (bankKey ? host[bankKey] : null);
+        var bank = (options.banks && Object.prototype.hasOwnProperty.call(options.banks, target.category) ? options.banks[target.category] : null) || (bankKey ? host[bankKey] : null) || (target.category === 'syllable' ? host._CACHE_SYLLABLE_AUDIO_BANK : null);
         var raw = bank && Object.prototype.hasOwnProperty.call(bank, target.key) ? bank[target.key] : null;
         if (!raw && target.category === 'letter-name') raw = host.__ALLO_INSTRUCTION_AUDIO && Object.prototype.hasOwnProperty.call(host.__ALLO_INSTRUCTION_AUDIO, 'letter_' + target.key) ? host.__ALLO_INSTRUCTION_AUDIO['letter_' + target.key] : null;
         asset = raw ? descriptor(raw) : {
@@ -5389,6 +5578,95 @@ function _wsIsGlobalMuted() {
   } catch (_) {}
   return false;
 }
+function _wsIsTtsProviderOff() {
+  if (typeof window === 'undefined') return false;
+  try {
+    var cfg = JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) {
+      return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+    });
+    return !!(cfg && cfg.ttsProvider === 'off');
+  } catch (_) {}
+  return false;
+}
+var _WS_PREVIEW_LANG_TO_BCP47 = {
+  english: 'en-US',
+  spanish: 'es',
+  french: 'fr',
+  portuguese: 'pt',
+  german: 'de',
+  italian: 'it',
+  arabic: 'ar',
+  somali: 'so',
+  vietnamese: 'vi',
+  chinese: 'zh-CN',
+  mandarin: 'zh-CN',
+  cantonese: 'zh-HK',
+  'chinese (simplified)': 'zh-Hans',
+  'chinese (traditional)': 'zh-Hant',
+  japanese: 'ja',
+  korean: 'ko',
+  russian: 'ru',
+  ukrainian: 'uk',
+  polish: 'pl',
+  hindi: 'hi',
+  hebrew: 'he',
+  farsi: 'fa',
+  persian: 'fa',
+  dari: 'prs',
+  pashto: 'ps',
+  urdu: 'ur',
+  thai: 'th',
+  khmer: 'km',
+  haitian: 'ht',
+  'haitian creole': 'ht',
+  swahili: 'sw',
+  amharic: 'am',
+  tigrinya: 'ti',
+  tagalog: 'tl',
+  filipino: 'fil',
+  turkish: 'tr'
+};
+function _wsPreviewLangToBcp47(lang) {
+  var raw = String(lang == null ? '' : lang).trim();
+  if (!raw) return 'en-US';
+  var lower = raw.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(_WS_PREVIEW_LANG_TO_BCP47, lower)) return _WS_PREVIEW_LANG_TO_BCP47[lower];
+  var base = lower.split(/\s*\(/)[0].trim();
+  if (Object.prototype.hasOwnProperty.call(_WS_PREVIEW_LANG_TO_BCP47, base)) return _WS_PREVIEW_LANG_TO_BCP47[base];
+  if (/^[a-z]{2,3}(?:-[a-z0-9]{2,8}){0,3}$/i.test(raw)) return raw;
+  return 'en-US';
+}
+function _wsPreviewFindEmbeddedAudio(wordText, generatedContent, rawPreviewWords) {
+  var key = String(wordText == null ? '' : wordText).trim().toLowerCase();
+  if (!key) return null;
+  var extract = function (asset) {
+    if (typeof asset === 'string' && /^data:audio\/[a-z0-9.+-]+(?:;[a-z0-9.=+-]+)*;base64,[A-Za-z0-9+/=\s]+$/i.test(asset.trim())) return asset.trim();
+    if (asset && typeof asset === 'object' && typeof asset.mime === 'string' && /^audio\/[a-z0-9.+-]+$/i.test(asset.mime.trim()) && typeof asset.base64 === 'string' && /^[A-Za-z0-9+/=\s]+$/.test(asset.base64.trim())) {
+      return 'data:' + asset.mime.trim() + ';base64,' + asset.base64.trim();
+    }
+    return null;
+  };
+  var buckets = [];
+  if (generatedContent && generatedContent._ttsAssets && typeof generatedContent._ttsAssets === 'object') buckets.push(generatedContent._ttsAssets);
+  if (Array.isArray(rawPreviewWords)) {
+    for (var i = 0; i < rawPreviewWords.length; i++) {
+      var entry = rawPreviewWords[i];
+      if (entry && typeof entry === 'object' && entry._ttsAssets && typeof entry._ttsAssets === 'object') buckets.push(entry._ttsAssets);
+    }
+  }
+  for (var b = 0; b < buckets.length; b++) {
+    var map = buckets[b];
+    if (Object.prototype.hasOwnProperty.call(map, key)) {
+      var direct = extract(map[key]);
+      if (direct) return direct;
+    }
+    if (Object.prototype.hasOwnProperty.call(map, wordText)) {
+      var exact = extract(map[wordText]);
+      if (exact) return exact;
+    }
+  }
+  return null;
+}
 function _wsHardAiBlocked(t) {
   if (typeof window === 'undefined') return true;
   try {
@@ -5422,11 +5700,12 @@ function _ensureWordSoundsPreviewA11yCss() {
   var style = document.createElement('style');
   style.id = WORD_SOUNDS_PREVIEW_A11Y_CSS_ID;
   style.textContent = ['[data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-word-sounds-preview="true"], [data-word-sounds-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}', /* Generic Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim) */
-  ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-hero="true"] { background-image: none !important; background-color: var(--allo-rt-surface, #fff3e8) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where([data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-alert="true"] { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-err, #b21f24) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where(h3, h4, p, summary) { color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where(.text-slate-600, .text-violet-600, .text-violet-700) { color: var(--allo-rt-muted, #6f4d3a) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-sequence="true"] > span { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-sequence="true"] > span > span { color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-teacher-btn="true"] { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-teacher-btn="true"]:hover:not(:disabled) { background-color: var(--allo-rt-surface-hover, #f2cfb4) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-student-btn="true"] { background-color: var(--allo-rt-link, #1e4ed2) !important; border: 2px solid var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-student-btn="true"] span { color: #ffffff !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-word] { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-word][aria-pressed="true"] { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where([data-ws-preview-present-btn="true"], [data-ws-worksheet-btn="true"], [data-testid="word-sounds-send-packet"], [data-ws-readiness-check-btn="true"], [data-ws-readiness-cancel-btn="true"], [data-ws-preview-show-all="true"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="ok"] [data-ws-readiness-headline="true"] { color: var(--allo-rt-ok, #126836) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="warn"] [data-ws-readiness-headline="true"] { color: var(--allo-rt-err, #b21f24) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where(button, a, summary, [tabindex]):focus-visible { outline-color: var(--allo-rt-focus, #1d4ed8) !important; }', /* Dark Mode & Dark Reading Theme */
+  '@media screen {', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-hero="true"] { background-image: none !important; background-color: var(--allo-rt-surface, #fff3e8) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where([data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-alert="true"] { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-err, #b21f24) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where(h3, h4, p, summary) { color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where(.text-slate-600, .text-violet-600, .text-violet-700) { color: var(--allo-rt-muted, #6f4d3a) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-sequence="true"] > span { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-sequence="true"] > span > span { color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-teacher-btn="true"] { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-teacher-btn="true"]:hover:not(:disabled) { background-color: var(--allo-rt-surface-hover, #f2cfb4) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-student-btn="true"] { background-color: var(--allo-rt-link, #1e4ed2) !important; border: 2px solid var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-student-btn="true"] span { color: #ffffff !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-word] { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-word][aria-pressed="true"] { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where([data-ws-preview-present-btn="true"], [data-ws-worksheet-btn="true"], [data-testid="word-sounds-send-packet"], [data-ws-readiness-check-btn="true"], [data-ws-readiness-cancel-btn="true"], [data-ws-preview-show-all="true"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="ok"] [data-ws-readiness-headline="true"] { color: var(--allo-rt-ok, #126836) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="warn"] [data-ws-readiness-headline="true"] { color: var(--allo-rt-err, #b21f24) !important; }', ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] :where(button, a, summary, [tabindex]):focus-visible { outline-color: var(--allo-rt-focus, #1d4ed8) !important; }', /* Dark Mode & Dark Reading Theme */
   ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] { color-scheme: dark; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-hero="true"] { background-image: none !important; background-color: #161d2e !important; border-color: #475569 !important; color: #f1f5f9 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :is([data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"]) { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-alert="true"] { background-color: #451a03 !important; border-color: #f59e0b !important; color: #fde68a !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :is(h3, h4, summary) { color: #f8fafc !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :is(.text-slate-800, .text-slate-700, .text-violet-900) { color: #f1f5f9 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] .text-slate-600 { color: #cbd5e1 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :is(.text-violet-700, .text-violet-600) { color: #ddd6fe !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :is(.text-amber-900, .text-amber-800) { color: #fde68a !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] .text-indigo-900 { color: #c7d2fe !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :is(.text-emerald-900, .text-emerald-700) { color: #6ee7b7 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-sequence="true"] > span { background-color: #1e293b !important; border-color: #64748b !important; color: #f1f5f9 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-sequence="true"] > span > span:first-child { color: #c4b5fd !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-teacher-btn="true"] { background-color: #1e293b !important; border-color: #a78bfa !important; color: #f8fafc !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-teacher-btn="true"]:hover:not(:disabled) { background-color: #334155 !important; border-color: #c4b5fd !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-teacher-btn="true"] .text-violet-600 { color: #cbd5e1 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-student-btn="true"] { background-color: #4338ca !important; border: 2px solid #a5b4fc !important; color: #ffffff !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-student-btn="true"]:hover:not(:disabled) { background-color: #3730a3 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-student-btn="true"] span { color: #ffffff !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-student-btn="true"] .text-indigo-100 { color: #e0e7ff !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-word] { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] button[data-ws-preview-word]:hover { background-color: #334155 !important; border-color: #a78bfa !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-word][aria-pressed="true"] { background-color: #6d28d9 !important; border-color: #ddd6fe !important; color: #ffffff !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :is([data-ws-preview-present-btn="true"], [data-ws-readiness-check-btn="true"], [data-ws-preview-show-all="true"]) { background-color: #0f172a !important; border-color: #a78bfa !important; color: #e9d5ff !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :is([data-ws-preview-present-btn="true"], [data-ws-readiness-check-btn="true"], [data-ws-preview-show-all="true"]):hover:not(:disabled) { background-color: #334155 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-worksheet-btn="true"] { background-color: #1e1b4b !important; border-color: #818cf8 !important; color: #e0e7ff !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-worksheet-btn="true"]:hover:not(:disabled) { background-color: #312e81 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-testid="word-sounds-send-packet"] { background-color: #064e3b !important; border-color: #34d399 !important; color: #d1fae5 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-testid="word-sounds-send-packet"]:hover:not(:disabled) { background-color: #065f46 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-readiness-cancel-btn="true"] { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="ok"] [data-ws-readiness-headline="true"] { color: #6ee7b7 !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="warn"] [data-ws-readiness-headline="true"] { color: #fcd34d !important; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"] :where(button, a, summary, [tabindex]):focus-visible { outline-color: #fbbf24 !important; }', /* High Contrast Mode & High Contrast Reading Theme */
-  ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] { color-scheme: dark; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-hero="true"], [data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"], [data-ws-preview-alert="true"]) { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is(h3, h4, p, summary, span) { color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] [data-ws-preview-sequence="true"] > span { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-teacher-btn="true"], [data-ws-preview-word], [data-ws-preview-present-btn="true"], [data-ws-worksheet-btn="true"], [data-testid="word-sounds-send-packet"], [data-ws-readiness-check-btn="true"], [data-ws-readiness-cancel-btn="true"], [data-ws-preview-show-all="true"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-teacher-btn="true"], button[data-ws-preview-word], [data-ws-preview-present-btn="true"], [data-ws-worksheet-btn="true"], [data-testid="word-sounds-send-packet"], [data-ws-readiness-check-btn="true"], [data-ws-readiness-cancel-btn="true"], [data-ws-preview-show-all="true"]):hover:not(:disabled) { background-color: #ffff00 !important; color: #000000 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-teacher-btn="true"], button[data-ws-preview-word]):hover:not(:disabled) span { color: #000000 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-student-btn="true"], [data-ws-preview-word][aria-pressed="true"]) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-student-btn="true"], [data-ws-preview-word][aria-pressed="true"]) span { color: #000000 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="ok"] [data-ws-readiness-headline="true"] { color: #00ff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="warn"] [data-ws-readiness-headline="true"] { color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :where(button, a, summary, [tabindex]):focus-visible { outline: 3px solid #00ffff !important; outline-offset: 2px !important; }'].join('\n');
+  ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] { color-scheme: dark; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-hero="true"], [data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"], [data-ws-preview-alert="true"]) { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is(h3, h4, p, summary, span) { color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] [data-ws-preview-sequence="true"] > span { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-teacher-btn="true"], [data-ws-preview-word], [data-ws-preview-present-btn="true"], [data-ws-worksheet-btn="true"], [data-testid="word-sounds-send-packet"], [data-ws-readiness-check-btn="true"], [data-ws-readiness-cancel-btn="true"], [data-ws-preview-show-all="true"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-teacher-btn="true"], button[data-ws-preview-word], [data-ws-preview-present-btn="true"], [data-ws-worksheet-btn="true"], [data-testid="word-sounds-send-packet"], [data-ws-readiness-check-btn="true"], [data-ws-readiness-cancel-btn="true"], [data-ws-preview-show-all="true"]):hover:not(:disabled) { background-color: #ffff00 !important; color: #000000 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-teacher-btn="true"], button[data-ws-preview-word]):hover:not(:disabled) span { color: #000000 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-student-btn="true"], [data-ws-preview-word][aria-pressed="true"]) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :is([data-ws-preview-student-btn="true"], [data-ws-preview-word][aria-pressed="true"]) span { color: #000000 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="ok"] [data-ws-readiness-headline="true"] { color: #00ff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] [data-ws-preview-readiness="true"][data-ws-readiness-status="warn"] [data-ws-readiness-headline="true"] { color: #ffff00 !important; }', ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"] :where(button, a, summary, [tabindex]):focus-visible { outline: 3px solid #00ffff !important; outline-offset: 2px !important; }', '}'].join('\n');
   document.head.appendChild(style);
 }
+_ensureWordSoundsPreviewA11yCss();
 function WordSoundsPreviewView(props) {
   props = props && typeof props === 'object' ? props : {};
   function label(key, fallback, values) {
@@ -5473,6 +5752,20 @@ function WordSoundsPreviewView(props) {
   });
   var readinessStateValue = readinessState[0],
     setReadinessState = readinessState[1];
+  var bankSyncState = React.useState(0);
+  var setBankSyncTick = bankSyncState[1];
+  React.useEffect(function () {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    var onBankLoaded = function () {
+      setBankSyncTick(function (v) {
+        return v + 1;
+      });
+    };
+    window.addEventListener('syllable_audio_bank_loaded', onBankLoaded);
+    return function () {
+      window.removeEventListener('syllable_audio_bank_loaded', onBankLoaded);
+    };
+  }, []);
   var readinessMatches = readinessRunRef.current.binding === readinessBinding;
   var readinessBusy = readinessMatches && readinessStateValue.busy;
   var readinessNotice = readinessMatches ? readinessStateValue.notice : '';
@@ -5522,6 +5815,7 @@ function WordSoundsPreviewView(props) {
   var readinessCategoryNames = {
     "speech": label('readiness_category_speech', 'Words and text'),
     "phoneme": label('readiness_category_phoneme', 'Speech sounds'),
+    "syllable": label('activity_syllable_blending', 'Syllable Blending'),
     "instruction": label('readiness_category_instruction', 'Instructions'),
     "feedback": label('readiness_category_feedback', 'Feedback'),
     "isolation": label('readiness_category_isolation', 'Sound position prompts'),
@@ -5661,6 +5955,7 @@ function WordSoundsPreviewView(props) {
     setShowAllPreviewWords = showAllWordsState[1];
   var previewSpeechTokenRef = React.useRef(0);
   var previewSpeechTimerRef = React.useRef(null);
+  var previewAudioElRef = React.useRef(null);
   var previewMountedRef = React.useRef(true);
   var hasPreviewSpeech = typeof window !== 'undefined' && (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function' || typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function');
   var stopPreviewWordSpeech = React.useCallback(function () {
@@ -5669,6 +5964,14 @@ function WordSoundsPreviewView(props) {
       clearTimeout(previewSpeechTimerRef.current);
       previewSpeechTimerRef.current = null;
     }
+    try {
+      if (previewAudioElRef.current) {
+        previewAudioElRef.current.onended = null;
+        previewAudioElRef.current.onerror = null;
+        previewAudioElRef.current.pause();
+        previewAudioElRef.current = null;
+      }
+    } catch (_) {}
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
         window.AlloSpeechPlayer.stop();
@@ -5707,7 +6010,7 @@ function WordSoundsPreviewView(props) {
   }, [stopPreviewWordSpeech]);
   var speakPreviewWord = function (wordText, idx) {
     if (!wordText || requiresTeacherSpeech) return;
-    if (_wsIsGlobalMuted()) {
+    if (_wsIsGlobalMuted() || _wsIsTtsProviderOff()) {
       stopPreviewWordSpeech();
       return;
     }
@@ -5715,19 +6018,46 @@ function WordSoundsPreviewView(props) {
       stopPreviewWordSpeech();
       return;
     }
-    if (previewSpeechTimerRef.current) {
-      clearTimeout(previewSpeechTimerRef.current);
-      previewSpeechTimerRef.current = null;
-    }
+    stopPreviewWordSpeech();
     var token = ++previewSpeechTokenRef.current;
     var lang = generatedContent?.sessionConfig?.language || props.wordSoundsLanguage || undefined;
+    var bcp47Lang = _wsPreviewLangToBcp47(lang);
+    var vol = typeof window !== 'undefined' && typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
+    var clearSpeech = function () {
+      if (previewSpeechTimerRef.current) {
+        clearTimeout(previewSpeechTimerRef.current);
+        previewSpeechTimerRef.current = null;
+      }
+      if (previewAudioElRef.current) {
+        try {
+          previewAudioElRef.current.onended = null;
+          previewAudioElRef.current.onerror = null;
+        } catch (_) {}
+        previewAudioElRef.current = null;
+      }
+      if (previewMountedRef.current && previewSpeechTokenRef.current === token) setSpeakingWordIdx(null);
+    };
     try {
-      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+      var embeddedAudio = _wsPreviewFindEmbeddedAudio(wordText, generatedContent, rawPreviewWords);
+      if (embeddedAudio && typeof Audio === 'function') {
+        var clip = new Audio(embeddedAudio);
+        clip.volume = vol;
+        var clipSpeed = Number(props.ttsSpeed);
+        if (Number.isFinite(clipSpeed) && clipSpeed > 0) clip.playbackRate = Math.max(0.5, Math.min(2, clipSpeed));
+        previewAudioElRef.current = clip;
+        clip.onended = clearSpeech;
+        clip.onerror = clearSpeech;
+        previewSpeechTimerRef.current = setTimeout(clearSpeech, 12000);
+        setSpeakingWordIdx(idx);
+        Promise.resolve(clip.play()).catch(clearSpeech);
+        return;
+      }
+      if (!_wsHardAiBlocked(props.t) && typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
         window.AlloSpeechPlayer.stop && window.AlloSpeechPlayer.stop();
         setSpeakingWordIdx(idx);
-        var res = window.AlloSpeechPlayer.speak(wordText, lang ? {
-          language: lang
-        } : undefined);
+        var res = window.AlloSpeechPlayer.speak(wordText, {
+          language: bcp47Lang
+        });
         if (res && typeof res.then === 'function') {
           res.catch(function () {}).finally(function () {
             if (previewMountedRef.current && previewSpeechTokenRef.current === token) setSpeakingWordIdx(null);
@@ -5736,17 +6066,10 @@ function WordSoundsPreviewView(props) {
       } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         var utter = new window.SpeechSynthesisUtterance(wordText);
-        if (typeof lang === 'string' && lang.trim()) utter.lang = lang.trim();
+        utter.lang = bcp47Lang;
         var rawSpeed = Number(props.ttsSpeed);
         if (Number.isFinite(rawSpeed) && rawSpeed > 0) utter.rate = Math.max(0.5, Math.min(2, rawSpeed));
-        utter.volume = 1;
-        var clearSpeech = function () {
-          if (previewSpeechTimerRef.current) {
-            clearTimeout(previewSpeechTimerRef.current);
-            previewSpeechTimerRef.current = null;
-          }
-          if (previewMountedRef.current && previewSpeechTokenRef.current === token) setSpeakingWordIdx(null);
-        };
+        utter.volume = vol;
         utter.onend = clearSpeech;
         utter.onerror = clearSpeech;
         previewSpeechTimerRef.current = setTimeout(clearSpeech, 12000);
@@ -5754,11 +6077,7 @@ function WordSoundsPreviewView(props) {
         window.speechSynthesis.speak(utter);
       }
     } catch (_) {
-      if (previewSpeechTimerRef.current) {
-        clearTimeout(previewSpeechTimerRef.current);
-        previewSpeechTimerRef.current = null;
-      }
-      if (previewMountedRef.current) setSpeakingWordIdx(null);
+      clearSpeech();
     }
   };
   React.useEffect(function () {

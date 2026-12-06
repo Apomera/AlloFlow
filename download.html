@@ -53,6 +53,16 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:v
 @media(prefers-reduced-motion:reduce){.cta{transition:none}}
 @media(forced-colors:active){.cta,.warn,.ok,.quote{border:2px solid CanvasText}}
 .skip-link{position:absolute;inset-inline-start:8px;top:8px;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;z-index:999;background:#1e1b4b;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;}.skip-link:focus{inset-inline-start:12px;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;pointer-events:auto;outline:3px solid #facc15;outline-offset:2px;}
+:root[data-theme="light"],:root[data-reading-theme="default"]{color-scheme:light;--ink:#0f172a;--body:#1e293b;--soft:#526079;--line:#e2e8f0;--panel:#fff;--indigo:#4338ca;--bg:#f8fafc;--warn-bg:#fffbeb;--warn-bd:#fcd34d;--warn-ink:#92400e;--ok-bg:#f0fdf4;--ok-bd:#86efac;--ok-ink:#14532d}
+:root[data-theme="warm"],:root[data-reading-theme="warm"]{color-scheme:light;--ink:#221d14;--body:#2f271a;--soft:#524530;--line:#d8ccb3;--panel:#fcf8ee;--indigo:#2b2780;--bg:#f6f0e2;--warn-bg:#f5ebd0;--warn-bd:#c8a85a;--warn-ink:#4e3406;--ok-bg:#eaf1e2;--ok-bd:#8eb68c;--ok-ink:#17431f}
+:root[data-theme="sepia"],:root[data-reading-theme="sepia"]{color-scheme:light;--ink:#241b0e;--body:#322614;--soft:#524026;--line:#cbb996;--panel:#f7eed9;--indigo:#272276;--bg:#efe3c8;--warn-bg:#ebdcb8;--warn-bd:#b89448;--warn-ink:#4a2f05;--ok-bg:#e1e8d6;--ok-bd:#7ea37a;--ok-ink:#153c1b}
+:root[data-theme="dim"],:root[data-reading-theme="dim"]{color-scheme:dark;--ink:#f1f5f9;--body:#dce5f2;--soft:#bcc8da;--line:#3a4861;--panel:#212a3b;--indigo:#93c5fd;--bg:#171e2b;--warn-bg:#2d2616;--warn-bd:#8a6d24;--warn-ink:#fde68a;--ok-bg:#162b21;--ok-bd:#2d7a4d;--ok-ink:#a7f3d0}
+:root[data-theme="dark"],:root[data-reading-theme="dark"],html.dark,html.theme-dark{color-scheme:dark;--ink:#f8fafc;--body:#e2e8f0;--soft:#cbd5e1;--line:#334155;--panel:#111827;--indigo:#93c5fd;--bg:#0b1120;--warn-bg:#29200e;--warn-bd:#856218;--warn-ink:#fde68a;--ok-bg:#0f261b;--ok-bd:#227044;--ok-ink:#a7f3d0}
+:root[data-theme="contrast"],:root[data-reading-theme="highContrast"],html.theme-contrast{color-scheme:dark;--ink:#ffffff;--body:#ffffff;--soft:#f8fafc;--line:#ffffff;--panel:#000000;--indigo:#ffff00;--bg:#000000;--warn-bg:#000000;--warn-bd:#ffff00;--warn-ink:#ffff00;--ok-bg:#000000;--ok-bd:#86efac;--ok-ink:#86efac}
+:is(html[data-theme="contrast"],html[data-reading-theme="highContrast"],html.theme-contrast) :is(.cta,.warn,.ok,.quote){border-width:2px;box-shadow:none;transition:none}
+:is(html[data-theme="contrast"],html[data-reading-theme="highContrast"],html.theme-contrast) .warn{border-left:5px solid #ffff00}
+:is(html[data-theme="contrast"],html[data-reading-theme="highContrast"],html.theme-contrast) .ok{border-left:5px solid #86efac}
+@media(prefers-contrast:more){.cta,.warn,.ok,.quote{border-width:2px}}
 </style>
 </head>
 <body>

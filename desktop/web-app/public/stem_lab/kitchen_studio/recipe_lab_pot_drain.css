@@ -17,3 +17,33 @@
 
 /* Keep the held pot and colander visible beneath the current movement cue. */
 @media(max-width:650px){#sceneGestureCoach[data-tool="drain"]:not([data-mode="receipt"]){padding:8px 10px;top:8px;bottom:auto}#sceneGestureCoach[data-tool="drain"]:not([data-mode="receipt"]) .gesture-heading{margin-bottom:4px}#sceneGestureCoach[data-tool="drain"]:not([data-mode="receipt"]) #gestureInstruction{font-size:12px;line-height:1.4}#sceneGestureCoach[data-tool="drain"]:not([data-mode="receipt"]) #gestureDetail,#sceneGestureCoach[data-tool="drain"]:not([data-mode="receipt"]) .gesture-exit{display:none}#sceneGestureCoach[data-tool="drain"]:not([data-mode="receipt"]) progress{margin:6px 0 0}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .water-handling-tools .pot-drain-steps button {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .water-handling-tools #drainHold:active {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .water-handling-tools .pot-drain-steps button:disabled {
+  opacity: 1;
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.water-handling-tools #drainHandleLeft:focus-visible .pot-drain-handle-target, .water-handling-tools #drainHandleRight:focus-visible .pot-drain-handle-target) {
+  stroke: var(--ks-link);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .water-handling-tools .pot-drain-steps button {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .water-handling-tools .pot-drain-steps button:disabled {
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  .water-handling-tools .pot-drain-steps button { border-width: 2px; }
+}

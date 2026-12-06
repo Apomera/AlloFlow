@@ -168,6 +168,7 @@ function mountPage(htmlFile, storage = {}) {
 
 function bootCheckPacket(html) {
   const spoken = [];
+  const played = [];
   class MockUtterance {
     constructor(text) {
       this.text = String(text || '');
@@ -177,6 +178,19 @@ function bootCheckPacket(html) {
       this.onend = null;
       this.onerror = null;
     }
+  }
+  class MockAudio {
+    constructor(src) {
+      this.src = src || '';
+      this.playbackRate = 1;
+      this.onended = null;
+      this.onerror = null;
+    }
+    play() {
+      played.push(this.src || 'audio');
+      return Promise.resolve();
+    }
+    pause() {}
   }
   const synth = {
     speaking: false,
@@ -194,6 +208,7 @@ function bootCheckPacket(html) {
     beforeParse(win) {
       win.speechSynthesis = synth;
       win.SpeechSynthesisUtterance = MockUtterance;
+      win.Audio = MockAudio;
       win.URL.createObjectURL = () => 'blob:student-dl';
       win.URL.revokeObjectURL = () => {};
     },
@@ -206,7 +221,7 @@ function bootCheckPacket(html) {
   if (startBtn) startBtn.click();
   const beginBtn = doc.querySelector('[data-check-begin]');
   if (beginBtn) beginBtn.click();
-  return { dom, doc, spoken };
+  return { dom, doc, spoken, played };
 }
 
 describe('Wave 55: Static Invariants & Accessibility Across All 5 Updated Pages', () => {
@@ -362,7 +377,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       const raBtn = onBoot.doc.querySelector('[data-read-aloud-btn]');
       expect(raBtn && !raBtn.hidden).toBe(true);
       raBtn.click();
-      expect(onBoot.spoken.length).toBe(1);
+      expect(onBoot.spoken.length + onBoot.played.length).toBeGreaterThanOrEqual(1);
 
       // Classroom bundle (.zip) with the box ON carries Read Aloud, still unmarked
       await p1.w[m.printApi].downloadClassroomBundle();
@@ -469,8 +484,8 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       const raBtn = onBoot.doc.querySelector('[data-read-aloud-btn]');
       expect(raBtn && !raBtn.hidden).toBe(true);
       raBtn.click();
-      expect(onBoot.spoken.length).toBe(1);
-      if (m.activity === 'life_signs') {
+      expect(onBoot.spoken.length + onBoot.played.length).toBeGreaterThanOrEqual(1);
+      if (m.activity === 'life_signs' && onBoot.spoken.length) {
         expect(onBoot.spoken[0]).toContain('Sign:');
       }
 

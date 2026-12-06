@@ -125,6 +125,39 @@ const ENDONYMS = {
 
 const { readFullLangPack, shardFilesForSlug, readShardIndex } = require('./i18n/lang_pack_io.cjs');
 
+// Pack quality/provenance status surfaced by ui_language_selector_source.jsx
+// and view_launch_pad_source.jsx. Kept in the generator alongside ENDONYMS so
+// regenerating manifest.json never silently wipes warning badges to 'ai-drafted'.
+const PROVENANCE = {
+  acholi: 'english-passthrough',
+  chin_falam: 'english-passthrough',
+  chin_hakha: 'english-passthrough',
+  maay_maay: 'english-passthrough',
+  karen: 'partial-draft',
+  marshallese: 'partial-draft',
+  portuguese_angola: 'needs-repair',
+};
+
+function computeExpectedTotalKeys() {
+  try {
+    const uiPath = path.join(ROOT, 'ui_strings.js');
+    const uiObj = JSON.parse(fs.readFileSync(uiPath, 'utf8').replace(/^\uFEFF/, ''));
+    let total = countKeysInObj(uiObj);
+    const helpPath = path.join(ROOT, 'help_strings.js');
+    if (fs.existsSync(helpPath)) {
+      const rawHelp = fs.readFileSync(helpPath, 'utf8');
+      const helpObj = new Function('return (' + rawHelp.slice(rawHelp.indexOf('{')) + ')')();
+      const existingHelp = (uiObj && typeof uiObj.help_mode === 'object' && uiObj.help_mode) || {};
+      for (const k of Object.keys(helpObj || {})) {
+        if (!Object.prototype.hasOwnProperty.call(existingHelp, k)) total++;
+      }
+    }
+    return total;
+  } catch (_) {
+    return 0;
+  }
+}
+
 function countKeysInObj(obj) {
   let n = 0;
   (function walk(o) {
@@ -172,7 +205,8 @@ function main() {
     const endonym = ENDONYMS[slug] || display;
     const shardPaths = shardFilesForSlug(slug, LANG_DIR).filter((sp) => fs.existsSync(sp));
     const stemBytes = shardPaths.reduce((sum, sp) => sum + fs.statSync(sp).size, 0);
-    const entry = { slug, display, endonym, keys, bytes: stat.size, updated: stat.mtime.toISOString().slice(0, 10) };
+    const provenance = PROVENANCE[slug] || 'ai-drafted';
+    const entry = { slug, display, endonym, provenance, keys, bytes: stat.size, updated: stat.mtime.toISOString().slice(0, 10) };
     if (shardPaths.length) {
       entry.stemShards = shardPaths.length;
       entry.stemBytes = stemBytes;
@@ -180,11 +214,12 @@ function main() {
     return entry;
   }).sort((a, b) => a.display.localeCompare(b.display));
 
+  const totalKeysExpected = computeExpectedTotalKeys();
   const manifest = {
     version: 2,
     generated: new Date().toISOString(),
     count: available.length,
-    total_keys_expected: 9307,
+    total_keys_expected: totalKeysExpected,
     ...(stemShards ? { stemShards } : {}),
     available
   };

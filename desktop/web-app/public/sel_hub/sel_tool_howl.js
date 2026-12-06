@@ -15322,17 +15322,50 @@ if (activeTab === 'portrait') {
       else body = renderHome();
 
       var _howBuildSummary = function() {
-        var checkins = Array.isArray(d.checkins) ? d.checkins : (Array.isArray(d.entries) ? d.entries : []);
-        var goals = Array.isArray(d.goals) ? d.goals : [];
+        var checkins = Array.isArray(d.weeklyCheckins) ? d.weeklyCheckins.filter(Boolean)
+          : (Array.isArray(d.checkins) ? d.checkins : (Array.isArray(d.entries) ? d.entries : []));
+        var goalsList = [];
+        if (d.goalsByQuarter && typeof d.goalsByQuarter === 'object') {
+          Object.keys(d.goalsByQuarter).forEach(function(qKey) {
+            var qMap = d.goalsByQuarter[qKey];
+            if (qMap && typeof qMap === 'object') {
+              Object.keys(qMap).forEach(function(hId) {
+                var txt = String(qMap[hId] || '').trim();
+                if (txt) goalsList.push(qKey + ' · ' + hId + ': ' + txt);
+              });
+            }
+          });
+        }
+        if (!goalsList.length && Array.isArray(d.goals)) {
+          d.goals.forEach(function(g) {
+            var txt = typeof g === 'string' ? g : (g && (g.text || g.goal || g.title) || '');
+            if (String(txt).trim()) goalsList.push(String(txt).trim());
+          });
+        }
         var lines = [
           'HOWL Tracker — Habits of Work & Learning Summary',
-          'Current view: ' + (view || 'home') + ' | Check-ins: ' + checkins.length + ' | Goals: ' + goals.length
+          'Current view: ' + (view || 'home') + ' | Weekly check-ins: ' + checkins.length + ' | Goals: ' + goalsList.length
         ];
-        if (goals.length) {
+        if (goalsList.length) {
           lines.push('', 'GOALS:');
-          goals.slice(-6).forEach(function(g, idx) {
-            var txt = typeof g === 'string' ? g : (g && (g.text || g.goal || g.title) || '');
-            if (txt) lines.push((idx + 1) + '. ' + String(txt).trim());
+          goalsList.slice(-10).forEach(function(txt, idx) {
+            lines.push((idx + 1) + '. ' + txt);
+          });
+        }
+        if (checkins.length) {
+          lines.push('', 'RECENT CHECK-INS:');
+          checkins.slice(-5).reverse().forEach(function(c) {
+            var label = (c.week || c.date || 'Check-in') + (c.quarter ? (' (' + c.quarter + ')') : '');
+            var details = [];
+            if (c.perHowl && typeof c.perHowl === 'object') {
+              Object.keys(c.perHowl).forEach(function(hId) {
+                var ph = c.perHowl[hId];
+                if (ph && (ph.rating != null || ph.intention || ph.evidence)) {
+                  details.push(hId + (ph.rating != null ? ' ' + ph.rating + '/4' : '') + (ph.intention ? ' — ' + String(ph.intention).trim() : ''));
+                }
+              });
+            }
+            lines.push('- ' + label + (details.length ? ': ' + details.join('; ') : ''));
           });
         }
         return lines.join('\n');

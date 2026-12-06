@@ -61,12 +61,12 @@ describe('printing the tool panel', () => {
     expect(document.head.querySelectorAll('[data-bl-print-style]')).toHaveLength(1);
   });
   it('no tool prints the whole page any more', () => {
-    // Outside the helper itself, only the report written into its own window may call it.
+    // Outside the print helper itself, no inline window.print() handler or tool-level whole-page print call remains.
     const start = src.indexOf('    // Printing a tool.'), end = src.indexOf('window.AlloModules.BehaviorLensPrint');
     expect(start).toBeGreaterThan(0);
     const rest = src.slice(0, start) + src.slice(end);
     const calls = [...rest.matchAll(/window\.print\(\)/g)].map(m => rest.slice(m.index - 17, m.index + 15));
-    expect(calls).toEqual(['<button onclick="window.print()"']);
+    expect(calls).toEqual([]);
     expect((src.match(/onClick: blPrintPanel/g) || []).length).toBeGreaterThanOrEqual(16);
   });
 });

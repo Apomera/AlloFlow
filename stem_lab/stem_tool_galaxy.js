@@ -732,7 +732,7 @@ function renderGalaxyEvidenceWorkbench(o) {
     return '\ufeff' + rows.map(function(row) { return row.map(function(value) {
       var cell = String(value);
       // Quotes alone do not stop spreadsheet formula evaluation of user notes.
-      if (/^[\s\u0000-\u001f]*[=+@-]/.test(cell)) cell = "'" + cell;
+      if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cell)) cell = "'" + cell;
       return '"' + cell.replace(/"/g, '""') + '"';
     }).join(','); }).join('\r\n') + '\r\n';
   }

@@ -803,26 +803,9 @@ function SessionStartOptionsView(props) {
   }, _alloS2T('share_collect.start_live_session', 'Teach live')), /*#__PURE__*/React.createElement("p", {
     id: "session-start-options-desc",
     className: "text-xs text-slate-700 mb-3"
-  }, _alloS2T('share_collect.choose_live_mode_desc', 'Prepare the lesson flow if you want, then pick the live mode that fits your students’ devices and Wi-Fi.')), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    "data-session-start-card": "true",
-    onClick: () => {
-      setShowSessionStartOptions(false);
-      setShowLiveLessonPrep(true);
-    },
-    className: "w-full min-h-11 mb-4 text-left rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "block text-sm font-black text-cyan-950"
-  }, _alloS2T('share_collect.prepare_live_run', 'Prepare live lesson'), " ", /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] uppercase tracking-wide text-cyan-800"
-  }, _alloS2T('share_collect.optional_badge', 'optional'))), /*#__PURE__*/React.createElement("span", {
-    className: "block text-xs text-cyan-900 mt-1"
-  }, _alloS2T('share_collect.prepare_live_run_detail', 'Attach private presenter cues and quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints to lesson steps. Runs in Class Mailbox and Standard sessions.'))), /*#__PURE__*/React.createElement("div", {
+  }, _alloS2T('share_collect.choose_live_mode_desc', 'Share your lesson to student devices with a QR code — no student accounts needed.')), /*#__PURE__*/React.createElement("div", {
     className: "space-y-3"
-  }, /*#__PURE__*/React.createElement("div", {
-    "data-session-start-section": "true",
-    className: "text-[11px] font-black uppercase tracking-wider text-slate-600"
-  }, _alloS2T('session.section_any_browser', 'Live, right now — any browser, no student accounts')), typeof onOpenLiveShare === 'function' && /*#__PURE__*/React.createElement("button", {
+  }, typeof onOpenLiveShare === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-session-start-card": "true",
     "data-session-start-live-share": true,
@@ -830,14 +813,35 @@ function SessionStartOptionsView(props) {
       setShowSessionStartOptions(false);
       onOpenLiveShare();
     },
-    className: "w-full min-h-11 text-left rounded-xl border-2 border-teal-300 bg-teal-50 p-4 hover:border-teal-500 hover:bg-teal-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1"
+    className: "w-full min-h-11 text-left rounded-xl border-2 border-teal-400 bg-teal-50 p-4 hover:border-teal-600 hover:bg-teal-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1"
   }, /*#__PURE__*/React.createElement("span", {
     className: "flex items-center justify-between gap-2 text-sm font-black text-teal-950"
-  }, /*#__PURE__*/React.createElement("span", null, _alloS2T('live_share.title', 'Live Class Share (Direct P2P)')), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, _alloS2T('live_share.simple_title', 'Share to students by QR')), /*#__PURE__*/React.createElement("span", {
     className: "shrink-0 rounded-full bg-teal-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white"
-  }, _alloS2T('live_share.badge_zero_setup', 'Zero Setup'))), /*#__PURE__*/React.createElement("span", {
+  }, _alloS2T('live_share.badge_recommended', 'Recommended'))), /*#__PURE__*/React.createElement("span", {
     className: "block text-xs text-teal-900 mt-1"
-  }, _alloS2T('live_share.option_desc_v2', 'Instant browser-to-browser QR share for pushing pages, timers, raised hands, and quick pulse check-ins. No student accounts or cloud storage. Best for fast page sharing (strict school Wi-Fi may block P2P; does not include Live Quiz, Escape Room, or checkpoints).'))), /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T('live_share.simple_desc', 'Live Class Share: project a QR code to push pages, timers, raised hands, and quick check-ins straight to student browsers. No student accounts or cloud storage.'))), /*#__PURE__*/React.createElement("details", {
+    "data-session-start-other-ways": "true",
+    className: "rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "cursor-pointer select-none text-xs font-black text-slate-800 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 rounded"
+  }, _alloS2T('session.other_ways_summary', 'Other ways to teach live or share')), /*#__PURE__*/React.createElement("div", {
+    className: "mt-3 space-y-3"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-session-start-card": "true",
+    onClick: () => {
+      setShowSessionStartOptions(false);
+      setShowLiveLessonPrep(true);
+    },
+    className: "w-full min-h-11 text-left rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "block text-sm font-black text-cyan-950"
+  }, _alloS2T('share_collect.prepare_live_run', 'Prepare live lesson'), " ", /*#__PURE__*/React.createElement("span", {
+    className: "text-[10px] uppercase tracking-wide text-cyan-800"
+  }, _alloS2T('share_collect.optional_badge', 'optional'))), /*#__PURE__*/React.createElement("span", {
+    className: "block text-xs text-cyan-900 mt-1"
+  }, _alloS2T('share_collect.prepare_live_run_detail', 'Attach private presenter cues and quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints to lesson steps. Runs in Class Mailbox and Standard sessions.'))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-session-start-card": "true",
     onClick: () => {
@@ -870,10 +874,7 @@ function SessionStartOptionsView(props) {
     className: "shrink-0 rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white"
   }, isCanvasEnv ? _alloS2T('session.badge_canvas_full_live', 'Canvas · Full Live') : _alloS2T('session.badge_full_live', 'Full Live Tools'))), /*#__PURE__*/React.createElement("span", {
     className: "block text-xs text-indigo-900 mt-1"
-  }, isCanvasEnv ? _alloS2T('session.standard_canvas_desc', 'Zero-setup full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) with students who also open AlloFlow in Gemini Canvas using the 5-letter class code. Phone QR scans outside Canvas are not supported here — use Direct P2P or Class Mailbox for QR join.') : _alloS2T('session.standard_server_desc', 'Run full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) using your school’s configured Firebase/district backend or the Desktop app’s local-network server (QR + 5-letter code).'))), typeof onOpenShareLater === 'function' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    "data-session-start-section": "true",
-    className: "pt-1 text-[11px] font-black uppercase tracking-wider text-slate-600"
-  }, _alloS2T('session.section_later', 'Later, on their own')), /*#__PURE__*/React.createElement("button", {
+  }, isCanvasEnv ? _alloS2T('session.standard_canvas_desc', 'Zero-setup full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) with students who also open AlloFlow in Gemini Canvas using the 5-letter class code. Phone QR scans outside Canvas are not supported here — use Share by QR or Class Mailbox for QR join.') : _alloS2T('session.standard_server_desc', 'Run full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) using your school’s configured backend or the Desktop app’s local-network server (QR + 5-letter code).'))), typeof onOpenShareLater === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-session-start-card": "true",
     "data-session-start-share-later": true,
@@ -881,12 +882,12 @@ function SessionStartOptionsView(props) {
       setShowSessionStartOptions(false);
       onOpenShareLater();
     },
-    className: "w-full min-h-11 text-left rounded-xl border border-slate-300 bg-slate-50 p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1"
+    className: "w-full min-h-11 text-left rounded-xl border border-slate-300 bg-white p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1"
   }, /*#__PURE__*/React.createElement("span", {
     className: "block text-sm font-black text-slate-900"
   }, _alloS2T('live_share.later_title', 'Lesson file, printable, or QR')), /*#__PURE__*/React.createElement("span", {
     className: "block text-xs text-slate-600 mt-0.5"
-  }, _alloS2T('live_share.later_desc', 'Send a standalone file or print packet when students work later or at home.')))))));
+  }, _alloS2T('live_share.later_desc', 'Send a standalone file or print packet when students work later or at home.'))))))));
 }
 
 // Extracted from AlloFlowANTI.txt (translate-modal).

@@ -32,12 +32,68 @@ function _ensureSharedActivityA11yCss() {
   if (document.getElementById('allo-shared-activity-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-shared-activity-a11y-css';
-  style.textContent = '[data-shared-activity] button,[data-shared-activity] [role="button"],[data-shared-activity] summary,[data-shared-activity] a,[data-shared-activity] input,[data-shared-activity] select,[data-shared-activity] textarea{touch-action:manipulation;}' + '[data-shared-activity] button:focus-visible,[data-shared-activity] [role="button"]:focus-visible,[data-shared-activity] summary:focus-visible,[data-shared-activity] a:focus-visible,[data-shared-activity] input:focus-visible,[data-shared-activity] select:focus-visible,[data-shared-activity] textarea:focus-visible,[data-shared-activity] [tabindex="0"]:focus-visible{outline:2px solid #0284c7;outline-offset:2px;}' + '.theme-dark [data-shared-activity]{background:#0f172a !important;border-color:#334155 !important;color:#f1f5f9 !important;}' + '.theme-dark [data-shared-activity] .bg-white,.theme-dark [data-shared-activity] .bg-slate-50,.theme-dark [data-shared-activity] .bg-sky-50{background:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '.theme-dark [data-shared-activity] .text-slate-900,.theme-dark [data-shared-activity] .text-slate-800,.theme-dark [data-shared-activity] .text-slate-700,.theme-dark [data-shared-activity] .text-slate-600{color:#e2e8f0 !important;}' + '.theme-contrast [data-shared-activity]{background:#000 !important;border:2px solid #fff !important;color:#fff !important;}' + '.theme-contrast [data-shared-activity] .bg-white,.theme-contrast [data-shared-activity] .bg-slate-50,.theme-contrast [data-shared-activity] .bg-sky-50{background:#000 !important;border-color:#fff !important;color:#fff !important;}' + '.theme-contrast [data-shared-activity] button[aria-pressed="true"]{outline:2px solid #ff0 !important;}' + '@media (forced-colors: active){[data-shared-activity] button:focus-visible,[data-shared-activity] [role="button"]:focus-visible,[data-shared-activity] summary:focus-visible,[data-shared-activity] a:focus-visible,[data-shared-activity] input:focus-visible,[data-shared-activity] select:focus-visible,[data-shared-activity] textarea:focus-visible,[data-shared-activity] [tabindex="0"]:focus-visible{outline:2px solid Highlight !important;outline-offset:2px;}[data-shared-activity] button[aria-pressed="true"]{background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important;forced-color-adjust:none;}[data-shared-activity] label:has(input[type="radio"]:checked){border:2px solid Highlight !important;outline:2px solid Highlight;}[data-shared-activity] [role="progressbar"]{border:1px solid CanvasText;}[data-shared-activity] [role="progressbar"] > div{background:Highlight !important;forced-color-adjust:none;}}' + '@media (prefers-reduced-motion: reduce){[data-shared-activity] *,[data-shared-activity] *::before,[data-shared-activity] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+  const SC = '[data-shared-activity]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map(p => `${p} ${SC}${suf}`).join(', ');
+  style.textContent = '[data-shared-activity] button,[data-shared-activity] [role="button"],[data-shared-activity] summary,[data-shared-activity] a,[data-shared-activity] input,[data-shared-activity] select,[data-shared-activity] textarea{touch-action:manipulation;}' + '[data-shared-activity] button:focus-visible,[data-shared-activity] [role="button"]:focus-visible,[data-shared-activity] summary:focus-visible,[data-shared-activity] a:focus-visible,[data-shared-activity] input:focus-visible,[data-shared-activity] select:focus-visible,[data-shared-activity] textarea:focus-visible,[data-shared-activity] [tabindex="0"]:focus-visible{outline:2px solid #0284c7 !important;outline-offset:2px !important;}' + '@media (forced-colors: active){[data-shared-activity] button:focus-visible,[data-shared-activity] [role="button"]:focus-visible,[data-shared-activity] summary:focus-visible,[data-shared-activity] a:focus-visible,[data-shared-activity] input:focus-visible,[data-shared-activity] select:focus-visible,[data-shared-activity] textarea:focus-visible,[data-shared-activity] [tabindex="0"]:focus-visible{outline:2px solid Highlight !important;outline-offset:2px;}[data-shared-activity] button[aria-pressed="true"]{background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important;forced-color-adjust:none;}[data-shared-activity] label:has(input[type="radio"]:checked){border:2px solid Highlight !important;outline:2px solid Highlight;}[data-shared-activity] [role="progressbar"]{border:1px solid CanvasText;}[data-shared-activity] [role="progressbar"] > div{background:Highlight !important;forced-color-adjust:none;}}' + '@media (prefers-reduced-motion: reduce){[data-shared-activity] *,[data-shared-activity] *::before,[data-shared-activity] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' + '@media screen{' + `${RT} ${SC}{background:var(--allo-rt-surface,#faf5eb) !important;background-color:var(--allo-rt-surface,#faf5eb) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;color:var(--allo-rt-fg,#1f2937) !important;}` + `${RT} ${SC} :where(div,section,article,aside,header,footer,li,details,label,p,span):is([class*="bg-"],[style*="background"]):not([role="progressbar"] > div):not([class*="bg-sky-7"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-red-7"]){background:var(--allo-rt-surface-raised,#fffdf8) !important;background-color:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;border-color:var(--allo-rt-border,#cbd5e1) !important;color:var(--allo-rt-fg,#1f2937) !important;}` + `${RT} ${SC} :where(h1,h2,h3,h4,p,span,label,li,strong,small,summary,div):not(.text-white){color:var(--allo-rt-fg,#1f2937) !important;}` + `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important;}` + `${RT} ${SC} button:not([class*="bg-sky-7"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-red-7"]):not([class*="bg-slate-9"]){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important;}` + `${RT} ${SC} button:is([class*="bg-sky-7"],[class*="bg-indigo-7"],[class*="bg-slate-9"]){background:#0369a1 !important;color:#ffffff !important;border-color:#075985 !important;}` + `${RT} ${SC} :where([class*="bg-sky-7"],[class*="bg-indigo-7"],[class*="bg-emerald-7"],[class*="bg-red-7"]),${RT} ${SC} :where([class*="bg-sky-7"],[class*="bg-indigo-7"],[class*="bg-emerald-7"],[class*="bg-red-7"]) *{color:#ffffff !important;}` + `${on(DARK, '')}{background:#0f172a !important;background-color:#0f172a !important;border-color:#334155 !important;color:#f1f5f9 !important;color-scheme:dark;}` + `${on(DARK, ' :where(div,section,article,aside,header,footer,li,details,label,p,span):is([class*="bg-"],[style*="background"]):not([role="progressbar"] > div):not([class*="bg-sky-7"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-red-7"])')}{background:#1e293b !important;background-color:#1e293b !important;background-image:none !important;border-color:#475569 !important;color:#f1f5f9 !important;}` + `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,small,summary,div):not(.text-white)')}{color:#f1f5f9 !important;}` + `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background:#020617 !important;color:#f8fafc !important;border-color:#64748b !important;}` + `${on(DARK, ' button:not([class*="bg-sky-7"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-red-7"])')}{background:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important;}` + `${on(DARK, ' button:is([class*="bg-sky-7"],[class*="bg-indigo-7"])')}{background:#0369a1 !important;color:#ffffff !important;border-color:#38bdf8 !important;}` + `${on(DARK, ' :where([class*="bg-sky-7"],[class*="bg-indigo-7"],[class*="bg-emerald-7"],[class*="bg-red-7"])')},${on(DARK, ' :where([class*="bg-sky-7"],[class*="bg-indigo-7"],[class*="bg-emerald-7"],[class*="bg-red-7"]) *')}{color:#ffffff !important;}` + `${on(HC, '')},${on(HC, ' :where(div,section,article,aside,header,footer,li,details,label,p,span):is([class*="bg-"],[style*="background"]):not([role="progressbar"] > div)')}{background:#000000 !important;background-color:#000000 !important;background-image:none !important;border:2px solid #ffff00 !important;color:#ffffff !important;color-scheme:dark;}` + `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,small,summary,div)')}{color:#ffffff !important;}` + `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;}` + `${on(HC, ' button')}{background:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}` + `${on(HC, ' button *')}{color:#ffff00 !important;}` + `${on(HC, ' button[aria-pressed="true"]')}{box-shadow:inset 0 0 0 2px #ffff00 !important;}` + `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important;}` + '}';
   document.head.appendChild(style);
 }
 _ensureSharedActivityA11yCss();
 function _alloSanitizeDisplayText(raw, maxLen = 40) {
   return String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, maxLen);
+}
+const _SHARED_ACTIVITY_CRISIS_RE = /\b(?:kill(?:ing)?\s+my\s*self|end(?:ing)?\s+my\s+life|end\s+it\s+all|take\s+my\s+(?:own\s+)?life|want\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|don'?t\s+(?:want\s+to|wanna)\s+(?:live|be\s+alive|be\s+here)|do\s+not\s+want\s+to\s+(?:live|be\s+alive|be\s+here)|better\s+off\s+dead|no\s+reason\s+to\s+live|commit\s+suicide|suicid(?:e|al)|kms|unaliv(?:e|ing)\s+myself|hurt(?:ing)?\s+myself|harm(?:ing)?\s+myself|self[\s-]?harm|cut(?:ting)?\s+myself|slit\s+my\s+wrists?|hang(?:ing)?\s+myself|shoot\s+myself|burn(?:ing)?\s+myself|jump\s+off\s+a\s+(?:bridge|roof|building)|overdos(?:e|ing)|shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|weapon|knife)|bomb\s+(?:the\s+|my\s+)?school|plant\s+a\s+bomb|make\s+a\s+bomb|being\s+abused|abusing\s+me|beats\s+me|not\s+safe\s+at\s+home|(?:he|she|they)\s+hits\s+me|molest(?:ed|ing)?|rap(?:e|ed|ing))\b/i;
+function _screenSharedActivityCrisis(rawText) {
+  let s = String(rawText == null ? '' : rawText).slice(0, 20000);
+  try {
+    s = s.normalize('NFKC');
+  } catch (_) {}
+  s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02BC\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+  if (!s) return false;
+  try {
+    const checker = typeof window !== 'undefined' && (window.SafetyContentChecker || window.AlloModules?.SafetyChecker || window.AlloModules?.SafetyContentChecker || window.__alloShared?.SafetyContentChecker);
+    if (checker && typeof checker.check === 'function') {
+      const res = checker.check(s);
+      const flags = Array.isArray(res) ? res : res && typeof res === 'object' ? [res] : [];
+      if (flags.some(f => f && (f.severity === 'critical' || f.severity === 'crisis' || f.level === 'critical' || f.category === 'self_harm' || f.category === 'harm_to_others' || f.category === 'abuse_disclosure' || f.blocked === true || f.crisis === true))) return true;
+    }
+    if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+      const scan = window.SelHub.scanForCrisis(s);
+      if (scan && scan.triggered) return true;
+    }
+  } catch (_) {}
+  return _SHARED_ACTIVITY_CRISIS_RE.test(s);
+}
+function SharedActivityCrisisAlert({
+  onDismiss
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    role: "alert",
+    "aria-live": "assertive",
+    "data-shared-activity-crisis-alert": "true",
+    className: "mt-3 rounded-xl border-2 border-rose-500 bg-rose-50 p-3 text-xs text-rose-950"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "font-black text-rose-900"
+  }, tr("shared_activity.ui.crisis_support_title", "Your safety matters. This message was not posted to the class.")), /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 leading-relaxed"
+  }, tr("shared_activity.ui.crisis_support_body", "If you or someone you know is hurting or unsafe, please talk with a trusted adult at school or reach out right now:")), /*#__PURE__*/React.createElement("ul", {
+    className: "mt-2 space-y-1 font-bold"
+  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("a", {
+    href: "tel:988",
+    className: "inline-flex min-h-11 items-center underline text-rose-900"
+  }, tr("shared_activity.ui.crisis_support_988", "Call or text 988 — Suicide & Crisis Lifeline (24/7, free, confidential)"))), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("a", {
+    href: "sms:741741?&body=HOME",
+    className: "inline-flex min-h-11 items-center underline text-rose-900"
+  }, tr("shared_activity.ui.crisis_support_741741", "Text HOME to 741741 — Crisis Text Line"))), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("a", {
+    href: "tel:911",
+    className: "inline-flex min-h-11 items-center underline text-rose-900"
+  }, tr("shared_activity.ui.crisis_support_911", "Immediate danger: call 911")))), typeof onDismiss === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: onDismiss,
+    className: "mt-2 min-h-11 rounded-md border border-rose-400 bg-white px-3 py-1.5 text-xs font-bold text-rose-900 hover:bg-rose-100"
+  }, tr("shared_activity.ui.dismiss", "Dismiss")));
 }
 const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
   activity,
@@ -60,6 +116,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
   const [board, setBoard] = React.useState(null);
   const [draft, setDraft] = React.useState('');
   const [error, setError] = React.useState('');
+  const [crisisAlert, setCrisisAlert] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
   // Rebuilt whenever the board identity changes, so switching activities can
@@ -149,6 +206,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
     setBoard(null);
     setDraft('');
     setError('');
+    setCrisisAlert(false);
     setBusy(false);
     mutationRef.current = null;
     refreshSequenceRef.current += 1;
@@ -274,7 +332,21 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
   }, [transport, refresh, report, addToast]);
   const mutateRef = React.useRef(mutate);
   mutateRef.current = mutate;
-  const post = React.useCallback(text => mutate(() => transport.addItem(text), true), [transport, mutate]);
+  const post = React.useCallback(text => {
+    if (!isTeacher && _screenSharedActivityCrisis(text)) {
+      setCrisisAlert(true);
+      setError('');
+      try {
+        window.SelHub?.showCrisisModal?.({
+          toolName: 'question_board',
+          contentSnippet: String(text || '')
+        });
+      } catch (_) {}
+      return Promise.resolve();
+    }
+    setCrisisAlert(false);
+    return mutate(() => transport.addItem(text), true);
+  }, [isTeacher, transport, mutate]);
   const moderate = React.useCallback((item, status) => mutate(() => transport.setStatus(item.uid, item.id, status)), [transport, mutate]);
   const toggleAnswered = React.useCallback((item, next, note = '') => mutate(() => transport.setAnswered(item.uid, item.id, next === true, typeof note === 'string' ? note : '')), [transport, mutate]);
   const viewTranslator = React.useCallback((key, fallback, params) => tr(key, fallback, params), []);
@@ -318,7 +390,9 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
     className: "min-w-0 space-y-2"
   }, /*#__PURE__*/React.createElement("legend", {
     className: "sr-only"
-  }, tr("shared_activity.ui.question_board_controls", "Question board controls")), error && /*#__PURE__*/React.createElement("p", {
+  }, tr("shared_activity.ui.question_board_controls", "Question board controls")), crisisAlert && /*#__PURE__*/React.createElement(SharedActivityCrisisAlert, {
+    onDismiss: () => setCrisisAlert(false)
+  }), error && /*#__PURE__*/React.createElement("p", {
     role: "alert",
     "aria-atomic": "true",
     className: "rounded border border-rose-300 bg-rose-50 p-2 text-xs text-rose-900"
@@ -1143,6 +1217,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   const [surveyName, setSurveyName] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [crisisAlert, setCrisisAlert] = React.useState(false);
   const [lastUpdatedAt, setLastUpdatedAt] = React.useState(0);
   const [credVersion, setCredVersion] = React.useState(0);
   const [armStartFresh, setArmStartFresh] = React.useState(false);
@@ -1150,7 +1225,8 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   const learnerScope = typeof window !== 'undefined' && typeof window.__alloActiveLearnerKey === 'string' ? window.__alloActiveLearnerKey.trim().slice(0, 64) : '';
   const storageKey = learnerScope ? `allo_shared_activity_v1:${learnerScope}:${packId}:${activityId}` : `allo_shared_activity_v1:${packId}:${activityId}`;
   const identityModeHint = String(summary?.identityMode || effectiveActivity?.identityMode || (isRating || !isPoll && !isSignup && !isSurvey && !isQuestionBoard ? 'anonymous' : ''));
-  const useSessionOnlyCredStore = identityModeHint === 'anonymous';
+  const isSharedStudentDevice = !isTeacher && typeof window !== 'undefined' && (window.__alloQrStudentMode === true || window.__alloStudentView === true);
+  const useSessionOnlyCredStore = identityModeHint === 'anonymous' || isSharedStudentDevice;
   const getCredStorage = React.useCallback(() => {
     try {
       if (useSessionOnlyCredStore && typeof sessionStorage !== 'undefined') return sessionStorage;
@@ -1196,6 +1272,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     setSurveyAnswers({});
     setSurveyName('');
     setError('');
+    setCrisisAlert(false);
     setBusy(false);
     setLastUpdatedAt(0);
     setCredVersion(v => v + 1);
@@ -1214,13 +1291,13 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     credentialRef.current = credential;
     try {
       const storeApi = !identityModeHint && typeof sessionStorage !== 'undefined' ? sessionStorage : getCredStorage();
-      const raw = storeApi ? storeApi.getItem(storageKey) : null;
+      const raw = !isSharedStudentDevice && storeApi ? storeApi.getItem(storageKey) : null;
       const next = alloCredentialStoreWith(raw, slotKey, credential, label);
       if (storeApi) storeApi.setItem(storageKey, JSON.stringify(next));
     } catch (_) {}
     setCredVersion(v => v + 1);
     return credential;
-  }, [getCredStorage, identityModeHint, storageKey, scopeToken]);
+  }, [getCredStorage, identityModeHint, isSharedStudentDevice, storageKey, scopeToken]);
 
   // "Someone else is answering": mint a FRESH identity rather than reusing
   // whatever is cached. The server issues a new uid per join, so this is the
@@ -1228,12 +1305,20 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   const startNewRespondent = React.useCallback(async (identityMode, label) => {
     credentialRef.current = null;
     const storeApi = getCredStorage();
+    if (isSharedStudentDevice) {
+      try {
+        if (typeof localStorage !== 'undefined') localStorage.removeItem(storageKey);
+      } catch (_) {}
+      try {
+        if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(storageKey);
+      } catch (_) {}
+    }
     let store = null;
     try {
-      store = alloNormalizeCredentialStore(storeApi ? storeApi.getItem(storageKey) : null);
+      store = isSharedStudentDevice ? null : alloNormalizeCredentialStore(storeApi ? storeApi.getItem(storageKey) : null);
     } catch (_) {}
     const slotKey = alloCredentialSlotKey(identityMode, label, store);
-    const existing = store && store.slots ? store.slots[slotKey] : null;
+    const existing = !isSharedStudentDevice && store && store.slots ? store.slots[slotKey] : null;
     if (existing && existing.uid && existing.pt) {
       // A named respondent returning to change their answer keeps their
       // row instead of appearing twice in the tally.
@@ -1259,7 +1344,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       uid: joined.uid,
       pt: joined.pt
     }, slotKey, label);
-  }, [activityId, getCredStorage, mailboxUrl, packId, packSecret, rememberCredential, storageKey]);
+  }, [activityId, getCredStorage, isSharedStudentDevice, mailboxUrl, packId, packSecret, rememberCredential, storageKey]);
   const clearCredential = React.useCallback(() => {
     const droppedUid = credentialRef.current && credentialRef.current.uid;
     credentialRef.current = null;
@@ -1545,6 +1630,18 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       setError(tr("shared_activity.ui.enter_one_word_or_a_short", "Enter one word or a short phrase first."));
       return;
     }
+    if (!isTeacher && _screenSharedActivityCrisis(normalized)) {
+      setCrisisAlert(true);
+      setError('');
+      try {
+        window.SelHub?.showCrisisModal?.({
+          toolName: 'shared_word_cloud',
+          contentSnippet: normalized
+        });
+      } catch (_) {}
+      return;
+    }
+    setCrisisAlert(false);
     const mutation = {
       scopeToken
     };
@@ -1876,9 +1973,9 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs text-slate-700"
   }, /*#__PURE__*/React.createElement("span", null, activeCredentialSlot?.label ? tr("shared_activity.ui.responding_as", "Responding as {v1}", {
     v1: activeCredentialSlot.label
-  }) : summary?.identityMode === 'anonymous' || isRating || !isPoll && !isSignup && !isSurvey ? tr("shared_activity.ui.active_session_on_this_device_clears", "Active session on this device (clears when tab closes)") : tr("shared_activity.ui.active_session_saved_on_this_device", "Active session saved on this device")), /*#__PURE__*/React.createElement("div", {
+  }) : useSessionOnlyCredStore ? tr("shared_activity.ui.active_session_on_this_device_clears", "Active session on this device (clears when tab closes)") : tr("shared_activity.ui.active_session_saved_on_this_device", "Active session saved on this device")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5"
-  }, credentialRoster.filter(item => item.label && !item.active).slice(0, 4).map(item => /*#__PURE__*/React.createElement("button", {
+  }, !isSharedStudentDevice && credentialRoster.filter(item => item.label && !item.active).slice(0, 4).map(item => /*#__PURE__*/React.createElement("button", {
     key: item.key,
     type: "button",
     disabled: busy,
@@ -2162,6 +2259,19 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         addToast(tr("shared_activity.ui.add_your_name_so_the_organizer_2", "Add your name so the organizer knows who answered."), 'info');
         return;
       }
+      const surveyCrisisHit = formItems.some(item => item.type === 'freetext' && _screenSharedActivityCrisis(ownVal(payload, item.id))) || summary?.identityMode === 'real_name' && _screenSharedActivityCrisis(surveyName);
+      if (surveyCrisisHit) {
+        setCrisisAlert(true);
+        setError('');
+        try {
+          window.SelHub?.showCrisisModal?.({
+            toolName: 'shared_survey',
+            contentSnippet: ''
+          });
+        } catch (_) {}
+        return;
+      }
+      setCrisisAlert(false);
       await saveSharedResponse({
         answers: JSON.stringify(payload),
         nm: summary?.identityMode === 'real_name' ? surveyName.trim().slice(0, 40) : ''
@@ -2701,7 +2811,9 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     }, tr("shared_activity.ui.approve", "Approve")), /*#__PURE__*/React.createElement("option", {
       value: "hidden"
     }, tr("shared_activity.ui.hide", "Hide"))));
-  }))), error && /*#__PURE__*/React.createElement("div", {
+  }))), crisisAlert && /*#__PURE__*/React.createElement(SharedActivityCrisisAlert, {
+    onDismiss: () => setCrisisAlert(false)
+  }), error && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs font-bold text-rose-800"
   }, /*#__PURE__*/React.createElement("span", {
     role: "alert",

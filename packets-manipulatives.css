@@ -69,6 +69,98 @@
   .starter-card, .paper-manip-fold > summary::before { transition: none; }
 }
 
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+html[data-theme="warm"] .paper-manip-fold,
+html[data-reading-theme="warm"] .paper-manip-fold,
+html[data-theme="sepia"] .paper-manip-fold,
+html[data-reading-theme="sepia"] .paper-manip-fold,
+html[data-theme="dim"] .paper-manip-fold,
+html[data-reading-theme="dim"] .paper-manip-fold,
+html[data-theme="dark"] .paper-manip-fold,
+html[data-reading-theme="dark"] .paper-manip-fold,
+html[class~="theme-dark"] .paper-manip-fold,
+html[data-theme="warm"] .paper-manip-sheet,
+html[data-reading-theme="warm"] .paper-manip-sheet,
+html[data-theme="sepia"] .paper-manip-sheet,
+html[data-reading-theme="sepia"] .paper-manip-sheet,
+html[data-theme="dim"] .paper-manip-sheet,
+html[data-reading-theme="dim"] .paper-manip-sheet,
+html[data-theme="dark"] .paper-manip-sheet,
+html[data-reading-theme="dark"] .paper-manip-sheet,
+html[class~="theme-dark"] .paper-manip-sheet {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] .starter-tag,
+html[data-reading-theme="dark"] .starter-tag,
+html[class~="theme-dark"] .starter-tag {
+  background: var(--bg);
+  color: var(--accent);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="contrast"] .filter-row .btn[aria-pressed="true"],
+html[data-reading-theme="highContrast"] .filter-row .btn[aria-pressed="true"],
+html[class~="theme-contrast"] .filter-row .btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+html[data-theme="contrast"] .starter-card[aria-pressed="true"],
+html[data-reading-theme="highContrast"] .starter-card[aria-pressed="true"],
+html[class~="theme-contrast"] .starter-card[aria-pressed="true"] {
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+html[data-theme="contrast"] .starter-card:hover,
+html[data-reading-theme="highContrast"] .starter-card:hover,
+html[class~="theme-contrast"] .starter-card:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+html[data-theme="contrast"] .paper-manip-seg-on,
+html[data-reading-theme="highContrast"] .paper-manip-seg-on,
+html[class~="theme-contrast"] .paper-manip-seg-on {
+  background: var(--accent);
+}
+
+html[data-theme="contrast"] .starter-tag,
+html[data-reading-theme="highContrast"] .starter-tag,
+html[class~="theme-contrast"] .starter-tag,
+html[data-theme="contrast"] .paper-manip-pv th,
+html[data-reading-theme="highContrast"] .paper-manip-pv th,
+html[class~="theme-contrast"] .paper-manip-pv th {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  .filter-row .btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .starter-card[aria-pressed="true"] {
+    border: 3px solid var(--accent);
+    box-shadow: none;
+  }
+  .paper-manip-seg-on {
+    background: var(--accent);
+  }
+  .starter-card, .paper-manip-fold, .paper-manip-sheet, .paper-manip-card, .paper-manip-pv th, .paper-manip-pv td, .paper-manip-strip, .paper-manip-seg, .paper-manip-pan, .paper-manip-box {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+}
+
 @media (forced-colors: active) {
   .starter-card[aria-pressed="true"],
   .filter-row .btn[aria-pressed="true"] { border: 2px solid Highlight; }

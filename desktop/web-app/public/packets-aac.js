@@ -59,14 +59,14 @@
     String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (line) {
       var parts = line.split('|').map(function (s) { return s.trim(); });
       var term = parts[0];
-      if (!term) return;
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
         var c = seg.indexOf(':');
         if (c > 0) {
           var code = seg.slice(0, c).trim().toLowerCase();
           var val = seg.slice(c + 1).trim();
-          if (code && val) entry[code] = val;
+          if (/^[a-z]{2,8}$/.test(code) && code !== '__proto__' && code !== 'constructor' && code !== 'prototype' && val) entry[code] = val;
         }
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -164,11 +164,12 @@
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
       return {
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -178,6 +179,7 @@
     var udl = readSharedUdlDefaults();
     if (udl.fontFamily) base.wsFont = normalizePrintFont(udl.fontFamily);
     if (udl.pageSize) base.wsPageSize = normalizePageSize(udl.pageSize);
+    if (udl.bilingualLang && (!Array.isArray(base.homeLanguages) || !base.homeLanguages.length)) base.homeLanguages = [udl.bilingualLang];
     return base;
   }
 
@@ -309,6 +311,7 @@
         remember();
         updateSupportsNow();
         if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages);
+        renderPrintableBackup();
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', '', info.name + (info.nativeName ? ' (' + info.nativeName + ')' : '')));
@@ -499,6 +502,35 @@
     };
   }
 
+  var AAC_RTL_LANGS = { ar: 1, fa: 1, he: 1, ur: 1 };
+  function aacTileTranslations(label, glossMap, homeLanguages) {
+    if (!label || !glossMap || typeof glossMap !== 'object') return [];
+    var target = String(label).replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!target) return [];
+    var entry = null;
+    var keys = Object.keys(glossMap);
+    for (var i = 0; i < keys.length; i++) {
+      if (String(keys[i]).replace(/\s+/g, ' ').trim().toLowerCase() === target) {
+        entry = glossMap[keys[i]];
+        break;
+      }
+    }
+    if (!entry || typeof entry !== 'object') return [];
+    var codes = Object.keys(entry).filter(function (c) {
+      return c !== '__proto__' && c !== 'constructor' && c !== 'prototype' && typeof entry[c] === 'string' && entry[c].trim();
+    });
+    if (!codes.length) return [];
+    var pref = Array.isArray(homeLanguages)
+      ? homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; }).filter(Boolean)
+      : [];
+    var matched = pref.length ? pref.filter(function (c) { return codes.indexOf(c) >= 0; }).slice(0, 2) : [];
+    var useCodes = matched.length ? matched : codes.slice(0, 2);
+    return useCodes.map(function (c) {
+      var lc = String(c).trim().toLowerCase();
+      return { code: lc, val: entry[c].trim(), rtl: !!AAC_RTL_LANGS[lc] };
+    });
+  }
+
   function renderPrintableBackup() {
     var sheet = $('print-board-sheet');
     var host = $('print-board-preview');
@@ -510,10 +542,13 @@
     var cols = Number(String(state.gridLayout || '4x4').split('x')[0]) || 4;
     if (cols < 2 || cols > 6) cols = 4;
     var folders = aac.normalizeFolders(state.folders);
-    if (state.tokenBoard || state.starterId === 'qb_token_economy') {
+    var aacLiveGloss = parseGlossaryText(state && state.glossaryText);
+    var aacLiveLangs = state && Array.isArray(state.homeLanguages) ? state.homeLanguages : [];
+    if (state.tokenBoard) {
       var tokWrap = el('div', 'print-folder');
       tokWrap.setAttribute('data-token-board', '1');
-      tokWrap.appendChild(el('h4', '', (state.tokenPrompt || 'I am working for...') + '   ____________________________'));
+      var tokRewardStr = state.tokenReward ? (' ' + state.tokenReward) : '   ____________________________';
+      tokWrap.appendChild(el('h4', '', (state.tokenPrompt || 'I am working for...') + tokRewardStr));
       var tokGrid = el('div', 'print-grid print-cols-5');
       var tokCount = Math.max(2, Math.min(10, Number(state.tokenTotal) || 5));
       for (var ti = 1; ti <= tokCount; ti++) {
@@ -545,15 +580,27 @@
           cell.appendChild(sym);
         }
         cell.appendChild(el('span', 'print-cell-lbl', t.label));
+        var tileBi = aacTileTranslations(t.label, aacLiveGloss, aacLiveLangs);
+        if (tileBi.length) {
+          var biSpan = el('span', 'print-cell-bi');
+          biSpan.setAttribute('data-aac-tile-bi', '1');
+          tileBi.forEach(function (pair, pi) {
+            if (pi > 0) biSpan.appendChild(document.createTextNode(' \u00b7 '));
+            var seg = el('span', '', pair.val);
+            seg.setAttribute('lang', pair.code);
+            if (pair.rtl) seg.setAttribute('dir', 'rtl');
+            biSpan.appendChild(seg);
+          });
+          cell.appendChild(biSpan);
+        }
         cell.appendChild(el('span', 'print-cell-role', t.category));
         grid.appendChild(cell);
       });
       wrap.appendChild(grid);
       host.appendChild(wrap);
     });
-    var aacLiveGloss = parseGlossaryText(state && state.glossaryText);
     if (aacLiveGloss && Object.keys(aacLiveGloss).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
-      var aacLiveGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, aacLiveGloss, { homeLanguages: state && state.homeLanguages });
+      var aacLiveGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, aacLiveGloss, { homeLanguages: aacLiveLangs });
       if (aacLiveGlossCard) host.appendChild(aacLiveGlossCard);
     }
     var aacLiveEx = el('aside', 'paper-examples');
@@ -604,7 +651,12 @@
       '.ws-img { max-width: 44px; max-height: 44px; object-fit: contain; }',
       '.ws-sym { font-size: 1.5em; line-height: 1.1; }',
       '.ws-lbl { font-weight: 700; font-size: 1.02em; color: #000000; }',
-      '.ws-role { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.04em; color: #808080; }',
+      '.ws-bi { font-size: 0.84em; color: #000000; line-height: 1.25; }',
+      '.ws-role { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.04em; color: #000000; }',
+      '.ws-bilingual-box { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
       '.paper-glossary { margin: 10px 0 0; padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
       '.paper-glossary-head { margin: 0 0 6px; font-size: 0.95em; font-weight: 700; color: #000000; }',
       '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 0.88em; }',
@@ -616,13 +668,23 @@
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
+    var ov = overrides && typeof overrides === 'object' ? overrides : {};
+    var aacPaperGloss = parseGlossaryText(state && state.glossaryText);
+    var aacPaperLangs = Array.isArray(ov.homeLanguages) && ov.homeLanguages.length
+      ? ov.homeLanguages
+      : (ov.bilingualLang ? [ov.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : (readSharedUdlDefaults().bilingualLang ? [readSharedUdlDefaults().bilingualLang] : [])));
+    var aacBiBannerHtml = (aacPaperLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
+      ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(aacPaperLangs, 'aac')
+      : '';
     var body = [];
-    body.push('<main class="ws-sheet" data-font="' + htmlEsc(opts.fontId) + '" data-page-size="' + htmlEsc(opts.pageSize) + '">');
+    body.push('<main class="ws-sheet" data-font="' + htmlEsc(opts.fontId) + '" data-page-size="' + htmlEsc(opts.pageSize) + '"' + (aacPaperLangs.length ? (' data-bilingual-lang="' + htmlEsc(String(aacPaperLangs[0] || '').toLowerCase()) + '"') : '') + '>');
     body.push('<header class="ws-head"><h1 class="ws-title">' + htmlEsc(title) + '</h1><p class="ws-fields">Name / Code: ___________________ &nbsp; Date: ____________</p></header>');
-    if (state && (state.tokenBoard || state.starterId === 'qb_token_economy')) {
+    if (aacBiBannerHtml) body.push(aacBiBannerHtml);
+    if (state && state.tokenBoard) {
       var tokCount = Math.max(2, Math.min(10, Number(state.tokenTotal) || 5));
       body.push('<section class="ws-token-strip" data-token-board="1">');
-      body.push('<p class="ws-token-prompt">' + htmlEsc(state.tokenPrompt || 'I am working for...') + ' ________________________________</p>');
+      var tokRewardHtml = state.tokenReward ? (' ' + htmlEsc(state.tokenReward)) : ' ________________________________';
+      body.push('<p class="ws-token-prompt">' + htmlEsc(state.tokenPrompt || 'I am working for...') + tokRewardHtml + '</p>');
       body.push('<div class="ws-token-row">');
       for (var k = 1; k <= tokCount; k++) {
         body.push('<div class="ws-token-slot"><span class="ws-token-star" aria-hidden="true">&#9734;</span><span>Star ' + k + '</span></div>');
@@ -640,14 +702,20 @@
           body.push('<span class="ws-sym" aria-hidden="true">' + htmlEsc(t.symbol) + '</span>');
         }
         body.push('<span class="ws-lbl">' + htmlEsc(t.label) + '</span>');
+        var htmlBi = aacTileTranslations(t.label, aacPaperGloss, aacPaperLangs);
+        if (htmlBi.length) {
+          var biInner = htmlBi.map(function (pair) {
+            return '<span lang="' + htmlEsc(pair.code) + '"' + (pair.rtl ? ' dir="rtl"' : '') + '>' + htmlEsc(pair.val) + '</span>';
+          }).join(' &middot; ');
+          body.push('<span class="ws-bi" data-aac-tile-bi="1">' + biInner + '</span>');
+        }
         body.push('<span class="ws-role">' + htmlEsc(t.category || 'noun') + '</span>');
         body.push('</div>');
       });
       body.push('</div></section>');
     });
-    var aacPaperGloss = parseGlossaryText(state && state.glossaryText);
     if (aacPaperGloss && Object.keys(aacPaperGloss).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
-      var aacGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(aacPaperGloss, { homeLanguages: state && state.homeLanguages });
+      var aacGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(aacPaperGloss, { homeLanguages: aacPaperLangs });
       if (aacGlossHtml) body.push(aacGlossHtml);
     }
     body.push('<aside class="paper-examples" data-paper-examples="1" aria-label="How to use AAC board model example">'
@@ -658,7 +726,9 @@
       + '</ul></aside>');
     body.push('</main>');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    var docLang = String((state && state.lang) || 'en').trim().toLowerCase() || 'en';
+    var docRtl = /^(ar|fa|he|ur)(?:-|$)/i.test(docLang);
+    return '<!doctype html>\n<html lang="' + htmlEsc(docLang) + '"' + (docRtl ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + htmlEsc(title) + ' — Printable Board</title>\n'
@@ -674,22 +744,27 @@
     if (!document || typeof document.createElement !== 'function') return Promise.resolve(false);
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyScriptPromises[file];
+        if (!ok) {
+          delete lazyScriptPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = document.querySelector && document.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
           return;
         }
-        var sc = document.createElement('script');
+        sc = document.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -794,6 +869,7 @@
         cells.push({
           label: t.label || '',
           category: t.category || 'noun',
+          lang: t.lang || state.lang || 'en',
           core: folder.kind === 'core',
           folderName: folder.name,
           picture: imgUri,
@@ -802,12 +878,13 @@
       });
     });
     if (!cells.length) return null;
-    var isToken = !!(state.tokenBoard || state.starterId === 'qb_token_economy');
+    var isToken = !!state.tokenBoard;
     var tokCount = Math.max(2, Math.min(10, Math.floor(Number(state.tokenTotal) || 5)));
     var folderSummary = folders.map(function (f) { return f.name; }).join(' \u00b7 ');
     var modelOut = {
       title: state.title || 'AAC Communication Board',
       subtitle: folderSummary + ' (' + (state.gridLayout || '4x4') + ' Fitzgerald-key layout)',
+      lang: state.lang || 'en',
       columns: cols,
       rows: Math.max(rows, Math.ceil(cells.length / cols)),
       colorMode: 'fitzgerald',
@@ -827,7 +904,8 @@
     if (isToken) {
       var starSlots = [];
       for (var si = 0; si < tokCount; si++) starSlots.push('[ \u2606 ]');
-      modelOut.sentenceStripText = (state.tokenPrompt || 'I am working for...') + '  ____________________   ' + starSlots.join('  ');
+      var tokRewardText = state.tokenReward ? (' ' + state.tokenReward) : '  ____________________';
+      modelOut.sentenceStripText = (state.tokenPrompt || 'I am working for...') + tokRewardText + '   ' + starSlots.join('  ');
     }
     return modelOut;
   }
@@ -864,7 +942,7 @@
         announce('This browser could not save the Word file.');
         return false;
       });
-    }, function () {
+    }).catch(function () {
       announce('Could not create the Word communication board.');
       return false;
     }).then(function (ok) {
@@ -894,10 +972,27 @@
       try {
         var zip = zipMod.create();
         var enc = new TextEncoder();
+        var bundleFiles = [
+          { name: '01-Interactive-AAC-Board.html', role: 'Student digital', note: 'Offline interactive AAC communication board (open in any browser)' },
+          { name: '02-AAC-Board-Printable.html', role: 'Student paper', note: 'Black-and-white printable AAC communication board' },
+        ];
         zip.add('01-Interactive-AAC-Board.html', enc.encode(builtResult.html));
         zip.add('02-AAC-Board-Printable.html', enc.encode(printableHtml));
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
+          bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word communication board (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+          zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+            title: (state && state.title) || 'AAC Communication Board',
+            maker: 'AAC Communication Board Maker',
+            mode: 'practice',
+            modeLabel: 'Communication Board (offline interactive + printable paper)',
+            fontFamily: opts.font.docx,
+            pageSize: opts.pageSize,
+            homeLanguages: state && state.homeLanguages,
+            files: bundleFiles,
+          })));
         }
         var parts = zip.finish();
         var zname = fileStem(state.title, '') + '-classroom-bundle.zip';
@@ -923,7 +1018,7 @@
         });
         return finishBundle(res && res.bytes ? { name: '03-AAC-Board-Editable.docx', bytes: res.bytes } : null);
       });
-    }, function () {
+    }).catch(function () {
       return finishBundle(null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
@@ -956,7 +1051,7 @@
         defaultScanMode: state.defaultScanMode,
         defaultScanMs: state.defaultScanMs,
         defaultRate: state.defaultRate,
-        tokenBoard: !!(state.tokenBoard || state.starterId === 'qb_token_economy'),
+        tokenBoard: !!state.tokenBoard,
         tokenTotal: state.tokenTotal,
         tokenPrompt: state.tokenPrompt,
         tokenReward: state.tokenReward || undefined,
@@ -1056,7 +1151,7 @@
       ['Family directions', state.homeLanguages.length ? 'English + ' + state.homeLanguages.join(', ').toUpperCase() : 'English'],
       ['Carryover logging', 'Optional non-scored tap count summary (CSV, JSON' + (String(state.qrPublicKey || '').trim() ? ', Sealed QR' : '') + ')'],
     ];
-    if (state.tokenBoard || state.starterId === 'qb_token_economy') {
+    if (state.tokenBoard) {
       var tN = Math.max(2, Math.min(10, Math.floor(Number(state.tokenTotal) || 5)));
       rows.splice(3, 0, ['Token strip', tN + ' interactive stars (' + (state.tokenPrompt || 'I am working for...') + ')']);
     }
@@ -1081,14 +1176,14 @@
             'Folders: ' + state.folders.map(function (f) { return f.name + ' (' + f.tiles.length + ')'; }).join(', '),
             'Switch scanning: ' + (state.defaultScanMode === 'two_switch' ? 'Two-switch step-scan (plus 1-switch auto-scan)' : ('Auto-scan row-column (' + (state.defaultScanMs / 1000) + ' s pace, plus 2-switch mode)')),
           ];
-          if (state.tokenBoard || state.starterId === 'qb_token_economy') {
+          if (state.tokenBoard) {
             var tn = Math.max(2, Math.min(10, Math.floor(Number(state.tokenTotal) || 5)));
             lines.push('Token strip: ' + tn + ' interactive stars (' + (state.tokenPrompt || 'I am working for...') + ')');
           }
           var glossN = Object.keys(parseGlossaryText(state.glossaryText)).length;
           lines.push('Family directions: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Non-scored communication support');
           lines.push('Printable support: includes paper communication backup and How-to-Use modeling guide.');
-          lines.push('Runs offline with zero AI and zero network connections.');
+          lines.push('Runs offline without generated text or network connections.');
           return lines.join('\n');
         },
       });
@@ -1311,18 +1406,87 @@
     reader.onload = function () {
       handleReopenText(String(reader.result || ''), file.name, null);
     };
+    reader.onerror = function () {
+      reopenPending = null;
+      if ($('reopen-line')) $('reopen-line').textContent = 'This browser could not read that file.';
+      if ($('reopen-list')) $('reopen-list').textContent = '';
+      if ($('reopen-page')) $('reopen-page').hidden = true;
+      if ($('reopen-note')) $('reopen-note').hidden = false;
+      announce('This browser could not read that file.');
+    };
     reader.readAsText(file);
+  }
+
+  function applyAacDraft(draft) {
+    if (!draft || typeof draft !== 'object') return false;
+    var st = (draft.starterId && typeof aac.starterById === 'function' ? aac.starterById(draft.starterId) : null) || null;
+    if (st) {
+      state.starterId = st.id;
+      state.title = typeof draft.title === 'string' && draft.title.trim() ? draft.title.trim().slice(0, 120) : st.title;
+      state.gridLayout = draft.gridLayout || st.gridLayout || state.gridLayout;
+      state.lang = draft.lang || st.lang || state.lang;
+      state.folders = Array.isArray(draft.folders) && draft.folders.length ? aac.normalizeFolders(draft.folders) : aac.normalizeFolders(st.folders);
+    } else {
+      state.starterId = '';
+      if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.trim().slice(0, 120);
+      if (draft.gridLayout) state.gridLayout = draft.gridLayout;
+      if (draft.lang) state.lang = draft.lang;
+      if (Array.isArray(draft.folders) && draft.folders.length) state.folders = aac.normalizeFolders(draft.folders);
+    }
+    state.images = {};
+    state.audio = {};
+    var defaultTokOn = !!(st && (st.tokenBoard === true || st.id === 'qb_token_economy'));
+    state.tokenBoard = typeof draft.tokenBoard === 'boolean' ? draft.tokenBoard : defaultTokOn;
+    var rawTokTotal = draft.tokenTotal != null ? draft.tokenTotal : (st && st.tokenTotal != null ? st.tokenTotal : 5);
+    state.tokenTotal = Math.max(2, Math.min(10, Math.floor(Number(rawTokTotal) || 5)));
+    state.tokenPrompt = (typeof draft.tokenPrompt === 'string' && draft.tokenPrompt.trim())
+      ? draft.tokenPrompt.trim().slice(0, 120)
+      : ((st && typeof st.tokenPrompt === 'string' && st.tokenPrompt.trim()) ? st.tokenPrompt.trim().slice(0, 120) : 'I am working for...');
+    state.tokenReward = (typeof draft.tokenReward === 'string' && draft.tokenReward.trim())
+      ? draft.tokenReward.trim().slice(0, 60)
+      : ((st && typeof st.tokenReward === 'string' && st.tokenReward.trim()) ? st.tokenReward.trim().slice(0, 60) : '');
+    if (Array.isArray(draft.homeLanguages)) {
+      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+    } else {
+      state.homeLanguages = (st && Array.isArray(st.defaultHomeLanguages)) ? st.defaultHomeLanguages.slice() : [];
+    }
+    if (draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object' && !Array.isArray(draft.bilingualGlossary)) {
+      state.glossaryText = formatGlossaryText(draft.bilingualGlossary);
+    } else {
+      state.glossaryText = '';
+    }
+    state.stationMode = typeof draft.stationMode === 'boolean' ? draft.stationMode : false;
+    if (typeof draft.qrPublicKey === 'string') state.qrPublicKey = draft.qrPublicKey.trim();
+    if (typeof draft.fontFamily === 'string' && draft.fontFamily) state.wsFont = normalizePrintFont(draft.fontFamily);
+    if (typeof draft.pageSize === 'string' && draft.pageSize) state.wsPageSize = normalizePageSize(draft.pageSize);
+    if ($('f-batch-names') && Array.isArray(draft.studentCodes) && draft.studentCodes.length) {
+      var joined = draft.studentCodes.filter(Boolean).join('\n');
+      $('f-batch-names').value = joined;
+      batchNames = parseBatchNames(joined);
+    }
+    activeFolderIdx = 0;
+    activeTileIdx = 0;
+    remember();
+    goStep(2, false);
+    announce('Loaded AAC board draft: ' + state.title);
+    return true;
   }
 
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
-    if (!handoff || typeof handoff.take !== 'function') return;
+    if (!handoff) return;
     var h = window.location ? window.location.hash : '';
-    if (h !== (handoff.HASH || '#open-file')) return;
-    try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
-    handoff.take().then(function (file) {
-      if (file && file.bytes) handleReopenText(decodeBytes(file.bytes), file.name, file.bytes);
-    }, function () {});
+    if (h === (handoff.HASH || '#open-file') && typeof handoff.take === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.take().then(function (file) {
+        if (file && file.bytes) handleReopenText(decodeBytes(file.bytes), file.name, file.bytes);
+      }, function () {});
+    } else if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.takeDraft().then(function (draft) {
+        if (draft && (draft.kind === 'aac' || draft.kind === 'aac_board')) applyAacDraft(draft);
+      }, function () {});
+    }
   }
 
   function bindMediaUpload(inputId, kind, maxBytes) {
@@ -1331,6 +1495,11 @@
     inp.addEventListener('change', function () {
       var file = inp.files && inp.files[0];
       if (!file) return;
+      var targetTile = currentTile();
+      if (!targetTile) {
+        inp.value = '';
+        return;
+      }
       var statusEl = $(kind === 'image' ? 't-img-status' : 't-audio-status');
       if (file.size > maxBytes) {
         if (statusEl) statusEl.textContent = 'File is too large. Choose a file under ' + Math.round(maxBytes / 1024) + ' KB.';
@@ -1338,25 +1507,28 @@
         return;
       }
       var reader = new FileReader();
+      reader.onerror = reader.onabort = function () {
+        if (statusEl) statusEl.textContent = 'Could not read that ' + kind + ' file.';
+        inp.value = '';
+      };
       reader.onload = function () {
+        inp.value = '';
         var uri = aac.validateMediaDataUri(String(reader.result || ''), kind);
         if (!uri) {
           if (statusEl) statusEl.textContent = 'Unsupported file type for ' + kind + '.';
           return;
         }
-        var tile = currentTile();
-        if (!tile) return;
-        var key = kind + '_' + tile.id + '_' + (++nextIdSeq) + '_' + Date.now().toString(36);
+        var key = kind + '_' + targetTile.id + '_' + (++nextIdSeq) + '_' + Date.now().toString(36);
         if (kind === 'image') {
           state.images[key] = uri;
-          tile.imageId = key;
+          targetTile.imageId = key;
         } else {
           state.audio[key] = uri;
-          tile.audioId = key;
+          targetTile.audioId = key;
         }
         drawTileList();
         drawSelectedTileEditor();
-        announce('Attached ' + kind + ' to ' + tile.label + '.');
+        announce('Attached ' + kind + ' to ' + targetTile.label + '.');
       };
       reader.readAsDataURL(file);
     });
@@ -1613,7 +1785,7 @@
     if ($('f-token-prompt')) $('f-token-prompt').addEventListener('input', function () { state.tokenPrompt = $('f-token-prompt').value.trim().slice(0, 120) || 'I am working for...'; remember(); });
     if ($('f-token-reward')) $('f-token-reward').addEventListener('input', function () { state.tokenReward = $('f-token-reward').value.trim().slice(0, 60); remember(); });
 
-    if ($('f-glossary')) $('f-glossary').addEventListener('input', function () { state.glossaryText = $('f-glossary').value; remember(); updateSupportsNow(); });
+    if ($('f-glossary')) $('f-glossary').addEventListener('input', function () { state.glossaryText = $('f-glossary').value; remember(); updateSupportsNow(); renderPrintableBackup(); });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; remember(); updateSupportsNow(); });
     if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.trim(); remember(); updateSupportsNow(); });
 
@@ -1636,8 +1808,13 @@
       if (!builtResult) buildPacket();
       var html = buildPrintableAacHtml();
       if (!html) return;
-      triggerDownload(fileStem(state.title, '') + '-printable.html', html, 'text/html;charset=utf-8');
-      announce('Downloaded printable board sheet.');
+      try {
+        triggerDownload(fileStem(state.title, '') + '-printable.html', html, 'text/html;charset=utf-8');
+        announce('Downloaded printable board sheet.');
+      } catch (_) {
+        buildProblem(null, CANNOT_SAVE_SAID);
+        announce(CANNOT_SAVE_SAID);
+      }
     });
     var refreshPrintOpts = function () {
       if ($('f-ws-font')) state.wsFont = normalizePrintFont($('f-ws-font').value);
@@ -1692,7 +1869,9 @@
     if ($('reopen-choose') && $('reopen-file')) {
       $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
       $('reopen-file').addEventListener('change', function () {
-        if ($('reopen-file').files && $('reopen-file').files[0]) handleReopenFile($('reopen-file').files[0]);
+        var f = $('reopen-file').files && $('reopen-file').files[0];
+        $('reopen-file').value = '';
+        if (f) handleReopenFile(f);
       });
     }
     if ($('reopen-close') && $('reopen-note')) {
@@ -1724,6 +1903,9 @@
       if (ho && typeof ho.clearSavedQrPublicKey === 'function') ho.clearSavedQrPublicKey();
       stopPreview();
       state = defaultState();
+      batchNames = [];
+      if ($('f-batch-names')) $('f-batch-names').value = '';
+      if (typeof updateBatchUi === 'function') updateBatchUi();
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
       activeFolderIdx = 0;
       activeTileIdx = 0;

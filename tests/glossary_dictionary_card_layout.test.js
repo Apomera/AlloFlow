@@ -697,4 +697,288 @@ describe('glossary structured dictionary card layout and typography', () => {
       vi.useRealTimers();
     }
   });
+
+  it('uses a uniform image-synced left rail, opens Word roots by default in comfortable mode (collapsing in compact), unifies eyebrow labels, aligns single-audio buttons, and resolves simple -s plural syllables', () => {
+    const prevSyl = window.AlloModules?.SyllableTableEn;
+    const prevStress = window.AlloModules?.SyllableStressEn;
+    const prevIcons = window.AlloIcons;
+    localStorage.removeItem('allo_glossary_density');
+    try {
+      window.AlloIcons = { ...(prevIcons || {}), Volume2: (p) => React.createElement('svg', { 'data-icon': 'volume2', ...p }) };
+      new Function(readFileSync('syllable_table_en.js', 'utf8'))();
+      new Function(readFileSync('syllable_stress_en.js', 'utf8'))();
+      const entries = [
+        {
+          entryId: 'adapt',
+          term: 'adaptation',
+          def: 'A specific body part or feature that helps a living thing survive.',
+          tier: 'Academic',
+          pos: 'noun',
+          image: 'data:image/png;base64,AAAA',
+          example: 'A polar bear has thick white fur as an adaptation.',
+          etymology: 'From Latin adaptare (to fit to), from ad- (to) + aptare (to fit).',
+          etymologyByLang: {
+            English: 'From Latin adaptare (to fit to), from ad- (to) + aptare (to fit).',
+            Spanish: 'Del latín adaptare (ajustar).',
+          },
+          roots: [{ root: 'aptare', lang: 'Latin', meaning: 'to fit' }],
+          translations: { Spanish: 'adaptación: Un rasgo que ayuda a sobrevivir.' },
+        },
+        {
+          entryId: 'herb',
+          term: 'herbivores',
+          def: 'Animals that feed only on plants.',
+          tier: 'Domain-Specific',
+          pos: 'noun',
+          image: 'data:image/png;base64,AAAA',
+          example: 'Rabbits are herbivores that eat plants.',
+          etymology: 'From Latin herba (plant) + vorare (to eat).',
+          roots: [{ root: 'herba', lang: 'Latin', meaning: 'plant' }],
+          translations: { Spanish: 'herbívoros: Animales que comen solo plantas.' },
+        },
+      ];
+
+      const c = mount({
+        generatedContent: { id: 'g-refine', type: 'glossary', language: 'English', data: entries },
+        filteredGlossaryData: entries.map((item, i) => ({ ...item, _originalIdx: i })),
+        displayLanguages: [],
+        selectedLanguages: [],
+        glossaryImageSize: 192,
+      });
+
+      const list = c.querySelector('[data-glossary-word-list]');
+      expect(list.style.getPropertyValue('--allo-glossary-img-size')).toBe('192px');
+
+      const css = document.getElementById('allo-glossary-hover-styles')?.textContent || '';
+      expect(css).not.toContain('minmax(220px,max-content)');
+      expect(css).not.toContain('minmax(160px,max-content)');
+      expect(css).toContain('clamp(296px,calc(var(--allo-glossary-img-size,192px) + 108px),368px) minmax(0,1fr)');
+      expect(css).toContain('[data-glossary-section-label]');
+      expect(css).toContain('[data-glossary-single-audio="true"]{margin-inline-end:2.875rem;}');
+      expect(css).toContain('padding-bottom:5rem;');
+
+      // Primary Word roots are expanded by default in comfortable mode, with readable non-italic prose and root audio cue.
+      const primaryDetails = [...c.querySelectorAll('details[data-glossary-etymology-read="true"]')];
+      expect(primaryDetails).toHaveLength(2);
+      expect(primaryDetails.every((el) => el.open)).toBe(true);
+      const firstProse = primaryDetails[0].querySelector('p');
+      expect(firstProse.classList.contains('text-sm')).toBe(true);
+      expect(firstProse.classList.contains('italic')).toBe(false);
+      expect(primaryDetails[0].querySelector('[data-glossary-etymology-speak="true"]')?.getAttribute('data-glossary-single-audio')).toBe('true');
+      expect(primaryDetails[0].querySelector('[data-glossary-root-chip="true"] svg')).not.toBeNull();
+
+      // Example sentence eyebrow label strips trailing colon and aligns its single audio button.
+      const exLabel = c.querySelector('[data-glossary-example-sentence] [data-glossary-section-label="true"]');
+      expect(exLabel).not.toBeNull();
+      expect(exLabel.textContent.trim().endsWith(':')).toBe(false);
+      expect(c.querySelector('[data-glossary-example-sentence] button')?.getAttribute('data-glossary-single-audio')).toBe('true');
+
+      // Plural -s syllable fallback resolves herbivores -> her·biv·ores with stress on her.
+      const herbRow = c.querySelector('tr[data-glossary-entry-key="entry:herb"]');
+      const herbSyl = herbRow.querySelector('[data-glossary-syllables]');
+      expect(herbSyl?.textContent).toBe('her·biv·ores');
+      expect(herbSyl?.querySelector('[data-glossary-stressed="true"]')?.textContent).toBe('her');
+
+      // Toggling Compact mode collapses Word roots by default; toggling back re-opens them.
+      act(() => c.querySelector('[data-glossary-density-toggle]').click());
+      expect([...c.querySelectorAll('details[data-glossary-etymology-read="true"]')].every((el) => !el.open)).toBe(true);
+      act(() => c.querySelector('[data-glossary-density-toggle]').click());
+      expect([...c.querySelectorAll('details[data-glossary-etymology-read="true"]')].every((el) => el.open)).toBe(true);
+
+      // Bilingual (1 translation) keeps translation Word roots open; multi-language collapses translation roots by default.
+      const bilingual = mount({
+        generatedContent: { id: 'g-bi', type: 'glossary', language: 'English', data: entries },
+        filteredGlossaryData: entries.map((item, i) => ({ ...item, _originalIdx: i })),
+        displayLanguages: ['Spanish'],
+        selectedLanguages: ['Spanish'],
+      });
+      expect(bilingual.querySelector('td[data-glossary-translation] details[data-glossary-etymology-read="true"]')?.open).toBe(true);
+
+      const multi = mount({
+        generatedContent: { id: 'g-multi', type: 'glossary', language: 'English', data: entries },
+        filteredGlossaryData: entries.map((item, i) => ({ ...item, _originalIdx: i })),
+        displayLanguages: ['Spanish', 'French'],
+        selectedLanguages: ['Spanish', 'French'],
+      });
+      expect(multi.querySelector('td[data-glossary-translation] details[data-glossary-etymology-read="true"]')?.open).toBe(false);
+
+      // UI string clarifies Phonics vs Read Aloud speaker.
+      const ui = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
+      expect(ui.glossary.pronounce_term).toBe('Phonics');
+      expect(ui.glossary.label_tier2).toBe('Academic');
+      expect(ui.glossary.label_tier3).toBe('Subject');
+      expect(ui.glossary.edit_tier_academic).toBe('Academic vocabulary');
+      expect(ui.glossary.edit_tier_domain).toBe('Subject vocabulary');
+    } finally {
+      localStorage.removeItem('allo_glossary_density');
+      if (prevIcons === undefined) delete window.AlloIcons; else window.AlloIcons = prevIcons;
+      if (window.AlloModules) {
+        if (prevSyl === undefined) delete window.AlloModules.SyllableTableEn; else window.AlloModules.SyllableTableEn = prevSyl;
+        if (prevStress === undefined) delete window.AlloModules.SyllableStressEn; else window.AlloModules.SyllableStressEn = prevStress;
+      }
+    }
+  });
+
+  it('places Self-test actions after Word roots, suppresses redundant language sub-labels, spans odd multilingual rows, declutters Edit mode, upgrades Flashcard/Lightbox parity, and normalizes root chip aliases', () => {
+    const prevIcons = window.AlloIcons;
+    const prevSyl = window.AlloModules?.SyllableTableEn;
+    try {
+      window.AlloIcons = {
+        ...(prevIcons || {}),
+        Volume2: (p) => React.createElement('svg', { 'data-icon': 'volume2', ...p }),
+        FileText: (p) => React.createElement('svg', { 'data-icon': 'filetext', ...p }),
+        ListChecks: (p) => React.createElement('svg', { 'data-icon': 'listchecks', ...p }),
+        Copy: (p) => React.createElement('svg', { 'data-icon': 'copy', ...p }),
+        ArrowDown: (p) => React.createElement('svg', { 'data-icon': 'arrowdown', ...p }),
+      };
+      new Function(readFileSync('syllable_table_en.js', 'utf8'))();
+      const entries = [
+        {
+          entryId: 'adapt',
+          term: 'adaptation',
+          def: 'A specific body part or feature that helps a living thing survive.',
+          tier: 'Academic',
+          pos: 'noun',
+          image: 'data:image/png;base64,AAAA',
+          example: 'A polar bear has thick white fur as an adaptation.',
+          etymology: 'From Latin adaptare (to fit to).',
+          etymologyByLang: {
+            English: 'From Latin adaptare (to fit to).',
+            Spanish: 'Del latín adaptare (ajustar).',
+          },
+          roots: [{ root: 'aptare', lang: 'Latin', meaning: 'to fit', related: ['adapt', 'aptitude'] }],
+          translations: {
+            Spanish: 'adaptación: Un rasgo que ayuda a sobrevivir.',
+            Arabic: 'التكيّف: سمة تساعد الكائن الحي على البقاء.',
+          },
+        },
+        {
+          entryId: 'photo',
+          term: 'photosynthesis',
+          def: 'How plants make food using sunlight.',
+          tier: 'Domain-Specific',
+          pos: 'noun',
+          translations: {
+            Spanish: 'fotosíntesis: Cómo las plantas producen alimento.',
+            Arabic: 'التمثيل الضوئي: كيف تصنع النباتات غذاءها.',
+          },
+        },
+      ];
+
+      // 1. Multilingual + RTL spanning, redundant ENGLISH suppression, sr-only mobile hint, and clean Practice Mode buttons
+      const multi = mount({
+        generatedContent: { id: 'g-w2', type: 'glossary', language: 'English', data: entries },
+        filteredGlossaryData: entries.map((item, i) => ({ ...item, _originalIdx: i })),
+        displayLanguages: ['Spanish', 'Arabic'],
+        selectedLanguages: ['Spanish', 'Arabic'],
+        isRtlLang: (l) => l === 'Arabic',
+      });
+      const adaptRow = multi.querySelector('tr[data-glossary-entry-key="entry:adapt"]');
+      const etyDiv = adaptRow.querySelector('details[data-glossary-etymology-read="true"] > div');
+      expect(etyDiv.textContent).not.toMatch(/^\s*English\b/i);
+      const transCells = [...adaptRow.querySelectorAll('td[data-glossary-translation]')];
+      expect(transCells[0].getAttribute('data-glossary-trans-span')).toBeNull();
+      expect(transCells[1].getAttribute('data-glossary-trans-span')).toBe('full');
+      expect(transCells[1].getAttribute('data-glossary-trans-dir')).toBe('rtl');
+      expect(multi.querySelector('#glossary-table-layout-hint')?.classList.contains('sr-only')).toBe(true);
+
+      act(() => multi.querySelector('[data-glossary-tools-toggle]').click());
+      const studyBtn = multi.querySelector('[data-glossary-download-study="true"]');
+      const quizBtn = multi.querySelector('[data-glossary-download-selfquiz="true"]');
+      const copyBtn = multi.querySelector('[data-glossary-copy-list="true"]');
+      expect(studyBtn.textContent.trim()).toBe('Study Sheet');
+      expect(quizBtn.textContent.trim()).toBe('Self-Quiz');
+      expect(copyBtn.textContent.trim()).toBe('Copy word list');
+      expect(studyBtn.querySelector('svg[data-icon="filetext"]')).not.toBeNull();
+      expect(quizBtn.querySelector('svg[data-icon="listchecks"]')).not.toBeNull();
+      expect(copyBtn.querySelector('svg[data-icon="copy"]')).not.toBeNull();
+
+      // 2. Self-test rating buttons appear AFTER Word roots (footer order)
+      act(() => multi.querySelector('[data-glossary-inline-study]').click());
+      act(() => multi.querySelector('[data-glossary-reveal-term="entry:adapt"]').click());
+      const etyEl = adaptRow.querySelector('details[data-glossary-etymology-read="true"]');
+      const studyActions = adaptRow.querySelector('[data-glossary-study-actions]');
+      expect(studyActions).not.toBeNull();
+      expect(!!(etyEl.compareDocumentPosition(studyActions) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+
+      // 3. Edit mode places reorder controls inside td[data-glossary-selection] and omits scroll emoji
+      const editView = mount({
+        generatedContent: { id: 'g-edit2', type: 'glossary', language: 'English', data: entries },
+        filteredGlossaryData: entries.map((item, i) => ({ ...item, _originalIdx: i })),
+        displayLanguages: ['Spanish'],
+        selectedLanguages: ['Spanish'],
+        isEditingGlossary: true,
+        canEditGlossary: true,
+        handleMoveGlossaryItem: vi.fn(),
+      });
+      const editRow = editView.querySelector('tr[data-glossary-entry-key="entry:adapt"]');
+      expect(editRow.querySelector('td[data-glossary-selection] [data-glossary-move="up"]')).not.toBeNull();
+      expect(editRow.querySelector('td[data-glossary-selection] [data-glossary-move="down"]')).not.toBeNull();
+      expect(editRow.querySelector('[data-glossary-term-actions] [data-glossary-move]')).toBeNull();
+      expect(editRow.querySelector('[data-glossary-etymology-editor] summary')?.textContent).not.toContain('📜');
+
+      // 4. Flashcard back renders root chips + audio icon on Word roots without scroll emoji; Lightbox renders details & etymology
+      const fc = mount({
+        generatedContent: { id: 'g-fc2', type: 'glossary', language: 'English', data: entries },
+        filteredGlossaryData: entries.map((item, i) => ({ ...item, _originalIdx: i })),
+        displayLanguages: ['Spanish'],
+        selectedLanguages: ['Spanish'],
+        isInteractiveFlashcards: true,
+        isFlashcardFlipped: true,
+        flashcardIndex: 0,
+        flashcardMode: 'standard',
+        standardDeckLang: 'Spanish',
+        setFlashcardIndex: vi.fn(),
+        setIsFlashcardFlipped: vi.fn(),
+        setQuizSelectedOption: vi.fn(),
+        setFlashcardFeedback: vi.fn(),
+        setFlashcardScore: vi.fn(),
+        setFlashcardOptions: vi.fn(),
+        setIsFlashcardQuizMode: vi.fn(),
+        setStandardDeckLang: vi.fn(),
+      });
+      const fcBack = fc.querySelector('[data-flashcard-face="back"]');
+      expect(fcBack.textContent).not.toContain('📜');
+      expect(fcBack.querySelectorAll('[data-flashcard-root-chip="true"]')).toHaveLength(1);
+      expect(fcBack.querySelector('[data-flashcard-roots="true"]')?.textContent).toContain('aptare');
+      expect(fcBack.querySelector('[data-flashcard-roots="true"]')?.textContent).toContain('aptitude');
+
+      // Lightbox shows syllables/POS and Word roots when revealed
+      const lbHost = mount({
+        generatedContent: { id: 'g-lb2', type: 'glossary', language: 'English', data: entries },
+        filteredGlossaryData: entries.map((item, i) => ({ ...item, _originalIdx: i })),
+        displayLanguages: ['Spanish'],
+        selectedLanguages: ['Spanish'],
+      });
+      act(() => lbHost.querySelector('[data-glossary-image-zoom="entry:adapt"]').click());
+      const lb = lbHost.querySelector('[data-glossary-image-lightbox="true"]');
+      expect(lb.querySelector('[data-glossary-details]')?.textContent).toContain('ad·ap·ta·tion');
+      expect(lb.querySelector('[data-glossary-lightbox-etymology="true"]')?.textContent).toContain('From Latin adaptare');
+      expect(lb.querySelector('[data-glossary-lightbox-etymology="true"]')?.textContent).toContain('aptare');
+
+      // 5. Dispatcher normalizes root field aliases (language/gloss) and string-formatted roots cleanly
+      const dispSrc = readFileSync('generate_dispatcher_source.jsx', 'utf8');
+      const dispHarness = new Function(dispSrc.slice(0, dispSrc.indexOf('const handleGenerate')) + '\nreturn { normalizeGlossaryTerms, parseWordListGlossary };')();
+      const normalized = dispHarness.normalizeGlossaryTerms([
+        {
+          term: 'adaptation',
+          def: 'A trait helping survival.',
+          tier: 'Academic',
+          roots: [
+            { root: 'aptare', language: 'Latin', gloss: 'to fit', related: ['adapt'] },
+            'ad- (Latin: to, toward)',
+          ],
+        },
+      ], '');
+      expect(normalized[0].roots).toEqual([
+        { root: 'aptare', lang: 'Latin', meaning: 'to fit', related: ['adapt'] },
+        { root: 'ad-', lang: 'Latin', meaning: 'to, toward' },
+      ]);
+    } finally {
+      if (prevIcons === undefined) delete window.AlloIcons; else window.AlloIcons = prevIcons;
+      if (window.AlloModules) {
+        if (prevSyl === undefined) delete window.AlloModules.SyllableTableEn; else window.AlloModules.SyllableTableEn = prevSyl;
+      }
+    }
+  });
 });

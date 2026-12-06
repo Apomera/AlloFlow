@@ -123,7 +123,7 @@
     return /\b(kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|self[\s-]?harm|hurt\s+myself|shoot\s+up\s+the\s+school)\b/i.test(s);
   }
   function _stInjectExportCsp(html) {
-    var csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">';
+    var csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">';
     var src = String(html || '');
     if (src.indexOf('http-equiv="Content-Security-Policy"') >= 0) return src;
     return src.replace('<meta charset="utf-8">', function () { return '<meta charset="utf-8">\n' + csp; });
@@ -1426,7 +1426,7 @@
       parts.push('</ol>');
     }
     var a4 = stA4Kind(doc && doc.canvas);
-    return '<!DOCTYPE html>\n<html lang="' + stEscapeHtml(lang) + '"' + (langInfo.dir === 'rtl' ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + stEscapeHtml(data.title) + '</title>\n<style>\n' + (a4 ? '  @page { size: A4 ' + (a4 === 'a4-landscape' ? 'landscape' : 'portrait') + '; }\n' : '') + (langInfo.dir === 'rtl' ? '  html[dir="rtl"] .st-ws-questions { padding-left: 0; padding-right: 28px; }\n' : '') + '  body { font-family: system-ui, sans-serif; color: #111827; max-width: 720px; margin: 32px auto; padding: 0 24px; line-height: 1.5; }\n  h1 { font-size: 28px; }\n  .st-ws-instructions { background: #fef9c3; padding: 10px 12px; border-radius: 8px; }\n  .st-ws-questions { padding-left: 28px; }\n  .st-ws-questions > li { margin: 18px 0; }\n  .st-ws-prompt { font-weight: 600; margin: 0 0 6px; }\n  .st-ws-support { color: #374151; margin: 0 0 8px; }\n  .st-ws-answer { min-height: 96px; border: 1px solid #cbd5e1; border-radius: 8px; }\n  @media print { .st-ws-answer { min-height: 120px; } }\n</style>\n</head>\n<body>\n<main>\n' + parts.join('\n') + '\n</main>\n</body>\n</html>';
+    return '<!DOCTYPE html>\n<html lang="' + stEscapeHtml(lang) + '"' + (langInfo.dir === 'rtl' ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';">\n<meta name="referrer" content="no-referrer">\n<title>' + stEscapeHtml(data.title) + '</title>\n<style>\n' + (a4 ? '  @page { size: A4 ' + (a4 === 'a4-landscape' ? 'landscape' : 'portrait') + '; }\n' : '') + (langInfo.dir === 'rtl' ? '  html[dir="rtl"] .st-ws-questions { padding-left: 0; padding-right: 28px; }\n' : '') + '  :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  body { font-family: system-ui, sans-serif; background: #ffffff; color: #111827; max-width: 720px; margin: 32px auto; padding: 0 24px; line-height: 1.5; }\n  h1 { font-size: 28px; }\n  .st-ws-instructions { background: #fef9c3; padding: 10px 12px; border-radius: 8px; }\n  .st-ws-questions { padding-left: 28px; }\n  .st-ws-questions > li { margin: 18px 0; }\n  .st-ws-prompt { font-weight: 600; margin: 0 0 6px; }\n  .st-ws-support { color: #374151; margin: 0 0 8px; }\n  .st-ws-answer { min-height: 96px; border: 1px solid #cbd5e1; border-radius: 8px; }\n  @media print { .st-ws-answer { min-height: 120px; } }\n</style>\n</head>\n<body>\n<main>\n' + parts.join('\n') + '\n</main>\n</body>\n</html>';
   }
 
   function stBuildResourceCues(history, options) {
@@ -4006,7 +4006,7 @@
           return '<section class="st-page" aria-label="' + stEscapeHtml(label) + '">\n' + block + '\n</section>';
         }).join('\n') + '\n</main>';
     var a4 = stA4Kind(doc && doc.canvas);
-    return '<!DOCTYPE html>\n<html lang="' + stEscapeHtml(lang) + '"' + (langInfo.dir === 'rtl' ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + stEscapeHtml(doc.title) + '</title>\n<style>\n' + (a4 ? '  @page { size: A4 ' + (a4 === 'a4-landscape' ? 'landscape' : 'portrait') + '; margin: 0; }\n' : '') + '  body { margin: 0; background: #f1f5f9; font-family: system-ui, sans-serif; }\n  .st-page { position: relative; width: ' + canvas.w + 'px; height: ' + canvas.h + 'px; background: ' + canvas.background.fill + '; margin: 24px auto; box-shadow: 0 2px 12px rgba(15,23,42,0.15); overflow: hidden; }\n  @media print { body { background: none; } .st-page { margin: 0; box-shadow: none; page-break-after: always; } }\n</style>\n</head>\n<body>\n' + stBody + '\n</body>\n</html>';
+    return '<!DOCTYPE html>\n<html lang="' + stEscapeHtml(lang) + '"' + (langInfo.dir === 'rtl' ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';">\n<meta name="referrer" content="no-referrer">\n<title>' + stEscapeHtml(doc.title) + '</title>\n<style>\n' + (a4 ? '  @page { size: A4 ' + (a4 === 'a4-landscape' ? 'landscape' : 'portrait') + '; margin: 0; }\n' : '') + '  :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  body { margin: 0; background: #f1f5f9; font-family: system-ui, sans-serif; }\n  .st-page { position: relative; width: ' + canvas.w + 'px; height: ' + canvas.h + 'px; background: ' + canvas.background.fill + '; margin: 24px auto; box-shadow: 0 2px 12px rgba(15,23,42,0.15); overflow: hidden; }\n  @media print { body { background: none; } .st-page { margin: 0; box-shadow: none; page-break-after: always; } }\n</style>\n</head>\n<body>\n' + stBody + '\n</body>\n</html>';
   }
 
   // ── PPTX export ─────────────────────────────────────────────────────────────
@@ -4129,6 +4129,59 @@
     var faces = { system: 'Calibri', serif: 'Georgia', friendly: 'Verdana', mono: 'Consolas' };
     var k = String(key || 'system');
     return Object.prototype.hasOwnProperty.call(faces, k) ? faces[k] : 'Calibri';
+  }
+
+  // PowerPoint (OOXML) does not reliably render WebP images across desktop/mobile
+  // viewers, so rasterize data:image/webp images to PNG before calling PptxGenJS.
+  function stRasterizeWebpDataUrl(dataUrl) {
+    var s = String(dataUrl || '');
+    if (!/^data:image\/webp;base64,/i.test(s)) return Promise.resolve(s);
+    if (typeof document === 'undefined' || typeof Image === 'undefined') return Promise.resolve(s);
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width || 1;
+          var h = img.naturalHeight || img.height || 1;
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          var ctx = c.getContext && c.getContext('2d');
+          if (!ctx) return resolve(s);
+          ctx.drawImage(img, 0, 0, w, h);
+          var png = c.toDataURL('image/png');
+          resolve(/^data:image\/png;base64,/i.test(png) ? png : s);
+        } catch (_) { resolve(s); }
+      };
+      img.onerror = function () { resolve(s); };
+      img.src = s;
+    });
+  }
+
+  function stPreparePptxSpecImages(spec) {
+    if (!spec || !Array.isArray(spec.slides)) return Promise.resolve(spec);
+    var hasWebp = spec.slides.some(function (sl) {
+      return Array.isArray(sl.shapes) && sl.shapes.some(function (sh) {
+        return sh && sh.kind === 'image' && /^data:image\/webp;base64,/i.test(String(sh.data || (sh.options && sh.options.data) || ''));
+      });
+    });
+    if (!hasWebp) return Promise.resolve(spec);
+    return Promise.all(spec.slides.map(function (sl) {
+      return Promise.all((sl.shapes || []).map(function (sh) {
+        if (!sh || sh.kind !== 'image') return Promise.resolve(sh);
+        var src = String(sh.data || (sh.options && sh.options.data) || '');
+        if (!/^data:image\/webp;base64,/i.test(src)) return Promise.resolve(sh);
+        return stRasterizeWebpDataUrl(src).then(function (png) {
+          return Object.assign({}, sh, {
+            data: png,
+            options: Object.assign({}, sh.options, { data: png }),
+          });
+        });
+      })).then(function (shapes) {
+        return Object.assign({}, sl, { shapes: shapes });
+      });
+    })).then(function (slides) {
+      return Object.assign({}, spec, { slides: slides });
+    });
   }
 
   // Drive PptxGenJS from a spec. Kept dependency-injected (the library is passed
@@ -6645,6 +6698,14 @@
     var exportPrint = gateOr(function () {
       var printStyle = '<style>' + stPrintCss(doc.canvas) + '</style>\n</head>';
       var html = _stInjectExportCsp(stExportHtml(doc, exportLangOpts(doc))).replace('</head>', function () { return printStyle; });
+      var fallbackDownloadPrintHtml = function () {
+        try {
+          download(new Blob([html], { type: 'text/html;charset=utf-8' }), safeName(doc) + '-print.html');
+          addToast(TT('studio.print_fallback_downloaded', 'Print dialog was blocked — downloaded a printable HTML copy instead. Open it and press Ctrl+P to print or save as PDF.'), 'info');
+        } catch (_) {
+          addToast(TT('studio.print_failed', 'Print was blocked in this environment — download the PNG or HTML instead.'), 'error');
+        }
+      };
       var frame = document.createElement('iframe');
       frame.setAttribute('data-allo-studio-print', '1');
       frame.setAttribute('aria-hidden', 'true');
@@ -6652,8 +6713,13 @@
       frame.tabIndex = -1;
       frame.style.position = 'fixed'; frame.style.right = '-9999px'; frame.style.bottom = '0'; frame.style.width = '1px'; frame.style.height = '1px'; frame.style.border = '0';
       frame.onload = function () {
-        try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-        catch (_) { addToast(TT('studio.print_failed', 'Print was blocked in this environment — download the PNG or HTML instead.'), 'error'); }
+        try {
+          if (!frame.contentWindow || typeof frame.contentWindow.print !== 'function') throw new Error('print unavailable');
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        } catch (_) {
+          fallbackDownloadPrintHtml();
+        }
         setTimeout(function () { try { frame.remove(); } catch (_) {} }, 60000);
       };
       document.body.appendChild(frame);
@@ -6664,8 +6730,10 @@
       return runExportJob('pptx', TT('studio.powerpoint_label', 'PowerPoint'), function (snapshot) {
         var Pptx = typeof window !== 'undefined' ? window.PptxGenJS : null;
         if (typeof Pptx !== 'function') throw new Error(TT('studio.pptx_unavailable', 'The PowerPoint library is still loading — try again in a moment, or open Page Designer from the main app.'));
-        var builtDeck = stRenderPptx(stExportPptxSpec(snapshot, exportLangOpts(snapshot)), Pptx);
-        return builtDeck.writeFile({ fileName: safeName(snapshot) + '.pptx' });
+        return stPreparePptxSpecImages(stExportPptxSpec(snapshot, exportLangOpts(snapshot))).then(function (readySpec) {
+          var builtDeck = stRenderPptx(readySpec, Pptx);
+          return builtDeck.writeFile({ fileName: safeName(snapshot) + '.pptx' });
+        });
       });
     });
     var exportWorksheet = function () {
@@ -6675,7 +6743,7 @@
     };
     var exportWorksheetHtml = function () {
       commitFocusedField();
-      download(new Blob([_stInjectExportCsp(stExportWorksheetHtml(doc, exportLangOpts(doc)))], { type: 'text/html' }), safeName() + '.worksheet.html');
+      download(new Blob([_stInjectExportCsp(stExportWorksheetHtml(doc, exportLangOpts(doc)))], { type: 'text/html;charset=utf-8' }), safeName() + '.worksheet.html');
       addToast(TT('studio.exported_worksheet_html', '📝 Structured worksheet HTML downloaded — real questions and answer spaces.'), 'success');
     };
     var exportWorksheetPdf = function () {
@@ -8444,6 +8512,8 @@
   AlloStudio.stSaveRecentProject = stSaveRecentProject;
   AlloStudio.stSavePortfolioArtifact = stSavePortfolioArtifact;
   AlloStudio.stExportPptxSpec = stExportPptxSpec;
+  AlloStudio.stRasterizeWebpDataUrl = stRasterizeWebpDataUrl;
+  AlloStudio.stPreparePptxSpecImages = stPreparePptxSpecImages;
   AlloStudio.stRenderPptx = stRenderPptx;
   AlloStudio.stDeckFromResourceCues = stDeckFromResourceCues;
   AlloStudio.stImportPptxDoc = stImportPptxDoc;

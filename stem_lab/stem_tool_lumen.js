@@ -1243,7 +1243,7 @@
   }
   function csvSafe(s) {
     var raw = String(s == null ? '' : s);
-    if (typeof s !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(raw)) raw = "'" + raw;
+    if (typeof s !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(raw)) raw = "'" + raw;
     return /[",\r\n]/.test(raw) ? '"' + raw.replace(/"/g, '""') + '"' : raw;
   }
   function slug(s) {
@@ -1335,7 +1335,7 @@
       : '<p><em>Per-student data points are omitted from this finding-only brief (FERPA). Re-export with “Include identifiable data” to embed the full per-point table.</em></p>';
     // lang="en" is load-bearing for WCAG 3.1.1 (the brief is a standalone hand-to-a-person file;
     // its narrative is generated in English). Revisit when the pure layer is localized.
-    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escHtml(synTag + 'Lumen — ' + comp.variable) + '</title></head><body>'
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escHtml(synTag + 'Lumen — ' + comp.variable) + '</title></head><body>'
       + synBanner
       + '<h1>' + escHtml(synTag + 'Lumen — ' + comp.variable + ' (' + comp.unit + ')') + '</h1>'
       + '<p><strong>' + escHtml(faceFor(claim, audience, opts.synthetic)) + '</strong></p>'
@@ -1419,7 +1419,7 @@
       + '.muted{color:#64748b}.syn{background:#6d28d9;color:#fff;padding:10px 14px;border-radius:8px;font-weight:700;margin-bottom:16px}'
       + 'footer{margin-top:28px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b}'
       + 'a{color:#0e7490}@media print{body{background:#fff}.wrap{padding:0}.chart{border:none;padding:0}}';
-    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
       + escHtml(synTag + 'Lumen — ' + comp.variable) + '</title><style>' + css + '</style></head><body><div class="wrap">'
       + synBanner
       + '<div class="top"><span aria-hidden="true" style="font-size:20px">💡</span><span class="brand">Lumen</span>'

@@ -98,15 +98,19 @@ describe('Round 8 Wave 29 — Crypto, Vault, Privacy, Sync, Safety, AI Backend &
   });
 
   it('5. submission_crypto_module: MAX_CIPHERTEXT_B64 accommodates MAX_PLAINTEXT_BYTES+16 and inline script enforces size cap & JWK checks', () => {
-    const src = read('submission_crypto_module.js');
+    const src = read('submission_crypto_source.js');
+    const inlineEntry = read('submission_crypto_inline_entry.js');
     expect(src).toContain('Math.ceil((MAX_PLAINTEXT_BYTES + 16) / 3) * 4');
-    expect(src).toContain('new Uint8Array(aesKeyRaw).fill(0)');
-    expect(src).toContain('Could not decrypt the submission payload.');
+    expect(src).toContain('aesKeyBytes.fill(0)');
+    expect(src).toContain('Could not unwrap or decrypt the submission payload.');
+    expect(inlineEntry).toContain('MAX_PLAINTEXT_BYTES = 24 * 1024 * 1024');
+    expect(inlineEntry).toContain('Array.isArray(v)');
+    expect(inlineEntry).toContain('publicJwk.p !== undefined');
+    expect(inlineEntry).toContain('publicJwk.priv !== undefined');
     loadModule('submission_crypto_module.js');
     const inline = window.AlloModules.SubmissionCrypto.INLINE_ENCRYPT_SCRIPT;
-    expect(inline).toContain('payloadBytes.byteLength > 25165824');
-    expect(inline).toContain('Array.isArray(publicJwk)');
-    expect(inline).toContain('publicJwk.p !== undefined');
+    expect(inline).toContain('Submission payload exceeds maximum supported size.');
+    expect(inline).toContain('private key parameters must not be supplied');
   });
 
   it('6. device_access_code_module: unlockAiKeyWithCode returns not-configured when no locked record, lockAiKey protects unsaved edits, and changeCode re-encrypts AI_LOCKED_KEY', async () => {

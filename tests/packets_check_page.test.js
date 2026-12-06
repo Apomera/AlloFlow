@@ -368,7 +368,7 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 2.8 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.2 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
@@ -380,7 +380,8 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-27 (Help Ladder Sections 1-4 + Read-Along comprehension ladder + timed-check ceiling notice): ~2.31 MB across 14 scripts.
     // Re-pinned 2026-11-29: the three new recorded directions lines (packets_check_directions.js 0.17 -> 0.30 MB) and the password-QR scripts: ~2.52 MB, "about 2.5 MB".
     // Re-pinned 2026-11-30: packets_check_directions.js also holds the vocabulary check's and the Word Reading Check's lines (0.30 -> 0.60 MB): ~2.84 MB, "about 2.8 MB".
-    expect(megabytes).toBeLessThan(2.95);
+    // Re-pinned 2026-12-06 (Wave 157): docx/handoff/station-bilingual/loader updates across Waves 58-157 bring scripts to ~3.16 MB ("about 3.2 MB").
+    expect(megabytes).toBeLessThan(3.35);
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),

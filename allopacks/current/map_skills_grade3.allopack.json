@@ -55,7 +55,19 @@
       "canonicalPath": "allopacks/current/map_skills_grade3.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "NCSS C3 Framework for Social Studies State Standards",
+        "url": "https://www.socialstudies.org/standards/c3",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "Library of Congress: Classroom Materials",
+        "url": "https://www.loc.gov/programs/teachers/classroom-materials/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Map Skills and What Maps Leave Out",
   "history": [

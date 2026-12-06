@@ -2318,8 +2318,25 @@ window.SelHub = window.SelHub || {
             h('div', { style: { display: 'flex', gap: '6px', marginTop: '8px' } },
               h('button', { type: 'button', onClick: function() { setMode('menu'); }, style: btn(_peC('#f1f5f9'), _peC('#374151'), false) }, '← Try Another'),
               h('button', { type: 'button', onClick: function() {
-                var text = '🤝 Peer Support Coach — Transcript\nScenario: ' + aiScenario.title + '\nRapport: ' + rapport + '/100\nOARS: ' + OARS.map(function(s) { return s.label + '=' + (oarsUsed[s.id]||0); }).join(', ') + '\n───\n' + chatHistory.map(function(m) { return (m.role === 'user' ? 'Student' : aiScenario.peerName) + ': ' + m.text; }).join('\n\n');
-                var blob = new Blob([text], { type: 'text/plain' }); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = 'peersupport_' + aiScenario.id + '.txt'; a.click(); URL.revokeObjectURL(url);
+                try {
+                  var safeId = String((aiScenario && aiScenario.id) || 'session').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'session';
+                  var text = 'CONFIDENTIAL — Peer Support Coach Transcript\nScenario: ' + aiScenario.title + '\nRapport: ' + rapport + '/100\nOARS: ' + OARS.map(function(s) { return s.label + '=' + (oarsUsed[s.id]||0); }).join(', ') + '\n───\n' + chatHistory.map(function(m) { return (m.role === 'user' ? 'Student' : aiScenario.peerName) + ': ' + m.text; }).join('\n\n');
+                  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'CONFIDENTIAL-peersupport-' + safeId + '.txt';
+                  document.body.appendChild(a);
+                  a.click();
+                  setTimeout(function() {
+                    try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+                    try { URL.revokeObjectURL(url); } catch (_) {}
+                  }, 1500);
+                  if (typeof addToast === 'function') addToast('Saved Peer Support transcript.', 'success');
+                  announceToSR('Peer Support transcript downloaded.');
+                } catch (e) {
+                  if (typeof addToast === 'function') addToast('Could not download transcript.', 'warning');
+                }
               }, style: btn(_peC('#f1f5f9'), _peC('#374151'), false) }, '📄 Save')
             )
           ),

@@ -275,8 +275,12 @@ describe('Wave 24: Sentence Frames, Concept Sort Panel & ConceptSortGame full th
 
   it('Wave 24B: Concept Sort Panel passes >= 4.5:1 contrast & 0 axe violations across all 7 themes + portfolio HTML hardening', async () => {
     const csSrc = readFileSync('view_concept_sort_source.jsx', 'utf8');
-    expect(csSrc).toContain('color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact');
-    expect(csSrc).toContain('color:#475569;text-align:center');
+    // Concept Sort portfolio is now 10-theme aware (Wave 30): color-scheme and footer muted
+    // come from the active palette (light palette keeps AA-safe #475569 muted) with light print reset.
+    expect(csSrc).toContain("color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact");
+    expect(csSrc).toContain("color:' + p.muted + ';text-align:center");
+    expect(csSrc).toContain("muted: '#475569'");
+    expect(csSrc).toContain('@media print{:root{color-scheme:light}');
     expect(csSrc).toContain('hover:bg-emerald-50 text-emerald-700');
     expect(csSrc).not.toContain('hover:bg-emerald-50 text-emerald-600');
 

@@ -980,7 +980,12 @@
       var r = d ? d[3] : 0;
       var supports = {};
       var pairs = P && Array.isArray(P[i]) ? P[i] : [];
-      for (var s = 0; s + 1 < pairs.length; s += 2) { if (S[pairs[s]] != null) supports[S[pairs[s]]] = pairs[s + 1]; }
+      for (var s = 0; s + 1 < pairs.length; s += 2) {
+        var sk = S[pairs[s]];
+        if (typeof sk !== 'string' || !sk || sk === '__proto__' || sk === 'constructor' || sk === 'prototype') continue;
+        var sv = pairs[s + 1];
+        if (typeof sv === 'number' || typeof sv === 'boolean' || typeof sv === 'string') supports[sk] = sv;
+      }
       var item = {
         n: Number(x.n) > 0 ? Number(x.n) : i + 1,
         itemId: itemId,
@@ -1087,9 +1092,24 @@
     }
     var totals = {};
     if (v2) {
-      if (p.pt && typeof p.pt === 'object') Object.keys(p.pt).slice(0, 24).forEach(function (k) { totals[k] = Number(p.pt[k]) || 0; });
-      else items.forEach(function (it) { Object.keys(it.supports).forEach(function (k) { var n = Number(it.supports[k]) || 0; if (n > 0) totals[k] = (totals[k] || 0) + n; }); });
-    } else if (p.sup && typeof p.sup === 'object') totals = p.sup;
+      if (p.pt && typeof p.pt === 'object') Object.keys(p.pt).slice(0, 24).forEach(function (k) {
+        if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        totals[k] = Number(p.pt[k]) || 0;
+      });
+      else items.forEach(function (it) {
+        Object.keys(it.supports).forEach(function (k) {
+          if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+          var n = Number(it.supports[k]) || 0;
+          if (n > 0) totals[k] = (totals[k] || 0) + n;
+        });
+      });
+    } else if (p.sup && typeof p.sup === 'object') {
+      Object.keys(p.sup).slice(0, 24).forEach(function (k) {
+        if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var v = p.sup[k];
+        if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') totals[k] = v;
+      });
+    }
     var started = String(p.s || '');
     var finished = String(p.e || '');
     if (v2 && finished.length === 8 && started.length === 25) finished = started.slice(0, 11) + finished + started.slice(19);

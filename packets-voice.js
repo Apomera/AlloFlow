@@ -113,7 +113,7 @@
         make.type = 'button';
         make.setAttribute('aria-label', (clip ? 'Make the recording of ' + word + ' again' : 'Make a recording of ' + word));
         make.setAttribute('data-make', word);
-        make.disabled = !state.ready || state.making || !state.storage;
+        make.disabled = !state.ready || state.making || state.sampling || !state.storage;
         make.addEventListener('click', function () { makeSome([word], true); });
         row.appendChild(make);
       }
@@ -130,7 +130,7 @@
     });
     var need = needing().length;
     var makeAllBtn = $('make-all');
-    makeAllBtn.disabled = !state.ready || state.making || !state.storage || !need;
+    makeAllBtn.disabled = !state.ready || state.making || state.sampling || !state.storage || !need;
     makeAllBtn.setAttribute('aria-busy', state.making ? 'true' : 'false');
     makeAllBtn.textContent = need ? 'Make recordings for the ' + count(need, 'word') + ' that ' + (need === 1 ? 'has' : 'have') + ' none' : 'Make recordings for the words that have none';
     show('stop', state.making);
@@ -139,7 +139,7 @@
     getVoiceBtn.setAttribute('aria-busy', state.getting ? 'true' : 'false');
     if (state.ready) getVoiceBtn.textContent = 'The voice is ready';
     var sampleBtn = $('hear-sample');
-    if (sampleBtn) sampleBtn.disabled = !state.ready || state.making || state.sampling;
+    if (sampleBtn) sampleBtn.disabled = !state.ready || state.making || state.sampling || doc.body.getAttribute('data-making-meanings') === '1';
   }
 
   function redraw() { return refreshEntries().then(draw); }
@@ -163,7 +163,7 @@
   }
 
   function hearSample() {
-    if (!state.ready || state.making || state.sampling || !engine) return;
+    if (!state.ready || state.making || state.sampling || !engine || doc.body.getAttribute('data-making-meanings') === '1') return;
     var voice = ($('f-voice') && $('f-voice').value) || 'af_heart';
     state.sampling = true;
     setText('sample-said', 'Making a short sample...');
@@ -257,7 +257,7 @@
   // again: the teacher pressed one word's own button, so a computer-voice recording may be made again.
   // A teacher's own recording is never replaced, whatever was pressed.
   function makeSome(words, again) {
-    if (state.making || !state.ready || !myWords || doc.body.getAttribute('data-making-meanings') === '1') return;
+    if (state.making || state.sampling || !state.ready || !myWords || doc.body.getAttribute('data-making-meanings') === '1') return;
     var list = words.filter(function (word) { var clip = clipOf(word); return !clip || (again && clip.source === 'computer-voice'); });
     if (!list.length) return;
     var run = ++state.makeRun;
@@ -273,26 +273,28 @@
       if (index >= list.length) return Promise.resolve();
       var word = list[index];
       setText('make-said', 'Making ' + (index + 1) + ' of ' + list.length + ': ' + word + '.');
-      return makeOne(word, stop.signal).then(function () {
+      return Promise.resolve().then(function () { return makeOne(word, stop.signal); }).then(function () {
         done += 1;
         return run === state.makeRun ? redraw() : null;
-      }, function (error) {
+      }).catch(function (error) {
         if (run !== state.makeRun || stop.signal.aborted || (error && error.name === 'AbortError')) { stopped = true; return; }
         failed.push(word + ((error && error.code === 'storage_full') ? ' (this browser is out of room)' : ''));
       }).then(function () { return (stopped || run !== state.makeRun) ? null : step(index + 1); });
     };
-    step(0).then(function () {
+    var finishMake = function (unexpectedErr) {
       if (run !== state.makeRun) return;
       state.making = false;
       if (state.stop === stop) state.stop = null;
-      return redraw().then(function () {
+      return Promise.resolve().then(redraw).catch(function () {}).then(function () {
         if (run !== state.makeRun) return;
         setText('make-said', (stopped ? 'Stopped. ' : '') + count(done, 'recording') + ' made and kept in My words on this device.' + (done ? ' Press Play to hear each one.' : ''));
         if (failed.length) setText('make-problem', 'Not made: ' + failed.join(', ') + '. You can press Make recording on a word to try it again.');
+        else if (unexpectedErr) setText('make-problem', 'Recording stopped unexpectedly. Try again.');
         var focus = list.length === 1 ? doc.querySelector('[data-play="' + list[0] + '"]') : $('make-all');
         if (focus && !focus.disabled) focus.focus();
       });
-    });
+    };
+    step(0).then(function () { return finishMake(null); }, function (err) { return finishMake(err); });
   }
 
   function start() {
@@ -300,6 +302,7 @@
     var handed = /[#&]words=([^&]*)/.exec(win.location.hash || '');
     if (handed) { try { $('f-words').value = decodeURIComponent(handed[1]).split(',').join('\n').slice(0, 2000); } catch (_) {} }
     var timer = 0;
+    doc.addEventListener('alloflow-meanings-state', draw);
     $('f-words').addEventListener('input', function () {
       if (state.making) { cancelMake(); setText('make-said', 'Stopped because the word list changed.'); }
       setText('rows-said', '');

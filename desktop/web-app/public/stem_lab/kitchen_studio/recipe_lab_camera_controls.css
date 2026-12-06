@@ -20,3 +20,29 @@
 .recipe-camera-status:empty{margin:0}
 @media(forced-colors:active){.recipe-camera-controls,.recipe-camera-readings>div,.recipe-camera-control-grid>fieldset{background:Canvas;color:CanvasText;border-color:CanvasText}.recipe-camera-controls .recipe-camera-buttons button,.recipe-camera-controls .recipe-camera-actions button{background:ButtonFace;color:ButtonText;border-color:ButtonText}.recipe-camera-controls button[aria-disabled=true]{color:GrayText;border-color:GrayText}.recipe-camera-controls>summary:focus-visible,.recipe-camera-controls button:focus-visible{outline-color:Highlight}}
 @media(prefers-reduced-motion:reduce){.recipe-camera-controls,.recipe-camera-controls *{scroll-behavior:auto;transition:none;animation:none}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.recipe-camera-controls, .recipe-camera-control-grid > fieldset, .recipe-camera-controls .recipe-camera-buttons button, .recipe-camera-controls .recipe-camera-actions button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .recipe-camera-readings > div {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.recipe-camera-readings dt, .recipe-camera-help, .recipe-camera-status) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .recipe-camera-controls button[aria-disabled="true"] {
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.recipe-camera-controls, .recipe-camera-readings > div, .recipe-camera-control-grid > fieldset, .recipe-camera-controls .recipe-camera-buttons button, .recipe-camera-controls .recipe-camera-actions button) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .recipe-camera-controls, .recipe-camera-readings > div, .recipe-camera-control-grid > fieldset { border-width: 2px; }
+}

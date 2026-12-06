@@ -19041,8 +19041,10 @@ test('no a11y violations', async () => {
           return body.trim();
         });
         var title = (plan && plan.appTitle) || String(userPrompt || 'AppLab App').trim().slice(0, 80);
+        var offlineCsp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'; frame-src \'none\';">\n<meta name="referrer" content="no-referrer">\n';
         return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
           + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+          + offlineCsp
           + '<title>' + escapeHtmlText(title) + '</title>\n<style>\n'
           + 'body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; }\n'
           + 'main { max-width: 960px; margin: 0 auto; padding: 16px; }\n'
@@ -19640,7 +19642,14 @@ test('no a11y violations', async () => {
         var base = (titleMatch ? titleMatch[1] : (prompt || 'applab app'))
           .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
         if (!base) base = 'applab-app';
-        var blob = new Blob([html], { type: 'text/html' });
+        var offlineCspMeta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'; frame-src \'none\';"><meta name="referrer" content="no-referrer">';
+        var hardenedHtml = String(html).replace(/<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, '');
+        if (/<head\b[^>]*>/i.test(hardenedHtml)) {
+          hardenedHtml = hardenedHtml.replace(/<head\b[^>]*>/i, function (m) { return m + '\n' + offlineCspMeta; });
+        } else {
+          hardenedHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + offlineCspMeta + '</head><body>' + hardenedHtml + '</body></html>';
+        }
+        var blob = new Blob([hardenedHtml], { type: 'text/html' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a'); a.href = url; a.download = base + '.html'; a.click();
         setTimeout(function() { URL.revokeObjectURL(url); }, 1000);

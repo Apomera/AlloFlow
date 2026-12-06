@@ -57,7 +57,19 @@
       "canonicalPath": "allopacks/current/fractions_number_line_grade4.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "Common Core State Standards: Mathematics",
+        "url": "https://www.thecorestandards.org/Math/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "Illustrative Mathematics: K–5 Curriculum",
+        "url": "https://illustrativemathematics.org/k-5/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Fractions on the Number Line",
   "history": [
@@ -211,7 +223,7 @@
           "def": "One single piece — like 1/4 is one unit of a fourth.",
           "tier": "Academic",
           "image": "data:image/webp;base64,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",
-          "imageAlt": "A strip has 4 equal parts, the first 1 teal. Below, a dot marks 1 of 4 equal intervals from the left unit endpoint.",
+          "imageAlt": "A horizontal strip has 4 equal sections with the first shaded teal, above a dot marking 1 of 4 equal intervals from the left endpoint.",
           "imageAltSource": "vision",
           "imageAltHash": "img-2cn-6fd77c65",
           "imageDecorative": false

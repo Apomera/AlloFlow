@@ -471,6 +471,7 @@
       '.ah-preview-clone { display: block; color: black; }',
       '.ah-preview-clone h1, .ah-preview-clone h2, .ah-preview-clone h3 { color: black; }',
       '@media print {',
+      '  :root { color-scheme: light !important; }',
       '  body * { visibility: hidden !important; }',
       '  .ah-print-packet, .ah-print-packet * { visibility: visible !important; }',
       // Hide the preview overlay entirely during printing — only the
@@ -480,10 +481,16 @@
       '    display: block !important;',
       '    position: absolute !important;',
       '    top: 0 !important; left: 0 !important;',
+      '    bottom: auto !important;',
+      '    height: auto !important;',
+      '    max-height: none !important;',
+      '    overflow: visible !important;',
       '    width: 100% !important;',
       '    padding: 0.5in !important;',
       '    background: white !important;',
       '    color: black !important;',
+      '    -webkit-print-color-adjust: exact !important;',
+      '    print-color-adjust: exact !important;',
       '    font-family: Georgia, "Times New Roman", serif !important;',
       '    line-height: 1.55 !important;',
       '  }',
@@ -23739,8 +23746,16 @@
       function printThisAtlas() {
         setStateField('printScope', { type: 'atlas', atlasId: atlas.id });
         setTimeout(function() {
-          try { window.print(); } catch (e) { addToast('Print not available in this browser.'); }
-          setTimeout(function() { setStateField('printScope', null); }, 200);
+          var cleaned = false;
+          var cleanup = function() {
+            if (cleaned) return;
+            cleaned = true;
+            try { window.removeEventListener('afterprint', cleanup); } catch (_) {}
+            setStateField('printScope', null);
+          };
+          try { window.addEventListener('afterprint', cleanup, { once: true }); } catch (_) {}
+          try { window.print(); } catch (e) { addToast('Print not available in this browser.'); cleanup(); return; }
+          setTimeout(cleanup, 10000);
         }, 80);
       }
       async function confirmDelete() {
@@ -23852,8 +23867,16 @@
         // clear printScope after the dialog closes.
         setStateField('printScope', { type: 'realm', realmId: realm.id });
         setTimeout(function() {
-          try { window.print(); } catch (e) { addToast('Print not available in this browser.'); }
-          setTimeout(function() { setStateField('printScope', null); }, 200);
+          var cleaned = false;
+          var cleanup = function() {
+            if (cleaned) return;
+            cleaned = true;
+            try { window.removeEventListener('afterprint', cleanup); } catch (_) {}
+            setStateField('printScope', null);
+          };
+          try { window.addEventListener('afterprint', cleanup, { once: true }); } catch (_) {}
+          try { window.print(); } catch (e) { addToast('Print not available in this browser.'); cleanup(); return; }
+          setTimeout(cleanup, 10000);
         }, 80);
       }
       async function confirmDelete() {
@@ -24559,10 +24582,16 @@
           // window.print(), then reset printScope after the dialog closes.
           setStateField('printScope', { type: 'card', decorationId: decorationId });
           setTimeout(function() {
-            try { window.print(); } catch (e) { addToast('Print not available in this browser.'); }
-            // Reset shortly after — the print dialog blocks until closed
-            // (modern browsers); a tiny delay handles weird timing edge cases.
-            setTimeout(function() { setStateField('printScope', null); }, 200);
+            var cleaned = false;
+            var cleanup = function() {
+              if (cleaned) return;
+              cleaned = true;
+              try { window.removeEventListener('afterprint', cleanup); } catch (_) {}
+              setStateField('printScope', null);
+            };
+            try { window.addEventListener('afterprint', cleanup, { once: true }); } catch (_) {}
+            try { window.print(); } catch (e) { addToast('Print not available in this browser.'); cleanup(); return; }
+            setTimeout(cleanup, 10000);
           }, 60);
         },
         onExportCard: function() {
@@ -25349,7 +25378,12 @@
       var kindLabel = portfolioKindLabel(artifact, packet);
       var items = portfolioArtifactItems(artifact, packet);
       var created = artifact.createdAt || packet.createdAt || new Date().toISOString();
-      var body = items.map(function(item, idx) {
+      var parsedDate = new Date(created);
+      var dateText = isNaN(parsedDate.getTime()) ? new Date().toLocaleString() : parsedDate.toLocaleString();
+      var rawLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
+      var docLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(rawLang) ? rawLang : 'en';
+      var docDir = ((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(docLang)) ? 'rtl' : 'ltr';
+      var body = items.length ? items.map(function(item, idx) {
         var text = item.text || item.summary || 'Saved product details are available in the source module.';
         return '<section style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin:0 0 12px;">'
           + '<h2 style="font-size:16px;margin:0 0 4px;">' + (idx + 1) + '. ' + portfolioEscape(item.title || 'Portfolio item') + '</h2>'
@@ -25357,22 +25391,35 @@
           + (item.followUpRequested ? '<p style="font-weight:700;color:#92400e;">Follow-up requested.</p>' : '')
           + '<p style="white-space:pre-wrap;line-height:1.55;margin:0;">' + portfolioEscape(text) + '</p>'
           + '</section>';
-      }).join('');
-      var html = '<!doctype html><html><head><meta charset="utf-8">'
+      }).join('') : '<p style="color:#475569;font-style:italic;">No saved product details recorded yet.</p>';
+      var html = '<!doctype html><html lang="' + portfolioEscape(docLang) + '" dir="' + docDir + '"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width,initial-scale=1">'
         + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
-        + '<title>' + portfolioEscape(artifact.title || 'Portfolio') + '</title></head>'
-        + '<body style="font-family:Arial,sans-serif;color:#0f172a;margin:28px;">'
+        + '<meta name="referrer" content="no-referrer">'
+        + '<title>' + portfolioEscape(artifact.title || 'Portfolio') + '</title>'
+        + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}html,body{font-family:Arial,sans-serif;color:#0f172a;background:#fff;margin:0;padding:0}main{max-width:780px;margin:28px auto;padding:0 20px}@media print{html,body{background:#fff !important;color:#0f172a !important}main{margin:0;padding:0;max-width:none}}</style></head>'
+        + '<body><main>'
         + '<h1 style="margin:0 0 4px;">' + portfolioEscape(artifact.title || 'Student Portfolio Artifact') + '</h1>'
-        + '<p style="margin:0 0 16px;color:#475569;">' + portfolioEscape(sourceLabel) + ' | ' + portfolioEscape(kindLabel) + ' | ' + portfolioEscape(new Date(created).toLocaleString()) + '</p>'
+        + '<p style="margin:0 0 16px;color:#475569;">' + portfolioEscape(sourceLabel) + ' | ' + portfolioEscape(kindLabel) + ' | ' + portfolioEscape(dateText) + '</p>'
         + body
-        + '</body></html>';
+        + '</main></body></html>';
       var win = null;
       try { win = window.open('', '_blank'); if (win) { try { win.opener = null; } catch (_) {} } } catch (e) {}
-      if (!win) return;
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-      setTimeout(function() { try { win.focus(); win.print(); } catch (_) {} }, 80);
+      if (!win || !win.document) {
+        addToast('Pop-up blocked — downloading a text copy instead.', 'info');
+        downloadPortfolioArtifact(artifact);
+        return;
+      }
+      try {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        setTimeout(function() { try { win.focus(); win.print(); } catch (_) {} }, 80);
+      } catch (writeErr) {
+        try { win.close(); } catch (_) {}
+        addToast('Print preview unavailable — downloading a text copy instead.', 'info');
+        downloadPortfolioArtifact(artifact);
+      }
     }
 
     function portfolioArtifactTextExport(artifact) {
@@ -25382,9 +25429,11 @@
       var kindLabel = portfolioKindLabel(artifact, packet);
       var items = portfolioArtifactItems(artifact, packet);
       var created = artifact.createdAt || packet.createdAt || new Date().toISOString();
+      var parsedDate = new Date(created);
+      var dateText = isNaN(parsedDate.getTime()) ? new Date().toLocaleString() : parsedDate.toLocaleString();
       var lines = [
         artifact.title || packet.title || 'Student Portfolio Artifact',
-        sourceLabel + ' | ' + kindLabel + ' | ' + new Date(created).toLocaleString(),
+        sourceLabel + ' | ' + kindLabel + ' | ' + dateText,
         'Privacy: ' + ((artifact.privacy || packet.privacy) === 'student-controlled' ? 'Student controlled' : portfolioPrivacyLabel(artifact.privacy || packet.privacy)),
         ''
       ];
@@ -25403,7 +25452,7 @@
       try {
         var text = portfolioArtifactTextExport(artifact);
         var title = (artifact && artifact.title) || (portfolioArtifactPacket(artifact).title) || 'portfolio-item';
-        var safeTitle = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'portfolio-item';
+        var safeTitle = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'portfolio-item';
         var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
@@ -25412,9 +25461,10 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(function() {
-          try { document.body.removeChild(a); } catch (e) {}
+          try { if (a.parentNode) document.body.removeChild(a); } catch (e) {}
           try { URL.revokeObjectURL(url); } catch (e2) {}
-        }, 0);
+        }, 1500);
+        addToast('Portfolio item downloaded.', 'success');
       } catch (e3) {
         addToast('Download was not available in this browser.', 'info');
       }
@@ -26276,8 +26326,16 @@
               onClick: function() {
                 setStateField('printScope', { type: 'tenure' });
                 setTimeout(function() {
-                  try { window.print(); } catch (e) { addToast('Print not available in this browser.'); }
-                  setTimeout(function() { setStateField('printScope', null); }, 1000);
+                  var cleaned = false;
+                  var cleanup = function() {
+                    if (cleaned) return;
+                    cleaned = true;
+                    try { window.removeEventListener('afterprint', cleanup); } catch (_) {}
+                    setStateField('printScope', null);
+                  };
+                  try { window.addEventListener('afterprint', cleanup, { once: true }); } catch (_) {}
+                  try { window.print(); } catch (e) { addToast('Print not available in this browser.'); cleanup(); return; }
+                  setTimeout(cleanup, 10000);
                 }, 50);
               },
               style: Object.assign({}, secondaryBtnStyle(palette), { padding: '8px 16px', fontSize: '13px' })
@@ -27287,20 +27345,25 @@
                   // CONFIDENTIAL when audio is present (mirrors the project-save
                   // + Symbol Studio backup pattern); audio-free backups unaffected.
                   var _hasVoice = raw.indexOf('data:audio') !== -1;
+                  var _hasStudentData = _hasVoice
+                    || (Array.isArray(state.studentArtifacts) && state.studentArtifacts.length > 0)
+                    || (Array.isArray(state.journalEntries) && state.journalEntries.length > 0);
                   if (_hasVoice && !await askAlloHavenConfirmation("This backup includes a voice recording saved on a student's decoration. A recorded voice is identifiable, FERPA-protected student data.\n\nSave the file only to a school-approved, encrypted location. Do not email it or put it in personal cloud storage.", { title: 'Download confidential backup', confirmText: 'Download backup' })) {
                     addToast('Backup cancelled.');
                     return;
                   }
-                  var blob = new Blob([raw], { type: 'application/json' });
+                  var blob = new Blob([raw], { type: 'application/json;charset=utf-8' });
                   var url = URL.createObjectURL(blob);
                   var a = document.createElement('a');
                   var stamp = localDateKey();
                   a.href = url;
-                  a.download = (_hasVoice ? 'allohaven_CONFIDENTIAL-backup-' : 'allohaven-backup-') + stamp + '.json';
+                  a.download = (_hasStudentData ? 'allohaven_CONFIDENTIAL-backup-' : 'allohaven-backup-') + stamp + '.json';
                   document.body.appendChild(a);
                   a.click();
-                  document.body.removeChild(a);
-                  setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+                  setTimeout(function() {
+                    try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
+                    try { URL.revokeObjectURL(url); } catch (_) {}
+                  }, 1500);
                   addToast('💾 Backup downloaded.');
                 } catch (err) {
                   addToast('Backup failed. Try again.');

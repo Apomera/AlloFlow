@@ -8248,9 +8248,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       function renderStart() {
         var paths = [
-          { id: 'studio', title: 'Practice in the 3D kitchen', desc: 'Six untimed stations. Make choices, observe the result, and collect evidence of your reasoning.', tag: 'DO + EXPLAIN' },
-          { id: 'safety', title: 'Build your foundations', desc: 'Start with food safety, then explore knife preparation and heat techniques.', tag: 'LEARN + REHEARSE' },
-          { id: 'recipe', title: 'Put skills together', desc: 'Manage a recipe with adjustable heat and pause controls. Try competition when you are ready.', tag: 'APPLY + REFLECT' }
+          { id: 'studio', icon: '🍳', cta: 'Open 3D Skills Studio →', title: 'Practice in the 3D kitchen', desc: 'Six untimed stations. Make choices, observe the result, and collect evidence of your reasoning.', tag: 'DO + EXPLAIN' },
+          { id: 'safety', icon: '🛡️', cta: 'Start Food Safety →', title: 'Build your foundations', desc: 'Start with food safety, then explore knife preparation and heat techniques.', tag: 'LEARN + REHEARSE' },
+          { id: 'recipe', icon: '🥘', cta: 'Launch Recipe Sim →', title: 'Put skills together', desc: 'Manage a recipe with adjustable heat and pause controls. Try competition when you are ready.', tag: 'APPLY + REFLECT' }
+        ];
+        var quickLabs = [
+          { id: 'safety', icon: '🛡️', name: 'Food Safety', note: 'Danger zone (40–140°F), safe internal temps & WHO handwashing' },
+          { id: 'knife', icon: '🔪', name: 'Knife Lab', note: 'Claw grip, rock chop, julienne & safe board positioning' },
+          { id: 'heat', icon: '🔥', name: 'Heat & Technique', note: 'Conduction, convection, radiation & pan temperature control' },
+          { id: 'maillard', icon: '🧪', name: 'Maillard Chemistry', note: 'How amino acids, reducing sugars & heat create flavor' },
+          { id: 'recipe', icon: '🥘', name: 'Recipe Sim', note: 'Real-time burner heat, moisture loss & multi-step timing' },
+          { id: 'maillardHunt', icon: '🔬', name: 'Browning Lab', note: 'Test temperature vs. reactant sliders in an inquiry sandbox' }
         ];
         return h('div', { className: 'kl-start' },
           h('p', { style: { color: '#fdba74', letterSpacing: 2, fontSize: 11, fontWeight: 800 } }, __alloT('stem.kitchenlab.learning_path', 'YOUR LEARNING PATH')),
@@ -8258,10 +8266,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('p', { style: { maxWidth: 720, lineHeight: 1.7 } }, __alloT('stem.kitchenlab.start_intro', 'Choose where to begin. Practice at your own pace, learn from useful feedback, then demonstrate what you know with actions and explanations.')),
           h('div', { className: 'kl-start-paths' }, paths.map(function(p) {
             return h('button', { key: p.id, type: 'button', onClick: function() { setSection(p.id); }, className: 'kl-start-path' },
-              h('span', { style: { color: '#fdba74', fontSize: 11, letterSpacing: 1 } }, __alloT('stem.kitchenlab.path_' + p.id + '_tag', p.tag)),
-              h('strong', { style: { display: 'block', fontSize: 21, margin: '12px 0' } }, __alloT('stem.kitchenlab.path_' + p.id + '_title', p.title)),
-              h('span', { style: { lineHeight: 1.7, display: 'block', color: '#e2e8f0' } }, __alloT('stem.kitchenlab.path_' + p.id + '_desc', p.desc)));
+              h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 } },
+                h('span', { style: { color: '#fdba74', fontSize: 11, letterSpacing: 1, fontWeight: 800 } }, __alloT('stem.kitchenlab.path_' + p.id + '_tag', p.tag)),
+                h('span', { 'aria-hidden': 'true', style: { fontSize: 22, lineHeight: 1 } }, p.icon)),
+              h('strong', { style: { display: 'block', fontSize: 21, margin: '12px 0 8px' } }, __alloT('stem.kitchenlab.path_' + p.id + '_title', p.title)),
+              h('span', { style: { lineHeight: 1.65, display: 'block', color: '#e2e8f0', flex: 1 } }, __alloT('stem.kitchenlab.path_' + p.id + '_desc', p.desc)),
+              h('span', { className: 'kl-start-cta' }, __alloT('stem.kitchenlab.path_' + p.id + '_cta', p.cta)));
           })),
+          h('div', { style: { marginTop: 26 } },
+            h('p', { style: { color: '#fdba74', letterSpacing: 1.6, fontSize: 11, fontWeight: 800, margin: '0 0 12px', textTransform: 'uppercase' } }, __alloT('stem.kitchenlab.jump_to_lab', 'Or jump directly to a hands-on lab')),
+            h('div', { className: 'kl-quick-labs' }, quickLabs.map(function(lab) {
+              return h('button', { key: lab.id, type: 'button', onClick: function() { setSection(lab.id); }, className: 'kl-quick-lab' },
+                h('span', { 'aria-hidden': 'true', style: { fontSize: 20, lineHeight: 1, flexShrink: 0 } }, lab.icon),
+                h('span', { style: { display: 'block', minWidth: 0 } },
+                  h('strong', { style: { display: 'block', fontSize: 14, color: '#fff7e3', marginBottom: 3 } }, lab.name),
+                  h('span', { style: { display: 'block', fontSize: 12, lineHeight: 1.45, color: '#cbd5e1' } }, lab.note)));
+            }))),
           h('details', { style: { marginTop: 24, lineHeight: 1.7 } },
             h('summary', { style: { cursor: 'pointer', padding: '12px 0', fontWeight: 700 } }, __alloT('stem.kitchenlab.teacher_guide', 'For educators: use evidence to guide the next step')),
             h('p', null, __alloT('stem.kitchenlab.teacher_studio_guide', 'Ask learners to predict, act, observe, and explain. The studio records corrections and hints separately from independent completion. Use its downloaded notebook for a conference, a spoken or signed explanation, or a supervised practical demonstration. A completed simulation is evidence of decisions, not certification of physical kitchen skill.'))));
@@ -8467,15 +8487,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('style', null,
           '#kitchen-lab-region .kl-start{max-width:1100px;margin:12px auto;padding:8px 0 36px}' +
           '#kitchen-lab-region .kl-start-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;margin-top:26px}' +
-          '#kitchen-lab-region .kl-start-path{min-height:200px;padding:24px;text-align:left;background:#30251c;color:#fff7e3;border:1px solid #98714c;border-radius:16px;cursor:pointer;font:inherit;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}' +
-          '#kitchen-lab-region .kl-start-path:hover{background:#403022;border-color:#fb923c;transform:translateY(-2px)}' +
+          '#kitchen-lab-region .kl-start-path{display:flex;flex-direction:column;min-height:212px;padding:22px;text-align:left;background:linear-gradient(160deg,#37291f 0%,#281d16 100%);color:#fff7e3;border:1px solid #98714c;border-radius:16px;cursor:pointer;font:inherit;transition:background-color .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}' +
+          '#kitchen-lab-region .kl-start-path:hover{background:#403022;border-color:#fb923c;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,0.28)}' +
+          '#kitchen-lab-region .kl-start-cta{display:inline-flex;align-items:center;align-self:flex-start;margin-top:16px;padding:6px 12px;border-radius:9999px;background:rgba(251,146,60,0.18);border:1px solid rgba(251,146,60,0.45);color:#fde68a;font-size:12px;font-weight:800}' +
+          '#kitchen-lab-region .kl-quick-labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}' +
+          '#kitchen-lab-region .kl-quick-lab{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;text-align:left;background:rgba(48,37,28,0.72);color:#fff7e3;border:1px solid rgba(152,113,76,0.55);border-radius:12px;cursor:pointer;font:inherit;transition:background-color .14s ease,border-color .14s ease,transform .14s ease}' +
+          '#kitchen-lab-region .kl-quick-lab:hover{background:#3d2d21;border-color:#fb923c;transform:translateY(-1px)}' +
           '#kitchen-lab-region .kl-telemetry-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:9999px;background:rgba(15,23,42,0.68);border:1px solid rgba(251,146,60,0.32);font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums}' +
           '#kitchen-lab-region .kl-telemetry-pill strong{color:#fde68a;font-weight:800}' +
           '#kitchen-lab-region button:focus-visible,#kitchen-lab-region a:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}' +
           '#kitchen-lab-region [role=tab]{min-height:44px}' +
           '#kitchen-lab-region{--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;}' +
           '.theme-contrast #kitchen-lab-region{--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;}' +
-          '.theme-contrast #kitchen-lab-region .kl-telemetry-pill,.theme-contrast #kitchen-lab-region .kl-subject-badge,.theme-contrast #kitchen-lab-region .kl-preset-chip{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}' +
+          '.theme-contrast #kitchen-lab-region .kl-telemetry-pill,.theme-contrast #kitchen-lab-region .kl-subject-badge,.theme-contrast #kitchen-lab-region .kl-preset-chip,.theme-contrast #kitchen-lab-region .kl-start-cta,.theme-contrast #kitchen-lab-region .kl-quick-lab{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}' +
           '.theme-contrast #kitchen-lab-region .kl-telemetry-pill strong{color:#ffff00!important}'),
         renderHeader(),
         renderTabs(),

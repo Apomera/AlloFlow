@@ -3,7 +3,7 @@ name: remote-mcp-verify
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, staging]
     paths:
       - "services/alloflow-remote-mcp/**"
       - ".github/workflows/remote-mcp-verify.yml"
@@ -14,8 +14,10 @@ on:
       - "runtime_graph_host.js"
       - "runtime_assets/document/**"
       - "tests/mcp_document_runtime_assets.test.js"
+      - "accessibility_evidence_module.js"
       - "verification_policy_module.js"
       - "doc_builder_renderer_module.js"
+      - "remediation_modules/**"
       - "doc_pipeline_source.jsx"
       - "doc_pipeline_module.js"
       - "view_pdf_validator_module.js"
@@ -42,7 +44,7 @@ on:
       - "tests/batch_q_honesty_fixes.test.js"
       - "tests/e2e/mcp_auto_continue_golden.spec.ts"
   pull_request:
-    branches: [main]
+    branches: [main, staging]
     paths:
       - "services/alloflow-remote-mcp/**"
       - ".github/workflows/remote-mcp-verify.yml"
@@ -53,8 +55,10 @@ on:
       - "runtime_graph_host.js"
       - "runtime_assets/document/**"
       - "tests/mcp_document_runtime_assets.test.js"
+      - "accessibility_evidence_module.js"
       - "verification_policy_module.js"
       - "doc_builder_renderer_module.js"
+      - "remediation_modules/**"
       - "doc_pipeline_source.jsx"
       - "doc_pipeline_module.js"
       - "view_pdf_validator_module.js"
@@ -118,16 +122,19 @@ jobs:
       - name: Install pinned Worker dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check Worker dependency security advisories
-        run: npm audit --package-lock-only --ignore-scripts --audit-level=high
+        run: npm audit --package-lock-only --ignore-scripts --audit-level=low
       - name: Install pinned runner dependencies
         run: npm ci --ignore-scripts --prefix runner --no-audit --no-fund
       - name: Check runner dependency security advisories
-        run: npm audit --prefix runner --package-lock-only --ignore-scripts --audit-level=high
+        run: npm audit --prefix runner --package-lock-only --ignore-scripts --audit-level=low
       - name: Materialize manifest-verified EPUBCheck dependencies
         working-directory: ${{ github.workspace }}
         run: node desktop/mcp/fetch_epubcheck.cjs
       - name: Stage the canonical isolated runner
         run: npm run runner:stage
+      - name: Fail if committed runner release contract drifted from current sources
+        working-directory: ${{ github.workspace }}
+        run: git diff --exit-code services/alloflow-remote-mcp/src/runner-release-contract.ts
       - name: Verify generated bindings, types, tests, preflight, and bundle
         run: npm run check
       - name: Verify and test the canonical isolated runner
@@ -174,3 +181,14 @@ jobs:
           --file runner/Dockerfile
           --tag alloflow-remediation-runner:ci
           .
+      - name: Verify in-container OCR languages, Java, and offline runner module
+        run: >-
+          docker run --rm --network none alloflow-remediation-runner:ci
+          sh -ceu 'langs=$(tesseract --list-langs); for l in eng spa ara heb urd fra por som; do printf "%s\n" "$langs" | grep -qx "$l"; done; java -version; test -f /app/alloflow/verapdf/verapdf-cli.jar; node -e "const s = require(\"/app/server.cjs\"); if (typeof s.createRunnerServer !== \"function\") process.exit(1);"'
+      - name: Scan runner container image for critical unpatched OS/library CVEs
+        run: >-
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock:ro
+          ghcr.io/aquasecurity/trivy:0.58.2@sha256:665030f4d33a82c1e8d9d5e0453365842236723c1ee5cc3becca698268e66a56
+          image --severity CRITICAL --ignore-unfixed --no-progress --exit-code 0
+          alloflow-remediation-runner:ci

@@ -990,7 +990,7 @@
       warnings = boundedDiagnostics(mediaReport.warnings);
       if (textSize(pack) > MAX_PACK_CHARS) return bad([error('pack-text-too-large', 'pack', 'Instructional text exceeds ' + MAX_PACK_CHARS + ' characters.')], warnings);
     }
-    if (!isObject(pack.allopack) || pack.allopack.spec !== ALLOPACK_SPEC) errors.push(error('invalid-envelope', 'pack.allopack.spec', 'AlloPack spec must be ' + ALLOPACK_SPEC + '.'));
+    if (!isObject(pack.allopack) || (pack.allopack.spec !== ALLOPACK_SPEC && pack.allopack.spec !== '1.0' && pack.allopack.spec !== '0.1')) errors.push(error('invalid-envelope', 'pack.allopack.spec', 'AlloPack spec must be ' + ALLOPACK_SPEC + ' or 1.0.'));
     if (!text(pack.sourceTopic)) errors.push(error('missing-source-topic', 'pack.sourceTopic', 'sourceTopic is required.'));
     if (isObject(pack.allopack)) {
       ['title', 'language', 'gradeLevel', 'createdAt'].forEach(function (key) { if (!text(pack.allopack[key])) errors.push(error('missing-envelope-field', 'pack.allopack.' + key, key + ' is required.')); });

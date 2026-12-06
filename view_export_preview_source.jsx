@@ -155,13 +155,91 @@ function _applyHarperTextReplacement(doc, textNode, localStart, badLength, repla
   return true;
 }
 // end _applyHarperTextReplacement
+function _ensureExportPreviewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-export-preview-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-export-preview-a11y-css';
+  const RT = '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])';
+  const DK = ':is(.theme-dark,html.dark,[data-reading-theme="dark"])';
+  const HC = ':is(.theme-contrast,[data-reading-theme="highContrast"])';
+  const R = ':is([data-export-preview="true"],dialog[data-guided-student-review="true"])';
+  const SOLID_EX = ':not(iframe):not([class*="bg-black/"]):not([class*="bg-slate-950/"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-indigo-9"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-teal-7"]):not([class*="bg-cyan-7"]):not([class*="bg-cyan-8"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-rose-6"]):not([class*="bg-rose-7"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-violet-6"]):not([class*="from-violet-7"]):not([class*="from-slate-8"]):not([class*="from-slate-9"])';
+  style.textContent =
+    R + ' :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}' +
+    R + ' :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '@media (forced-colors:active){' + R + ' :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}' +
+    '@media (prefers-reduced-motion:reduce){' + R + ',' + R + ' *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
+    '@media screen{' +
+    /* Reading themes (warm, cream, sage, sky, dim) */
+    RT + ' ' + R + ' :is(.builder-dialog,.builder-workspace-header,.builder-export-panel,[role="dialog"],dialog[data-guided-student-review="true"]),' + RT + ' dialog[data-guided-student-review="true"]{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
+    RT + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,form,fieldset,ul,ol,li,p,code,kbd,span,label,table,thead,tbody,tfoot,tr,th,td)[class*="bg-"]' + SOLID_EX + '{background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
+    RT + ' ' + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-cyan-7"]):not([class*="bg-cyan-8"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]){color:var(--allo-rt-fg,#1f2937)!important}' +
+    RT + ' ' + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]){background-color:#4338ca!important;color:#ffffff!important}' +
+    RT + ' ' + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) *{color:#ffffff!important}' +
+    RT + ' ' + R + ' :where([class*="bg-cyan-7"],[class*="bg-cyan-8"]){background-color:#155e75!important;color:#ffffff!important}' +
+    RT + ' ' + R + ' :where([class*="bg-cyan-7"],[class*="bg-cyan-8"]) *{color:#ffffff!important}' +
+    RT + ' ' + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' +
+    RT + ' ' + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' +
+    RT + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' +
+    RT + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' +
+    RT + ' ' + R + ' button' + SOLID_EX + '{color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
+    RT + ' ' + R + ' button[class*="bg-"]' + SOLID_EX + '{background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important}' +
+    RT + ' ' + R + ' :where(input,select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}' +
+    RT + ' ' + R + ' :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#475569)!important;opacity:1!important}' +
+    RT + ' ' + R + ' a{color:var(--allo-rt-fg,#1f2937)!important}' +
+    /* Dark mode */
+    DK + ' ' + R + ' :is(.builder-dialog,.builder-workspace-header,.builder-export-panel,[role="dialog"],dialog[data-guided-student-review="true"]),' + DK + ' dialog[data-guided-student-review="true"]{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#334155!important}' +
+    DK + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,form,fieldset,ul,ol,li,p,code,kbd,span,label,table,thead,tbody,tfoot,tr,th,td)[class*="bg-"]' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#334155!important}' +
+    DK + ' ' + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white){color:#e2e8f0!important}' +
+    DK + ' ' + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]){background-color:#3730a3!important;color:#ffffff!important}' +
+    DK + ' ' + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) *{color:#ffffff!important}' +
+    DK + ' ' + R + ' :where([class*="bg-cyan-7"],[class*="bg-cyan-8"]){background-color:#155e75!important;color:#ffffff!important}' +
+    DK + ' ' + R + ' :where([class*="bg-cyan-7"],[class*="bg-cyan-8"]) *{color:#ffffff!important}' +
+    DK + ' ' + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' +
+    DK + ' ' + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' +
+    DK + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' +
+    DK + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' +
+    DK + ' ' + R + ' button' + SOLID_EX + ':not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="location"]):not([aria-controls="builder-settings-panel"][aria-expanded="true"]):not([role="tab"][aria-expanded="true"]):not(#document-builder-navigation [role="tab"][aria-selected="true"]){background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}' +
+    DK + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"]),#document-builder-navigation [role="tab"][aria-selected="true"]){background-color:#312e81!important;background-image:none!important;color:#ffffff!important;border-color:#818cf8!important}' +
+    DK + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"]),#document-builder-navigation [role="tab"][aria-selected="true"]) *{color:#ffffff!important}' +
+    DK + ' ' + R + ' :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}' +
+    DK + ' ' + R + ' :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}' +
+    DK + ' ' + R + ' a{color:#93c5fd!important}' +
+    DK + ' ' + R + ' :focus-visible{outline:2px solid #93c5fd!important;outline-offset:2px!important}' +
+    DK + ' ' + R + ' .builder-tool-result:hover,' + DK + ' ' + R + ' .builder-tool-result:focus-visible{background-color:#312e81!important;color:#ffffff!important}' +
+    DK + ' ' + R + ' .builder-tool-result:hover *,' + DK + ' ' + R + ' .builder-tool-result:focus-visible *{color:#ffffff!important}' +
+    /* High Contrast */
+    HC + ' ' + R + ' :is(.builder-dialog,.builder-workspace-header,.builder-export-panel,[role="dialog"],dialog[data-guided-student-review="true"]),' + HC + ' dialog[data-guided-student-review="true"]{background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
+    HC + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,form,fieldset,ul,ol,li,p,code,kbd,span,label,table,thead,tbody,tfoot,tr,th,td)[class*="bg-"]:not([class*="bg-black/"]):not([class*="bg-slate-950/"]){background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div){color:#ffffff!important}' +
+    HC + ' ' + R + ' a{color:#ffff00!important;text-decoration:underline!important}' +
+    HC + ' ' + R + ' button{background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
+    HC + ' ' + R + ' button *{color:#ffff00!important}' +
+    HC + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-cyan-7"],[class*="bg-cyan-8"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]),#document-builder-navigation [role="tab"][aria-selected="true"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-cyan-7"],[class*="bg-cyan-8"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]),#document-builder-navigation [role="tab"][aria-selected="true"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;color:#cbd5e1!important;border:2px dashed #cbd5e1!important;opacity:1!important}' +
+    HC + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}' +
+    HC + ' ' + R + ' details > summary:is([class*="bg-indigo-6"],[class*="bg-indigo-7"]){background-color:#ffff00!important;color:#000000!important;border:2px solid #ffff00!important}' +
+    HC + ' ' + R + ' details > summary:is([class*="bg-indigo-6"],[class*="bg-indigo-7"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
+    HC + ' ' + R + ' :where(input,select,textarea):disabled{background-color:#000000!important;color:#cbd5e1!important;border:2px dashed #cbd5e1!important;opacity:1!important}' +
+    HC + ' ' + R + ' .builder-tool-result:hover,' + HC + ' ' + R + ' .builder-tool-result:focus-visible{background-color:#ffff00!important;color:#000000!important}' +
+    HC + ' ' + R + ' .builder-tool-result:hover *,' + HC + ' ' + R + ' .builder-tool-result:focus-visible *{color:#000000!important}' +
+    HC + ' ' + R + ' :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}' +
+    HC + ' ' + R + ' :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}' +
+    '}';
+  document.head.appendChild(style);
+}
+try { _ensureExportPreviewA11yCss(); } catch (_) {}
 function _builderSuggestionPreviewSrcDoc(fragment) {
-  return '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><style>'
+  return '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>Suggestion preview</title><style>'
+    + ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
     + 'html,body{margin:0;padding:0;background:#fff;color:#0f172a;font:14px/1.55 system-ui,sans-serif}'
     + 'body{padding:12px}blockquote{margin:0;padding:.65em .8em;border-left:4px solid #6366f1;background:#eef2ff}'
     + 'ul,ol{padding-left:1.35em}h1,h2,h3,h4,h5,h6{margin:.1em 0 .45em;color:#312e81}'
     + 'a{color:#3730a3;text-decoration:underline}'
-    + '</style></head><body>' + String(fragment || '') + '</body></html>';
+    + '</style></head><body><main>' + String(fragment || '') + '</main></body></html>';
 }
 function _builderFindUniqueSuggestionTarget(doc, original) {
   if (!doc?.body || !original) return { ok: false, reason: 'not-found' };
@@ -887,16 +965,36 @@ function _epSafeJsonReviver(k, v) {
   return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
 }
 function _epCheckCrisisText(rawText) {
-  const s = String(rawText || '').trim();
+  let s = String(rawText || '').slice(0, 20000);
+  try { s = s.normalize('NFKC'); } catch (_) {}
+  s = s
+    .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
+    .replace(/[\u2018\u2019\u02BC\uFF07]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!s) return false;
   try {
-    const checker = typeof window !== 'undefined' && (window.AlloModules?.SafetyContentChecker || window.SafetyContentChecker);
+    const checker = typeof window !== 'undefined' && (
+      window.SafetyContentChecker
+      || window.AlloModules?.SafetyChecker
+      || window.AlloModules?.SafetyContentChecker
+      || window.__alloShared?.SafetyContentChecker
+    );
     if (checker && typeof checker.check === 'function') {
       const res = checker.check(s);
-      if (res && (res.blocked || res.crisis || res.level === 'critical' || res.severity === 'critical')) return true;
+      const flags = Array.isArray(res) ? res : (res && typeof res === 'object' ? [res] : []);
+      if (flags.some((f) => f && (
+        f.blocked === true || f.crisis === true || f.level === 'critical'
+        || f.severity === 'critical' || f.severity === 'crisis'
+        || f.category === 'self_harm' || f.category === 'harm_to_others' || f.category === 'abuse_disclosure'
+      ))) return true;
+    }
+    if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+      const scan = window.SelHub.scanForCrisis(s);
+      if (scan && scan.triggered) return true;
     }
   } catch (_) {}
-  return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|hurt\s+my\s*self|self[\s-]*harm|cut\s+my\s*self)\b/i.test(s);
+  return /\b(kill(?:ing)?\s+my\s*self|suicid\w*|end(?:ing)?\s+my\s+life|end\s+it\s+all|take\s+my\s+(?:own\s+)?life|want\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|don'?t\s+(?:want\s+to|wanna)\s+(?:live|be\s+alive|be\s+here)|do\s+not\s+want\s+to\s+(?:live|be\s+alive|be\s+here)|better\s+off\s+dead|no\s+reason\s+to\s+live|kms|unaliv(?:e|ing)\s+myself|hurt(?:ing)?\s+my\s*self|harm(?:ing)?\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|slit\s+my\s+wrists?|hang(?:ing)?\s+myself|shoot\s+myself|overdos(?:e|ing)|shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|weapon|knife)|bomb\s+(?:the\s+|my\s+)?school|being\s+abused|abusing\s+me|beats\s+me|not\s+safe\s+at\s+home|(?:he|she|they)\s+hits\s+me)\b/i.test(s);
 }
 function _builderRevisionSnapshotDecode(value) {
   try {
@@ -1676,12 +1774,12 @@ function _builderSyncLiveFormState(sourceRoot, cloneRoot) {
 function _builderSanitizeAssessmentRoot(root) {
   if (!root?.querySelectorAll) return root;
   if (typeof _removeStudentPackageTeacherSections === 'function') _removeStudentPackageTeacherSections(root);
-  root.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.quiz-check-btn,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-gm-controls,.alloflow-dir-controls,.alloflow-cs-controls,.alloflow-venn-controls,.alloflow-tl-controls,.alloflow-cloze-controls,.alloflow-cloze-check-btn,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-cloze-translation,[data-allo-cloze-trans]').forEach((el) => {
+  root.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-quiz-check-btn,.quiz-check-btn,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-gm-controls,.alloflow-dir-controls,.alloflow-cs-controls,.alloflow-venn-controls,.alloflow-tl-controls,.alloflow-cloze-controls,.alloflow-cloze-check-btn,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-cloze-translation,[data-allo-cloze-trans]').forEach((el) => {
     const prior = el.previousElementSibling;
     if (prior?.classList?.contains('page-break')) prior.remove();
     el.remove();
   });
-  ['data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone'].forEach((attr) => {
+  ['data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
     root.querySelectorAll('[' + attr + ']').forEach((node) => node.removeAttribute(attr));
   });
   return root;
@@ -3714,7 +3812,7 @@ function _builderExportPreflight(doc, mode, options = {}) {
   const _pfExcluded = (node) => {
     if (!node || typeof node.closest !== 'function') return false;
     if (node.closest('del[data-allo-change-id],.alloflow-reading-tools-shell,.allo-block-controls,.allo-block-remove')) return true;
-    if (options?.studentOnly && node.closest('.teacher-view,[data-allo-teacher-only],.answer-key,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-copy-banner')) return true;
+    if (options?.studentOnly && node.closest('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-copy-banner,.alloflow-teacher-answer-key,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.alloflow-quiz-feedback,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all')) return true;
     if (options?.builderViewFilter === 'teacher' && node.closest('.student-only,[data-allo-student-only]')) return true;
     if (_pfAllowedIds) {
       const sec = node.closest('[data-allo-resource-id],[data-resource-id]');
@@ -3774,9 +3872,13 @@ function _builderExportPreflight(doc, mode, options = {}) {
   if (factsPending) add('warning', 'memory-aid-facts', factsPending + ' Memory Aid card' + (factsPending === 1 ? ' has' : 's have') + ' facts you have not checked yet. Students will see "Your teacher is still checking these facts" and cannot use recall practice. Check them in Memory Aid Studio first.', factsPending);
   const pendingChanges = _builderTrackedChangeEntries(doc).length;
   if (pendingChanges) add('warning', 'pending-changes', pendingChanges + ' pending revision' + (pendingChanges === 1 ? ' will' : 's will') + ' export using the final accepted view.', pendingChanges);
-  if (mode === 'slides' && headings.length < 2) add('warning', 'slide-structure', 'Add section headings so the slide deck can split content into meaningful slides.');
+  if (mode === 'slides') {
+    const slideStructureCount = Math.max(headings.length, Array.from(doc.querySelectorAll('.slide, .slide-title')).filter((node) => !_pfExcluded(node)).length);
+    if (slideStructureCount < 2) add('warning', 'slide-structure', 'Add section headings so the slide deck can split content into meaningful slides.');
+  }
   if (mode === 'html') {
     const remoteAssetNodes = Array.from(doc.querySelectorAll('img[src],audio[src],video[src],source[src],object[data],link[rel~="stylesheet"][href],style')).filter((node) => {
+      if (_pfExcluded(node)) return false;
       const value = node.tagName === 'STYLE'
         ? node.textContent
         : (node.getAttribute('src') || node.getAttribute('data') || node.getAttribute('href') || '');
@@ -3786,33 +3888,34 @@ function _builderExportPreflight(doc, mode, options = {}) {
   }
   if (mode === 'print' || mode === 'worksheet') {
     const overflowing = Array.from(doc.body.querySelectorAll('*')).filter((node) => {
-      if (node.closest('[hidden],.alloflow-reading-tools-shell,.allo-block-controls,.allo-block-remove')) return false;
+      if (_pfExcluded(node) || node.closest('[hidden],.alloflow-reading-tools-shell,.allo-block-controls,.allo-block-remove')) return false;
       const clientWidth = Number(node.clientWidth) || 0;
       const scrollWidth = Number(node.scrollWidth) || 0;
       return clientWidth > 0 && scrollWidth > clientWidth + 4;
     }).length;
     if (overflowing) add('warning', 'print-overflow', `${overflowing} element${overflowing === 1 ? '' : 's'} may extend beyond the printable page width.`, overflowing);
     const tallBlocks = Array.from(doc.querySelectorAll('.question,.card,.quiz-box,figure,table,.reflection-block,[style*="break-inside: avoid"],[style*="break-inside:avoid"]')).filter((node) => {
-      if (node.closest('[hidden],.alloflow-reading-tools-shell')) return false;
+      if (_pfExcluded(node) || node.closest('[hidden],.alloflow-reading-tools-shell')) return false;
       try { return node.getBoundingClientRect().height > 900; } catch (_) { return false; }
     }).length;
     if (tallBlocks) add('warning', 'print-tall-blocks', `${tallBlocks} unbreakable content block${tallBlocks === 1 ? '' : 's'} may be clipped or pushed to another page.`, tallBlocks);
   }
   if (mode === 'worksheet') {
-    const interactiveControls = Array.from(doc.querySelectorAll('input:not([type="hidden"]),textarea,select')).filter((control) => !control.closest('[hidden],.alloflow-reading-tools-shell,.quiz-controls')).length;
+    const interactiveControls = Array.from(doc.querySelectorAll('input:not([type="hidden"]),textarea,select')).filter((control) => !_pfExcluded(control) && !control.closest('[hidden],.alloflow-reading-tools-shell,.quiz-controls')).length;
     if (interactiveControls) add('warning', 'worksheet-controls', `${interactiveControls} interactive control${interactiveControls === 1 ? '' : 's'} should be replaced by a printable line, blank, or choice marker.`, interactiveControls);
-    const responseLessQuestions = Array.from(doc.querySelectorAll('.quiz-box .question')).filter((question) => !question.querySelector('[data-allo-print-response],.alloflow-ruled-response,.alloflow-print-bubble,.alloflow-print-box,.alloflow-print-blank')).length;
+    const responseLessQuestions = Array.from(doc.querySelectorAll('.quiz-box .question')).filter((question) => !_pfExcluded(question) && !question.querySelector('[data-allo-print-response],.alloflow-ruled-response,.alloflow-print-bubble,.alloflow-print-box,.alloflow-print-blank')).length;
     if (responseLessQuestions) add('warning', 'worksheet-response-space', `${responseLessQuestions} worksheet question${responseLessQuestions === 1 ? '' : 's'} may not provide a clear place for students to respond.`, responseLessQuestions);
   }
   if (mode === 'epub') {
-    const remoteImages = Array.from(doc.images || []).filter((img) => !/^data:image\//i.test(img.getAttribute('src') || '')).length;
+    const remoteImages = Array.from(doc.images || []).filter((img) => !_pfExcluded(img) && !/^data:image\//i.test(img.getAttribute('src') || '')).length;
     if (remoteImages) add('warning', 'epub-images', `${remoteImages} image${remoteImages === 1 ? '' : 's'} must be fetched and packaged for offline e-readers.`, remoteImages);
     const remoteStyles = Array.from(doc.querySelectorAll('link[rel~="stylesheet"][href],style')).filter((node) => {
+      if (_pfExcluded(node)) return false;
       const value = node.tagName === 'STYLE' ? node.textContent : node.getAttribute('href');
       return /https?:/i.test(value || '');
     }).length;
     if (remoteStyles) add('warning', 'epub-styles', `${remoteStyles} remote stylesheet or font reference${remoteStyles === 1 ? '' : 's'} will be removed for offline reading.`, remoteStyles);
-    const remoteMedia = Array.from(doc.querySelectorAll('audio[src],video[src],source[src],object[data]')).filter((node) => /https?:/i.test(node.getAttribute('src') || node.getAttribute('data') || '')).length;
+    const remoteMedia = Array.from(doc.querySelectorAll('audio[src],video[src],source[src],object[data]')).filter((node) => !_pfExcluded(node) && /https?:/i.test(node.getAttribute('src') || node.getAttribute('data') || '')).length;
     if (remoteMedia) add('warning', 'epub-media', `${remoteMedia} remote media asset${remoteMedia === 1 ? '' : 's'} may still require an internet connection.`, remoteMedia);
   }
   const errors = issues.filter((issue) => issue.severity === 'error').length;
@@ -4371,6 +4474,13 @@ function _builderEditorPageCss(enabled, pageSetup) {
     ].join('\n');
 }
 
+function _builderEditorZoomCss(zoom) {
+    const value = _builderClampEditorZoom(zoom);
+    if (value <= 110) return `        body { zoom: ${value}%; }`;
+    const chromeZoom = Math.max(0.45, Math.min(1, Number((105 / value).toFixed(4))));
+    return `        body { zoom: ${value}%; }\n        .alloflow-reading-tools-shell { zoom: ${chromeZoom}; }`;
+}
+
 function _builderReadingHistory(history) {
   const source = Array.isArray(history) ? history : [];
   const contract = typeof window !== 'undefined' && window.AlloModules?.InstructionalContext;
@@ -4474,12 +4584,14 @@ function _builderResourceOptions(history, t) {
     ['includeGeminiBridge', translate('sidebar.tool_bridge') || 'Gemini Bridge', 'gemini-bridge'],
     ['includeFluencyRecord', translate('export.type_fluency_record') || '🎙️ Fluency Record', 'fluency-record'],
     ['includeAlignmentReport', translate('export.type_alignment_report') || '🧭 Alignment Report', 'alignment-report'],
+    ['includeWordSounds', translate('export.type_word_sounds') || '🔤 Word Sounds', 'word-sounds'],
   ];
-  const types = new Set(_builderReadingHistory(history).filter(Boolean).map(item => _builderIsOriginalReading(item) ? 'same-text-supported' : item.type));
+  const _normBuilderType = (item) => (_builderIsOriginalReading(item) ? 'same-text-supported' : (item.type === 'word_sounds' ? 'word-sounds' : (item.type === 'guided-notes' ? 'note-taking' : item.type)));
+  const types = new Set(_builderReadingHistory(history).filter(Boolean).map(_normBuilderType));
   return entries.filter(([, , type]) => types.has(type));
 }
 function _builderResourceIncluded(config, key) {
-  return ['includeMemoryAid', 'includeAppliedChallenge', 'includeOriginalReading', 'includeConceptSort', 'includeTimeline', 'includeNoteTaking', 'includeAnchorChart', 'includeDirections', 'includeGeminiBridge', 'includeFluencyRecord', 'includeAlignmentReport'].includes(key) ? config?.[key] !== false : !!config?.[key];
+  return ['includeMemoryAid', 'includeAppliedChallenge', 'includeOriginalReading', 'includeConceptSort', 'includeTimeline', 'includeNoteTaking', 'includeAnchorChart', 'includeDirections', 'includeGeminiBridge', 'includeFluencyRecord', 'includeAlignmentReport', 'includeWordSounds'].includes(key) ? config?.[key] !== false : !!config?.[key];
 }
 function _builderBulkResourceUpdate(history, config, t) {
   const available = _builderResourceOptions(history, t);
@@ -4490,7 +4602,7 @@ function _builderSelectedResourceItems(history, config, t) {
   const options = _builderResourceOptions(history, t);
   const definitions = new Map(options.map(([key, label, type]) => [type, { key, label }]));
   const items = _builderReadingHistory(history).filter(Boolean).flatMap((item, index) => {
-    const definition = definitions.get(_builderIsOriginalReading(item) ? 'same-text-supported' : item.type);
+    const definition = definitions.get(_builderIsOriginalReading(item) ? 'same-text-supported' : (item.type === 'word_sounds' ? 'word-sounds' : (item.type === 'guided-notes' ? 'note-taking' : item.type)));
     if (!definition) return [];
     const candidate = item.title || item.data?.title || item.result?.title;
     const title = typeof candidate === 'string' && candidate.trim() ? candidate.replace(/<[^>]*>/g, '').trim().slice(0, 120) : definition.label;
@@ -4650,6 +4762,7 @@ function _builderCollectToolTargets(container) {
       if (target.type === 'hidden' || target.type === 'file' || target.closest('[data-builder-tool-search]')) return [];
       const labelNode = target.labels?.[0]?.cloneNode(true);
       labelNode?.querySelectorAll('input,select,textarea,button').forEach(node => node.remove());
+      labelNode?.querySelectorAll('.block,div,p').forEach(node => node.before(' '));
       const label = text(target.getAttribute('aria-label') || labelNode?.textContent || target.getAttribute('title') || target.textContent);
       if (!label) return [];
       const panel = target.closest('[id^="builder-ribbon-panel-"]');
@@ -4708,6 +4821,7 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
 .allo-docsuite .builder-settings-panel { display:none; grid-row:2; grid-column:2; min-height:0; overflow:auto; overscroll-behavior:contain; }
 .allo-docsuite .builder-dialog[data-builder-settings-open="true"] > .builder-settings-panel { display:block; }
 .allo-docsuite .builder-editor-pane { grid-row:2; grid-column:1; min-width:0; min-height:0; overflow:hidden; position:relative; }
+.allo-docsuite .builder-preview-stage { position:relative; }
 .allo-docsuite .builder-preview-shell { display:flex; min-height:0; }
 .allo-docsuite .builder-preview-frame { display:block; flex:1; min-height:0; }
 .allo-docsuite .builder-controls { position:relative; flex-shrink:0; z-index:70; }
@@ -4720,18 +4834,27 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
 .allo-docsuite .builder-tool-search-panel input { width:100%; min-height:2.75rem; border:1px solid #64748b; border-radius:.5rem; padding:.5rem; background:#fff; color:#0f172a; }
 .allo-docsuite .builder-tool-search-panel button { min-height:2.75rem; }
 .allo-docsuite .builder-tool-result { display:flex; width:100%; justify-content:space-between; gap:1rem; align-items:center; padding:.4rem .5rem; border-radius:.4rem; text-align:left; }
+.allo-docsuite .builder-tool-result[aria-disabled="true"] { opacity:.65; }
 .allo-docsuite .builder-tool-result:hover,.allo-docsuite .builder-tool-result:focus-visible { background:#e0e7ff; color:#312e81; }
 .allo-docsuite .builder-tool-tray { position:absolute; top:100%; right:.5rem; width:min(52rem,calc(100% - 1rem)); max-height:min(60dvh,32rem); overflow:auto; overscroll-behavior:contain; border-radius:0 0 .75rem .75rem; }
+.allo-docsuite .builder-tool-tray:has(#builder-styles-manager[open]) { min-height:min(17rem,50dvh); }
+.allo-docsuite .builder-tool-tray:has(#builder-document-templates[open]) { min-height:min(26rem,58dvh); }
 .allo-docsuite .builder-tray-heading { position:sticky; top:0; z-index:90; }
+.allo-docsuite #builder-quick-access-customize > div { z-index:115; }
+.allo-docsuite #builder-styles-manager > div { z-index:85; }
+.allo-docsuite #builder-document-templates > div { z-index:85; }
+.allo-docsuite #builder-word-count-panel { z-index:95; }
 .allo-docsuite .builder-tool-tray [role="tabpanel"] { min-width:0; }
 .allo-docsuite .builder-header-menu { position:relative; }
-.allo-docsuite .builder-export-panel { position:absolute; top:calc(100% + .5rem); right:0; width:21rem; max-width:calc(100vw - 1.5rem); max-height:calc(100dvh - 8rem); overflow:auto; overscroll-behavior:contain; padding:.75rem; display:flex; flex-direction:column; gap:.65rem; }
+.allo-docsuite .builder-export-panel { position:absolute; top:calc(100% + .5rem); right:0; width:21rem; max-width:calc(100vw - 1.5rem); max-height:calc(100dvh - 5.5rem); overflow:auto; overscroll-behavior:contain; padding:.75rem .75rem .9rem; display:flex; flex-direction:column; gap:.65rem; }
 .allo-docsuite .builder-export-panel .allo-builder-export-formats { position:static; width:100%; max-width:100%; max-height:none; overflow:visible; }
 .allo-docsuite .builder-export-primary { display:none; }
 @media(min-width:1024px) {
   .allo-docsuite .builder-export-primary { display:inline-flex; border-radius:.5rem 0 0 .5rem; margin-right:calc(1px - .35rem); }
   .allo-docsuite .builder-export-primary:focus-visible { position:relative; z-index:1; }
-  .allo-docsuite .builder-export-primary + .builder-header-menu > summary { border-radius:0 .5rem .5rem 0; padding-left:.75rem; padding-right:.75rem; }
+  .allo-docsuite .builder-export-primary + .builder-header-menu > summary { border-radius:0 .5rem .5rem 0; border-left:1px solid rgba(255,255,255,0.28); padding-left:.75rem; padding-right:.75rem; }
+  .allo-docsuite [data-builder-settings-close] { min-height:2rem; width:2rem; padding:0; color:#475569; }
+  .allo-docsuite [data-builder-settings-close]:hover { color:#0f172a; background:#e2e8f0; }
 }
 .allo-docsuite .builder-status-popover { width:22rem; max-width:calc(100vw - 1.5rem); z-index:95; max-height:50dvh; overflow:auto; }
 .allo-docsuite .builder-dialog [hidden] { display:none !important; }
@@ -4753,10 +4876,13 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-workspace-actions > button { padding-left:.35rem; padding-right:.35rem; }
   .allo-docsuite .builder-header-menu { position:static; }
   .allo-docsuite .builder-export-panel { right:.5rem; top:100%; max-height:calc(100dvh - 9rem); }
-  .allo-docsuite .builder-ribbon-tabs { width:100%; gap:.25rem; }
+  .allo-docsuite .builder-ribbon-tabs { width:100%; flex-wrap:nowrap; gap:.25rem; }
+  .allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-right:.25rem; border-right:1px solid #e2e8f0; }
+  .allo-docsuite .builder-ribbon-tabs [role="tablist"]::-webkit-scrollbar { display:none; }
   .allo-docsuite .builder-ribbon-tabs button { padding-left:.5rem; padding-right:.5rem; }
   .allo-docsuite .builder-status-details { position:static; }
   .allo-docsuite .builder-status-popover { left:.5rem; bottom:5rem; }
+  .allo-docsuite #document-builder-navigation { position:absolute; inset:0; z-index:45; width:100% !important; max-width:100% !important; border-right:0; }
   .allo-docsuite .builder-dialog [aria-label="Document status bar"] { position:relative; gap:.1rem; }
 }
 @media(pointer:coarse) {
@@ -4785,8 +4911,10 @@ function _builderCleanMarkdownRoot(doc, options = {}) {
   const root = _builderFinalizeDocumentForExport(rawClone);
   if (options?.includeTeacherKey === false) _removeStudentPackageTeacherSections(root);
   if (options?.assessmentMode === true) _builderSanitizeAssessmentRoot(root);
-  root.querySelectorAll('button.alloflow-inline-term').forEach((btn) => {
-    btn.replaceWith((btn.ownerDocument || doc).createTextNode(btn.textContent || ''));
+  root.querySelectorAll('button.alloflow-inline-term, button.alloflow-cloze-chip, button.alloflow-sf-chip, button.alloflow-mindmap-toggle, button.alloflow-venn-card-button, button.alloflow-ws-cell').forEach((btn) => {
+    const isChip = btn.classList && (btn.classList.contains('alloflow-cloze-chip') || btn.classList.contains('alloflow-sf-chip'));
+    const txt = (btn.textContent || '').trim();
+    btn.replaceWith((btn.ownerDocument || doc).createTextNode(isChip && txt ? (txt + ' ') : (btn.textContent || '')));
   });
   root.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
     const owner = wrap.ownerDocument || doc;
@@ -4802,7 +4930,7 @@ function _builderCleanMarkdownRoot(doc, options = {}) {
   root.querySelectorAll('select.alloflow-cs-response[hidden], select.alloflow-venn-response[hidden]').forEach((sel) => {
     sel.removeAttribute('hidden');
   });
-  root.querySelectorAll('.allo-block-controls,.allo-block-remove,.a11y-inspect-badge,[data-allo-crop-ui],.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-quiz-controls,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-save-status,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-inline-chart svg,#allo-builder-edit-css,#allo-builder-view-filter,#allo-builder-paper-css,[data-allo-footnote-backlink],annotation,annotation-xml,[hidden],[aria-hidden="true"],script,style').forEach(node => node.remove());
+  root.querySelectorAll('.allo-block-controls,.allo-block-remove,.a11y-inspect-badge,[data-allo-crop-ui],.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-quiz-controls,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,details.allo-math-source,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-save-status,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-inline-chart svg,#allo-builder-edit-css,#allo-builder-view-filter,#allo-builder-paper-css,[data-allo-footnote-backlink],annotation,annotation-xml,[hidden],[aria-hidden="true"],button,script,style').forEach(node => node.remove());
   _builderStripEditorBreakMetadata(root);
   root.removeAttribute('contenteditable');
   root.querySelectorAll('[contenteditable]').forEach(node => node.removeAttribute('contenteditable'));
@@ -4836,9 +4964,24 @@ function _builderMarkdownFromRoot(root, options = {}) {
     const tag = node.tagName.toLowerCase();
     if (['script', 'style', 'head', 'template'].includes(tag)) return '';
     if (tag === 'math') {
-      const xml = node.outerHTML, mark = fence(xml);
       const spoken = options.spokenByBlock?.[mathBlocks.indexOf(node)];
+      const latexAttr = String(node.getAttribute('data-allo-latex') || '').trim();
+      if (latexAttr) {
+        const isBlockMath = node.getAttribute('display') === 'block' || (typeof node.closest === 'function' && !!node.closest('.math-block,.alloflow-math-display'));
+        if (isBlockMath) {
+          return '\n\n' + (spoken ? '*Spoken: ' + escaped(String(spoken).trim()) + '*\n\n' : '') + '$$\n' + latexAttr + '\n$$\n\n';
+        }
+        return '$' + latexAttr + '$' + (spoken ? ' *(Spoken: ' + escaped(String(spoken).trim()) + ')*' : '');
+      }
+      const xml = node.outerHTML, mark = fence(xml);
       return '\n\n' + (spoken ? '*Spoken: ' + escaped(String(spoken).trim()) + '*\n\n' : '') + mark + 'mathml\n' + xml + '\n' + mark + '\n\n';
+    }
+    if (node.hasAttribute && node.hasAttribute('data-allo-latex') && !node.querySelector('math')) {
+      const lxSpan = String(node.getAttribute('data-allo-latex') || '').trim();
+      if (lxSpan) {
+        const isBlockLx = tag === 'div' || (node.classList && (node.classList.contains('math-block') || node.classList.contains('alloflow-math-display')));
+        return isBlockLx ? ('\n\n$$\n' + lxSpan + '\n$$\n\n') : ('$' + lxSpan + '$');
+      }
     }
     if (tag === 'img') {
       const alt = escaped(node.getAttribute('alt') || 'Image'), src = link(node.getAttribute('src'), true);
@@ -4853,7 +4996,13 @@ function _builderMarkdownFromRoot(root, options = {}) {
       return desc ? '[Diagram: ' + escaped(desc) + ']' : '';
     }
     if (tag === 'pre') { const value = node.textContent || '', mark = fence(value); return '\n\n' + mark + '\n' + value + '\n' + mark + '\n\n'; }
-    if (tag === 'code') { const value = node.textContent || '', mark = fence(value); return mark + ' ' + value + ' ' + mark; }
+    if (tag === 'code') {
+      const value = node.textContent || '';
+      const maxRun = Math.max(0, ...((String(value).match(/`+/g) || []).map(run => run.length)));
+      const mark = '`'.repeat(maxRun + 1);
+      const pad = (/^[` ]|[` ]$/.test(value) || value === '') ? ' ' : '';
+      return mark + pad + value + pad + mark;
+    }
     if (tag === 'input') {
       const iType = String(node.getAttribute('type') || 'text').toLowerCase();
       if (iType === 'hidden') return '';
@@ -4880,6 +5029,7 @@ function _builderMarkdownFromRoot(root, options = {}) {
       if (node.querySelector('[colspan]:not([colspan="1"]),[rowspan]:not([rowspan="1"]),table,math,img')) {
         warnings.add('Tables with merged cells, images, or math are retained as HTML. Check that your Markdown reader supports them.');
         const copy = node.cloneNode(true);
+        copy.querySelectorAll('script, style, iframe, object, embed, form').forEach(bad => bad.remove());
         [copy, ...copy.querySelectorAll('*')].forEach(el => Array.from(el.attributes).forEach(attr => { if (/^on/i.test(attr.name) || attr.name === 'srcdoc') el.removeAttribute(attr.name); }));
         copy.querySelectorAll('img').forEach(img => { const src = link(img.getAttribute('src'), true); if (src) img.setAttribute('src', src); else { warnings.add('An image source could not be included; its description is retained. Use HTML for the complete document.'); img.replaceWith(root.ownerDocument.createTextNode('[Image: ' + (img.getAttribute('alt') || 'Image') + ']')); } });
         copy.querySelectorAll('a[href]').forEach(anchor => { const href = link(anchor.getAttribute('href'), false); if (href) anchor.setAttribute('href', href); else anchor.removeAttribute('href'); });
@@ -4917,6 +5067,9 @@ function _builderMarkdownFromRoot(root, options = {}) {
     if (/^h[1-6]$/.test(tag)) return '\n\n' + '#'.repeat(Number(tag[1])) + ' ' + inner.trim() + '\n\n';
     if (tag === 'strong' || tag === 'b') return '**' + inner + '**';
     if (tag === 'em' || tag === 'i') return '*' + inner + '*';
+    if (tag === 'del' || tag === 's') return '~~' + inner + '~~';
+    if (tag === 'mark') return '==' + inner + '==';
+    if (tag === 'summary') { const st = inner.trim(); return st ? '\n\n**' + st + '**\n\n' : ''; }
     if (tag === 'sup') { const t = inner.trim(); return !t ? '' : (/^-?[A-Za-z0-9]+$/.test(t) ? '^' + t : '^(' + t + ')'); }
     if (tag === 'sub') { const t = inner.trim(); return !t ? '' : (/^-?[A-Za-z0-9]+$/.test(t) ? '_' + t : '_(' + t + ')'); }
     if (tag === 'br') return '\n';
@@ -5125,12 +5278,18 @@ function _alloQuizToFormItems(quizData, opts) {
     short_answer: 'short-answer',
     order: 'ordering',
     ordering: 'ordering',
+    likert: 'likert',
+    'likert-scale': 'likert',
+    rating: 'likert',
+    'opinion-mcq': 'opinion-mcq',
+    opinion: 'opinion-mcq',
+    poll: 'opinion-mcq',
   };
   const items = [];
   questions.forEach((q, qi) => {
     if (!q || typeof q !== 'object') return;
     const basePrompt = firstNonEmpty(q.question, q.prompt, q.statement, q.sentence, q.text);
-    const passageText = text(q.passage);
+    const passageText = text(q.passage || q.stimulus);
     const prompt = basePrompt ? (passageText && !basePrompt.includes(passageText) ? passageText + ' — ' + basePrompt : basePrompt) : passageText;
     if (!prompt) return;
     const rawType = String(q.type || 'mcq').trim();
@@ -5189,6 +5348,26 @@ function _alloQuizToFormItems(quizData, opts) {
       }
       return -1;
     };
+    if (type === 'opinion-mcq' || type === 'likert') {
+      const surveySrc = type === 'likert'
+        ? (Array.isArray(q.scale) && q.scale.length ? q.scale : (options.length ? options : ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree']))
+        : options;
+      const surveyOpts = surveySrc
+        .map((o) => text(o && typeof o === 'object' ? (o.text || o.label || o.value) : o))
+        .filter(Boolean);
+      if (surveyOpts.length >= 2) {
+        items.push({
+          type: 'mc',
+          prompt,
+          options: surveyOpts,
+          answer: undefined,
+          help: helpCombined,
+          points: 0,
+        });
+        maybeAddJustification();
+        return;
+      }
+    }
     if ((type === 'mcq' || type === 'multiple-choice' || type === 'multi-select' || type === 'true-false') && options.length >= 2) {
       const raw = q.correctAnswers !== undefined ? q.correctAnswers : (q.correctIndices !== undefined ? q.correctIndices : (q.correctIndex !== undefined ? q.correctIndex : (q.correct !== undefined ? q.correct : (q.correctAnswer !== undefined ? q.correctAnswer : q.answer))));
       const list = Array.isArray(raw) ? raw : (raw !== undefined && raw !== null ? [raw] : []);
@@ -5574,7 +5753,7 @@ function _builderPolishPlainTextClone(root, doc) {
 
 // The IMS export and Guided's student preview project the same marked teacher sections.
 function _removeStudentPackageTeacherSections(root) {
-  const teacherOnly = Array.from(root.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]'));
+  const teacherOnly = Array.from(root.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]'));
   teacherOnly.forEach(node => {
     const prior = node.previousElementSibling;
     if (prior?.classList.contains('page-break')) prior.remove();
@@ -5753,6 +5932,26 @@ function ExportPreviewView(props) {
   const [editorPageView, setEditorPageView] = React.useState(() => _readBuilderViewPreferences().pageView);
   const [interactivePreviewMode, setInteractivePreviewMode] = React.useState(false);
   const [builderViewFilter, setBuilderViewFilter] = React.useState('all');
+  const [brandTipDismissed, setBrandTipDismissed] = React.useState(() => {
+    try { return typeof localStorage !== 'undefined' && localStorage.getItem('alloflow_builder_brand_tip_dismissed') === '1'; } catch (_) { return false; }
+  });
+  const dismissBrandTip = React.useCallback(() => {
+    setBrandTipDismissed(true);
+    try { localStorage.setItem('alloflow_builder_brand_tip_dismissed', '1'); } catch (_) {}
+  }, []);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const notifyBottomChrome = () => {
+      try { window.dispatchEvent(new window.CustomEvent('alloflow-bottom-chrome-change')); } catch (_) {}
+    };
+    notifyBottomChrome();
+    const rafId = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame(notifyBottomChrome) : 0;
+    return () => {
+      if (rafId && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(rafId);
+      notifyBottomChrome();
+    };
+  }, [showExportPreview]);
 
   React.useEffect(() => {
     if (exportPreviewMode !== 'html' && interactivePreviewMode) {
@@ -5803,6 +6002,7 @@ function ExportPreviewView(props) {
         + (skipBodyBg
           ? 'html{padding:18px 12px!important;}body{box-shadow:0 2px 12px rgba(15,23,42,0.28)!important;border-radius:6px!important;margin:0 auto!important;}'
           : 'html{background:#e2e8f0!important;padding:18px 12px!important;}body{background:#ffffff!important;box-shadow:0 2px 12px rgba(15,23,42,0.12)!important;border-radius:6px!important;margin:0 auto!important;}')
+        + '.alloflow-reading-tools-shell{display:none!important;}'
         + '.page-break,[data-allo-page-break]{border-top:2px dashed #94a3b8!important;margin:18px 0!important;position:relative!important;}'
         + '}';
       if (!style.parentNode) doc.head.appendChild(style);
@@ -6236,14 +6436,14 @@ function ExportPreviewView(props) {
   React.useEffect(() => {
     if (!showExportPreview || !mobileSettingsOpen || isFocusMode) return;
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width:1023px)').matches) {
-      const timer = window.setTimeout(() => document.querySelector('#builder-settings-panel button')?.focus(), 0);
+      const timer = window.setTimeout(() => (document.querySelector('#builder-settings-panel [data-builder-settings-close]') || document.querySelector('#builder-settings-panel button'))?.focus(), 0);
       return () => window.clearTimeout(timer);
     }
   }, [showExportPreview, mobileSettingsOpen, isFocusMode]);
   React.useEffect(() => {
     if (!showExportPreview) return;
     const closeOutsideMenu = (event) => {
-      exportDialogRef.current?.querySelectorAll('#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open]').forEach((menu) => {
+      exportDialogRef.current?.querySelectorAll('#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open], #builder-styles-manager[open], #builder-document-templates[open]').forEach((menu) => {
         if (!menu.contains(event.target)) closeBuilderMenu(menu, false);
       });
     };
@@ -6478,10 +6678,10 @@ function ExportPreviewView(props) {
       if (iframe) iframe.__alloBuilderZoom = value;
       const style = iframe?.contentDocument?.getElementById('allo-builder-edit-css');
       if (!style) return;
-      const base = style.getAttribute('data-allo-base-css') || style.textContent.replace(/\n?\s*body\s*\{[^}]*zoom:[^}]*\}\s*$/i, '');
+      const base = style.getAttribute('data-allo-base-css') || style.textContent.replace(/\n?\s*body\s*\{[^}]*zoom:[^}]*\}(?:\n?\s*\.alloflow-reading-tools-shell\s*\{[^}]*\})?\s*$/i, '');
       const pageCss = style.getAttribute('data-allo-page-css') || editorPageCss(iframe?.__alloBuilderPageView !== false);
       style.setAttribute('data-allo-page-css', pageCss);
-      style.textContent = `${base}\n${pageCss}\n        body { zoom: ${value}%; }`;
+      style.textContent = `${base}\n${pageCss}\n${_builderEditorZoomCss(value)}`;
     } catch (_) {}
   }, [exportPreviewRef, editorPageCss]);
 
@@ -6491,11 +6691,11 @@ function ExportPreviewView(props) {
       if (iframe) iframe.__alloBuilderPageView = Boolean(enabled);
       const style = iframe?.contentDocument?.getElementById('allo-builder-edit-css');
       if (!style) return;
-      const base = style.getAttribute('data-allo-base-css') || style.textContent.replace(/\n?\s*body\s*\{[^}]*zoom:[^}]*\}\s*$/i, '');
+      const base = style.getAttribute('data-allo-base-css') || style.textContent.replace(/\n?\s*body\s*\{[^}]*zoom:[^}]*\}(?:\n?\s*\.alloflow-reading-tools-shell\s*\{[^}]*\})?\s*$/i, '');
       const pageCss = editorPageCss(Boolean(enabled));
       const zoom = _builderClampEditorZoom(iframe?.__alloBuilderZoom);
       style.setAttribute('data-allo-page-css', pageCss);
-      style.textContent = `${base}\n${pageCss}\n        body { zoom: ${zoom}%; }`;
+      style.textContent = `${base}\n${pageCss}\n${_builderEditorZoomCss(zoom)}`;
     } catch (_) {}
   }, [exportPreviewRef, editorPageCss]);
   const calculateEditorZoomPreset = React.useCallback((mode) => {
@@ -6548,8 +6748,23 @@ function ExportPreviewView(props) {
   const refreshFormattingState = React.useCallback(() => {
     const doc = exportPreviewRef.current?.contentDocument;
     if (!doc) return;
-    const state = (command) => { try { return Boolean(doc.queryCommandState(command)); } catch (_) { return false; } };
-    const value = (command) => { try { return String(doc.queryCommandValue(command) || '').toLowerCase(); } catch (_) { return ''; } };
+    let selectedNode = null;
+    let hasEditableSelection = false;
+    try {
+      const sel = doc.getSelection?.();
+      if (sel && sel.rangeCount > 0 && sel.anchorNode) {
+        selectedNode = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+        hasEditableSelection = Boolean(selectedNode && doc.body?.contains(selectedNode) && !selectedNode.closest?.('.alloflow-reading-tools-shell'));
+      }
+    } catch (_) {}
+    const state = (command) => {
+      if (!hasEditableSelection) return false;
+      try { return Boolean(doc.queryCommandState(command)); } catch (_) { return false; }
+    };
+    const value = (command) => {
+      if (!hasEditableSelection) return '';
+      try { return String(doc.queryCommandValue(command) || '').toLowerCase(); } catch (_) { return ''; }
+    };
     let block = value('formatBlock').replace(/[<>]/g, '') || 'p';
     if (!['h1', 'h2', 'h3', 'p', 'blockquote'].includes(block)) block = 'p';
     const alignment = state('justifyCenter') ? 'center' : state('justifyRight') ? 'right' : state('justifyFull') ? 'justify' : 'left';
@@ -6557,9 +6772,7 @@ function ExportPreviewView(props) {
     let nextParagraphLayout = { ..._BUILDER_PARAGRAPH_DEFAULTS, tabStops: [] };
     let namedStyle = block === 'h1' ? 'heading1' : block === 'h2' ? 'heading2' : block === 'h3' ? 'heading3' : block === 'blockquote' ? 'quote' : 'normal';
     try {
-      let selectedNode = doc.getSelection?.()?.anchorNode;
-      if (selectedNode?.nodeType === 3) selectedNode = selectedNode.parentElement;
-      const selectedBlock = selectedNode?.closest?.(_BUILDER_PARAGRAPH_BLOCK_SELECTOR);
+      const selectedBlock = hasEditableSelection ? selectedNode?.closest?.(_BUILDER_PARAGRAPH_BLOCK_SELECTOR) : null;
       const explicitStyle = selectedBlock?.getAttribute?.('data-allo-style');
       if (builderStyleGallery.some((item) => item.id === explicitStyle)) namedStyle = explicitStyle;
       const inlineMargin = selectedBlock?.style?.marginBottom || '';
@@ -9877,9 +10090,7 @@ function ExportPreviewView(props) {
     anchor.href = url;
     anchor.download = fileName;
     document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    try { anchor.click(); } finally { anchor.remove(); window.setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
     try { if (options.notifySuccess !== false && typeof onExportSuccess === 'function') onExportSuccess({ kind: 'file', format: extension, fileName }); } catch (_) {}
     return fileName;
   }, [getCleanBuilderDocument, onExportSuccess]);
@@ -10085,7 +10296,7 @@ function ExportPreviewView(props) {
       const studentOnly = _shouldExportStudentOnlyHtml(exportConfig, builderViewFilter);
       const clean = getCleanBuilderDocument({ forExport: true, includeTeacherKey: !studentOnly, assessmentMode: exportConfig?.assessmentMode === true });
       if (!clean) throw new Error('The editable preview is not ready.');
-      const result = await api.build({ html: clean.html, title: clean.title, format });
+      const result = await api.build({ html: clean.html, title: clean.title, format, includeTeacherOnly: !studentOnly });
       if (typeof sink === 'function') {
         await sink(result);
       } else {
@@ -10285,8 +10496,9 @@ function ExportPreviewView(props) {
   const hasBrainstorm = (history || []).some(h => h && h.type === 'brainstorm');
   const hasConceptSort = (history || []).some(h => h && h.type === 'concept-sort');
   const hasVennDiagram = (history || []).some(h => h && h.type === 'outline' && h.data && h.data.structureType === 'Venn Diagram');
+  const hasMemoryAid = (history || []).some(h => h && h.type === 'memory-aid');
   const hasAssessmentContent = (history || []).some(h => h && (h.type === 'quiz' || h.type === 'assessment' || h.type === 'stem-assessment'));
-  const showDisplayModes = hasGlossary || hasTimeline || hasBrainstorm || hasConceptSort || hasVennDiagram;
+  const showDisplayModes = hasGlossary || hasTimeline || hasBrainstorm || hasConceptSort || hasVennDiagram || hasMemoryAid;
   const requestedVennExportMode = ['completed', 'activity', 'both'].includes(exportConfig.vennExportMode)
     ? exportConfig.vennExportMode
     : 'completed';
@@ -10294,9 +10506,10 @@ function ExportPreviewView(props) {
   const textAccessExportReview = React.useMemo(() => _builderReadingAccessReview(history, exportConfig), [history, exportConfig]);
 
   if (!showExportPreview) return null;
+  try { _ensureExportPreviewA11yCss(); } catch (_) {}
 
   return (
-          <div className={`allo-docsuite fixed inset-0 z-[200] bg-black/60 flex items-stretch justify-center p-0`} role="presentation"
+          <div data-export-preview="true" className={`allo-docsuite fixed inset-0 z-[200] bg-black/60 flex items-stretch justify-center p-0`} role="presentation"
             onClick={(e) => { if (e.target === e.currentTarget) setShowExportPreview(false); }}>
             <style>{_BUILDER_RESPONSIVE_LAYOUT_CSS}</style>
             {guidedDocumentReview && <GuidedStudentDocumentReview key={guidedDocumentReview.route + guidedDocumentReview.key} request={guidedDocumentReview}
@@ -10306,7 +10519,7 @@ function ExportPreviewView(props) {
               <div className="allo-docsuite fixed inset-0 z-[210] bg-black/70 flex items-center justify-center p-4" role="presentation"
                 onMouseDown={(e) => { if (e.target === e.currentTarget) closeImageDialog(); }}
                 >
-                <div ref={imageDialogRef} tabIndex={-1} className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-indigo-700 focus-visible:outline-offset-2" role="dialog" aria-modal="true" aria-labelledby="image-description-title" aria-describedby="image-description-help">
+                <div ref={imageDialogRef} tabIndex={-1} className="w-full max-w-lg rounded-2xl border border-slate-300 bg-white p-5 shadow-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-indigo-700 focus-visible:outline-offset-2" role="dialog" aria-modal="true" aria-labelledby="image-description-title" aria-describedby="image-description-help">
                   <h3 id="image-description-title" className="text-lg font-black text-slate-900">{builderText("export_preview.ui.describe_this_image", "Describe this image")}</h3>
                   <p id="image-description-help" className="mt-1 text-sm text-slate-700">{builderText("export_preview.ui.alternative_text_should_communicate_the_imag", "Alternative text should communicate the image’s purpose to someone who cannot see it.")}</p>
                   <p className="mt-2 text-xs font-medium text-slate-600 truncate" title={pendingImageFile.name}>{pendingImageFile.name}</p>
@@ -10421,7 +10634,7 @@ function ExportPreviewView(props) {
                 <div className="builder-workspace-actions">
                   <button ref={mobileSettingsButtonRef} type="button" aria-controls="builder-settings-panel" aria-expanded={mobileSettingsOpen && !isFocusMode}
                     onClick={() => { if (isFocusMode) { setBuilderFocusMode(false); setMobileSettingsOpen(true); } else setMobileSettingsOpen((open) => !open); }}
-                    className="min-h-9 rounded px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-50">{builderText("export_preview.document_settings", "Document settings")}</button>
+                    className={`min-h-9 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${mobileSettingsOpen && !isFocusMode ? 'bg-indigo-100 text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-200/70' : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800'}`}>{builderText("export_preview.document_settings", "Document settings")}</button>
                     <button type="button" onClick={() => setBuilderFocusMode()} aria-pressed={isFocusMode}
                       className={`text-xs font-bold flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${isFocusMode ? 'bg-indigo-700 text-white shadow-sm' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'}`}
                       title={isFocusMode ? builderText("export_preview.ui.exit_focus_mode_and_restore_the", "Exit focus mode and restore the settings panel") : builderText("export_preview.ui.hide_settings_for_a_distraction_free", "Hide settings for a distraction-free drafting surface")}>
@@ -10499,9 +10712,12 @@ function ExportPreviewView(props) {
                         <button type="button" disabled={!!altExportBusy} onClick={() => runPackageExport('ims')} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-violet-700 hover:bg-violet-50 rounded-lg disabled:opacity-50">{altExportBusy === 'ims' ? builderText("export_preview.ui.building_ims", "Building IMS...") : builderText("export_preview.ui.ims_content_package", "IMS content package")}</button>
                         <div className="px-2 text-[10px] leading-tight text-slate-500">{builderText("export_preview.ui.ims_includes_the_current_editable_builder", "IMS includes the current editable Builder document.")}</div>
                         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">{builderText("export_preview.ui.reading_text", "Reading & text")}</div>
-                        <button type="button" onClick={() => {
+                        <button type="button" disabled={!!altExportBusy} onClick={() => {
                           const doc = exportPreviewRef.current?.contentDocument;
                           if (!doc) return;
+                          const preflight = runBuilderPreflight('txt', false);
+                          if (preflight.errors) { addToast(builderText("export_preview.ui.plain_text_export_stopped_fix_blocking", "Plain text export stopped: fix the blocking preflight issues first."), 'error'); return; }
+                          if (!beginAlternativeExport('txt')) return;
                           // #7/#14 (export-format review): the old export tag-stripped the RAW
                           // outerHTML — <style>/<script> BODIES and editor-chrome labels landed in
                           // the .txt as garbage lines. Flatten a CLEANED body clone instead, with a
@@ -10516,15 +10732,17 @@ function ExportPreviewView(props) {
                               : (exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey));
                             if (_txtStudentOnly) {
                               if (typeof _removeStudentPackageTeacherSections === 'function') _removeStudentPackageTeacherSections(_tClone);
-                              _tClone.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]').forEach((el) => {
+                              _tClone.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]').forEach((el) => {
                                 const prior = el.previousElementSibling;
                                 if (prior?.classList?.contains('page-break')) prior.remove();
                                 el.remove();
                               });
                             }
                             if (exportConfig?.assessmentMode === true && typeof _builderSanitizeAssessmentRoot === 'function') _builderSanitizeAssessmentRoot(_tClone);
-                            _tClone.querySelectorAll('button.alloflow-inline-term').forEach((btn) => {
-                              btn.replaceWith(doc.createTextNode(btn.textContent || ''));
+                            _tClone.querySelectorAll('button.alloflow-inline-term, button.alloflow-cloze-chip, button.alloflow-sf-chip, button.alloflow-mindmap-toggle, button.alloflow-ws-cell').forEach((btn) => {
+                              const isChip = btn.classList && (btn.classList.contains('alloflow-cloze-chip') || btn.classList.contains('alloflow-sf-chip'));
+                              const txt = (btn.textContent || '').trim();
+                              btn.replaceWith(doc.createTextNode(isChip && txt ? (txt + ' ') : (btn.textContent || '')));
                             });
                             _tClone.querySelectorAll('.alloflow-venn-print-only').forEach((printEl) => {
                               printEl.removeAttribute('hidden');
@@ -10630,13 +10848,24 @@ function ExportPreviewView(props) {
                             });
                             _tClone.querySelectorAll('details.allo-math-source, details.allo-chart-data > summary, details.allo-image-desc > summary, details.alloflow-glossary-cell > summary').forEach((el) => el.remove());
                             _tClone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-glossary-progress, .alloflow-glossary-progress-bar, .alloflow-glossary-mastered, .alloflow-glossary-empty-filter, .alloflow-glossary-screen-instructions, .alloflow-glossary-selftest-progress, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-ws-toolbar, .alloflow-ws-reset, .alloflow-ws-progress, .alloflow-quiz-feedback, .alloflow-inline-chart svg, [hidden], [aria-hidden="true"], button, select, input, textarea, script, style').forEach(el => el.remove());
-                            _tClone.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,tr,figcaption,blockquote,div').forEach(el => { try { el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
+                            _tClone.querySelectorAll('br').forEach(br => { try { br.replaceWith(doc.createTextNode('\n')); } catch (_) {} });
+                            _tClone.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,tr,figcaption,blockquote,div,dt,dd,caption,pre').forEach(el => { try { el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
                             text = (_tClone.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-                          } catch (_) { text = (doc.body.innerText || doc.body.textContent || '').trim(); }
-                          const blob = new Blob([text], { type: 'text/plain' });
-                          downloadBuilderBlob(blob, { extension: 'txt' });
-                          addToast(builderText("export_preview.ui.plain_text_downloaded", "Plain text downloaded"), 'success');
-                        }} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg">{builderText("export_preview.ui.plain_text_txt", "📄 Plain Text (.txt)")}</button>
+                          } catch (_) {
+                            addToast(builderText("export_preview.ui.plain_text_failed", "Could not safely prepare plain text export."), 'error');
+                            finishAlternativeExport();
+                            return;
+                          }
+                          try {
+                            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                            downloadBuilderBlob(blob, { extension: 'txt' });
+                            addToast(builderText("export_preview.ui.plain_text_downloaded", "Plain text downloaded"), 'success');
+                          } catch (_) {
+                            addToast(builderText("export_preview.ui.plain_text_failed", "Could not safely prepare plain text export."), 'error');
+                          } finally {
+                            finishAlternativeExport();
+                          }
+                        }} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg disabled:opacity-50">{builderText("export_preview.ui.plain_text_txt", "📄 Plain Text (.txt)")}</button>
                         <button type="button" onClick={async () => {
                           const doc = exportPreviewRef.current?.contentDocument;
                           if (!doc) return;
@@ -10673,7 +10902,7 @@ function ExportPreviewView(props) {
                           // a .md (for the "upload a source" path) — whichever the user prefers.
                           try {
                             const doc = exportPreviewRef.current?.contentDocument;
-                            const _nlmForceStudent = (typeof builderViewFilter !== 'undefined' && builderViewFilter === 'student') || exportConfig?.assessmentMode === true;
+                            const _nlmForceStudent = (typeof builderViewFilter !== 'undefined' && builderViewFilter === 'student') || exportConfig?.assessmentMode === true || exportConfig?.audience === 'student';
                             const _showKey = !!(!_nlmForceStudent && exportConfig && (exportConfig.includeAnswerKey === true || exportConfig.includeTeacherKey === true));
                             let _rawItems = Array.isArray(history) ? history.filter(h => h && h.data != null) : [];
                             const _nlmScopeIds = (typeof builderResourceIds !== 'undefined' && Array.isArray(builderResourceIds))
@@ -10691,7 +10920,7 @@ function ExportPreviewView(props) {
                               'udl-advice': 'includeUdlAdvice', 'directions': 'includeDirections', 'dbq': 'includeDbq',
                               'lesson-plan': 'includeLessonPlan', 'anchor-chart': 'includeAnchorChart', 'gemini-bridge': 'includeGeminiBridge',
                               'memory-aid': 'includeMemoryAid', 'applied-challenge': 'includeAppliedChallenge',
-                              'note-taking': 'includeNoteTaking', 'faq': 'includeFaq', 'study-guide': 'includeStudyGuide',
+                              'note-taking': 'includeNoteTaking', 'guided-notes': 'includeNoteTaking', 'faq': 'includeFaq', 'study-guide': 'includeStudyGuide',
                               'word-wall': 'includeWordWall', 'fluency-record': 'includeFluencyRecord',
                               'alignment-report': 'includeAlignmentReport', 'brainstorm': 'includeBrainstorm', 'image': 'includeImage',
                               'same-text-supported': 'includeOriginalReading',
@@ -10720,13 +10949,23 @@ function ExportPreviewView(props) {
                               }).map((e) => e.it);
                             }
                             const _nlmPaired = typeof _builderReadingHistory === 'function' ? _builderReadingHistory(_rawItems) : _rawItems;
+                            const _nlmCanonicalTeacherOnly = new Set([
+                              'lesson-plan', 'udl-advice', 'brainstorm', 'alignment-report', 'analysis',
+                              'video-ref', 'persona-transcript', 'persona-reflection', 'persona-summary',
+                              'persona-session', 'persona-session-read-aloud', 'gemini-bridge', 'fluency-record',
+                            ]);
                             const items = _nlmPaired.filter((it) => {
                               if (!it || it.data == null) return false;
-                              if ((it.type === 'alignment-report' || it.type === 'lesson-plan' || it.type === 'udl-advice' || it.type === 'analysis') && !_showKey) return false;
+                              const _isStudentLessonPlan = it.type === 'lesson-plan' && (
+                                it.studentProjection === true
+                                || (it.config && it.config.generationInputs && (it.config.generationInputs.mode === 'study' || it.config.generationInputs.mode === 'family'))
+                              );
+                              if (!_showKey && ((it.data && it.data.submissionCopy) || (_nlmCanonicalTeacherOnly.has(it.type) && !_isStudentLessonPlan))) return false;
                               if (!exportConfig) return true;
                               const k = _nlmKeyFor(it);
                               if (!k) return true;
                               if (k === 'includeUdlAdvice') return exportConfig.includeUdlAdvice !== false && exportConfig.includeUdl !== false;
+                              if (it.type === 'guided-notes' && (exportConfig.includeGuidedNotes === false || exportConfig.includeNoteTaking === false)) return false;
                               return exportConfig[k] !== false;
                             });
                             const hasLiveEdits = !!(doc?.body?.getAttribute && doc.body.getAttribute('data-allo-user-edited') === '1');
@@ -10850,7 +11089,7 @@ function ExportPreviewView(props) {
                                 else if (typeof d === 'string') { out.push(d.trim(), ''); }
                                 else if (ty === 'glossary' && d && (Array.isArray(d) || (typeof d === 'object' && Array.isArray(d.terms || d.items || d.entries || d.glossary)))) {
                                   const gListRaw = Array.isArray(d) ? d : (d.terms || d.items || d.entries || d.glossary);
-                                  const gList = gListRaw.filter((g) => !(g && typeof g === 'object' && g.isSelected === false));
+                                  const gList = gListRaw.filter((g) => !(g && typeof g === 'object' && (g.isSelected === false || g.selected === false)));
                                   const isAssessGlossary = !_showKey && exportConfig?.assessmentMode === true;
                                   let wroteGlossary = false;
                                   gList.forEach(g => {
@@ -10859,10 +11098,30 @@ function ExportPreviewView(props) {
                                     const gTerm = g.term || g.word || '';
                                     const gDef = isAssessGlossary ? '' : (g.def || g.definition || g.meaning || '');
                                     if (!gTerm && !gDef) return;
-                                    out.push('- **' + esc(gTerm) + '**' + (isAssessGlossary ? ' — _____' : (gDef ? ' — ' + esc(gDef) : '')));
+                                    const metaBadges = [];
+                                    if (!isAssessGlossary) {
+                                      const pos = esc(g.pos || g.partOfSpeech || '').trim();
+                                      const tier = esc(g.tier || '').trim();
+                                      const syl = esc(g.syllables || '').trim();
+                                      const pron = esc(g.phoneticSpelling || g.ipa || g.pronunciation || '').trim();
+                                      if (pos) metaBadges.push(pos);
+                                      if (tier) metaBadges.push(/tier/i.test(tier) ? tier : ('Tier ' + tier));
+                                      if (syl) metaBadges.push(syl);
+                                      if (pron) metaBadges.push('/' + pron.replace(/^\/|\/$/g, '') + '/');
+                                    }
+                                    const metaStr = metaBadges.length ? (' (' + metaBadges.join(' · ') + ')') : '';
+                                    out.push('- **' + esc(gTerm) + '**' + metaStr + (isAssessGlossary ? ' — _____' : (gDef ? ' — ' + esc(gDef) : '')));
                                     wroteGlossary = true;
                                     if (!isAssessGlossary) {
-                                      if (typeof g.contextSentence === 'string' && g.contextSentence.trim()) out.push('  - _In the text:_ ' + esc(g.contextSentence.trim()));
+                                      const ctxS = typeof g.contextSentence === 'string' && g.contextSentence.trim() ? g.contextSentence.trim() : '';
+                                      const exS = typeof (g.example || g.exampleSentence) === 'string' && String(g.example || g.exampleSentence).trim() ? String(g.example || g.exampleSentence).trim() : '';
+                                      if (ctxS) out.push('  - _In the text:_ ' + esc(ctxS));
+                                      if (exS && exS !== ctxS) out.push('  - _Example:_ ' + esc(exS));
+                                      const rootsVal = g.roots || g.morphemes || g.wordParts;
+                                      const rootsStr = Array.isArray(rootsVal)
+                                        ? rootsVal.map(r => (r && typeof r === 'object' ? [r.part || r.morpheme || r.root, r.meaning || r.definition].filter(Boolean).join(': ') : esc(r).trim())).filter(Boolean).join('; ')
+                                        : (typeof rootsVal === 'string' ? rootsVal.trim() : '');
+                                      if (rootsStr) out.push('  - _Word Parts / Roots:_ ' + esc(rootsStr));
                                       if (g.translations && Object.keys(g.translations).length) {
                                         const formattedTranslations = Object.entries(g.translations).map(([trLang, trv]) => {
                                           if (trv && typeof trv === 'object') {
@@ -10923,6 +11182,8 @@ function ExportPreviewView(props) {
                                     numeric: 'numeric-response', number: 'numeric-response', 'numeric-response': 'numeric-response',
                                     shortanswer: 'short-answer', 'short-answer': 'short-answer',
                                     order: 'ordering', ordering: 'ordering',
+                                    likert: 'likert', 'likert-scale': 'likert', rating: 'likert',
+                                    'opinion-mcq': 'opinion-mcq', opinion: 'opinion-mcq', poll: 'opinion-mcq',
                                   };
                                   const _normQt = (raw) => {
                                     const k = String(raw || 'mcq').trim().toLowerCase();
@@ -10969,10 +11230,20 @@ function ExportPreviewView(props) {
                                     if (!rawQ) return;
                                     const q = rawQ.question != null && rawQ.question !== '' ? rawQ : { ...rawQ, question: rawQ.prompt || rawQ.text || '' };
                                     const qt = _normQt(q.type);
+                                    const qPassage = esc(q.passage || q.stimulus || '').trim();
+                                    if (qPassage) {
+                                      qPassage.split(/\r?\n/).forEach((pl) => out.push('> ' + pl));
+                                      out.push('');
+                                    }
                                     out.push('**Q' + (i + 1) + '.** ' + esc(q.question), '');
-                                    if (qt === 'mcq' || qt === 'multi-select' || qt === 'true-false') {
+                                    if (qt === 'mcq' || qt === 'multi-select' || qt === 'true-false' || qt === 'opinion-mcq') {
                                       const rawOpts = Array.isArray(q.options) && q.options.length ? q.options : (qt === 'true-false' ? ['True', 'False'] : []);
                                       _qRawEntries(rawOpts).forEach((entry, k) => out.push(String.fromCharCode(65 + k) + '. ' + entry.text));
+                                    } else if (qt === 'likert') {
+                                      const rawScale = Array.isArray(q.scale) && q.scale.length
+                                        ? q.scale
+                                        : (Array.isArray(q.options) && q.options.length ? q.options : ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree']);
+                                      _qRawEntries(rawScale).forEach((entry, k) => out.push((k + 1) + '. ' + entry.text));
                                     } else if (qt === 'fill-blank') {
                                       if (Array.isArray(q.wordBank) && q.wordBank.length) out.push('Word bank: ' + q.wordBank.map((o) => _qOptText(o)).filter(Boolean).join(', '));
                                       else out.push('_Fill in the blank._');
@@ -11075,10 +11346,17 @@ function ExportPreviewView(props) {
                                         ansText = (Number.isInteger(q.wrongPairIndex) && Array.isArray(q.pairs) && q.pairs[q.wrongPairIndex]
                                           ? 'Mismatch #' + (q.wrongPairIndex + 1) + (resolvedPartner ? ' -> ' + resolvedPartner : '')
                                           : esc(q.correctAnswer || ''));
+                                      } else if (qt === 'likert' || qt === 'opinion-mcq') {
+                                        ansText = 'Opinion / reflection item (no single right answer)';
                                       } else {
                                         ansText = esc(q.sampleAnswer || q.correctAnswer || q.rubric || 'Teacher-reviewed response');
                                       }
                                       out.push('- **Q' + (i + 1) + ':** ' + ansText);
+                                      if (q.explanation && String(q.explanation).trim()) out.push('  - _Explanation:_ ' + esc(q.explanation).trim());
+                                      if (Array.isArray(q.optionFeedback) && q.optionFeedback.some(Boolean)) {
+                                        const fbParts = q.optionFeedback.map((fb, fi) => fb && String(fb).trim() ? (String.fromCharCode(65 + fi) + ': ' + esc(fb).trim()) : '').filter(Boolean);
+                                        if (fbParts.length) out.push('  - _Option Feedback:_ ' + fbParts.join(' | '));
+                                      }
                                       if (q.factCheck) out.push('  - ' + esc(q.factCheck));
                                     });
                                     out.push('');
@@ -11177,19 +11455,25 @@ function ExportPreviewView(props) {
                                 }
                                 else if (ty === 'timeline' && (Array.isArray(d) || (d && (Array.isArray(d.items) || Array.isArray(d.events))))) {
                                   const tlListRaw = Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : d.events);
-                                  const tlList = (exportConfig?.assessmentMode === true && !_showKey)
+                                  const maskTlDates = exportConfig?.assessmentMode === true && !_showKey;
+                                  const tlList = maskTlDates
                                     ? _nlmShuffle(tlListRaw, (it.id || 'tl') + ':a', (e) => esc((e && (e.date || e.event || e.title || e.description)) || ''))
                                     : tlListRaw;
                                   let wroteTl = false;
                                   tlList.forEach(e => {
                                     if (!e) return;
-                                    const dt = esc(e.date).trim();
+                                    const dt = maskTlDates ? '' : esc(e.date).trim();
                                     const ev = esc(e.event || e.title || e.description || '').trim();
                                     if (!dt && !ev) return;
-                                    out.push(dt && ev ? ('- **' + dt + ':** ' + ev) : ('- ' + (dt ? ('**' + dt + '**') : ev)));
+                                    out.push(maskTlDates
+                                      ? ('- **Date: ________** — ' + (ev || '________'))
+                                      : (dt && ev ? ('- **' + dt + ':** ' + ev) : ('- ' + (dt ? ('**' + dt + '**') : ev))));
                                     wroteTl = true;
                                   });
-                                  if (wroteTl) out.push('');
+                                  if (wroteTl) {
+                                    if (maskTlDates) out.push('', '*Timeline dates and order hidden in Assessment Mode.*');
+                                    out.push('');
+                                  }
                                 }
                                 else if (ty === 'concept-sort' && d && (Array.isArray(d.categories) || Array.isArray(d.items))) {
                                   const cats = (Array.isArray(d.categories) ? d.categories : []).filter(c => c && c.id !== '__uncategorized' && !c.isUncategorized);
@@ -11243,9 +11527,14 @@ function ExportPreviewView(props) {
                                   const maT = (key, fallback) => { const fullKey = 'memory_aid.' + key; try { const v = typeof t === 'function' ? t(fullKey) : ''; if (typeof v === 'string' && v && v !== fullKey) return v; } catch (_) {} return fallback; };
                                   if (d.instructions) out.push(esc(d.instructions), '');
                                   const maCards = Array.isArray(d.cards) ? d.cards : (d.cards && typeof d.cards === 'object' ? Object.values(d.cards) : []);
+                                  const hideMaAssessment = exportConfig?.assessmentMode === true && !_showKey;
                                   maCards.slice(0, 8).forEach((c, ci) => {
                                     if (!c || typeof c !== 'object') return;
                                     out.push('### ' + (ci + 1) + '. ' + esc(c.target || maT('memory_target', 'Memory target')), '');
+                                    if (hideMaAssessment) {
+                                      out.push('*Recall cues and facts hidden in Assessment Mode.*', '');
+                                      return;
+                                    }
                                     const cueBlock = maRules && typeof maRules.cueBlock === 'function' ? maRules.cueBlock(c) : null;
                                     const cue = c.cueNeedsReview ? '' : cueBlock ? cueBlock.cue : String(c.studentDraft || c.aiExample || c.scaffoldStarter || '').trim();
                                     if (c.cueNeedsReview) out.push('**' + maT('cue_review_required', 'Cue review required') + ':** ' + (c.studentCueNeedsReview && !c.teacherCueNeedsReview
@@ -11388,8 +11677,8 @@ function ExportPreviewView(props) {
                                       out.push('');
                                     }
                                   }
-                                  else if (ty === 'note-taking' && d && typeof d === 'object') {
-                                    const tt = String(d.templateType || d.template || '').trim().toLowerCase();
+                                  else if ((ty === 'note-taking' || ty === 'guided-notes') && d && typeof d === 'object') {
+                                    const tt = String(d.templateType || d.template || (ty === 'guided-notes' ? 'guided-notes' : '')).trim().toLowerCase();
                                     const cues = Array.isArray(d.cues) ? d.cues : [];
                                     const notes = Array.isArray(d.notes) ? d.notes : [];
                                     if (tt === 'guided-notes' || Array.isArray(d.blanks)) {
@@ -11607,8 +11896,8 @@ function ExportPreviewView(props) {
                                     }
                                   }
                                   else if (ty === 'fluency-record' && d && typeof d === 'object') {
-                                    if (!_showKey && exportConfig?.assessmentMode === true) {
-                                      out.push('*Fluency metrics and diagnostics omitted in assessment mode.*', '');
+                                    if (!_showKey) {
+                                      out.push('*Fluency metrics and teacher diagnostics omitted in student export.*', '');
                                     } else {
                                       const m = d.metrics && typeof d.metrics === 'object' ? d.metrics : {};
                                     const metricLines = [];
@@ -11741,6 +12030,74 @@ function ExportPreviewView(props) {
                                       if (!imgAlt && !d.caption && !d.description && d.prompt) out.push('_Image prompt: ' + esc(d.prompt) + '_', '');
                                     }
                                   }
+                                  else if (ty === 'brainstorm' && Array.isArray(d)) {
+                                    const _nlmBsItems = _showKey ? d : d.filter((entry) => entry && (entry.kind === 'discussion' || entry.kind === 'jigsaw'));
+                                    _nlmBsItems.forEach((entry, bi) => {
+                                      if (!entry || typeof entry !== 'object') return;
+                                      const eTitle = String(entry.title || (`Activity ${bi + 1}`)).trim();
+                                      out.push('### ' + esc(eTitle), '');
+                                      if (entry.protocol && String(entry.protocol).trim()) out.push('**Protocol:** ' + esc(entry.protocol).trim(), '');
+                                      if (entry.kind === 'discussion') {
+                                        if (entry.openingQuestion && String(entry.openingQuestion).trim()) out.push('**Opening Question:** ' + esc(entry.openingQuestion).trim(), '');
+                                        (Array.isArray(entry.questionSets) ? entry.questionSets : []).forEach((qs) => {
+                                          if (!qs || !Array.isArray(qs.questions) || !qs.questions.length) return;
+                                          if (qs.depth) out.push('**' + esc(qs.depth) + ' Questions:**');
+                                          qs.questions.forEach((q) => { if (q && String(q).trim()) out.push('- ' + esc(q).trim()); });
+                                          out.push('');
+                                        });
+                                        const stems = entry.talkStems && typeof entry.talkStems === 'object' ? entry.talkStems : null;
+                                        if (stems) {
+                                          const stemLines = [];
+                                          Object.keys(stems).forEach((k) => {
+                                            const vals = Array.isArray(stems[k]) ? stems[k].filter(Boolean) : [];
+                                            if (vals.length) stemLines.push('- **' + esc(k) + ':** ' + vals.map(v => esc(v).trim()).join(' | '));
+                                          });
+                                          if (stemLines.length) { out.push('**Talk Stems:**'); stemLines.forEach(l => out.push(l)); out.push(''); }
+                                        }
+                                      } else if (entry.kind === 'jigsaw') {
+                                        (Array.isArray(entry.expertGroups) ? entry.expertGroups : []).forEach((eg, ei) => {
+                                          if (!eg || typeof eg !== 'object') return;
+                                          out.push('**Expert Group ' + (ei + 1) + ': ' + esc(eg.name || eg.focus || 'Group') + '**');
+                                          if (eg.task && String(eg.task).trim()) out.push('- Task: ' + esc(eg.task).trim());
+                                          (Array.isArray(eg.teachBackPoints) ? eg.teachBackPoints : []).forEach((pt) => { if (pt && String(pt).trim()) out.push('- ' + esc(pt).trim()); });
+                                          out.push('');
+                                        });
+                                        if (entry.homeGroupTask && String(entry.homeGroupTask).trim()) out.push('**Home Group Task:** ' + esc(entry.homeGroupTask).trim(), '');
+                                        const checks = Array.isArray(entry.accountabilityCheck) ? entry.accountabilityCheck.filter(c => c && String(c.q || '').trim()) : [];
+                                        if (checks.length) {
+                                          out.push('**Accountability Check:**');
+                                          checks.forEach((c, ci) => {
+                                            out.push((ci + 1) + '. ' + esc(c.q).trim());
+                                            if (_showKey && exportConfig?.assessmentMode !== true && c.answer && String(c.answer).trim()) {
+                                              out.push('   - **Answer Key:** ' + esc(c.answer).trim());
+                                            }
+                                          });
+                                          out.push('');
+                                        }
+                                      } else if (entry.description && String(entry.description).trim()) {
+                                        out.push(esc(entry.description).trim(), '');
+                                      }
+                                      if (_showKey && exportConfig?.assessmentMode !== true && entry.facilitationNotes && String(entry.facilitationNotes).trim()) {
+                                        out.push('**Teacher Facilitation Notes:** ' + esc(entry.facilitationNotes).trim(), '');
+                                      }
+                                    });
+                                  }
+                                  else if ((ty === 'word-sounds' || ty === 'word_sounds') && d) {
+                                    const wsWords = Array.isArray(d) ? d
+                                      : (Array.isArray(d.words) ? d.words : (Array.isArray(d.items) ? d.items : (Array.isArray(it.words) ? it.words : [])));
+                                    if (wsWords.length) {
+                                      wsWords.forEach((w, wi) => {
+                                        if (typeof w === 'string') { if (w.trim()) out.push((wi + 1) + '. ' + esc(w.trim())); return; }
+                                        if (!w || typeof w !== 'object') return;
+                                        const wordTxt = esc(w.word || w.targetWord || w.term || '').trim();
+                                        if (!wordTxt) return;
+                                        const showPhonemes = _showKey || exportConfig?.assessmentMode !== true;
+                                        const ph = showPhonemes && Array.isArray(w.phonemes) && w.phonemes.length ? ' — /' + w.phonemes.map(p => esc(p)).join('·') + '/' : '';
+                                        out.push((wi + 1) + '. **' + wordTxt + '**' + ph);
+                                      });
+                                      out.push('');
+                                    }
+                                  }
                                 else {
                                   const tx = (d && (d.text || d.content || d.summary)) || '';
                                   if (tx) out.push(esc(tx).trim(), '');
@@ -11762,8 +12119,26 @@ function ExportPreviewView(props) {
                             } else { addToast(builderText("export_preview.ui.nothing_to_export_yet_generate_a", "Nothing to export yet — generate a lesson first"), 'error'); return; }
                             const md = out.join('\n').trim() + '\n';
                             let copied = false;
-                            try { copied = window.alloCopyText ? await window.alloCopyText(md) : false; } catch (_) {}
-                            const blob = new Blob([md], { type: 'text/markdown' });
+                            try { copied = window.alloCopyText ? Boolean(await window.alloCopyText(md)) : false; } catch (_) {}
+                            if (!copied && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                              try { await navigator.clipboard.writeText(md); copied = true; } catch (_) {}
+                            }
+                            if (!copied && typeof document !== 'undefined' && document.body) {
+                              let ta = null;
+                              try {
+                                ta = document.createElement('textarea');
+                                ta.value = md;
+                                ta.readOnly = true;
+                                ta.tabIndex = -1;
+                                ta.setAttribute('aria-hidden', 'true');
+                                ta.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+                                document.body.appendChild(ta);
+                                ta.select();
+                                copied = typeof document.execCommand === 'function' && document.execCommand('copy') === true;
+                              } catch (_) { copied = false; }
+                              finally { if (ta) ta.remove(); }
+                            }
+                            const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
                             downloadBuilderBlob(blob, { extension: 'md', suffix: '-notebooklm' });
                             addToast(copied ? builderText("export_preview.ui.copied_to_clipboard_downloaded_md_paste", "Copied to clipboard + downloaded .md — paste or upload into NotebookLM as a source") : builderText("export_preview.ui.downloaded_md_upload_it_into_notebooklm", "Downloaded .md — upload it into NotebookLM as a source"), 'success');
                           } catch (e) { if (addToast) addToast(builderText("export_preview.ui.notebooklm_export_failed", "NotebookLM export failed"), 'error'); }
@@ -11815,16 +12190,19 @@ function ExportPreviewView(props) {
                               : (exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey));
                             if (_epubStudentOnly) {
                               if (typeof _removeStudentPackageTeacherSections === 'function') _removeStudentPackageTeacherSections(_clone);
-                              _clone.querySelectorAll('.teacher-view,[data-allo-teacher-only],.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile').forEach((el) => {
+                              _clone.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]').forEach((el) => {
                                 const prior = el.previousElementSibling;
                                 if (prior?.classList?.contains('page-break')) prior.remove();
                                 el.remove();
                               });
+                              ['data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
+                                _clone.querySelectorAll('[' + attr + ']').forEach((node) => node.removeAttribute(attr));
+                              });
                             }
                             if (exportConfig?.assessmentMode === true && typeof _builderSanitizeAssessmentRoot === 'function') _builderSanitizeAssessmentRoot(_clone);
-                            _clone.querySelectorAll('button.alloflow-inline-term').forEach((btn) => {
+                            _clone.querySelectorAll('button.alloflow-inline-term, button.alloflow-cloze-chip, button.alloflow-sf-chip, button.alloflow-mindmap-toggle').forEach((btn) => {
                               const span = doc.createElement('span');
-                              span.className = 'alloflow-inline-term';
+                              span.className = btn.className || 'alloflow-inline-term';
                               ['lang', 'dir', 'data-allo-term', 'data-allo-def', 'title'].forEach((attr) => {
                                 const val = btn.getAttribute(attr);
                                 if (val != null && val !== '') span.setAttribute(attr, val);
@@ -11956,7 +12334,15 @@ function ExportPreviewView(props) {
                             _clone.querySelectorAll('[data-allo-crop-tabindex-added]').forEach(el => { const added = el.getAttribute('data-allo-crop-tabindex-added') === 'added'; el.removeAttribute('data-allo-crop-tabindex-added'); if (added) el.removeAttribute('tabindex'); el.removeAttribute('aria-keyshortcuts'); });
                             _clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
                             _builderStripEditorBreakMetadata(_clone);
-                          } catch (_) {}
+                          } catch (epubCleanErr) {
+                            const _mustFailClosed = (typeof _shouldExportStudentOnlyHtml === 'function'
+                              ? _shouldExportStudentOnlyHtml(exportConfig, typeof builderViewFilter !== 'undefined' ? builderViewFilter : 'all')
+                              : (exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey)))
+                              || exportConfig?.assessmentMode === true;
+                            if (_mustFailClosed) {
+                              throw new Error('ePub export stopped: could not safely remove teacher-only content (' + (epubCleanErr && epubCleanErr.message ? epubCleanErr.message : 'stripping failed') + ').');
+                            }
+                          }
                           const _escXml = (s) => String(s || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
                           const title = ((exportConfig && (exportConfig.title || exportConfig.docTitle || exportConfig.lessonTitle)) || (doc.title || '').trim() || 'AlloFlow Document').substring(0, 120);
                             _clone.querySelectorAll('link[rel~="stylesheet"][href]').forEach((link) => {
@@ -12059,7 +12445,8 @@ function ExportPreviewView(props) {
                           const _a11yFeatures = ['structuralNavigation', 'readingOrder', 'tableOfContents', 'displayTransformability'];
                           try { if (_images.length) _a11yFeatures.push('alternativeText'); if (_clone.querySelector('math')) _a11yFeatures.push('MathML'); } catch (_) {}
                           const _a11yMeta = `<meta property="schema:accessMode">textual</meta>${_images.length ? '<meta property="schema:accessMode">visual</meta>' : ''}<meta property="schema:accessModeSufficient">textual</meta>${_a11yFeatures.map((f) => `<meta property="schema:accessibilityFeature">${f}</meta>`).join('')}<meta property="schema:accessibilityHazard">none</meta><meta property="schema:accessibilitySummary">Structured XHTML with navigable headings, reading order, and reflowable text exported from AlloFlow.</meta>`;
-                          zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"${_isRtl ? ' dir="rtl"' : ''}><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${_uid}</dc:identifier><dc:title>${xmlTitle}</dc:title><dc:language>${_escXml(lang)}</dc:language><meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta>${_a11yMeta}</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"${_contentPropAttr}/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${_imageManifest.join('')}</manifest><spine${_isRtl ? ' page-progression-direction="rtl"' : ''}><itemref idref="content"/></spine></package>`);
+                          const _opfXml = `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"${_isRtl ? ' dir="rtl"' : ''}><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${_uid}</dc:identifier><dc:title>${xmlTitle}</dc:title><dc:language>${_escXml(lang)}</dc:language><meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta>${_a11yMeta}</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"${_contentPropAttr}/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${_imageManifest.join('')}</manifest><spine${_isRtl ? ' page-progression-direction="rtl"' : ''}><itemref idref="content"/></spine></package>`;
+                          zip.file('OEBPS/content.opf', _opfXml);
                           // #7 (export-format review R2): serialize via XMLSerializer so content.xhtml
                           // is well-formed XML — every void element (<meta>, <input>, <col>, <br>, <img>)
                           // self-closed and entities encoded. The old outerHTML+regex only patched
@@ -12078,7 +12465,23 @@ function ExportPreviewView(props) {
                           if (!/^<html\b[^>]*\sxmlns=/i.test(xhtml)) xhtml = xhtml.replace(/^<html\b/i, '<html xmlns="http://www.w3.org/1999/xhtml"');
                           xhtml = xhtml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
                           zip.file('OEBPS/content.xhtml', xhtml);
-                          zip.file('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${_escXml(lang)}" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ''}><head><title>${xmlTitle} — Contents</title></head><body><nav epub:type="toc"><h1>Contents</h1><ol>${_navList}</ol></nav><nav epub:type="landmarks" hidden=""><h2>Landmarks</h2><ol><li><a epub:type="toc" href="nav.xhtml">Table of Contents</a></li><li><a epub:type="bodymatter" href="content.xhtml">${xmlTitle}</a></li></ol></nav></body></html>`);
+                          const _navXml = `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${_escXml(lang)}" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ''}><head><title>${xmlTitle} — Contents</title></head><body><nav epub:type="toc"><h1>Contents</h1><ol>${_navList}</ol></nav><nav epub:type="landmarks" hidden=""><h2>Landmarks</h2><ol><li><a epub:type="toc" href="nav.xhtml">Table of Contents</a></li><li><a epub:type="bodymatter" href="content.xhtml">${xmlTitle}</a></li></ol></nav></body></html>`;
+                          zip.file('OEBPS/nav.xhtml', _navXml);
+                          try {
+                            const _valEpub = window.AlloModules?.AltFormatExports?.validateEpub;
+                            if (typeof _valEpub === 'function') {
+                              const _vr = _valEpub({
+                                'mimetype': 'application/epub+zip',
+                                'META-INF/container.xml': '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+                                'OEBPS/content.opf': _opfXml,
+                                'OEBPS/content.xhtml': xhtml,
+                                'OEBPS/nav.xhtml': _navXml,
+                              });
+                              if (_vr && _vr.ok === false && Array.isArray(_vr.errors) && _vr.errors.length) {
+                                console.warn('[Builder ePub] Structural validation warnings:', _vr.errors);
+                              }
+                            }
+                          } catch (_) {}
                           const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' });
                           downloadBuilderBlob(blob, { extension: 'epub' });
                           if (_unavailableRemoteImages) {
@@ -12110,15 +12513,17 @@ function ExportPreviewView(props) {
                               : (exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey));
                             if (_brfStudentOnly) {
                               if (typeof _removeStudentPackageTeacherSections === 'function') _removeStudentPackageTeacherSections(_bClone);
-                              _bClone.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]').forEach((el) => {
+                              _bClone.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]').forEach((el) => {
                                 const prior = el.previousElementSibling;
                                 if (prior?.classList?.contains('page-break')) prior.remove();
                                 el.remove();
                               });
                             }
                             if (exportConfig?.assessmentMode === true && typeof _builderSanitizeAssessmentRoot === 'function') _builderSanitizeAssessmentRoot(_bClone);
-                            _bClone.querySelectorAll('button.alloflow-inline-term').forEach((btn) => {
-                              btn.replaceWith(doc.createTextNode(btn.textContent || ''));
+                            _bClone.querySelectorAll('button.alloflow-inline-term, button.alloflow-cloze-chip, button.alloflow-sf-chip, button.alloflow-mindmap-toggle, button.alloflow-ws-cell').forEach((btn) => {
+                              const isChip = btn.classList && (btn.classList.contains('alloflow-cloze-chip') || btn.classList.contains('alloflow-sf-chip'));
+                              const txt = (btn.textContent || '').trim();
+                              btn.replaceWith(doc.createTextNode(isChip && txt ? (txt + ' ') : (btn.textContent || '')));
                             });
                             _bClone.querySelectorAll('.alloflow-venn-print-only').forEach((printEl) => {
                               printEl.removeAttribute('hidden');
@@ -12382,11 +12787,13 @@ const _downloadBRF = (brf) => {
                   window.setTimeout(() => mobileSettingsButtonRef.current?.focus(), 0);
                 }}
                 className="builder-settings-panel bg-gradient-to-b from-slate-50 to-white border-l border-slate-200 p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-slate-800">{builderText("export_preview.document_settings", "Document settings")}</h3>
-                  <button type="button" onClick={closeBuilderSettings} className="min-h-9 rounded px-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50">{builderText("export_preview.ui.back_to_document", "Back to document")}</button>
+                <div className="flex items-center justify-between gap-1.5 pb-1 border-b border-slate-200/80">
+                  <h3 className="text-sm font-bold text-slate-800 truncate">{builderText("export_preview.document_settings", "Document settings")}</h3>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button type="button" onClick={updateExportPreview} title={builderText("export_preview.ui.regenerate", "Regenerate")} className="min-h-8 text-[11px] font-bold text-slate-600 hover:text-indigo-700 inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-200 transition-colors"><RefreshCw size={11} aria-hidden="true" /> {builderText("export_preview.ui.regenerate", "Regenerate")}</button>
+                    <button type="button" data-builder-settings-close onClick={closeBuilderSettings} aria-label={builderText("export_preview.ui.back_to_document", "Back to document")} title={builderText("export_preview.ui.back_to_document", "Back to document")} className="min-h-11 inline-flex items-center justify-center rounded px-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50 transition-colors"><span className="lg:hidden">{builderText("export_preview.ui.back_to_document", "Back to document")}</span><span aria-hidden="true" className="hidden lg:inline text-base leading-none">×</span></button>
+                  </div>
                 </div>
-                <button type="button" onClick={updateExportPreview} className="text-xs font-bold text-slate-600 hover:text-indigo-600 flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-100"><RefreshCw size={12} /> {builderText("export_preview.ui.regenerate", "Regenerate")}</button>
                 {Array.isArray(builderResourceIds) && exportPreviewSource === 'history' && <p role="status" className="rounded-lg border border-indigo-200 bg-indigo-50 p-2 text-xs text-indigo-950">{(t('guided.export_scope_label') || 'Current lesson: {count} selected resources.').replace('{count}', builderResourceIds.length)}{history.length === 0 && <span className="block">{t('guided.export_resources_missing') || 'This lesson has no available resources, or some are missing. Review History before opening its package.'}</span>}</p>}
                 {exportPreviewSource === 'remediation' && (
                   <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-300 bg-slate-100 p-1" role="group" aria-label={t("export_preview.accessibility.document_builder_workspace") || "Document Builder workspace"}>
@@ -12408,7 +12815,7 @@ const _downloadBRF = (brf) => {
                 {/* Resource Toggles */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <div className="text-[11px] font-bold text-slate-600 uppercase">{builderText("export_preview.ui.include_resources", "Include Resources")}</div>
+                    <div className="text-[11px] font-bold text-slate-600 uppercase">{builderText("export_preview.ui.include_resources", "Include Resources")}{resourceItems.length > 0 && <span className="ml-1 font-semibold text-slate-500 normal-case">({includedResourceCount}/{resourceItems.length})</span>}</div>
                     {(() => {
                       const available = _builderResourceOptions(history, t);
                       const allOn = available.length > 0 && available.every(([key]) => _builderResourceIncluded(exportConfig, key));
@@ -12470,9 +12877,12 @@ const _downloadBRF = (brf) => {
                         return (
                           <React.Fragment key={key}>
                           <div className="flex items-center gap-1 rounded px-1 py-0.5 hover:bg-white">
-                            <label className="flex flex-1 min-w-0 items-center gap-2 text-xs text-slate-700 cursor-pointer" title={tooltip}>
-                              <input type="checkbox" checked={isIncluded} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, [key]: e.target.checked }))} className="rounded shrink-0" />
-                              <span className="truncate">{label}{isTeacherOnly && <span className="ml-1 text-[11px] text-indigo-700 font-bold">{builderText("export_preview.ui.also_in_student_copy", "(also in student copy)")}</span>}</span>
+                            <label className="flex flex-1 min-w-0 items-start gap-2 text-xs text-slate-700 cursor-pointer" title={tooltip}>
+                              <input type="checkbox" checked={isIncluded} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, [key]: e.target.checked }))} className="rounded shrink-0 mt-0.5" />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate">{label}</span>
+                                {isTeacherOnly && <span className="block text-[10px] leading-tight text-indigo-700 font-semibold">{builderText("export_preview.ui.also_in_student_copy", "(also in student copy)")}</span>}
+                              </span>
                             </label>
                             {orderedAvailable.length > 1 && (
                               <div className="flex items-center gap-0.5 shrink-0">
@@ -12490,7 +12900,7 @@ const _downloadBRF = (brf) => {
                             )}
                           </div>
                           {key === 'includeGlossary' && isIncluded && (
-                            <div className="ml-6 mb-1.5 flex flex-wrap gap-1.5" role="group" aria-label={builderText("export_preview.glossary_display_quick", "Glossary display mode")}>
+                            <div className="ml-6 mb-1.5 grid grid-cols-2 gap-1" role="group" aria-label={builderText("export_preview.glossary_display_quick", "Glossary display mode")}>
                               {[
                                 ['table', builderText('export_preview.ui.glossary_quick_table', 'Table')],
                                 ['flash-cards', builderText('export_preview.ui.glossary_quick_cards', 'Cards')],
@@ -12502,7 +12912,7 @@ const _downloadBRF = (brf) => {
                                 return (
                                   <button key={modeVal} type="button" aria-pressed={active}
                                     onClick={() => setExportConfigAndRefresh(p => ({ ...p, glossaryDisplayMode: modeVal }))}
-                                    className={`min-h-[32px] px-2.5 py-1 rounded text-xs font-semibold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${active ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+                                    className={`min-h-[30px] px-2 py-1 rounded text-[11px] font-semibold border text-center leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${active ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
                                   >{modeLabel}</button>
                                 );
                               })}
@@ -12533,7 +12943,7 @@ const _downloadBRF = (brf) => {
                             <div className="ml-5 mb-1">
                               <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5" title={t("export_preview.accessibility.blanks_out_the_glossary_words_in_the_passage_and_adds_a_word") || "Blanks out the glossary words in the passage and adds a word bank. The answer key rides with the teacher copy."}>
                                 <input type="checkbox" checked={!!exportConfig.clozeWorksheet} onChange={(e) => setExportConfigAndRefresh(p => e.target.checked ? ({ ...p, clozeWorksheet: true, clozeInteractive: exportPreviewMode === 'html', clozeMaxPerTerm: p.clozeMaxPerTerm ?? 1, clozeWordBankPosition: p.clozeWordBankPosition || 'top' }) : ({ ...p, clozeWorksheet: false, clozeInteractive: false }))} className="rounded mt-0.5" />
-                                <span>{builderText("export_preview.ui.fill_in_the_blanks", "✏️ Fill in the blanks")}<span className="block text-[11px] text-slate-600 leading-tight">{builderText("export_preview.ui.blanks_the_glossary_words_and_adds", "Blanks the glossary words and adds a word bank.")}</span></span>
+                                <span>{builderText("export_preview.ui.fill_in_the_blanks", "✏️ Fill in the blanks")} <span className="block text-[11px] text-slate-600 leading-tight">{builderText("export_preview.ui.blanks_the_glossary_words_and_adds", "Blanks the glossary words and adds a word bank.")}</span></span>
                               </label>
                               {exportConfig.clozeWorksheet && (
                                 <div className="ml-6 mt-1 flex flex-wrap gap-1" role="group" aria-label={t("export_preview.cloze_frequency_label") || "Blank frequency"}>
@@ -12582,19 +12992,26 @@ const _downloadBRF = (brf) => {
                   // just live in their own flows (finished storybook / private
                   // session page), so point there instead of dead-ending.
                   const skippedTypes = new Set((Array.isArray(history) ? history : [])
-                    .filter(item => item && (item.type === 'adventure' || item.type === 'persona'))
+                    .filter(item => item && item.type)
                     .map(item => item.type));
+                  const hasStudioSkip = ['storyforge-config', 'storyforge-submission', 'poettree-config', 'poettree-submission', 'litlab-config', 'litlab-submission', 'lingua-config', 'lingua-submission'].some(tp => skippedTypes.has(tp));
+                  const hasFluencySkip = skippedTypes.has('math-fluency-probe') || skippedTypes.has('math-fluency-maze');
                   return (
                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-2">
                       <p className="text-[11px] font-bold text-amber-700 mb-1">{builderText("export_preview.ui.interactive_resources_not_included", "Interactive resources not included:")}</p>
                       <p className="text-[11px] text-amber-600">{skipped.join(', ')}</p>
                       <p className="text-[11px] text-amber-700 mt-1 italic">{builderText("export_preview.ui.these_are_interactive_tools_that_cant", "These are interactive tools that can't be rendered as static documents.")}</p>
                       {skippedTypes.has('adventure') && <p className="text-[11px] text-amber-800 mt-1">{builderText("export_preview.ui.adventure_stories_have_their_own_export", "📖 Adventure stories have their own export: open the adventure and use")} <strong>{builderText("export_preview.ui.export_storybook", "Export Storybook")}</strong> {builderText("export_preview.ui.for_a_finished_self_contained_html", "for a finished, self-contained HTML book (optionally narrated with saved TTS).")}</p>}
-                      {skippedTypes.has('persona') && <p className="text-[11px] text-amber-800 mt-1">{builderText("export_preview.ui.persona_conversations_use", "🎭 Persona conversations: use")} <strong>{builderText("export_preview.ui.save_private_session", "Save private session")}</strong> {builderText("export_preview.ui.in_the_persona_view_downloads_a", "in the persona view — downloads a private JSON artifact plus a read-anywhere HTML transcript with narration.")}</p>}
+                      {(skippedTypes.has('persona') || skippedTypes.has('persona-summary') || skippedTypes.has('persona-reflection')) && <p className="text-[11px] text-amber-800 mt-1">{builderText("export_preview.ui.persona_conversations_use", "🎭 Persona conversations: use")} <strong>{builderText("export_preview.ui.save_private_session", "Save private session")}</strong> {builderText("export_preview.ui.in_the_persona_view_downloads_a", "in the persona view — downloads a private JSON artifact plus a read-anywhere HTML transcript with narration (or export the Interview Summary directly from the summary modal).")}</p>}
+                      {hasStudioSkip && <p className="text-[11px] text-amber-800 mt-1">{builderText("export_preview.ui.studios_export_in_tool", "✍️ Creative Studios (StoryForge, PoetTree, LitLab, Lingua Studio) export standalone portfolios & teacher keys directly from inside each studio.")}</p>}
+                      {hasFluencySkip && <p className="text-[11px] text-amber-800 mt-1">{builderText("export_preview.ui.math_fluency_export_in_tool", "⏱️ Math Fluency probes and mazes export printable sheets & CSV reports directly inside Math Fluency.")}</p>}
+                      {skippedTypes.has('aac-board') && <p className="text-[11px] text-amber-800 mt-1">{builderText("export_preview.ui.aac_export_in_tool", "💬 AAC Boards export printable communication boards and .obf packages directly inside the AAC Board tool.")}</p>}
+                      {skippedTypes.has('socratic-checkin') && <p className="text-[11px] text-amber-800 mt-1">{builderText("export_preview.ui.socratic_export_in_tool", "🦉 Socratic Check-Ins are reviewed and exported directly inside the Teacher Dashboard or Submission Inbox.")}</p>}
                     </div>
                   );
                 })()}
 
+                  {resourceItems.length > _builderResourceOptions(history, t).length && (
                   <details className="rounded-lg border border-slate-300 bg-white p-2" data-builder-resource-list>
                     <summary className="cursor-pointer text-xs font-bold text-slate-700">{includedResourceCount} {builderText("export_preview.ui.of", "of")} {resourceItems.length} {builderText("export_preview.ui.resources_selected", "resources selected")}</summary>
                     <ol className="mt-2 space-y-1 text-xs text-slate-700">
@@ -12654,14 +13071,15 @@ const _downloadBRF = (brf) => {
                       })()}
                     </ol>
                   </details>
+                  )}
                 </React.Fragment>)}
 
                 {/* ── SECTION: Quick Start ── */}
                 <h3 className="text-[11px] font-black text-indigo-600 uppercase tracking-[2px] flex items-center gap-2 pt-1"><span className="flex-1 h-px bg-indigo-100"></span>{builderText("export_preview.ui.quick_start", "Quick Start")}<span className="flex-1 h-px bg-indigo-100"></span></h3>
 
                 {typeof proposeRestyles === 'function' && (
-                  <details ref={el => { if (el && window.__alloOpenBlockSuggestions) { window.__alloOpenBlockSuggestions = false; el.open = true; } }} className="rounded-lg border border-indigo-200 bg-indigo-50 overflow-hidden" data-help-key="doc_builder_block_suggestions">
-                    <summary className="cursor-pointer list-none px-2.5 py-2 text-[11px] font-black uppercase tracking-wide text-indigo-800 hover:bg-indigo-100">{builderText("export_preview.ui.ai_block_suggestions", "AI block suggestions")} {Array.isArray(blockSuggestions) && blockSuggestions.length > 0 ? '(' + blockSuggestions.length + ')' : ''}
+                  <details ref={el => { if (el && window.__alloOpenBlockSuggestions) { window.__alloOpenBlockSuggestions = false; el.open = true; } }} className="group rounded-lg border border-indigo-200 bg-indigo-50 overflow-hidden" data-help-key="doc_builder_block_suggestions">
+                    <summary className="cursor-pointer list-none px-2.5 py-2 text-[11px] font-black uppercase tracking-wide text-indigo-800 hover:bg-indigo-100 flex items-center justify-between gap-2"><span>{builderText("export_preview.ui.ai_block_suggestions", "AI block suggestions")} {Array.isArray(blockSuggestions) && blockSuggestions.length > 0 ? '(' + blockSuggestions.length + ')' : ''}</span><span aria-hidden="true" className="text-[11px] leading-none transition-transform group-open:rotate-90">▸</span>
                     </summary>
                     <div className="space-y-2 px-2.5 pb-2.5">
                       <p className="text-[10px] leading-relaxed text-indigo-800">{builderText("export_preview.ui.review_the_live_document_here_the", "Review the live document here. The AI only selects existing blocks; it never rewrites your text.")}</p>
@@ -12777,29 +13195,27 @@ const _downloadBRF = (brf) => {
                   {/* attribute order matters here: tests/document_builder_ui_a11y.test.js
                       asserts on the literal `aria-label="Export format" onKeyDown={...}`
                       substring, so aria-describedby goes after, not between. */}
-                  <div className="flex gap-1" data-help-key="doc_builder_format" role="radiogroup" aria-label={t("export_preview.accessibility.export_format") || "Export format"} onKeyDown={handleRadioGroupKeyDown} aria-describedby="doc-builder-format-help">
+                  <div className="grid grid-cols-2 gap-1" data-help-key="doc_builder_format" role="radiogroup" aria-label={t("export_preview.accessibility.export_format") || "Export format"} onKeyDown={handleRadioGroupKeyDown} aria-describedby="doc-builder-format-help">
                     {[['print', '📄 PDF'], ['worksheet', '📝 Worksheet'], ['html', '💻 HTML'], ['slides', '📊 Slides']].filter(([mode]) => !isRemediationDocument || mode !== 'worksheet').map(([m, label]) => (
-                      <button type="button" key={m} role="radio" aria-checked={exportPreviewMode === m} tabIndex={exportPreviewMode === m ? 0 : -1} onClick={() => { setExportPreviewMode(m); if (exportConfig?.clozeWorksheet && typeof setExportConfigAndRefresh === 'function') setExportConfigAndRefresh(p => (p && p.clozeWorksheet ? { ...p, clozeInteractive: m === 'html' } : p)); }} className={`flex-1 text-xs font-bold py-1.5 rounded-lg transition-all ${exportPreviewMode === m ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-100'}`}>{label}</button>
+                      <button type="button" key={m} role="radio" aria-checked={exportPreviewMode === m} tabIndex={exportPreviewMode === m ? 0 : -1} onClick={() => { setExportPreviewMode(m); if (exportConfig?.clozeWorksheet && typeof setExportConfigAndRefresh === 'function') setExportConfigAndRefresh(p => (p && p.clozeWorksheet ? { ...p, clozeInteractive: m === 'html' } : p)); }} className={`w-full text-xs font-bold py-1.5 px-2 rounded-lg text-center transition-all ${exportPreviewMode === m ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-100'}`}>{label}</button>
                     ))}
                   </div>
                   <p id="doc-builder-format-help" className="mt-1.5 text-[11px] leading-snug text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" role="status">
                     {isRemediationDocument
                       ? 'Exports use the document shown in the editor. PDF opens your print window; HTML opens as a web page; Slides creates an editable PowerPoint. Review the downloaded layout before sharing.'
                       : exportPreviewMode === 'worksheet'
-                      ? (t('export_preview.format_help_worksheet') || 'A paper copy for students to write on. Answer boxes become ruled lines and answer choices become bubbles to fill in, and a name and date header is added. Opens your print window, where you can print it or save it as a PDF.')
+                      ? (t('export_preview.format_help_worksheet') || 'Paper handout with ruled lines, fill-in bubbles, and a Name/Date header (opens print window).')
                       : exportPreviewMode === 'html'
-                      ? (t('export_preview.format_help_html') || 'One web page students open on a device. Highlighting, notes, drawing and typed answers all work, and save on that device.')
+                      ? (t('export_preview.format_help_html') || 'Interactive web page for devices — highlights, notes, drawing, and typed answers save locally.')
                       : exportPreviewMode === 'slides'
-                      ? (t('export_preview.format_help_slides') || 'A PowerPoint file you can open in PowerPoint, Keynote or Google Slides.')
-                      : (t('export_preview.format_help_print') || 'A finished copy to read or hand out, with everything shown as it is. Opens your print window, where you can print it or save it as a PDF. Pick Worksheet instead if students need blank lines to write on.')}
+                      ? (t('export_preview.format_help_slides') || 'Editable PowerPoint (.pptx) deck for PowerPoint, Keynote, or Google Slides.')
+                      : (t('export_preview.format_help_print') || 'Finished copy for print or Save as PDF (opens print window). Pick Worksheet for blank writing lines.')}
                   </p>
                 </div>
 
                 <details open className="rounded-lg border border-slate-300 p-2" data-builder-appearance>
                   <summary className="cursor-pointer text-xs font-bold text-slate-700">{builderText("export_preview.ui.appearance_and_page_setup", "Appearance and page setup")}</summary>
                   <div className="mt-2 space-y-3">
-                {/* ── SECTION: Appearance ── */}
-                <h3 className="text-[11px] font-black text-indigo-600 uppercase tracking-[2px] flex items-center gap-2"><span className="flex-1 h-px bg-indigo-100"></span>{builderText("export_preview.ui.appearance", "Appearance")}<span className="flex-1 h-px bg-indigo-100"></span></h3>
 
                 {/* Style */}
                 <div>
@@ -12815,13 +13231,22 @@ const _downloadBRF = (brf) => {
                     )}
                   </div>
                   {/* First-time banner: brand setup is most discoverable HERE because this is
-                      where brands actually get applied. Shown only when no profiles exist. */}
-                  {noBrandsYet && setShowBrandProfileEditor && (
-                    <button
-                      type="button"
-                      onClick={openBrandEditor}
-                      className="w-full mb-1.5 text-left text-[11px] px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-300 text-rose-800 hover:border-rose-400 hover:from-rose-100 hover:to-orange-100 transition-colors"
-                    >🏷️ <strong>{builderText("export_preview.ui.first_time", "First time?")}</strong> {builderText("export_preview.ui.set_up_your_school_brand_colors", "Set up your school brand → colors, fonts, logo for branded exports")}</button>
+                      where brands actually get applied. Shown only when no profiles exist and not dismissed. */}
+                  {noBrandsYet && !brandTipDismissed && setShowBrandProfileEditor && (
+                    <div className="mb-1.5 flex items-start gap-1 rounded-lg bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-300 text-rose-800 hover:border-rose-400 transition-colors">
+                      <button
+                        type="button"
+                        onClick={openBrandEditor}
+                        className="flex-1 min-w-0 text-left text-[11px] px-2.5 py-1.5 rounded-l-lg hover:bg-rose-100/60 transition-colors"
+                      >🏷️ <strong>{builderText("export_preview.ui.first_time", "First time?")}</strong> {builderText("export_preview.ui.set_up_your_school_brand_colors", "Set up your school brand → colors, fonts, logo for branded exports")}</button>
+                      <button
+                        type="button"
+                        onClick={dismissBrandTip}
+                        aria-label={t("export_preview.accessibility.dismiss_brand_tip") || "Dismiss school brand tip"}
+                        title={t("export_preview.accessibility.dismiss_brand_tip") || "Dismiss"}
+                        className="shrink-0 w-8 h-8 mt-0.5 mr-0.5 inline-flex items-center justify-center rounded-md text-xs font-bold text-rose-700 hover:bg-rose-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                      >×</button>
+                    </div>
                   )}
                   <div className="grid grid-cols-2 gap-1" role="radiogroup" aria-label={t("export_preview.accessibility.document_style") || "Document style"} onKeyDown={handleRadioGroupKeyDown}>
                     {(() => {
@@ -12890,8 +13315,8 @@ const _downloadBRF = (brf) => {
                     >
                       <option value="theme">{builderText("export_preview.ui.theme_font_default", "Theme font (default)")}</option>
                       <option value="app">{builderText("export_preview.ui.my_app_font", "My app font (")}{FONT_OPTIONS.find(f => f.id === selectedFont)?.label || builderText("export_preview.ui.default", "Default")})</option>
-                      {FONT_OPTIONS.filter(f => f.id !== 'default').map(f => (
-                        <option key={f.id} value={f.id}>{f.label}{f.category === 'accessibility' ? ' ♿' : ''}</option>
+                      {FONT_OPTIONS.filter(f => (f.id || f.value) !== 'default').map((f, idx) => (
+                        <option key={f.id || f.value || idx} value={f.id || f.value}>{f.label}{f.category === 'accessibility' ? ' ♿' : ''}</option>
                       ))}
                     </select>
                   </label>
@@ -12910,7 +13335,7 @@ const _downloadBRF = (brf) => {
                       aria-describedby="doc-builder-readerfonts-help" />
                     <span>
                       <span className="font-bold">{builderText("export_preview.ui.let_readers_pick_additional_web_fonts", "Let readers pick additional web fonts")}</span>
-                      <span id="doc-builder-readerfonts-help" className="block text-slate-600">{builderText("export_preview.ui.adds_accessibility_multilingual_sans_serif_s", "Adds accessibility, multilingual, sans-serif, serif and monospace web fonts to the menu inside the exported page. They are downloaded when the page opens, so leave this off for offline use or if your district blocks outside requests. The nine built-in fonts always work offline.")}</span>
+                      <span id="doc-builder-readerfonts-help" className="block text-slate-600">{builderText("export_preview.ui.adds_accessibility_multilingual_sans_serif_s", "Adds online web fonts (e.g., OpenDyslexic, Lexend) to the student menu. Leave off for offline-only use.")}</span>
                     </span>
                   </label>
                   )}
@@ -12993,8 +13418,7 @@ const _downloadBRF = (brf) => {
                   )}
                 </div>
 
-                  {/* Word count, goal, and progress live in the status bar's Word Count popover (Ctrl+Shift+G) to avoid duplicate controls. */}
-                  <div className="text-[11px] text-slate-600 mt-2">{builderText("export_preview.ui.ctrl_1_2_3_headings_ctrl", "⌨ Ctrl+1/2/3 = headings · Ctrl+K = link · Ctrl+Shift+L = list · Ctrl+Shift+G = word count")}</div>
+                  {/* Word count, goal, and shortcuts live in the status bar (Ctrl+Shift+G / Details & shortcuts) to avoid duplicate controls. */}
 
                   </div>
                 </details>
@@ -13122,27 +13546,35 @@ const _downloadBRF = (brf) => {
                     )}
                     <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
                       <input type="checkbox" checked={exportConfig.includeStudentResponses} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, includeStudentResponses: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.student_responses", "📝 Student Responses")}</label>
-                    <div className="mt-2 rounded-lg border border-indigo-200 bg-indigo-50 p-2">
-                      <label className="block text-[11px] font-bold text-indigo-900" htmlFor="alloflow-export-due-at">{builderText("export_preview.ui.assignment_due_date_and_time_optional", "Assignment due date and time (optional)")}</label>
-                      <input id="alloflow-export-due-at" type="datetime-local" value={exportConfig.dueAt ? (() => { try { const d = new Date(exportConfig.dueAt); return Number.isFinite(d.getTime()) ? new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''; } catch (_) { return ''; } })() : ''} onChange={(e) => { const raw = String(e.target.value || '').trim(); if (!raw) { setExportConfigAndRefresh(p => ({ ...p, dueAt: '', dueTimeZone: '' })); return; } const parsed = new Date(raw); if (!Number.isFinite(parsed.getTime())) return; let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {} setExportConfigAndRefresh(p => ({ ...p, dueAt: parsed.toISOString(), dueTimeZone: zone })); }} className="mt-1 w-full rounded border border-indigo-300 bg-white px-2 py-1.5 text-xs text-slate-800" aria-describedby="alloflow-export-due-help" />
-                      <div id="alloflow-export-due-help" className="mt-1 text-[10px] leading-snug text-indigo-800">{builderText("export_preview.ui.late_status_is_calculated_only_when", "Late status is calculated only when this exact instant and a submission timestamp are available. The browser records your IANA timezone; missing work is never inferred here.")}</div>
-                      {exportConfig.dueAt && <button type="button" className="mt-1 text-[10px] font-semibold text-indigo-800 underline" onClick={() => setExportConfigAndRefresh(p => ({ ...p, dueAt: '', dueTimeZone: '' }))}>{builderText("export_preview.ui.clear_due_date", "Clear due date")}</button>}
-                    </div>
+                    {exportPreviewMode === 'html' && (
+                    <details open={!!exportConfig.dueAt} className="mt-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-2 py-1.5">
+                      <summary className="cursor-pointer text-[11px] font-bold text-indigo-900">{builderText("export_preview.ui.assignment_due_date_and_time_optional", "Assignment due date and time (optional)")}</summary>
+                      <div className="mt-1.5">
+                        <label className="sr-only" htmlFor="alloflow-export-due-at">{builderText("export_preview.ui.assignment_due_date_and_time_optional", "Assignment due date and time (optional)")}</label>
+                        <input id="alloflow-export-due-at" type="datetime-local" value={exportConfig.dueAt ? (() => { try { const d = new Date(exportConfig.dueAt); return Number.isFinite(d.getTime()) ? new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''; } catch (_) { return ''; } })() : ''} onChange={(e) => { const raw = String(e.target.value || '').trim(); if (!raw) { setExportConfigAndRefresh(p => ({ ...p, dueAt: '', dueTimeZone: '' })); return; } const parsed = new Date(raw); if (!Number.isFinite(parsed.getTime())) return; let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {} setExportConfigAndRefresh(p => ({ ...p, dueAt: parsed.toISOString(), dueTimeZone: zone })); }} className="w-full rounded border border-indigo-300 bg-white px-2 py-1.5 text-xs text-slate-800" aria-describedby="alloflow-export-due-help" />
+                        <div id="alloflow-export-due-help" className="mt-1 text-[10px] leading-snug text-indigo-800">{builderText("export_preview.ui.late_status_is_calculated_only_when", "Late status is calculated only when this exact instant and a submission timestamp are available. The browser records your IANA timezone; missing work is never inferred here.")}</div>
+                        {exportConfig.dueAt && <button type="button" className="mt-1 text-[10px] font-semibold text-indigo-800 underline" onClick={() => setExportConfigAndRefresh(p => ({ ...p, dueAt: '', dueTimeZone: '' }))}>{builderText("export_preview.ui.clear_due_date", "Clear due date")}</button>}
+                      </div>
+                    </details>
+                    )}
                     {/* Assessment mode (Aaron 2026-07-01): interactive quizzes self-grade via a hidden
                         data-correct marker per question — anyone can read it in view-source. Fine for
                         practice; not for a graded test. This strips the markers + self-check button and
                         suppresses the teacher key, while answers still save/submit normally. */}
                     <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5" title={builderText("export_preview.ui.for_graded_work_removes_the_hidden", "For graded work: removes the hidden self-check answers and the 'Check my answers' button from the exported file, and leaves the teacher key out even if it's checked above. Students can still fill in and save/submit their answers — they just can't look up or self-grade against the key.")}>
                       <input type="checkbox" checked={exportConfig.assessmentMode === true} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, assessmentMode: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.assessment_mode_no_embedded_answers", "🔒 Assessment mode (no embedded answers)")}</label>
+                    {exportPreviewMode === 'html' && (
                     <label className={`flex items-center gap-2 text-xs text-slate-700 rounded px-1 py-0.5 ${exportPreviewMode === 'html' && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:bg-white'}`} title={t("export_preview.accessibility.embeds_generated_read_aloud_audio_inside_the_html_instead_of_placing_audio") || "Embeds generated read-aloud audio inside the HTML instead of placing audio files beside it."}>
                       <input type="checkbox" checked={!!exportConfig.singleFileHtml || (exportPreviewMode === 'html' && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false)} disabled={exportPreviewMode === 'html' && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, singleFileHtml: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.embed_generated_audio_in_html", "🔊 Embed generated audio in HTML")}</label>
+                    )}
                   </div>
                 </div>
 
-                {/* Display Modes — switches the rendered layout for specific resource types */}
+                {/* Display Modes — folded into a disclosure so the compact top pickers stay primary while keeping all advanced options mounted */}
                 {showDisplayModes && (
-                  <div hidden={!((hasGlossary && exportConfig.includeGlossary) || (hasTimeline && exportConfig.includeTimeline) || (hasBrainstorm && exportConfig.includeBrainstorm) || (hasVennDiagram && exportConfig.includeOutline) || (hasConceptSort && exportConfig.includeConceptSort))}>
-                    <div className="text-[11px] font-bold text-slate-600 uppercase mb-1.5">{builderText("export_preview.ui.display_modes", "Display modes")}</div>
+                  <details className="rounded-lg border border-slate-300 bg-white p-2" data-builder-display-modes hidden={!((hasGlossary && exportConfig.includeGlossary) || (hasTimeline && exportConfig.includeTimeline) || (hasBrainstorm && exportConfig.includeBrainstorm) || (hasVennDiagram && exportConfig.includeOutline) || (hasConceptSort && exportConfig.includeConceptSort) || (hasMemoryAid && exportConfig.includeMemoryAid !== false))}>
+                    <summary className="cursor-pointer text-xs font-bold text-slate-700">{builderText("export_preview.ui.display_modes", "Display modes")}</summary>
+                    <div className="mt-2">
 
                     {/* Glossary display: table / flash cards / language cards */}
                     {hasGlossary && (() => {
@@ -13257,6 +13689,28 @@ const _downloadBRF = (brf) => {
                             </div>
                           </div>
                         )}
+                        {/* Glossary rich detail fields — on by default in Table, Bilingual, Flash Cards & Language Cards; clean by default in Worksheet & Word Wall. */}
+                        {(exportConfig.glossaryDisplayMode || 'table') !== 'worksheet' && (exportConfig.glossaryDisplayMode || 'table') !== 'word-wall' && (
+                          <fieldset className="mt-2 pl-1 border-0 p-0 m-0" data-export-glossary-details>
+                            <legend className="text-[11px] font-semibold text-slate-700 mb-1">{glText('export.glossary_include_details', 'Word details to include')}</legend>
+                            <label className={glOption}>
+                              <input type="checkbox" className="rounded" checked={exportConfig.glossaryIncludePronunciation !== false} disabled={!exportConfig.includeGlossary} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, glossaryIncludePronunciation: e.target.checked }))} />
+                              {glText('export.glossary_detail_pronunciation', 'Pronunciation, syllables & part of speech')}
+                            </label>
+                            <label className={glOption}>
+                              <input type="checkbox" className="rounded" checked={exportConfig.glossaryIncludeTier !== false} disabled={!exportConfig.includeGlossary} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, glossaryIncludeTier: e.target.checked }))} />
+                              {glText('export.glossary_detail_tier', 'Vocabulary tier badge')}
+                            </label>
+                            <label className={glOption}>
+                              <input type="checkbox" className="rounded" checked={exportConfig.glossaryIncludeExamples !== false} disabled={!exportConfig.includeGlossary} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, glossaryIncludeExamples: e.target.checked }))} />
+                              {glText('export.glossary_detail_examples', 'Example & source sentences')}
+                            </label>
+                            <label className={glOption}>
+                              <input type="checkbox" className="rounded" checked={exportConfig.glossaryIncludeEtymology !== false} disabled={!exportConfig.includeGlossary} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, glossaryIncludeEtymology: e.target.checked }))} />
+                              {glText('export.glossary_detail_etymology', 'Word roots & origin')}
+                            </label>
+                          </fieldset>
+                        )}
                       </div>
                       );
                     })()}
@@ -13368,7 +13822,17 @@ const _downloadBRF = (brf) => {
                         </div>
                       </div>
                     )}
-                  </div>
+
+                    {/* Memory Aid: no-hints retrieval mode toggle */}
+                    {hasMemoryAid && (
+                      <div className="mt-2 pt-2 border-t border-slate-100" hidden={exportConfig.includeMemoryAid === false}>
+                        <div className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.memory_aid", "Memory Aid")}</div>
+                        <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
+                          <input type="checkbox" checked={exportConfig.memoryAidNoHints === true || exportConfig.assessmentMode === true} disabled={exportConfig.assessmentMode === true} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, memoryAidNoHints: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.memory_aid_no_hints", "🧠 Recall check without hints or memory cues")}</label>
+                      </div>
+                    )}
+                    </div>
+                  </details>
                 )}
 
                 {/* Audio embedding moved to the read-aloud modal shown on Download HTML */}
@@ -13727,7 +14191,7 @@ const _downloadBRF = (brf) => {
                         event.currentTarget.querySelector('summary')?.focus();
                       }}>
                         <summary className="flex min-w-6 min-h-6 h-7 cursor-pointer list-none items-center justify-center rounded px-1.5 text-[10px] font-black text-slate-600 hover:bg-slate-200" aria-label={t("export_preview.accessibility.customize_quick_access_toolbar") || "Customize Quick Access toolbar"} title={t("export_preview.accessibility.customize_quick_access_toolbar") || "Customize Quick Access toolbar"}>+</summary>
-                        <div className="absolute right-0 top-full z-50 mt-1 w-72 rounded-lg border border-slate-300 bg-white p-2 text-left shadow-xl">
+                        <div className="absolute left-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)] rounded-lg border border-slate-300 bg-white p-2 text-left shadow-xl">
                           <div className="mb-2 flex items-center justify-between gap-2"><strong className="text-[11px] text-slate-800">{builderText("export_preview.ui.customize_quick_access", "Customize Quick Access")}</strong><span className="text-[9px] text-slate-500">{builderText("export_preview.ui.up_to_6", "Up to 6")}</span></div>
                           <div className="space-y-1">
                             {_BUILDER_QUICK_ACCESS_OPTIONS.map((option) => {
@@ -13812,7 +14276,7 @@ const _downloadBRF = (brf) => {
                     <input id="builder-tool-query" type="search" value={toolSearchQuery} onChange={event => setToolSearchQuery(event.target.value)} placeholder={builderText("export_preview.ui.try_margins_table_page_numbers", "Try margins, table, page numbers…")} aria-describedby="builder-tool-search-help" />
                     <p id="builder-tool-search-help" className="my-2 text-xs text-slate-600">{builderText("export_preview.ui.choose_a_result_to_open_its", "Choose a result to open its controls. Arrow keys move through results. Unavailable tools explain what is needed.")}</p>
                     <div role="status" aria-live="polite" className="sr-only">{_builderFilterTools(toolSearchItems, toolSearchQuery).length} {builderText("export_preview.ui.tools_shown", "tools shown")}</div>
-                    {_builderFilterTools(toolSearchItems, toolSearchQuery).map(tool => <button key={tool.id} type="button" data-builder-tool-result aria-disabled={tool.disabled || undefined} className="builder-tool-result" onClick={() => { if (!tool.disabled) revealBuilderTool(toolSearchTargetsRef.current[tool.id]?.target); }}><span className="min-w-0"><span className="block text-sm font-semibold">{tool.label}</span>{tool.disabled && <span className="block text-xs text-slate-600">{tool.reason}</span>}</span><span className="text-xs text-slate-500">{tool.section}</span></button>)}
+                    {_builderFilterTools(toolSearchItems, toolSearchQuery).map(tool => <button key={tool.id} type="button" data-builder-tool-result aria-disabled={tool.disabled || undefined} className="builder-tool-result" onClick={() => { if (!tool.disabled) revealBuilderTool(toolSearchTargetsRef.current[tool.id]?.target); }}><span className="min-w-0"><span className="block text-sm font-semibold">{tool.label}</span>{tool.disabled && <span className="block text-xs text-slate-600">{tool.reason}</span>}</span><span className="shrink-0 whitespace-nowrap text-xs text-slate-500">{tool.section}</span></button>)}
                     {!_builderFilterTools(toolSearchItems, toolSearchQuery).length && <p className="p-2 text-sm">{builderText("export_preview.ui.no_matching_tools_try_a_shorter", "No matching tools. Try a shorter term, such as picture, margins or backup.")}</p>}
                   </section>
                 )}
@@ -13855,8 +14319,8 @@ const _downloadBRF = (brf) => {
                         aria-label={t("export_preview.accessibility.open_word_level_diff_view_between_source_pdf_and_remediated_html") || "Open word-level diff view between source PDF and remediated HTML"}
                       >{builderText("export_preview.ui.diff", "📝 Diff")}</button>
                     )}
+                    <button type="button" onClick={() => { setMobileSettingsOpen(true); setRibbonCollapsed(true); window.setTimeout(() => document.querySelector('[data-help-key="doc_builder_wcag_audit_btn"]')?.focus(), 0); }} className="ml-auto min-h-8 rounded px-2 text-xs font-bold text-violet-800 hover:bg-violet-50">{builderText("export_preview.ui.accessibility_audit_results", "Accessibility audit & results")}{exportAuditResult?.score >= 0 ? ' · ' + exportAuditResult.score + '/100' : ''}</button>
 </div>
-                    <button type="button" onClick={() => { setMobileSettingsOpen(true); setRibbonCollapsed(true); window.setTimeout(() => document.querySelector('[data-help-key="doc_builder_wcag_audit_btn"]')?.focus(), 0); }} className="m-2 min-h-8 rounded px-2 text-xs font-bold text-violet-800 hover:bg-violet-50">{builderText("export_preview.ui.accessibility_audit_results", "Accessibility audit & results")}{exportAuditResult?.score >= 0 ? ' · ' + exportAuditResult.score + '/100' : ''}</button>
                     <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5" role="group" aria-label={t("export_preview.accessibility.review_tools") || "Review tools"}>
                       <button id="builder-track-changes" type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => toggleTrackChanges()} aria-pressed={trackChangesEnabled} aria-keyshortcuts="Control+Shift+E" className={`h-8 rounded px-2.5 text-[11px] font-bold shadow-sm ${trackChangesEnabled ? 'bg-violet-700 text-white hover:bg-violet-800' : 'border border-violet-500 bg-white text-violet-800 hover:bg-violet-50'}`} title={t("export_preview.accessibility.toggle_track_changes_ctrl_shift_e") || "Toggle Track Changes (Ctrl+Shift+E)"}>{builderText("export_preview.ui.track_changes", "Track Changes:")} {trackChangesEnabled ? builderText("export_preview.ui.on", "On") : builderText("export_preview.ui.off", "Off")}</button>
                       <button type="button" onClick={() => openTrackedChanges(activeTrackedChangeId)} aria-pressed={showNavigationPane && navigationPaneTab === 'changes'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className="h-8 rounded border border-violet-500 bg-white px-2.5 text-[11px] font-bold text-violet-800 hover:bg-violet-50">{builderText("export_preview.ui.changes_2", "Changes (")}{pendingTrackedChangeCount})</button>
@@ -14226,11 +14690,13 @@ const _downloadBRF = (brf) => {
                 )}
                 {(toolSearchOpen || (!ribbonCollapsed && activeRibbonTab === 'insert')) && (
                   <div id="builder-ribbon-panel-insert" role="tabpanel" aria-labelledby="builder-ribbon-tab-insert" className="shrink-0 border-b border-slate-200 bg-white">
-                                        <button ref={imageAddButtonRef} type="button" onClick={openImagePicker} className="min-h-8 text-xs font-bold text-slate-700 hover:text-indigo-700 flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-100" aria-label={t("export_preview.accessibility.add_an_image_and_provide_alternative_text") || "Add an image and provide alternative text"} title={t("export_preview.accessibility.insert_image_into_document") || "Insert image into document"}>
+                    <div className="px-2 pt-2">
+                    <button ref={imageAddButtonRef} type="button" onClick={openImagePicker} className="min-h-8 text-xs font-bold text-slate-700 hover:text-indigo-700 inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 bg-white hover:border-indigo-300 hover:bg-indigo-50 transition-colors" aria-label={t("export_preview.accessibility.add_an_image_and_provide_alternative_text") || "Add an image and provide alternative text"} title={t("export_preview.accessibility.insert_image_into_document") || "Insert image into document"}>
                       <ImageIcon size={12} aria-hidden="true" /> {builderText("export_preview.ui.add_image", "Add Image")}</button>
+                    </div>
 
                     <div role="group" className="flex flex-wrap items-stretch gap-2 px-2 py-1.5" aria-label={t("export_preview.accessibility.insert_tools") || "Insert tools"}>
-                      <fieldset className="flex min-w-[22rem] flex-[1.1] flex-wrap items-center gap-1.5 rounded border border-indigo-200 bg-indigo-50/60 px-2 py-1" aria-describedby="builder-structure-help">
+                      <fieldset className="flex min-w-[22rem] flex-[1.1] flex-wrap content-start items-center gap-1.5 rounded border border-indigo-200 bg-indigo-50/60 px-2 py-1" aria-describedby="builder-structure-help">
                         <legend className="px-1 text-[10px] font-black uppercase tracking-wider text-indigo-800">{builderText("export_preview.ui.document_structure", "Document structure")}</legend>
                         <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-700">{builderText("export_preview.ui.toc_depth", "TOC depth")}<select value={tocDepth} onChange={(event) => setTocDepth(Math.max(1, Math.min(6, Number(event.target.value) || 3)))} className="h-7 rounded border border-indigo-300 bg-white px-1.5 text-[10px] text-slate-700" aria-label={t("export_preview.accessibility.table_of_contents_heading_depth") || "Table of contents heading depth"}>
                             {[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={level}>H1–H{level}</option>)}
@@ -14400,14 +14866,17 @@ const _downloadBRF = (brf) => {
                   </div>
                 )}
                 {(toolSearchOpen || (!ribbonCollapsed && activeRibbonTab === 'view')) && (
-                  <div id="builder-ribbon-panel-view" role="tabpanel" aria-labelledby="builder-ribbon-tab-view" className="shrink-0 border-b border-slate-200 bg-white">                    <button type="button" onClick={() => {
+                  <div id="builder-ribbon-panel-view" role="tabpanel" aria-labelledby="builder-ribbon-tab-view" className="shrink-0 border-b border-slate-200 bg-white">
+                    <div className="px-2 pt-2">
+                    <button type="button" onClick={() => {
                       const active = showNavigationPane && navigationPaneTab === 'headings';
                       if (active) setShowNavigationPane(false);
                       else { setNavigationPaneTab('headings'); setShowNavigationPane(true); }
                     }} aria-pressed={showNavigationPane && navigationPaneTab === 'headings'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined}
-                      className={`text-xs font-bold flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${showNavigationPane && navigationPaneTab === 'headings' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-700 bg-slate-100 hover:bg-slate-200'}`}
+                      className={`text-xs font-bold inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border transition-all ${showNavigationPane && navigationPaneTab === 'headings' ? 'bg-slate-700 text-white border-slate-700 shadow-sm' : 'text-slate-700 bg-slate-100 border-slate-300 hover:bg-slate-200'}`}
                       title={showNavigationPane && navigationPaneTab === 'headings' ? builderText("export_preview.ui.hide_navigation", "Hide navigation") : builderText("export_preview.ui.open_heading_navigation", "Open heading navigation")}>
                       <span aria-hidden="true">☷</span> {builderText("export_preview.ui.navigation", "Navigation")}</button>
+                    </div>
 
                     <div className="flex flex-col gap-1.5 px-2 py-1.5">
                       <div className="flex min-w-0 flex-wrap items-center gap-1.5" role="group" aria-label={t("export_preview.accessibility.interactive_paragraph_ruler") || "Interactive paragraph ruler"}>
@@ -14416,8 +14885,8 @@ const _downloadBRF = (brf) => {
                             <option value="left">{builderText("export_preview.ui.left_2", "Left")}</option><option value="center">{builderText("export_preview.ui.center", "Center")}</option><option value="right">{builderText("export_preview.ui.right_2", "Right")}</option><option value="decimal">{builderText("export_preview.ui.decimal", "Decimal")}</option>
                           </select>
                         </label>
-                        <div ref={rulerRef} role="group" aria-describedby="builder-ruler-help" onClick={handleRulerClick} className="relative h-9 min-w-64 flex-1 cursor-crosshair select-none overflow-hidden rounded border border-slate-400 bg-white shadow-inner" aria-label={t("export_preview.accessibility.paragraph_ruler_value1_inches_wide_click_to_add_a_value2_tab_stop", { value1: (paragraphContentWidth), value2: (rulerTabAlignment) }) || `Paragraph ruler, ${paragraphContentWidth} inches wide. Click to add a ${rulerTabAlignment} tab stop.`} title={t("export_preview.accessibility.click_to_add_a_value1_tab_stop_drag_indent_and_tab_markers", { value1: (rulerTabAlignment) }) || `Click to add a ${rulerTabAlignment} tab stop. Drag indent and tab markers; use arrow keys for precise movement.`}>
-                          <div className="pointer-events-none absolute inset-0 opacity-70" style={{ backgroundImage: 'linear-gradient(to right,#cbd5e1 1px,transparent 1px)', backgroundSize: `${100 / Math.max(1, paragraphContentWidth * 4)}% 100%` }} aria-hidden="true"></div>
+                        <div ref={rulerRef} role="group" aria-describedby="builder-ruler-help" onClick={handleRulerClick} className="relative mx-2 h-10 min-w-64 flex-1 cursor-crosshair select-none overflow-visible rounded border border-slate-400 bg-white shadow-inner" aria-label={t("export_preview.accessibility.paragraph_ruler_value1_inches_wide_click_to_add_a_value2_tab_stop", { value1: (paragraphContentWidth), value2: (rulerTabAlignment) }) || `Paragraph ruler, ${paragraphContentWidth} inches wide. Click to add a ${rulerTabAlignment} tab stop.`} title={t("export_preview.accessibility.click_to_add_a_value1_tab_stop_drag_indent_and_tab_markers", { value1: (rulerTabAlignment) }) || `Click to add a ${rulerTabAlignment} tab stop. Drag indent and tab markers; use arrow keys for precise movement.`}>
+                          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded opacity-70" style={{ backgroundImage: 'linear-gradient(to right,#cbd5e1 1px,transparent 1px)', backgroundSize: `${100 / Math.max(1, paragraphContentWidth * 4)}% 100%` }} aria-hidden="true"></div>
                           {Array.from({ length: Math.floor(paragraphContentWidth) + 1 }, (_, inch) => (
                             <span key={'ruler-inch-' + inch} className="pointer-events-none absolute top-2 -translate-x-1/2 text-[8px] font-mono text-slate-600" style={{ left: `${(inch / paragraphContentWidth) * 100}%` }} aria-hidden="true">{inch}</span>
                           ))}
@@ -14630,7 +15099,7 @@ const _downloadBRF = (brf) => {
                       className="flex-1 px-2 py-1 bg-slate-700 text-white text-[11px] rounded border border-slate-600 placeholder-slate-300 focus:ring-1 focus:ring-purple-400 focus:outline-none disabled:opacity-50"
                     />
                     <button type="submit" disabled={isAgentRunning || !expertCommandInput.trim()}
-                      className="px-2 py-1 bg-purple-600 text-white text-[11px] font-bold rounded hover:bg-purple-700 disabled:opacity-30 transition-colors"
+                      className="px-2.5 py-1 bg-purple-600 text-white text-[11px] font-bold rounded hover:bg-purple-700 disabled:opacity-50 transition-colors"
                       aria-label={t("export_preview.accessibility.execute_command") || "Execute command"}
                     >{isAgentRunning ? '⏳' : '▶'}</button>
                   </form>
@@ -14664,6 +15133,7 @@ const _downloadBRF = (brf) => {
                             ta.value = text;
                             ta.readOnly = true;
                             ta.tabIndex = -1;
+                            ta.setAttribute('aria-hidden', 'true');
                             ta.setAttribute('aria-label', 'Temporary clipboard helper');
                             ta.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0';
                             document.body.appendChild(ta);
@@ -14743,8 +15213,8 @@ const _downloadBRF = (brf) => {
                           ) : <p className="px-2 py-3 text-[11px] text-slate-500">{builderText("export_preview.ui.add_headings_to_build_a_navigable", "Add headings to build a navigable document map.")}</p>}
                         </nav>
                       ) : navigationPaneTab === 'references' ? (
-                        <section id="builder-navigation-panel-references" role="tabpanel" aria-labelledby="builder-navigation-tab-references" aria-label={t("export_preview.accessibility.document_references") || "Document references"} className="flex min-h-0 flex-1 flex-col">
-                          <div className="space-y-2 border-b border-cyan-200 bg-cyan-50 px-2 py-2">
+                        <section id="builder-navigation-panel-references" role="tabpanel" aria-labelledby="builder-navigation-tab-references" aria-label={t("export_preview.accessibility.document_references") || "Document references"} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                          <div className="shrink-0 space-y-2 border-b border-cyan-200 bg-cyan-50 px-2 py-2">
                             <div className="flex flex-wrap gap-1">
                               <button type="button" onClick={() => openCitationSourceManager()} aria-expanded={showSourceManager} aria-controls="builder-source-manager" className="h-8 rounded bg-cyan-800 px-2.5 text-[10px] font-bold text-white hover:bg-cyan-900">{builderText("export_preview.source_manager", "Source Manager")}</button>
                               <button type="button" onClick={() => openCitationSourceManager(null, 'import')} className="h-8 rounded border border-cyan-500 bg-white px-2.5 text-[10px] font-bold text-cyan-900 hover:bg-cyan-100">{builderText("export_preview.ui.import", "Import")}</button>
@@ -14754,31 +15224,32 @@ const _downloadBRF = (brf) => {
                               <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={insertDocumentFootnote} aria-keyshortcuts="Control+Alt+F" className="h-8 rounded bg-cyan-800 px-2.5 text-[10px] font-bold text-white hover:bg-cyan-900">{builderText("export_preview.ui.insert_footnote", "Insert footnote")}</button>
                               <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={insertDocumentBookmark} className="h-8 rounded border border-cyan-500 bg-white px-2.5 text-[10px] font-bold text-cyan-900 hover:bg-cyan-100">{builderText("export_preview.ui.add_bookmark", "Add bookmark")}</button>
                             </div>
-                            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-1">
-                              <label className="text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.citation_style", "Citation style")}<select value={citationStyle} onChange={(event) => changeCitationStyle(event.target.value)} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-1.5 text-[10px] font-semibold normal-case tracking-normal text-slate-700">
+                            <div className="space-y-1.5">
+                              <label className="block text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.citation_style", "Citation style")}<select value={citationStyle} onChange={(event) => changeCitationStyle(event.target.value)} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-1.5 text-[10px] font-semibold normal-case tracking-normal text-slate-700">
                                   {_BUILDER_CITATION_STYLES.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
                                 </select>
                               </label>
-                              <label className="text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.citation_source", "Citation source")}<select value={citationSourceTarget} onChange={(event) => setCitationSourceTarget(event.target.value)} disabled={!documentReferences.sources?.length} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-1.5 text-[10px] font-semibold normal-case tracking-normal text-slate-700 disabled:bg-slate-100">
+                              <label className="block text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.citation_source", "Citation source")}<select value={citationSourceTarget} onChange={(event) => setCitationSourceTarget(event.target.value)} disabled={!documentReferences.sources?.length} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-1.5 text-[10px] font-semibold normal-case tracking-normal text-slate-700 disabled:bg-slate-100">
                                   {!documentReferences.sources?.length && <option value="">{builderText("export_preview.ui.add_a_source_first", "Add a source first")}</option>}
                                   {documentReferences.sources?.map((source) => <option key={source.id} value={source.id}>{source.title || _builderCitationAuthorKey(source, citationStyle)}</option>)}
                                 </select>
                               </label>
-                              <label className="col-span-2 text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.ui.page_or_locator", "Page or locator")}<input value={citationLocator} onChange={(event) => setCitationLocator(event.target.value.slice(0, 80))} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-2 text-[10px] font-semibold normal-case tracking-normal text-slate-700" placeholder={builderText("export_preview.ui.optional_23_pp_23_25_chap", "Optional: 23, pp. 23–25, chap. 2")} />
+                              <label className="block text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.ui.page_or_locator", "Page or locator")}<input value={citationLocator} onChange={(event) => setCitationLocator(event.target.value.slice(0, 80))} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-2 text-[10px] font-semibold normal-case tracking-normal text-slate-700" placeholder={builderText("export_preview.ui.optional_23_pp_23_25_chap", "Optional: 23, pp. 23–25, chap. 2")} />
                               </label>
-                              <label className="col-span-2 inline-flex min-h-7 cursor-pointer items-center gap-1 rounded border border-cyan-200 bg-white px-2 text-[9px] font-semibold text-cyan-900"><input type="checkbox" checked={bibliographyIncludeUncited} onChange={(event) => setBibliographyIncludeUncited(event.target.checked)} className="accent-cyan-800" />{builderText("export_preview.ui.include_uncited_sources_in_bibliography", "Include uncited sources in bibliography")}</label>
-                            </div>                            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-1">
-                              <label className="text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.ui.cross_reference_target", "Cross-reference target")}<select value={crossReferenceTarget} onChange={(event) => setCrossReferenceTarget(event.target.value)} disabled={!documentReferences.bookmarks.length} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-1.5 text-[10px] font-semibold normal-case tracking-normal text-slate-700 disabled:bg-slate-100">
+                              <label className="flex min-h-7 cursor-pointer items-center gap-1 rounded border border-cyan-200 bg-white px-2 text-[9px] font-semibold text-cyan-900"><input type="checkbox" checked={bibliographyIncludeUncited} onChange={(event) => setBibliographyIncludeUncited(event.target.checked)} className="accent-cyan-800" />{builderText("export_preview.ui.include_uncited_sources_in_bibliography", "Include uncited sources in bibliography")}</label>
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.ui.cross_reference_target", "Cross-reference target")}<select value={crossReferenceTarget} onChange={(event) => setCrossReferenceTarget(event.target.value)} disabled={!documentReferences.bookmarks.length} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-1.5 text-[10px] font-semibold normal-case tracking-normal text-slate-700 disabled:bg-slate-100">
                                   {!documentReferences.bookmarks.length && <option value="">{builderText("export_preview.ui.add_a_bookmark_first", "Add a bookmark first")}</option>}
                                   {documentReferences.bookmarks.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
                                 </select>
                               </label>
-                              <label className="text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.ui.label", "Label")}<select value={crossReferenceLabelMode} onChange={(event) => setCrossReferenceLabelMode(event.target.value)} className="mt-0.5 h-8 rounded border border-cyan-300 bg-white px-1.5 text-[10px] font-semibold normal-case tracking-normal text-slate-700">
+                              <label className="block text-[9px] font-bold uppercase tracking-wide text-cyan-900">{builderText("export_preview.ui.label", "Label")}<select value={crossReferenceLabelMode} onChange={(event) => setCrossReferenceLabelMode(event.target.value)} className="mt-0.5 h-8 w-full rounded border border-cyan-300 bg-white px-1.5 text-[10px] font-semibold normal-case tracking-normal text-slate-700">
                                   <option value="text">{builderText("export_preview.ui.text", "Text")}</option>
                                   <option value="name">{builderText("export_preview.ui.name", "Name")}</option>
                                 </select>
                               </label>
-                              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={insertDocumentCrossReference} disabled={!crossReferenceTarget} className="col-span-2 h-8 rounded border border-cyan-500 bg-white px-2.5 text-[10px] font-bold text-cyan-900 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-45">{builderText("export_preview.ui.insert_cross_reference_at_cursor", "Insert cross-reference at cursor")}</button>
+                              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={insertDocumentCrossReference} disabled={!crossReferenceTarget} className="h-8 w-full rounded border border-cyan-500 bg-white px-2.5 text-[10px] font-bold text-cyan-900 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-45">{builderText("export_preview.ui.insert_cross_reference_at_cursor", "Insert cross-reference at cursor")}</button>
                             </div>
                             {showSourceManager && (
                               <section id="builder-source-manager" className="space-y-2 rounded border border-cyan-300 bg-white p-2" aria-label={t("export_preview.accessibility.source_manager") || "Source Manager"}>
@@ -14817,9 +15288,9 @@ const _downloadBRF = (brf) => {
                                   </form>
                                 ) : (
                                   <form id="builder-source-panel-import" role="tabpanel" aria-labelledby="builder-source-mode-import" onSubmit={importCitationSources} className="space-y-2">
-                                    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-2">
-                                      <label className="text-[8px] font-bold uppercase text-slate-600">{builderText("export_preview.ui.format", "Format")}<select value={citationImportFormat} onChange={(event) => { setCitationImportFormat(event.target.value); setCitationImportFeedback(null); }} className="mt-0.5 h-8 w-full rounded border border-slate-300 bg-white px-1.5 text-[10px] font-semibold normal-case text-slate-800"><option value="auto">{builderText("export_preview.ui.auto_detect", "Auto-detect")}</option><option value="ris">RIS</option><option value="bibtex">BibTeX</option></select></label>
-                                      <p className="pb-1 text-[8px] leading-snug text-slate-500">{builderText("export_preview.ui.duplicates_are_matched_by_doi_url", "Duplicates are matched by DOI, URL, or author/title/year and skipped.")}</p>
+                                    <div className="space-y-1">
+                                      <label className="block text-[8px] font-bold uppercase text-slate-600">{builderText("export_preview.ui.format", "Format")}<select value={citationImportFormat} onChange={(event) => { setCitationImportFormat(event.target.value); setCitationImportFeedback(null); }} className="mt-0.5 h-8 w-full rounded border border-slate-300 bg-white px-1.5 text-[10px] font-semibold normal-case text-slate-800"><option value="auto">{builderText("export_preview.ui.auto_detect", "Auto-detect")}</option><option value="ris">RIS</option><option value="bibtex">BibTeX</option></select></label>
+                                      <p className="text-[8px] leading-snug text-slate-500">{builderText("export_preview.ui.duplicates_are_matched_by_doi_url", "Duplicates are matched by DOI, URL, or author/title/year and skipped.")}</p>
                                     </div>
                                     <label className="block text-[8px] font-bold uppercase text-slate-600">{builderText("export_preview.ui.paste_source_records", "Paste source records")}<textarea value={citationImportText} onChange={(event) => { setCitationImportText(event.target.value.slice(0, 500000)); setCitationImportFeedback(null); }} rows={8} spellCheck={false} className="mt-0.5 w-full resize-y rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-[9px] font-medium normal-case text-slate-800" placeholder={t("export_preview.accessibility.ris_example_nty_jour_nau_smith_jordan_nti_article_title_ner_n") || "RIS example:\\nTY  - JOUR\\nAU  - Smith, Jordan\\nTI  - Article title\\nER  -\\n\\nBibTeX example:\\n@article{key, title={Article title}, author={Smith, Jordan}}"} /></label>
                                     <p className="text-[8px] leading-snug text-slate-500">{builderText("export_preview.ui.up_to_200_source_records_can", "Up to 200 source records can be stored in a document. Imported source metadata stays with editable drafts and is excluded from final exports.")}</p>
@@ -14832,7 +15303,7 @@ const _downloadBRF = (brf) => {
                             )}
                             <p className={'rounded px-2 py-1.5 text-[9px] leading-snug ' + (documentReferences.brokenCount ? 'border border-red-300 bg-red-50 font-bold text-red-800' : 'border border-emerald-200 bg-emerald-50 text-emerald-800')} role={documentReferences.brokenCount ? 'alert' : 'status'}>{documentReferences.brokenCount ? documentReferences.brokenCount + (" " + builderText("export_preview.ui.broken_reference", "broken reference")) + (documentReferences.brokenCount === 1 ? '' : 's') + (" " + builderText("export_preview.ui.found_review_the_red_items_below", "found. Review the red items below before exporting.")) : builderText("export_preview.ui.reference_integrity_check_passed_citation_la", "Reference integrity check passed. Citation labels, bibliography entries, footnote numbers, and cross-references are synchronized.")}</p>
                           </div>
-                          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-2">
+                          <div className="shrink-0 space-y-3 p-2">
                             <section aria-labelledby="builder-sources-list-title">
                               <h3 id="builder-sources-list-title" className="mb-1 flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-slate-500"><span>{builderText("export_preview.ui.sources", "Sources")}</span><span>{documentReferences.sources?.length || 0}</span></h3>
                               <div className="space-y-1">
@@ -15479,7 +15950,7 @@ const _downloadBRF = (brf) => {
                     </aside>
                   )}
                 </div>
-                <div role="group" className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-1.5 text-[11px] text-slate-600 shrink-0" aria-label={t("export_preview.accessibility.document_status_bar") || "Document status bar"}>
+                <div role="group" data-builder-status-bar="true" className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-1.5 text-[11px] text-slate-600 shrink-0" aria-label={t("export_preview.accessibility.document_status_bar") || "Document status bar"}>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-semibold text-slate-700">{isFocusMode ? builderText("export_preview.ui.focus_mode", "Focus mode") : builderText("export_preview.ui.editing_enabled", "Editing enabled")}</span>
                     <span data-builder-save-status role="status" aria-live="polite" className={`inline-flex items-center gap-1 font-medium ${['capturing', 'captured'].includes(draftCaptureState) ? 'text-amber-800' : draftCaptureState === 'error' ? 'text-red-700' : ['saved', 'restored'].includes(draftCaptureState) ? 'text-emerald-700' : 'text-slate-500'}`}>
@@ -15550,7 +16021,7 @@ const _downloadBRF = (brf) => {
                         <p>{headingOutline.length} {builderText("export_preview.ui.headings_section", "headings · Section")} {pageMetrics.activeSection + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.documentSections.length}: {activeDocumentSection.name}</p>
                         <p>{builderText("export_preview.edit_text_mode_title", "Focus the preview and edit text directly")}</p>
                         <p>{builderText("export_preview.ui.ctrl_enter_page_break_ctrl_alt", "Ctrl+Enter page break · Ctrl+Alt+F footnote · F9 update fields · Ctrl+Shift+Enter focus mode · Ctrl+Shift+G word count · Ctrl+Z undo")}</p>
-                        <button type="button" onClick={resetBuilderViewPreferences} className="min-h-8 rounded px-2 font-semibold text-indigo-700 hover:bg-indigo-50" aria-label={t("export_preview.accessibility.reset_builder_view_preferences") || "Reset Builder view preferences"}>{builderText("export_preview.ui.reset_view", "Reset view")}</button>
+                        <button type="button" onClick={resetBuilderViewPreferences} className="min-h-8 rounded border border-indigo-200 bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors" aria-label={t("export_preview.accessibility.reset_builder_view_preferences") || "Reset Builder view preferences"}>{builderText("export_preview.ui.reset_view", "Reset view")}</button>
                       </div>
                     </details>
                   </div>
@@ -15609,7 +16080,8 @@ function GuidedStudentDocumentReview({ request, currentKey, frameRef, getClean, 
     };
   }, [frameRef, current, getClean, request, config]);
   const title = isPrint ? label('review_print_open', 'Preview student print pages') : label('review_lms_open', 'Preview student package');
-  return <dialog ref={dialogRef} aria-labelledby="guided-student-document-title" onCancel={event => { event.preventDefault(); close(); }}
+  try { _ensureExportPreviewA11yCss(); } catch (_) {}
+  return <dialog ref={dialogRef} data-guided-student-review="true" aria-labelledby="guided-student-document-title" onCancel={event => { event.preventDefault(); close(); }}
     className="m-auto w-[94vw] max-w-5xl rounded-xl bg-white p-4 text-slate-900 shadow-2xl">
     <h2 id="guided-student-document-title" className="text-lg font-bold">{title}</h2>
     {current && snapshot && !failed ? <>
@@ -15727,7 +16199,10 @@ async function updateExportPreview(deps) {
         addToast && addToast(_builderSafeT(t, 'toasts.preview_failed_render_document_pipeline', 'Could not render the document preview.'), 'error');
       }
       const escapedMsg = msg.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
-      html = `<!DOCTYPE html><html><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2"><h2>Preview error</h2><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></body></html>`;
+      const _errLangRaw = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
+      const _errLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_errLangRaw) ? _errLangRaw : 'en';
+      const _errRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_errLang);
+      html = `<!DOCTYPE html><html lang="${_errLang}" dir="${_errRtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Preview error</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2;text-align:start"><main><h1>Preview error</h1><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></main></body></html>`;
     }
     try { if (iframe.contentWindow) iframe.contentWindow.__alloflowBuilderPreview = true; } catch (_) {}
     try { delete doc.__alloBuilderDocInit; } catch (_) {}
@@ -15775,6 +16250,8 @@ async function updateExportPreview(deps) {
       editStyle.id = 'allo-builder-edit-css';
       const _baseEditCss = `
         [contenteditable]:focus, *:focus { outline: 2px solid #6366f1 !important; outline-offset: 2px; border-radius: 4px; }
+        .alloflow-reading-tools-shell :focus:not(:focus-visible) { outline: none !important; }
+        .alloflow-reading-tools-shell #alloflow-learner-status { display: none !important; }
         [data-allo-semantic-selected="1"] { outline: 4px solid #0ea5e9 !important; outline-offset: 4px !important; background-color: rgba(224,242,254,.42) !important; scroll-margin: 7rem; }
         img { cursor: move; transition: outline 0.2s; }
         img:hover { outline: 2px dashed #6366f1; }
@@ -15832,7 +16309,7 @@ async function updateExportPreview(deps) {
       const _editorZoom = _builderClampEditorZoom(iframe.__alloBuilderZoom);
       const _pageCss = _builderEditorPageCss(iframe.__alloBuilderPageView !== false, iframe.__alloBuilderPageSetup);
       editStyle.setAttribute('data-allo-page-css', _pageCss);
-      editStyle.textContent = `${_baseEditCss}\n${_pageCss}\n        body { zoom: ${_editorZoom}%; }`;
+      editStyle.textContent = `${_baseEditCss}\n${_pageCss}\n${_builderEditorZoomCss(_editorZoom)}`;
       doc.head.appendChild(editStyle);
       doc.addEventListener('keydown', function(e) {
         if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyQ' || e.key.toLowerCase() === 'q')) {

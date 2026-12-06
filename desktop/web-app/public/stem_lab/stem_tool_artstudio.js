@@ -14263,8 +14263,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement('summary',{className:'min-h-[44px] cursor-pointer text-sm font-bold text-rose-800'},formatArtStudioLearningText(__alloT('stem.artstudio.string_guide_title','Connection guide · {count} threads'),{count:stringGeometry.edges.length})),
                     React.createElement('p',{className:'text-xs text-slate-700 my-2'},formatArtStudioLearningText(__alloT('stem.artstudio.string_guide_help','Pins start at 0. Numbered previews label every {step} pins to avoid crowding. The table lists every connection; a row is one thread, and you can lift between rows. Self-connections are omitted.'),{step:Math.ceil(stringModel.nails/40)})),
                     React.createElement('button',{type:'button',onClick:function(){
-                      var rows=['From pin,To pin'].concat(stringGeometry.edges.map(function(edge){return edge.from+','+edge.to;}));
-                      var link=document.createElement('a');link.download='string-art-connections-'+Date.now()+'.csv';link.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.join('\r\n')+'\r\n');link.click();
+                      var csvSafe=function(v){var s=String(v==null?'':v);if(typeof v!=='number'&&/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+                      var rows=['From pin,To pin'].concat(stringGeometry.edges.map(function(edge){return csvSafe(edge.from)+','+csvSafe(edge.to);}));
+                      var link=document.createElement('a');link.download='string-art-connections-'+Date.now()+'.csv';link.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.join('\r\n')+'\r\n');document.body.appendChild(link);link.click();document.body.removeChild(link);
                     },className:'rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800'},__alloT('stem.artstudio.string_csv','Download connection guide (CSV)')),
                     React.createElement('div',{tabIndex:0,role:'region','aria-label':__alloT('stem.artstudio.string_connection_table','String art connection table'),style:{maxHeight:260,overflow:'auto'},className:'mt-3'},
                       React.createElement('table',{className:'w-full text-xs text-slate-800'},

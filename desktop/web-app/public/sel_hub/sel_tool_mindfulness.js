@@ -26239,12 +26239,17 @@ if (activeTab === 'gratitude_lib') {
       // ══════════════════════════════════════════════════════════
       var _minBuildSummary = function() {
         var logs = Array.isArray(d.practiceLog) ? d.practiceLog : (Array.isArray(d.sessionLog) ? d.sessionLog : []);
-        var grat = Array.isArray(d.gratitudeLog) ? d.gratitudeLog : [];
+        var grat = Array.isArray(d.gratEntries) ? d.gratEntries : (Array.isArray(d.gratitudeLog) ? d.gratitudeLog : []);
+        var groundList = Array.isArray(d.groundInputs) ? d.groundInputs.map(function(s) { return String(s || '').trim(); }).filter(Boolean) : [];
         var lines = [
           'Mindfulness Studio — Practice Summary',
           'Active practice: ' + activeTab + (arrivalNeed ? (' | Arrival check-in: ' + arrivalNeed) : ''),
-          'Logged sessions: ' + logs.length + ' | Gratitude entries: ' + grat.length
+          'Logged sessions: ' + logs.length + ' | Gratitude entries: ' + grat.length + (groundList.length ? (' | 5-4-3-2-1 grounding items: ' + groundList.length) : '')
         ];
+        if (groundList.length) {
+          lines.push('', 'GROUNDING CHECK-IN:');
+          groundList.forEach(function(item) { lines.push('- ' + item); });
+        }
         if (grat.length) {
           lines.push('', 'RECENT GRATITUDE:');
           grat.slice(-5).reverse().forEach(function(g) {

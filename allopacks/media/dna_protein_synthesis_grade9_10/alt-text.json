@@ -1,0 +1,74 @@
+{
+  "dna-term-double-helix": {
+    "file": "dna-term-double-helix.webp",
+    "alt": "A vertical twisted spiral of teal and blue ribbons linked across the center by colorful paired horizontal rungs.",
+    "altSource": "vision",
+    "altHash": "img-7dr-05b8df19"
+  },
+  "dna-term-nucleotide": {
+    "file": "dna-term-nucleotide.webp",
+    "alt": "A horizontal three-part molecular unit with a glowing golden sphere linked to a teal pentagon linked to a notched coral rectangle.",
+    "altSource": "vision",
+    "altHash": "img-2vj-4507aae3"
+  },
+  "dna-term-base-pairing": {
+    "file": "dna-term-base-pairing.webp",
+    "alt": "Two vertical blue bars bridged by complementary puzzle shapes: a rounded coral tab fitting an amber socket above a pointed emerald tab fitting a violet notch.",
+    "altSource": "vision",
+    "altHash": "img-32v-d33a778b"
+  },
+  "dna-term-mrna": {
+    "file": "dna-term-mrna.webp",
+    "alt": "A single wavy amber ribbon carrying color-coded vertical tabs threading outward through a pale-blue curved membrane opening.",
+    "altSource": "vision",
+    "altHash": "img-827-d92de7a7"
+  },
+  "dna-term-codon": {
+    "file": "dna-term-codon.webp",
+    "alt": "A horizontal amber bar with nine colored upright pegs where a glowing teal frame and bracket highlight the middle group of three.",
+    "altSource": "vision",
+    "altHash": "img-343-45166f1f"
+  },
+  "dna-term-ribosome": {
+    "file": "dna-term-ribosome.webp",
+    "alt": "A two-part slate-blue rounded clamp gripping a horizontal amber strand studded with colored pegs while a four-bead chain emerges out the top.",
+    "altSource": "vision",
+    "altHash": "img-5iv-e094009f"
+  },
+  "dna-term-trna": {
+    "file": "dna-term-trna.webp",
+    "alt": "A vertical teal cloverleaf-shaped molecule with three small colored prongs along its bottom loop and one purple sphere on its top stem.",
+    "altSource": "vision",
+    "altHash": "img-5jb-40356265"
+  },
+  "dna-term-protein": {
+    "file": "dna-term-protein.webp",
+    "alt": "A wavy chain of colorful spherical beads on the left connects by a gray arrow to a compact three-dimensional bundle of coiled ribbons and flat arrows on the right.",
+    "altSource": "vision",
+    "altHash": "img-9un-f7b051ea"
+  },
+  "dna-panel-central-dogma": {
+    "file": "dna-panel-central-dogma.webp",
+    "alt": "A cell cutaway shows blue DNA unzipping inside a lavender nucleus into an amber strand that passes through a nuclear pore to a slate-blue ribosome building a folding beaded chain.",
+    "altSource": "vision",
+    "altHash": "img-ox7-315e63f1"
+  },
+  "dna-panel-transcription": {
+    "file": "dna-panel-transcription.webp",
+    "alt": "A horizontal blue double helix opens inside a translucent seafoam oval enzyme while a glowing amber strand builds rightward along the lower template strand and peels downward to the left.",
+    "altSource": "vision",
+    "altHash": "img-hxf-206d771d"
+  },
+  "dna-panel-translation": {
+    "file": "dna-panel-translation.webp",
+    "alt": "An amber strand of triplet pegs threads through a two-part slate-blue ribosome where a docked teal cloverleaf adds a purple bead to a rising colorful chain while another carrier approaches from the right.",
+    "altSource": "vision",
+    "altHash": "img-eef-7259ad5a"
+  },
+  "dna-panel-mutations": {
+    "file": "dna-panel-mutations.webp",
+    "alt": "Three rows compare triplet blocks leading to four beads: top stays four smooth teal spheres; middle highlights one crimson swap changing only the second bead; bottom deletes one block shifting all downstream triplets into three spiky orange shapes.",
+    "altSource": "vision",
+    "altHash": "img-bvr-d2d1550f"
+  }
+}

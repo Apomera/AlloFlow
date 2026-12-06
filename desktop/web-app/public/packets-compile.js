@@ -91,20 +91,24 @@
     if (s.indexOf('-') > 0) s = s.split('-')[0];
     return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
   }
-  function wsBilingualPack(langCode) {
+  function wsBilingualPack(langCode, isCheckArg) {
     var code = wsNormalizeBilingualLang(langCode);
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingual || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
     var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
     var str = src && src.strings ? src.strings : null;
+    var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
+    var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
     return {
       code: code,
       name: (src && src.name) || (fb && fb.name) || code,
       nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
       dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
       directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
-      directionsText: (str && str.intro) || (fb && fb.directionsText) || ''
+      directionsText: isCheck
+        ? (checkIntro || (fb && fb.directionsText) || '')
+        : ((str && str.intro) || (fb && fb.directionsText) || '')
     };
   }
   function readSharedUdlDefaults() {
@@ -522,13 +526,15 @@
       var norm = wsNormalizeBilingualLang(c);
       if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
     });
-    var bilingualPacks = bilingualLangs.map(wsBilingualPack).filter(Boolean);
+    var resolvedMode = o.mode !== undefined ? o.mode : (state && state.mode);
+    var isCheckMode = resolvedMode === 'probe' || resolvedMode === 'check';
+    var bilingualPacks = bilingualLangs.map(function (c) { return wsBilingualPack(c, isCheckMode); }).filter(Boolean);
     return {
       fontId: fontId,
       font: wsFontEntry(fontId),
       pageSize: pageSize,
       answerKey: answerKey,
-      selfReflection: selfReflection,
+      selfReflection: isCheckMode ? false : selfReflection,
       bilingualLangs: bilingualLangs,
       bilingualPacks: bilingualPacks,
       bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
@@ -610,7 +616,7 @@
       return;
     }
 
-    var opts = getCompilePrintOpts();
+    var opts = getCompilePrintOpts({ mode: (res && res.mode) || (state && state.mode) || 'practice' });
     sheet.setAttribute('data-font', opts.fontId);
     sheet.setAttribute('data-page-size', opts.pageSize);
     sheet.setAttribute('data-self-reflection', opts.selfReflection ? 'true' : 'false');
@@ -820,12 +826,12 @@
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
     if (wsBtn) wsBtn.hidden = false;
-    if (bundleBtn) bundleBtn.hidden = !(zipLib && typeof zipLib.create === 'function');
+    if (bundleBtn) bundleBtn.hidden = !((window.AlloPacketZip || zipLib) && typeof (window.AlloPacketZip || zipLib).create === 'function');
   }
 
   function buildPrintableCompileHtml(res, insp, overrides) {
     if (!res || !insp || !insp.ok || !Array.isArray(insp.items) || !insp.items.length) return '';
-    var opts = getCompilePrintOpts(overrides);
+    var opts = getCompilePrintOpts(Object.assign({ mode: (res && res.mode) || (state && state.mode) || 'practice' }, overrides || {}));
     var titleText = state.title || insp.title || 'Offline Activity';
     var kind = res.kind;
     var items = insp.items;
@@ -837,6 +843,7 @@
       : 'line-height: 1.45;';
     var css = [
       pageRule,
+      ':root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }',
       '* { box-sizing: border-box; }',
       'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
       '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
@@ -869,7 +876,7 @@
       '.ws-passage { margin: 8px 0; padding: 8px 10px; border: 1px solid #000000; background: #ffffff; white-space: pre-wrap; color: #000000; }',
       '.ws-key { break-before: page; page-break-before: always; padding-top: 4px; }',
       '.ws-key h2 { margin: 0 0 6px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
-      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #808080; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #000000; }',
       '.ws-key-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }',
       '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
       '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }',
@@ -1054,6 +1061,7 @@
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(titleText) + '</title>\n'
       + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
@@ -1065,22 +1073,27 @@
     if (!document || typeof document.createElement !== 'function') return Promise.resolve(false);
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyScriptPromises[file];
+        if (!ok) {
+          delete lazyScriptPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = document.querySelector && document.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
           return;
         }
-        var sc = document.createElement('script');
+        sc = document.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -1113,8 +1126,8 @@
   }
 
   function buildCompileDocxOptions(overrides) {
-    var opts = getCompilePrintOpts(overrides);
     var activeMode = (builtResult && builtResult.mode) || (state && state.mode) || 'practice';
+    var opts = getCompilePrintOpts(Object.assign({ mode: activeMode }, overrides || {}));
     var isCheckMode = activeMode === 'probe' || activeMode === 'check';
     var glossObj = isCheckMode ? {} : parseGlossaryText(state && state.glossaryText);
     return {
@@ -1132,7 +1145,7 @@
 
   function buildCompileDocxPayload(res, insp, overrides) {
     if (!res || !insp || !insp.ok || !Array.isArray(insp.items) || !insp.items.length) return null;
-    var opts = getCompilePrintOpts(overrides);
+    var opts = getCompilePrintOpts(Object.assign({ mode: (res && res.mode) || (state && state.mode) || 'practice' }, overrides || {}));
     var answerKeyOn = opts.answerKey;
     var titleText = state.title || insp.title || 'Offline Activity';
     var kind = res.kind;
@@ -1300,6 +1313,10 @@
     } else if (kind === 'adventure') {
       var adv = items[0];
       var scenes = Array.isArray(adv.scenes) ? adv.scenes : [];
+      var sceneLabelById = Object.create(null);
+      scenes.forEach(function (sc, idx) {
+        if (sc && sc.id) sceneLabelById[String(sc.id)] = 'Scene ' + (idx + 1) + (sc.title ? (': ' + sc.title) : '');
+      });
       if (scenes.length) {
         sections.push({
           heading: 'Adventure & Challenge Log',
@@ -1310,12 +1327,30 @@
             if (sc.text) parts.push(sc.text);
             if (sc.puzzle && sc.puzzle.prompt) parts.push('Challenge: ' + sc.puzzle.prompt);
             if (sc.puzzle && sc.puzzle.answer) keyEntries.push('Scene ' + (idx + 1) + ' (' + (sc.title || '') + '): ' + sc.puzzle.answer);
-            var ch = (sc.puzzle && Array.isArray(sc.puzzle.choices) && sc.puzzle.choices.length)
+            var puzzleChoices = (sc.puzzle && Array.isArray(sc.puzzle.choices) && sc.puzzle.choices.length)
               ? sc.puzzle.choices.slice()
-              : (Array.isArray(sc.choices) ? sc.choices.map(function (c) { return c.label || c.text || ''; }).filter(Boolean) : undefined);
+              : [];
+            var branchChoices = Array.isArray(sc.choices)
+              ? sc.choices.map(function (c) {
+                var lbl = String((c && (c.label || c.text)) || '').trim();
+                if (!lbl) return '';
+                var dest = c && (c.to || c.next || c.nextSceneId || c.target) ? String(c.to || c.next || c.nextSceneId || c.target) : '';
+                var destLabel = dest ? (sceneLabelById[dest] || dest) : '';
+                return destLabel ? (lbl + ' \u2192 ' + destLabel) : lbl;
+              }).filter(Boolean)
+              : [];
+            var combinedChoices = [];
+            if (puzzleChoices.length && branchChoices.length) {
+              puzzleChoices.forEach(function (pc) { combinedChoices.push('Answer: ' + pc); });
+              branchChoices.forEach(function (bc) { combinedChoices.push('Path: ' + bc); });
+            } else if (puzzleChoices.length) {
+              combinedChoices = puzzleChoices;
+            } else if (branchChoices.length) {
+              combinedChoices = branchChoices;
+            }
             return {
               prompt: parts.join(' — '),
-              choices: ch && ch.length ? ch : undefined,
+              choices: combinedChoices.length ? combinedChoices : undefined,
               writeLines: 2,
             };
           }),
@@ -1323,7 +1358,9 @@
       }
     }
 
-    if (opts.selfReflection) {
+    var activeDocxMode = (res && res.mode) || (state && state.mode) || 'practice';
+    var isCheckDocx = activeDocxMode === 'probe' || activeDocxMode === 'check';
+    if (opts.selfReflection && !isCheckDocx) {
       sections.push({
         heading: 'How did this feel?',
         type: 'boxes',
@@ -1336,8 +1373,6 @@
       });
     }
 
-    var activeDocxMode = (res && res.mode) || (state && state.mode) || 'practice';
-    var isCheckDocx = activeDocxMode === 'probe' || activeDocxMode === 'check';
     var compDocxGloss = isCheckDocx ? {} : parseGlossaryText(state && state.glossaryText);
     var compDocxExamples = isCheckDocx ? [] : collectCompileWorkedExamples(res, insp);
     return {
@@ -1395,7 +1430,7 @@
       }
       announce('This browser could not save the Word file.');
       return false;
-    }, function () {
+    }).catch(function () {
       announce('Could not create the Word handout.');
       return false;
     }).then(function (ok) {
@@ -1410,24 +1445,44 @@
       announce('Compile an activity first to download a classroom bundle.');
       return Promise.resolve(false);
     }
-    if (!zipLib || typeof zipLib.create !== 'function') {
-      announce('The zip helper did not load. Load the page again.');
-      return Promise.resolve(false);
-    }
     var btn = $('download-bundle');
     if (btn) btn.disabled = true;
     announce('Preparing classroom bundle (.zip)...');
     var finishBundle = function (docxEntry) {
+      var activeZip = window.AlloPacketZip || zipLib;
+      if (!activeZip || typeof activeZip.create !== 'function') {
+        announce('The zip helper did not load. Load the page again.');
+        return false;
+      }
       try {
-        var zip = zipLib.create();
+        var zip = activeZip.create();
         var enc = new TextEncoder();
         var studentHtml = buildPrintableCompileHtml(builtResult, lastInspected, { answerKey: false });
         var teacherHtml = buildPrintableCompileHtml(builtResult, lastInspected, { answerKey: true });
+        var cOpts = getCompilePrintOpts();
+        var bundleFiles = [
+          { name: '01-Interactive-Packet.html', role: 'Student digital', note: 'Offline compiled student packet (open in any browser)' },
+          { name: '02-Worksheet-Student.html', role: 'Student paper', note: 'Printable student worksheet (no answer key)' },
+          { name: '03-Worksheet-With-Key.html', role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' },
+        ];
         zip.add('01-Interactive-Packet.html', enc.encode(builtResult.html));
         zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
         zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
+          bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word handout (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+          zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+            title: state.title || 'Compiled Activity Packet',
+            maker: 'AlloFlow Activity Compiler',
+            mode: state.mode || 'practice',
+            fontFamily: cOpts && cOpts.font ? cOpts.font.docx : '',
+            pageSize: cOpts ? cOpts.pageSize : 'letter',
+            homeLanguages: state && state.homeLanguages,
+            stationMode: !!(state && state.stationMode),
+            files: bundleFiles,
+          })));
         }
         var parts = zip.finish();
         var zname = fileStem(state.title, '') + '-classroom-bundle.zip';
@@ -1445,7 +1500,7 @@
       var docxOpts = Object.assign(buildCompileDocxOptions(), { filename: '04-Worksheet-Editable.docx' });
       var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
       return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
-    }, function () {
+    }).catch(function () {
       return finishBundle(null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
@@ -2161,11 +2216,22 @@
       }
     }
     if ($('batch-make')) $('batch-make').addEventListener('click', function () {
-      if (!builtResult || batchNames.length < 2 || !zipLib || typeof zipLib.create !== 'function') return;
+      var activeBatchZip = window.AlloPacketZip || zipLib;
+      if (!builtResult || batchNames.length < 2 || !activeBatchZip || typeof activeBatchZip.create !== 'function') return;
       try {
-        var zip = zipLib.create();
-        batchNames.forEach(function (name) {
-          zip.add(fileStem(state.title, name) + '.html', compiler.withCodeName(builtResult.html, name));
+        var zip = activeBatchZip.create();
+        var usedNames = Object.create(null);
+        var baseOnly = fileStem(state.title, '');
+        batchNames.forEach(function (name, idx) {
+          var stem = fileStem(state.title, name);
+          if (stem === baseOnly) stem = baseOnly + '__student-' + (idx + 1);
+          var candidate = stem;
+          var n = 2;
+          while (usedNames[candidate.toLowerCase()]) {
+            candidate = stem + '-' + (n++);
+          }
+          usedNames[candidate.toLowerCase()] = true;
+          zip.add(candidate + '.html', compiler.withCodeName(builtResult.html, name));
         });
         var parts = zip.finish();
         triggerDownload(fileStem(state.title, '') + '__packets.zip', new Blob(parts, { type: 'application/zip' }), 'application/zip');

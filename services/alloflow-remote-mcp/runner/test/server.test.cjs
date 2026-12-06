@@ -1015,3 +1015,48 @@ test('withholds output when the active-content scan was unavailable', async (t) 
   assert.equal(result.json.error.retryable, false);
   assert.equal(runner.storageCalls.filter((entry) => entry.method === 'PUT').length, 0);
 });
+
+test('delivers accessible HTML + report while withholding tagged PDF on review-required runs when accessibleHtmlUrl is provided', async (t) => {
+  const sampleHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Syllabus</title></head><body><main><h1>Course Syllabus</h1><p>Accessible review HTML.</p></main></body></html>';
+  const runner = await startTestRunner(t, {
+    createDriver: () => ({
+      async remediate() {
+        return {
+          ...verifiedQuality({ verdict: { level: 'review' }, verificationState: 'review-required' }),
+          html: sampleHtml,
+          taggedPdfB64: OUTPUT_PDF.toString('base64'),
+        };
+      },
+      async cancelActiveRun() { return false; },
+      async close() {},
+    }),
+  });
+  const req = runRequest('job-review-html-delivery');
+  req.output.accessibleHtmlUrl = 'http://r2.internal/output/accessible.html';
+  const result = await call(runner.baseUrl, '/v1/run', {
+    method: 'POST',
+    body: req,
+  });
+
+  assert.equal(result.response.status, 200);
+  assert.equal(result.json.status, 'succeeded');
+  assert.equal(result.json.summary.distributionLevel, 'review');
+  assert.equal(result.json.summary.verificationState, 'review-required');
+  assert.equal(result.json.summary.taggedPdfDelivery, 'review-required');
+  assert.deepEqual(
+    result.json.artifacts.map((a) => a.kind),
+    ['accessible_html', 'report'],
+  );
+  const puts = runner.storageCalls.filter((entry) => entry.method === 'PUT');
+  assert.equal(puts.length, 2);
+  assert.equal(puts.some((entry) => entry.url.includes('tagged.pdf')), false);
+  const htmlPut = runner.uploaded.get('http://r2.internal/output/accessible.html');
+  assert.ok(htmlPut);
+  assert.equal(htmlPut.body.toString('utf8'), sampleHtml);
+  const reportPut = runner.uploaded.get('http://r2.internal/output/report.json');
+  assert.ok(reportPut);
+  const report = JSON.parse(reportPut.body.toString('utf8'));
+  assert.equal(report.artifact.kind, 'accessible_html');
+  assert.equal(report.pdfUaValidation.status, 'not_run');
+  assert.equal(report.pdfUaValidation.reason, 'tagged_pdf_withheld_for_review');
+});

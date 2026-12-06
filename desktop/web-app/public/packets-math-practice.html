@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Make math fact practice</title>
@@ -330,8 +330,10 @@
             <label for="f-ws-font">Print font</label>
             <select id="f-ws-font">
               <option value="arial" selected>Arial (Standard)</option>
-              <option value="lexend">Lexend / Atkinson (Easy-read)</option>
+              <option value="lexend">Lexend</option>
+              <option value="atkinson">Atkinson Hyperlegible</option>
               <option value="opendyslexic">OpenDyslexic / Comic Sans</option>
+              <option value="andika">Andika (SIL)</option>
             </select>
           </div>
           <div class="starter-row">

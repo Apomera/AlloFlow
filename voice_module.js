@@ -528,11 +528,21 @@
         }
       };
 
+      r.onstart = function () {
+        if (myGen !== recGen) return;
+        consecutiveNetErrors = 0;
+      };
+
       r.onerror = function (e) {
         if (myGen !== recGen) return;
         // These cannot recover by retrying; restartOnEnd would loop on them.
         var code = e && e.error;
-        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'language-not-supported') intentionallyStopped = true;
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'language-not-supported' || code === 'audio-capture') {
+          intentionallyStopped = true;
+        } else if (code === 'network') {
+          consecutiveNetErrors += 1;
+          if (consecutiveNetErrors >= 3) intentionallyStopped = true;
+        }
         if (typeof opts.onError === 'function') opts.onError(e);
         else console.warn('[Voice] speech recognition error:', _voiceErrorSummary(e));
         active = false;
@@ -544,15 +554,15 @@
         if (typeof opts.onEnd === 'function') opts.onEnd();
         if (settings.restartOnEnd && !intentionallyStopped) {
           // Defer one tick so the browser releases mic before re-acquire.
-          // The intentionallyStopped guard prevents user-initiated stops
-          // from auto-restarting (the caller asked to stop; respect it).
+          // Back off exponentially after network errors to avoid tight spin loops.
+          var restartDelay = consecutiveNetErrors > 0 ? Math.min(2000, 350 * Math.pow(2, consecutiveNetErrors - 1)) : 50;
           if (restartTimer) clearTimeout(restartTimer);
           restartTimer = setTimeout(function () {
             restartTimer = null;
             if (!active && !intentionallyStopped && myGen === recGen) {
               try { startInternal(); } catch (err) { /* ignore */ }
             }
-          }, 50);
+          }, restartDelay);
         }
       };
 
@@ -567,6 +577,7 @@
     // flag, not an intent flag. (Caught during the Phase 3v.M
     // story_forge migration.)
     var intentionallyStopped = false;
+    var consecutiveNetErrors = 0;
     var recGen = 0;
     var restartTimer = null;
 
@@ -589,6 +600,7 @@
 
     function stopInternal() {
       intentionallyStopped = true;
+      consecutiveNetErrors = 0;
       if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
       if (rec) {
         try { rec.stop(); } catch (err) { /* ignore */ }
@@ -1904,7 +1916,7 @@
     // Single-letter Test Prep answers can be only 120-200 ms. Keeping this at
     // 250 ms made local/cloud engines miss commands Browser Speech accepted.
     var minSpeechMs = finiteOpt(opts.minSpeechMs, 80, 120);
-    var silenceMs = finiteOpt(opts.silenceMs, 250, 700);
+    var silenceMs = Math.min(4000, finiteOpt(opts.silenceMs, 250, 700));
     var maxMs = finiteOpt(opts.maxMs, 2000, 10000);
     var preRollMs = finiteOpt(opts.preRollMs, 0, 240);
     var buffers = [], bufferedSamples = 0, speechSamples = 0, silentSamples = 0;
@@ -1957,7 +1969,18 @@
       reset();
       return { segment: segment, speaking: false, speechStarted: false, speechEnded: true };
     }
-    return { push: push, reset: reset, flush: flush, isSpeaking: function () { return speaking; } };
+    return {
+      push: push,
+      reset: reset,
+      flush: flush,
+      isSpeaking: function () { return speaking; },
+      setSilenceMs: function (nextMs) {
+        var n = nextMs == null ? NaN : Number(nextMs);
+        if (isFinite(n)) silenceMs = Math.max(250, Math.min(4000, n));
+        return silenceMs;
+      },
+      getSilenceMs: function () { return silenceMs; }
+    };
   }
 
   // Whisper invents stock phrases on near-silence ("Thank you.", "Thanks for
@@ -2279,6 +2302,10 @@
     var errorStreak = 0;
     var diagnosticsSessionRecorded = false;
     var pcmOutputTransition = Promise.resolve();
+    var configuredLang = opts.lang;
+    var configuredSilenceMs = (opts.silenceMs != null && isFinite(Number(opts.silenceMs)))
+      ? Math.max(400, Math.min(4000, Number(opts.silenceMs)))
+      : 700;
 
     function status(nextState, detail) {
       detail = detail || {};
@@ -2548,7 +2575,7 @@
           processorNode = audioContext.createScriptProcessor(4096, 1, 1);
           silentGain = audioContext.createGain();
           silentGain.gain.value = 0;
-          vad = createHandsFreeVad({ sampleRate: inputSampleRate, maxMs: opts.maxSegmentMs });
+          vad = createHandsFreeVad({ sampleRate: inputSampleRate, maxMs: opts.maxSegmentMs, silenceMs: configuredSilenceMs });
           processorNode.onaudioprocess = function (event) {
             if (boundOpenSerial !== pcmOpenSerial) return;
             if (!active || paused || outputSuspended || generation !== myGeneration || !vad) {
@@ -2611,6 +2638,10 @@
           if (!active || paused || outputSuspended || generation !== myGeneration) return;
           if (!isFinal) {
             if (typeof opts.onSpeechStart === 'function') { try { opts.onSpeechStart(); } catch (_) {} }
+            var interim = _cleanDictationTranscript(transcript);
+            if (interim && typeof opts.onInterimTranscript === 'function') {
+              try { opts.onInterimTranscript(interim, recognitionMetadata(metadata)); } catch (_) {}
+            }
             return;
           }
           if (typeof opts.onSpeechEnd === 'function') { try { opts.onSpeechEnd(); } catch (_) {} }
@@ -2626,16 +2657,22 @@
           }
           if (code === 'aborted') return;
           errorStreak += 1;
-          var fatal = code === 'not-allowed' || code === 'service-not-allowed' || errorStreak >= 3;
+          var fatal = code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || errorStreak >= 3;
           emitError(error, { fatal: fatal, phase: 'listening', engine: engineMeta.engine });
           if (fatal) {
             active = false;
             generation += 1;
             cleanupCapture();
+            var fatalMessage = code === 'not-allowed' || code === 'service-not-allowed'
+              ? translateVoiceText('voice.microphone_permission_denied', 'Microphone permission was not granted.')
+              : code === 'audio-capture'
+                ? translateVoiceText('voice.microphone_not_detected', 'No microphone was detected. Check your microphone or headset connection, then try Voice Access again.')
+                : code === 'network'
+                  ? translateVoiceText('voice.network_error', 'Browser speech lost its connection. Check your internet connection or switch Voice Input to On-device Whisper.')
+                  : translateVoiceText('voice.engine_repeated_errors', '{engine} stopped after repeated errors.', { engine: engineMeta.engineLabel });
             setState('error', {
               reason: code,
-              message: code === 'not-allowed' || code === 'service-not-allowed'
-                ? translateVoiceText('voice.microphone_permission_denied', 'Microphone permission was not granted.') : translateVoiceText('voice.engine_repeated_errors', '{engine} stopped after repeated errors.', { engine: engineMeta.engineLabel }),
+              message: fatalMessage,
               error: error
             });
             if (typeof opts.onEnd === 'function') {
@@ -2661,7 +2698,7 @@
     function start() {
       if (active) return true;
       engineChoice = resolveHandsFreeEngine({
-        engine: opts.engine, tier: opts.tier, lang: opts.lang, callGeminiAudio: opts.callGeminiAudio
+        engine: opts.engine, tier: opts.tier, lang: configuredLang, callGeminiAudio: opts.callGeminiAudio
       });
       if (!engineChoice.supported) return failStart(new Error(engineChoice.reason || 'Voice input unavailable.'), engineChoice.reason);
       // Publish the selected engine from the very first `starting` event. The
@@ -2763,6 +2800,28 @@
       resume: resume,
       suspendForOutput: suspendForOutput,
       resumeAfterOutput: resumeAfterOutput,
+      setLang: function (nextLang) {
+        var cleaned = String(nextLang || '').trim();
+        if (!cleaned || cleaned === configuredLang) return false;
+        configuredLang = cleaned;
+        if (engineChoice) engineChoice.lang = cleaned;
+        if (active && !paused && !outputSuspended && engineChoice && (engineChoice.resolved === 'webspeech' || engineChoice.resolved === 'desktop-whisper')) {
+          try {
+            closeWebCapture();
+            startWeb(generation);
+          } catch (_) {}
+        }
+        return true;
+      },
+      setSilenceMs: function (nextMs) {
+        var n = nextMs == null ? NaN : Number(nextMs);
+        if (!isFinite(n)) return configuredSilenceMs;
+        configuredSilenceMs = Math.max(400, Math.min(4000, n));
+        if (vad && typeof vad.setSilenceMs === 'function') vad.setSilenceMs(configuredSilenceMs);
+        return configuredSilenceMs;
+      },
+      getLang: function () { return (engineChoice && engineChoice.lang) || configuredLang || ''; },
+      getSilenceMs: function () { return configuredSilenceMs; },
       isActive: function () { return active; },
       isPaused: function () { return paused; },
       getState: function () { return state; },

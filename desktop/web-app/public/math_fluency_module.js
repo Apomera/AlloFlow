@@ -1983,18 +1983,23 @@
         if (!panelCss && String(style.textContent || '').indexOf('.mf-teacher-report{') >= 0) panelCss = style.textContent;
       });
       var title = tt('math_fluency.teacher_report_center', 'Teacher Report Center');
-      var html = '<!DOCTYPE html><html lang="' + esc(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8">'
-        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
+      var mfDocLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+      var mfDocDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir) || (/^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(mfDocLang) ? 'rtl' : 'ltr');
+      var html = '<!DOCTYPE html><html lang="' + esc(mfDocLang) + '" dir="' + mfDocDir + '"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
+        + '<meta name="referrer" content="no-referrer">'
         + '<title>' + esc(title) + '</title><style>'
+        + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}'
         + 'body{margin:0;padding:24px;color:#111;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}'
         + '.mf-print-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font:14px system-ui,sans-serif;color:#374151}'
         + '.mf-print-bar button{font:600 15px system-ui,sans-serif;padding:10px 18px;border:0;border-radius:8px;background:#1e40af;color:#fff;cursor:pointer}'
         + '.mf-print-chip{display:inline-block;margin:2px;padding:3px 7px;border:1px solid #bfdbfe;border-radius:7px;font-size:10px}'
         + panelCss.replace(/<\/style/gi, '')
         + '@media print{.mf-print-bar{display:none!important}body{padding:0}}'
-        + '</style></head><body><div class="mf-print-bar"><button type="button" id="mf-print-now">' + esc(tt('math_fluency.print', 'Print')) + '</button><span>'
-        + esc(tt('math_fluency.print_window_hint', 'If the print dialog does not open, press Ctrl+P (Cmd+P on a Mac).')) + '</span></div>'
-        + clone.outerHTML + '</body></html>';
+        + '</style></head><body><nav class="mf-print-bar" aria-label="Print controls"><button type="button" id="mf-print-now">' + esc(tt('math_fluency.print', 'Print')) + '</button><span>'
+        + esc(tt('math_fluency.print_window_hint', 'If the print dialog does not open, press Ctrl+P (Cmd+P on a Mac).')) + '</span></nav><main>'
+        + clone.outerHTML + '</main></body></html>';
       var win = null;
       try { win = window.open('', '_blank'); if (win) { try { win.opener = null; } catch (_) {} } } catch (_) { win = null; }
       if (win) {
@@ -2015,6 +2020,19 @@
       try { window.print(); } catch (_) {}
       window.removeEventListener('beforeprint', onBefore);
       if (fired) return true;
+      try {
+        var dlBlob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var dlUrl = URL.createObjectURL(dlBlob);
+        var dlA = document.createElement('a');
+        dlA.href = dlUrl;
+        dlA.download = 'CONFIDENTIAL-math-fluency-teacher-report.html';
+        document.body.appendChild(dlA);
+        dlA.click();
+        document.body.removeChild(dlA);
+        setTimeout(function () { try { URL.revokeObjectURL(dlUrl); } catch (_) {} }, 1500);
+        addToast(tt('math_fluency.print_fallback_downloaded', 'Printing was blocked — downloaded a printable HTML report instead. Open it and press Ctrl+P.'), 'info');
+        return true;
+      } catch (_) {}
       addToast(tt('math_fluency.print_blocked', 'Printing is blocked here. Allow pop-ups for this page, then press Print again.'), 'error');
       return false;
     }
@@ -6284,22 +6302,26 @@
           ? '<p class="meta">Congruent items: ' + congCount + ' | Incongruent items: ' + incongCount + ' | Watch accuracy and latency spikes on incongruent rows.</p>'
           : '';
 
+        var ranLang = String((opts && (opts.lang || opts.language)) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en';
+        var ranDir = (opts && opts.dir === 'rtl') || (/^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(ranLang)) ? 'rtl' : 'ltr';
         return [
           '<!doctype html>',
-          '<html lang="en">',
+          '<html lang="' + escPrint(ranLang) + '" dir="' + ranDir + '">',
           '<head>',
           '<meta charset="utf-8">',
-          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">',
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">',
+          '<meta name="referrer" content="no-referrer">',
           '<meta name="viewport" content="width=device-width,initial-scale=1">',
           '<title>' + escPrint(title) + '</title>',
           '<style>',
-          'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:24px;max-width:960px}',
+          ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}',
+          'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;margin:24px;max-width:960px}',
           'h1{font-size:22px;margin:0 0 6px}',
           '.hdr{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px}',
-          '.rule{background:#f1f5f9;border-left:4px solid #312e81;padding:8px 12px;margin:0 0 14px;font-size:14px}',
+          '.rule{background:#f1f5f9;border-inline-start:4px solid #312e81;padding:8px 12px;margin:0 0 14px;font-size:14px}',
           'table.grid{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:18px}',
           'td.cell{border:2px solid #334155;height:74px;vertical-align:middle;text-align:center;position:relative;padding:4px}',
-          '.idx{position:absolute;top:2px;left:4px;font-size:10px;color:#64748b}',
+          '.idx{position:absolute;top:2px;left:4px;font-size:10px;color:#475569}',
           '.sym{font-size:24px;font-weight:800;line-height:1.1}',
           '.key{border-top:2px dashed #475569;padding-top:12px;margin-top:16px}',
           '.key h2{font-size:15px;margin:0 0 6px}',
@@ -6311,6 +6333,7 @@
           '</style>',
           '</head>',
           '<body>',
+          '<main>',
           '<h1>' + escPrint(title) + '</h1>',
           '<div class="hdr"><span>Student: __________________________</span><span>Date: ____________</span><span>Seconds used (max 60 s): ________</span></div>',
           '<p class="rule"><strong>Directions:</strong> Name across each row from left to right as accurately and smoothly as you can. Rule: ' + escPrint(mode.description) + '</p>',
@@ -6322,6 +6345,7 @@
           '<div class="partner-check"><span>Row 1 (1-8): [ ]</span><span>Row 2 (9-16): [ ]</span><span>Row 3 (17-24): [ ]</span><span>Row 4 (25-32): [ ]</span><span>Row 5 (33-40): [ ]</span><span>Self-corrections: ______</span></div>',
           '<div class="scores"><span>Total Named (0-40): ______</span><span>Errors: ______</span><span>Items Correct per 60 s: ______</span></div>',
           '</section>',
+          '</main>',
           '</body>',
           '</html>',
         ].join('\n');
@@ -6358,23 +6382,27 @@
           var picInfo = pic ? ('Yes' + (it.pictureCredit ? ' (' + escPrint(it.pictureCredit) + ')' : '')) : 'None';
           return '<tr><td>' + (idx + 1) + '</td><td><strong>' + escPrint(it.display) + '</strong></td><td>' + escPrint(it.answer) + '</td><td>' + picInfo + '</td></tr>';
         }).join('\n');
+        var fcLang = String((opts && (opts.lang || opts.language)) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en';
+        var fcDir = (opts && opts.dir === 'rtl') || (/^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(fcLang)) ? 'rtl' : 'ltr';
         return [
           '<!doctype html>',
-          '<html lang="en">',
+          '<html lang="' + escPrint(fcLang) + '" dir="' + fcDir + '">',
           '<head>',
           '<meta charset="utf-8">',
-          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">',
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">',
+          '<meta name="referrer" content="no-referrer">',
           '<meta name="viewport" content="width=device-width,initial-scale=1">',
           '<title>' + escPrint(title) + ' — Cut-and-Fold Flashcards</title>',
           '<style>',
-          'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:980px}',
+          ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}',
+          'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;margin:20px;max-width:980px}',
           'h1{font-size:20px;margin:0 0 6px}',
           'h2{font-size:15px;margin:0 0 8px;color:#1e293b}',
           '.directions{font-size:13px;color:#334155;margin:0 0 14px}',
           '.sr-fc-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid #0f172a;margin-bottom:12px;page-break-inside:avoid;break-inside:avoid}',
           '.sr-fc-front,.sr-fc-back{padding:14px;min-height:118px;box-sizing:border-box}',
           '.sr-fc-front{border-right:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
-          '.side-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:6px}',
+          '.side-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:6px}',
           '.front-prompt{font-size:28px;font-weight:800;line-height:1.15}',
           '.back-row{display:flex;gap:12px;align-items:center}',
           '.fc-pic{width:64px;height:64px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;background:#fff;flex-shrink:0}',
@@ -6389,14 +6417,16 @@
           '</style>',
           '</head>',
           '<body>',
+          '<main>',
           '<h1>' + escPrint(title) + ' — Cut-and-Fold Symbol Flashcards</h1>',
           '<p class="directions">Cut across each card row, fold along the vertical dashed line, and tape or glue front to back.</p>',
           cardRows,
           '<section class="teacher-key">',
           '<h2>Teacher Flashcard Summary &amp; Attribution Key</h2>',
-          '<table class="key-table"><thead><tr><th>#</th><th>Prompt</th><th>Answer</th><th>Picture</th></tr></thead><tbody>' + keyRows + '</tbody></table>',
+          '<table class="key-table"><thead><tr><th scope="col">#</th><th scope="col">Prompt</th><th scope="col">Answer</th><th scope="col">Picture</th></tr></thead><tbody>' + keyRows + '</tbody></table>',
           '<p class="attr-note">Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0 unless a custom credit is shown above.</p>',
           '</section>',
+          '</main>',
           '</body>',
           '</html>',
         ].join('\n');
@@ -6444,16 +6474,20 @@
           var picInfo = pic ? ('Yes' + (it.pictureCredit ? ' (' + escPrint(cleanBangText(it.pictureCredit)) + ')' : '')) : 'None';
           return '<tr><td>' + (idx + 1) + '</td><td><strong>' + escPrint(cleanBangText(it.display)) + '</strong></td><td>' + escPrint(cleanBangText(it.answer)) + '</td><td>' + picInfo + '</td></tr>';
         }).join('\n');
+        var cccLang = String((opts && (opts.lang || opts.language)) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en';
+        var cccDir = (opts && opts.dir === 'rtl') || (/^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(cccLang)) ? 'rtl' : 'ltr';
         return [
           '<!doctype html>',
-          '<html lang="en">',
+          '<html lang="' + escPrint(cccLang) + '" dir="' + cccDir + '">',
           '<head>',
           '<meta charset="utf-8">',
-          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">',
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">',
+          '<meta name="referrer" content="no-referrer">',
           '<meta name="viewport" content="width=device-width,initial-scale=1">',
           '<title>' + escPrint(title) + ' — Cover, Copy, Compare Sheet</title>',
           '<style>',
-          'body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;max-width:980px}',
+          ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}',
+          'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#0f172a;margin:20px;max-width:980px}',
           'h1{font-size:20px;margin:0 0 6px}',
           'h2{font-size:15px;margin:0 0 8px;color:#1e293b}',
           '.hdr{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px}',
@@ -6476,15 +6510,17 @@
           '</style>',
           '</head>',
           '<body>',
+          '<main>',
           '<h1>' + escPrint(title) + ' — Cover, Copy, Compare Sheet</h1>',
           '<div class="hdr"><span>Student: __________________________</span><span>Date: ____________</span></div>',
           '<p class="directions">1) Look at and say the item aloud. 2) Fold or cover the left column and write from memory in column 2. 3) Uncover to check, then write once more in column 3. ' + escPrint(cleanBangText(mode.description)) + '</p>',
-          '<table class="ccc-table" aria-label="Cover, Copy, Compare practice sheet"><thead><tr><th class="ccc-num">#</th><th class="col-study">1. Look &amp; Say (Fold to Cover)</th><th>2. Cover &amp; Write</th><th>3. Check &amp; Write Again</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>',
+          '<table class="ccc-table" aria-label="Cover, Copy, Compare practice sheet"><thead><tr><th scope="col" class="ccc-num">#</th><th scope="col" class="col-study">1. Look &amp; Say (Fold to Cover)</th><th scope="col">2. Cover &amp; Write</th><th scope="col">3. Check &amp; Write Again</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>',
           '<section class="teacher-key">',
           '<h2>Teacher Cover, Copy, Compare Summary &amp; Attribution Key</h2>',
-          '<table class="key-table"><thead><tr><th>#</th><th>Prompt</th><th>Answer</th><th>Picture</th></tr></thead><tbody>' + keyRows + '</tbody></table>',
+          '<table class="key-table"><thead><tr><th scope="col">#</th><th scope="col">Prompt</th><th scope="col">Answer</th><th scope="col">Picture</th></tr></thead><tbody>' + keyRows + '</tbody></table>',
           '<p class="attr-note">Built-in picture artwork may use Mulberry Symbols or OpenMoji under CC BY-SA 4.0 unless a custom credit is shown above.</p>',
           '</section>',
+          '</main>',
           '</body>',
           '</html>',
         ].join('\n');

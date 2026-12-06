@@ -505,8 +505,38 @@ const createGeminiAPI = (deps) => {
     // of the viewport so the user can SEE that the pipeline isn't broken,
     // it's just out of API quota for the day. Uses window state + a custom
     // event so the React app (or any host) can hook in too.
+    const _ensureQuotaBannerA11yCss = () => {
+      if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+      if (document.getElementById('allo-quota-banner-a11y-css')) return;
+      const st = document.createElement('style');
+      st.id = 'allo-quota-banner-a11y-css';
+      const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+      const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+      const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+      st.textContent = [
+        '#alloflow-quota-banner button { touch-action: manipulation; }',
+        '#alloflow-quota-banner button:focus-visible { outline: 3px solid #ffffff !important; outline-offset: 2px !important; }',
+        '@media (prefers-reduced-motion: reduce) { #alloflow-quota-banner, #alloflow-quota-banner * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
+        '@media (forced-colors: active) { #alloflow-quota-banner { background: Canvas !important; color: CanvasText !important; border-bottom: 2px solid CanvasText !important; } #alloflow-quota-banner button { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } #alloflow-quota-banner button:focus-visible { outline: 3px solid Highlight !important; } }',
+        '@media screen {',
+        `${RT} #alloflow-quota-banner { background: #7c1d1d !important; color: #ffffff !important; border-bottom: 2px solid #991b1b !important; }`,
+        `${RT} #alloflow-quota-banner span, ${RT} #alloflow-quota-banner button { color: #ffffff !important; }`,
+        `${RT} #alloflow-quota-banner button { background: #450a0a !important; border: 1px solid #fecaca !important; }`,
+        DARK.map((p) => `${p} #alloflow-quota-banner`).join(', ') + ' { background: #7f1d1d !important; color: #ffffff !important; border-bottom: 2px solid #fca5a5 !important; color-scheme: dark; }',
+        DARK.map((p) => `${p} #alloflow-quota-banner span, ${p} #alloflow-quota-banner button`).join(', ') + ' { color: #ffffff !important; }',
+        DARK.map((p) => `${p} #alloflow-quota-banner button`).join(', ') + ' { background: #450a0a !important; border: 1px solid #fca5a5 !important; }',
+        HC.map((p) => `${p} #alloflow-quota-banner`).join(', ') + ' { background: #000000 !important; color: #ffffff !important; border-bottom: 3px solid #ffff00 !important; color-scheme: dark; }',
+        HC.map((p) => `${p} #alloflow-quota-banner span`).join(', ') + ' { color: #ffffff !important; }',
+        HC.map((p) => `${p} #alloflow-quota-banner button`).join(', ') + ' { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+        HC.map((p) => `${p} #alloflow-quota-banner button:focus-visible`).join(', ') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+        '}',
+      ].join('\n');
+      document.head.appendChild(st);
+    };
+
     const _showQuotaBanner = (classification) => {
       if (typeof window === 'undefined' || typeof document === 'undefined') return;
+      _ensureQuotaBannerA11yCss();
       // Auth debounce: count consecutive auth failures; stay quiet (no banner) until we've seen
       // several. quota/config fire immediately (those are real, actionable signals).
       if (classification.kind === 'auth') {
@@ -1560,6 +1590,34 @@ const _abortError = () => { const error = new Error('AI request cancelled.'); er
 // monolith's _upgradeGeminiAPI() so the shim-bridge `let` bindings pick up the
 // real implementations. Mirrors the AlloData / UtilsPure registration pattern.
 if (typeof window !== 'undefined') {
+    if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById('allo-quota-banner-a11y-css')) {
+        try {
+            const st = document.createElement('style');
+            st.id = 'allo-quota-banner-a11y-css';
+            const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+            const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+            const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+            st.textContent = [
+                '#alloflow-quota-banner button { touch-action: manipulation; }',
+                '#alloflow-quota-banner button:focus-visible { outline: 3px solid #ffffff !important; outline-offset: 2px !important; }',
+                '@media (prefers-reduced-motion: reduce) { #alloflow-quota-banner, #alloflow-quota-banner * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
+                '@media (forced-colors: active) { #alloflow-quota-banner { background: Canvas !important; color: CanvasText !important; border-bottom: 2px solid CanvasText !important; } #alloflow-quota-banner button { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } #alloflow-quota-banner button:focus-visible { outline: 3px solid Highlight !important; } }',
+                '@media screen {',
+                `${RT} #alloflow-quota-banner { background: #7c1d1d !important; color: #ffffff !important; border-bottom: 2px solid #991b1b !important; }`,
+                `${RT} #alloflow-quota-banner span, ${RT} #alloflow-quota-banner button { color: #ffffff !important; }`,
+                `${RT} #alloflow-quota-banner button { background: #450a0a !important; border: 1px solid #fecaca !important; }`,
+                DARK.map((p) => `${p} #alloflow-quota-banner`).join(', ') + ' { background: #7f1d1d !important; color: #ffffff !important; border-bottom: 2px solid #fca5a5 !important; color-scheme: dark; }',
+                DARK.map((p) => `${p} #alloflow-quota-banner span, ${p} #alloflow-quota-banner button`).join(', ') + ' { color: #ffffff !important; }',
+                DARK.map((p) => `${p} #alloflow-quota-banner button`).join(', ') + ' { background: #450a0a !important; border: 1px solid #fca5a5 !important; }',
+                HC.map((p) => `${p} #alloflow-quota-banner`).join(', ') + ' { background: #000000 !important; color: #ffffff !important; border-bottom: 3px solid #ffff00 !important; color-scheme: dark; }',
+                HC.map((p) => `${p} #alloflow-quota-banner span`).join(', ') + ' { color: #ffffff !important; }',
+                HC.map((p) => `${p} #alloflow-quota-banner button`).join(', ') + ' { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+                HC.map((p) => `${p} #alloflow-quota-banner button:focus-visible`).join(', ') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+                '}',
+            ].join('\n');
+            document.head.appendChild(st);
+        } catch (_) {}
+    }
     window.AlloModules = window.AlloModules || {};
     window.AlloModules.createGeminiAPI = createGeminiAPI;
     window.AlloModules.GeminiAPI = true;

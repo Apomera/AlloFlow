@@ -114,6 +114,7 @@ const recordAdventureConsequence = (previous, next, data, mode) => {
         chanceMode: !!mode.chanceMode,
         ...(mode.chanceMode && roll && Number.isFinite(roll.d20) ? { chanceRoll: Math.max(1, Math.min(20, roll.d20)) } : {}),
         ...(data.rubricEvaluation && typeof data.rubricEvaluation === 'object' ? { rubricEvaluation: data.rubricEvaluation } : {}),
+        ...(data.needsTeacherReview === true ? { needsTeacherReview: true, rubricFallbackReason: text(data.rubricFallbackReason, 60) || 'missing_rubric_scores' } : {}),
         ...(data.choiceEvaluation && typeof data.choiceEvaluation === 'object' ? { choiceEvaluation: data.choiceEvaluation } : {}),
         ...(data.writingTask && typeof data.writingTask === 'object' ? { writingTask: data.writingTask } : {}),
         ...(Array.isArray(data.drafts) && data.drafts.length ? { drafts: data.drafts } : {}),
@@ -126,6 +127,7 @@ const recordAdventureConsequence = (previous, next, data, mode) => {
             ...history[index],
             consequence,
             ...(data.rubricEvaluation && typeof data.rubricEvaluation === 'object' ? { rubricEvaluation: data.rubricEvaluation } : {}),
+            ...(data.needsTeacherReview === true ? { needsTeacherReview: true } : {}),
             ...(data.choiceEvaluation && typeof data.choiceEvaluation === 'object' ? { choiceEvaluation: data.choiceEvaluation } : {}),
             ...(Array.isArray(data.drafts) && data.drafts.length ? { drafts: data.drafts } : {})
         };

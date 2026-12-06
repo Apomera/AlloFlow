@@ -1,0 +1,74 @@
+{
+  "kss-term-community": {
+    "file": "kss-term-community.webp",
+    "alt": "A circular neighborhood vignette showing colorful cozy houses around a leafy park tree where diverse waving neighbors of all ages gather on a sunny sidewalk.",
+    "altSource": "vision",
+    "altHash": "img-w47-ace01fc1"
+  },
+  "kss-term-helper": {
+    "file": "kss-term-helper.webp",
+    "alt": "A smiling adult in a bright neon-yellow reflective vest holding a blank red octagonal paddle guides two cheerful children with backpacks across a striped crosswalk.",
+    "altSource": "vision",
+    "altHash": "img-hh3-0ddca690"
+  },
+  "kss-term-firefighter": {
+    "file": "kss-term-firefighter.webp",
+    "alt": "A smiling woman in a yellow protective helmet and reflective navy-and-yellow safety coat stands beside a bright red street hydrant and coiled red hose.",
+    "altSource": "vision",
+    "altHash": "img-gnb-f2f625e5"
+  },
+  "kss-term-librarian": {
+    "file": "kss-term-librarian.webp",
+    "alt": "A warm smiling woman in round glasses and a teal cardigan holds a neat stack of colorful blank picture books beside a wooden bookshelf.",
+    "altSource": "vision",
+    "altHash": "img-khz-fb492356"
+  },
+  "kss-term-nurse": {
+    "file": "kss-term-nurse.webp",
+    "alt": "A smiling caregiver in sky-blue scrubs with a stethoscope around their neck holds up a colorful patterned adhesive bandage and a blank wooden clipboard.",
+    "altSource": "vision",
+    "altHash": "img-9if-edaf7951"
+  },
+  "kss-term-postal-worker": {
+    "file": "kss-term-postal-worker.webp",
+    "alt": "A cheerful carrier in a light-blue uniform shirt and cap walks with a brown leather shoulder satchel full of blank envelopes while holding a ribbon-tied parcel.",
+    "altSource": "vision",
+    "altHash": "img-a5n-aafb8808"
+  },
+  "kss-term-goods": {
+    "file": "kss-term-goods.webp",
+    "alt": "A woven wicker basket with handle holds shiny red apples, a golden crusty loaf of baked bread, a folded plaid scarf, and a teal picture book.",
+    "altSource": "vision",
+    "altHash": "img-loz-de6c786a"
+  },
+  "kss-term-services": {
+    "file": "kss-term-services.webp",
+    "alt": "On the left a smiling barber trims a child’s hair in a yellow chair; on the right a smiling neighbor hands a ribbon-tied coral gift box to a waving older woman.",
+    "altSource": "vision",
+    "altHash": "img-l3z-e994be83"
+  },
+  "kss-panel-neighborhood-map": {
+    "file": "kss-panel-neighborhood-map.webp",
+    "alt": "Four neighborhood buildings line a sunny sidewalk: a red-brick fire station with fire truck, a brick library of books, a teal-trimmed clinic with heart emblem, and a blue post office with mailbox.",
+    "altSource": "vision",
+    "altHash": "img-xe7-207a53cc"
+  },
+  "kss-panel-helpers-tools": {
+    "file": "kss-panel-helpers-tools.webp",
+    "alt": "Four smiling diverse workers stand side by side with their tools: a firefighter holding a red hose, a nurse holding a stethoscope, a librarian holding blank books, and a waving driver beside a yellow bus.",
+    "altSource": "vision",
+    "altHash": "img-xqv-078b712a"
+  },
+  "kss-panel-goods-vs-services": {
+    "file": "kss-panel-goods-vs-services.webp",
+    "alt": "A split scene contrasts a wooden stall of apples, bread, red sneakers, and colorful books on the left against a nurse checking a teddy bear, a mail carrier handing an envelope, and a barber trimming hair on the right.",
+    "altSource": "vision",
+    "altHash": "img-n43-fdbed7d3"
+  },
+  "kss-panel-kids-help": {
+    "file": "kss-panel-kids-help.webp",
+    "alt": "Three scenes of helpful Kindergarteners span left to right: two kids placing a cup and bottle into a park recycling bin, a child shelving books, and a boy holding open a doorway while sharing crayons with a classmate.",
+    "altSource": "vision",
+    "altHash": "img-11g7-cfebd3ee"
+  }
+}

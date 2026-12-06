@@ -954,7 +954,8 @@
     var POINTS = ['src', 'href', 'action', 'formaction', 'srcdoc', 'srcset', 'poster', 'ping', 'data', 'background', 'manifest', 'xlink:href'];
     var strange = 0, handlers = 0, pointers = 0;
     starts.forEach(function (tag) {
-      if (!has(USUAL, tag.name) && !has(BY_RULE, tag.name)) {
+      var isCreditFooter = tag.name === 'footer' && 'data-af-credit' in tag.attrs;
+      if (!has(USUAL, tag.name) && !has(BY_RULE, tag.name) && !isCreditFooter) {
         strange++;
         if (strange <= MAX_LISTED) add('markup-element', 'An element a packet does not have', UNEXPECTED, 'The page markup holds <' + show(tag.name, 30) + '>. Outside its script, a packet has only a title, its styles and one short note.', tag.at, tag.end - tag.at);
       }

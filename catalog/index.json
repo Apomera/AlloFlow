@@ -1,7 +1,99 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T03:59:27.374Z",
+  "generated_at": "2026-12-06T14:54:19.234Z",
   "entries": [
+    {
+      "slug": "ai_literacy_verification_grade7_12",
+      "title": "AI Literacy, Verification & Lateral Reading — Illustrated Edition",
+      "subject": "English Language Arts",
+      "grade_level": "7-12",
+      "tags": [
+        "ai-literacy-verification",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T00:36:00.000Z",
+      "path": "allopacks/current/ai_literacy_verification_grade7_12.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.ELA-LITERACY.RI.8.8",
+          "description": "delineate and evaluate the argument and specific claims in a text, assessing whether the reasoning is sound and the evidence is relevant and sufficient"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RI.9-10.8",
+          "description": "evaluate arguments, specific claims, and false statements or fallacious reasoning"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.W.9-10.8",
+          "description": "gather relevant information from multiple authoritative sources, assess credibility and accuracy, and avoid plagiarism"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://cor.inquirygroup.org/",
+          "title": "Digital Inquiry Group: Civic Online Reasoning & Lateral Reading"
+        },
+        {
+          "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+          "title": "NIST: Artificial Intelligence Risk Management Framework"
+        }
+      ],
+      "created_at": "2026-12-06T00:36:00.000Z",
+      "updated_at": null,
+      "share_slug": "ai-literacy-verification-grade7-12"
+    },
     {
       "slug": "area_perimeter_grade4",
       "title": "Area and Perimeter — The Fence and the Floor — Illustrated Edition",
@@ -80,10 +172,205 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/k-5/",
+          "title": "Illustrative Mathematics: K–5 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T12:00:00.000Z",
       "updated_at": null,
       "share_slug": "area-perimeter-grade4"
+    },
+    {
+      "slug": "argumentative_writing_counterclaims_grade10_12",
+      "title": "Argumentative Writing: Claims, Counterclaims & Synthesis — Illustrated Edition",
+      "subject": "English Language Arts",
+      "grade_level": "10-12",
+      "tags": [
+        "argumentative-writing-counterclaims",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T09:25:00.000Z",
+      "path": "allopacks/current/argumentative_writing_counterclaims_grade10_12.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.ELA-LITERACY.W.11-12.1",
+          "description": "write arguments to support claims in an analysis of substantive topics or texts, using valid reasoning and relevant and sufficient evidence, including fair counterclaims and cohesion"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RI.11-12.7",
+          "description": "integrate and evaluate multiple sources of information presented in different formats to address a question or solve a problem"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.W.11-12.8",
+          "description": "gather and synthesize relevant information from multiple authoritative sources"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/details/books/writing-guide",
+          "title": "OpenStax Writing Guide with Handbook: Position Argument & Counterclaims"
+        },
+        {
+          "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/establishing_arguments/index.html",
+          "title": "Purdue OWL: Organizing Your Argument & Logical Fallacies"
+        }
+      ],
+      "created_at": "2026-12-06T09:25:00.000Z",
+      "updated_at": null,
+      "share_slug": "argumentative-writing-counterclaims-grade10-12"
+    },
+    {
+      "slug": "sel_asking_help_upstander_grade3_5",
+      "title": "Asking for Help & Being an Upstander — Illustrated Edition",
+      "subject": "SEL / Character",
+      "grade_level": "3-5",
+      "tags": [
+        "sel-asking-help-upstander",
+        "sel",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T00:25:00.000Z",
+      "path": "allopacks/current/sel_asking_help_upstander_grade3_5.allopack.json",
+      "standards": [
+        {
+          "code": "CASEL Social Awareness",
+          "description": "identifying diverse social norms; showing concern for the feelings of others; recognizing situational demands and opportunities"
+        },
+        {
+          "code": "CASEL Relationship Skills",
+          "description": "seeking or offering support and help when needed; standing up for the rights of others"
+        },
+        {
+          "code": "CASEL Responsible Decision-Making",
+          "description": "evaluating ethical and safety consequences of choices"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Social Awareness, Relationship Skills, and Responsible Decision-Making"
+        },
+        {
+          "url": "https://www.stopbullying.gov/prevention/bystanders-to-bullying",
+          "title": "StopBullying.gov: Be More Than a Bystander (Safe Upstander Strategies)"
+        }
+      ],
+      "created_at": "2026-12-06T00:25:00.000Z",
+      "updated_at": null,
+      "share_slug": "sel-asking-help-upstander-grade3-5"
     },
     {
       "slug": "source_media_literacy_grade7_8",
@@ -92,6 +379,8 @@
       "grade_level": "7-8",
       "tags": [
         "teacher-review-draft",
+        "memory-aid",
+        "applied-challenge",
         "illustrated"
       ],
       "credit": "AlloFlow · original AI-authored teaching draft · educator review pending",
@@ -113,10 +402,14 @@
         }
       ],
       "review_status": "Illustrated original teaching draft; educator review pending",
-      "resource_count": 19,
+      "resource_count": 21,
       "resource_types": [
         {
           "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
           "count": 1
         },
         {
@@ -145,6 +438,10 @@
         },
         {
           "type": "lesson-plan",
+          "count": 1
+        },
+        {
+          "type": "memory-aid",
           "count": 1
         },
         {
@@ -184,6 +481,94 @@
       "created_at": "2026-11-01T12:46:50.698Z",
       "updated_at": null,
       "share_slug": "source-media-literacy-grade7-8"
+    },
+    {
+      "slug": "sel_big_feelings_tools_grade_k_3",
+      "title": "Big Feelings & Calm-Down Tools — Illustrated Edition",
+      "subject": "SEL / Character",
+      "grade_level": "K-3",
+      "tags": [
+        "sel-big-feelings-tools-grade-k-3",
+        "sel",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T00:15:00.000Z",
+      "path": "allopacks/current/sel_big_feelings_tools_grade_k_3.allopack.json",
+      "standards": [
+        {
+          "code": "CASEL Self-Awareness",
+          "description": "identifying one’s emotions; linking feelings, values, and thoughts"
+        },
+        {
+          "code": "CASEL Self-Management",
+          "description": "managing one’s emotions; identifying and using stress-management strategies; exhibiting self-discipline and self-motivation"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Self-Awareness and Self-Management Competencies"
+        },
+        {
+          "url": "https://www.cdc.gov/children-mental-health/about/index.html",
+          "title": "CDC: Helping Children Cope With Big Feelings and Stress"
+        }
+      ],
+      "created_at": "2026-12-06T00:15:00.000Z",
+      "updated_at": null,
+      "share_slug": "sel-big-feelings-tools-grade-k-3"
     },
     {
       "slug": "body_systems_grade6",
@@ -449,7 +834,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework for Social Studies State Standards",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.archives.gov/founding-docs",
+          "title": "National Archives: America’s Founding Documents",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T11:00:00.000Z",
       "updated_at": null,
       "share_slug": "american-revolution-causes-grade5"
@@ -532,10 +928,473 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://owl.purdue.edu/owl/general_writing/index.html",
+          "title": "Purdue OWL: General Writing & Reading Resources",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T14:00:00.000Z",
       "updated_at": null,
       "share_slug": "central-idea-grade7"
+    },
+    {
+      "slug": "checks_balances_constitution_grade9_12",
+      "title": "Checks, Balances & Constitutional Interpretation — Illustrated Edition",
+      "subject": "Social Studies",
+      "grade_level": "9-12",
+      "tags": [
+        "checks-balances-constitution",
+        "c3",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-05T18:30:00.000Z",
+      "path": "allopacks/current/checks_balances_constitution_grade9_12.allopack.json",
+      "standards": [
+        {
+          "code": "C3 Framework D2.Civ.1.9-12",
+          "description": "distinguish the powers and responsibilities of local, state, tribal, national, and international civic and political institutions"
+        },
+        {
+          "code": "C3 Framework D2.Civ.4.9-12",
+          "description": "explain how the U.S. Constitution establishes a system of government that has powers, responsibilities, and limits that have changed over time"
+        },
+        {
+          "code": "C3 Framework D2.Civ.8.9-12",
+          "description": "evaluate social and political systems in different contexts, times, and places"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.archives.gov/founding-docs/constitution",
+          "title": "National Archives: The Constitution of the United States"
+        },
+        {
+          "url": "https://constitutioncenter.org/the-constitution",
+          "title": "National Constitution Center: Interactive Constitution"
+        }
+      ],
+      "created_at": "2026-12-05T18:30:00.000Z",
+      "updated_at": null,
+      "share_slug": "checks-balances-constitution-grade9-12"
+    },
+    {
+      "slug": "chemistry_stoichiometry_reactions_grade10_12",
+      "title": "Chemical Reactions, Conservation of Mass & Stoichiometry — Illustrated Edition",
+      "subject": "Science",
+      "grade_level": "10-12",
+      "tags": [
+        "chemistry-stoichiometry-reactions",
+        "ngss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T01:10:00.000Z",
+      "path": "allopacks/current/chemistry_stoichiometry_reactions_grade10_12.allopack.json",
+      "standards": [
+        {
+          "code": "NGSS HS-PS1-7",
+          "description": "use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction"
+        },
+        {
+          "code": "NGSS HS-PS1-2",
+          "description": "construct and revise an explanation for the outcome of a simple chemical reaction based on outermost electron states and periodic trends"
+        },
+        {
+          "code": "NGSS HS-PS1-5",
+          "description": "apply scientific principles and evidence to provide an explanation about the effects of changing temperature or concentration on reaction rate"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/books/chemistry-2e/pages/4-introduction",
+          "title": "OpenStax Chemistry 2e: Stoichiometry of Chemical Reactions"
+        },
+        {
+          "url": "https://phet.colorado.edu/en/simulations/reactants-products-and-leftovers",
+          "title": "PhET Interactive Simulations (CU Boulder): Reactants, Products and Leftovers"
+        }
+      ],
+      "created_at": "2026-12-06T01:10:00.000Z",
+      "updated_at": null,
+      "share_slug": "chemistry-stoichiometry-reactions-grade10-12"
+    },
+    {
+      "slug": "sel_classroom_agreements_grade_k_2",
+      "title": "Classroom Agreements & Kindness Promises — Illustrated Edition",
+      "subject": "SEL / Character",
+      "grade_level": "K-2",
+      "tags": [
+        "sel-classroom-agreements-grade-k-2",
+        "sel",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T00:10:00.000Z",
+      "path": "allopacks/current/sel_classroom_agreements_grade_k_2.allopack.json",
+      "standards": [
+        {
+          "code": "CASEL Relationship Skills",
+          "description": "communicating effectively; developing positive relationships; practicing teamwork and collaborative problem-solving"
+        },
+        {
+          "code": "CASEL Responsible Decision-Making",
+          "description": "demonstrating curiosity and open-mindedness; anticipating and evaluating the consequences of one’s actions"
+        },
+        {
+          "code": "PBIS Tier 1",
+          "description": "co-creating and practicing positive classroom expectations"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies"
+        },
+        {
+          "url": "https://www.pbis.org/topics/classroom-pbis",
+          "title": "Center on PBIS: Classroom PBIS Practices"
+        }
+      ],
+      "created_at": "2026-12-06T00:10:00.000Z",
+      "updated_at": null,
+      "share_slug": "sel-classroom-agreements-grade-k-2"
+    },
+    {
+      "slug": "community_helpers_grade_k",
+      "title": "Community Helpers, Goods & Services — Illustrated Edition",
+      "subject": "Social Studies",
+      "grade_level": "K",
+      "tags": [
+        "community-helpers-grade-k",
+        "c3",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-05T19:45:00.000Z",
+      "path": "allopacks/current/community_helpers_grade_k.allopack.json",
+      "standards": [
+        {
+          "code": "C3 Framework D2.Civ.2.K-2",
+          "description": "explain how all people, not just official leaders, play important roles in a community"
+        },
+        {
+          "code": "C3 Framework D2.Eco.3.K-2",
+          "description": "describe the goods and services that people in the local community produce and those that are produced in other communities"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework for Social Studies State Standards (Civics & Economics K-2)"
+        }
+      ],
+      "created_at": "2026-12-05T19:45:00.000Z",
+      "updated_at": null,
+      "share_slug": "community-helpers-grade-k"
+    },
+    {
+      "slug": "counting_making_ten_grade_k",
+      "title": "Counting, Comparing & Making Ten — Illustrated Edition",
+      "subject": "Math",
+      "grade_level": "K",
+      "tags": [
+        "counting-making-ten-grade-k",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-05T19:30:00.000Z",
+      "path": "allopacks/current/counting_making_ten_grade_k.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.MATH.CONTENT.K.CC.B.4",
+          "description": "understand the relationship between numbers and quantities; connect counting to cardinality"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.K.CC.C.6",
+          "description": "identify whether the number of objects in one group is greater than, less than, or equal to the number of objects in another group"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.K.OA.A.4",
+          "description": "for any number from 1 to 9, find the number that makes 10 when added to the given number"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/Content/K/introduction/",
+          "title": "Common Core State Standards: Kindergarten Mathematics"
+        },
+        {
+          "url": "https://illustrativemathematics.org/k-5/",
+          "title": "Illustrative Mathematics: Kindergarten Counting and Making Ten"
+        }
+      ],
+      "created_at": "2026-12-05T19:30:00.000Z",
+      "updated_at": null,
+      "share_slug": "counting-making-ten-grade-k"
     },
     {
       "slug": "crew_norms_grade6_8",
@@ -621,7 +1480,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-norms-grade6-8"
@@ -714,7 +1584,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-repair-grade6-8"
@@ -807,7 +1688,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-zones-grade6-8"
@@ -896,7 +1788,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-system-grade6-8"
@@ -989,7 +1892,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-ask-grade6-8"
@@ -1082,7 +1996,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-feedback-grade6-8"
@@ -1175,7 +2100,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-perspective-grade6-8"
@@ -1268,7 +2204,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.stopbullying.gov/prevention/bystanders-to-bullying",
+          "title": "StopBullying.gov: Be More Than a Bystander",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-upstander-grade6-8"
@@ -1361,7 +2308,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-attention-grade6-8"
@@ -1454,7 +2412,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-halfway-grade6-8"
@@ -1547,7 +2516,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-teamwork-grade6-8"
@@ -1640,7 +2620,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+          "title": "EL Education: Crew Structure & Advisory Culture",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-13T18:00:00.000Z",
       "updated_at": null,
       "share_slug": "crew-story-grade6-8"
@@ -1719,7 +2710,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://spaceplace.nasa.gov/",
+          "title": "NASA Space Place: Sun, Earth & Moon",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T21:10:00.000Z",
       "updated_at": null,
       "share_slug": "day-night-sky-grade1"
@@ -1803,10 +2805,113 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.acs.org/middleschoolchemistry.html",
+          "title": "ACS: Middle School Chemistry",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T00:10:00.000Z",
       "updated_at": null,
       "share_slug": "chemical-reactions-grade8"
+    },
+    {
+      "slug": "dna_protein_synthesis_grade9_10",
+      "title": "DNA, Transcription & Protein Synthesis — Illustrated Edition",
+      "subject": "Science",
+      "grade_level": "9-10",
+      "tags": [
+        "dna-protein-synthesis",
+        "ngss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-05T18:10:00.000Z",
+      "path": "allopacks/current/dna_protein_synthesis_grade9_10.allopack.json",
+      "standards": [
+        {
+          "code": "NGSS HS-LS1-1",
+          "description": "construct an explanation based on evidence for how the structure of DNA determines the structure of proteins"
+        },
+        {
+          "code": "NGSS HS-LS3-1",
+          "description": "ask questions to clarify relationships about the role of DNA and chromosomes in coding traits"
+        },
+        {
+          "code": "NGSS HS-LS3-2",
+          "description": "make and defend a claim based on evidence that inheritable genetic variations may result from mutations"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/books/biology-2e/pages/15-1-the-genetic-code",
+          "title": "OpenStax Biology 2e: The Genetic Code"
+        },
+        {
+          "url": "https://openstax.org/books/biology-2e/pages/15-5-ribosomes-and-protein-synthesis",
+          "title": "OpenStax Biology 2e: Ribosomes and Protein Synthesis"
+        }
+      ],
+      "created_at": "2026-12-05T18:10:00.000Z",
+      "updated_at": null,
+      "share_slug": "dna-protein-synthesis-grade9-10"
     },
     {
       "slug": "energy_transfer_grade4",
@@ -1890,7 +2995,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://phet.colorado.edu/",
+          "title": "PhET Interactive Simulations (CU Boulder)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T04:20:00.000Z",
       "updated_at": null,
       "share_slug": "energy-transfer-grade4"
@@ -1973,7 +3089,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/k-5/",
+          "title": "Illustrative Mathematics: K–5 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T03:30:00.000Z",
       "updated_at": null,
       "share_slug": "equal-groups-grade3"
@@ -2057,10 +3184,113 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework for Social Studies State Standards",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.federalreserveeducation.org/",
+          "title": "Federal Reserve Education: Economics & Personal Finance",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T01:50:00.000Z",
       "updated_at": null,
       "share_slug": "scarcity-choice-grade7"
+    },
+    {
+      "slug": "sel_executive_function_stress_grade9_12",
+      "title": "Executive Function, Study Systems & Stress Management — Illustrated Edition",
+      "subject": "SEL / Character",
+      "grade_level": "9-12",
+      "tags": [
+        "sel-executive-function-stress",
+        "sel",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T01:05:00.000Z",
+      "path": "allopacks/current/sel_executive_function_stress_grade9_12.allopack.json",
+      "standards": [
+        {
+          "code": "CASEL Self-Management",
+          "description": "managing stress, setting personal and collective goals, using planning and organizational skills"
+        },
+        {
+          "code": "CASEL Self-Awareness",
+          "description": "identifying personal strengths, cognitive habits, and stress triggers"
+        },
+        {
+          "code": "CASEL Responsible Decision-Making",
+          "description": "evaluating workload trade-offs and seeking timely support"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/",
+          "title": "CASEL: Framework for Systemic Social and Emotional Learning"
+        },
+        {
+          "url": "https://developingchild.harvard.edu/science/key-concepts/executive-function/",
+          "title": "Center on the Developing Child at Harvard University: Executive Function & Self-Regulation"
+        }
+      ],
+      "created_at": "2026-12-06T01:05:00.000Z",
+      "updated_at": null,
+      "share_slug": "sel-executive-function-stress-grade9-12"
     },
     {
       "slug": "sound_vibration_grade1",
@@ -2224,7 +3454,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://owl.purdue.edu/owl/general_writing/index.html",
+          "title": "Purdue OWL: General Writing & Reading Resources",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-20T03:00:00.000Z",
       "updated_at": null,
       "share_slug": "figurative-language-grade5"
@@ -2311,7 +3552,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/k-5/",
+          "title": "Illustrative Mathematics: K–5 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T23:30:00.000Z",
       "updated_at": null,
       "share_slug": "volume-grade5"
@@ -2399,7 +3651,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://openstax.org/details/books/biology-2e",
+          "title": "OpenStax Biology 2e",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T08:00:00.000Z",
       "updated_at": null,
       "share_slug": "ecosystems-food-webs-grade5"
@@ -2583,7 +3846,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/k-5/",
+          "title": "Illustrative Mathematics: K–5 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T02:00:00.000Z",
       "updated_at": null,
       "share_slug": "fractions-number-line-grade4"
@@ -2666,10 +3940,113 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.readingrockets.org/reading-101/reading-and-writing-basics",
+          "title": "Reading Rockets: Reading 101 Basics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T01:10:00.000Z",
       "updated_at": null,
       "share_slug": "word-families-grade1"
+    },
+    {
+      "slug": "letter_sounds_rhyming_grade_k",
+      "title": "Letter Sounds, Rhyming & Syllables — Illustrated Edition",
+      "subject": "English Language Arts",
+      "grade_level": "K",
+      "tags": [
+        "letter-sounds-rhyming-grade-k",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-05T19:35:00.000Z",
+      "path": "allopacks/current/letter_sounds_rhyming_grade_k.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.ELA-LITERACY.RF.K.2.A",
+          "description": "recognize and produce rhyming words"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RF.K.2.B",
+          "description": "count, pronounce, blend, and segment syllables in spoken words"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RF.K.3.A",
+          "description": "demonstrate basic knowledge of one-to-one letter-sound correspondences by producing the primary sound or many of the most frequent sounds for each consonant"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/RF/K/",
+          "title": "Common Core State Standards: Kindergarten Reading Foundational Skills (RF.K.2, RF.K.3)"
+        },
+        {
+          "url": "https://www.readingrockets.org/reading-101/reading-and-writing-basics/phonological-and-phonemic-awareness",
+          "title": "Reading Rockets: Phonological and Phonemic Awareness Basics"
+        }
+      ],
+      "created_at": "2026-12-05T19:35:00.000Z",
+      "updated_at": null,
+      "share_slug": "letter-sounds-rhyming-grade-k"
     },
     {
       "slug": "probability_models_grade7",
@@ -2837,10 +4214,109 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/6-8/",
+          "title": "Illustrative Mathematics: 6–8 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T16:00:00.000Z",
       "updated_at": null,
       "share_slug": "linear-equations-grade8"
+    },
+    {
+      "slug": "living_things_needs_grade_k",
+      "title": "Living Things & What They Need — Illustrated Edition",
+      "subject": "Science",
+      "grade_level": "K",
+      "tags": [
+        "living-things-needs-grade-k",
+        "ngss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-05T19:40:00.000Z",
+      "path": "allopacks/current/living_things_needs_grade_k.allopack.json",
+      "standards": [
+        {
+          "code": "NGSS K-LS1-1",
+          "description": "use observations to describe patterns of what plants and animals, including humans, need to survive"
+        },
+        {
+          "code": "NGSS K-ESS3-1",
+          "description": "use a model to represent the relationship between the needs of different plants or animals and the places they live"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/pe/k-ls1-1-molecules-organisms-structures-and-processes",
+          "title": "NGSS K-LS1-1: What Plants and Animals Need to Survive"
+        },
+        {
+          "url": "https://www.nextgenscience.org/pe/k-ess3-1-earth-and-human-activity",
+          "title": "NGSS K-ESS3-1: Habitats and the Needs of Living Things"
+        }
+      ],
+      "created_at": "2026-12-05T19:40:00.000Z",
+      "updated_at": null,
+      "share_slug": "living-things-needs-grade-k"
     },
     {
       "slug": "magnetism_grade6",
@@ -2921,7 +4397,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://phet.colorado.edu/",
+          "title": "PhET Interactive Simulations (CU Boulder)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T07:00:00.000Z",
       "updated_at": null,
       "share_slug": "magnetism-grade6"
@@ -3004,7 +4491,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://owl.purdue.edu/owl/general_writing/index.html",
+          "title": "Purdue OWL: General Writing & Reading Resources",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T10:00:00.000Z",
       "updated_at": null,
       "share_slug": "main-idea-grade4"
@@ -3084,10 +4582,113 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://spaceplace.nasa.gov/",
+          "title": "NASA Space Place: Sun, Earth & Moon",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T13:00:00.000Z",
       "updated_at": null,
       "share_slug": "moon-phases-grade6"
+    },
+    {
+      "slug": "physics_forces_energy_circuits_grade9_12",
+      "title": "Newton’s Laws, Energy Conservation & Electric Circuits — Illustrated Edition",
+      "subject": "Science",
+      "grade_level": "9-12",
+      "tags": [
+        "physics-forces-energy-circuits",
+        "ngss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T09:10:00.000Z",
+      "path": "allopacks/current/physics_forces_energy_circuits_grade9_12.allopack.json",
+      "standards": [
+        {
+          "code": "NGSS HS-PS2-1",
+          "description": "analyze data to support the claim that Newton’s second law of motion describes the mathematical relationship among the net force on a macroscopic object, its mass, and its acceleration"
+        },
+        {
+          "code": "NGSS HS-PS3-1",
+          "description": "create a computational model to calculate the change in the energy of one component in a system"
+        },
+        {
+          "code": "NGSS HS-PS3-3",
+          "description": "design, build, and refine a device that works within given constraints to convert one form of energy into another form of energy"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/details/books/college-physics-2e",
+          "title": "OpenStax College Physics 2e: Dynamics, Energy & Electric Circuits"
+        },
+        {
+          "url": "https://phet.colorado.edu/en/simulations/filter?subjects=physics",
+          "title": "PhET Interactive Simulations (CU Boulder): Forces, Energy Skate Park & Circuit Construction Kit"
+        }
+      ],
+      "created_at": "2026-12-06T09:10:00.000Z",
+      "updated_at": null,
+      "share_slug": "physics-forces-energy-circuits-grade9-12"
     },
     {
       "slug": "natural_selection_grade8",
@@ -3167,10 +4768,117 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://openstax.org/details/books/biology-2e",
+          "title": "OpenStax Biology 2e",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T04:30:00.000Z",
       "updated_at": null,
       "share_slug": "natural-selection-grade8"
+    },
+    {
+      "slug": "personal_finance_budgeting_grade8_12",
+      "title": "Personal Finance, Budgeting & Compound Interest — Illustrated Edition",
+      "subject": "Math",
+      "grade_level": "8-12",
+      "tags": [
+        "personal-finance-budgeting",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T00:45:00.000Z",
+      "path": "allopacks/current/personal_finance_budgeting_grade8_12.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.MATH.CONTENT.HSF-LE.A.1",
+          "description": "distinguish between situations modeled with linear functions and with exponential functions"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.HSA-CED.A.1",
+          "description": "create equations and inequalities in one variable and use them to solve problems"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.HSF-IF.C.7e",
+          "description": "graph exponential functions showing intercepts and end behavior"
+        },
+        {
+          "code": "Council for Economic Education National Standards for Personal Financial Education",
+          "description": "Earning Income, Spending, Saving, Managing Credit"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/",
+          "title": "Consumer Financial Protection Bureau (CFPB): Youth Financial Education Resources"
+        },
+        {
+          "url": "https://www.federalreserveeducation.org/",
+          "title": "Federal Reserve Education: Personal Finance & Compound Interest"
+        }
+      ],
+      "created_at": "2026-12-06T00:45:00.000Z",
+      "updated_at": null,
+      "share_slug": "personal-finance-budgeting-grade8-12"
     },
     {
       "slug": "photosynthesis_grade7",
@@ -3259,7 +4967,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://openstax.org/details/books/biology-2e",
+          "title": "OpenStax Biology 2e",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-20T01:00:00.000Z",
       "updated_at": null,
       "share_slug": "photosynthesis-grade7"
@@ -3347,7 +5066,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.usgs.gov/programs/earthquake-hazards/science/science-earthquakes",
+          "title": "USGS: Earthquake Hazards & Plate Tectonics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T05:00:00.000Z",
       "updated_at": null,
       "share_slug": "plate-tectonics-grade6"
@@ -3430,7 +5160,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://owl.purdue.edu/owl/general_writing/index.html",
+          "title": "Purdue OWL: General Writing & Reading Resources",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T13:40:00.000Z",
       "updated_at": null,
       "share_slug": "point-of-view-grade4"
@@ -3509,10 +5250,113 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/6-8/",
+          "title": "Illustrative Mathematics: 6–8 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T15:00:00.000Z",
       "updated_at": null,
       "share_slug": "proportional-relationships-grade7"
+    },
+    {
+      "slug": "quadratic_functions_grade9_10",
+      "title": "Quadratic Functions & Parabolas — Illustrated Edition",
+      "subject": "Math",
+      "grade_level": "9-10",
+      "tags": [
+        "quadratic-functions",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-05T18:00:00.000Z",
+      "path": "allopacks/current/quadratic_functions_grade9_10.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.MATH.CONTENT.HSA-REI.B.4",
+          "description": "solve quadratic equations in one variable"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.HSF-IF.C.7a",
+          "description": "graph quadratic functions and show intercepts, maxima, and minima"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.HSF-IF.B.4",
+          "description": "interpret key features of graphs and tables in context"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/books/algebra-and-trigonometry-2e/pages/5-1-quadratic-functions",
+          "title": "OpenStax Algebra and Trigonometry 2e: Quadratic Functions"
+        },
+        {
+          "url": "https://openstax.org/books/intermediate-algebra-2e/pages/9-6-graph-quadratic-functions-using-properties",
+          "title": "OpenStax Intermediate Algebra 2e: Graph Quadratic Functions Using Properties"
+        }
+      ],
+      "created_at": "2026-12-05T18:00:00.000Z",
+      "updated_at": null,
+      "share_slug": "quadratic-functions-grade9-10"
     },
     {
       "slug": "ratios_real_life_grade6",
@@ -3592,7 +5436,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/6-8/",
+          "title": "Illustrative Mathematics: 6–8 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T06:00:00.000Z",
       "updated_at": null,
       "share_slug": "ratios-real-life-grade6"
@@ -3676,10 +5531,201 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework for Social Studies State Standards",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.loc.gov/programs/teachers/classroom-materials/",
+          "title": "Library of Congress: Classroom Materials",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T22:30:00.000Z",
       "updated_at": null,
       "share_slug": "map-skills-grade3"
+    },
+    {
+      "slug": "sel_repair_mistakes_grade2_5",
+      "title": "Repairing Mistakes & Real Apologies — Illustrated Edition",
+      "subject": "SEL / Character",
+      "grade_level": "2-5",
+      "tags": [
+        "sel-repair-mistakes",
+        "sel",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T00:20:00.000Z",
+      "path": "allopacks/current/sel_repair_mistakes_grade2_5.allopack.json",
+      "standards": [
+        {
+          "code": "CASEL Relationship Skills",
+          "description": "resolving conflicts constructively; communicating effectively; developing positive relationships"
+        },
+        {
+          "code": "CASEL Social Awareness",
+          "description": "taking others’ perspectives; demonstrating empathy and compassion"
+        },
+        {
+          "code": "CASEL Responsible Decision-Making",
+          "description": "evaluating personal and interpersonal consequences of actions"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+          "title": "CASEL Framework: Relationship Skills and Social Awareness"
+        },
+        {
+          "url": "https://www.edutopia.org/article/using-restorative-practices-elementary-school/",
+          "title": "Edutopia: Restorative Practices and Repairing Harm in Elementary Schools"
+        }
+      ],
+      "created_at": "2026-12-06T00:20:00.000Z",
+      "updated_at": null,
+      "share_slug": "sel-repair-mistakes-grade2-5"
+    },
+    {
+      "slug": "rhetorical_analysis_grade9_10",
+      "title": "Rhetorical Analysis & Persuasion — Illustrated Edition",
+      "subject": "English Language Arts",
+      "grade_level": "9-10",
+      "tags": [
+        "rhetorical-analysis",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-05T18:20:00.000Z",
+      "path": "allopacks/current/rhetorical_analysis_grade9_10.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.ELA-LITERACY.RI.9-10.6",
+          "description": "determine an author’s point of view or purpose and analyze how an author uses rhetoric to advance it"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RI.9-10.8",
+          "description": "delineate and evaluate the argument and specific claims in a text, assessing whether reasoning is valid and evidence is relevant and sufficient, and identify fallacious reasoning"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/books/writing-guide/pages/9-1-breaking-the-whole-into-its-parts",
+          "title": "OpenStax Writing Guide with Handbook: Rhetorical Analysis — Breaking the Whole into Its Parts"
+        },
+        {
+          "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/rhetorical_situation/aristotles_rhetorical_situation.html",
+          "title": "Purdue OWL: Aristotle’s Rhetorical Situation"
+        }
+      ],
+      "created_at": "2026-12-05T18:20:00.000Z",
+      "updated_at": null,
+      "share_slug": "rhetorical-analysis-grade9-10"
     },
     {
       "slug": "decimal_place_value_grade5",
@@ -3843,7 +5889,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://owl.purdue.edu/owl/general_writing/index.html",
+          "title": "Purdue OWL: General Writing & Reading Resources",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T00:30:00.000Z",
       "updated_at": null,
       "share_slug": "argument-evidence-grade6"
@@ -3930,7 +5987,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://phet.colorado.edu/",
+          "title": "PhET Interactive Simulations (CU Boulder)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T13:00:00.000Z",
       "updated_at": null,
       "share_slug": "simple-machines-grade5"
@@ -4029,6 +6097,102 @@
       "share_slug": "states-of-matter-grade4"
     },
     {
+      "slug": "statistics_correlation_causation_grade9_12",
+      "title": "Statistics, Distributions & Correlation vs. Causation — Illustrated Edition",
+      "subject": "Math",
+      "grade_level": "9-12",
+      "tags": [
+        "statistics-correlation-causation",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T09:20:00.000Z",
+      "path": "allopacks/current/statistics_correlation_causation_grade9_12.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.MATH.CONTENT.HSS-ID.A.1",
+          "description": "represent data with plots on the real number line"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.HSS-ID.A.3",
+          "description": "interpret differences in shape, center, and spread in the context of the data sets, accounting for possible effects of extreme data points"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.HSS-ID.C.9",
+          "description": "distinguish between correlation and causation"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.HSS-IC.B.3",
+          "description": "recognize the purposes of and differences among sample surveys, experiments, and observational studies"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/details/books/introductory-statistics-2e",
+          "title": "OpenStax Introductory Statistics 2e: Descriptive Statistics, Correlation & Experimental Design"
+        },
+        {
+          "url": "https://www.thecorestandards.org/Math/Content/HSS/",
+          "title": "Common Core State Standards: High School Statistics & Probability (HSS-ID, HSS-IC)"
+        }
+      ],
+      "created_at": "2026-12-06T09:20:00.000Z",
+      "updated_at": null,
+      "share_slug": "statistics-correlation-causation-grade9-12"
+    },
+    {
       "slug": "story_retell_grade2",
       "title": "Tell It Back — Beginning, Middle, and End — Illustrated Edition",
       "subject": "English Language Arts",
@@ -4106,10 +6270,125 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.readingrockets.org/reading-101/reading-and-writing-basics",
+          "title": "Reading Rockets: Reading 101 Basics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T21:20:00.000Z",
       "updated_at": null,
       "share_slug": "story-retell-grade2"
+    },
+    {
+      "slug": "time_money_measurement_grade1_3",
+      "title": "Telling Time, Counting Coins & Measuring Length — Illustrated Edition",
+      "subject": "Math",
+      "grade_level": "1-3",
+      "tags": [
+        "time-money-measurement",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T09:45:00.000Z",
+      "path": "allopacks/current/time_money_measurement_grade1_3.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.MATH.CONTENT.1.MD.A.2",
+          "description": "express length as a whole number of length units with no gaps or overlaps"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.1.MD.B.3",
+          "description": "tell and write time in hours and half-hours using analog and digital clocks"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.2.MD.A.2",
+          "description": "measure the length of an object twice using length units of different lengths"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.2.MD.C.7",
+          "description": "tell and write time from analog and digital clocks to the nearest five minutes"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.2.MD.C.8",
+          "description": "solve word problems involving quarters, dimes, nickels, and pennies"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.3.MD.A.1",
+          "description": "tell and write time to the nearest minute and measure time intervals"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://im.kendallhunt.com/",
+          "title": "Illustrative Mathematics: Grades 1–3 Measurement, Time & Money"
+        },
+        {
+          "url": "https://www.thecorestandards.org/Math/Content/MD/",
+          "title": "Common Core State Standards: Measurement & Data (1.MD, 2.MD, 3.MD)"
+        }
+      ],
+      "created_at": "2026-12-06T09:45:00.000Z",
+      "updated_at": null,
+      "share_slug": "time-money-measurement-grade1-3"
     },
     {
       "slug": "place_value_grade2",
@@ -4193,7 +6472,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/k-5/",
+          "title": "Illustrative Mathematics: K–5 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T22:10:00.000Z",
       "updated_at": null,
       "share_slug": "place-value-grade2"
@@ -4276,7 +6566,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/k-5/",
+          "title": "Illustrative Mathematics: K–5 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T00:50:00.000Z",
       "updated_at": null,
       "share_slug": "making-ten-grade1"
@@ -4364,7 +6665,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/",
+          "title": "Next Generation Science Standards (NGSS)",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://openstax.org/details/books/biology-2e",
+          "title": "OpenStax Biology 2e",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T01:00:00.000Z",
       "updated_at": null,
       "share_slug": "cell-structure-grade7"
@@ -4452,10 +6764,113 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.archives.gov/founding-docs/constitution",
+          "title": "National Archives: The Constitution of the United States",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://constitutioncenter.org/the-constitution",
+          "title": "National Constitution Center: Interactive Constitution",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-07-21T04:00:00.000Z",
       "updated_at": null,
       "share_slug": "constitution-grade8"
+    },
+    {
+      "slug": "industrial_revolution_urbanization_grade9_12",
+      "title": "The Industrial Revolution: Steam Power, Urbanization & Reform — Illustrated Edition",
+      "subject": "Social Studies",
+      "grade_level": "9-12",
+      "tags": [
+        "industrial-revolution-urbanization",
+        "c3",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T09:15:00.000Z",
+      "path": "allopacks/current/industrial_revolution_urbanization_grade9_12.allopack.json",
+      "standards": [
+        {
+          "code": "C3 D2.His.1.9-12",
+          "description": "evaluate how historical events and developments were shaped by unique circumstances of time and place as well as broader historical contexts"
+        },
+        {
+          "code": "C3 D2.His.14.9-12",
+          "description": "analyze multiple and complex causes and effects of events in the past"
+        },
+        {
+          "code": "C3 D2.Eco.1.9-12",
+          "description": "analyze how incentives influence choices that may result in policies with a range of costs and benefits"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.loc.gov/classroom-materials/industrial-revolution-in-the-united-states/",
+          "title": "Library of Congress: Industrial Revolution Primary Source Set"
+        },
+        {
+          "url": "https://openstax.org/books/world-history-volume-2/pages/6-3-capitalism-and-the-first-industrial-revolution",
+          "title": "OpenStax World History Volume 2: Capitalism and the First Industrial Revolution"
+        }
+      ],
+      "created_at": "2026-12-06T09:15:00.000Z",
+      "updated_at": null,
+      "share_slug": "industrial-revolution-urbanization-grade9-12"
     },
     {
       "slug": "water_cycle_grade6",
@@ -4636,7 +7051,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.readingrockets.org/reading-101/reading-and-writing-basics",
+          "title": "Reading Rockets: Reading 101 Basics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T23:10:00.000Z",
       "updated_at": null,
       "share_slug": "context-clues-grade3"
@@ -4719,7 +7145,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework for Social Studies State Standards",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.loc.gov/programs/teachers/classroom-materials/",
+          "title": "Library of Congress: Classroom Materials",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T03:20:00.000Z",
       "updated_at": null,
       "share_slug": "then-and-now-grade2"
@@ -4898,7 +7335,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/",
+          "title": "Common Core State Standards: Mathematics",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://illustrativemathematics.org/6-8/",
+          "title": "Illustrative Mathematics: 6–8 Curriculum",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T04:10:00.000Z",
       "updated_at": null,
       "share_slug": "data-and-typical-grade6"
@@ -5086,7 +7534,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/",
+          "title": "Common Core State Standards: English Language Arts",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://owl.purdue.edu/owl/general_writing/index.html",
+          "title": "Purdue OWL: General Writing & Reading Resources",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T03:40:00.000Z",
       "updated_at": null,
       "share_slug": "theme-development-grade8"
@@ -5098,6 +7557,8 @@
       "grade_level": "5-6",
       "tags": [
         "teacher-review-draft",
+        "memory-aid",
+        "applied-challenge",
         "illustrated"
       ],
       "credit": "AlloFlow · original AI-authored teaching draft · educator review pending",
@@ -5119,10 +7580,14 @@
         }
       ],
       "review_status": "Original illustrated teaching draft; educator review pending",
-      "resource_count": 17,
+      "resource_count": 19,
       "resource_types": [
         {
           "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
           "count": 1
         },
         {
@@ -5147,6 +7612,10 @@
         },
         {
           "type": "lesson-plan",
+          "count": 1
+        },
+        {
+          "type": "memory-aid",
           "count": 1
         },
         {
@@ -5265,7 +7734,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework for Social Studies State Standards",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.loc.gov/programs/teachers/classroom-materials/",
+          "title": "Library of Congress: Classroom Materials",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T01:30:00.000Z",
       "updated_at": null,
       "share_slug": "local-government-grade4"
@@ -5433,7 +7913,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework for Social Studies State Standards",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://learninglab.si.edu/",
+          "title": "Smithsonian Learning Lab",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-05T22:50:00.000Z",
       "updated_at": null,
       "share_slug": "ancient-egypt-grade6"
@@ -5512,7 +8003,18 @@
           "count": 1
         }
       ],
-      "source_links": [],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework for Social Studies State Standards",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        },
+        {
+          "url": "https://www.loc.gov/programs/teachers/classroom-materials/",
+          "title": "Library of Congress: Classroom Materials",
+          "context": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+        }
+      ],
       "created_at": "2026-09-06T03:10:00.000Z",
       "updated_at": null,
       "share_slug": "rules-and-fairness-grade1"

@@ -92,7 +92,7 @@
     }).then(function (ok) {
       if (ok === false || !usable()) throw new Error('The voice did not start. Check the connection and try again.');
       ready = true; getting = null; return true;
-    }, function (err) { getting = null; throw err; });
+    }).catch(function (err) { getting = null; throw err; });
     return getting;
   }
 

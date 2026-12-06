@@ -35,21 +35,33 @@ const MANIFEST = 'packets-site-manifest.json';
 const RUNTIME = [
   { from: 'packets-make.js', how: 'fetch (sound banks, word store index)', files: ['audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json', 'word_audio_shards/index.json'] },
   { from: 'packets-make.js', how: 'adds a script', files: ['packets_audio_kit.js', 'word_picture_matcher.js'] },
-  { from: 'packets-symbol-runner.js', how: 'fetch (sound banks, word store index)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'audio_bank/words.json', 'word_audio_shards/index.json'] },
-  { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js'] },
+  { from: 'packets-symbol-runner.js', how: 'fetch / adds a script (sound banks, word store index, Word export)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'audio_bank/words.json', 'word_audio_shards/index.json', 'packets_docx.js'] },
+  { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js'] },
   { from: 'packets_vocab_media.js', how: 'fetch / adds a script', files: ['word_audio_shards/index.json', 'packets_audio_kit.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js'] },
-  { from: 'packets-read-along.js', how: 'adds a script', files: ['word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'packets_my_words.js', 'packets_vocab_bank_en.js'] },
+  { from: 'packets-read-along.js', how: 'adds a script', files: ['word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'packets_my_words.js', 'packets_vocab_bank_en.js', 'packets_docx.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-vocab.js', how: 'adds a script', files: ['packets_audio_kit.js', 'syllable_table_en.js'] },
   { from: 'packets-print-cards.js', how: 'adds a script', files: ['syllable_table_en.js', 'packets_docx.js'] },
   { from: 'word_practice_media.js', how: 'adds a script', files: ['syllable_table_en.js'] },
-  { from: 'packets-pictures.js', how: 'adds a script', files: ['word_picture_matcher.js'] },
+  { from: 'packets-pictures.js', how: 'adds a script', files: ['word_picture_matcher.js', 'packets_zip.js', 'packets_docx.js'] },
   { from: 'packets_audio_kit.js', how: 'adds a script (MP3 encoder)', files: ['lame.min.js'] },
   { from: 'word_sounds_core.js', how: 'adds a script', files: ['word_sounds_pronunciations.js', 'word_sounds_phonemes_en.js'] },
   { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js'] },
   { from: 'packets_handoff.js', how: 'adds a script (one-toggle sealed QR)', files: ['packets_qr_crypto.js'] },
-  { from: 'packets-cat.js', how: 'fetch (pre-session mixed-tier CAT audio pool index)', files: ['packets_cat_pools/index.json'] },
-  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js'] },
-  { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'word_sounds_core.js', 'packet_aac_builder.js'] },
+  { from: 'packets-cat.js', how: 'fetch / adds a script (CAT audio pool index, Word export)', files: ['packets_cat_pools/index.json', 'packets_docx.js'] },
+  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_docx.js'] },
+  { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips, Word export, and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'word_sounds_core.js', 'packet_aac_builder.js', 'packets_docx.js'] },
+  { from: 'packets-aac.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-choice.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-compile.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-life-skills.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-manipulatives.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-math-practice.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-maze.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-qr.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-results.js', how: 'adds a script (Word/ZIP exports and L1 phonology on demand)', files: ['packets_zip.js', 'packets_docx.js', 'word_sounds_phonemes_en.js', 'packets_l1_phonology.js'] },
+  { from: 'packets-sel.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-sound-check.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-stem-lab.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
 ];
 // Lists the pages read, and the files they name.
 const INDEXES = [
@@ -68,6 +80,7 @@ const NOT_LOADED = {
   'word_sounds_module.js': 'a comment naming the app module a rule was copied from',
   'student_analytics_module.js': 'a comment naming the app module a rule was copied from',
   'math_fluency_module.js': 'a comment naming the app module a rule was copied from',
+  'word_audio_kokoro_bank.json@packets_sound_check_audio.js': 'provenance source label in the sound-check audio manifest; never fetched by the page',
 };
 // Other sites the pages may contact (never copied). For the report and docs/packets-own-site.md.
 const OTHER_SITES = [
@@ -244,6 +257,24 @@ function headersText(pages) {
   return out.join('\n') + '\n';
 }
 
+const VANITY_REDIRECTS = [
+  ['/sound-check', 'packets-sound-check.html'],
+  ['/word-reading-cat', 'packets-cat.html'],
+  ['/sound-skills-guide', 'packets-sound-skills-guide.html'],
+  ['/literacy-cbm', 'packets-literacy-cbm.html'],
+];
+
+function redirectsText(pages) {
+  const included = new Set(Array.isArray(pages) ? pages : []);
+  const lines = [
+    '# AlloFlow Packets standalone vanity redirects (generated by dev-tools/build_packets_site.cjs).',
+  ];
+  for (const [from, page] of VANITY_REDIRECTS) {
+    if (included.has(page)) lines.push(from + ' /' + page + ' 302');
+  }
+  return lines.join('\n') + '\n';
+}
+
 function checkOut(outArg) {
   if (!outArg || outArg === true) fail('Say where to build: --out=<folder> (outside this repository, or a git-ignored path in it).');
   const out = path.resolve(String(outArg));
@@ -324,6 +355,9 @@ function build(options) {
   const headers = headersText(p.pages);
   fs.writeFileSync(path.join(out, '_headers'), headers);
   entries.push({ path: '_headers', bytes: Buffer.byteLength(headers), sha256: sha256(Buffer.from(headers)) });
+  const redirects = redirectsText(p.pages);
+  fs.writeFileSync(path.join(out, '_redirects'), redirects);
+  entries.push({ path: '_redirects', bytes: Buffer.byteLength(redirects), sha256: sha256(Buffer.from(redirects)) });
   entries.sort((x, y) => (x.path < y.path ? -1 : x.path > y.path ? 1 : 0));
   const count = entries.length + 1;
   if (count > MAX_FILES) fail(count + ' files; Cloudflare Pages takes at most ' + MAX_FILES + ' in one project.');
@@ -339,7 +373,7 @@ function build(options) {
   p.runtime.forEach((r) => log('    ' + r.from + '  ' + r.file + '  [' + r.how + ']'));
   log('  Other sites the pages may contact (not copied):');
   OTHER_SITES.forEach((s) => log('    ' + s.site + ' <- ' + s.pages.join(', ') + ': ' + s.when));
-  return { out, count, total, entries, plan: p, headers };
+  return { out, count, total, entries, plan: p, headers, redirects };
 }
 
 function inspectMeaningAudio(dir) {
@@ -372,12 +406,12 @@ if (require.main === module) {
       repoBytes += fs.statSync(path.join(ROOT, 'packets.html')).size;
       const meanArg = arg('meaning-audio');
       const mean = meanArg ? inspectMeaningAudio(String(meanArg)) : null;
-      // +3 for index.html, _headers, and packets-site-manifest.json
-      const totalFiles = p.files.size + 3 + (mean ? mean.files : 0);
+      // +4 for index.html, _headers, _redirects, and packets-site-manifest.json
+      const totalFiles = p.files.size + 4 + (mean ? mean.files : 0);
       const totalBytes = repoBytes + (mean ? mean.bytes : 0);
       if (totalFiles > MAX_FILES) fail(totalFiles + ' files; Cloudflare Pages takes at most ' + MAX_FILES + ' in one project.');
       console.log('Packets site plan OK (' + p.pages.length + ' pages)');
-      console.log('  Site files: ' + (p.files.size + 3) + ' (' + (repoBytes / 1048576).toFixed(1) + ' MiB)');
+      console.log('  Site files: ' + (p.files.size + 4) + ' (' + (repoBytes / 1048576).toFixed(1) + ' MiB)');
       if (mean) console.log('  Meaning audio: ' + mean.clips + ' clips in ' + mean.files + ' files (' + (mean.bytes / 1048576).toFixed(1) + ' MiB; largest shard ' + (mean.maxBytes / 1024).toFixed(1) + ' KB)');
       console.log('  Total: ' + totalFiles + ' / ' + MAX_FILES + ' Cloudflare Pages file limit (' + (totalBytes / 1048576).toFixed(1) + ' MiB)');
     } else {
@@ -385,4 +419,4 @@ if (require.main === module) {
     }
   } catch (e) { console.error(e.packetsSite ? 'build_packets_site: ' + e.message : e); process.exitCode = 1; }
 }
-module.exports = { plan, build, headersText, checkOut, copyMeaningAudio, inspectMeaningAudio, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };
+module.exports = { plan, build, headersText, redirectsText, checkOut, copyMeaningAudio, inspectMeaningAudio, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };

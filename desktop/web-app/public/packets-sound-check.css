@@ -52,6 +52,35 @@
   .guide-table td { border-bottom: 0; padding: 0.25rem 0; }
 }
 @media print {
+  html, body { background: #ffffff; color: #000000; }
   .skip, .top, .proof, .foot, .actions, .sc-run-foot, .auto-qr-box, .batch, #cat-bi-toggle, #sc-bi-toggle, #cat-setup, #cat-run, #sc-setup, #sc-run { display: none !important; }
-  .sheet { border: 0; box-shadow: none; padding: 0; }
+  .sheet { border: 0; box-shadow: none; padding: 0; background: #ffffff; color: #000000; }
+  .sc-level-row, .sc-badge, .sc-next-card, .guide-table th, .guide-table td, .guide-table tr { border-color: #000000; background: #ffffff; color: #000000; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-prompt-card, .sc-prompt-card *, .sc-choices *, .sc-adult-row *, .sc-timer {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .sc-mode-box, .sc-prompt-card, .sc-sound-note, .sc-bi-note, .sc-qr-box, .sc-timer, .sc-level-row, .sc-badge, .sc-next-card, .guide-table tr {
+    border-color: CanvasText;
+  }
+  .sc-prompt-tools .btn[aria-pressed="true"],
+  .sc-timer[data-timer-state="listening"],
+  .sc-timer[data-timer-state="running"],
+  .sc-timer[data-timer-state="slow"] {
+    border: 2px solid Highlight;
+  }
+  .sc-choice-btn:focus-visible,
+  .sc-hear-btn:focus-visible,
+  .sc-adult-row .btn:focus-visible,
+  .sc-shortcuts-box summary:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
 }

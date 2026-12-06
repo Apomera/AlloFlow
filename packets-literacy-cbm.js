@@ -126,7 +126,7 @@
       kind: fd.kind,
       items: fd.items,
       missedMap: litLive.missedMap,
-      lastAttemptedIndex: litLive.lastAttemptedIndex,
+      lastAttemptedIndex: litLive.lastAttemptedIndex >= 0 ? litLive.lastAttemptedIndex : undefined,
       elapsedSec: secForScore,
     });
   }
@@ -153,23 +153,39 @@
     var fd = litLive.formData;
     var limit = fd && fd.timeLimitS ? fd.timeLimitS : null;
     var shownSec = limit ? Math.max(0, limit - litLive.elapsedSec) : litLive.elapsedSec;
+    var disp = $('lit-cbm-timer-display');
     setText('lit-cbm-timer-display', formatClockSec(shownSec));
+    if (disp) {
+      var tState = 'ready';
+      if (limit && litLive.elapsedSec >= limit) tState = 'done';
+      else if (litLive.running) tState = (limit && shownSec <= 10) ? 'warning' : 'running';
+      else if (litLive.elapsedSec > 0) tState = 'paused';
+      disp.setAttribute('data-timer-state', tState);
+    }
     if ($('lit-cbm-timer-start')) $('lit-cbm-timer-start').disabled = !!litLive.running;
     if ($('lit-cbm-timer-pause')) $('lit-cbm-timer-pause').disabled = !litLive.running;
     syncLitUndoButton();
   }
-  function syncLitLiveToInputs(scoreObj) {
+  var lastSyncedMiscueSum = 0;
+  function syncLitLiveToInputs(scoreObj, isReset) {
     if (!scoreObj) return;
     var fd = litLive.formData;
     var setVal = function (id, val) { var node = $(id); if (node) node.value = String(val); };
     setVal('f-lit-attempted', scoreObj.attempted);
     setVal('f-lit-errors', scoreObj.errors);
-    setVal('f-lit-seconds', litLive.elapsedSec > 0 ? litLive.elapsedSec : ((fd && fd.timeLimitS) || 60));
+    if (litLive.elapsedSec > 0) {
+      setVal('f-lit-seconds', litLive.elapsedSec);
+    } else if (fd && fd.timeLimitS) {
+      setVal('f-lit-seconds', fd.timeLimitS);
+    } else if (isReset) {
+      setVal('f-lit-seconds', '');
+    }
     setVal('f-lit-sub', scoreObj.miscues.sub);
     setVal('f-lit-om', scoreObj.miscues.om);
     setVal('f-lit-ins', scoreObj.miscues.ins);
     setVal('f-lit-sc', scoreObj.miscues.sc);
     setVal('f-lit-told', scoreObj.miscues.told);
+    lastSyncedMiscueSum = (scoreObj.miscues.sub || 0) + (scoreObj.miscues.om || 0) + (scoreObj.miscues.ins || 0) + (scoreObj.miscues.told || 0);
     updateLitScorePreview();
   }
   function drawLitPacingMeter(scored) {
@@ -199,7 +215,7 @@
     } else if (fd.kind === 'LNF') {
       base = 'Probe: ' + totalItems + ' letters across ' + totalLines + ' lines \u00b7 60s target.';
     } else {
-      base = 'Probe: ' + totalItems + ' items across ' + totalLines + ' lines \u00b7 untimed stopwatch (converted to items/min).';
+      base = 'Probe: ' + totalItems + ' items across ' + totalLines + ' lines \u00b7 untimed stopwatch (scored in seconds \u2014 lower is faster).';
     }
     var reached = fd.kind === 'NWF'
       ? (scored && typeof scored.wordsAttempted === 'number' ? scored.wordsAttempted : 0)
@@ -220,13 +236,13 @@
     }
     node.hidden = false;
   }
-  function drawLitLiveSummary(syncInputs) {
+  function drawLitLiveSummary(syncInputs, isReset) {
     var fd = litLive.formData;
     var host = $('lit-cbm-live-summary');
     var scored = currentLitLiveScore();
     drawLitPacingMeter(scored);
     if (!fd || !scored) { if (host) host.textContent = ''; return; }
-    if (syncInputs) syncLitLiveToInputs(scored);
+    if (syncInputs) syncLitLiveToInputs(scored, !!isReset);
     if (!host) return;
     host.textContent = '';
     var rateText = scored.rate != null ? (scored.rate + ' ' + scored.unitLabel) : 'No score (under 20 seconds)';
@@ -412,6 +428,7 @@
     litLive.undoStack = [];
     clearLitHesitation();
     clearLitTimerAlert();
+    setText('lit-cbm-timer-status', '');
     setText('lit-cbm-copy-score-said', '');
     var fd = litLive.formData;
     litLive.mode = fd && fd.kind === 'ORF' ? 'sub' : 'missed';
@@ -429,15 +446,15 @@
     drawLitTimerDisplay();
     drawLitModeBar();
     drawLitLiveGrid();
-    drawLitLiveSummary(!!syncInputs);
+    drawLitLiveSummary(!!syncInputs, !!syncInputs);
   }
-  function loadLitLiveForm() {
+  function loadLitLiveForm(resetInputs) {
     if (!builder || typeof builder.getLiteracyCbmFormData !== 'function') return;
     var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
     if (!grade || !form) { litLive.formData = null; return; }
     try { litLive.formData = builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form }); }
     catch (_) { litLive.formData = null; }
-    resetLitLiveCompanion(false);
+    resetLitLiveCompanion(!!resetInputs);
   }
   function onLitClockStep() {
     if (!litLive.running) return;
@@ -486,6 +503,9 @@
     litLive.elapsedSec = 0;
     litLive.running = true;
     litLive.timerId = window.setInterval(onLitClockStep, 1000);
+    var fd = litLive.formData;
+    var shown = (fd && fd.timeLimitS) ? formatClockSec(fd.timeLimitS) : '00:00';
+    setText('lit-cbm-timer-status', 'Timer restarted at ' + shown + '; recorded taps kept.');
     drawLitTimerDisplay();
     drawLitLiveSummary(true);
   }
@@ -520,6 +540,14 @@
     var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
     var liveMatches = !!(litLive.formData && litLive.formData.kind === kind && litLive.formData.grade === grade && litLive.formData.form === form);
     var liveScore = liveMatches ? currentLitLiveScore() : null;
+    var isOrf = kind === 'ORF';
+    var subVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-sub') && $('f-lit-sub').value) || 0) || 0)) : 0;
+    var omVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-om') && $('f-lit-om').value) || 0) || 0)) : 0;
+    var insVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-ins') && $('f-lit-ins').value) || 0) || 0)) : 0;
+    var scVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-sc') && $('f-lit-sc').value) || 0) || 0)) : 0;
+    var toldVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-told') && $('f-lit-told').value) || 0) || 0)) : 0;
+    var miscueSum = isOrf ? (subVal + omVal + insVal + toldVal) : 0;
+    var typedErrors = Math.max(0, Math.round(Number(($('f-lit-errors') && $('f-lit-errors').value) || 0) || 0));
     return builder.buildLiteracyCbmResultJson({
       kind: kind,
       grade: grade,
@@ -528,13 +556,13 @@
       examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
       date: ($('f-lit-date') && $('f-lit-date').value) || '',
       attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
-      errors: Number(($('f-lit-errors') && $('f-lit-errors').value) || 0),
+      errors: Math.max(typedErrors, miscueSum),
       elapsedS: Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60),
-      substitutions: Number(($('f-lit-sub') && $('f-lit-sub').value) || 0),
-      omissions: Number(($('f-lit-om') && $('f-lit-om').value) || 0),
-      insertions: Number(($('f-lit-ins') && $('f-lit-ins').value) || 0),
-      selfCorrections: Number(($('f-lit-sc') && $('f-lit-sc').value) || 0),
-      told: Number(($('f-lit-told') && $('f-lit-told').value) || 0),
+      substitutions: subVal,
+      omissions: omVal,
+      insertions: insVal,
+      selfCorrections: scVal,
+      told: toldVal,
       wwr: liveScore && kind === 'NWF' ? liveScore.wwr : undefined,
       missedItems: liveScore ? liveScore.missedItems : [],
     });
@@ -551,7 +579,7 @@
       setText('lit-cbm-score-preview', '');
     }
   }
-  function syncLitCbmControls(keepGrade) {
+  function syncLitCbmControls(keepGrade, resetInputs) {
     if (!litCatalog) return;
     var kind = litKindNow();
     var entry = litCatalog[kind];
@@ -580,7 +608,7 @@
         ? 'Make Read-Along practice'
         : (kind === 'NWF' ? 'Make Word Sounds practice' : 'Make Symbol Runner practice');
     }
-    loadLitLiveForm();
+    loadLitLiveForm(!!resetInputs);
     updateLitScorePreview();
   }
   function downloadLitExaminerSheet() {
@@ -762,6 +790,11 @@
       lines.push('Reference: ' + fd.instructionalReference.displayText);
     }
     lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during timed CBM screening.');
+    var litFamLang = ($('f-lit-family-lang') && $('f-lit-family-lang').value) ? String($('f-lit-family-lang').value).trim().toLowerCase() : '';
+    if (litFamLang && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.formatFamilySummaryLines === 'function') {
+      var litFamLines = window.AlloPacketHandoff.formatFamilySummaryLines(litFamLang);
+      if (litFamLines.length) lines = lines.concat([''], litFamLines);
+    }
     return lines.join('\n');
   }
   function copyLitScoreSummary() {
@@ -787,6 +820,118 @@
       setText('lit-cbm-problem', 'Could not prepare the score summary (' + said(error) + ').');
     }
   }
+  var LIT_FAMILY_LANGS = [
+    ['', 'Family note: English only'],
+    ['es', 'Family note: Spanish / Espa\u00f1ol'],
+    ['fr', 'Family note: French / Fran\u00e7ais'],
+    ['zh', 'Family note: Chinese / \u4e2d\u6587'],
+    ['ar', 'Family note: Arabic / \u0627\u0644\u0639\u0631\u0628\u064a\u0629'],
+    ['vi', 'Family note: Vietnamese / Ti\u1ebfng Vi\u1ec7t'],
+    ['pt', 'Family note: Portuguese / Portugu\u00eas'],
+    ['so', 'Family note: Somali / Soomaali'],
+    ['ht', 'Family note: Haitian Creole / Krey\u00f2l Ayisyen'],
+    ['sw', 'Family note: Swahili / Kiswahili'],
+    ['fa', 'Family note: Farsi / \u0641\u0627\u0631\u0633\u06cc'],
+  ];
+  function buildLitConferenceDocxModel() {
+    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+    var res = buildCurrentResultJson();
+    var sm = res && res.summary ? res.summary : null;
+    if (!sm) return null;
+    var fd = litLive.formData && litLive.formData.kind === kind && litLive.formData.grade === grade && litLive.formData.form === form ? litLive.formData : null;
+    var liveScore = fd ? currentLitLiveScore() : null;
+    var learner = String(($('f-lit-learner') && $('f-lit-learner').value) || '').trim() || 'Student';
+    var examiner = String(($('f-lit-examiner') && $('f-lit-examiner').value) || '').trim();
+    var dt = String(($('f-lit-date') && $('f-lit-date').value) || '').trim() || new Date().toISOString().slice(0, 10);
+    var familyLang = ($('f-lit-family-lang') && $('f-lit-family-lang').value) ? String($('f-lit-family-lang').value).trim().toLowerCase() : '';
+    var elapsedS = Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60);
+    var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
+    var measureTitle = ((fd && fd.name) || kind) + ' \u2014 ' + ((fd && fd.title) || ('Grade ' + grade)) + ' (Form ' + form + ')';
+    var rowNotes = [];
+    if (kind === 'ORF') {
+      rowNotes.push('Miscues: Sub ' + Number(($('f-lit-sub') && $('f-lit-sub').value) || 0)
+        + ', Om ' + Number(($('f-lit-om') && $('f-lit-om').value) || 0)
+        + ', Ins ' + Number(($('f-lit-ins') && $('f-lit-ins').value) || 0)
+        + ', Told ' + Number(($('f-lit-told') && $('f-lit-told').value) || 0)
+        + ', SC ' + Number(($('f-lit-sc') && $('f-lit-sc').value) || 0));
+    } else if (kind === 'NWF' && liveScore && typeof liveScore.wwr === 'number') {
+      rowNotes.push('Whole words read (WWR): ' + liveScore.wwr);
+    }
+    if (sm.prorated) rowNotes.push('Prorated from ' + elapsedS + 's');
+    var missedLabels = (liveScore && Array.isArray(liveScore.missedItems) ? liveScore.missedItems : [])
+      .slice(0, 12)
+      .map(function (m) {
+        return typeof m === 'string' ? m : (m && (m.item || m.label || m.word || m.letter) ? String(m.item || m.label || m.word || m.letter) : '');
+      }).filter(Boolean);
+    var focusNotes = [];
+    if (fd && fd.instructionalReference && fd.instructionalReference.displayText) {
+      focusNotes.push('Instructional reference: ' + fd.instructionalReference.displayText + '.');
+    }
+    focusNotes.push('Check integrity: hints, worked examples, and bilingual glossary omitted during timed CBM screening.');
+    return {
+      title: learner + ' \u2014 ' + ((fd && fd.name) || kind) + ' Conference Handout',
+      subtitle: measureTitle + ' \u00b7 ' + scoreText + ' (' + sm.correct + '/' + sm.attempted + ', ' + sm.accuracyPct + '% accuracy, ' + elapsedS + 's).',
+      singleStudent: true,
+      studentName: learner,
+      learner: learner,
+      teacher: examiner,
+      generatedDate: dt,
+      conferenceDate: dt,
+      familyLang: familyLang,
+      rows: [{
+        learner: learner,
+        title: measureTitle,
+        activity: 'Timed Literacy CBM (' + kind + ')',
+        date: dt,
+        scoreText: scoreText + ' (' + sm.accuracyPct + '% accuracy)',
+        percent: sm.accuracyPct,
+        correct: sm.correct,
+        total: sm.attempted,
+        timeText: elapsedS + 's',
+        supports: [],
+        notes: rowNotes,
+      }],
+      studentFocus: [{
+        learner: learner,
+        strengths: sm.accuracyPct >= 95 ? ['Strong accuracy (' + sm.accuracyPct + '%) on ' + ((fd && fd.name) || kind)] : [],
+        missedItems: missedLabels,
+        notes: focusNotes.join(' '),
+      }],
+      summary: { students: 1, files: 1, dateRange: dt },
+      notesPrompt: true,
+      credits: ['Informal classroom CBM progress check generated offline without AI.'],
+    };
+  }
+  function downloadLitConferenceDocx() {
+    setText('lit-cbm-problem', '');
+    var docxMod = window.AlloPacketDocx || window.AlloPacketsDocx || null;
+    if (!docxMod || typeof docxMod.buildProgressReportDocx !== 'function' || !window.AlloPacketZip) {
+      setText('lit-cbm-problem', 'The Word conference report builder is not loaded.');
+      return false;
+    }
+    try {
+      var model = buildLitConferenceDocxModel();
+      if (!model) return false;
+      var pageSize = litPageSizeNow(), fontEntry = printFontEntry(litFontNow());
+      var slugWho = String(model.studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'student';
+      var kindSlug = String(litKindNow() || 'cbm').toLowerCase();
+      var res = docxMod.buildProgressReportDocx(model, {
+        singleStudent: true,
+        familyLang: model.familyLang,
+        pageSize: pageSize,
+        fontFamily: fontEntry.docx,
+        zip: window.AlloPacketZip,
+        filename: 'literacy-cbm-' + kindSlug + '__' + slugWho + '__' + model.generatedDate + '.docx',
+      });
+      var ok = typeof docxMod.downloadDocx === 'function' ? docxMod.downloadDocx(res, window, doc) : false;
+      if (!ok) { setText('lit-cbm-problem', 'This browser cannot save Word files from a page.'); return false; }
+      setText('lit-cbm-copy-score-said', 'Downloaded ' + res.filename + '.');
+      return true;
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not build the Word conference report (' + said(error) + ').');
+      return false;
+    }
+  }
   function mountCopyScoreButton() {
     var fuBtn = $('lit-cbm-followup');
     if (!fuBtn || !fuBtn.parentNode || $('lit-cbm-copy-score')) return;
@@ -796,6 +941,34 @@
     btn.setAttribute('data-copy-lit-score', '1');
     btn.addEventListener('click', copyLitScoreSummary);
     fuBtn.parentNode.appendChild(btn);
+    if (!$('f-lit-family-lang')) {
+      var langSel = el('select', '');
+      langSel.id = 'f-lit-family-lang';
+      langSel.setAttribute('aria-label', 'Family conference note language');
+      LIT_FAMILY_LANGS.forEach(function (pair) {
+        var opt = doc.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        langSel.appendChild(opt);
+      });
+      try {
+        var rawUdl = window.localStorage && window.localStorage.getItem(SHARED_UDL_KEY);
+        if (rawUdl) {
+          var parsedUdl = JSON.parse(rawUdl);
+          var bi = parsedUdl && typeof parsedUdl.bilingualLang === 'string' ? parsedUdl.bilingualLang.trim().toLowerCase() : '';
+          if (bi && LIT_FAMILY_LANGS.some(function (p) { return p[0] === bi; })) langSel.value = bi;
+        }
+      } catch (_) {}
+      fuBtn.parentNode.appendChild(langSel);
+    }
+    if (!$('lit-cbm-conference-docx')) {
+      var docxBtn = el('button', 'btn btn-small', 'Word conference report (.docx)');
+      docxBtn.type = 'button';
+      docxBtn.id = 'lit-cbm-conference-docx';
+      docxBtn.setAttribute('data-download-lit-conference-docx', '1');
+      docxBtn.addEventListener('click', downloadLitConferenceDocx);
+      fuBtn.parentNode.appendChild(docxBtn);
+    }
     var status = el('span', 'hint', '');
     status.id = 'lit-cbm-copy-score-said';
     status.setAttribute('role', 'status');
@@ -831,6 +1004,11 @@
       else startLitTimer();
       return;
     }
+    if (ev.shiftKey && lower === 'r') {
+      ev.preventDefault();
+      restartLitTimerOnly();
+      return;
+    }
     if (lower === 'l') {
       ev.preventDefault();
       litLive.mode = litLive.mode === 'last'
@@ -855,9 +1033,37 @@
     var details = el('details', 'why');
     details.id = 'lit-cbm-shortcuts';
     details.appendChild(el('summary', '', 'Keyboard shortcuts for live scoring'));
-    details.appendChild(el('p', 'hint', 'T or P (or Space outside buttons): start or pause timer \u00b7 L: toggle Set Last Item \u00b7 1 to 6: pick tap mode \u00b7 Ctrl or Cmd + Z: undo last tap \u00b7 Right-click any item: mark last item.'));
+    details.appendChild(el('p', 'hint', 'T or P (or Space outside buttons): start or pause timer \u00b7 Shift+R: restart timer without clearing taps \u00b7 L: toggle Set Last Item \u00b7 1 to 6: pick tap mode \u00b7 Ctrl or Cmd + Z: undo last tap \u00b7 Right-click any item: mark last item.'));
     modeBar.parentNode.insertBefore(details, modeBar.nextSibling);
   }
+  var LIT_CBM_PREFS_KEY = 'alloflow_lit_cbm_prefs_v1';
+  function seedLitMutePref() {
+    var muteBox = $('f-lit-mute');
+    if (!muteBox) return;
+    try {
+      var ls = window.localStorage;
+      if (ls && typeof ls.getItem === 'function') {
+        var raw = ls.getItem(LIT_CBM_PREFS_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw, function (k, v) {
+            return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+          });
+          if (parsed && typeof parsed === 'object' && typeof parsed.muteChime === 'boolean') {
+            muteBox.checked = parsed.muteChime;
+          }
+        }
+      }
+    } catch (_) {}
+    muteBox.addEventListener('change', function () {
+      try {
+        var ls = window.localStorage;
+        if (ls && typeof ls.setItem === 'function') {
+          ls.setItem(LIT_CBM_PREFS_KEY, JSON.stringify({ muteChime: !!muteBox.checked }));
+        }
+      } catch (_) {}
+    });
+  }
+  var seededUdlForm = '';
   function seedLitUdlDefaults() {
     try {
       var ls = window.localStorage;
@@ -872,7 +1078,16 @@
       if (has(PRINT_FONTS, ff) && $('f-lit-font')) $('f-lit-font').value = ff;
       var ps = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
       if ((ps === 'a4' || ps === 'letter') && $('f-lit-page-size')) $('f-lit-page-size').value = ps;
+      var fm = typeof parsed.form === 'string' ? parsed.form.trim().toUpperCase() : '';
+      if (fm === 'A' || fm === 'B' || fm === 'C') seededUdlForm = fm;
     } catch (_) {}
+  }
+  function applySeededLitForm() {
+    if (!seededUdlForm || !$('f-lit-form')) return;
+    if (Array.prototype.some.call($('f-lit-form').options, function (o) { return o.value === seededUdlForm; })) {
+      $('f-lit-form').value = seededUdlForm;
+      syncLitCbmControls(true);
+    }
   }
   function openLitFollowupPractice() {
     setText('lit-cbm-problem', '');
@@ -898,12 +1113,25 @@
         return;
       }
       var orfTitle = 'Repeated Reading: ' + ((fd && fd.title) || ('Grade ' + grade + ' Form ' + form));
+      var orfRes = null;
+      try { orfRes = buildCurrentResultJson(); } catch (_) { orfRes = null; }
+      var orfSum = orfRes && orfRes.summary ? orfRes.summary : null;
+      var wcpmSummary = orfSum && orfSum.score != null ? (orfSum.score + ' WCPM (' + orfSum.accuracyPct + '% accuracy)') : '';
+      var miscuePairs = [
+        ['Substitutions', Number(($('f-lit-sub') && $('f-lit-sub').value) || 0) || 0],
+        ['Omissions', Number(($('f-lit-om') && $('f-lit-om').value) || 0) || 0],
+        ['Insertions', Number(($('f-lit-ins') && $('f-lit-ins').value) || 0) || 0],
+        ['Told (3s hesitation)', Number(($('f-lit-told') && $('f-lit-told').value) || 0) || 0],
+      ].filter(function (p) { return p[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
+      var topMiscuePattern = miscuePairs.length ? (miscuePairs[0][0] + ' (' + miscuePairs[0][1] + ')') : '';
       handoff.redirectDraft({
-        kind: 'read_along',
+        kind: 'cbm_orf',
         title: orfTitle.slice(0, 120),
         text: passage.slice(0, 6000),
         lang: 'en',
         studentCodes: studentCodes,
+        wcpmSummary: wcpmSummary,
+        topMiscuePattern: topMiscuePattern,
         focusSummary: missed.length ? ('Missed words: ' + missed.slice(0, 12).map(function (m) { return typeof m === 'string' ? m : (m.item || m.label || m.word || ''); }).filter(Boolean).join(', ')) : 'Repeated reading practice from ORF check',
       }, 'packets-read-along.html').catch(function (err) {
         setText('lit-cbm-problem', 'Could not open Read-Along (' + said(err) + ').');
@@ -990,9 +1218,9 @@
       show('load-problem', true);
       return;
     }
-    if ($('f-lit-kind')) $('f-lit-kind').addEventListener('change', function () { syncLitCbmControls(false); });
-    if ($('f-lit-grade')) $('f-lit-grade').addEventListener('change', function () { syncLitCbmControls(true); });
-    if ($('f-lit-form')) $('f-lit-form').addEventListener('change', function () { syncLitCbmControls(true); });
+    if ($('f-lit-kind')) $('f-lit-kind').addEventListener('change', function () { syncLitCbmControls(false, true); });
+    if ($('f-lit-grade')) $('f-lit-grade').addEventListener('change', function () { syncLitCbmControls(true, true); });
+    if ($('f-lit-form')) $('f-lit-form').addEventListener('change', function () { syncLitCbmControls(true, true); });
     if ($('lit-cbm-download')) $('lit-cbm-download').addEventListener('click', downloadLitExaminerSheet);
     if ($('lit-cbm-download-docx')) $('lit-cbm-download-docx').addEventListener('click', downloadLitExaminerDocx);
     if ($('lit-cbm-timer-start')) $('lit-cbm-timer-start').addEventListener('click', startLitTimer);
@@ -1008,12 +1236,32 @@
     mountCopyScoreButton();
     mountLitShortcutsLegend();
     doc.addEventListener('keydown', onLitKeydown);
-    ['f-lit-learner', 'f-lit-examiner', 'f-lit-date', 'f-lit-attempted', 'f-lit-errors', 'f-lit-seconds', 'f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-sc', 'f-lit-told'].forEach(function (id) {
+    var syncErrorsFromMiscues = function () {
+      var subV = Math.max(0, Math.round(Number(($('f-lit-sub') && $('f-lit-sub').value) || 0) || 0));
+      var omV = Math.max(0, Math.round(Number(($('f-lit-om') && $('f-lit-om').value) || 0) || 0));
+      var insV = Math.max(0, Math.round(Number(($('f-lit-ins') && $('f-lit-ins').value) || 0) || 0));
+      var toldV = Math.max(0, Math.round(Number(($('f-lit-told') && $('f-lit-told').value) || 0) || 0));
+      var mSum = subV + omV + insV + toldV;
+      var errEl = $('f-lit-errors');
+      if (errEl) {
+        var curErr = Math.max(0, Math.round(Number(errEl.value || 0) || 0));
+        if (mSum > curErr || curErr === lastSyncedMiscueSum) errEl.value = String(mSum);
+      }
+      lastSyncedMiscueSum = mSum;
+      updateLitScorePreview();
+    };
+    ['f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-told'].forEach(function (id) {
+      var node = $(id);
+      if (node) node.addEventListener('input', syncErrorsFromMiscues);
+    });
+    ['f-lit-learner', 'f-lit-examiner', 'f-lit-date', 'f-lit-attempted', 'f-lit-errors', 'f-lit-seconds', 'f-lit-sc'].forEach(function (id) {
       var node = $(id);
       if (node) node.addEventListener('input', updateLitScorePreview);
     });
     seedLitUdlDefaults();
+    seedLitMutePref();
     syncLitCbmControls(false);
+    applySeededLitForm();
     applyHashSelection();
     window.addEventListener('pagehide', function () {
       stopLitTimer();

@@ -23,7 +23,11 @@
   var timerRunning = false;
   var timerAccumMs = 0;
   var timerRunFrom = 0;
+  var SC_PREFS_KEY = 'alloflow_sound_check_prefs_v1';
   var autoPlayVoice = true;
+  var slowAudio = false;
+  var slowAudioUsed = false;
+  var itemSlowAudio = false;
   var currentMode = 'adult';
   var lastFiles = null;
   var lastSummary = null;
@@ -57,6 +61,44 @@
 
   function currentBiPack() {
     return typeof api.bilingualPack === 'function' ? api.bilingualPack(selectedHomeLang()) : null;
+  }
+
+  function readScPrefs() {
+    try {
+      var ls = window.localStorage;
+      if (!ls || typeof ls.getItem !== 'function') return null;
+      var raw = ls.getItem(SC_PREFS_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeScPrefs() {
+    try {
+      var ls = window.localStorage;
+      if (!ls || typeof ls.setItem !== 'function') return;
+      ls.setItem(SC_PREFS_KEY, JSON.stringify({
+        autoPlayVoice: !!autoPlayVoice,
+        slowAudio: !!slowAudio,
+      }));
+    } catch (_) {}
+  }
+
+  function clearScPrefs() {
+    try {
+      var ls = window.localStorage;
+      if (ls && typeof ls.removeItem === 'function') ls.removeItem(SC_PREFS_KEY);
+    } catch (_) {}
+  }
+
+  function syncSlowUi() {
+    var btn = $('sc-slow');
+    if (btn) btn.setAttribute('aria-pressed', slowAudio ? 'true' : 'false');
   }
 
   function renderSetupBiPreview(pack) {
@@ -267,9 +309,14 @@
     if ($('sc-animal')) $('sc-animal').value = '';
   }
 
+  var timerUsed = false;
   function currentTimerMs() {
     if (timerRunning) return timerAccumMs + Math.max(0, Date.now() - timerRunFrom);
     return timerAccumMs;
+  }
+  function recordedAdultMs() {
+    if (timerUsed) return currentTimerMs();
+    return itemStartedAt ? Math.max(0, Date.now() - itemStartedAt) : 0;
   }
 
   function renderTimerDisplay() {
@@ -327,6 +374,7 @@
     if (resetFirst) timerAccumMs = 0;
     timerRunFrom = Date.now();
     timerRunning = true;
+    timerUsed = true;
     if (resetFirst || !itemStartedAt) itemStartedAt = timerRunFrom;
     renderTimerDisplay();
     timerId = window.setInterval(renderTimerDisplay, 100);
@@ -335,6 +383,7 @@
   function resetTimerForItem() {
     if (timerId) { window.clearInterval(timerId); timerId = null; }
     timerRunning = false;
+    timerUsed = false;
     timerAccumMs = 0;
     timerRunFrom = 0;
     itemStartedAt = Date.now();
@@ -342,8 +391,10 @@
     firstEndAt = 0;
     itemReplays = 0;
     itemChoiceListens = 0;
+    itemSlowAudio = slowAudio;
     speechPlaying = false;
     renderTimerDisplay();
+    syncSlowUi();
   }
 
   // 2026-11-29: a student who can read answered these listening items from the printed prompt ('Say "cowboy" without
@@ -409,9 +460,11 @@
       timerAccumMs = 0;
       timerRunFrom = 0;
     }
+    if (slowAudio) { itemSlowAudio = true; slowAudioUsed = true; }
     speechPlaying = true;
     renderTimerDisplay();
     player.play(steps, {
+      rate: slowAudio ? 0.75 : 1,
       end: function () {
         if (my !== spk) return;
         speechPlaying = false;
@@ -441,7 +494,8 @@
     speechPlaying = false;
     choiceListens++;
     itemChoiceListens++;
-    player.play([{ uri: clip.uri, gap: 0, ms: clip.ms }], {});
+    if (slowAudio) { itemSlowAudio = true; slowAudioUsed = true; }
+    player.play([{ uri: clip.uri, gap: 0, ms: clip.ms }], { rate: slowAudio ? 0.75 : 1 });
   }
 
   function speakPrompt(text) {
@@ -473,7 +527,8 @@
       var u = new SpeechSynthesisUtterance(spoken);
       u.voice = picked;
       u.lang = picked.lang || 'en-US';
-      u.rate = 0.9;
+      u.rate = slowAudio ? 0.72 : 0.9;
+      if (slowAudio) { itemSlowAudio = true; slowAudioUsed = true; }
       u.onstart = function () {
         if (my === spk && heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
       };
@@ -509,6 +564,7 @@
   function withItemLog(entry) {
     entry.replays = itemReplays;
     entry.choiceListens = itemChoiceListens;
+    entry.slowAudio = itemSlowAudio;
     entry.msAfterAudio = msAfterAudio();
     entry.shownAt = itemShownAt;
     return entry;
@@ -609,13 +665,19 @@
       audioFailures: audioFailures,
       voiceFallbacks: voiceFallbacks,
       choiceListens: choiceListens,
+      slowAudioUsed: slowAudioUsed,
       homeLanguageOn: !!(currentBiPack() && biOn),
     });
 
     showScreen('sc-done');
-    if ($('sc-done-title')) $('sc-done-title').textContent = currentMode === 'student' ? 'All done!' : 'Check summary';
-    if ($('sc-student-done-msg')) $('sc-student-done-msg').hidden = currentMode !== 'student';
-    if ($('sc-teacher-summary')) $('sc-teacher-summary').open = currentMode !== 'student';
+    if ($('sc-done-said')) $('sc-done-said').textContent = '';
+    var hideTeacher = currentMode === 'student';
+    if ($('sc-done-title')) $('sc-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
+    if ($('sc-student-done-msg')) $('sc-student-done-msg').hidden = !hideTeacher;
+    if ($('sc-teacher-summary')) $('sc-teacher-summary').open = !hideTeacher;
+    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice'].forEach(function (id) {
+      if ($(id)) $(id).hidden = hideTeacher;
+    });
     $('sc-done-lead').textContent = codeName + ' · Form ' + sum.form + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2.5 seconds).';
 
     var list = $('sc-levels-summary');
@@ -639,6 +701,8 @@
     } else {
       nextBox.appendChild(el('h3', '', 'All checked levels were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower sound skill was missed in this check. Continue with decoding, spelling, or reading practice.'));
+      var resetLink = $('sc-make-practice');
+      if (resetLink) resetLink.href = 'packets-make.html';
     }
     syncBiUi();
     renderSummaryQr();
@@ -658,7 +722,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   }
 
@@ -722,10 +786,12 @@
           startLevel: startLevel,
           mode: mode,
           autoPlayVoice: $('sc-autoplay-setup') ? !!$('sc-autoplay-setup').checked : autoPlayVoice,
+          slowAudio: slowAudio,
           homeLang: homeLang,
           studentCode: studentCode,
           qrPublicKey: qrPub,
           qrCrypto: window.AlloPacketQrCrypto,
+          includeAttribution: !$('sc-include-attribution') || !!$('sc-include-attribution').checked,
         });
         var fname = built.filename;
         if (usedFiles[fname]) {
@@ -779,14 +845,31 @@
       autoPlayVoice = cfg.autoPlayVoice;
       if ($('sc-autoplay-setup')) $('sc-autoplay-setup').checked = autoPlayVoice;
     }
+    if (typeof cfg.slowAudio === 'boolean') {
+      slowAudio = cfg.slowAudio;
+      syncSlowUi();
+    }
     if ($('sc-autoplay-setup-wrap')) {
       var mRadio = document.querySelector('input[name="sc-mode"]:checked');
       $('sc-autoplay-setup-wrap').hidden = !!(mRadio && mRadio.value === 'student');
     }
-    if (cfg.homeLang !== undefined && $('sc-lang')) {
-      $('sc-lang').value = String(cfg.homeLang || '');
+    var langPick = cfg.homeLang !== undefined ? cfg.homeLang
+      : (cfg.bilingualLang !== undefined ? cfg.bilingualLang
+        : (Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages[0] : undefined));
+    if (langPick !== undefined && $('sc-lang')) {
+      $('sc-lang').value = String(langPick || '');
       biOn = true;
       syncBiUi();
+    }
+    if (typeof cfg.stationMode === 'boolean' && $('sc-station-mode')) {
+      $('sc-station-mode').checked = cfg.stationMode;
+    }
+    if ($('sc-batch-names')) {
+      if (Array.isArray(cfg.studentCodes) && cfg.studentCodes.length) {
+        $('sc-batch-names').value = cfg.studentCodes.filter(Boolean).join('\n');
+      } else if (typeof cfg.learner === 'string' && cfg.learner.trim()) {
+        $('sc-batch-names').value = cfg.learner.trim();
+      }
     }
     showScreen('sc-setup');
     if (note && $('sc-setup-said')) $('sc-setup-said').textContent = note;
@@ -821,7 +904,7 @@
       if ($('sc-setup-said')) $('sc-setup-said').textContent = res.why || 'That file was not made with Adaptive Sound Skills Check.';
       return;
     }
-    var sc = res.soundCheck;
+    var sc = Object.assign({}, res.soundCheck, res.learner ? { learner: res.learner } : {});
     applySetup(sc, 'Opened Form ' + sc.form + ' (starts at Level ' + sc.startLevel + ', ' + (sc.mode === 'student' ? 'student 4-choice mode' : 'adult-led mode') + ').');
   }
 
@@ -867,12 +950,23 @@
     Array.prototype.forEach.call(document.querySelectorAll('input[name="sc-mode"]'), function (r) {
       r.addEventListener('change', function () { syncSetupAutoplayVisibility(); syncReadinessBar(); });
     });
+    var savedPrefs = readScPrefs();
+    if (savedPrefs) {
+      if (typeof savedPrefs.autoPlayVoice === 'boolean') autoPlayVoice = savedPrefs.autoPlayVoice;
+      if (typeof savedPrefs.slowAudio === 'boolean') slowAudio = savedPrefs.slowAudio;
+    }
     if ($('sc-autoplay-setup')) {
-      autoPlayVoice = !!$('sc-autoplay-setup').checked;
+      if (savedPrefs && typeof savedPrefs.autoPlayVoice === 'boolean') {
+        $('sc-autoplay-setup').checked = autoPlayVoice;
+      } else {
+        autoPlayVoice = !!$('sc-autoplay-setup').checked;
+      }
       $('sc-autoplay-setup').addEventListener('change', function () {
         autoPlayVoice = !!$('sc-autoplay-setup').checked;
+        writeScPrefs();
       });
     }
+    syncSlowUi();
     syncSetupAutoplayVisibility();
     if ($('sc-lang')) {
       $('sc-lang').addEventListener('change', function () {
@@ -906,6 +1000,7 @@
       audioFailures = 0;
       voiceFallbacks = 0;
       choiceListens = 0;
+      slowAudioUsed = slowAudio;
       if ($('sc-speak')) $('sc-speak').textContent = currentMode === 'student' ? 'Hear it again (R)' : 'Read prompt aloud (R)';
       engine = api.createAdaptiveEngine({ form: form, startLevel: start, mode: currentMode });
       startedAt = Date.now();
@@ -931,16 +1026,19 @@
         var mode = modeEl ? modeEl.value : 'adult';
         var homeLang = selectedHomeLang();
         var qrPub = autoQr && autoQr.isOn() ? autoQr.getPublicKey() : '';
+        var stationOn = !!($('sc-station-mode') && $('sc-station-mode').checked);
         var built = api.buildOfflineHtml({
           form: form,
           startLevel: start,
           mode: mode,
           autoPlayVoice: $('sc-autoplay-setup') ? !!$('sc-autoplay-setup').checked : autoPlayVoice,
+          slowAudio: slowAudio,
           homeLang: homeLang,
-          studentCode: selectedCodeName(),
+          studentCode: stationOn ? '' : selectedCodeName(),
           qrPublicKey: qrPub,
           qrCrypto: window.AlloPacketQrCrypto,
-          stationMode: !!($('sc-station-mode') && $('sc-station-mode').checked),
+          stationMode: stationOn,
+          includeAttribution: !$('sc-include-attribution') || !!$('sc-include-attribution').checked,
         });
         downloadFile(built.filename, built.html, 'text/html;charset=utf-8');
         syncReadinessBar(built.bytes);
@@ -955,11 +1053,20 @@
       var cur = engine && engine.currentItem();
       if (cur) { replays++; itemReplays++; sayPrompt(cur.item.prompt); }
     });
+    if ($('sc-slow')) {
+      $('sc-slow').addEventListener('click', function () {
+        slowAudio = !slowAudio;
+        syncSlowUi();
+        if (slowAudio && engine) { itemSlowAudio = true; slowAudioUsed = true; }
+        writeScPrefs();
+      });
+    }
     if ($('sc-autoplay')) {
       $('sc-autoplay').addEventListener('click', function () {
         if (currentMode !== 'adult') return;
         autoPlayVoice = !autoPlayVoice;
         if ($('sc-autoplay-setup')) $('sc-autoplay-setup').checked = autoPlayVoice;
+        writeScPrefs();
         if (!autoPlayVoice && speechPlaying) {
           quiet();
           try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
@@ -999,17 +1106,17 @@
     }
     $('sc-btn-quick').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: true, automatic: true, ms: currentTimerMs() }));
+      engine.record(withItemLog({ correct: true, automatic: true, ms: recordedAdultMs() }));
       renderItem();
     });
     $('sc-btn-slow').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: true, automatic: false, ms: currentTimerMs() }));
+      engine.record(withItemLog({ correct: true, automatic: false, ms: recordedAdultMs() }));
       renderItem();
     });
     $('sc-btn-missed').addEventListener('click', function () {
       if (!engine) return;
-      engine.record(withItemLog({ correct: false, automatic: false, ms: currentTimerMs() }));
+      engine.record(withItemLog({ correct: false, automatic: false, ms: recordedAdultMs() }));
       renderItem();
     });
     if ($('sc-undo')) {
@@ -1069,6 +1176,7 @@
       engine = null;
       lastFiles = null;
       lastSummary = null;
+      if ($('sc-done-said')) $('sc-done-said').textContent = '';
       if ($('sc-qr-wrap')) $('sc-qr-wrap').hidden = true;
       clearCodeName();
       showScreen('sc-setup');
@@ -1115,6 +1223,17 @@
     });
     if ($('forget')) {
       $('forget').addEventListener('click', function () {
+        stopTimer();
+        quiet();
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+        disarmStop();
+        disarmLeave();
+        engine = null;
+        lastFiles = null;
+        lastSummary = null;
+        resultsSaved = true;
+        if ($('sc-done-said')) $('sc-done-said').textContent = '';
+        if ($('sc-qr-wrap')) $('sc-qr-wrap').hidden = true;
         clearCodeName();
         if ($('sc-form')) $('sc-form').value = 'A';
         if ($('sc-start')) $('sc-start').value = '3';
@@ -1123,7 +1242,10 @@
         var adultRadio = document.querySelector('input[name="sc-mode"][value="adult"]');
         if (adultRadio) adultRadio.checked = true;
         autoPlayVoice = true;
+        slowAudio = false;
+        clearScPrefs();
         if ($('sc-autoplay-setup')) $('sc-autoplay-setup').checked = true;
+        syncSlowUi();
         syncSetupAutoplayVisibility();
         syncBiUi();
         showScreen('sc-setup');
@@ -1202,6 +1324,13 @@
         lines.push('Suggested next step: All checked levels were solid and quick.');
       }
       lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during adaptive screening.');
+      var scFamLang = ($('sc-lang') && $('sc-lang').value) ? String($('sc-lang').value).trim().toLowerCase() : '';
+      if (scFamLang && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.formatFamilySummaryLines === 'function') {
+        var scFamLines = window.AlloPacketHandoff.formatFamilySummaryLines(scFamLang, {
+          supports: slowAudioUsed ? ['Slower audio (0.75x)'] : [],
+        });
+        if (scFamLines.length) lines = lines.concat([''], scFamLines);
+      }
       lines.push('Informal classroom progress check generated offline without AI.');
       return lines.join('\n');
     }
@@ -1213,6 +1342,7 @@
       btn.type = 'button';
       btn.id = 'sc-copy-summary';
       btn.setAttribute('data-copy-score-summary', '1');
+      btn.hidden = currentMode === 'student';
       btn.addEventListener('click', function () {
         var text = formatScScoreSummary(lastSummary);
         if (!text) return;
@@ -1242,6 +1372,170 @@
         } catch (_) { execFallback(); }
       });
       anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+
+      var scDocxPromise = null;
+      function ensureScDocxTools() {
+        var existing = window.AlloPacketDocx || window.AlloPacketsDocx || null;
+        if (existing && typeof existing.buildProgressReportDocx === 'function') return Promise.resolve(existing);
+        if (scDocxPromise) return scDocxPromise;
+        scDocxPromise = new Promise(function (resolve) {
+          try {
+            var sc = document.createElement('script');
+            sc.src = 'packets_docx.js';
+            sc.async = true;
+            sc.onload = function () {
+              var mod = window.AlloPacketDocx || window.AlloPacketsDocx || null;
+              if (!mod) { scDocxPromise = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+              resolve(mod);
+            };
+            sc.onerror = function () {
+              scDocxPromise = null;
+              try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+              resolve(null);
+            };
+            (document.head || document.body || document.documentElement).appendChild(sc);
+          } catch (_) {
+            scDocxPromise = null;
+            resolve(null);
+          }
+        });
+        return scDocxPromise;
+      }
+      function buildScConferenceDocxModel(sum) {
+        if (!sum) return null;
+        var who = selectedCodeName() || 'Student';
+        var todayIso = new Date().toISOString().slice(0, 10);
+        var familyLang = ($('sc-lang') && $('sc-lang').value) ? String($('sc-lang').value).trim().toLowerCase() : '';
+        var rows = (Array.isArray(sum.levelsChecked) ? sum.levelsChecked : []).map(function (row) {
+          return {
+            learner: who,
+            title: 'Level ' + row.level + ': ' + row.info.name,
+            activity: 'Sound Skills Check (Form ' + sum.form + ')',
+            date: todayIso,
+            scoreText: row.right + '/' + row.given + ' right (' + row.automatic + ' quick) \u2014 ' + statusLabel(row.status),
+            percent: row.given > 0 ? Math.round((row.right / row.given) * 100) : null,
+            correct: row.right,
+            total: row.given,
+            supports: slowAudioUsed ? ['Slower audio (0.75x)'] : [],
+            notes: [],
+          };
+        });
+        var strengths = (Array.isArray(sum.levelsChecked) ? sum.levelsChecked : [])
+          .filter(function (r) { return r.status === 'solid' || r.status === 'automatic'; })
+          .map(function (r) { return 'Level ' + r.level + ': ' + r.info.name + ' (' + statusLabel(r.status) + ')'; });
+        var focusNotes = [];
+        if (sum.teachNext && sum.teachNext.info) {
+          var info = sum.teachNext.info;
+          focusNotes.push('Suggested next step: Level ' + info.level + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.');
+        } else {
+          focusNotes.push('All checked sound levels were solid and quick. Continue with decoding, spelling, or reading practice.');
+        }
+        focusNotes.push('Check integrity: hints, worked examples, and bilingual glossary omitted during adaptive screening.');
+        if (audioFailures > 0) focusNotes.push('Audio note: ' + audioFailures + ' item(s) had playback issues during this check.');
+        return {
+          title: who + ' \u2014 Sound Skills Check Conference Handout',
+          subtitle: 'Form ' + sum.form + ' \u00b7 ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2.5 seconds).',
+          singleStudent: true,
+          studentName: who,
+          learner: who,
+          generatedDate: todayIso,
+          conferenceDate: todayIso,
+          familyLang: familyLang,
+          rows: rows,
+          studentFocus: [{
+            learner: who,
+            strengths: strengths,
+            missedItems: [],
+            supports: slowAudioUsed ? ['Slower audio (0.75x)'] : [],
+            notes: focusNotes.join(' '),
+          }],
+          summary: { students: 1, files: 1, dateRange: todayIso },
+          notesPrompt: true,
+          credits: ['Informal classroom progress check generated offline without AI.'],
+        };
+      }
+      function openScInResults() {
+        if (!lastFiles || !lastFiles.jsonText) return;
+        resultsSaved = true;
+        disarmLeave();
+        var handoff = window.AlloPacketHandoff;
+        var bytes = typeof TextEncoder === 'function' ? new TextEncoder().encode(lastFiles.jsonText).buffer : null;
+        if (handoff && typeof handoff.redirect === 'function' && bytes) {
+          if ($('sc-done-said')) $('sc-done-said').textContent = 'Opening ' + lastFiles.jsonName + ' in Add Up Results...';
+          Promise.resolve(handoff.redirect({ name: lastFiles.jsonName, bytes: bytes }, 'packets-results.html', '#import-results')).catch(function () {
+            downloadFile(lastFiles.jsonName, lastFiles.jsonText, 'application/json;charset=utf-8');
+          });
+        } else {
+          downloadFile(lastFiles.jsonName, lastFiles.jsonText, 'application/json;charset=utf-8');
+          if ($('sc-done-said')) $('sc-done-said').textContent = 'Saved ' + lastFiles.jsonName + '. You can drop it into Add up results.';
+        }
+      }
+      function downloadScConferenceDocx() {
+        if (!lastSummary) return Promise.resolve(false);
+        var model = buildScConferenceDocxModel(lastSummary);
+        if (!model) return Promise.resolve(false);
+        var docxBtnEl = $('sc-download-docx');
+        if (docxBtnEl) docxBtnEl.disabled = true;
+        if ($('sc-done-said')) $('sc-done-said').textContent = 'Preparing Word conference report (.docx)...';
+        return ensureScDocxTools().then(function (docxLib) {
+          if (!docxLib || typeof docxLib.buildProgressReportDocx !== 'function' || !window.AlloPacketZip) {
+            if ($('sc-done-said')) $('sc-done-said').textContent = 'Could not load the Word report builder. Try Print summary instead.';
+            return false;
+          }
+          var slugWho = String(model.studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'student';
+          var scUdl = { fontFamily: '', pageSize: '' };
+          try {
+            var rawScUdl = window.localStorage && window.localStorage.getItem('alloflow-packets-packs-udl/1');
+            if (rawScUdl) {
+              var pUdl = JSON.parse(rawScUdl, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+              if (pUdl && typeof pUdl === 'object') {
+                if (typeof pUdl.fontFamily === 'string') scUdl.fontFamily = pUdl.fontFamily.trim().toLowerCase();
+                if (typeof pUdl.pageSize === 'string') scUdl.pageSize = pUdl.pageSize.trim().toLowerCase();
+              }
+            }
+          } catch (_) {}
+          var res = docxLib.buildProgressReportDocx(model, {
+            singleStudent: true,
+            familyLang: model.familyLang,
+            fontFamily: scUdl.fontFamily || undefined,
+            pageSize: scUdl.pageSize || undefined,
+            zip: window.AlloPacketZip,
+            filename: 'sound-skills-check__' + slugWho + '__' + model.generatedDate + '.docx',
+          });
+          if (typeof docxLib.downloadDocx === 'function' && docxLib.downloadDocx(res, window, document)) {
+            if ($('sc-done-said')) $('sc-done-said').textContent = 'Downloaded ' + res.filename + '.';
+            return true;
+          }
+          if ($('sc-done-said')) $('sc-done-said').textContent = 'This browser could not save the Word report.';
+          return false;
+        }).catch(function () {
+          if ($('sc-done-said')) $('sc-done-said').textContent = 'Could not create the Word conference report.';
+          return false;
+        }).then(function (ok) {
+          if (docxBtnEl) docxBtnEl.disabled = false;
+          return ok;
+        });
+      }
+
+      if (!$('sc-open-results')) {
+        var openResBtn = el('button', 'btn', 'Open in Add Up Results');
+        openResBtn.type = 'button';
+        openResBtn.id = 'sc-open-results';
+        openResBtn.setAttribute('data-open-results', '1');
+        openResBtn.hidden = currentMode === 'student';
+        openResBtn.addEventListener('click', openScInResults);
+        btn.parentNode.insertBefore(openResBtn, btn.nextSibling);
+      }
+      if (!$('sc-download-docx')) {
+        var docxBtn = el('button', 'btn', 'Word conference report (.docx)');
+        docxBtn.type = 'button';
+        docxBtn.id = 'sc-download-docx';
+        docxBtn.setAttribute('data-download-docx', '1');
+        docxBtn.hidden = currentMode === 'student';
+        docxBtn.addEventListener('click', downloadScConferenceDocx);
+        var refBtn = $('sc-open-results') || btn;
+        refBtn.parentNode.insertBefore(docxBtn, refBtn.nextSibling);
+      }
     }
     mountScDirectionsCopy();
     mountScScoreCopy();

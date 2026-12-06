@@ -794,7 +794,7 @@
                   : { ok: false, name: u.name, message: res.message || 'Not an AlloFlow practice file or check.' };
               });
             });
-          }, function () {
+          }).catch(function () {
             return [{ ok: false, name: name, message: 'Could not read this .zip file.' }];
           });
         }
@@ -803,7 +803,7 @@
           return [res.ok
             ? { ok: true, name: sealedNameFor(name), html: res.html, title: res.title, fingerprint: res.fingerprint, stationMode: !!res.stationMode }
             : { ok: false, name: name, message: res.message || 'Not an AlloFlow practice file or check.' }];
-        }, function () {
+        }).catch(function () {
           return [{ ok: false, name: name, message: 'Could not read this file.' }];
         });
       });
@@ -818,13 +818,16 @@
           sealedWithUnsavedKey = true;
           updateSaveNudge();
         }
+        var fpLabel = activeKey && activeKey.fingerprint ? (' (Key ID ' + activeKey.fingerprint + ')') : '';
         if (okCount && !errCount) {
-          setStatus(sealStatus, 'Attached your key to ' + okCount + (okCount === 1 ? ' file' : ' files') + ' (Key ID ' + activeKey.fingerprint + '). Ready to download.', 'ok');
+          setStatus(sealStatus, 'Attached your key to ' + okCount + (okCount === 1 ? ' file' : ' files') + fpLabel + '. Ready to download.', 'ok');
         } else if (okCount && errCount) {
           setStatus(sealStatus, 'Attached your key to ' + okCount + ' file' + (okCount === 1 ? '' : 's') + '; ' + errCount + ' could not be used. See the list below.', 'warn');
         } else {
           setStatus(sealStatus, 'None of these files could be used. See the list below.', 'warn');
         }
+      }).catch(function () {
+        setStatus(sealStatus, 'Could not process one or more files. Please try again.', 'warn');
       });
     }
 
@@ -988,11 +991,19 @@
       if (Object.prototype.hasOwnProperty.call(QR_SUPPORT_LABELS, low)) return QR_SUPPORT_LABELS[low];
       return raw.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
     }
+    var QR_NON_SUPPORT_TELEMETRY = {
+      source: true, slow: true, repeats: true, attempted: true, errors: true, accuracy_pct: true,
+      substitutions: true, omissions: true, insertions: true, self_corrections: true, told_3s: true, wwr: true,
+      level: true, tier: true, b: true, automatic: true, correctslot: true, slot: true,
+      ms_after_audio: true, choice_listens: true, replays: true, items_attempted: true, items_correct: true,
+    };
     function qrSupportSummaryItems(res) {
       if (!res || typeof res !== 'object') return [];
       var counts = Object.create(null);
       var order = [];
       var addKey = function (k, n) {
+        var kl = String(k || '').trim().toLowerCase();
+        if (!kl || QR_NON_SUPPORT_TELEMETRY[kl]) return;
         var num = Number(n);
         if (!isFinite(num) || num <= 0) return;
         var label = formatQrSupportLabel(k);
@@ -1079,8 +1090,39 @@
       res.integrity = integrity;
       var level = res.qrLeftOut && res.qrLeftOut.level ? res.qrLeftOut.level : 0;
       var lines = tbl.text(integrity).split('\r\n');
+      var scObj = res && res.score && typeof res.score === 'object' ? res.score : null;
+      var appendScoreExtras = function (line) {
+        if (!scObj) return line;
+        var pairs = [
+          ['estimated_tier', scObj.estimatedTier],
+          ['tier_low', scObj.tierLow],
+          ['tier_high', scObj.tierHigh],
+          ['theta', scObj.theta],
+          ['se', scObj.se],
+          ['teach_next_tier', scObj.teachNextTier],
+          ['teach_next_level', scObj.teachNextLevel],
+          ['delivery_mode', scObj.deliveryMode],
+          ['audio_failures', scObj.audioFailures],
+          ['slow_audio_used', scObj.slowAudioUsed != null ? (scObj.slowAudioUsed ? 1 : 0) : null],
+          ['stop_reason', scObj.stopReason],
+          ['automatic', scObj.automatic],
+        ];
+        pairs.forEach(function (pair) {
+          var k = pair[0], v = pair[1];
+          if (v === undefined || v === null || v === '') return;
+          if (line.indexOf('"' + k + '=') >= 0) return;
+          var cell = k + '=' + String(v);
+          if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cell)) cell = "'" + cell;
+          line += ',"' + cell.replace(/"/g, '""') + '"';
+        });
+        return line;
+      };
       for (var i = 0; i < lines.length; i++) {
-        if (lines[i].indexOf('"#summary",') === 0) { lines[i] += ',"source=sealed_qr","qr_left_out=' + level + '"'; break; }
+        if (lines[i].indexOf('"#summary",') === 0) {
+          lines[i] += ',"source=sealed_qr","qr_left_out=' + level + '"';
+        } else if (lines[i].indexOf('"#score",') === 0) {
+          lines[i] = appendScoreExtras(lines[i]);
+        }
       }
       return {
         csvName: tbl.stem + '.csv',
@@ -1141,6 +1183,7 @@
       if (!collected.length) return '';
       var lines = [];
       lines.push('Sealed QR scan summary \u2014 ' + collected.length + (collected.length === 1 ? ' result' : ' results'));
+      var allQrSups = [];
       collected.forEach(function (row, idx) {
         var res = row && row.result ? row.result : {};
         var who = String(res.learnerName || res.learner || '(No name)').replace(/\s+/g, ' ').trim();
@@ -1148,12 +1191,18 @@
         var fileLabel = res.lessonTitle || res.lessonId || 'File';
         var focus = focusSummary(res);
         var supList = qrSupportSummaryItems(res);
+        supList.forEach(function (sp) { if (sp && allQrSups.indexOf(sp) < 0) allQrSups.push(sp); });
         var flagList = (res.score && Array.isArray(res.score.flags) && res.score.flags.length) ? res.score.flags : [];
         lines.push((idx + 1) + '. ' + who + ' \u2014 ' + fileLabel + ' (' + (isCheck ? 'Check' : 'Practice') + '): ' + summarizeResult(res)
           + (focus && focus !== 'None' ? (' | Review: ' + focus) : '')
           + (supList.length ? (' | Supports: ' + supList.join(', ')) : '')
           + (flagList.length ? (' | Check flags: ' + flagList.join(', ')) : ''));
       });
+      var qrFamLang = activeQrFamilyLang();
+      if (qrFamLang && HANDOFF && typeof HANDOFF.formatFamilySummaryLines === 'function') {
+        var qrFamLines = HANDOFF.formatFamilySummaryLines(qrFamLang, { supports: allQrSups });
+        if (qrFamLines.length) lines = lines.concat([''], qrFamLines);
+      }
       lines.push('Code names only. Unlocked locally in this browser tab without AI.');
       return lines.join('\n');
     }
@@ -1169,6 +1218,324 @@
         setStatus(collectStatus, 'Copied scan summary for ' + collected.length + (collected.length === 1 ? ' result' : ' results') + ' to clipboard.', 'ok');
       }, function () {
         setStatus(collectStatus, 'Could not copy scan summary on this browser.', 'warn');
+      });
+    }
+
+    var qrDocxPromise = null;
+    function ensureQrDocxTools() {
+      var existing = root.AlloPacketDocx || root.AlloPacketsDocx || null;
+      if (existing && typeof existing.buildProgressReportDocx === 'function') return Promise.resolve(existing);
+      if (qrDocxPromise) return qrDocxPromise;
+      qrDocxPromise = new Promise(function (resolve) {
+        try {
+          var sc = doc.createElement('script');
+          sc.src = 'packets_docx.js';
+          sc.async = true;
+          sc.onload = function () {
+            var mod = root.AlloPacketDocx || root.AlloPacketsDocx || null;
+            if (!mod) { qrDocxPromise = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+            resolve(mod);
+          };
+          sc.onerror = function () {
+            qrDocxPromise = null;
+            try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+            resolve(null);
+          };
+          (doc.head || doc.body || doc.documentElement).appendChild(sc);
+        } catch (_) {
+          qrDocxPromise = null;
+          resolve(null);
+        }
+      });
+      return qrDocxPromise;
+    }
+
+    var QR_SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+    function readQrSharedUdlDefaults() {
+      var empty = { fontFamily: '', pageSize: '', bilingualLang: '' };
+      try {
+        var rawUdl = root.localStorage && root.localStorage.getItem(QR_SHARED_UDL_KEY);
+        if (!rawUdl) return empty;
+        var parsedUdl = JSON.parse(rawUdl, function (k, v) {
+          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+        });
+        if (!parsedUdl || typeof parsedUdl !== 'object' || Array.isArray(parsedUdl)) return empty;
+        var ff = typeof parsedUdl.fontFamily === 'string' ? parsedUdl.fontFamily.trim().toLowerCase() : '';
+        var ps = typeof parsedUdl.pageSize === 'string' ? parsedUdl.pageSize.trim().toLowerCase() : '';
+        var bi = typeof parsedUdl.bilingualLang === 'string' ? parsedUdl.bilingualLang.trim().toLowerCase() : '';
+        return {
+          fontFamily: (ff === 'arial' || ff === 'lexend' || ff === 'atkinson' || ff === 'opendyslexic' || ff === 'andika') ? ff : '',
+          pageSize: (ps === 'a4' || ps === 'letter') ? ps : '',
+          bilingualLang: bi,
+        };
+      } catch (_) {
+        return empty;
+      }
+    }
+    var QR_FAMILY_LANGS = [
+      ['', 'Family note: English only'],
+      ['es', 'Family note: Spanish / Espa\u00f1ol'],
+      ['fr', 'Family note: French / Fran\u00e7ais'],
+      ['zh', 'Family note: Chinese / \u4e2d\u6587'],
+      ['ar', 'Family note: Arabic / \u0627\u0644\u0639\u0631\u0628\u064a\u0629'],
+      ['vi', 'Family note: Vietnamese / Ti\u1ebfng Vi\u1ec7t'],
+      ['pt', 'Family note: Portuguese / Portugu\u00eas'],
+      ['so', 'Family note: Somali / Soomaali'],
+      ['ht', 'Family note: Haitian Creole / Krey\u00f2l Ayisyen'],
+      ['sw', 'Family note: Swahili / Kiswahili'],
+      ['fa', 'Family note: Farsi / \u0641\u0627\u0631\u0633\u06cc'],
+    ];
+
+    function activeQrFamilyLang() {
+      var sel = $('f-qr-family-lang');
+      return sel && sel.value ? String(sel.value).trim().toLowerCase() : '';
+    }
+
+    function buildQrScanReportDocxModel() {
+      if (!collected.length) return null;
+      var todayIso = new Date().toISOString().slice(0, 10);
+      var familyLang = activeQrFamilyLang();
+      var checks = 0;
+      var rows = [];
+      var focusByLearner = Object.create(null);
+      var learnerOrder = [];
+      var minDate = '';
+      var maxDate = '';
+      collected.forEach(function (row) {
+        var res = row && row.result ? row.result : {};
+        var who = String(res.learnerName || res.learner || '(No name)').replace(/\s+/g, ' ').trim();
+        var isCheck = isQrCheckResult(res);
+        if (isCheck) checks++;
+        var fileLabel = res.lessonTitle || res.lessonId || 'File';
+        var focus = focusSummary(res);
+        var focusItems = focusItemsOf(res);
+        var supList = qrSupportSummaryItems(res);
+        var flagList = (res.score && Array.isArray(res.score.flags) && res.score.flags.length) ? res.score.flags.slice() : [];
+        var dt = String(res.finishedLocal || res.startedLocal || '').slice(0, 10) || todayIso;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dt)) {
+          if (!minDate || dt < minDate) minDate = dt;
+          if (!maxDate || dt > maxDate) maxDate = dt;
+        }
+        var rowNotes = [];
+        if (focus && focus !== 'None') rowNotes.push('Review: ' + focus);
+        if (flagList.length) rowNotes.push('Check flags: ' + flagList.join(', '));
+        if (row && row.truncated) rowNotes.push('Compact QR payload (some item details omitted to fit QR)');
+        rows.push({
+          learner: who,
+          title: fileLabel,
+          activity: isCheck ? 'Check' : 'Practice',
+          date: dt,
+          scoreText: summarizeResult(res),
+          supports: supList,
+          flags: flagList,
+          notes: rowNotes,
+        });
+        var lk = who.toLowerCase();
+        if (!focusByLearner[lk]) {
+          focusByLearner[lk] = { learner: who, missedItems: [], supports: [], notes: [] };
+          learnerOrder.push(lk);
+        }
+        var bucket = focusByLearner[lk];
+        focusItems.forEach(function (fi) {
+          var label = (fi && (fi.word || fi.target)) ? String(fi.word || fi.target).trim() : (fi && fi.n ? ('#' + fi.n) : '');
+          if (!label) return;
+          var entry = !fi.correct ? (label + ' (missed)') : (label + ' (retry)');
+          if (bucket.missedItems.indexOf(entry) < 0 && bucket.missedItems.length < 12) bucket.missedItems.push(entry);
+        });
+        supList.forEach(function (sp) {
+          if (sp && bucket.supports.indexOf(sp) < 0) bucket.supports.push(sp);
+        });
+        if (flagList.length) {
+          var flNote = 'Check flags: ' + flagList.join(', ');
+          if (bucket.notes.indexOf(flNote) < 0) bucket.notes.push(flNote);
+        }
+      });
+      var practices = collected.length - checks;
+      var mix = [];
+      if (practices) mix.push(practices + ' Practice');
+      if (checks) mix.push(checks + (checks === 1 ? ' Check' : ' Checks'));
+      var studentFocus = learnerOrder.map(function (lk) {
+        var b = focusByLearner[lk];
+        return {
+          learner: b.learner,
+          missedItems: b.missedItems,
+          supports: b.supports,
+          notes: b.notes.join(' '),
+        };
+      }).filter(function (sf) {
+        return sf.missedItems.length || sf.supports.length || sf.notes;
+      });
+      var spanDate = (minDate && maxDate) ? (minDate === maxDate ? minDate : (minDate + ' to ' + maxDate)) : todayIso;
+      return {
+        title: 'Sealed QR Class Scan Summary',
+        subtitle: collected.length + (collected.length === 1 ? ' result' : ' results')
+          + (mix.length ? (' (' + mix.join(', ') + ')') : '')
+          + '. Code names only; unlocked locally without AI.',
+        generatedDate: todayIso,
+        dateRange: spanDate,
+        familyLang: familyLang,
+        rows: rows,
+        studentFocus: studentFocus,
+        summary: {
+          students: learnerOrder.length,
+          files: collected.length,
+          dateRange: spanDate,
+        },
+        notesPrompt: true,
+        credits: ['Code names only. Unlocked locally in this browser tab without AI.'],
+      };
+    }
+
+    function downloadCollectedDocx(btn) {
+      if (!collected.length) {
+        setStatus(collectStatus, 'Scan or unlock at least one sealed QR code first.', 'warn');
+        return Promise.resolve(false);
+      }
+      var model = buildQrScanReportDocxModel();
+      if (!model) return Promise.resolve(false);
+      if (btn) btn.disabled = true;
+      setStatus(collectStatus, 'Preparing Word scan report (.docx)...', '');
+      return ensureQrDocxTools().then(function (docxLib) {
+        if (!docxLib || typeof docxLib.buildProgressReportDocx !== 'function' || !root.AlloPacketZip) {
+          setStatus(collectStatus, 'Could not load the Word report builder. Try Copy scan summary or Download results (.zip) instead.', 'warn');
+          return false;
+        }
+        var fname = 'sealed-qr-scan-report__' + model.generatedDate + '.docx';
+        var qrUdl = readQrSharedUdlDefaults();
+        var res = docxLib.buildProgressReportDocx(model, {
+          zip: root.AlloPacketZip,
+          filename: fname,
+          familyLang: model.familyLang,
+          fontFamily: qrUdl.fontFamily || undefined,
+          pageSize: qrUdl.pageSize || undefined,
+        });
+        if (typeof docxLib.downloadDocx === 'function' && docxLib.downloadDocx(res, root, doc)) {
+          setStatus(collectStatus, 'Downloaded ' + res.filename + ' (' + collected.length + (collected.length === 1 ? ' result' : ' results') + ').', 'ok');
+          return true;
+        }
+        setStatus(collectStatus, 'This browser could not save the Word report.', 'warn');
+        return false;
+      }).catch(function () {
+        setStatus(collectStatus, 'Could not create the Word scan report.', 'warn');
+        return false;
+      }).then(function (ok) {
+        if (btn) btn.disabled = false;
+        return ok;
+      });
+    }
+
+    function buildQrStudentConferenceModels() {
+      var classModel = buildQrScanReportDocxModel();
+      if (!classModel || !Array.isArray(classModel.rows) || !classModel.rows.length) return [];
+      var byKey = Object.create(null);
+      var order = [];
+      classModel.rows.forEach(function (r) {
+        var who = String((r && r.learner) || '(No name)').trim();
+        var k = who.toLowerCase();
+        if (!byKey[k]) {
+          byKey[k] = { learner: who, rows: [] };
+          order.push(k);
+        }
+        byKey[k].rows.push(r);
+      });
+      var focusMap = Object.create(null);
+      (classModel.studentFocus || []).forEach(function (sf) {
+        if (sf && sf.learner) focusMap[String(sf.learner).trim().toLowerCase()] = sf;
+      });
+      return order.map(function (k) {
+        var bucket = byKey[k];
+        var who = bucket.learner;
+        var sf = focusMap[k] || null;
+        var checks = bucket.rows.filter(function (r) { return r && r.activity === 'Check'; }).length;
+        var practices = bucket.rows.length - checks;
+        var mix = [];
+        if (practices) mix.push(practices + ' Practice');
+        if (checks) mix.push(checks + (checks === 1 ? ' Check' : ' Checks'));
+        return {
+          title: who + ' \u2014 Sealed QR Conference Handout',
+          subtitle: bucket.rows.length + (bucket.rows.length === 1 ? ' result' : ' results')
+            + (mix.length ? (' (' + mix.join(', ') + ')') : '')
+            + '. Code names only; unlocked locally without AI.',
+          singleStudent: true,
+          studentName: who,
+          learner: who,
+          generatedDate: classModel.generatedDate,
+          conferenceDate: classModel.generatedDate,
+          dateRange: classModel.dateRange,
+          familyLang: classModel.familyLang,
+          rows: bucket.rows,
+          studentFocus: sf ? [sf] : [],
+          summary: {
+            students: 1,
+            files: bucket.rows.length,
+            dateRange: classModel.dateRange,
+          },
+          notesPrompt: true,
+          credits: classModel.credits,
+        };
+      });
+    }
+
+    function downloadCollectedStudentHandoutsZip(btn) {
+      if (!collected.length) {
+        setStatus(collectStatus, 'Scan or unlock at least one sealed QR code first.', 'warn');
+        return Promise.resolve(false);
+      }
+      var studentModels = buildQrStudentConferenceModels();
+      if (!studentModels.length) return Promise.resolve(false);
+      if (btn) btn.disabled = true;
+      setStatus(collectStatus, 'Preparing student conference handouts (.zip)...', '');
+      return ensureQrDocxTools().then(function (docxLib) {
+        if (!docxLib || typeof docxLib.buildProgressReportDocx !== 'function' || !ZIP || typeof ZIP.create !== 'function') {
+          setStatus(collectStatus, 'Could not load the Word report builder. Try Download results (.zip) instead.', 'warn');
+          return false;
+        }
+        var zip = ZIP.create();
+        var entries = [];
+        var todayIso = studentModels[0].generatedDate || new Date().toISOString().slice(0, 10);
+        var qrUdl = readQrSharedUdlDefaults();
+        studentModels.forEach(function (sm, idx) {
+          var num = (idx + 1 < 10 ? '0' : '') + String(idx + 1);
+          var slugWho = String(sm.studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || ('student-' + (idx + 1));
+          var entryName = num + '-' + slugWho + '-conference.docx';
+          var res = docxLib.buildProgressReportDocx(sm, {
+            zip: ZIP,
+            singleStudent: true,
+            filename: entryName,
+            familyLang: sm.familyLang,
+            fontFamily: qrUdl.fontFamily || undefined,
+            pageSize: qrUdl.pageSize || undefined,
+          });
+          if (res && res.bytes) {
+            zip.add(entryName, res.bytes);
+            entries.push(entryName);
+          }
+        });
+        if (!entries.length) {
+          setStatus(collectStatus, 'Could not create student conference handouts.', 'warn');
+          return false;
+        }
+        var readmeLines = [
+          'AlloFlow Packets — Sealed QR Student Conference Handouts',
+          'Generated: ' + todayIso,
+          'Students included: ' + entries.length,
+          studentModels[0].familyLang ? ('Family note language: ' + studentModels[0].familyLang) : 'Family note language: English only',
+          '',
+          'Included files:',
+        ].concat(entries.map(function (name) { return '- ' + name; }), ['', 'Code names only. Unlocked locally in this browser tab without AI.', '']);
+        var enc = typeof root.TextEncoder === 'function' ? new root.TextEncoder() : null;
+        var readmeText = readmeLines.join('\r\n');
+        zip.add('00-README.txt', enc ? enc.encode(readmeText) : readmeText);
+        var zname = 'sealed-qr-conference-handouts__' + todayIso + '.zip';
+        downloadBlob(zname, zip.finish(), 'application/zip');
+        setStatus(collectStatus, 'Downloaded ' + zname + ' (' + entries.length + (entries.length === 1 ? ' student handout' : ' student handouts') + ').', 'ok');
+        return true;
+      }).catch(function () {
+        setStatus(collectStatus, 'Could not create student conference handouts (.zip).', 'warn');
+        return false;
+      }).then(function (ok) {
+        if (btn) btn.disabled = false;
+        return ok;
       });
     }
 
@@ -1200,6 +1567,47 @@
         });
         if (clearBtn && clearBtn.parentNode === actions) actions.insertBefore(sumBtn, clearBtn);
         else actions.appendChild(sumBtn);
+      }
+      if (!$('f-qr-family-lang')) {
+        var langSel = makeEl('select', {
+          id: 'f-qr-family-lang',
+          class: 'btn',
+          'aria-label': 'Family note language for Word scan report',
+          'data-qr-family-lang': '1',
+        });
+        QR_FAMILY_LANGS.forEach(function (pair) {
+          langSel.appendChild(makeEl('option', { value: pair[0], text: pair[1] }));
+        });
+        var seedUdl = readQrSharedUdlDefaults();
+        if (seedUdl.bilingualLang && QR_FAMILY_LANGS.some(function (p) { return p[0] === seedUdl.bilingualLang; })) {
+          langSel.value = seedUdl.bilingualLang;
+        }
+        if (clearBtn && clearBtn.parentNode === actions) actions.insertBefore(langSel, clearBtn);
+        else actions.appendChild(langSel);
+      }
+      if (!$('download-docx')) {
+        var docxBtn = makeEl('button', {
+          type: 'button',
+          id: 'download-docx',
+          class: 'btn',
+          'data-download-qr-docx': '1',
+          on: { click: function () { downloadCollectedDocx(docxBtn); } },
+          text: 'Word scan report (.docx)',
+        });
+        if (clearBtn && clearBtn.parentNode === actions) actions.insertBefore(docxBtn, clearBtn);
+        else actions.appendChild(docxBtn);
+      }
+      if (!$('download-qr-student-handouts')) {
+        var zipBtn = makeEl('button', {
+          type: 'button',
+          id: 'download-qr-student-handouts',
+          class: 'btn',
+          'data-download-qr-student-handouts': '1',
+          on: { click: function () { downloadCollectedStudentHandoutsZip(zipBtn); } },
+          text: 'Conference handouts (.zip)',
+        });
+        if (clearBtn && clearBtn.parentNode === actions) actions.insertBefore(zipBtn, clearBtn);
+        else actions.appendChild(zipBtn);
       }
     }
 
@@ -1311,7 +1719,7 @@
       if (unlocked.reason === 'wrong_password') {
         return 'That password doesn\'t open this QR code. Check it is the QR password you picked when you made this file (capital letters do not matter).';
       } else if (unlocked.reason === 'wrong_key') {
-        return 'Wrong teacher key: this QR was sealed for Key ID ' + unlocked.expectedFingerprint + ', but your active key is ' + (activeKey ? activeKey.fingerprint : 'none') + '. Load the matching private key file in Step 1.';
+        return 'Wrong teacher key: this QR was sealed for Key ID ' + unlocked.expectedFingerprint + ', but your active key is ' + (activeKey ? activeKey.fingerprint : 'none') + '. Load the matching private key file under Advanced key-file unlock.';
       } else if (unlocked.reason === 'tampered') {
         return 'Could not unlock this code: it was changed or cut short. Ask the student to show the QR code again.';
       } else if (unlocked.reason === 'old_condensed') {
@@ -1421,11 +1829,11 @@
       keyTokens.forEach(function (forms) {
         if (!activeKey) {
           if (!stats.firstError && !isReadableCode(forms)) { stats.firstError = 'This code could not be read: it may be cut short or damaged. Scan it again, or paste the whole code.'; return; }
-          if (!stats.firstError) stats.firstError = 'This code comes from a file made with a teacher key file. Load that private key file (.json) in Step 1 to unlock it.';
+          if (!stats.firstError) stats.firstError = 'This code comes from a file made with a teacher key file. Load that private key file (.json) under Advanced key-file unlock.';
           return;
         }
         if (activeKey.readOnly || !activeKey.secretKey) {
-          if (!stats.firstError) stats.firstError = 'Public key only is loaded (Key ID ' + activeKey.fingerprint + '). Load the matching private key file (.json) in Step 1 to unlock student QR codes.';
+          if (!stats.firstError) stats.firstError = 'Public key only is loaded (Key ID ' + activeKey.fingerprint + '). Load the matching private key file (.json) under Advanced key-file unlock to unlock student QR codes.';
           return;
         }
         var unlocked = null;
@@ -1442,7 +1850,7 @@
       }
       var pw = typedPassword();
       if (!hasUsablePassword() || typeof Q.unsealWithPassword !== 'function') {
-        if (!stats.firstError) stats.firstError = 'Type your QR password in step 3 first (the one you picked when you made the files), then scan again.';
+        if (!stats.firstError) stats.firstError = 'Type your QR password in step 1 first (the one you picked when you made the files), then scan again.';
         finishIngest(stats, fromCamera);
         stats.done = Promise.resolve(stats);
         if (unlockPwInput && !fromCamera) { try { unlockPwInput.focus(); } catch (_) {} }
@@ -1610,7 +2018,7 @@
         return;
       }
       if (!hasUsablePassword() && !hasUsableKey()) {
-        setStatus(collectStatus, 'Type your QR password first (at least 8 characters), or load a teacher key file in step 1 for older files.', 'warn');
+        setStatus(collectStatus, 'Type your QR password first (at least 8 characters), or load a teacher key file under Advanced key-file unlock for older files.', 'warn');
         if (unlockPwInput) { try { unlockPwInput.focus(); } catch (_) {} }
         return;
       }
@@ -1670,7 +2078,7 @@
 
     qrImgBtn.addEventListener('click', function () {
       if (!hasUsablePassword() && !hasUsableKey()) {
-        setStatus(collectStatus, 'Type your QR password first (at least 8 characters), or load a teacher key file in step 1 for older files.', 'warn');
+        setStatus(collectStatus, 'Type your QR password first (at least 8 characters), or load a teacher key file under Advanced key-file unlock for older files.', 'warn');
         if (unlockPwInput) { try { unlockPwInput.focus(); } catch (_) {} }
         return;
       }
@@ -1726,7 +2134,25 @@
     // --- Export collected results as .zip or hand off to packets-results.html ---
     function buildResultsZipParts() {
       var zip = ZIP.create();
-      collected.forEach(function (row) { zip.add(row.csvName, row.csvText); });
+      var seenNames = Object.create(null);
+      collected.forEach(function (row) {
+        var rawName = String((row && row.csvName) || 'result.csv');
+        var finalName = rawName;
+        var key = finalName.toLowerCase();
+        if (seenNames[key]) {
+          var n = seenNames[key] + 1;
+          var dot = rawName.lastIndexOf('.');
+          var base = dot > 0 ? rawName.slice(0, dot) : rawName;
+          var ext = dot > 0 ? rawName.slice(dot) : '';
+          while (seenNames[(base + '-' + n + ext).toLowerCase()]) n++;
+          finalName = base + '-' + n + ext;
+          seenNames[key] = n;
+          seenNames[finalName.toLowerCase()] = 1;
+        } else {
+          seenNames[key] = 1;
+        }
+        zip.add(finalName, row.csvText);
+      });
       return zip.finish();
     }
 

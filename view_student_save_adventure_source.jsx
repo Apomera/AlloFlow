@@ -63,9 +63,6 @@ const STUDENT_SAVE_ANIMATION_CSS = `
 .student-save-history-pulse { animation: student-save-history-pulse 2s infinite; }
 [data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
 [data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
-.theme-contrast [data-student-save-adventure="true"] :focus-visible,
-[data-student-save-adventure="true"][data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
-[data-student-save-adventure="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
 @media (forced-colors: active) {
   [data-student-save-adventure="true"] { border: 2px solid CanvasText !important; }
   [data-student-save-adventure="true"] [role="progressbar"] { border: 1px solid CanvasText !important; }
@@ -75,6 +72,106 @@ const STUDENT_SAVE_ANIMATION_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .student-save-history-pulse { animation: none; }
   [data-student-save-adventure="true"], [data-student-save-adventure="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media screen {
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-save-adventure="true"],
+  [data-student-save-adventure="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
+    background-color: var(--allo-rt-surface-raised, #fffaf5) !important;
+    border-color: var(--allo-rt-border, #a85b2f) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-save-adventure="true"] :where(div,section,article,aside,header,footer,label,span,li)[class*="bg-"]:not([role="progressbar"] > div):not([class~="bg-teal-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-purple-600"]):not([class~="bg-purple-700"]) {
+    background-color: var(--allo-rt-surface-muted, #f6dcc9) !important;
+    background-image: none !important;
+    border-color: var(--allo-rt-border, #a85b2f) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-save-adventure="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) {
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-save-adventure="true"] button:not([class~="bg-teal-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-purple-600"]):not([class~="bg-purple-700"]) {
+    background-color: var(--allo-rt-control, #fffaf5) !important;
+    border-color: var(--allo-rt-border, #a85b2f) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-save-adventure="true"] :is([class~="bg-teal-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-purple-600"],[class~="bg-purple-700"]),
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-save-adventure="true"] :is([class~="bg-teal-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-purple-600"],[class~="bg-purple-700"]) * {
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-student-save-adventure="true"],
+  [data-student-save-adventure="true"][data-reading-theme="dark"] {
+    background-color: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    color-scheme: dark;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-student-save-adventure="true"] :where(div,section,article,aside,header,footer,label,span,li)[class*="bg-"]:not([role="progressbar"] > div):not([class~="bg-teal-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-purple-600"]):not([class~="bg-purple-700"]) {
+    background-color: #0f172a !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-student-save-adventure="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) {
+    color: #f1f5f9 !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-student-save-adventure="true"] :is([class~="bg-teal-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-purple-600"],[class~="bg-purple-700"]) {
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-student-save-adventure="true"] :is([class~="bg-teal-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-purple-600"],[class~="bg-purple-700"]) * {
+    color: #ffffff !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-student-save-adventure="true"] button:not([class~="bg-teal-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-purple-600"]):not([class~="bg-purple-700"]) {
+    background-color: #0f172a !important;
+    border-color: #64748b !important;
+    color: #f8fafc !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-student-save-adventure="true"] button:not([class~="bg-teal-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-purple-600"]):not([class~="bg-purple-700"]) * {
+    color: #f8fafc !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-student-save-adventure="true"] :focus-visible {
+    outline: 3px solid #93c5fd !important;
+    outline-offset: 2px !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"],
+  [data-student-save-adventure="true"][data-reading-theme="highContrast"] {
+    background-color: #000000 !important;
+    border: 2px solid #ffff00 !important;
+    color: #ffffff !important;
+    color-scheme: dark;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"] :where(div,section,article,aside,header,footer,label,span,li)[class*="bg-"]:not([role="progressbar"] > div):not([class~="bg-teal-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-purple-600"]):not([class~="bg-purple-700"]) {
+    background-color: #000000 !important;
+    background-image: none !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) {
+    color: #ffffff !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"] :where(h1,h2,h3,h4,legend) {
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"] :is([class~="bg-teal-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-purple-600"],[class~="bg-purple-700"]) {
+    background-color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"] :is([class~="bg-teal-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-purple-600"],[class~="bg-purple-700"]) * {
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"] button:not([class~="bg-teal-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-purple-600"]):not([class~="bg-purple-700"]) {
+    background-color: #000000 !important;
+    border: 2px solid #ffff00 !important;
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"] button:not([class~="bg-teal-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-purple-600"]):not([class~="bg-purple-700"]) * {
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-student-save-adventure="true"] :focus-visible,
+  [data-student-save-adventure="true"][data-reading-theme="highContrast"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 2px !important;
+  }
 }
 `;
 
@@ -394,7 +491,7 @@ function StudentSaveAdventurePanel({
 
   return (
     <>
-      <style>{STUDENT_SAVE_ANIMATION_CSS}</style>
+      <style id="allo-student-save-adventure-a11y-css">{STUDENT_SAVE_ANIMATION_CSS}</style>
       <section
         ref={saveSectionRef}
         data-student-save-adventure="true"

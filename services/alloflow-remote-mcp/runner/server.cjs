@@ -22,6 +22,7 @@ const DEFAULT_MAX_INPUT_BYTES = 25 * 1024 * 1024;
 const DEFAULT_MAX_RESULT_BYTES = 64 * 1024 * 1024;
 const MAX_JSON_BYTES = 32 * 1024;
 const MAX_REPORT_BYTES = 1024 * 1024;
+const MAX_HTML_RESULT_BYTES = 32 * 1024 * 1024;
 const MAX_RUN_MINUTES = 25;
 const MAX_CHECKPOINT_COMPRESSED_BYTES = 32 * 1024 * 1024;
 const MAX_CHECKPOINT_JSON_BYTES = 128 * 1024 * 1024;
@@ -216,7 +217,14 @@ function validateRunPayload(value, allowedHosts) {
   if (!hasExactKeys(value.input, ['url', 'contentType'])) {
     throw new RunnerError('invalid_input', 400);
   }
-  if (!hasExactKeys(value.output, ['taggedPdfUrl', 'reportUrl'])) {
+  const hasAccessibleHtml = isPlainObject(value.output) &&
+    Object.hasOwn(value.output, 'accessibleHtmlUrl');
+  if (!hasExactKeys(
+    value.output,
+    hasAccessibleHtml
+      ? ['taggedPdfUrl', 'reportUrl', 'accessibleHtmlUrl']
+      : ['taggedPdfUrl', 'reportUrl'],
+  )) {
     throw new RunnerError('invalid_output', 400);
   }
   if (hasCheckpoint && !hasExactKeys(value.checkpoint, ['readUrl', 'writeUrl'])) {
@@ -273,8 +281,20 @@ function validateRunPayload(value, allowedHosts) {
   const inputUrl = normalizeInternalUrl(value.input.url, allowedHosts);
   const taggedPdfUrl = normalizeInternalUrl(value.output.taggedPdfUrl, allowedHosts);
   const reportUrl = normalizeInternalUrl(value.output.reportUrl, allowedHosts);
-  if (taggedPdfUrl === reportUrl) throw new RunnerError('duplicate_output_url', 400);
-  if (inputUrl === taggedPdfUrl || inputUrl === reportUrl) {
+  const accessibleHtmlUrl = hasAccessibleHtml
+    ? normalizeInternalUrl(value.output.accessibleHtmlUrl, allowedHosts)
+    : undefined;
+  if (
+    taggedPdfUrl === reportUrl ||
+    (accessibleHtmlUrl && (accessibleHtmlUrl === taggedPdfUrl || accessibleHtmlUrl === reportUrl))
+  ) {
+    throw new RunnerError('duplicate_output_url', 400);
+  }
+  if (
+    inputUrl === taggedPdfUrl ||
+    inputUrl === reportUrl ||
+    (accessibleHtmlUrl && inputUrl === accessibleHtmlUrl)
+  ) {
     throw new RunnerError('duplicate_storage_url', 400);
   }
 
@@ -282,7 +302,9 @@ function validateRunPayload(value, allowedHosts) {
   if (hasCheckpoint) {
     const readUrl = normalizeInternalUrl(value.checkpoint.readUrl, allowedHosts);
     const writeUrl = normalizeInternalUrl(value.checkpoint.writeUrl, allowedHosts);
-    if (readUrl !== writeUrl || [inputUrl, taggedPdfUrl, reportUrl].includes(readUrl)) {
+    const outputUrls = [inputUrl, taggedPdfUrl, reportUrl];
+    if (accessibleHtmlUrl) outputUrls.push(accessibleHtmlUrl);
+    if (readUrl !== writeUrl || outputUrls.includes(readUrl)) {
       throw new RunnerError('invalid_checkpoint', 400);
     }
     checkpoint = { readUrl, writeUrl };
@@ -297,6 +319,7 @@ function validateRunPayload(value, allowedHosts) {
     output: {
       taggedPdfUrl,
       reportUrl,
+      ...(accessibleHtmlUrl ? { accessibleHtmlUrl } : {}),
     },
     options: {
       targetScore: value.options.targetScore,
@@ -930,6 +953,7 @@ function createStateStore(root) {
       state: path.join(dir, 'state.json'),
       input: path.join(dir, 'input.pdf'),
       taggedPdf: path.join(dir, 'tagged.pdf'),
+      accessibleHtml: path.join(dir, 'accessible.html'),
       report: path.join(dir, 'report.json'),
     };
   }
@@ -1151,6 +1175,109 @@ async function destroyReadStreamAndWait(stream) {
   });
 }
 
+function unwrapJsonValue(value, key = '') {
+  let current = value;
+  if (
+    current !== null &&
+    (typeof current === 'object' || typeof current === 'function') &&
+    typeof current.toJSON === 'function'
+  ) {
+    current = current.toJSON(key);
+  }
+  if (current instanceof Number || current instanceof String || current instanceof Boolean) {
+    current = current.valueOf();
+  }
+  return current;
+}
+
+function* streamJsonStringTokens(str, sliceChars) {
+  yield '"';
+  const step = Math.max(2, sliceChars);
+  for (let offset = 0; offset < str.length; ) {
+    let end = Math.min(offset + step, str.length);
+    if (end < str.length && end > offset) {
+      const lastCode = str.charCodeAt(end - 1);
+      const nextCode = str.charCodeAt(end);
+      if (
+        lastCode >= 0xd800 && lastCode <= 0xdbff &&
+        nextCode >= 0xdc00 && nextCode <= 0xdfff
+      ) {
+        end += 1;
+      }
+    }
+    yield JSON.stringify(str.slice(offset, end)).slice(1, -1);
+    offset = end;
+  }
+  yield '"';
+}
+
+function* streamJsonTokens(rawValue, seen, depth, sliceChars, alreadyUnwrapped = false) {
+  if (depth > 256) {
+    throw new RunnerError('checkpoint_snapshot_invalid', 500, false);
+  }
+  const value = alreadyUnwrapped ? rawValue : unwrapJsonValue(rawValue, '');
+  if (value === null) {
+    yield 'null';
+    return;
+  }
+  const type = typeof value;
+  if (type === 'boolean') {
+    yield value ? 'true' : 'false';
+    return;
+  }
+  if (type === 'number') {
+    yield Number.isFinite(value) ? String(value) : 'null';
+    return;
+  }
+  if (type === 'string') {
+    yield* streamJsonStringTokens(value, sliceChars);
+    return;
+  }
+  if (type === 'bigint' || type === 'undefined' || type === 'function' || type === 'symbol') {
+    throw new RunnerError('checkpoint_snapshot_invalid', 500, false);
+  }
+  if (seen.has(value)) {
+    throw new RunnerError('checkpoint_snapshot_invalid', 500, false);
+  }
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      yield '[';
+      for (let i = 0; i < value.length; i += 1) {
+        if (i > 0) yield ',';
+        const elem = unwrapJsonValue(value[i], String(i));
+        const elemType = typeof elem;
+        if (elem === undefined || elemType === 'function' || elemType === 'symbol') {
+          yield 'null';
+        } else {
+          yield* streamJsonTokens(elem, seen, depth + 1, sliceChars, true);
+        }
+      }
+      yield ']';
+      return;
+    }
+    yield '{';
+    const keys = Object.keys(value);
+    let wroteAny = false;
+    for (let i = 0; i < keys.length; i += 1) {
+      const k = keys[i];
+      const prop = unwrapJsonValue(value[k], k);
+      const propType = typeof prop;
+      if (prop === undefined || propType === 'function' || propType === 'symbol') {
+        continue;
+      }
+      if (wroteAny) yield ',';
+      wroteAny = true;
+      yield* streamJsonStringTokens(k, sliceChars);
+      yield ':';
+      yield* streamJsonTokens(prop, seen, depth + 1, sliceChars, true);
+    }
+    yield '}';
+  } finally {
+    seen.delete(value);
+  }
+}
+
 async function writeGzipCheckpointTempFile(envelope, options = {}) {
   const tempDir = (options && typeof options.tempDir === 'string' && options.tempDir)
     ? options.tempDir
@@ -1180,18 +1307,14 @@ async function writeGzipCheckpointTempFile(envelope, options = {}) {
   }
   throwIfCancelled(signal);
 
-  let jsonString;
-  try {
-    jsonString = JSON.stringify(envelope);
-  } catch {
+  const rootValue = unwrapJsonValue(envelope, '');
+  if (
+    rootValue === undefined ||
+    typeof rootValue === 'function' ||
+    typeof rootValue === 'symbol' ||
+    typeof rootValue === 'bigint'
+  ) {
     throw new RunnerError('checkpoint_snapshot_invalid', 500, false);
-  }
-  if (typeof jsonString !== 'string' || jsonString.length === 0) {
-    throw new RunnerError('checkpoint_snapshot_invalid', 500, false);
-  }
-  if (jsonString.length > maxUncompressedBytes) {
-    jsonString = null;
-    throw new RunnerError('checkpoint_snapshot_too_large', 500, false);
   }
 
   await fsp.mkdir(tempDir, { recursive: true, mode: 0o700 });
@@ -1205,15 +1328,14 @@ async function writeGzipCheckpointTempFile(envelope, options = {}) {
   let compressedBytes = 0;
 
   async function* jsonUtf8Chunks() {
-    let sourceText = jsonString;
-    jsonString = null;
-    try {
-      for (let offset = 0; offset < sourceText.length; ) {
-        throwIfCancelled(signal);
-        let end = Math.min(offset + chunkChars, sourceText.length);
-        if (end < sourceText.length && end > offset) {
-          const lastCode = sourceText.charCodeAt(end - 1);
-          const nextCode = sourceText.charCodeAt(end);
+    let pending = '';
+    const flushPending = (forceAll) => {
+      const out = [];
+      while (pending.length >= chunkChars || (forceAll && pending.length > 0)) {
+        let end = forceAll ? pending.length : Math.min(chunkChars, pending.length);
+        if (end < pending.length && end > 0) {
+          const lastCode = pending.charCodeAt(end - 1);
+          const nextCode = pending.charCodeAt(end);
           if (
             lastCode >= 0xd800 && lastCode <= 0xdbff &&
             nextCode >= 0xdc00 && nextCode <= 0xdfff
@@ -1221,16 +1343,33 @@ async function writeGzipCheckpointTempFile(envelope, options = {}) {
             end += 1;
           }
         }
-        const chunk = Buffer.from(sourceText.slice(offset, end), 'utf8');
-        offset = end;
+        const chunk = Buffer.from(pending.slice(0, end), 'utf8');
+        pending = pending.slice(end);
         uncompressedBytes += chunk.length;
         if (uncompressedBytes > maxUncompressedBytes) {
           throw new RunnerError('checkpoint_snapshot_too_large', 500, false);
         }
+        out.push(chunk);
+      }
+      return out;
+    };
+
+    try {
+      const seen = new Set();
+      for (const token of streamJsonTokens(rootValue, seen, 0, chunkChars, true)) {
+        throwIfCancelled(signal);
+        pending += token;
+        if (pending.length >= chunkChars) {
+          for (const chunk of flushPending(false)) {
+            yield chunk;
+          }
+        }
+      }
+      for (const chunk of flushPending(true)) {
         yield chunk;
       }
     } finally {
-      sourceText = null;
+      pending = '';
     }
   }
 
@@ -2050,7 +2189,7 @@ function remediationAuditCoverage(value) {
   };
 }
 
-function remediationQuality(result) {
+function remediationQuality(result, options = {}) {
   if (!result || typeof result !== 'object' || Array.isArray(result)) {
     throw new RunnerError('driver_result_invalid', 500, false);
   }
@@ -2063,17 +2202,6 @@ function remediationQuality(result) {
   if (result.activeContentDetected !== false) {
     throw new RunnerError('driver_result_invalid', 500, false);
   }
-  const level = result.verdict && result.verdict.level;
-  if (level === 'review') {
-    throw new RunnerError('distribution_review_required', 422, false);
-  }
-  if (level !== 'ready' && level !== 'caution') {
-    throw new RunnerError('driver_result_invalid', 500, false);
-  }
-  const delivery = result.taggedPdfDelivery;
-  if (!delivery || delivery.ok !== true || delivery.code !== 'verified') {
-    throw new RunnerError('tagged_pdf_verification_failed', 422, false);
-  }
   if (result.verificationHtmlBound !== true) {
     throw new RunnerError('verification_binding_failed', 422, false);
   }
@@ -2082,6 +2210,38 @@ function remediationQuality(result) {
   }
   if (result.taggedPdfExportMode !== 'original_layout') {
     throw new RunnerError('driver_result_invalid', 500, false);
+  }
+  const allowReviewHtml = options && options.allowReviewHtml === true;
+  const level = result.verdict && result.verdict.level;
+  const delivery = result.taggedPdfDelivery;
+  const pdfVerified = Boolean(delivery && delivery.ok === true && delivery.code === 'verified');
+  if (level !== 'ready' && level !== 'caution' && level !== 'review') {
+    throw new RunnerError('driver_result_invalid', 500, false);
+  }
+  if (level === 'review' || !pdfVerified) {
+    if (!allowReviewHtml) {
+      if (level === 'review') {
+        throw new RunnerError('distribution_review_required', 422, false);
+      }
+      throw new RunnerError('tagged_pdf_verification_failed', 422, false);
+    }
+    return {
+      activeContentScanVerified: true,
+      activeContentDetected: false,
+      distributionLevel: 'review',
+      verificationState: 'review-required',
+      verificationHtmlBound: true,
+      taggedPdfDelivery: 'review-required',
+      taggedPdfExportMode: result.taggedPdfExportMode,
+      remainingAxeViolations: nullableFindingCount(
+        result.remainingAxeViolations,
+      ),
+      remainingEqualAccessFailures: nullableFindingCount(
+        result.remainingEqualAccessFailures,
+      ),
+      auditCoverage: remediationAuditCoverage(result.auditCoverage),
+      pdfWithheld: true,
+    };
   }
   return {
     activeContentScanVerified: true,
@@ -2098,6 +2258,7 @@ function remediationQuality(result) {
       result.remainingEqualAccessFailures,
     ),
     auditCoverage: remediationAuditCoverage(result.auditCoverage),
+    pdfWithheld: false,
   };
 }
 
@@ -2113,14 +2274,22 @@ function normalizePdfUaValidation(value, artifact) {
   try { return verification.normalizePdfUaValidation(value, artifact); }
   catch (_) { return { status: 'unavailable', reason: 'validator_error' }; }
 }
-function buildReport(spec, inputMetadata, result, taggedMetadata, quality, pdfUaValidation) {
+function buildReport(spec, inputMetadata, result, taggedMetadata, quality, pdfUaValidation, htmlMetadata = null) {
   const roundsRun = autoContinueRoundsRun(spec, result);
-  const validation = normalizePdfUaValidation(pdfUaValidation, taggedMetadata);
+  const { pdfWithheld, ...publicQuality } = quality;
+  const hasPdf = Boolean(taggedMetadata) && !pdfWithheld;
+  const validation = hasPdf
+    ? normalizePdfUaValidation(pdfUaValidation, taggedMetadata)
+    : { status: 'not_run', reason: 'tagged_pdf_withheld_for_review' };
   const verification = getVerificationPolicy();
   const delivery = verification.pdfDeliveryState({
-    hasPdf: true, pdfStatus: validation.status === 'compliant' ? 'passed' : validation.status,
-    verificationState: quality.verificationState, level: quality.distributionLevel,
-    taggedPdfVerified: quality.taggedPdfDelivery === 'verified',
+    hasPdf,
+    pdfStatus: hasPdf
+      ? (validation.status === 'compliant' ? 'passed' : validation.status)
+      : 'not_run',
+    verificationState: publicQuality.verificationState,
+    level: publicQuality.distributionLevel,
+    taggedPdfVerified: hasPdf && publicQuality.taggedPdfDelivery === 'verified',
   });
   return {
     schema: RUN_SCHEMA,
@@ -2139,16 +2308,23 @@ function buildReport(spec, inputMetadata, result, taggedMetadata, quality, pdfUa
       ...getVerificationPolicy().normalizeCandidateRejectionEvidence(result),
       aiVerificationIncomplete: result.aiVerificationIncomplete === true,
       autoContinueRoundsRun: roundsRun,
-      ...quality,
-      htmlVerificationState: quality.verificationState,
+      ...publicQuality,
+      htmlVerificationState: publicQuality.verificationState,
       ...delivery,
     },
-    artifact: {
-      kind: 'tagged_pdf',
-      contentType: 'application/pdf',
-      size: taggedMetadata.size,
-      sha256: taggedMetadata.sha256,
-    },
+    artifact: hasPdf
+      ? {
+          kind: 'tagged_pdf',
+          contentType: 'application/pdf',
+          size: taggedMetadata.size,
+          sha256: taggedMetadata.sha256,
+        }
+      : {
+          kind: 'accessible_html',
+          contentType: 'text/html; charset=utf-8',
+          size: htmlMetadata.size,
+          sha256: htmlMetadata.sha256,
+        },
     pdfUaValidation: validation,
   };
 }
@@ -2324,14 +2500,16 @@ function createRunnerServer(options = {}) {
     await fsp.mkdir(files.dir, { recursive: true, mode: 0o700 });
     let inputMetadata = previous && previous.inputMetadata;
     let taggedMetadata = previous && previous.taggedMetadata;
+    let htmlMetadata = previous && previous.htmlMetadata;
     let reportMetadata = previous && previous.reportMetadata;
     let pendingResult = previous && previous.pendingResult;
 
     const localOutputsReady = Boolean(
-      taggedMetadata &&
+      (taggedMetadata || htmlMetadata) &&
       reportMetadata &&
       pendingResult &&
-      await verifyLocalArtifact(files.taggedPdf, taggedMetadata) &&
+      (!taggedMetadata || await verifyLocalArtifact(files.taggedPdf, taggedMetadata)) &&
+      (!htmlMetadata || await verifyLocalArtifact(files.accessibleHtml, htmlMetadata)) &&
       await verifyLocalArtifact(files.report, reportMetadata),
     );
 
@@ -2460,66 +2638,98 @@ function createRunnerServer(options = {}) {
         }
         throwIfCancelled(context.abort.signal);
 
-        const quality = remediationQuality(remediation);
-        const hasTaggedPdfPath = typeof remediation.taggedPdfFilePath === 'string' &&
-          remediation.taggedPdfFilePath.length > 0;
-        const hasTaggedPdfB64 = typeof remediation.taggedPdfB64 === 'string' &&
-          remediation.taggedPdfB64.length > 0;
-        if (hasTaggedPdfPath) {
-          const taggedPdfFilePath = remediation.taggedPdfFilePath;
-          remediation.taggedPdfFilePath = null;
-          remediation.taggedPdfB64 = null;
-          taggedMetadata = await stagePdfFileAtomic(
-            taggedPdfFilePath,
-            files.taggedPdf,
-            maxResultBytes,
-          );
-        } else if (hasTaggedPdfB64) {
-          const taggedPdfB64 = remediation.taggedPdfB64;
-          remediation.taggedPdfB64 = null;
-          taggedMetadata = await writeBase64PdfAtomic(
-            files.taggedPdf,
-            taggedPdfB64,
-            maxResultBytes,
-          );
-        } else {
-          throw new RunnerError('tagged_pdf_not_produced', 500, false);
-        }
-
+        const quality = remediationQuality(remediation, {
+          allowReviewHtml: Boolean(spec.output.accessibleHtmlUrl),
+        });
+        taggedMetadata = null;
+        htmlMetadata = null;
         let pdfUaValidation = {
           status: 'not_run',
-          reason: 'independent_validator_not_packaged',
+          reason: quality.pdfWithheld
+            ? 'tagged_pdf_withheld_for_review'
+            : 'independent_validator_not_packaged',
         };
-        const validatorBudgetMs = Math.min(
-          120_000,
-          context.deadlineAt - Date.now() - FINAL_UPLOAD_RESERVE_MS,
-        );
-        if (typeof driver.validatePdfUaCli === 'function' && validatorBudgetMs < 1_000) {
-          pdfUaValidation = { status: 'unavailable', reason: 'attempt_finalization_reserve' };
-        }
-        if (typeof driver.validatePdfUaCli === 'function' && validatorBudgetMs >= 1_000) {
-          context.stage = 'validating';
-          context.driver = driver;
-          try {
-            pdfUaValidation = await driver.validatePdfUaCli({
-              filePath: files.taggedPdf,
-              signal: context.abort.signal,
-              timeoutMs: Math.floor(validatorBudgetMs),
-              maxBytes: maxResultBytes,
-            });
-          } catch (error) {
-            if (context.abort.signal.aborted) throwIfCancelled(context.abort.signal);
-            const message = String(error && error.message || '');
-            pdfUaValidation = {
-              status: 'unavailable',
-              reason: /timed out/i.test(message)
-                ? 'validator_timeout'
-                : (/could not start|not packaged/i.test(message)
-                  ? 'validator_not_available'
-                  : 'validator_error'),
+
+        const rawAccessibleHtml = typeof remediation.html === 'string'
+          ? remediation.html
+          : (typeof remediation.accessibleHtml === 'string' ? remediation.accessibleHtml : '');
+        if (spec.output.accessibleHtmlUrl && rawAccessibleHtml.trim().length > 0) {
+          const htmlBuffer = Buffer.from(rawAccessibleHtml, 'utf8');
+          if (htmlBuffer.length > MAX_HTML_RESULT_BYTES) {
+            throw new RunnerError('result_too_large', 413, false);
+          }
+          if (htmlBuffer.length >= 5) {
+            htmlMetadata = {
+              size: htmlBuffer.length,
+              sha256: sha256(htmlBuffer),
             };
-          } finally {
-            context.driver = null;
+            await writeBufferAtomic(files.accessibleHtml, htmlBuffer);
+          }
+        }
+
+        if (quality.pdfWithheld) {
+          remediation.taggedPdfFilePath = null;
+          remediation.taggedPdfB64 = null;
+          if (!htmlMetadata) {
+            throw new RunnerError('distribution_review_required', 422, false);
+          }
+        } else {
+          const hasTaggedPdfPath = typeof remediation.taggedPdfFilePath === 'string' &&
+            remediation.taggedPdfFilePath.length > 0;
+          const hasTaggedPdfB64 = typeof remediation.taggedPdfB64 === 'string' &&
+            remediation.taggedPdfB64.length > 0;
+          if (hasTaggedPdfPath) {
+            const taggedPdfFilePath = remediation.taggedPdfFilePath;
+            remediation.taggedPdfFilePath = null;
+            remediation.taggedPdfB64 = null;
+            taggedMetadata = await stagePdfFileAtomic(
+              taggedPdfFilePath,
+              files.taggedPdf,
+              maxResultBytes,
+            );
+          } else if (hasTaggedPdfB64) {
+            const taggedPdfB64 = remediation.taggedPdfB64;
+            remediation.taggedPdfB64 = null;
+            taggedMetadata = await writeBase64PdfAtomic(
+              files.taggedPdf,
+              taggedPdfB64,
+              maxResultBytes,
+            );
+          } else {
+            throw new RunnerError('tagged_pdf_not_produced', 500, false);
+          }
+
+          const validatorBudgetMs = Math.min(
+            120_000,
+            context.deadlineAt - Date.now() - FINAL_UPLOAD_RESERVE_MS,
+          );
+          if (typeof driver.validatePdfUaCli === 'function' && validatorBudgetMs < 1_000) {
+            pdfUaValidation = { status: 'unavailable', reason: 'attempt_finalization_reserve' };
+          }
+          if (typeof driver.validatePdfUaCli === 'function' && validatorBudgetMs >= 1_000) {
+            context.stage = 'validating';
+            context.driver = driver;
+            try {
+              pdfUaValidation = await driver.validatePdfUaCli({
+                filePath: files.taggedPdf,
+                signal: context.abort.signal,
+                timeoutMs: Math.floor(validatorBudgetMs),
+                maxBytes: maxResultBytes,
+              });
+            } catch (error) {
+              if (context.abort.signal.aborted) throwIfCancelled(context.abort.signal);
+              const message = String(error && error.message || '');
+              pdfUaValidation = {
+                status: 'unavailable',
+                reason: /timed out/i.test(message)
+                  ? 'validator_timeout'
+                  : (/could not start|not packaged/i.test(message)
+                    ? 'validator_not_available'
+                    : 'validator_error'),
+              };
+            } finally {
+              context.driver = null;
+            }
           }
         }
 
@@ -2530,6 +2740,7 @@ function createRunnerServer(options = {}) {
           taggedMetadata,
           quality,
           pdfUaValidation,
+          htmlMetadata,
         );
         const reportBuffer = Buffer.from(`${JSON.stringify(report, null, 2)}\n`, 'utf8');
         if (reportBuffer.length > MAX_REPORT_BYTES) {
@@ -2541,28 +2752,40 @@ function createRunnerServer(options = {}) {
         };
         await writeBufferAtomic(files.report, reportBuffer);
 
+        const artifacts = [];
+        if (taggedMetadata) {
+          artifacts.push({
+            kind: 'tagged_pdf',
+            url: spec.output.taggedPdfUrl,
+            contentType: 'application/pdf',
+            size: taggedMetadata.size,
+            sha256: taggedMetadata.sha256,
+          });
+        }
+        if (htmlMetadata && spec.output.accessibleHtmlUrl) {
+          artifacts.push({
+            kind: 'accessible_html',
+            url: spec.output.accessibleHtmlUrl,
+            contentType: 'text/html; charset=utf-8',
+            size: htmlMetadata.size,
+            sha256: htmlMetadata.sha256,
+          });
+        }
+        artifacts.push({
+          kind: 'report',
+          url: spec.output.reportUrl,
+          contentType: 'application/json',
+          size: reportMetadata.size,
+          sha256: reportMetadata.sha256,
+        });
+
         pendingResult = {
           schema: RUN_SCHEMA,
           jobId: spec.jobId,
           status: 'succeeded',
           summary: report.summary,
           checkpointTelemetry: context.checkpointTelemetry,
-          artifacts: [
-            {
-              kind: 'tagged_pdf',
-              url: spec.output.taggedPdfUrl,
-              contentType: 'application/pdf',
-              size: taggedMetadata.size,
-              sha256: taggedMetadata.sha256,
-            },
-            {
-              kind: 'report',
-              url: spec.output.reportUrl,
-              contentType: 'application/json',
-              size: reportMetadata.size,
-              sha256: reportMetadata.sha256,
-            },
-          ],
+          artifacts,
         };
       }
 
@@ -2574,18 +2797,31 @@ function createRunnerServer(options = {}) {
         status: 'uploading',
         inputMetadata,
         taggedMetadata,
+        htmlMetadata,
         reportMetadata,
         pendingResult,
       });
 
-      await putArtifact(
-        fetchImpl,
-        spec.output.taggedPdfUrl,
-        files.taggedPdf,
-        'application/pdf',
-        { jobId: spec.jobId, sha256: taggedMetadata.sha256 },
-        context.abort.signal,
-      );
+      if (taggedMetadata) {
+        await putArtifact(
+          fetchImpl,
+          spec.output.taggedPdfUrl,
+          files.taggedPdf,
+          'application/pdf',
+          { jobId: spec.jobId, sha256: taggedMetadata.sha256 },
+          context.abort.signal,
+        );
+      }
+      if (htmlMetadata && spec.output.accessibleHtmlUrl) {
+        await putArtifact(
+          fetchImpl,
+          spec.output.accessibleHtmlUrl,
+          files.accessibleHtml,
+          'text/html; charset=utf-8',
+          { jobId: spec.jobId, sha256: htmlMetadata.sha256 },
+          context.abort.signal,
+        );
+      }
       await putArtifact(
         fetchImpl,
         spec.output.reportUrl,
@@ -2605,6 +2841,7 @@ function createRunnerServer(options = {}) {
         });
       });
       await fsp.rm(files.taggedPdf, { force: true }).catch(() => {});
+      await fsp.rm(files.accessibleHtml, { force: true }).catch(() => {});
       await fsp.rm(files.report, { force: true }).catch(() => {});
       return pendingResult;
     } finally {

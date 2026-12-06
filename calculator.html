@@ -505,6 +505,80 @@
                 box-shadow: none !important;
             }
         }
+
+        /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.product-card, .calc-footer, .config-group input) {
+            background: var(--site-surface) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.parity-section, .product-card.selected .parity-section, main div[style*="background:#f1f5f9"], main div[style*="background:#fff7ed"], main div[style*="background:#eef2ff"], main div[style*="background:#f8fafc"]) {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .product-category {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-link) !important;
+            border: 1px solid var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.product-info h3, .product-price, .calc-footer h2, .config-group label, .parity-title, main div[style*="color:#7c2d12"], main p[style*="color:#7c2d12"]) {
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.product-price-note, .parity-list li, .calc-footer p, .fine-print) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.summary-status, .parity-title i, .parity-list li::before, main a:not(.btn-primary):not(.btn-secondary)) {
+            color: var(--site-link) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .product-card.selected .product-check {
+            background: var(--site-btn-bg) !important;
+            border-color: var(--site-btn-bg) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .product-card.selected .product-check svg {
+            color: var(--site-btn-fg) !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .calc-hero {
+            background: #000000 !important;
+            background-image: none !important;
+            color: #ffffff !important;
+            border-bottom: 2px solid #ffffff !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .calc-hero::before {
+            display: none !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .calc-hero p {
+            color: #ffffff !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .savings-bar {
+            background: #000000 !important;
+            border-bottom: 2px solid #ffffff !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .savings-amount {
+            color: #ffff00 !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.savings-label, .savings-subtitle, .selected-count) {
+            color: #ffffff !important;
+            background: #000000 !important;
+            border-color: #ffffff !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .savings-action-btn {
+            background: #000000 !important;
+            color: #ffff00 !important;
+            border: 2px solid #ffff00 !important;
+            transition: none !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.product-card, .config-group input, .parity-section) {
+            border-width: 2px !important;
+            transition: none !important;
+        }
+        @media (prefers-contrast: more) {
+            .product-card, .config-group input, .savings-action-btn { border-width: 2px; }
+        }
+        @media (forced-colors: active) {
+            .product-card, .parity-section, .config-group input, .savings-action-btn { border-color: CanvasText; }
+            .product-card:focus-visible, .config-group input:focus-visible, .savings-action-btn:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
     </style>
 </head>
 

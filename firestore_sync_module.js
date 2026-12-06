@@ -80,20 +80,53 @@
     'persona-transcript',
     'persona-reflection',
     'persona-summary',
+    'persona-session',
     'persona-session-read-aloud',
   ]);
 
+  function _tryParseJsonData(raw) {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (!trimmed || (trimmed[0] !== '{' && trimmed[0] !== '[')) return null;
+    try {
+      const parsed = JSON.parse(trimmed, _fsSafeJsonReviver);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function isPrivatePersonaHistoryItem(item) {
     if (!item || typeof item !== 'object') return false;
+    const parsedData = typeof item.data === 'string' ? _tryParseJsonData(item.data) : null;
+    const dataObj = (item.data && typeof item.data === 'object') ? item.data : parsedData;
     const candidateTypes = [
       item.type,
       item.artifactType,
-      item.data && typeof item.data === 'object' ? item.data.type : '',
-      item.data && typeof item.data === 'object' ? item.data.artifactType : '',
+      dataObj && typeof dataObj === 'object' ? dataObj.type : '',
+      dataObj && typeof dataObj === 'object' ? dataObj.artifactType : '',
     ];
     return candidateTypes.some(candidate =>
       typeof candidate === 'string' && PRIVATE_PERSONA_HISTORY_TYPES.has(candidate.trim().toLowerCase())
     );
+  }
+
+  function _isStudentArtifactForLiveSession(item) {
+    if (!item || typeof item !== 'object') return false;
+    const parsedData = typeof item.data === 'string' ? _tryParseJsonData(item.data) : null;
+    const dataObj = (item.data && typeof item.data === 'object') ? item.data : parsedData;
+    if (dataObj && !Array.isArray(dataObj) && (dataObj.submissionCopy === true || dataObj.isStudentSubmission === true)) return true;
+    const types = [
+      item.type,
+      item.artifactType,
+      dataObj && !Array.isArray(dataObj) ? dataObj.type : '',
+      dataObj && !Array.isArray(dataObj) ? dataObj.artifactType : '',
+    ];
+    return types.some(candidate => {
+      if (typeof candidate !== 'string') return false;
+      const norm = candidate.trim().toLowerCase();
+      return norm === 'fluency-record' || norm === 'socratic-checkin' || /-submission$/.test(norm);
+    });
   }
 
   // Memory Aid practice/retrieval attempts are private student learning
@@ -113,7 +146,15 @@
   const TEACHER_ONLY_MEMORY_AID_CARD_KEYS = ['factCheck', 'visualCheck'];
   function stripMemoryAidTeacherWorkingData(item) {
     if (!isMemoryAidBoundaryNode(item)) return item;
-    const data = item.data;
+    let data = item.data;
+    let parsedFromString = false;
+    if (typeof data === 'string') {
+      const parsed = _tryParseJsonData(data);
+      if (parsed && !Array.isArray(parsed)) {
+        data = parsed;
+        parsedFromString = true;
+      }
+    }
     if (!data || typeof data !== 'object' || !Array.isArray(data.cards)) return item;
     let changed = false;
     const cards = data.cards.map(card => {
@@ -124,7 +165,10 @@
       TEACHER_ONLY_MEMORY_AID_CARD_KEYS.forEach(key => { delete next[key]; });
       return next;
     });
-    return changed ? { ...item, data: { ...data, cards } } : item;
+    if (!changed) return item;
+    const out = { ...item, data: { ...data, cards } };
+    if (parsedFromString) delete out.dataEncoding;
+    return out;
   }
 
   function _fsSafeJsonReviver(key, val) {
@@ -163,7 +207,17 @@
     if (!Array.isArray(value) && !_isPlainObj(value)) return value;
     const visited = (seen instanceof WeakMap) ? seen : new WeakMap();
     if (visited.has(value)) return visited.get(value);
-    if (isMemoryAidBoundaryNode(value)) return stripMemoryAidPracticeEvidence(value, visited);
+    if (isMemoryAidBoundaryNode(value)) {
+      if (typeof value.data === 'string') {
+        const parsedMa = _tryParseJsonData(value.data);
+        if (parsedMa) {
+          const nextMa = { ...value, data: parsedMa };
+          delete nextMa.dataEncoding;
+          return stripMemoryAidPracticeEvidence(nextMa, visited);
+        }
+      }
+      return stripMemoryAidPracticeEvidence(value, visited);
+    }
     const cleaned = Array.isArray(value) ? [] : {};
     visited.set(value, cleaned);
     Object.entries(value).forEach(([key, nestedValue]) => {
@@ -808,6 +862,14 @@
         if (explanation && nested && typeof nested === 'object' && nested.status === 'confirmed' && (nested.checkedKey == null || typeof nested.checkedKey !== 'object') && _fsStr(nested.checkedKey) === _fsStr(value.correctAnswer)) out.keyCheck = { status: 'confirmed', checkedKey: nested.checkedKey };
         return;
       }
+      if (key === 'data' && typeof nested === 'string' && !Array.isArray(value) && value.type !== 'simplified') {
+        const parsedNested = _tryParseJsonData(nested);
+        if (parsedNested) {
+          out[key] = stripTeacherOnlyResourceFields(parsedNested, scope, visited, inApplied);
+          delete out.dataEncoding;
+          return;
+        }
+      }
       out[key] = stripTeacherOnlyResourceFields(nested, scope, visited, inApplied);
     });
     return out;
@@ -896,10 +958,37 @@
   const GRADED_OPTION_FIELDS = ['isCorrect', 'correct', 'isAnswer', 'feedback', 'explanation', 'rationale'];
   // Sequence Sense items in their displayed order: canonical order is the key.
   // Mirrors QuizLiveAggregators.sequenceDisplayForm.
+  function _deterministicSequenceFallbackOrder(question) {
+    const items = question && Array.isArray(question.items) ? question.items : null;
+    if (!items || items.length < 2) return null;
+    const seedStr = String(question.id || question.question || items.map(v => String(v == null ? '' : v)).join('|'));
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    const perm = items.map((_, idx) => idx);
+    for (let i = perm.length - 1; i > 0; i--) {
+      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+      const j = h % (i + 1);
+      const tmp = perm[i]; perm[i] = perm[j]; perm[j] = tmp;
+    }
+    if (perm.every((val, idx) => val === idx)) {
+      perm.push(perm.shift());
+    }
+    return perm;
+  }
   function sequenceDisplayOrder(question) {
     const items = (question.type || question.itemType) === 'sequence-sense' && Array.isArray(question.items) ? question.items : null;
-    const order = question.presentedOrder;
-    if (!items || !Array.isArray(order) || order.length !== items.length || new Set(order).size !== items.length || !order.every(value => Number.isInteger(value) && value >= 0 && value < items.length)) return question;
+    if (!items || items.length < 2) return question;
+    let order = question.presentedOrder;
+    const valid = Array.isArray(order) && order.length === items.length && new Set(order).size === items.length
+      && order.every(value => Number.isInteger(value) && value >= 0 && value < items.length);
+    if (!valid) {
+      if (question.itemsInDisplayOrder === true) return question;
+      order = _deterministicSequenceFallbackOrder(question);
+      if (!order) return question;
+    }
     const out = { ...question, presentedOrder: order.map((_, index) => index), itemsInDisplayOrder: true };
     ['items', 'items_en', 'itemImageUrls', 'itemImageAltTexts', 'itemImagePrompts'].forEach(field => {
       if (Array.isArray(question[field]) && question[field].length === order.length) out[field] = order.map(index => question[field][index]);
@@ -968,7 +1057,7 @@
 
   function prepareSessionResourcesForWrite(resources, options) {
     const maxBytes = _fsSafeMaxBytes(options && options.maxBytes, SESSION_RESOURCE_SYNC_MAX_BYTES);
-    const source = (Array.isArray(resources) ? resources : []).filter(item => !isUnfilledBlankDraft(item)).map(item => withStudentWordHelpOnly(item)).map(item => withholdGradedQuizKeys(item));
+    const source = (Array.isArray(resources) ? resources : []).filter(item => !isUnfilledBlankDraft(item) && !_isStudentArtifactForLiveSession(item)).map(item => withStudentWordHelpOnly(item)).map(item => withholdGradedQuizKeys(item));
     const cleaned = stripUndefined(sanitizeHistoryForCloud(source).map(item => sanitizeStudentResearchResource(stripTeacherOnlyResourceFields(sanitizeSessionValue(stripMemoryAidTeacherWorkingData(item), 'resource')))));
     const kept = [];
     let droppedCount = 0;

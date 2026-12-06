@@ -2680,10 +2680,14 @@ window.SelHub = window.SelHub || {
           heroBand,
           (function() {
             var buildTxt = function() {
-              var hist = Array.isArray(d.history) ? d.history : [];
+              var hist = Array.isArray(d.practiceLog) ? d.practiceLog : (Array.isArray(d.history) ? d.history : []);
+              var roles = Array.isArray(d.selectedRoles) ? d.selectedRoles.filter(Boolean)
+                : (d.selectedRole ? [d.selectedRole] : []);
               var lines = ['Teamwork Studio — Summary', 'Current tab: ' + activeTab + ' | Practice records: ' + hist.length];
-              if (d.selectedRole) lines.push('Selected role: ' + d.selectedRole);
+              if (roles.length) lines.push('Selected roles: ' + roles.join(', '));
               if (d.commStyle) lines.push('Communication style: ' + d.commStyle);
+              if (typeof d.roleReflection === 'string' && d.roleReflection.trim()) lines.push('', 'ROLE REFLECTION:', d.roleReflection.trim());
+              if (typeof d.reflectionNote === 'string' && d.reflectionNote.trim()) lines.push('', 'REFLECTION NOTE:', d.reflectionNote.trim());
               return lines.join('\n');
             };
             var toast = typeof addToast === 'function' ? addToast : function() {};

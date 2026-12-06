@@ -970,8 +970,9 @@ var ALLO_INTERACTIVE_OBJECT_PROFILES = {
   faq: { label: 'FAQ', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'question-answer-list', notes: 'Exports as semantic questions and answers.' },
   dbq: { label: 'Document-Based Question', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'document-packet', notes: 'Exports sources, prompts, and rubric; essay capture is handled by worksheet/submission flows.' },
   'note-taking': { label: 'Note Taking', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'student-work-snapshot', notes: 'Exports the current note snapshot and feedback state.' },
+  'guided-notes': { label: 'Guided Notes', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'student-work-snapshot', notes: 'Exports guided fill-in-the-blank notes with student blanks and optional teacher answer key.' },
   'anchor-chart': { label: 'Anchor Chart', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'poster-snapshot', notes: 'Exports as a poster-style reference chart.' },
-  'memory-aid': { label: 'Memory Aid Studio', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'memory-aid-workshop', notes: 'Standard HTML exports the full saved reference. Printable student worksheets are cue-first and answer-free; an optional teacher appendix carries the checked facts. Saved recall attempts are never exported.' },
+  'memory-aid': { label: 'Memory Aid Studio', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'local-only', fallback: 'memory-aid-workshop', notes: 'Interactive HTML supports offline cue-first recall and self-checks locally; standard HTML exports the saved reference, printable student worksheets are cue-first and answer-free, and saved recall attempts are never exported.' },
   'applied-challenge': { label: 'Applied Challenge Studio', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'local-only', fallback: 'applied-challenge-workshop', notes: 'Exports the challenge brief, lesson-fact review status, fading supports with phase prompts, the evidence ledger, saved checks, stress test, and feedback without the private source excerpt. The student workspace is typeable in downloaded HTML and saves locally unless submitted separately; the paper worksheet prints ruled lines.' },
   math: { label: 'STEAM Lab', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'static-launch-summary', notes: 'Main export can include the generated math/STEM summary; full simulations need a dedicated adapter.' },
   'lesson-plan': { label: 'Lesson Plan', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'teacher-plan', notes: 'Exports as a teacher-facing plan.' },
@@ -985,6 +986,24 @@ var ALLO_INTERACTIVE_OBJECT_PROFILES = {
   'storyforge-config': { label: 'StoryForge Assignment', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'studio-adapter-needed', notes: 'StoryForge packages need a separate object adapter.' },
   'storyforge-submission': { label: 'Story Submission', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'submission-export', notes: 'Student submissions are not standard resource objects yet.' },
   'stem-assessment': { label: 'STEM Assessment', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'assessment-runtime', fallback: 'assessment-adapter-needed', notes: 'Needs assessment-specific packaging/tracking.' },
+  'persona-reflection': { label: 'Persona Reflection', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'inquiry-portfolio-html', notes: 'Export via Inquiry Portfolio HTML from Persona Chat or Class Portfolio.' },
+  'persona-summary': { label: 'Persona Interview Summary', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'summary-html', notes: 'Export via Copy Summary or Download Summary HTML in the Interview Summary modal.' },
+  readingBook: { label: 'Reading Book', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'reader-export', notes: 'Export from the Reader Studio.' },
+  readingSet: { label: 'Reading Set', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'reader-export', notes: 'Export from the Reader Studio.' },
+  'math-fluency-probe': { label: 'Math Fluency Probe', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'math-fluency-export', notes: 'Export from the Math Fluency Studio.' },
+  'math-fluency-maze': { label: 'Math Fluency Maze', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'math-fluency-export', notes: 'Export from the Math Fluency Studio.' },
+  'manipulative-resource': { label: 'Math Manipulative', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'interactive-canvas', notes: 'Interactive manipulative canvas; use STEAM Lab export for static problem sets.' },
+  'aac-board': { label: 'AAC Communication Board', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'aac-board-export', notes: 'Export directly from the AAC Board view.' },
+  'socratic-checkin': { label: 'Socratic Check-In', status: 'unsupported', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'live-runtime', fallback: 'live-checkin', notes: 'Interactive live Socratic dialogue.' },
+  'video-ref': { label: 'Video Reference', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'video-studio', notes: 'Media reference stored in Video Studio.' },
+  'video-transcript': { label: 'Video Transcript', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'video-studio', notes: 'Transcript stored in Video Studio.' },
+  'explore-challenge': { label: 'Explore Challenge', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'studio-adapter-needed', notes: 'Interactive studio challenge.' },
+  'poettree-config': { label: 'PoetTree Assignment', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'studio-adapter-needed', notes: 'Export from PoetTree Studio.' },
+  'poettree-submission': { label: 'PoetTree Submission', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'submission-export', notes: 'Export from PoetTree Studio.' },
+  'litlab-config': { label: 'LitLab Assignment', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'studio-adapter-needed', notes: 'Export from LitLab Studio.' },
+  'litlab-submission': { label: 'LitLab Submission', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'submission-export', notes: 'Export from LitLab Studio.' },
+  'lingua-config': { label: 'LinguaLab Assignment', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'studio-adapter-needed', notes: 'Export from LinguaLab Studio.' },
+  'lingua-submission': { label: 'LinguaLab Submission', status: 'adapter-needed', html: 'none', canExportHtml: false, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'submission-export', notes: 'Export from LinguaLab Studio.' },
 };
 function _alloInteractiveObjectProfileFor(typeOrItem) {
   var type = typeof typeOrItem === 'string' ? typeOrItem : ((typeOrItem && typeOrItem.type) || '');
@@ -6662,12 +6681,12 @@ function _csScanObjects(s) {
   while ((m = re.exec(s)) !== null) {
     var num = parseInt(m[1], 10);
     var i = re.lastIndex;
-    while (i < s.length && ' \t\r\n\f '.indexOf(s[i]) >= 0) i++;
+    while (i < s.length && ' \t\r\n\f\x00'.indexOf(s[i]) >= 0) i++;
     if (s.substr(i, 2) !== '<<') continue;
     var dict = _csBalancedDict(s, i);
     if (!dict) continue;
     var j = i + dict.length;
-    while (j < s.length && ' \t\r\n\f '.indexOf(s[j]) >= 0) j++;
+    while (j < s.length && ' \t\r\n\f\x00'.indexOf(s[j]) >= 0) j++;
     if (s.substr(j, 6) === 'stream') {
       var start = j + 6;
       if (s[start] === '\r') start++;
@@ -7154,7 +7173,7 @@ function _csLiteralCodes(body) {
     var oct = /^[0-7]{1,3}/.exec(body.slice(i + 1, i + 4));
     if (oct) { codes.push(parseInt(oct[0], 8) & 0xFF); i += 1 + oct[0].length; }
     else if (nxt === '\r' || nxt === '\n') { i += 2; if (nxt === '\r' && body[i] === '\n') i++; }
-    else { var rep = _CS_LIT_ESC[nxt]; codes.push((rep !== undefined ? rep : (nxt || ' ')).charCodeAt(0) & 0xFF); i += 2; }
+    else { var rep = _CS_LIT_ESC[nxt]; codes.push((rep !== undefined ? rep : (nxt || '\x00')).charCodeAt(0) & 0xFF); i += 2; }
   }
   return codes;
 }
@@ -7828,7 +7847,7 @@ function _alloSanitizeRemediationHtml(rawHtml) {
   if (source.length > _ALLO_MAX_IMPORTED_HTML_CHARS) throw new Error('Imported remediation HTML exceeds the 128 MB safety limit.');
   if (typeof DOMParser === 'undefined') {
     var escaped = source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Imported document</title></head><body><pre>' + escaped + '</pre></body></html>';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>Imported document</title></head><body><pre>' + escaped + '</pre></body></html>';
   }
   source = _stripGeneratedImageEditorControls(source, true); // generated pickers cannot run after handlers are stripped
   var doc = new DOMParser().parseFromString(source, 'text/html');
@@ -7864,6 +7883,14 @@ function _alloSanitizeRemediationHtml(rawHtml) {
   });
   if (doc.head) {
     try {
+      var _cspMeta = doc.createElement('meta');
+      _cspMeta.setAttribute('http-equiv', 'Content-Security-Policy');
+      _cspMeta.setAttribute('content', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none';");
+      doc.head.insertBefore(_cspMeta, doc.head.firstChild);
+      var _refMeta = doc.createElement('meta');
+      _refMeta.setAttribute('name', 'referrer');
+      _refMeta.setAttribute('content', 'no-referrer');
+      doc.head.insertBefore(_refMeta, doc.head.firstChild);
       var _vpMeta = doc.createElement('meta');
       _vpMeta.setAttribute('name', 'viewport');
       _vpMeta.setAttribute('content', 'width=device-width, initial-scale=1.0');

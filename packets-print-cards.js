@@ -67,7 +67,32 @@
   // The class that sizes a word to its card (packets-print-cards.css): one for each length, so the page needs no inline style.
   function lengthClass(word) { return 'pc-len-' + Math.max(1, Math.min(LONGEST, String(word).length)); }
   function svgUri(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(svg)); }
-  function isPicture(uri) { return typeof uri === 'string' && /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml)[;,]/.test(uri); }
+  function isSafeInlineSvgDataUri(uri) {
+    if (typeof uri !== 'string' || !/^data:image\/svg\+xml[;,]/i.test(uri)) return false;
+    var comma = uri.indexOf(',');
+    if (comma < 0) return false;
+    var header = uri.slice(0, comma).toLowerCase();
+    var payload = uri.slice(comma + 1);
+    var decoded = payload;
+    try {
+      if (header.indexOf(';base64') >= 0) {
+        if (typeof atob === 'function') decoded = atob(payload.replace(/\s+/g, ''));
+        else if (typeof Buffer === 'function') decoded = Buffer.from(payload, 'base64').toString('utf8');
+      } else {
+        decoded = decodeURIComponent(payload);
+      }
+    } catch (_) {
+      return false;
+    }
+    if (/<script\b|<foreignObject\b|<iframe\b|<object\b|<embed\b|\bon[a-z]{2,}\s*=|javascript\s*:/i.test(decoded)) return false;
+    return true;
+  }
+  function isPicture(uri) {
+    if (typeof uri !== 'string') return false;
+    if (/^data:image\/(?:png|jpeg|jpg|webp|gif)[;,]/i.test(uri)) return true;
+    if (/^data:image\/svg\+xml[;,]/i.test(uri)) return isSafeInlineSvgDataUri(uri);
+    return false;
+  }
   function picturesQueueInfo(wordList) {
     var clean = [], seen = Object.create(null);
     var norm = root && root.AlloPacketMyWords && typeof root.AlloPacketMyWords.normalizeWord === 'function'
@@ -224,22 +249,25 @@
     if (s.indexOf('-') > 0) s = s.split('-')[0];
     return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
   }
-  function wsBilingualPack(langCode) {
+  function wsBilingualPack(langCode, isCheck) {
     var code = wsNormalizeBilingualLang(langCode);
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = root && (root.AlloStationBilingual || root.AlloPacketStationBilingual);
     var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
     var str = src && src.strings ? src.strings : null;
+    var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
     return {
       code: code,
       name: (src && src.name) || (fb && fb.name) || code,
       nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
       dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
       directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
-      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      directionsText: isCheck
+        ? (checkIntro || (fb && fb.directionsText) || '')
+        : ((str && str.intro) || (fb && fb.directionsText) || ''),
       familyNoteHeading: (str && str.family_note_heading) || (fb && fb.familyNoteHeading) || 'Family note',
-      familyNote: (fb && fb.familyNote) || (str && str.family_note) || ''
+      familyNote: isCheck ? '' : ((fb && fb.familyNote) || (str && str.family_note) || '')
     };
   }
   function wsPageAndFontCss(fontFamily, pageSize) {
@@ -309,6 +337,55 @@
       + '<p class="ws-bilingual-head">Key Vocabulary / Bilingual Glossary</p>'
       + '<ul class="ws-gloss-grid">' + items + '</ul>'
       + '</aside>';
+  }
+  function wsMatchTermLookup(model) {
+    if (!model || model.mode === 'probe' || model.mode === 'check') return null;
+    var clean = wsCleanGlossary(model.bilingualGlossary);
+    if (!clean) return null;
+    var pref = [];
+    if (typeof model.bilingualLang === 'string' && model.bilingualLang.trim()) pref.push(model.bilingualLang.trim().toLowerCase());
+    if (Array.isArray(model.homeLanguages)) {
+      model.homeLanguages.forEach(function (c) {
+        var lc = String(c || '').trim().toLowerCase();
+        if (lc && pref.indexOf(lc) < 0) pref.push(lc);
+      });
+    }
+    var byKey = Object.create(null);
+    Object.keys(clean).forEach(function (term) {
+      var key = String(term || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!key) return;
+      var map = clean[term];
+      var allCodes = Object.keys(map);
+      var ordered = pref.length
+        ? pref.filter(function (c) { return Object.prototype.hasOwnProperty.call(map, c); })
+        : [];
+      if (!ordered.length) ordered = allCodes;
+      var pairs = [];
+      for (var i = 0; i < ordered.length && pairs.length < 2; i++) {
+        var c = ordered[i];
+        var v = String(map[c] || '').trim();
+        if (!v) continue;
+        pairs.push({
+          code: c,
+          val: v,
+          dir: (c === 'ar' || c === 'fa' || /[\u0590-\u06FF\u0750-\u077F]/.test(v)) ? 'rtl' : 'ltr'
+        });
+      }
+      if (pairs.length) byKey[key] = pairs;
+    });
+    return Object.keys(byKey).length ? byKey : null;
+  }
+  function wsMatchBiPairs(lookup, word) {
+    if (!lookup) return null;
+    var k = String(word || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    return (k && lookup[k] && lookup[k].length) ? lookup[k] : null;
+  }
+  function wsMatchBiHtml(lookup, word) {
+    var pairs = wsMatchBiPairs(lookup, word);
+    if (!pairs) return '';
+    return '<span class="ws-match-bi" data-match-bi="1">' + pairs.map(function (p) {
+      return '<span lang="' + wsEsc(p.code) + '" dir="' + p.dir + '">' + wsEsc(p.val) + '</span>';
+    }).join(' <span aria-hidden="true">\u00b7</span> ') + '</span>';
   }
   function wsSelfReflectionHtml(enabled) {
     if (!enabled) return '';
@@ -638,11 +715,13 @@
   function wsFormatSyllableText(text, useSyllables, syllablesSrc) {
     var str = String(text == null ? '' : text);
     if (!useSyllables) return wsEsc(str);
-    return str.replace(/[A-Za-z]+/g, function (tok) {
-      var parts = tok.length >= 4 ? wsLookupSyllables(tok, syllablesSrc) : null;
-      if (!parts || parts.length < 2) return wsEsc(tok);
+    return str.split(/([A-Za-z]+)/).map(function (seg) {
+      if (!seg) return '';
+      if (!/^[A-Za-z]+$/.test(seg)) return wsEsc(seg);
+      var parts = seg.length >= 4 ? wsLookupSyllables(seg, syllablesSrc) : null;
+      if (!parts || parts.length < 2) return wsEsc(seg);
       return parts.map(wsEsc).join('<span class="pc-dot" aria-hidden="true">\u00b7</span>');
-    });
+    }).join('');
   }
   function wsRimeOf(word) {
     var s = String(word || '').toLowerCase();
@@ -2044,10 +2123,16 @@
     var rawSyl = opts.syllables !== undefined ? opts.syllables
       : (opts.showSyllables !== undefined ? opts.showSyllables
         : (preset === 'scaffolded' ? true : (preset === 'independent' ? false : !!src.syllables)));
+    var rawModeWs = String(opts.mode || src.mode || (lesson && lesson.mode) || '').trim().toLowerCase();
+    var isWsCheck = rawModeWs === 'probe' || rawModeWs === 'check'
+      || src.helpMode === 'check'
+      || !!(opts.helpPlan && opts.helpPlan.mode === 'check')
+      || !!(src.helpPlan && src.helpPlan.mode === 'check')
+      || !!(lesson && lesson.helpPlan && lesson.helpPlan.mode === 'check');
     var picturesOn = rawPic !== undefined ? !!rawPic : true;
     var answerKeyOn = !!rawKey;
-    var hintsOn = !!rawHints;
-    var syllablesOn = !!rawSyl;
+    var hintsOn = isWsCheck ? false : !!rawHints;
+    var syllablesOn = isWsCheck ? false : !!rawSyl;
     var showListeningWords = opts.showListeningWords !== undefined ? !!opts.showListeningWords
       : (opts.listeningWords !== undefined ? !!opts.listeningWords
         : (src.showListeningWords !== undefined ? !!src.showListeningWords
@@ -2060,7 +2145,7 @@
     var fontFamily = custom.fontFamily;
     var pageSize = custom.pageSize;
     var bilingualLang = custom.bilingualLang;
-    var bilingual = wsBilingualPack(bilingualLang);
+    var bilingual = wsBilingualPack(bilingualLang, isWsCheck);
     var tracingCase = opts.tracing || src.tracing || (src.sessionConfig && src.sessionConfig.tracingCases) || 'both';
     var defaultMatcher = root && (root.AlloWordPictureMatcher || (root.AlloModules && root.AlloModules.WordPictureMatcher)) || null;
     var symbols = opts.symbols !== undefined ? opts.symbols : (src.symbols || (root && root.AlloModules && root.AlloModules.WordSoundsSymbols) || null);
@@ -2299,9 +2384,7 @@
       return lines;
     };
 
-    var wsIsCheck = opts.mode === 'probe' || opts.mode === 'check'
-      || (src && (src.mode === 'probe' || src.mode === 'check' || src.helpMode === 'check'))
-      || (lesson && (lesson.mode === 'probe' || lesson.mode === 'check'));
+    var wsIsCheck = isWsCheck;
 
     return {
       title: title,
@@ -2321,7 +2404,7 @@
       workedExamples: (opts.workedExamples === false || wsIsCheck)
         ? []
         : (Array.isArray(opts.workedExamples) ? opts.workedExamples : wsWorkedExamplesForSections(sections)),
-      selfReflection: !!custom.selfReflection,
+      selfReflection: wsIsCheck ? false : !!custom.selfReflection,
       teacherReadAloud: teacherReadAloud,
       sections: sections,
       allSections: allSections,
@@ -2422,7 +2505,7 @@
     '.ws-pic-sm{display:block;width:36px;height:36px;object-fit:contain;flex:none}',
     '.ws-word{font-size:21px;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere}',
     '.ws-listen{font-size:14px;font-style:italic;font-weight:700;color:#000000}',
-    '.pc-dot{font-weight:400;color:#808080;margin:0 -0.02em}',
+    '.pc-dot{font-weight:400;color:#000000;margin:0 -0.02em}',
     '.ws-boxes{display:inline-flex;flex-wrap:wrap;align-items:center}',
     '.ws-box{display:inline-block;width:42px;height:42px;border:2px solid #000000;background:#ffffff}',
     '.ws-box+.ws-box{margin-left:-2px}',
@@ -2466,7 +2549,7 @@
     '.ws-trace-wrap{display:flex;flex-direction:column;gap:10px;margin-top:8px}',
     '.ws-trace-row{display:flex;flex-direction:column;gap:3px;max-width:600px;background:#ffffff;break-inside:avoid;page-break-inside:avoid}',
     '.ws-trace-svg{display:block;width:100%;height:auto;max-height:92px}',
-    '.ws-trace-cue{margin:0;font-size:11.5px;font-style:italic;color:#333333}',
+    '.ws-trace-cue{margin:0;font-size:11.5px;font-style:italic;color:#000000}',
     '.ws-trace-letter{position:relative;z-index:1;font-size:66px;line-height:.88;font-weight:400;font-family:Arial,Helvetica,sans-serif;color:#808080}',
     '@supports (-webkit-text-stroke:1px #000000){.ws-trace-letter{color:#ffffff;-webkit-text-stroke:1.6px #808080}}',
     '.ws-scoops{display:inline-flex;gap:8px;align-items:center;margin-top:6px}',
@@ -2918,11 +3001,11 @@
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
       wsBilingualHeaderHtml(model.bilingual),
-      wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
-      wsWorkedExamplesHtml(model.workedExamples),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsWorkedExamplesHtml(model.workedExamples),
       sectionsHtml || '<p>No worksheet items are available yet.</p>',
-      wsSelfReflectionHtml(model.selfReflection),
-      wsBilingualFamilyHtml(model.bilingual),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsSelfReflectionHtml(model.selfReflection),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualFamilyHtml(model.bilingual),
       creditsHtml,
       keyHtml,
       wsTemplateScriptTag('word-sounds', model, {
@@ -3021,6 +3104,9 @@
     '.vocab-match-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px 24px;margin-top:8px}',
     '.vocab-match-words,.vocab-match-defs{list-style:none;margin:0;padding:0}',
     '.vocab-match-word,.vocab-match-def{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid #808080;font-size:14px;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+    '.vocab-match-word-col{display:inline-flex;flex-direction:column;gap:2px;min-width:0}',
+    '.ws-match-bi{display:block;font-size:12px;font-weight:400;line-height:1.3;color:#000000}',
+    '.ws-match-bi [dir="rtl"]{direction:rtl;unicode-bidi:isolate}',
     '.vocab-match-blank{display:inline-block;width:36px;border-bottom:1.5px solid #000000;flex:none}',
     '.vocab-match-letter{min-width:22px;font-weight:700;flex:none}',
     '.vocab-cloze-text{margin:0;font-size:15px;line-height:1.6;color:#000000}',
@@ -3254,9 +3340,18 @@
         });
       }
     });
+    var wsAudioOpts = options && typeof options === 'object' ? options : {};
+    var wsAudioLang = raCleanLang(wsAudioOpts.lang || src.lang || model.lang || 'en');
+    var wsAudioRtl = wsAudioOpts.isRtl !== undefined ? !!wsAudioOpts.isRtl
+      : (src.isRtl !== undefined ? !!src.isRtl : raIsRtlLang(wsAudioLang));
+    var wsAudioMode = (wsAudioOpts.mode === 'probe' || wsAudioOpts.mode === 'check' || model.mode === 'probe' || model.mode === 'check')
+      ? 'probe' : 'practice';
     return {
       kind: 'word-sounds',
       title: model.title,
+      mode: wsAudioMode,
+      lang: wsAudioLang,
+      isRtl: wsAudioRtl,
       sections: sections,
       items: flat,
       audio: usedAudio,
@@ -3506,9 +3601,18 @@
       pushSection('vocab_pictures', p3Copy.heading, p3Copy.directions, true, p3Items);
     }
 
+    var vocAudioOpts = options && typeof options === 'object' ? options : {};
+    var vocAudioLang = raCleanLang(vocAudioOpts.lang || src.lang || model.lang || 'en');
+    var vocAudioRtl = vocAudioOpts.isRtl !== undefined ? !!vocAudioOpts.isRtl
+      : (src.isRtl !== undefined ? !!src.isRtl : raIsRtlLang(vocAudioLang));
+    var vocAudioMode = (vocAudioOpts.mode === 'probe' || vocAudioOpts.mode === 'check' || model.mode === 'probe' || model.mode === 'check')
+      ? 'probe' : 'practice';
     return {
       kind: 'vocab',
       title: model.title,
+      mode: vocAudioMode,
+      lang: vocAudioLang,
+      isRtl: vocAudioRtl,
       sections: sections,
       items: flat,
       audio: usedAudio,
@@ -3516,6 +3620,22 @@
       hasSoundGap: true,
       hasDirections: false
     };
+  }
+  function raOrderPerm(n) {
+    if (n <= 1) return [0];
+    if (n === 2) return [1, 0];
+    if (n === 3) return [1, 2, 0];
+    if (n === 4) return [2, 0, 3, 1];
+    var arr = [];
+    for (var oi0 = 0; oi0 < n; oi0++) arr.push((oi0 * 2 + 1) % n);
+    var seen = Object.create(null);
+    var valid = arr.every(function (v) { if (seen[v]) return false; seen[v] = true; return true; });
+    if (!valid) {
+      arr = [];
+      for (var oi1 = 1; oi1 < n; oi1++) arr.push(oi1);
+      arr.push(0);
+    }
+    return arr;
   }
   function buildReadAlongAudioPlan(rawState, options) {
     var src = rawState && typeof rawState === 'object' ? rawState : {};
@@ -3526,7 +3646,12 @@
     var hp = custom.hiddenParts || Object.create(null);
     var ov = custom.sectionOverrides || Object.create(null);
     var hi = custom.hiddenItems || Object.create(null);
-    var showSupports = opts.showSupports !== undefined ? !!opts.showSupports : (src.showSupports !== undefined ? !!src.showSupports : true);
+    var raAudioIsCheck = opts.mode === 'probe' || opts.mode === 'check'
+      || !!(opts.helpPlan && opts.helpPlan.mode === 'check')
+      || (src && (src.mode === 'probe' || src.mode === 'check'))
+      || !!(src && src.helpPlan && src.helpPlan.mode === 'check')
+      || !!(src && src.lesson && (src.lesson.mode === 'probe' || src.lesson.mode === 'check' || (src.lesson.helpPlan && src.lesson.helpPlan.mode === 'check')));
+    var showSupports = raAudioIsCheck ? false : (opts.showSupports !== undefined ? !!opts.showSupports : (src.showSupports !== undefined ? !!src.showSupports : true));
     var sentences = Array.isArray(src.sentences) ? src.sentences : [];
     var clips = src.clips && typeof src.clips === 'object' ? src.clips : {};
     var clipByNorm = Object.create(null);
@@ -3655,13 +3780,18 @@
       var p3Items = [];
       qs.forEach(function (q, idx) {
         var cid = regClip('raq', q.audioUri || q.audio || '');
-        var isMc = q.kind === 'mc' && Array.isArray(q.choices) && q.choices.length > 0;
+        var isMc = (q.kind === 'mc' || q.kind === 'tf') && Array.isArray(q.choices) && q.choices.length > 0;
+        var isOrder = q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 2;
         var scriptText = String(q.prompt || '').trim();
         var ansText = 'Open response (teacher-checked)';
         if (isMc) {
           var ansIdx = (typeof q.answer === 'number' && q.answer >= 0 && q.answer < q.choices.length) ? q.answer : 0;
           scriptText += ' Choices: ' + q.choices.map(function (c, ci) { return vocabLetterLabel(ci) + '. ' + c; }).join(' | ');
           ansText = vocabLetterLabel(ansIdx) + ' \u2014 ' + q.choices[ansIdx];
+        } else if (isOrder) {
+          var ord = Array.isArray(q.displayOrder) && q.displayOrder.length === q.events.length ? q.displayOrder : raOrderPerm(q.events.length);
+          scriptText += ' Events: ' + ord.map(function (evIdx) { return q.events[evIdx]; }).join(' | ');
+          ansText = q.events.map(function (ev, ei) { return (ei + 1) + '. ' + ev; }).join(' \u2192 ');
         }
         var entry = {
           index: flat.length,
@@ -3690,9 +3820,15 @@
       });
     }
 
+    var raAudioLang = raCleanLang(opts.lang || src.lang || 'en');
+    var raAudioRtl = opts.isRtl !== undefined ? !!opts.isRtl
+      : (src.isRtl !== undefined ? !!src.isRtl : raIsRtlLang(raAudioLang));
     return {
       kind: 'read-along',
       title: title,
+      mode: raAudioIsCheck ? 'probe' : 'practice',
+      lang: raAudioLang,
+      isRtl: raAudioRtl,
       sections: sections,
       items: flat,
       audio: usedAudio,
@@ -3703,7 +3839,7 @@
   }
   function wsAudioCsvCell(value) {
     var s = String(value == null ? '' : value);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -3824,7 +3960,7 @@
   }
   function wsAudioResultCsvCell(value) {
     var cell = value == null ? '' : String(value);
-    if (typeof value === 'string' && /^[=+\-@\t\r]/.test(cell)) cell = "'" + cell;
+    if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cell)) cell = "'" + cell;
     return '"' + cell.replace(/"/g, '""') + '"';
   }
   function wsAudioFnv1a(source) {
@@ -4110,10 +4246,14 @@
     var p = plan && typeof plan === 'object' ? plan : { title: 'Worksheet', sections: [], items: [] };
     var o = options && typeof options === 'object' ? options : {};
     var title = String(p.title || 'Worksheet').trim() || 'Worksheet';
+    var isCheckMode = o.mode === 'probe' || o.mode === 'check' || p.mode === 'probe' || p.mode === 'check';
+    var langCode = raCleanLang(o.lang || p.lang || 'en');
+    var isRtl = o.isRtl !== undefined ? !!o.isRtl : (p.isRtl !== undefined ? !!p.isRtl : raIsRtlLang(langCode));
+    var rtlAttrs = isRtl ? (' dir="rtl" lang="' + wsEsc(langCode) + '"') : '';
     var condParts = [];
     condParts.push('Speed: ' + (o.slow ? 'Slow (0.75x)' : 'Standard (1.0x)'));
     condParts.push('Response pause: ' + (Number(o.autoSec) > 0 ? (Number(o.autoSec) + 's auto-advance') : 'Manual'));
-    if (o.mode === 'probe' || o.mode === 'check') condParts.push('Mode: Check (live assessment)');
+    if (isCheckMode) condParts.push('Mode: Check (live assessment \u2014 administer without hints or translations)');
     if (p.hasSoundGap) condParts.push('Sound gap: ' + ((Number(o.gapMs) || 700) / 1000).toFixed(1) + 's');
     if (p.hasDirections) condParts.push('Directions: ' + (o.dirMode === 'every' ? 'Every item' : (o.dirMode === 'none' ? 'Words / sounds only' : 'First item per section')));
 
@@ -4150,8 +4290,8 @@
           }
           return '<tr>'
             + '<td class="sc-num">' + wsEsc(tag) + '</td>'
-            + '<td class="sc-prompt">' + wsEsc(it.script) + '</td>'
-            + '<td class="sc-ans">' + wsEsc(it.answer) + '</td>'
+            + '<td class="sc-prompt"' + rtlAttrs + '>' + wsEsc(it.script) + '</td>'
+            + '<td class="sc-ans"' + rtlAttrs + '>' + wsEsc(it.answer) + '</td>'
             + '<td class="sc-score"><span class="sc-bub' + (val === 1 ? ' is-picked' : '') + '">1</span> <span class="sc-bub' + (val === 0 ? ' is-picked' : '') + '">0</span></td>'
             + '<td class="sc-rep">' + (reps > 0 ? wsEsc(String(reps)) : '') + '</td>'
             + '<td class="sc-notes">' + wsEsc(noteTxt) + '</td>'
@@ -4160,7 +4300,7 @@
         var isDone = !!(rec && (rec.done || rec.score === 1));
         return '<tr>'
           + '<td class="sc-num">' + wsEsc(tag) + '</td>'
-          + '<td class="sc-prompt">' + wsEsc(it.script) + '</td>'
+          + '<td class="sc-prompt"' + rtlAttrs + '>' + wsEsc(it.script) + '</td>'
           + '<td class="sc-done"><span class="sc-box' + (isDone ? ' is-checked' : '') + '">' + (isDone ? '\u2713' : '') + '</span></td>'
           + '<td class="sc-notes">' + wsEsc(noteTxt) + '</td>'
           + '</tr>';
@@ -4201,21 +4341,25 @@
       + (stNotes ? ('<p class="sc-note-val">' + wsEsc(stNotes) + '</p><div class="sc-line"></div>') : '<div class="sc-line"></div><div class="sc-line"></div>')
       + '</section>';
 
+    var scFontId = wsNormalizeFontFamily(o.fontFamily || o.font || p.fontFamily || '');
+    var scFontCss = wsFontCssStack(scFontId);
+    var scPageSize = wsNormalizePageSize(o.pageSize || p.pageSize || '');
     var css = [
-      '@page{margin:12mm}',
+      '@page{size:' + (scPageSize === 'a4' ? 'A4' : 'letter') + ';margin:12mm}',
       '*{box-sizing:border-box}',
-      'body{margin:0;padding:14px;background:#ffffff;color:#000000;font:12pt/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}',
+      'body{margin:0;padding:14px;background:#ffffff;color:#000000;font:12pt/1.4 ' + scFontCss + '}',
       '.sc-noprint{margin:0 0 12px;padding:8px 10px;border:1px solid #000;font-size:10pt;background:#f5f5f5}',
       '@media print{body{padding:0}.sc-noprint{display:none!important}}',
       'header{border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}',
       'h1{margin:0 0 6px;font-size:16pt;line-height:1.2}',
       '.sc-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:10.5pt;margin-bottom:6px}',
       '.sc-meta-line{display:inline-block;min-width:110px;border-bottom:1px solid #000;padding:0 4px}',
-      '.sc-cond{margin:0;font-size:9.5pt;color:#222}',
+      '.sc-cond{margin:0;font-size:9.5pt;color:#000000}',
       '.sc-sec{margin:0 0 14px;break-inside:avoid-page}',
       '.sc-sec h2{margin:0 0 5px;font-size:12pt;border-bottom:1px solid #000;padding-bottom:2px}',
       '.sc-tbl{width:100%;border-collapse:collapse;font-size:10pt}',
       '.sc-tbl th,.sc-tbl td{border:1px solid #000;padding:4px 6px;vertical-align:top;text-align:left}',
+      '.sc-prompt[dir="rtl"],.sc-ans[dir="rtl"]{text-align:right}',
       '.sc-tbl th{background:#f0f0f0;font-weight:700}',
       '.sc-tbl tr{break-inside:avoid;page-break-inside:avoid}',
       '.sc-col-num,.sc-num{width:28px;text-align:center;font-weight:700}',
@@ -4245,7 +4389,7 @@
       + '<title>' + wsEsc(title) + ' \u2014 Teacher Record &amp; Scoring Sheet</title>\n'
       + '<style>' + css + '</style>\n</head>\n<body>\n'
       + '<p class="sc-noprint">Teacher Record &amp; Scoring Sheet (for teacher eyes only). Print at 100% scale.</p>\n'
-      + '<header><h1>' + wsEsc(title) + ' \u2014 Teacher Record &amp; Scoring Sheet</h1>'
+      + '<header data-font="' + wsEsc(scFontId) + '" data-page-size="' + wsEsc(scPageSize) + '"><h1>' + wsEsc(title) + ' \u2014 Teacher Record &amp; Scoring Sheet</h1>'
       + '<div class="sc-meta"><span>Student / Code Name: <span class="sc-meta-line">' + wsEsc(stStudent) + '</span></span><span>Date: <span class="sc-meta-line">' + wsEsc(stDate) + '</span></span><span>Examiner: <span class="sc-meta-line">' + wsEsc(stExaminer) + '</span></span></div>'
       + '<p class="sc-cond">Audio setup: ' + wsEsc(condParts.join(' \u00b7 ')) + '</p></header>\n'
       + secHtml + '\n' + summaryHtml + '\n</body>\n</html>\n';
@@ -4259,14 +4403,24 @@
   function buildReadAlongScoringSheetHtml(rawState, options) {
     return buildAudioScoringSheetHtml(buildReadAlongAudioPlan(rawState, options), options);
   }
-  function buildAudioCompanionHtmlFromPlan(plan) {
+  function buildAudioCompanionHtmlFromPlan(plan, options) {
     var p = plan && typeof plan === 'object' ? plan : { title: 'Worksheet', sections: [], items: [], audio: {} };
+    var ao = options && typeof options === 'object' ? options : {};
+    var acFontId = wsNormalizeFontFamily(ao.fontFamily || ao.font || p.fontFamily || '');
+    var acFontCss = wsFontCssStack(acFontId);
+    var acPageSize = wsNormalizePageSize(ao.pageSize || p.pageSize || '');
     var safeJson = function (obj) {
       return JSON.stringify(obj).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     };
+    var planLang = raCleanLang(p.lang || 'en');
+    var planRtl = p.isRtl !== undefined ? !!p.isRtl : raIsRtlLang(planLang);
+    var planMode = (p.mode === 'probe' || p.mode === 'check') ? 'probe' : 'practice';
     var payload = {
       kind: p.kind || 'word-sounds',
       title: p.title,
+      mode: planMode,
+      lang: planLang,
+      isRtl: planRtl,
       hasSoundGap: p.hasSoundGap !== false,
       hasDirections: !!p.hasDirections,
       sections: (p.sections || []).map(function (s) {
@@ -4284,7 +4438,7 @@
     var css = [
       ':root{--bg:#f4f6fb;--surface:#ffffff;--ink:#181e2c;--muted:#4d5669;--accent:#3d3aa8;--on-accent:#ffffff;--accent-soft:#eef0ff;--line:#d5dbe7;--line-strong:#aeb8cc;--note:#eef1f8;--radius:12px}',
       '@media (prefers-color-scheme:dark){:root{--bg:#121722;--surface:#1b2232;--ink:#eef1f8;--muted:#b2bbd0;--accent:#a5a8ff;--on-accent:#111522;--accent-soft:#252a4a;--line:#323b52;--line-strong:#4b5775;--note:#20283b}}',
-      '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}',
+      '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ' + acFontCss + '}',
       'main{max-width:52rem;margin:0 auto;padding:1.25rem 1rem 3rem;display:flex;flex-direction:column;gap:1rem}',
       'header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.75rem 1rem}',
       '.head-copy{flex:1 1 20rem;min-width:0}header h1{margin:0;font-size:clamp(1.4rem,1.2rem + 1vw,1.95rem)}header p{margin:0.35rem 0 0;color:var(--muted)}',
@@ -4308,6 +4462,8 @@
       '.score-pill{display:inline-flex;align-items:center;padding:0.25rem 0.65rem;border-radius:999px;background:var(--note);border:1px solid var(--line-strong);font-size:0.86rem;font-weight:700;font-variant-numeric:tabular-nums}',
       '.score-tag{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.82rem;font-weight:700;color:var(--accent);margin-top:0.15rem}.score-tag[hidden]{display:none}',
       '.ceiling-banner{margin:0;padding:0.6rem 0.85rem;border-radius:8px;background:#fff7e6;border:1.5px solid #c98a1c;color:#4a2f00;font-weight:600;font-size:0.92rem}.ceiling-banner[hidden]{display:none}',
+      '.check-cue{margin:0;padding:0.55rem 0.85rem;border-radius:8px;background:var(--note);border:1.5px solid var(--accent);color:var(--ink);font-weight:600;font-size:0.9rem}.check-cue[hidden]{display:none}',
+      '.script[dir="rtl"],.ans[dir="rtl"],.sub[dir="rtl"],.item-ans[dir="rtl"],.pr-tbl td[dir="rtl"]{text-align:right}',
       '@media (prefers-color-scheme:dark){.ceiling-banner{background:#352910;border-color:#e0a83a;color:#ffe6b3}}',
       '.bar{height:8px;border-radius:999px;background:var(--note);border:1px solid var(--line);overflow:hidden}.bar[hidden]{display:none}.bar span{display:block;height:100%;width:0%;background:var(--accent)}',
       '.status{margin:0;font-weight:600;min-height:1.4em}.keys{margin:0;font-size:0.88rem;color:var(--muted)}',
@@ -4323,7 +4479,7 @@
       '.num{flex:none;min-width:32px;height:32px;padding:0 6px;border-radius:999px;border:1.5px solid var(--line-strong);background:var(--surface);font-weight:700;display:inline-flex;align-items:center;justify-content:center}',
       '.body{flex:1 1 13rem;min-width:0}.lbl{display:block;font-weight:700}.sub{display:block;font-size:0.86rem;color:var(--muted)}.item-ans{display:block;font-size:0.86rem;font-weight:600;color:var(--accent)}.item-ans[hidden]{display:none}',
       '.print-record{display:none}',
-      '@media print{@page{margin:12mm}body{background:#fff;color:#000;font-size:11pt}main{display:none!important}.print-record{display:block!important}.pr-head{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}.pr-head h1{margin:0 0 5px;font-size:15pt}.pr-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:10pt;margin:0 0 4px}.pr-line{display:inline-block;min-width:105px;border-bottom:1px solid #000;padding:0 4px}.pr-cond{margin:0;font-size:9.5pt;color:#222}.pr-sec{margin:0 0 12px}.pr-sec h2{margin:0 0 4px;font-size:11.5pt;border-bottom:1px solid #000;padding-bottom:2px}.pr-tbl{width:100%;border-collapse:collapse;font-size:9.5pt}.pr-tbl th,.pr-tbl td{border:1px solid #000;padding:4px 5px;vertical-align:top;text-align:left}.pr-tbl th{background:#f0f0f0}.pr-tbl tr{break-inside:avoid;page-break-inside:avoid}.pr-num{width:28px;text-align:center;font-weight:700}.pr-sc{width:62px;text-align:center;white-space:nowrap}.pr-rep{width:34px;text-align:center}.pr-dn{width:42px;text-align:center}.pr-nt{width:24%}.pr-b{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border:1.5px solid #000;border-radius:50%;font-size:8.5pt;font-weight:700}.pr-b.is-picked{background:#000;color:#fff}.pr-bx{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border:1.5px solid #000;vertical-align:-2px;margin-right:4px;font-size:8.5pt;font-weight:700;line-height:1}.pr-bx.is-checked{background:#000;color:#fff}.pr-sub{margin:4px 0 0;font-size:9.5pt;font-weight:700;text-align:right}.pr-bs{display:inline-block;width:36px;border-bottom:1.5px solid #000}.pr-sum{border:1.5px solid #000;padding:9px 11px;margin-top:10px;break-inside:avoid}.pr-sum h2{margin:0 0 5px;font-size:11.5pt}.pr-obs{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:9.5pt;margin:6px 0 8px}.pr-wl{height:20px;border-bottom:1px solid #000;margin-bottom:4px}}',
+      '@media print{@page{size:' + (acPageSize === 'a4' ? 'A4' : 'letter') + ';margin:12mm}body{background:#fff;color:#000;font-size:11pt;font-family:' + acFontCss + '}main{display:none!important}.print-record{display:block!important}.pr-head{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}.pr-head h1{margin:0 0 5px;font-size:15pt}.pr-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:10pt;margin:0 0 4px}.pr-line{display:inline-block;min-width:105px;border-bottom:1px solid #000;padding:0 4px}.pr-cond{margin:0;font-size:9.5pt;color:#000000}.pr-sec{margin:0 0 12px}.pr-sec h2{margin:0 0 4px;font-size:11.5pt;border-bottom:1px solid #000;padding-bottom:2px}.pr-tbl{width:100%;border-collapse:collapse;font-size:9.5pt}.pr-tbl th,.pr-tbl td{border:1px solid #000;padding:4px 5px;vertical-align:top;text-align:left}.pr-tbl th{background:#f0f0f0}.pr-tbl tr{break-inside:avoid;page-break-inside:avoid}.pr-num{width:28px;text-align:center;font-weight:700}.pr-sc{width:62px;text-align:center;white-space:nowrap}.pr-rep{width:34px;text-align:center}.pr-dn{width:42px;text-align:center}.pr-nt{width:24%}.pr-b{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border:1.5px solid #000;border-radius:50%;font-size:8.5pt;font-weight:700}.pr-b.is-picked{background:#000;color:#fff}.pr-bx{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border:1.5px solid #000;vertical-align:-2px;margin-right:4px;font-size:8.5pt;font-weight:700;line-height:1}.pr-bx.is-checked{background:#000;color:#fff}.pr-sub{margin:4px 0 0;font-size:9.5pt;font-weight:700;text-align:right}.pr-bs{display:inline-block;width:36px;border-bottom:1.5px solid #000}.pr-sum{border:1.5px solid #000;padding:9px 11px;margin-top:10px;break-inside:avoid}.pr-sum h2{margin:0 0 5px;font-size:11.5pt}.pr-obs{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:9.5pt;margin:6px 0 8px}.pr-wl{height:20px;border-bottom:1px solid #000;margin-bottom:4px}}',
       '@media (forced-colors:active){.card,.row-item{border:2px solid CanvasText}.row-item.is-active{border-color:Highlight}}',
       '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}'
     ].join('\n');
@@ -4334,21 +4490,23 @@
       'var app=document.getElementById("app");',
       'var prHost=document.getElementById("print-record");',
       'var el=function(t,c,txt){var n=document.createElement(t);if(c)n.className=c;if(txt!=null)n.textContent=txt;return n;};',
-      'var idx=0,runId=0,playing=false,curAudio=null,timer=null,raf=0,played={},showAns=false,slow=false,autoSec=0,gapMs=700,dirMode="section",sessionMode="practice",startedAtMs=null;',
+      'var idx=0,runId=0,playing=false,curAudio=null,timer=null,raf=0,played={},showAns=false,slow=false,autoSec=0,gapMs=700,dirMode="section",sessionMode=DATA.mode==="probe"?"probe":"practice",startedAtMs=null;',
+      'var applyRtl=function(node){if(DATA.isRtl&&node){node.setAttribute("dir","rtl");if(DATA.lang)node.setAttribute("lang",DATA.lang);}return node;};',
       'var scoreMap={},studentName="",examinerName="";',
       'var markStarted=function(){if(startedAtMs===null)startedAtMs=Date.now();};',
       'var recOf=function(i){var k=String(i);if(!scoreMap[k])scoreMap[k]={score:null,repeats:0,done:false,note:""};return scoreMap[k];};',
       'var tagOf=function(it){return it.numLabel?String(it.numLabel):"#"+it.numInSection;};',
       'var todayIso=function(){var d=new Date(),m=String(d.getMonth()+1),dy=String(d.getDate());return d.getFullYear()+"-"+(m.length<2?"0"+m:m)+"-"+(dy.length<2?"0"+dy:dy);};',
       'var localIso=function(ms){var d=new Date(ms),p=function(n){return(n<10?"0":"")+n;},off=-d.getTimezoneOffset(),a=Math.abs(off);return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+(off<0?"-":"+")+p(Math.floor(a/60))+":"+p(a%60);};',
-      'var csvCell=function(v){var s=String(v==null?"":v);if(/^[=+\\-@\\t\\r]/.test(s))s="\'"+s;return /[",\\r\\n]/.test(s)?"\\""+s.replace(/"/g,"\\"\\"")+"\\"":s;};',
-      'var resCsvCell=function(v){var s=v==null?"":String(v);if(typeof v==="string"&&/^[=+\\-@\\t\\r]/.test(s))s="\'"+s;return "\\""+s.replace(/"/g,"\\"\\"")+"\\"";};',
+      'var csvCell=function(v){var s=String(v==null?"":v);if(/^(?:[\\t\\r\\n\\v\\f\\u00A0\\uFEFF ]*[=+\\-@|]|[\\t\\r\\n])/.test(s))s="\'"+s;return /[",\\r\\n]/.test(s)?"\\""+s.replace(/"/g,"\\"\\"")+"\\"":s;};',
+      'var resCsvCell=function(v){var s=v==null?"":String(v);if(typeof v==="string"&&/^(?:[\\t\\r\\n\\v\\f\\u00A0\\uFEFF ]*[=+\\-@|]|[\\t\\r\\n])/.test(s))s="\'"+s;return "\\""+s.replace(/"/g,"\\"\\"")+"\\"";};',
       'var fnv1a=function(src){var h=2166136261>>>0;for(var i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return("0000000"+h.toString(16)).slice(-8);};',
       'var head=el("header","",null);var hc=el("div","head-copy");hc.appendChild(el("h1","",DATA.title+" \u2014 Worksheet Audio Player"));',
       'hc.appendChild(el("p","","Offline teacher play-along companion with live scoring. Matches the printed worksheet item numbers 1-to-1. Works with no internet."));',
       'head.appendChild(hc);var ha=el("div","head-acts");var bRes=el("button","","Save for Add Up Results (.json)");bRes.type="button";bRes.id="download-results-json";var bCsv=el("button","","Download scores (.csv)");bCsv.type="button";bCsv.id="download-csv";var bPrint=el("button","","Print scoring sheet");bPrint.type="button";bPrint.id="print-scoring";ha.appendChild(bRes);ha.appendChild(bCsv);ha.appendChild(bPrint);head.appendChild(ha);app.appendChild(head);',
       'var stage=el("section","card stage");var meta=el("div","meta");var badge=el("span","badge");var counter=el("span","counter");meta.appendChild(badge);meta.appendChild(counter);stage.appendChild(meta);',
-      'var itemTitle=el("h2","item-title");var scriptLine=el("p","script");var ansBox=el("p","ans");ansBox.hidden=true;',
+      'var itemTitle=el("h2","item-title");var scriptLine=applyRtl(el("p","script"));var ansBox=applyRtl(el("p","ans"));ansBox.hidden=true;',
+      'var checkCue=el("p","check-cue","Check mode: administer without hints, worked examples, or translations.");checkCue.id="check-integrity-cue";checkCue.setAttribute("data-check-integrity-cue","1");checkCue.hidden=sessionMode!=="probe";',
       'var playbar=el("div","row");',
       'var bPrev=el("button","","Prev"),bPlay=el("button","primary","Play item"),bRep=el("button","","Replay"),bStop=el("button","","Stop"),bNext=el("button","","Next");',
       '[bPrev,bPlay,bRep,bStop,bNext].forEach(function(b){b.type="button";playbar.appendChild(b);});',
@@ -4365,10 +4523,10 @@
       'var barWrap=el("div","bar");barWrap.hidden=true;var barFill=el("span");barWrap.appendChild(barFill);',
       'var status=el("p","status");status.setAttribute("role","status");',
       'var keys=el("p","keys","Shortcuts: Space = Play/Stop, R = Replay, Left / Right = Prev / Next, 1 = Correct, 0 = Incorrect, P = +Repeat.");',
-      '[itemTitle,scriptLine,ansBox,playbar,scorePanel,ceilingBanner,barWrap,status,keys].forEach(function(n){stage.appendChild(n);});app.appendChild(stage);',
+      '[itemTitle,checkCue,scriptLine,ansBox,playbar,scorePanel,ceilingBanner,barWrap,status,keys].forEach(function(n){stage.appendChild(n);});app.appendChild(stage);',
       'var ctrl=el("section","card grid");',
       'var mkSel=function(id,lbl,opts,val,fn){var f=el("div","field");var l=el("label","",lbl);l.htmlFor=id;var s=el("select");s.id=id;opts.forEach(function(o){var op=el("option","",o[1]);op.value=String(o[0]);if(String(o[0])===String(val))op.selected=true;s.appendChild(op);});s.addEventListener("change",function(){fn(s.value);buildPrintRecord();});f.appendChild(l);f.appendChild(s);ctrl.appendChild(f);};',
-      'mkSel("mode","Session mode",[["practice","Practice"],["probe","Check (live assessment)"]],"practice",function(v){sessionMode=v==="probe"?"probe":"practice";});',
+      'mkSel("mode","Session mode",[["practice","Practice"],["probe","Check (live assessment)"]],sessionMode,function(v){sessionMode=v==="probe"?"probe":"practice";checkCue.hidden=sessionMode!=="probe";});',
       'mkSel("auto","Auto-advance response pause",[["0","Manual (teacher clicks Next)"],["3","3 seconds"],["5","5 seconds"],["8","8 seconds"],["12","12 seconds"]],0,function(v){autoSec=Number(v)||0;});',
       'if(DATA.hasSoundGap)mkSel("gap","Sound gap",[["400","0.4s (quick)"],["700","0.7s (standard)"],["1000","1.0s (CTOPP-style)"]],700,function(v){gapMs=Number(v)||700;});',
       'if(DATA.hasDirections)mkSel("dir","Spoken directions",[["section","First item per section"],["every","Every item"],["none","Words / sounds only"]],"section",function(v){dirMode=v;});',
@@ -4377,11 +4535,11 @@
       'ctrl.appendChild(chkWrap);app.appendChild(ctrl);',
       'var rows=[];var scoredByIdx={};',
       'DATA.sections.forEach(function(sec){var sEl=el("section","card sec");sEl.appendChild(el("h2","",sec.label));sEl.appendChild(el("p","",sec.directions));var ul=el("ul","list");',
-      'sec.itemIndices.forEach(function(gi){scoredByIdx[gi]=sec.scored!==false;var it=DATA.items[gi];var t=tagOf(it);var li=el("li","row-item");var num=el("span","num",t);var bd=el("div","body");bd.appendChild(el("span","lbl",it.sectionLabel+" "+t+(it.hasAudio?"":" (read aloud)")));bd.appendChild(el("span","sub",it.script));var ia=el("span","item-ans","Answer: "+it.answer);ia.hidden=true;bd.appendChild(ia);var stg=el("span","score-tag","");stg.hidden=true;bd.appendChild(stg);var pb=el("button","","Play "+t);pb.type="button";pb.addEventListener("click",function(){idx=gi;sync();playCurrent();});li.appendChild(num);li.appendChild(bd);li.appendChild(pb);ul.appendChild(li);rows[gi]={li:li,num:num,ia:ia,stg:stg};});',
+      'sec.itemIndices.forEach(function(gi){scoredByIdx[gi]=sec.scored!==false;var it=DATA.items[gi];var t=tagOf(it);var li=el("li","row-item");var num=el("span","num",t);var bd=el("div","body");bd.appendChild(el("span","lbl",it.sectionLabel+" "+t+(it.hasAudio?"":" (read aloud)")));bd.appendChild(applyRtl(el("span","sub",it.script)));var ia=applyRtl(el("span","item-ans","Answer: "+it.answer));ia.hidden=true;bd.appendChild(ia);var stg=el("span","score-tag","");stg.hidden=true;bd.appendChild(stg);var pb=el("button","","Play "+t);pb.type="button";pb.addEventListener("click",function(){idx=gi;sync();playCurrent();});li.appendChild(num);li.appendChild(bd);li.appendChild(pb);ul.appendChild(li);rows[gi]={li:li,num:num,ia:ia,stg:stg};});',
       'sEl.appendChild(ul);app.appendChild(sEl);});',
       'function scoreStats(){var scTot=0,mk=0,ok=0,repAny=false;DATA.sections.forEach(function(sec){if(sec.scored===false)return;sec.itemIndices.forEach(function(gi){scTot++;var r=scoreMap[String(gi)];if(r&&r.repeats>0)repAny=true;if(r&&(r.score===1||r.score===0)){mk++;if(r.score===1)ok++;}});});return{scTot:scTot,mk:mk,ok:ok,repAny:repAny};}',
       'function ceilingStatus(){var sec=null;for(var i=0;i<DATA.sections.length;i++){if(DATA.sections[i].itemIndices.indexOf(idx)>=0){sec=DATA.sections[i];break;}}if(!sec||sec.scored===false)return{triggered:false,consecutiveZeros:0,message:""};var ids=sec.itemIndices,last=-1;for(var k=0;k<ids.length;k++){var rk=scoreMap[String(ids[k])];if(rk&&(rk.score===0||rk.score===1))last=k;}var streak=0;for(var j=0;j<=last;j++){var rj=scoreMap[String(ids[j])];if(rj&&rj.score===0)streak++;else streak=0;}var trig=streak>=3;return{triggered:trig,consecutiveZeros:streak,message:trig?("3 incorrect in a row \u2014 consider discontinuing this section (CTOPP-2 ceiling rule)."+(streak>3?" ("+streak+" consecutive)":"")):""};}',
-      'function buildPrintRecord(){if(!prHost)return;while(prHost.firstChild)prHost.removeChild(prHost.firstChild);var st=scoreStats();var hd=el("div","pr-head");hd.appendChild(el("h1","",DATA.title+" \u2014 Teacher Record & Scoring Sheet"));var mt=el("p","pr-meta");[["Student / Code Name: ",studentName.trim()],["Date: ",st.mk>0||studentName.trim()?todayIso():""],["Examiner: ",examinerName.trim()]].forEach(function(pair){var sp=el("span","",pair[0]);sp.appendChild(el("span","pr-line",pair[1]));mt.appendChild(sp);});hd.appendChild(mt);var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));hd.appendChild(el("p","pr-cond","Audio setup: "+cp.join(" \u00b7 ")));prHost.appendChild(hd);var tot=0;DATA.sections.forEach(function(sec){var sc=sec.scored!==false;var sEl=el("section","pr-sec");sEl.appendChild(el("h2","",sec.label));var tbl=el("table","pr-tbl");var thead=el("thead");var htr=el("tr");(sc?[["pr-num","#"],["","Item / Audio Prompt"],["","Expected Answer"],["pr-sc","Score"],["pr-rep","Rep."],["pr-nt","Notes"]]:[["pr-num","#"],["","Item / Audio Prompt"],["pr-dn","Done"],["pr-nt","Notes"]]).forEach(function(c){htr.appendChild(el("th",c[0],c[1]));});thead.appendChild(htr);tbl.appendChild(thead);var tb=el("tbody");var secOk=0,secMk=0;if(sc)tot+=sec.itemIndices.length;sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};var tr=el("tr");tr.appendChild(el("td","pr-num",it.numLabel?String(it.numLabel):String(it.numInSection)));tr.appendChild(el("td","",it.script));if(sc){tr.appendChild(el("td","",it.answer));var val=r.score===1||r.score===0?r.score:null;if(val!==null){secMk++;if(val===1)secOk++;}var tdS=el("td","pr-sc");tdS.appendChild(el("span","pr-b"+(val===1?" is-picked":""),"1"));tdS.appendChild(document.createTextNode(" "));tdS.appendChild(el("span","pr-b"+(val===0?" is-picked":""),"0"));tr.appendChild(tdS);tr.appendChild(el("td","pr-rep",r.repeats>0?String(r.repeats):""));tr.appendChild(el("td","pr-nt",r.note||""));}else{var tdD=el("td","pr-dn");tdD.appendChild(el("span","pr-bx"+(r.done?" is-checked":""),r.done?"\u2713":""));tr.appendChild(tdD);tr.appendChild(el("td","pr-nt",r.note||""));}tb.appendChild(tr);});tbl.appendChild(tb);sEl.appendChild(tbl);var sub=el("p","pr-sub");if(sc){sub.appendChild(document.createTextNode("Section subtotal: "));if(secMk>0){sub.appendChild(el("strong","",String(secOk)));sub.appendChild(document.createTextNode(" / "+sec.itemIndices.length+" ("+Math.round(secOk/Math.max(1,sec.itemIndices.length)*100)+"%)"));}else{sub.appendChild(el("span","pr-bs"));sub.appendChild(document.createTextNode(" / "+sec.itemIndices.length));}}else{sub.textContent="Practice / listening only (not scored).";}sEl.appendChild(sub);prHost.appendChild(sEl);});var sm=el("section","pr-sum");sm.appendChild(el("h2","","Summary & Observations"));var tp=el("p","");if(tot>0){tp.appendChild(el("strong","","Total scored: "));if(st.mk>0){tp.appendChild(el("strong","",st.ok+" / "+tot+" ("+Math.round(st.ok/tot*100)+"%)"));}else{tp.appendChild(el("span","pr-bs"));tp.appendChild(document.createTextNode(" / "+tot));}}else{tp.textContent="Practice / listening sheet (unscored).";}sm.appendChild(tp);var ob=el("p","pr-obs");[["Used slow (0.75x)",st.mk>0&&slow],["Needed extra wait time",false],["Repeated items",st.repAny],["Self-corrected",false],["Fatigue / break",false]].forEach(function(pair){var sp=el("span");sp.appendChild(el("span","pr-bx"+(pair[1]?" is-checked":""),pair[1]?"\u2713":""));sp.appendChild(document.createTextNode(pair[0]));ob.appendChild(sp);});sm.appendChild(ob);sm.appendChild(el("p","","Next teaching focus / notes:"));sm.appendChild(el("div","pr-wl"));sm.appendChild(el("div","pr-wl"));prHost.appendChild(sm);}',
+      'function buildPrintRecord(){if(!prHost)return;while(prHost.firstChild)prHost.removeChild(prHost.firstChild);var st=scoreStats();var hd=el("div","pr-head");hd.appendChild(el("h1","",DATA.title+" \u2014 Teacher Record & Scoring Sheet"));var mt=el("p","pr-meta");[["Student / Code Name: ",studentName.trim()],["Date: ",st.mk>0||studentName.trim()?todayIso():""],["Examiner: ",examinerName.trim()]].forEach(function(pair){var sp=el("span","",pair[0]);sp.appendChild(el("span","pr-line",pair[1]));mt.appendChild(sp);});hd.appendChild(mt);var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment \u2014 administer without hints or translations)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));hd.appendChild(el("p","pr-cond","Audio setup: "+cp.join(" \u00b7 ")));prHost.appendChild(hd);var tot=0;DATA.sections.forEach(function(sec){var sc=sec.scored!==false;var sEl=el("section","pr-sec");sEl.appendChild(el("h2","",sec.label));var tbl=el("table","pr-tbl");var thead=el("thead");var htr=el("tr");(sc?[["pr-num","#"],["","Item / Audio Prompt"],["","Expected Answer"],["pr-sc","Score"],["pr-rep","Rep."],["pr-nt","Notes"]]:[["pr-num","#"],["","Item / Audio Prompt"],["pr-dn","Done"],["pr-nt","Notes"]]).forEach(function(c){htr.appendChild(el("th",c[0],c[1]));});thead.appendChild(htr);tbl.appendChild(thead);var tb=el("tbody");var secOk=0,secMk=0;if(sc)tot+=sec.itemIndices.length;sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};var tr=el("tr");tr.appendChild(el("td","pr-num",it.numLabel?String(it.numLabel):String(it.numInSection)));tr.appendChild(applyRtl(el("td","",it.script)));if(sc){tr.appendChild(applyRtl(el("td","",it.answer)));var val=r.score===1||r.score===0?r.score:null;if(val!==null){secMk++;if(val===1)secOk++;}var tdS=el("td","pr-sc");tdS.appendChild(el("span","pr-b"+(val===1?" is-picked":""),"1"));tdS.appendChild(document.createTextNode(" "));tdS.appendChild(el("span","pr-b"+(val===0?" is-picked":""),"0"));tr.appendChild(tdS);tr.appendChild(el("td","pr-rep",r.repeats>0?String(r.repeats):""));tr.appendChild(el("td","pr-nt",r.note||""));}else{var tdD=el("td","pr-dn");tdD.appendChild(el("span","pr-bx"+(r.done?" is-checked":""),r.done?"\u2713":""));tr.appendChild(tdD);tr.appendChild(el("td","pr-nt",r.note||""));}tb.appendChild(tr);});tbl.appendChild(tb);sEl.appendChild(tbl);var sub=el("p","pr-sub");if(sc){sub.appendChild(document.createTextNode("Section subtotal: "));if(secMk>0){sub.appendChild(el("strong","",String(secOk)));sub.appendChild(document.createTextNode(" / "+sec.itemIndices.length+" ("+Math.round(secOk/Math.max(1,sec.itemIndices.length)*100)+"%)"));}else{sub.appendChild(el("span","pr-bs"));sub.appendChild(document.createTextNode(" / "+sec.itemIndices.length));}}else{sub.textContent="Practice / listening only (not scored).";}sEl.appendChild(sub);prHost.appendChild(sEl);});var sm=el("section","pr-sum");sm.appendChild(el("h2","","Summary & Observations"));var tp=el("p","");if(tot>0){tp.appendChild(el("strong","","Total scored: "));if(st.mk>0){tp.appendChild(el("strong","",st.ok+" / "+tot+" ("+Math.round(st.ok/tot*100)+"%)"));}else{tp.appendChild(el("span","pr-bs"));tp.appendChild(document.createTextNode(" / "+tot));}}else{tp.textContent="Practice / listening sheet (unscored).";}sm.appendChild(tp);var ob=el("p","pr-obs");[["Used slow (0.75x)",st.mk>0&&slow],["Needed extra wait time",false],["Repeated items",st.repAny],["Self-corrected",false],["Fatigue / break",false]].forEach(function(pair){var sp=el("span");sp.appendChild(el("span","pr-bx"+(pair[1]?" is-checked":""),pair[1]?"\u2713":""));sp.appendChild(document.createTextNode(pair[0]));ob.appendChild(sp);});sm.appendChild(ob);sm.appendChild(el("p","","Next teaching focus / notes:"));sm.appendChild(el("div","pr-wl"));sm.appendChild(el("div","pr-wl"));prHost.appendChild(sm);}',
       'function downloadScoresCsv(){var st=scoreStats();var dt=todayIso();var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));var setup=cp.join(" \u00b7 ");var out=[["Student","Date","Examiner","Section","Item","Prompt","Expected Answer","Scored","Score","Repeats","Notes","Audio Setup"]];var totRep=0;DATA.sections.forEach(function(sec){var sc=sec.scored!==false;sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};var rp=r.repeats>0?r.repeats:0;totRep+=rp;out.push([studentName.trim(),dt,examinerName.trim(),sec.label,it.numLabel?String(it.numLabel):String(it.numInSection),it.script,sc?it.answer:"",sc?"Yes":"Practice only",sc?(r.score===1||r.score===0?String(r.score):""):(r.done?"Done":""),String(rp),r.note||"",setup]);});});out.push([studentName.trim(),dt,examinerName.trim(),"SUMMARY",st.scTot>0?(st.mk+"/"+st.scTot+" scored"):"Unscored",DATA.title,st.scTot>0&&st.mk>0?(Math.round(st.ok/st.scTot*100)+"%"):"",st.scTot>0?"Total":"Practice only",st.scTot>0&&st.mk>0?(st.ok+"/"+st.scTot):"",String(totRep),"",setup]);var csv="\\uFEFF"+out.map(function(row){return row.map(csvCell).join(",");}).join("\\r\\n")+"\\r\\n";var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=(DATA.title||"worksheet").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")+"-scores.csv";a.hidden=true;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},10000);status.textContent="Downloaded scores (.csv).";}',
       'function mapActId(a,k){a=String(a||"");if(a==="vocab_matching"||a==="vocab_meanings"||a==="vocab_bank")return"vocab_meaning";if(a==="vocab_cloze")return"vocab_blank";if(a==="vocab_pictures")return"vocab_picture";if(a.indexOf("ra_")===0||k==="read-along")return"read_along";return a||(k==="vocab"?"vocab_meaning":"isolation");}',
       'function computeIntegrity(obj){var pk=obj.packet||{},tt=obj.activityTitles||{},pr=pk.mode==="probe"||pk.mode==="check",plain=function(v){return v==null?"":typeof v==="string"?v:typeof v==="object"?JSON.stringify(v):String(v);},cnt=function(v){return v==null||v===""||!isFinite(Number(v))?"":Math.max(0,Math.round(Number(v)));},sec=Math.round((Number(obj.durationMs)||0)/1000),has=Object.prototype.hasOwnProperty;var lines=(obj.items||[]).slice(0,600).map(function(it,i){var act=plain(it.activity),prac=!!it.practice||act==="letter_tracing",sup=it.supports&&typeof it.supports==="object"?Object.keys(it.supports).map(function(k){return k+":"+plain(it.supports[k]);}).join(";"):"";return["alloflow-packet-result/1",plain(obj.sessionId),plain(pk.id),plain(pk.version),plain(pk.form),plain(pk.mode),plain(obj.learner),plain(obj.startedLocal),plain(obj.finishedLocal),sec,Number(it.n)||i+1,plain(it.itemId),act,plain(has.call(tt,act)?tt[act]:""),prac?0:1,plain(it.word),plain(it.target),(Array.isArray(it.responses)?it.responses:[]).map(plain).join(" | "),it.correct?1:0,it.firstTry?1:0,Number(it.attempts)||0,Math.max(0,Math.round(Number(it.ms)||0)),sup,plain(it.flag)].concat(pr?[cnt(it.digitsCorrect),cnt(it.digitsPossible)]:[]).map(resCsvCell).join(",");});var pref=[pk.id,pk.version,pk.form,obj.sessionId].map(function(v){return typeof v==="string"?v:(typeof v==="number"&&isFinite(v)?String(v):"");}).join("|").slice(0,600);return{method:"fnv1a",value:fnv1a(pref+"\\n"+lines.join("\\n")),note:"detects accidental edits, not deliberate ones"};}',
@@ -4405,7 +4563,7 @@
       'bStop.addEventListener("click",function(){stopAll();status.textContent="Stopped.";});',
       'bPrev.addEventListener("click",function(){if(idx>0){stopAll();idx--;sync();}});',
       'bNext.addEventListener("click",function(){if(idx<DATA.items.length-1){stopAll();idx++;sync();}});',
-      'document.addEventListener("keydown",function(e){var tag=(e.target&&e.target.tagName)||"";if(tag==="SELECT"||tag==="INPUT"||tag==="TEXTAREA")return;if(e.code==="Space"){e.preventDefault();if(playing)stopAll();else playCurrent(false);}else if(e.key==="r"||e.key==="R"){e.preventDefault();playCurrent(true);}else if(e.key==="ArrowRight"){e.preventDefault();if(idx<DATA.items.length-1){stopAll();idx++;sync();}}else if(e.key==="ArrowLeft"){e.preventDefault();if(idx>0){stopAll();idx--;sync();}}else if(e.key==="1"){e.preventDefault();markStarted();var r1=recOf(idx);if(scoredByIdx[idx]!==false)r1.score=r1.score===1?null:1;else r1.done=!r1.done;sync();}else if(e.key==="0"&&scoredByIdx[idx]!==false){e.preventDefault();markStarted();var r0=recOf(idx);r0.score=r0.score===0?null:0;sync();}else if((e.key==="p"||e.key==="P")&&scoredByIdx[idx]!==false){e.preventDefault();markStarted();var rp=recOf(idx);rp.repeats=(rp.repeats||0)+1;sync();}});',
+      'document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229)return;var t=e.target;var tag=(t&&t.tagName)||"";if(tag==="SELECT"||tag==="INPUT"||tag==="TEXTAREA"||(t&&t.isContentEditable))return;var isInter=!!(t&&(/^(BUTTON|A|SUMMARY)$/.test(tag)||(t.getAttribute&&/^(button|link|checkbox|switch|tab|menuitem)$/i.test(String(t.getAttribute("role")||"")))));if(e.code==="Space"||e.key===" "){if(isInter)return;e.preventDefault();if(playing)stopAll();else playCurrent(false);}else if(e.key==="r"||e.key==="R"){e.preventDefault();playCurrent(true);}else if(e.key==="ArrowRight"){e.preventDefault();if(idx<DATA.items.length-1){stopAll();idx++;sync();}}else if(e.key==="ArrowLeft"){e.preventDefault();if(idx>0){stopAll();idx--;sync();}}else if(e.key==="1"){e.preventDefault();markStarted();var r1=recOf(idx);if(scoredByIdx[idx]!==false)r1.score=r1.score===1?null:1;else r1.done=!r1.done;sync();}else if(e.key==="0"&&scoredByIdx[idx]!==false){e.preventDefault();markStarted();var r0=recOf(idx);r0.score=r0.score===0?null:0;sync();}else if((e.key==="p"||e.key==="P")&&scoredByIdx[idx]!==false){e.preventDefault();markStarted();var rp=recOf(idx);rp.repeats=(rp.repeats||0)+1;sync();}});',
       'buildPrintRecord();sync();',
       '})();'
     ].join('\n');
@@ -4413,16 +4571,16 @@
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data:; img-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(p.title) + ' \u2014 Worksheet Audio Player</title>\n'
-      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n<main id="app" aria-label="Worksheet audio player"></main>\n<section id="print-record" class="print-record" aria-label="Printable teacher record and scoring sheet"></section>\n<script>\n' + script + '\n</script>\n</body>\n</html>\n';
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n<main id="app" data-font="' + wsEsc(acFontId) + '" data-page-size="' + wsEsc(acPageSize) + '" aria-label="Worksheet audio player"></main>\n<section id="print-record" class="print-record" aria-label="Printable teacher record and scoring sheet"></section>\n<script>\n' + script + '\n</script>\n</body>\n</html>\n';
   }
   function buildWordSoundsAudioCompanionHtml(lessonOrState, options) {
-    return buildAudioCompanionHtmlFromPlan(buildWordSoundsAudioPlan(lessonOrState, options));
+    return buildAudioCompanionHtmlFromPlan(buildWordSoundsAudioPlan(lessonOrState, options), options);
   }
   function buildVocabAudioCompanionHtml(rawState, options) {
-    return buildAudioCompanionHtmlFromPlan(buildVocabAudioPlan(rawState, options));
+    return buildAudioCompanionHtmlFromPlan(buildVocabAudioPlan(rawState, options), options);
   }
   function buildReadAlongAudioCompanionHtml(rawState, options) {
-    return buildAudioCompanionHtmlFromPlan(buildReadAlongAudioPlan(rawState, options));
+    return buildAudioCompanionHtmlFromPlan(buildReadAlongAudioPlan(rawState, options), options);
   }
 
   function normalizeVocabWorksheetModel(rawState, rawOptions) {
@@ -4449,10 +4607,15 @@
       : (opts.showSyllables !== undefined ? opts.showSyllables
         : (preset === 'scaffolded' ? true
           : (preset === 'independent' ? false : !!src.syllables)));
-    var wordBankOn = !!rawBank;
+    var rawModeVoc = String(opts.mode || src.mode || (src.lesson && src.lesson.mode) || '').trim().toLowerCase();
+    var isVocCheck = rawModeVoc === 'probe' || rawModeVoc === 'check'
+      || !!(opts.helpPlan && opts.helpPlan.mode === 'check')
+      || !!(src.helpPlan && src.helpPlan.mode === 'check')
+      || !!(src.lesson && src.lesson.helpPlan && src.lesson.helpPlan.mode === 'check');
+    var wordBankOn = isVocCheck ? false : !!rawBank;
     var picturesOn = !!rawPic;
     var answerKeyOn = !!rawKey;
-    var syllablesOn = !!rawSyl;
+    var syllablesOn = isVocCheck ? false : !!rawSyl;
 
     var defaultMatcher = root && (root.AlloWordPictureMatcher || (root.AlloModules && root.AlloModules.WordPictureMatcher)) || null;
     var symbols = opts.symbols !== undefined ? opts.symbols : (src.symbols || (root && root.AlloModules && root.AlloModules.WordSoundsSymbols) || null);
@@ -4535,7 +4698,7 @@
     var fontFamily = custom.fontFamily;
     var pageSize = custom.pageSize;
     var bilingualLang = custom.bilingualLang;
-    var bilingual = wsBilingualPack(bilingualLang);
+    var bilingual = wsBilingualPack(bilingualLang, isVocCheck);
     var activeSeed = wsFormSeed(form, formSeed, title);
     if (form !== 'A' && entries.length > 1) {
       entries = wsShuffle(entries, 'vform:' + activeSeed + '|' + title);
@@ -4634,9 +4797,7 @@
       return creditsFor(usedPicWords, usedPicByWord, symbols, creditLine);
     };
 
-    var vocIsCheck = opts.mode === 'probe' || opts.mode === 'check'
-      || (src && (src.mode === 'probe' || src.mode === 'check'))
-      || (src && src.lesson && (src.lesson.mode === 'probe' || src.lesson.mode === 'check'));
+    var vocIsCheck = isVocCheck;
 
     return {
       title: title,
@@ -4660,7 +4821,7 @@
             { label: 'Context Clues (Fill in the Blank)', text: 'Parallel example: "The desert is very ____ because rain rarely falls." Clue: "rain rarely falls" -> "arid" fits best.' },
             { label: 'Word Parts', text: 'Parallel example: Break longer words into prefix + root + suffix ("re-build" = build again; "care-ful" = full of care).' }
           ]),
-      selfReflection: !!custom.selfReflection,
+      selfReflection: vocIsCheck ? false : !!custom.selfReflection,
       entries: entries,
       allEntries: orderedAllEntries,
       words: words,
@@ -4704,10 +4865,15 @@
     var keySections = [];
 
     // Part 1 — Match the Word to Its Meaning
+    var vocMatchGloss = wsMatchTermLookup(model);
     if (!hp.matching && model.matchWords.length) {
       var p1Copy = wsApplySectionCopy(ov, 'matching', null, 'Part 1 \u2014 Match the Word to Its Meaning', 'Write the letter of the matching meaning on the line next to each word.');
       var wordsCol = '<ol class="vocab-match-words">' + model.matchWords.map(function (item) {
-        return '<li class="vocab-match-word"><span class="ws-num">' + item.num + '.</span><span class="vocab-match-blank" aria-label="letter blank"></span><span class="ws-word">' + fmt(item.word) + '</span></li>';
+        var biHtml = wsMatchBiHtml(vocMatchGloss, item.word);
+        var wordInner = biHtml
+          ? '<span class="vocab-match-word-col"><span class="ws-word">' + fmt(item.word) + '</span>' + biHtml + '</span>'
+          : '<span class="ws-word">' + fmt(item.word) + '</span>';
+        return '<li class="vocab-match-word"><span class="ws-num">' + item.num + '.</span><span class="vocab-match-blank" aria-label="letter blank"></span>' + wordInner + '</li>';
       }).join('') + '</ol>';
       var defsCol = '<ol class="vocab-match-defs">' + model.matchDefs.map(function (def) {
         return '<li class="vocab-match-def"><span class="vocab-match-letter">' + wsEsc(def.letter) + '.</span><span>' + wsEsc(def.meaning) + '</span></li>';
@@ -4855,12 +5021,12 @@
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
       wsBilingualHeaderHtml(model.bilingual),
-      wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
-      wsWorkedExamplesHtml(model.workedExamples),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsWorkedExamplesHtml(model.workedExamples),
       bankHtml,
       partsHtml.length ? partsHtml.join('\n') : '<p>No vocabulary words are available yet.</p>',
-      wsSelfReflectionHtml(model.selfReflection),
-      wsBilingualFamilyHtml(model.bilingual),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsSelfReflectionHtml(model.selfReflection),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualFamilyHtml(model.bilingual),
       creditsHtml,
       keyHtml,
       wsTemplateScriptTag('vocab', Object.assign({}, model, {
@@ -4983,7 +5149,7 @@
     '.ws-self-reflect-line{height:22px;border-bottom:1.5px solid #000000}',
     '.ws-credits{margin-top:10px;padding-top:6px;border-top:1px solid #808080;font-size:10.5px;line-height:1.35;color:#000000}',
     '.ws-credits p{margin:2px 0;overflow-wrap:anywhere}',
-    '.pc-dot{font-weight:400;color:#808080;margin:0 -0.02em}',
+    '.pc-dot{font-weight:400;color:#000000;margin:0 -0.02em}',
     '.frayer-page{break-after:page;page-break-after:always;padding-top:2px}',
     '.frayer-page:last-of-type{break-after:auto;page-break-after:auto}',
     '.frayer-page-runhead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #808080;padding-bottom:4px;margin-bottom:10px;font-size:11.5px;font-weight:700;color:#000000}',
@@ -5001,8 +5167,10 @@
     '.frayer-lines{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;justify-content:flex-end}',
     '.frayer-line{height:18px;border-bottom:1px solid #808080}',
     '.frayer-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:130px;max-width:46%;padding:7px 14px;border:2px solid #000000;border-radius:999px;background:#ffffff;color:#000000;text-align:center;z-index:2}',
-    '.frayer-center-label{display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#808080;margin-bottom:2px}',
+    '.frayer-center-label{display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#000000;margin-bottom:2px}',
     '.frayer-target-word{display:block;font-size:17px;font-weight:700;color:#000000;overflow-wrap:anywhere;line-height:1.15}',
+    '.frayer-target-bi{display:block;margin-top:2px;font-size:11.5px;font-weight:400;line-height:1.25;color:#000000}',
+    '.frayer-target-bi [dir="rtl"]{direction:rtl;unicode-bidi:isolate}',
     '@media print{body{margin:0;max-width:none;padding:0}.ws-noprint{display:none}}'
   ].join('');
 
@@ -5031,6 +5199,8 @@
       for (var k = 0; k < n; k++) out += '<div class="frayer-line"></div>';
       return out + '</div>';
     };
+    var isFrayerCheck = opts.workedExamples === false || model.mode === 'probe' || model.mode === 'check' || opts.mode === 'probe' || opts.mode === 'check' || (rawState && (rawState.mode === 'probe' || rawState.mode === 'check'));
+    var frayerGloss = isFrayerCheck ? null : wsMatchTermLookup(model);
     var renderCard = function (entry) {
       var wordKey = String(entry.word || '').toLowerCase();
       var picUri = model.picturesOn ? (picByWord[wordKey] || entry.directUri || '') : '';
@@ -5044,6 +5214,12 @@
         ? ('<p class="frayer-prefill">' + wsEsc(entry.example) + '</p>' + makeLines(1))
         : makeLines(3);
       var nonExBody = makeLines(3);
+      var targetPairs = wsMatchBiPairs(frayerGloss, entry.word);
+      var targetBiHtml = targetPairs
+        ? ('<span class="frayer-target-bi" data-frayer-bi="1">' + targetPairs.map(function (p) {
+            return '<span lang="' + wsEsc(p.code) + '" dir="' + p.dir + '">' + wsEsc(p.val) + '</span>';
+          }).join(' <span aria-hidden="true">\u00b7</span> ') + '</span>')
+        : '';
       return '<article class="frayer-card" data-frayer-word="' + wsEsc(entry.word) + '">'
         + '<div class="frayer-grid">'
         + '<div class="frayer-quad frayer-quad-tl" data-quadrant="definition"><h3 class="frayer-q-title">Definition</h3>' + defBody + '</div>'
@@ -5051,7 +5227,7 @@
         + '<div class="frayer-quad frayer-quad-bl" data-quadrant="examples"><h3 class="frayer-q-title">Examples</h3>' + exBody + '</div>'
         + '<div class="frayer-quad frayer-quad-br" data-quadrant="non-examples"><h3 class="frayer-q-title">Non-Examples</h3>' + nonExBody + '</div>'
         + '</div>'
-        + '<div class="frayer-center"><span class="frayer-center-label">Target Word</span><span class="frayer-target-word">' + fmt(entry.word) + '</span></div>'
+        + '<div class="frayer-center"><span class="frayer-center-label">Target Word</span><span class="frayer-target-word">' + fmt(entry.word) + '</span>' + targetBiHtml + '</div>'
         + '</article>';
     };
 
@@ -5062,7 +5238,6 @@
         }).join('') + '</footer>'
       : '';
 
-    var isFrayerCheck = opts.workedExamples === false || model.mode === 'probe' || opts.mode === 'probe' || opts.mode === 'check' || (rawState && (rawState.mode === 'probe' || rawState.mode === 'check'));
     var frayerExamples = isFrayerCheck ? [] : (Array.isArray(opts.workedExamples) ? opts.workedExamples : [
       { label: 'Frayer Model Example ("Mammal")', text: 'Definition: Warm-blooded animal with hair or fur. Characteristics: Feeds milk to its young. Examples: Dog, whale, bat. Non-Examples: Frog, snake, robin.' }
     ]);
@@ -5075,11 +5250,11 @@
           + wsHeaderMetaHtml(model.headerFields)
           + '</header>'
           + wsBilingualHeaderHtml(model.bilingual)
-          + wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages)
+          + (isFrayerCheck ? '' : wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages))
           + wsWorkedExamplesHtml(frayerExamples))
         : ('<div class="frayer-page-runhead"><span>' + wsEsc(model.title) + ' \u2014 Frayer Models</span><span>Page ' + (pIdx + 1) + ' of ' + pages.length + '</span></div>');
       var bottom = isLast
-        ? (wsSelfReflectionHtml(model.selfReflection) + wsBilingualFamilyHtml(model.bilingual) + creditsHtml)
+        ? ((isFrayerCheck ? '' : wsSelfReflectionHtml(model.selfReflection) + wsBilingualFamilyHtml(model.bilingual)) + creditsHtml)
         : '';
       return '<section class="frayer-page" data-frayer-page="' + (pIdx + 1) + '">'
         + top
@@ -5112,7 +5287,7 @@
     '*{box-sizing:border-box}',
     'body{font-family:Arial,Helvetica,sans-serif;background:#ffffff;color:#000000;margin:14px auto;max-width:190mm;padding:0 10px;line-height:1.3}',
     '.ws-noprint{margin:0 0 12px;padding:8px 12px;border:1px solid #000000;font-size:13px;background:#ffffff;color:#000000}',
-    '.pc-dot{font-weight:400;color:#808080;margin:0 -0.02em}',
+    '.pc-dot{font-weight:400;color:#000000;margin:0 -0.02em}',
     '.fc-page{width:100%;height:248mm;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));padding:0 0.5mm 0.5mm 0;break-after:page;page-break-after:always;background:#ffffff}',
     '.fc-page.fc-back{break-before:page;page-break-before:always}',
     '.fc-page:last-of-type{break-after:auto;page-break-after:auto}',
@@ -5120,7 +5295,7 @@
     '.fc-card-back{align-items:flex-start;justify-content:center;text-align:left;padding:8mm 7mm 6mm}',
     '.fc-pic{display:block;max-width:34mm;max-height:30mm;width:auto;height:auto;object-fit:contain;background:#ffffff}',
     '.fc-word{font-size:24pt;font-weight:700;line-height:1.15;color:#000000;overflow-wrap:anywhere;max-width:100%}',
-    '.fc-back-word{position:absolute;top:2.5mm;right:3.5mm;font-size:8.5pt;font-weight:700;color:#808080}',
+    '.fc-back-word{position:absolute;top:2.5mm;right:3.5mm;font-size:8.5pt;font-weight:700;color:#000000}',
     '.fc-def{margin:0;font-size:12.5pt;font-weight:700;line-height:1.4;color:#000000;overflow-wrap:anywhere}',
     '.fc-ex{margin:2.5mm 0 0;font-size:10.5pt;font-style:italic;line-height:1.4;color:#000000;overflow-wrap:anywhere}',
     '.fc-gloss{margin:2.5mm 0 0;padding-top:2mm;border-top:0.35mm dashed #808080;font-size:10pt;line-height:1.4;color:#000000;overflow-wrap:anywhere}',
@@ -5385,12 +5560,16 @@
       : (typeof src.text === 'string' && src.text.trim()
           ? (rb && typeof rb.splitPassage === 'function' ? rb.splitPassage(src.text) : raFallbackSplitPassage(src.text))
           : []);
+    var raIsCheck = opts.mode === 'probe' || opts.mode === 'check'
+      || (src && (src.mode === 'probe' || src.mode === 'check'))
+      || (src && src.helpPlan && src.helpPlan.mode === 'check')
+      || (src && src.lesson && (src.lesson.mode === 'probe' || src.lesson.mode === 'check' || (src.lesson.helpPlan && src.lesson.helpPlan.mode === 'check')));
     var showSyllables = opts.showSyllables !== undefined ? !!opts.showSyllables
       : (opts.syllables !== undefined ? !!opts.syllables : !!src.showSyllables);
     var showBold = opts.showBold !== undefined ? !!opts.showBold
       : (opts.bold !== undefined ? !!opts.bold : !!src.showBold);
-    var showSupports = opts.showSupports !== undefined ? !!opts.showSupports
-      : (opts.supports !== undefined ? !!opts.supports : (src.showSupports !== undefined ? !!src.showSupports : true));
+    var showSupports = raIsCheck ? false : (opts.showSupports !== undefined ? !!opts.showSupports
+      : (opts.supports !== undefined ? !!opts.supports : (src.showSupports !== undefined ? !!src.showSupports : true)));
     var answerKeyOn = opts.answerKey !== undefined ? !!opts.answerKey
       : (opts.includeAnswerKey !== undefined ? !!opts.includeAnswerKey
         : (src.includeAnswerKey !== undefined ? !!src.includeAnswerKey
@@ -5457,13 +5636,13 @@
       seenKey[k] = true;
       allKeyWords.push({ word: w, meaning: m });
     };
-    allSupports.forEach(function (sup) { if (sup.quote && sup.text) addKeyWord(sup.quote, sup.text); });
-    if (Array.isArray(src.wordMeanings)) {
+    customSupports.forEach(function (sup) { if (sup.quote && sup.text) addKeyWord(sup.quote, sup.text); });
+    if (!raIsCheck && Array.isArray(src.wordMeanings)) {
       src.wordMeanings.forEach(function (entry) {
         if (!entry || typeof entry !== 'object') return;
         addKeyWord(entry.word || entry.w, entry.meaning || entry.def || entry.d);
       });
-    } else if (src.wordMeanings && typeof src.wordMeanings === 'object') {
+    } else if (!raIsCheck && src.wordMeanings && typeof src.wordMeanings === 'object') {
       Object.keys(src.wordMeanings).sort().forEach(function (k) {
         var entry = src.wordMeanings[k];
         if (!entry || typeof entry !== 'object') return;
@@ -5503,16 +5682,30 @@
       var prompt = String(q.prompt || '').replace(/\s+/g, ' ').trim();
       if (!prompt) return;
       var isMc = q.kind === 'mc' && Array.isArray(q.choices) && q.choices.length > 0;
-      var choices = isMc ? q.choices.map(function (c) { return String(c || '').trim(); }).filter(Boolean) : [];
-      var ans = isMc && typeof q.answer === 'number' && q.answer >= 0 && q.answer < choices.length ? q.answer : 0;
+      var isTf = q.kind === 'tf';
+      var events = q.kind === 'order' && Array.isArray(q.events)
+        ? q.events.map(function (ev) { return String(ev || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean)
+        : [];
+      var isOrder = q.kind === 'order' && events.length >= 2;
+      var choices = isMc
+        ? q.choices.map(function (c) { return String(c || '').trim(); }).filter(Boolean)
+        : (isTf
+          ? (Array.isArray(q.choices) && q.choices.length >= 2 ? q.choices.map(function (c) { return String(c || '').trim(); }).filter(Boolean) : ['True', 'False'])
+          : []);
+      var ans = isMc && typeof q.answer === 'number' && q.answer >= 0 && q.answer < choices.length
+        ? q.answer
+        : (isTf ? ((q.answer === 1 || q.answer === false || String(q.answer).toLowerCase() === 'false') ? 1 : 0) : 0);
+      var qKind = (isMc && choices.length) ? 'mc' : (isTf ? 'tf' : (isOrder ? 'order' : 'open'));
       allQuestions.push({
         origIndex: allQuestions.length,
         itemKey: 'writing:' + allQuestions.length,
         id: q.id || ('q' + (idx + 1)),
-        kind: isMc && choices.length ? 'mc' : 'open',
+        kind: qKind,
         defaultPrompt: prompt,
         prompt: prompt,
         choices: choices,
+        events: isOrder ? events : [],
+        displayOrder: isOrder ? raOrderPerm(events.length) : [],
         answer: ans,
         audioUri: q.audioUri || q.audio || ''
       });
@@ -5529,10 +5722,6 @@
       return Object.assign({}, q, { num: idx + 1 });
     });
 
-    var raIsCheck = opts.mode === 'probe' || opts.mode === 'check'
-      || (src && (src.mode === 'probe' || src.mode === 'check'))
-      || (src && src.lesson && (src.lesson.mode === 'probe' || src.lesson.mode === 'check'));
-
     return {
       _isReadAlongModel: true,
       title: title,
@@ -5543,7 +5732,7 @@
       fontFamily: custom.fontFamily,
       pageSize: custom.pageSize,
       bilingualLang: custom.bilingualLang,
-      bilingual: wsBilingualPack(custom.bilingualLang),
+      bilingual: wsBilingualPack(custom.bilingualLang, raIsCheck),
       homeLanguages: Array.isArray(opts.homeLanguages) ? opts.homeLanguages.slice() : (Array.isArray(src.homeLanguages) ? src.homeLanguages.slice() : []),
       bilingualGlossary: raIsCheck ? null : wsCleanGlossary(opts.bilingualGlossary || src.bilingualGlossary),
       workedExamples: (opts.workedExamples === false || raIsCheck)
@@ -5552,7 +5741,7 @@
             { label: 'Active Reading', text: 'Parallel example: Read one sentence at a time, pause at bold words or syllable dots, and check the notes for unfamiliar terms.' },
             { label: 'Finding Text Evidence', text: 'Parallel example: Underline the sentence in the passage that answers a question before writing your own words.' }
           ]),
-      selfReflection: !!custom.selfReflection,
+      selfReflection: raIsCheck ? false : !!custom.selfReflection,
       lang: lang,
       isRtl: isRtl,
       showSyllables: showSyllables,
@@ -5641,10 +5830,15 @@
     }
 
     // Part 3 — Match the Key Words
+    var raMatchGloss = wsMatchTermLookup(model);
     if (!hp.matching && model.matchWords.length) {
       var p3Copy = wsApplySectionCopy(ov, 'matching', null, 'Part 3 \u2014 Match the Key Words', 'Write the letter of the matching meaning on the line next to each word.');
       var wCol = '<ol class="vocab-match-words">' + model.matchWords.map(function (it) {
-        return '<li class="vocab-match-word"><span class="ws-num">' + it.num + '.</span><span class="vocab-match-blank" aria-label="letter blank"></span><span class="ws-word">' + wsEsc(it.word) + '</span></li>';
+        var biHtml = wsMatchBiHtml(raMatchGloss, it.word);
+        var wordInner = biHtml
+          ? '<span class="vocab-match-word-col"><span class="ws-word">' + wsEsc(it.word) + '</span>' + biHtml + '</span>'
+          : '<span class="ws-word">' + wsEsc(it.word) + '</span>';
+        return '<li class="vocab-match-word"><span class="ws-num">' + it.num + '.</span><span class="vocab-match-blank" aria-label="letter blank"></span>' + wordInner + '</li>';
       }).join('') + '</ol>';
       var dCol = '<ol class="vocab-match-defs">' + model.matchDefs.map(function (def) {
         return '<li class="vocab-match-def"><span class="vocab-match-letter">' + wsEsc(def.letter) + '.</span><span>' + wsEsc(def.meaning) + '</span></li>';
@@ -5667,11 +5861,18 @@
         var p4CopyQ = wsApplySectionCopy(ov, 'writing', null, 'Part 4 \u2014 Check Your Understanding', 'Answer each question below about what you read.');
         var qItemsHtml = model.questions.map(function (q, idx) {
           var n = idx + 1;
-          if (q.kind === 'mc' && q.choices && q.choices.length) {
+          if ((q.kind === 'mc' || q.kind === 'tf') && q.choices && q.choices.length) {
             var chHtml = '<ul class="ra-mc-choices">' + q.choices.map(function (c, ci) {
               return '<li class="ra-mc-choice"><span class="ra-mc-box" aria-hidden="true"></span><span class="vocab-match-letter">' + wsEsc(vocabLetterLabel(ci)) + '.</span><span>' + wsEsc(c) + '</span></li>';
             }).join('') + '</ul>';
             return '<li class="ra-check-item"><p class="ra-check-prompt"><strong>' + n + '.</strong> ' + wsEsc(q.prompt) + '</p>' + chHtml + '</li>';
+          }
+          if (q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 2) {
+            var ord = Array.isArray(q.displayOrder) && q.displayOrder.length === q.events.length ? q.displayOrder : q.events.map(function (_, ei) { return ei; });
+            var evHtml = '<ul class="ra-mc-choices">' + ord.map(function (evIdx) {
+              return '<li class="ra-mc-choice"><span>_____</span><span>' + wsEsc(q.events[evIdx] || '') + '</span></li>';
+            }).join('') + '</ul>';
+            return '<li class="ra-check-item"><p class="ra-check-prompt"><strong>' + n + '.</strong> ' + wsEsc(q.prompt) + '</p>' + evHtml + '</li>';
           }
           return '<li class="ra-check-item"><p class="ra-check-prompt"><strong>' + n + '.</strong> ' + wsEsc(q.prompt) + '</p><div class="ra-write-lines"><div class="ra-write-line"></div><div class="ra-write-line"></div></div></li>';
         }).join('');
@@ -5684,8 +5885,11 @@
         keySections.push({
           heading: p4CopyQ.heading,
           lines: model.questions.map(function (q) {
-            if (q.kind === 'mc' && q.choices && q.choices.length) {
+            if ((q.kind === 'mc' || q.kind === 'tf') && q.choices && q.choices.length) {
               return q.prompt + ' \u2014 ' + vocabLetterLabel(q.answer) + '. ' + (q.choices[q.answer] || '');
+            }
+            if (q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 2) {
+              return q.prompt + ' \u2014 ' + q.events.map(function (ev, ei) { return (ei + 1) + '. ' + ev; }).join(' \u2192 ');
             }
             return q.prompt + ' \u2014 Open response (answers will vary)';
           })
@@ -5735,11 +5939,11 @@
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
       wsBilingualHeaderHtml(model.bilingual),
-      wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
-      wsWorkedExamplesHtml(model.workedExamples),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsWorkedExamplesHtml(model.workedExamples),
       partsHtml.length ? partsHtml.join('\n') : '<p>No worksheet sections are visible.</p>',
-      wsSelfReflectionHtml(model.selfReflection),
-      wsBilingualFamilyHtml(model.bilingual),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsSelfReflectionHtml(model.selfReflection),
+      (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualFamilyHtml(model.bilingual),
       keyHtml,
       wsTemplateScriptTag('read-along', model, {
         syllables: model.showSyllables,
@@ -5774,8 +5978,11 @@
       keySections.push({
         heading: p4CopyQ.heading,
         lines: model.questions.map(function (q) {
-          if (q.kind === 'mc' && q.choices && q.choices.length) {
+          if ((q.kind === 'mc' || q.kind === 'tf') && q.choices && q.choices.length) {
             return q.prompt + ' \u2014 ' + vocabLetterLabel(q.answer) + '. ' + (q.choices[q.answer] || '');
+          }
+          if (q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 2) {
+            return q.prompt + ' \u2014 ' + q.events.map(function (ev, ei) { return (ei + 1) + '. ' + ev; }).join(' \u2192 ');
           }
           return q.prompt + ' \u2014 Open response (answers will vary)';
         })
@@ -5942,9 +6149,17 @@
         return;
       }
       if (audioOpen && !event.defaultPrevented) {
-        var tag = (event.target && event.target.tagName) || '';
-        if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (event.code === 'Space') { event.preventDefault(); if (audioPlaying) stopAudioPlayback('Paused.'); else playCurrentAudioItem(false); }
+        if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.keyCode === 229) return;
+        var tgt = event.target;
+        var tag = (tgt && tgt.tagName) || '';
+        if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA' || (tgt && tgt.isContentEditable)) return;
+        var isInter = !!(tgt && (/^(BUTTON|A|SUMMARY)$/.test(tag)
+          || (tgt.getAttribute && /^(button|link|checkbox|switch|tab|menuitem)$/i.test(String(tgt.getAttribute('role') || '')))));
+        if (event.code === 'Space' || event.key === ' ') {
+          if (isInter) return;
+          event.preventDefault();
+          if (audioPlaying) stopAudioPlayback('Paused.'); else playCurrentAudioItem(false);
+        }
         else if (event.key === 'r' || event.key === 'R') { event.preventDefault(); playCurrentAudioItem(true); }
         else if (event.key === 'ArrowRight') { event.preventDefault(); stepAudioItem(1); }
         else if (event.key === 'ArrowLeft') { event.preventDefault(); stepAudioItem(-1); }
@@ -6242,6 +6457,32 @@
         draw();
       }
     }
+    function isSafeInlineSvgDataUri(uri) {
+      if (typeof uri !== 'string' || !/^data:image\/svg\+xml[;,]/i.test(uri) || uri.length > 260000) return false;
+      var decoded = '';
+      var comma = uri.indexOf(',');
+      if (comma < 0) return false;
+      var meta = uri.slice(0, comma).toLowerCase();
+      var body = uri.slice(comma + 1);
+      try {
+        if (meta.indexOf(';base64') >= 0) {
+          if (win && typeof win.atob === 'function') decoded = win.atob(body);
+          else if (typeof atob === 'function') decoded = atob(body);
+          else if (typeof Buffer === 'function') decoded = Buffer.from(body, 'base64').toString('utf8');
+          else return false;
+        } else {
+          decoded = decodeURIComponent(body);
+        }
+      } catch (_) {
+        return false;
+      }
+      if (!/<svg[\s>]/i.test(decoded)) return false;
+      if (/<(?:script|foreignobject|iframe|object|embed|set|animate|animatemotion|animatetransform|use|style)\b/i.test(decoded)) return false;
+      if (/[\s/]on[a-z]+\s*=/i.test(decoded)) return false;
+      if (/(?:javascript|vbscript):/i.test(decoded) || /&#/.test(decoded)) return false;
+      if (/(?:xlink:)?href\s*=\s*['"]?\s*(?:https?:|\/\/|data:)/i.test(decoded)) return false;
+      return true;
+    }
     function readInlineImageFile(file, done) {
       if (!file || typeof done !== 'function') return;
       var ReaderCtor = (win && typeof win.FileReader === 'function') ? win.FileReader
@@ -6252,6 +6493,7 @@
         var uri = String(reader.result || '');
         if (!isPicture(uri)) return;
         if (/^data:image\/svg\+xml[;,]/i.test(uri)) {
+          if (!isSafeInlineSvgDataUri(uri)) return;
           done(uri);
           return;
         }
@@ -6598,8 +6840,9 @@
       if (busy || !state || !state.words || !state.words.length) return Promise.resolve(false);
       var shows = cardsShow();
       var shownPics = shows === 'word' ? Object.create(null) : pictures;
+      var wcIsCheck = state.mode === 'probe' || state.mode === 'check' || state.helpMode === 'check';
       var formatCardWord = function (word) {
-        if (!options.syllables) return word;
+        if (wcIsCheck || !options.syllables) return word;
         return String(word).replace(/[A-Za-z]+/g, function (tok) {
           var parts = tok.length >= 4 ? lookupSyllableParts(tok) : null;
           return parts && parts.length > 1 ? parts.join('\u00b7') : tok;
@@ -6609,7 +6852,6 @@
         var p = shownPics[w];
         return { word: w, displayWord: formatCardWord(w), pictureUri: p && p.uri ? p.uri : '' };
       });
-      var wcIsCheck = state.mode === 'probe' || state.mode === 'check' || state.helpMode === 'check';
       var docModel = {
         title: state.title || TEXT.title,
         mode: wcIsCheck ? 'probe' : 'practice',
@@ -6661,32 +6903,42 @@
       if (existing && (typeof existing.downloadDocx === 'function' || typeof existing.buildWordSoundsDocx === 'function' || typeof existing.buildVocabDocx === 'function')) return Promise.resolve(existing);
       if (docxWait) return docxWait;
       if (!doc || !doc.createElement) return Promise.resolve(null);
-      var timeoutMs = (opts && typeof opts.timeoutMs === 'number' && opts.timeoutMs > 0) ? opts.timeoutMs : 2000;
+      var timeoutMs = (opts && typeof opts.timeoutMs === 'number' && opts.timeoutMs > 0) ? opts.timeoutMs : 8000;
       docxWait = new Promise(function (resolve) {
         var settled = false;
+        var sc = null;
+        var timerId = null;
         var finish = function () {
           if (settled) return;
           settled = true;
+          if (timerId != null && typeof win.clearTimeout === 'function') {
+            try { win.clearTimeout(timerId); } catch (_) {}
+            timerId = null;
+          }
           var mod = (win && (win.AlloPacketDocx || win.AlloPacketsDocx)) || (root && (root.AlloPacketDocx || root.AlloPacketsDocx)) || null;
-          if (!mod) docxWait = null;
+          if (!mod) {
+            docxWait = null;
+            try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          }
           resolve(mod);
         };
         try {
           var existingScript = doc.querySelector && doc.querySelector('script[data-allo-docx="1"]');
           if (existingScript) {
+            sc = existingScript;
             existingScript.addEventListener('load', finish);
             existingScript.addEventListener('error', finish);
-            if (typeof win.setTimeout === 'function') win.setTimeout(finish, timeoutMs);
+            if (typeof win.setTimeout === 'function') timerId = win.setTimeout(finish, timeoutMs);
             return;
           }
-          var sc = doc.createElement('script');
+          sc = doc.createElement('script');
           sc.src = 'packets_docx.js';
           sc.async = true;
           sc.setAttribute('data-allo-docx', '1');
           sc.onload = finish;
           sc.onerror = finish;
           (doc.head || doc.documentElement || doc.body).appendChild(sc);
-          if (typeof win.setTimeout === 'function') win.setTimeout(finish, timeoutMs);
+          if (typeof win.setTimeout === 'function') timerId = win.setTimeout(finish, timeoutMs);
         } catch (_) {
           docxWait = null;
           resolve(null);
@@ -6704,28 +6956,34 @@
       if (!doc || !doc.createElement) return Promise.resolve(null);
       zipWait = new Promise(function (resolve) {
         var settled = false;
+        var sc = null;
         var finish = function () {
           if (settled) return;
           settled = true;
           var mod = (win && win.AlloPacketZip) || (root && root.AlloPacketZip) || null;
-          if (!mod) zipWait = null;
+          if (!mod) {
+            zipWait = null;
+            try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          }
           resolve(mod);
         };
         try {
           var existingScript = doc.querySelector && doc.querySelector('script[data-allo-zip="1"]');
           if (existingScript) {
+            sc = existingScript;
             existingScript.addEventListener('load', finish);
             existingScript.addEventListener('error', finish);
             if (typeof win.setTimeout === 'function') win.setTimeout(finish, 4000);
             return;
           }
-          var sc = doc.createElement('script');
+          sc = doc.createElement('script');
           sc.src = 'packets_zip.js';
           sc.async = true;
           sc.setAttribute('data-allo-zip', '1');
           sc.onload = finish;
           sc.onerror = finish;
           (doc.head || doc.documentElement || doc.body).appendChild(sc);
+          if (typeof win.setTimeout === 'function') win.setTimeout(finish, 8000);
         } catch (_) {
           zipWait = null;
           resolve(null);
@@ -6828,20 +7086,15 @@
       return true;
     }
     function syncPageSizeStyle(pageSize) {
-      if (!doc || !doc.head) return;
-      var id = 'pc-ws-page-size-style';
-      var existing = doc.getElementById(id);
+      if (!doc || !doc.documentElement) return;
+      var legacy = doc.getElementById && doc.getElementById('pc-ws-page-size-style');
+      if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
       if (!pageSize) {
-        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        doc.documentElement.removeAttribute('data-pc-page-size');
         return;
       }
       var ps = wsNormalizePageSize(pageSize);
-      if (!existing) {
-        existing = doc.createElement('style');
-        existing.id = id;
-        doc.head.appendChild(existing);
-      }
-      existing.textContent = '@media print { @page { size: ' + (ps === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; } }';
+      doc.documentElement.setAttribute('data-pc-page-size', ps);
     }
     function openTeacherKeyPrintWindow(html, statusEl) {
       var w = null;
@@ -6921,6 +7174,24 @@
       box.appendChild(ul);
       sheet.appendChild(box);
     }
+    function appendMatchBiDom(host, lookup, word) {
+      var pairs = wsMatchBiPairs(lookup, word);
+      if (!pairs || !host) return;
+      var wrap = el('span', 'pc-match-bi');
+      wrap.setAttribute('data-match-bi', '1');
+      pairs.forEach(function (p, pi) {
+        if (pi > 0) {
+          var sep = el('span', '', ' \u00b7 ');
+          sep.setAttribute('aria-hidden', 'true');
+          wrap.appendChild(sep);
+        }
+        var sp = el('span', '', p.val);
+        sp.setAttribute('lang', p.code);
+        sp.setAttribute('dir', p.dir);
+        wrap.appendChild(sp);
+      });
+      host.appendChild(wrap);
+    }
     function appendWorkedExamplesDom(sheet, model) {
       if (!model || model.mode === 'probe' || model.mode === 'check') return;
       var items = Array.isArray(model.workedExamples) ? model.workedExamples.filter(function (ex) { return ex && ex.text; }) : [];
@@ -6939,6 +7210,7 @@
       sheet.appendChild(box);
     }
     function appendBilingualFamilyDom(sheet, model) {
+      if (!model || model.mode === 'probe' || model.mode === 'check') return;
       var pack = model && model.bilingual;
       if (!pack || !pack.familyNote) return;
       var noteBox = el('aside', 'pc-ws-family-note');
@@ -6950,7 +7222,7 @@
       sheet.appendChild(noteBox);
     }
     function appendSelfReflectionDom(sheet, model) {
-      if (!model || !model.selfReflection) return;
+      if (!model || !model.selfReflection || model.mode === 'probe' || model.mode === 'check') return;
       var box = el('aside', 'pc-ws-self-reflect');
       box.setAttribute('data-self-reflection', 'true');
       box.setAttribute('aria-label', 'Student self-reflection');
@@ -7965,9 +8237,10 @@
     // -------------------------------------------------------------------------
     // Activity Worksheet preview view (pure DOM, zero inline scripts/styles)
     // -------------------------------------------------------------------------
+    var wsRenderSylOn = false;
     function wsWordNode(tag, className, text, allowSyl, sylSrc) {
       var str = String(text == null ? '' : text);
-      if (!wsOptions.syllables || allowSyl === false) return el(tag, className, str);
+      if (!wsRenderSylOn || allowSyl === false) return el(tag, className, str);
       var node = el(tag, className);
       var re = /[A-Za-z]+/g, m, last = 0;
       while ((m = re.exec(str))) {
@@ -8235,6 +8508,7 @@
         answerKey: false,
         hints: false,
         syllables: false,
+        workedExamples: false,
         showListeningWords: wsOptions.showListeningWords
       });
       var keyModel = normalizeWorksheetModel(input, {
@@ -8284,6 +8558,8 @@
             var d4 = docx.buildScoringSheetDocx(scorePlan, {
               zip: zipLib,
               filename: f4,
+              fontFamily: scaffDoc && scaffDoc.fontFamily ? scaffDoc.fontFamily : undefined,
+              pageSize: scaffDoc && scaffDoc.pageSize ? scaffDoc.pageSize : undefined,
               slow: audioOpts.slow,
               autoSec: audioOpts.autoSec,
               gapMs: audioOpts.gapMs,
@@ -8500,6 +8776,7 @@
       return true;
     }
     function renderWorksheetSheet(model) {
+      wsRenderSylOn = !!model.syllablesOn;
       var fontId = wsNormalizeFontFamily(model.fontFamily);
       var pageSz = wsNormalizePageSize(model.pageSize);
       var sheet = el('section', 'pc-sheet pc-ws-sheet pc-density-' + (model.density || 'standard') + ' pc-font-' + fontId);
@@ -9183,9 +9460,10 @@
     // -------------------------------------------------------------------------
     // Packets Vocabulary Practice Worksheet preview view (pure DOM, monochrome)
     // -------------------------------------------------------------------------
+    var vocabRenderSylOn = false;
     function vocabWordNode(tag, className, text, sylSrc) {
       var str = String(text == null ? '' : text);
-      if (!vocabOptions.syllables) return el(tag, className, str);
+      if (!vocabRenderSylOn) return el(tag, className, str);
       var node = el(tag, className);
       var re = /[A-Za-z]+/g, m, last = 0;
       while ((m = re.exec(str))) {
@@ -9389,7 +9667,8 @@
         wordBank: false,
         pictures: vocabOptions.pictures,
         answerKey: false,
-        syllables: false
+        syllables: false,
+        workedExamples: false
       });
       var keyModel = normalizeVocabWorksheetModel(input, {
         wordBank: vocabOptions.wordBank,
@@ -9430,6 +9709,8 @@
             var d4 = docx.buildScoringSheetDocx(scorePlan, {
               zip: zipLib,
               filename: f4,
+              fontFamily: scaffDoc && scaffDoc.fontFamily ? scaffDoc.fontFamily : undefined,
+              pageSize: scaffDoc && scaffDoc.pageSize ? scaffDoc.pageSize : undefined,
               slow: audioOpts.slow,
               autoSec: audioOpts.autoSec,
               gapMs: audioOpts.gapMs,
@@ -9660,6 +9941,7 @@
       doc.body.appendChild(vocabView);
     }
     function renderVocabWorksheetSheet(model) {
+      vocabRenderSylOn = !!model.syllablesOn;
       var fontId = wsNormalizeFontFamily(model.fontFamily);
       var pageSz = wsNormalizePageSize(model.pageSize);
       var sheet = el('section', 'pc-sheet pc-ws-sheet pc-vocab-sheet pc-density-' + (model.density || 'standard') + ' pc-font-' + fontId);
@@ -9703,13 +9985,21 @@
           p1Sec.appendChild(p1Head);
           var grid = el('div', 'pc-vocab-match-grid');
           var wList = el('ol', 'pc-vocab-match-words');
+          var vocDomGloss = wsMatchTermLookup(model);
           model.matchWords.forEach(function (item) {
             var li = el('li', 'pc-vocab-match-word');
             li.appendChild(el('span', 'pc-ws-num', item.num + '.'));
             var blank = el('span', 'pc-vocab-match-blank');
             blank.setAttribute('aria-label', 'letter blank');
             li.appendChild(blank);
-            li.appendChild(vocabWordNode('span', 'pc-ws-word', item.word, model.syllablesSrc));
+            if (wsMatchBiPairs(vocDomGloss, item.word)) {
+              var col = el('span', 'pc-vocab-match-word-col');
+              col.appendChild(vocabWordNode('span', 'pc-ws-word', item.word, model.syllablesSrc));
+              appendMatchBiDom(col, vocDomGloss, item.word);
+              li.appendChild(col);
+            } else {
+              li.appendChild(vocabWordNode('span', 'pc-ws-word', item.word, model.syllablesSrc));
+            }
             wList.appendChild(li);
           });
           var dList = el('ol', 'pc-vocab-match-defs');
@@ -10289,7 +10579,8 @@
         showSyllables: false,
         showBold: false,
         showSupports: false,
-        answerKey: false
+        answerKey: false,
+        workedExamples: false
       });
       var keyModel = buildReadAlongWorksheetModel(input, {
         showSyllables: raOptions.syllables,
@@ -10326,6 +10617,8 @@
             var d4 = docx.buildScoringSheetDocx(scorePlan, {
               zip: zipLib,
               filename: f4,
+              fontFamily: scaffDoc && scaffDoc.fontFamily ? scaffDoc.fontFamily : undefined,
+              pageSize: scaffDoc && scaffDoc.pageSize ? scaffDoc.pageSize : undefined,
               slow: audioOpts.slow,
               autoSec: audioOpts.autoSec,
               gapMs: audioOpts.gapMs,
@@ -10597,13 +10890,21 @@
         p3Sec.appendChild(p3Head);
         var grid = el('div', 'pc-vocab-match-grid');
         var wList = el('ol', 'pc-vocab-match-words');
+        var raDomGloss = wsMatchTermLookup(model);
         model.matchWords.forEach(function (item) {
           var li = el('li', 'pc-vocab-match-word');
           li.appendChild(el('span', 'pc-ws-num', item.num + '.'));
           var blank = el('span', 'pc-vocab-match-blank');
           blank.setAttribute('aria-label', 'letter blank');
           li.appendChild(blank);
-          li.appendChild(el('span', 'pc-ws-word', item.word));
+          if (wsMatchBiPairs(raDomGloss, item.word)) {
+            var col = el('span', 'pc-vocab-match-word-col');
+            col.appendChild(el('span', 'pc-ws-word', item.word));
+            appendMatchBiDom(col, raDomGloss, item.word);
+            li.appendChild(col);
+          } else {
+            li.appendChild(el('span', 'pc-ws-word', item.word));
+          }
           wList.appendChild(li);
         });
         var dList = el('ol', 'pc-vocab-match-defs');
@@ -10641,7 +10942,7 @@
             promptEl.appendChild(el('strong', '', n + '. '));
             promptEl.appendChild(doc.createTextNode(q.prompt));
             li.appendChild(promptEl);
-            if (q.kind === 'mc' && q.choices && q.choices.length) {
+            if ((q.kind === 'mc' || q.kind === 'tf') && q.choices && q.choices.length) {
               var ul = el('ul', 'pc-ra-mc-choices');
               q.choices.forEach(function (c, ci) {
                 var cLi = el('li', 'pc-ra-mc-choice');
@@ -10653,6 +10954,16 @@
                 ul.appendChild(cLi);
               });
               li.appendChild(ul);
+            } else if (q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 2) {
+              var oUl = el('ul', 'pc-ra-mc-choices');
+              var ord = Array.isArray(q.displayOrder) && q.displayOrder.length === q.events.length ? q.displayOrder : q.events.map(function (_, ei) { return ei; });
+              ord.forEach(function (evIdx) {
+                var oLi = el('li', 'pc-ra-mc-choice');
+                oLi.appendChild(el('span', 'pc-vocab-match-letter', '_____'));
+                oLi.appendChild(el('span', '', q.events[evIdx] || ''));
+                oUl.appendChild(oLi);
+              });
+              li.appendChild(oUl);
             } else {
               var wWrap = el('div', 'pc-ra-write-lines');
               wWrap.appendChild(el('div', 'pc-ra-write-line'));
@@ -10665,8 +10976,11 @@
           keySections.push({
             heading: p4CopyQ.heading,
             lines: model.questions.map(function (q) {
-              if (q.kind === 'mc' && q.choices && q.choices.length) {
+              if ((q.kind === 'mc' || q.kind === 'tf') && q.choices && q.choices.length) {
                 return q.prompt + ' \u2014 ' + vocabLetterLabel(q.answer) + '. ' + (q.choices[q.answer] || '');
+              }
+              if (q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 2) {
+                return q.prompt + ' \u2014 ' + q.events.map(function (ev, ei) { return (ei + 1) + '. ' + ev; }).join(' \u2192 ');
               }
               return q.prompt + ' \u2014 Open response (answers will vary)';
             })
@@ -11296,9 +11610,19 @@
       if (typeof win.setTimeout === 'function') win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
       if (audioNodes.said) audioNodes.said.textContent = 'Saved Add Up Results file (.json).';
     }
+    function activeAudioUdlOpts() {
+      var k = audioPlan && audioPlan.kind === 'vocab' ? 'vocab' : (audioPlan && audioPlan.kind === 'read-along' ? 'ra' : 'ws');
+      var cust = getCustomizerOptions(k);
+      var sh = wsReadSharedUdlDefaults();
+      return {
+        fontFamily: (cust && cust.fontFamily) || (audioPlan && audioPlan.fontFamily) || sh.fontFamily || 'arial',
+        pageSize: (cust && cust.pageSize) || (audioPlan && audioPlan.pageSize) || sh.pageSize || 'letter'
+      };
+    }
     function downloadWorksheetAudioHtml() {
       if (!audioPlan) return;
-      var html = buildAudioCompanionHtmlFromPlan(audioPlan);
+      var exportPlan = Object.assign({}, audioPlan, { mode: audioOpts.mode || audioPlan.mode || 'practice' });
+      var html = buildAudioCompanionHtmlFromPlan(exportPlan, activeAudioUdlOpts());
       if (typeof win.Blob !== 'function' || !win.URL || typeof win.URL.createObjectURL !== 'function') return;
       var blob = new win.Blob([html], { type: 'text/html;charset=utf-8' });
       var url = win.URL.createObjectURL(blob);
@@ -11351,11 +11675,17 @@
             return;
           }
           try {
+            var aUdl = activeAudioUdlOpts();
             var res = docx.buildScoringSheetDocx(audioPlan, {
+              fontFamily: wsDocxFontName(aUdl.fontFamily),
+              pageSize: aUdl.pageSize,
               slow: audioOpts.slow,
               autoSec: audioOpts.autoSec,
               gapMs: audioOpts.gapMs,
               dirMode: audioOpts.dirMode,
+              mode: audioOpts.mode || audioPlan.mode || 'practice',
+              lang: audioPlan.lang || 'en',
+              isRtl: !!audioPlan.isRtl,
               scoreState: audioScorePayload()
             });
             docx.downloadDocx(res, win, doc);
@@ -11566,6 +11896,9 @@
       stopAudioPlayback();
       audioState = given || {};
       audioPlan = plan || { kind: 'word-sounds', title: 'Worksheet', sections: [], items: [], audio: {}, clipCount: 0, hasSoundGap: true, hasDirections: true };
+      audioOpts.mode = (audioPlan.mode === 'probe' || audioPlan.mode === 'check') ? 'probe' : 'practice';
+      var modeSelEl = doc.getElementById ? doc.getElementById('pc-audio-mode') : null;
+      if (modeSelEl) modeSelEl.value = audioOpts.mode;
       audioIdx = 0;
       audioPlayed = Object.create(null);
       audioScores = { studentName: '', examiner: '', items: Object.create(null), notes: '', startedAt: null };
@@ -11668,10 +12001,35 @@
       return true;
     }
 
+    function getCustomizerOptions(kind) {
+      var k = String(kind || 'ws').trim().toLowerCase();
+      var cust = wsCustom;
+      var mounted = !!wsCustomizer;
+      if (k === 'vocab' || k === 'vocabulary') {
+        cust = vocabCustom;
+        mounted = !!vocabCustomizer;
+      } else if (k === 'ra' || k === 'read_along' || k === 'read-along' || k === 'readalong') {
+        cust = raCustom;
+        mounted = !!raCustomizer;
+      }
+      if (!mounted || !cust) return null;
+      return {
+        mounted: true,
+        fontFamily: wsNormalizeFontFamily(cust.fontFamily),
+        pageSize: wsNormalizePageSize(cust.pageSize),
+        bilingualLang: wsNormalizeBilingualLang(cust.bilingualLang),
+        selfReflection: !!cust.selfReflection,
+        form: wsNormalizeForm(cust.form),
+        density: wsNormalizeDensity(cust.density),
+        easier: !!cust.easier
+      };
+    }
+
     return {
       open: open, close: close, wire: wire, options: options, view: function () { return view; },
       openWorksheet: openWorksheet, closeWorksheet: closeWorksheet, wireWorksheet: wireWorksheet,
       worksheetOptions: wsOptions, worksheetView: function () { return wsView; },
+      getCustomizerOptions: getCustomizerOptions,
       buildWordSoundsWorksheetHtml: buildWordSoundsWorksheetHtml,
       buildWordSoundsTeacherKeyHtml: buildWordSoundsTeacherKeyHtml,
       buildWordSoundsDocxModel: buildWsDocxModel,

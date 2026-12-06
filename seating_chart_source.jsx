@@ -523,9 +523,10 @@ function buildPrintableSvg(layout, displayNameOf, title, opts) {
   var W = ROOM_W * SCALE, H = ROOM_H * SCALE + 40;
   var parts = [];
   parts.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" font-family="system-ui, sans-serif">');
-  parts.push('<text x="' + (W / 2) + '" y="24" text-anchor="middle" font-size="20" font-weight="bold">' + escapeXml(title || 'Seating Chart') + '</text>');
+  parts.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>');
+  parts.push('<text x="' + (W / 2) + '" y="24" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">' + escapeXml(title || 'Seating Chart') + '</text>');
   parts.push('<g transform="translate(0,40)">');
-  parts.push('<rect x="0" y="0" width="' + W + '" height="' + (ROOM_H * SCALE) + '" fill="none" stroke="#334155" stroke-width="2"/>');
+  parts.push('<rect x="0" y="0" width="' + W + '" height="' + (ROOM_H * SCALE) + '" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
   parts.push('<rect x="' + (W * 0.2) + '" y="0" width="' + (W * 0.6) + '" height="6" fill="#334155"/>');
   parts.push('<text x="' + (W / 2) + '" y="22" text-anchor="middle" font-size="12" fill="#475569">' + escapeXml(tr('Front of room')) + '</text>');
   layout.furniture.forEach(function (f) {
@@ -537,11 +538,19 @@ function buildPrintableSvg(layout, displayNameOf, title, opts) {
   sortedForNumbers.forEach(function (s, i) { numberOf[s.id] = i + 1; });
   layout.seats.forEach(function (s) {
     var name = blank ? '' : (layout.assignments[s.id] || '');
-    parts.push('<rect x="' + (s.x * SCALE) + '" y="' + (s.y * SCALE) + '" width="' + (s.w * SCALE) + '" height="' + (s.h * SCALE) + '" rx="8" fill="' + (name ? '#eef2ff' : '#ffffff') + '" stroke="#6366f1" stroke-width="1.5"/>');
+    var sx = s.x * SCALE, sy = s.y * SCALE, sw = s.w * SCALE, sh = s.h * SCALE;
+    parts.push('<rect x="' + sx + '" y="' + sy + '" width="' + sw + '" height="' + sh + '" rx="8" fill="' + (name ? '#eef2ff' : '#ffffff') + '" stroke="#6366f1" stroke-width="1.5"/>');
     if (name) {
-      parts.push('<text x="' + ((s.x + s.w / 2) * SCALE) + '" y="' + ((s.y + s.h / 2) * SCALE + 4) + '" text-anchor="middle" font-size="13" font-weight="600" fill="#1e293b">' + escapeXml(displayNameOf ? displayNameOf(name) : name) + '</text>');
+      var fullLabel = String(displayNameOf ? displayNameOf(name) : name);
+      var maxChars = Math.max(6, Math.floor((sw - 12) / 7));
+      var shownLabel = fullLabel.length > maxChars ? (fullLabel.slice(0, maxChars - 1) + '…') : fullLabel;
+      var fontSize = shownLabel.length > Math.max(8, maxChars - 2) ? 11 : 13;
+      parts.push('<text x="' + (sx + 6) + '" y="' + (sy + 12) + '" font-size="9" font-weight="700" fill="#6366f1">' + numberOf[s.id] + '</text>');
+      parts.push('<text x="' + (sx + sw / 2) + '" y="' + (sy + sh / 2 + 5) + '" text-anchor="middle" font-size="' + fontSize + '" font-weight="600" fill="#1e293b"><title>' + escapeXml(fullLabel) + '</title>' + escapeXml(shownLabel) + '</text>');
     } else if (blank) {
-      parts.push('<text x="' + ((s.x + s.w / 2) * SCALE) + '" y="' + ((s.y + s.h / 2) * SCALE + 5) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#475569">' + numberOf[s.id] + '</text>');
+      parts.push('<text x="' + (sx + sw / 2) + '" y="' + (sy + sh / 2 + 5) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#475569">' + numberOf[s.id] + '</text>');
+    } else {
+      parts.push('<text x="' + (sx + 6) + '" y="' + (sy + 12) + '" font-size="9" font-weight="700" fill="#94a3b8">' + numberOf[s.id] + '</text>');
     }
   });
   parts.push('</g></svg>');
@@ -887,7 +896,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
     if (!live || !name) return null;
     const key = typeof live.normalizeName === 'function'
       ? live.normalizeName(name)
-      : String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+      : String(name).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
     return (key && live.studentsByName && live.studentsByName[key]) || null;
   };
   const liveStatusOf = (entry) => {
@@ -1043,6 +1052,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
         u.onend = () => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); };
         u.onerror = () => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); };
         window.speechSynthesis.speak(u);
@@ -1354,12 +1364,47 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
     setConfirmState({ message: tr('Clear all seat assignments in this layout?'), onYes: () => { patchLayout({ assignments: {} }); setLastSolve(null); } });
   };
 
-  // ── Print ── hidden iframe with the pure SVG string; nothing else on the
-  // page is touched.
+  // ── Print & Download ── hidden iframe with the pure SVG string; falls back to HTML download if sandboxed print throws.
+  const buildChartPrintHtml = (blank) => {
+    const svg = buildPrintableSvg(layout, displayNameOf, (rosterKey && rosterKey.className ? rosterKey.className + ' — ' : '') + layout.name, { blank: !!blank });
+    const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+    const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+    const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+    const html = '<!DOCTYPE html><html lang="' + escapeXml(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + escapeXml(tr('Seating Chart')) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:10mm}body{margin:0;padding:16px;background:#ffffff;color:#1e293b}svg{width:100%;height:auto}</style></head><body><main>' + svg + '</main></body></html>';
+    return { svg, html };
+  };
+  const downloadChartFile = (content, mime, filename) => {
+    try {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }, 1500);
+      return true;
+    } catch (_) { return false; }
+  };
+  const downloadChartSvg = (blank) => {
+    if (!layout) return;
+    const { svg } = buildChartPrintHtml(blank);
+    const slug = String(layout.name || 'seating-chart').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 56) || 'seating-chart';
+    const prefix = blank ? '' : 'CONFIDENTIAL-';
+    if (downloadChartFile(svg, 'image/svg+xml;charset=utf-8', prefix + slug + (blank ? '-blank' : '') + '.svg')) {
+      toast(tr('Seating chart SVG downloaded.'), 'success');
+    } else {
+      toast(tr('Could not download seating chart SVG in this browser.'), 'error');
+    }
+  };
   const printChart = (blank) => {
     if (!layout) return;
-    const svg = buildPrintableSvg(layout, displayNameOf, (rosterKey && rosterKey.className ? rosterKey.className + ' — ' : '') + layout.name, { blank: !!blank });
-    const html = '<!DOCTYPE html><html lang="' + escapeXml(document.documentElement.lang || 'en') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + escapeXml(tr('Seating Chart')) + '</title><style>body{margin:0;padding:16px}svg{width:100%;height:auto}</style></head><body>' + svg + '</body></html>';
+    const { html } = buildChartPrintHtml(blank);
+    const slug = String(layout.name || 'seating-chart').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 56) || 'seating-chart';
+    const prefix = blank ? '' : 'CONFIDENTIAL-';
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
     document.body.appendChild(frame);
@@ -1371,7 +1416,14 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
         try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) {}
       };
       try { if (frame.contentWindow) frame.contentWindow.onafterprint = cleanup; } catch (e) {}
-      try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {}
+      try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+      catch (e) {
+        if (downloadChartFile(html, 'text/html;charset=utf-8', prefix + slug + (blank ? '-blank' : '') + '.html')) {
+          toast(tr('Printing was blocked here — downloaded printable HTML chart instead.'), 'info');
+        } else {
+          toast(tr('Could not open print dialog or download seating chart.'), 'error');
+        }
+      }
       setTimeout(cleanup, 60000);
     };
     frame.srcdoc = html;
@@ -1506,6 +1558,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                 <button type="button" onClick={clearAssignments} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>{tr('Clear seats')}</button>
                 <button type="button" onClick={() => printChart(false)} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>🖨 {tr('Print')}</button>
                 <button type="button" onClick={() => printChart(true)} title={tr('Numbered seats, no names — for substitutes or posting.')} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>🖨 {tr('Blank')}</button>
+                <button type="button" onClick={() => downloadChartSvg(false)} title={tr('Download vector SVG of this seating chart.')} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'} data-seating-download-svg="true">⬇ {tr('SVG')}</button>
               </div>
             </div>
 

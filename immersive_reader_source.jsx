@@ -210,11 +210,32 @@ const _ensureImmersiveReaderA11yCss = () => {
     style.textContent =
         '[data-immersive-reader="true"] button,[data-immersive-reader="true"] a,[data-immersive-reader="true"] input,[data-immersive-reader="true"] select,[data-immersive-reader="true"] [role="button"]{touch-action:manipulation}' +
         '[data-immersive-reader="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
-        '[data-immersive-reader="true"][data-immersive-theme-tone="dark"] :focus-visible{outline:2px solid #facc15;outline-offset:2px}' +
+        '[data-immersive-reader="true"][data-immersive-theme-tone="dark"] :focus-visible,:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] :focus-visible{outline:2px solid #facc15 !important;outline-offset:2px !important}' +
+        '@media screen{' +
+        '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="dark"]):not([data-immersive-theme-tone="high-contrast"]){background-color:var(--allo-rt-bg,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important}' +
+        '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="dark"]):not([data-immersive-theme-tone="high-contrast"]) :where([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-blue-50"],[data-immersive-menu]){background-color:var(--allo-rt-surface,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
+        '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="dark"]):not([data-immersive-theme-tone="high-contrast"]) :where(h1,h2,h3,h4,p,span,label,li,div):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-amber-6"]):not([class*="bg-red-6"]):not([data-focus-chunk-word] *){color:var(--allo-rt-fg,#1f2937)!important}' +
+        '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="dark"]):not([data-immersive-theme-tone="high-contrast"]) :where(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}' +
+        '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="dark"]):not([data-immersive-theme-tone="high-contrast"]) :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"])){color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#cbd5e1)!important}' +
+        ':is(.theme-dark,html.dark,.dark,[data-reading-theme="dark"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="high-contrast"]){background-color:#0f172a!important;color:#f8fafc!important;color-scheme:dark}' +
+        ':is(.theme-dark,html.dark,.dark,[data-reading-theme="dark"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="high-contrast"]) :where([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-blue-50"],[data-immersive-menu]){background-color:#1e293b!important;background-image:none!important;color:#f8fafc!important;border-color:#334155!important}' +
+        ':is(.theme-dark,html.dark,.dark,[data-reading-theme="dark"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="high-contrast"]) :where(h1,h2,h3,h4,p,span,label,li,div):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]){color:#f1f5f9!important}' +
+        ':is(.theme-dark,html.dark,.dark,[data-reading-theme="dark"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="high-contrast"]) :where(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}' +
+        ':is(.theme-dark,html.dark,.dark,[data-reading-theme="dark"]) [data-immersive-reader="true"]:not([data-immersive-theme-tone="high-contrast"]) :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"])){color:#f8fafc!important;border-color:#475569!important}' +
+        ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"]{background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important;color-scheme:dark}' +
+        ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] :where([class*="bg-"],[data-immersive-menu]){background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' +
+        ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] :where(h1,h2,h3,h4,p,span,label,li,div){color:#ffffff!important}' +
+        ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] :where(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
+        ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] :where(button){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
+        ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] :where(button) *{color:#ffff00!important}' +
+        'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+        'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]) *{color:#000000!important}' +
+        '}' +
         '@media (forced-colors: active){[data-immersive-reader="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
         '@media (prefers-reduced-motion: reduce){[data-immersive-reader="true"],[data-immersive-reader="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
     document.head.appendChild(style);
 };
+try { _ensureImmersiveReaderA11yCss(); } catch (_) {}
 
 const isTopOverlayTrap = (dialogEl) => {
     if (typeof window === 'undefined' || !Array.isArray(window.__alloFocusTrapStack) || window.__alloFocusTrapStack.length === 0) return true;
@@ -1979,7 +2000,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
             const secs = Math.max(1, Math.round(remPx / Math.max(10, speedPxPerSec)));
             return secs < 60 ? `~${secs}s left` : `~${Math.floor(secs / 60)}m${secs % 60 ? ` ${secs % 60}s` : ''} left`;
         }
-        const totalWords = paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length;
+        const totalWords = segmentFocusWords(paragraphs.join(' '), language).length;
         const remFrac = Math.max(0, 1 - (Math.max(0, Math.min(100, progressPct)) / 100));
         return _formatRemainingTime(Math.round(totalWords * remFrac), Math.max(80, Math.round(speedPxPerSec * 2.6)));
     })();
@@ -2673,14 +2694,15 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
             setSentenceIdx(0); setSweepPct(0); warmedRef.current = new Set(); warmPromisesRef.current = new Map();
             return;
         }
-        // Preserve terminal punctuation in each sentence; split on "punct + whitespace"
-        const parts = cleaned.split(/([.!?]+["'\u201D\u2019]?)(\s+|$)/);
+        // Preserve terminal punctuation in each sentence; support both spaced ASCII terminators
+        // and unspaced CJK/Arabic/Devanagari sentence terminators (。！？؟।۔).
+        const parts = cleaned.split(/([.!?]+["'\u201D\u2019]?)(\s+|$)|([。！？؟।۔]+["'\u201D\u2019\u300D\u300F\uFF09\u3011\u00BB]?)(\s*)/);
         const out = [];
         let buf = '';
-        for (let i = 0; i < parts.length; i++) {
-            buf += parts[i] || '';
-            // Every 3rd chunk (index 0, 3, 6...) is body, next two are punct + whitespace
-            if ((i % 3) === 2) {
+        for (let i = 0; i < parts.length; i += 5) {
+            buf += (parts[i] || '') + (parts[i + 1] || '') + (parts[i + 3] || '');
+            const hasTerminator = Boolean(parts[i + 1] || parts[i + 3]);
+            if (hasTerminator) {
                 const s = buf.trim();
                 if (s) out.push(s);
                 buf = '';
@@ -3469,7 +3491,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         let url, link;
         try {
             const type = String(draft.blob.type || '').split(';')[0].toLowerCase();
-            const extension = ({ 'audio/webm': 'webm', 'video/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/mpeg': 'mp3' })[type] || 'bin';
+            const extension = ({ 'audio/webm': 'webm', 'video/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/m4a': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/aac': 'aac', 'audio/x-aac': 'aac', 'audio/flac': 'flac', 'audio/x-flac': 'flac' })[type] || 'bin';
             url = URL.createObjectURL(draft.blob); link = document.createElement('a');
             link.href = url; link.download = 'read-along-' + (draft.teacher ? 'teacher' : 'my') + '-sentence-' + (draft.index + 1) + '.' + extension;
             document.body.appendChild(link); link.click();
@@ -3700,22 +3722,28 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
             const model = WT && typeof WT.tokenWeights === 'function' ? WT.tokenWeights(sText) : null;
             if (model && Array.isArray(model.parts) && Array.isArray(model.weights)) return model;
         } catch (e) {}
-        const parts = sText.split(/(\s+)/);
+        const unspacedRe = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+        const rawParts = sText.split(/(\s+)/);
+        const parts = rawParts.some(p => p && !/^\s+$/.test(p) && unspacedRe.test(p))
+            ? rawParts.flatMap(p => (!p ? [] : (/^\s+$/.test(p) || !unspacedRe.test(p)) ? [p] : segmentFocusWords(p, language)))
+            : rawParts;
         const pauseBonus = (word) => {
-            const tail = String(word).replace(/["'”’\)\]]*$/, '').slice(-1);
-            if (/[.!?]/.test(tail)) return 5;
-            if (/[,;:]/.test(tail)) return 3;
+            const tail = String(word).replace(/["'”’\)\]\u300D\u300F\uFF09\u3011\u00BB]*$/, '').slice(-1);
+            if (/[.!?。！？؟।۔]/.test(tail)) return 5;
+            if (/[,;:，、；：؛]/.test(tail)) return 3;
             if (/[—–]/.test(tail)) return 3;
             return 0;
         };
         let prevWord = '';
-        const weights = parts.map((part) => {
+        const weights = parts.map((part, idx) => {
             if (/^\s+$/.test(part)) return part.length + pauseBonus(prevWord);
             if (part !== '') prevWord = part;
-            return part.length;
+            const nextPart = idx + 1 < parts.length ? parts[idx + 1] : '';
+            const inlinePause = (part !== '' && nextPart !== '' && !/^\s+$/.test(nextPart)) ? pauseBonus(part) : 0;
+            return part.length + inlinePause;
         });
         return { parts, weights, totalWeight: weights.reduce((a, b) => a + b, 0) || 1 };
-    }, [selectedSentence]);
+    }, [selectedSentence, language]);
     const selectedOccurrence = occurrenceForIndex(sentenceIdx);
     const stores = window.AlloModules?.KaraokeAudioStore;
     const referenceRevision = stores?.current?.getRevision?.();
@@ -3729,7 +3757,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     const overallPct = sentences.length > 0
         ? ((sentenceIdx + (sweepPct / 100)) / sentences.length) * 100
         : 0;
-    const karaokeRemainingWords = sentences.slice(sentenceIdx).reduce((sum, s) => sum + String(s || '').trim().split(/\s+/).filter(Boolean).length, 0);
+    const karaokeRemainingWords = sentences.slice(sentenceIdx).reduce((sum, s) => sum + segmentFocusWords(s, language).length, 0);
     const karaokeTimeLeft = _formatRemainingTime(karaokeRemainingWords, Math.round(160 * (playbackSpeed || 1)));
 
     const renderSentence = (sText, idx) => {
@@ -4217,16 +4245,20 @@ const ImmersiveWord = React.memo(({ wordData, settings, onClick, isActive }) => 
     };
     let content = wordData.text;
     const rawWord = String(wordData.text || '');
-    const wordPartsMatch = isBionicMode ? /^([^\p{L}]*)([\p{L}]+)([\s\S]*)$/u.exec(rawWord) : null;
-    const bionicBoldLen = wordPartsMatch && wordPartsMatch[2].length >= 2
-        ? (wordPartsMatch[2].length <= 3 ? Math.max(1, wordPartsMatch[2].length - 1) : Math.ceil(wordPartsMatch[2].length * 0.45))
+    // Skip mid-word <b>/<span> bionic slicing for cursive & complex-shaping scripts so ligatures/conjuncts never break.
+    const complexShapingRe = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}]/u;
+    const wordPartsMatch = isBionicMode ? /^([^\p{L}]*)([\p{L}][\p{L}\p{M}]*)([\s\S]*)$/u.exec(rawWord) : null;
+    const bionicClusters = wordPartsMatch && !complexShapingRe.test(wordPartsMatch[2]) ? readerGraphemes(wordPartsMatch[2]) : [];
+    const bionicBoldClusterCount = bionicClusters.length >= 2
+        ? (bionicClusters.length <= 3 ? Math.max(1, bionicClusters.length - 1) : Math.ceil(bionicClusters.length * 0.45))
         : 0;
+    const bionicBoldLen = bionicBoldClusterCount > 0 ? bionicClusters.slice(0, bionicBoldClusterCount).join('').length : 0;
     const bionicLeadLen = wordPartsMatch ? wordPartsMatch[1].length : 0;
     if (isSyllableMode) {
         let syllables = Array.isArray(wordData.syllables) && wordData.syllables.length > 1 ? wordData.syllables : null;
         if (!syllables && typeof window !== 'undefined' && typeof window.__alloSplitSyllables === 'function') {
-            const sylMatch = /^([^\p{L}]*)([\p{L}]+)([\s\S]*)$/u.exec(rawWord);
-            if (sylMatch && sylMatch[2]) {
+            const sylMatch = /^([^\p{L}]*)([\p{L}][\p{L}\p{M}]*)([\s\S]*)$/u.exec(rawWord);
+            if (sylMatch && sylMatch[2] && !complexShapingRe.test(sylMatch[2])) {
                 const split = window.__alloSplitSyllables(sylMatch[2], settings.language);
                 if (Array.isArray(split) && split.length > 1) {
                     syllables = split.slice();

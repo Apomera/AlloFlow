@@ -18,7 +18,28 @@
     try { return String(value); } catch (_) { return ''; }
   }
   function optionText(value) { return text(value && typeof value === 'object' ? value.text != null ? value.text : value.label : value); }
-  function norm(value) { return optionText(value).normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function _foldUnicodeDigits(value) {
+    return text(value)
+      .replace(/[\u0660-\u0669]/g, function(ch) { return String(ch.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function(ch) { return String(ch.charCodeAt(0) - 0x06F0); })
+      .replace(/[\u0966-\u096F]/g, function(ch) { return String(ch.charCodeAt(0) - 0x0966); })
+      .replace(/[\uFF10-\uFF19]/g, function(ch) { return String(ch.charCodeAt(0) - 0xFF10); })
+      .replace(/\u066B|\uFF0E/g, '.')
+      .replace(/\u066C|\uFF0C/g, ',')
+      .replace(/[\u2212\uFF0D]/g, '-')
+      .replace(/\uFF0B/g, '+')
+      .replace(/\uFF0F/g, '/')
+      .replace(/[\uFF05\u066A]/g, '%');
+  }
+  function _foldDiacritics(value) {
+    return value.normalize('NFKC').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '').normalize('NFC');
+  }
+  function norm(value) { return _foldDiacritics(optionText(value)).trim().toLowerCase().replace(/\s+/g, ' '); }
+  function fillNorm(value) {
+    var base = norm(value);
+    var stripped = base.replace(/^["'\u201c\u201d\u2018\u2019\u00ab\u00bb\u300c\u300d\u300e\u300f]+|["'\u201c\u201d\u2018\u2019\u00ab\u00bb\u300c\u300d\u300e\u300f]+$/g, '').replace(/[.!?\u3002\uff01\uff1f\u060c\u061b]+$/g, '').trim();
+    return stripped || base;
+  }
   function copy(value, seen, depth) {
     if (value === null || typeof value !== 'object') return value;
     var d = depth || 0;
@@ -204,10 +225,10 @@
   }
   function validUnitSuffix(unit) {
     if (!unit) return true;
-    return /^[a-zA-Z%°µμ$€£¥\u00B2\u00B3\u2103\u2109'"\u00C0-\u024F\u0370-\u03FF]/u.test(unit) && !/[=+()]/.test(unit);
+    return /^[\p{L}\p{Sc}%°µμ\u00B2\u00B3\u2103\u2109'"]/u.test(unit) && !/[=+()]/.test(unit);
   }
   function parseNumeric(raw) {
-    var value = text(raw).trim().slice(0, 500).replace(/,/g, '');
+    var value = _foldUnicodeDigits(raw).trim().slice(0, 500).replace(/,/g, '');
     var fraction = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)(?:\s+(.+))?$/);
     if (fraction) {
       var denom = Number(fraction[2]);
@@ -261,12 +282,58 @@
     var nextEvent = Object.assign({}, outcome.quest.activeEvent, { description: clueDesc });
     return Object.assign({}, outcome, { quest: Object.assign({}, outcome.quest, { activeEvent: nextEvent }) });
   }
-  function unitNorm(value) { return norm(value).replace(/\./g, ''); }
+  function unitNorm(value) {
+    return norm(value)
+      .replace(/[µμ]/g, 'u')
+      .replace(/\u00b2/g, '2')
+      .replace(/\u00b3/g, '3')
+      .replace(/\u2103/g, '°c')
+      .replace(/\u2109/g, '°f')
+      .replace(/\./g, '')
+      .replace(/\s*\/\s*/g, '/')
+      .trim();
+  }
+  function isSubstantiveSoloResponse(rawText) {
+    var trimmed = text(rawText).normalize('NFC').trim();
+    if (!trimmed) return false;
+    var compact = trimmed.replace(/\s+/g, '');
+    if (/(.)\1{5,}/u.test(compact)) return false;
+    if (compact.length >= 4 && new Set(Array.from(compact.toLowerCase())).size <= 1) return false;
+    if (/^[\s\p{P}\p{S}]+$/u.test(trimmed)) return false;
+    var strippedForFiller = trimmed.replace(/[.!?\u3002\uff01\uff1f]+$/g, '').trim();
+    if (/^(?:i\s+don'?t\s+know|idk|dunno|none|nothing|n\/?a|no\s+idea|not\s+sure|yes|no|ok|okay|nope|nah|pass|skip|whatever|stuff|things|asdf+|qwerty+|zxcv+|test(?:ing)?|blah+|no\s+s[eé]|je\s+ne\s+sais\s+pas|wei[ßs]+\s+nicht|わからない|不知道|لا\s+أعرف|не\s+знаю|모르겠어요)$/iu.test(strippedForFiller)) return false;
+    var unspacedChars = trimmed.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/gu) || [];
+    if (unspacedChars.length >= 4 && new Set(unspacedChars).size >= 3) return true;
+    var tokens = trimmed.toLowerCase().match(/[\p{L}\p{M}\p{N}]+(?:['\u2019-][\p{L}\p{M}\p{N}]+)*/gu) || [];
+    if (!tokens.length) return false;
+    var filler = { idk: 1, dunno: 1, none: 1, nothing: 1, na: 1, yes: 1, no: 1, ok: 1, okay: 1, nope: 1, nah: 1, pass: 1, skip: 1, whatever: 1, stuff: 1, things: 1, blah: 1, test: 1, testing: 1, asdf: 1, qwerty: 1, the: 1, a: 1, an: 1, is: 1, it: 1, my: 1 };
+    var unique = {};
+    var meaningful = 0;
+    var hasSubstantiveWord = false;
+    var nonAsciiLetterCount = 0;
+    tokens.forEach(function(w) {
+      var clean = w.replace(/['\u2019-]/g, '');
+      var foldedAscii = _foldDiacritics(clean);
+      var hasNonAsciiLetter = Array.from(clean).some(function(ch) { return ch.charCodeAt(0) > 0x7f && /\p{L}/u.test(ch); });
+      if (hasNonAsciiLetter) nonAsciiLetterCount += Array.from(clean).filter(function(ch) { return /\p{L}/u.test(ch); }).length;
+      if (clean.length >= 2 && !filler[foldedAscii] && !unique[clean]) {
+        unique[clean] = true;
+        meaningful += 1;
+        if (hasNonAsciiLetter) {
+          if (clean.length >= 3) hasSubstantiveWord = true;
+        } else if (clean.length >= 4 && /[aeiouy]/.test(foldedAscii)) {
+          hasSubstantiveWord = true;
+        }
+      }
+    });
+    if (nonAsciiLetterCount >= 5 && new Set(Array.from(compact.toLowerCase())).size >= 4) return true;
+    return hasSubstantiveWord || meaningful >= 2;
+  }
   function grade(item, response) {
     if (!item || typeof item !== 'object') return incomplete('Choose an assessment item first.');
     response = response && typeof response === 'object' ? response : {};
     if (item.selfReviewRequired || isAnswerKeyDisputed(item) || ['short-answer', 'self-explanation'].indexOf(item.type) >= 0) {
-      if (!text(response.text).trim()) return incomplete('Write your response before comparing it with the guide.');
+      if (!isSubstantiveSoloResponse(response.text)) return incomplete('Write a complete thought in your own words (at least 3 meaningful words) before comparing with the guide.');
       if (response.guideRevealed !== true || ['understood', 'needs-practice'].indexOf(response.selfReview) < 0) return incomplete('Reveal the answer guide and record your self-review before continuing.');
       return { complete: true, correct: null, gradable: false, status: 'self-reviewed', score: null, maxScore: null, selfReview: response.selfReview };
     }
@@ -288,7 +355,7 @@
     if (item.type === 'fill-blank') {
       if (!norm(response.text)) return incomplete('Enter an answer for the blank.');
       var accepted = [item.expectedFill].concat(Array.isArray(item.acceptableAlternatives) ? item.acceptableAlternatives : []);
-      return result(item, accepted.some(function(answer) { return norm(answer) === norm(response.text); }) ? 1 : 0, 1);
+      return result(item, accepted.some(function(answer) { return norm(answer) === norm(response.text) || fillNorm(answer) === fillNorm(response.text); }) ? 1 : 0, 1);
     }
     if (item.type === 'numeric-response') {
       var parsed = parseNumeric(response.text);

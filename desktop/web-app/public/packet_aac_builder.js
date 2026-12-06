@@ -619,16 +619,36 @@
     if (kind === 'image') {
       if (s.length > 600000) return '';
       if (/^data:image\/(?:png|jpeg|jpg|webp|gif)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s;
-      // 2026-11-27 (Item 2.7): accept strictly verified offline SymbolBank SVG data URIs (zero scripts/handlers/external refs).
+      // 2026-11-27 (Item 2.7) & Wave 159: accept strictly verified offline SymbolBank SVG data URIs
+      // (zero scripts, namespace-prefixed active tags, quote-adjacent handlers, DOCTYPE/ENTITY, PIs, or external refs).
       if (/^data:image\/svg\+xml;charset=utf-8,/i.test(s)) {
         var decoded = '';
         try { decoded = decodeURIComponent(s.slice(s.indexOf(',') + 1)); } catch (_) { return ''; }
-        if (!decoded || decoded.indexOf('<svg') < 0 || decoded.indexOf('</svg>') < 0) return '';
-        if (/<script\b|<foreignObject\b|<iframe\b|<object\b|<embed\b/i.test(decoded)) return '';
-        if (/\son[a-z]+\s*=/i.test(decoded)) return '';
-        if (/javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i.test(decoded)) return '';
-        if (/(?:href|src)\s*=\s*['"]?\s*(?:https?:|\/\/)/i.test(decoded)) return '';
-        if (/@import\b|url\(\s*['"]?\s*(?:https?:|\/\/)/i.test(decoded)) return '';
+        var stripped = decoded.replace(/^\s*<\?xml\s[^>]*\?>/i, '').replace(/^(?:\s*<!--[\s\S]*?-->)+/, '').trim();
+        if (!/^\s*<svg[\s>]/i.test(stripped) || !/<\/svg>\s*$/i.test(stripped)) return '';
+        if (decoded.indexOf('\\') >= 0) return '';
+        if (/<!(?:doctype|entity)/i.test(decoded)) return '';
+        if (/<\?(?!xml\s)/i.test(decoded)) return '';
+        var plain = decoded.replace(/&#x([0-9a-f]+);?/gi, function (_, hex) { return String.fromCharCode(parseInt(hex, 16) & 0xFFFF); })
+          .replace(/&#(\d+);?/g, function (_, dec) { return String.fromCharCode(Number(dec) & 0xFFFF); })
+          .replace(/&(colon|newline|tab);/gi, function (_, name) { return name.toLowerCase() === 'colon' ? ':' : ''; });
+        var packed = plain.replace(/[\x00-\x20]+/g, '');
+        var bareVal = function (val) { return String(val || '').replace(/[\x00-\x20]+/g, ''); };
+        if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignObject|iframe|object|embed|audio|video|set|animate\w*|handler|listener|use|style)\b/i.test(plain)) return '';
+        if (/[\s"'\/]on[a-z]+\s*=/i.test(plain)) return '';
+        if (/(?:java|vb|live)script:|data\s*:\s*text\/html/i.test(packed)) return '';
+        if (/xml:base\s*=/i.test(plain)) return '';
+        if (/[\s"'\/]src(?:doc)?\s*=/i.test(plain)) return '';
+        if (/(?:-(?:webkit|moz)-)?image-set\s*\(/i.test(plain)) return '';
+        var m, hrefRe = /(?:[\s"'\/])(?:[^\s<>"'=/:]+:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*))/gi;
+        while ((m = hrefRe.exec(plain))) {
+          if (bareVal(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]).charAt(0) !== '#') return '';
+        }
+        var urlRe = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))/gi;
+        while ((m = urlRe.exec(plain))) {
+          if (bareVal(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]).charAt(0) !== '#') return '';
+        }
+        if (/@import\b/i.test(plain)) return '';
         return s;
       }
       return '';
@@ -670,6 +690,27 @@
     var lastSpokenEntry = null;
     var speakGen = 0;
     var disposed = false;
+
+    var isBoardRtl = function () {
+      var dirNode = root && typeof root.closest === 'function' ? root.closest('[dir]') : null;
+      var rDir = dirNode && dirNode.getAttribute ? String(dirNode.getAttribute('dir') || '').toLowerCase() : '';
+      if (rDir === 'rtl') return true;
+      if (rDir === 'ltr') return false;
+      var dDir = doc && doc.documentElement && doc.documentElement.getAttribute ? String(doc.documentElement.getAttribute('dir') || '').toLowerCase() : '';
+      if (dDir === 'rtl') return true;
+      return /^(ar|fa|he|ur)(?:-|$)/i.test(boardLang);
+    };
+    var effectiveCols = function () {
+      var isNarrow = false;
+      try {
+        isNarrow = !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(max-width: 600px)').matches);
+      } catch (_) {}
+      if (mobileReflow && isNarrow) {
+        if (cols >= 5) return 3;
+        if (cols === 4) return 2;
+      }
+      return cols;
+    };
 
     // --- Local-only speechSynthesis engine (strictly localService === true) ---
     var getLocalVoices = function () {
@@ -782,9 +823,11 @@
 
       if (allClips && typeof ctx.playAll === 'function') {
         if (ctx.support) ctx.support('aac_audio_clip');
+        stopSpeech();
         try { ctx.playAll(someClips); } catch (_) {}
       } else if (!speakText(sentence, firstLang) && !muted && someClips.length && typeof ctx.playAll === 'function') {
         if (ctx.support) ctx.support('aac_audio_clip');
+        stopSpeech();
         try { ctx.playAll(someClips); } catch (_) {}
       }
       ctx.announce((L.aac_spoken_prefix || 'Message: ') + sentence);
@@ -802,9 +845,11 @@
       var entry = lastSpokenEntry || { text: lastTxt, lang: boardLang, allClips: false, clips: [] };
       if (!muted && entry.allClips && entry.clips.length && typeof ctx.playAll === 'function') {
         if (ctx.support) ctx.support('aac_audio_clip');
+        stopSpeech();
         try { ctx.playAll(entry.clips); } catch (_) {}
       } else if (!speakText(lastTxt, entry.lang || boardLang) && !muted && entry.clips && entry.clips.length && typeof ctx.playAll === 'function') {
         if (ctx.support) ctx.support('aac_audio_clip');
+        stopSpeech();
         try { ctx.playAll(entry.clips); } catch (_) {}
       }
       ctx.announce((L.aac_spoken_prefix || 'Message: ') + lastTxt);
@@ -1006,8 +1051,9 @@
               click: function () { toggleTokenSlot(slotIdx); },
               keydown: function (ev) {
                 var nextIdx = -1;
-                if (ev.key === 'ArrowRight') nextIdx = Math.min(tokenSlotBtns.length - 1, slotIdx + 1);
-                else if (ev.key === 'ArrowLeft') nextIdx = Math.max(0, slotIdx - 1);
+                var dirStep = isBoardRtl() ? -1 : 1;
+                if (ev.key === 'ArrowRight') nextIdx = Math.max(0, Math.min(tokenSlotBtns.length - 1, slotIdx + dirStep));
+                else if (ev.key === 'ArrowLeft') nextIdx = Math.max(0, Math.min(tokenSlotBtns.length - 1, slotIdx - dirStep));
                 else if (ev.key === 'Home') nextIdx = 0;
                 else if (ev.key === 'End') nextIdx = tokenSlotBtns.length - 1;
                 else return;
@@ -1040,7 +1086,9 @@
         stripBox.appendChild(el('span', { class: 'aac-strip-empty', text: L.aac_strip_empty || 'Tap words below to build a message.' }));
       } else {
         strip.forEach(function (tok, ti) {
-          var chip = el('button', {
+          var tokLang = String(tok.lang || boardLang || '').trim().toLowerCase();
+          var tokRtl = /^(ar|fa|he|ur)(?:-|$)/i.test(tokLang);
+          var chipAttrs = {
             type: 'button',
             class: 'aac-chip aac-cat-' + (tok.category || 'noun'),
             'data-aac-chip': String(ti),
@@ -1049,15 +1097,22 @@
               click: function () {
                 if (tok.audioId && !muted && typeof ctx.play === 'function') {
                   if (ctx.support) ctx.support('aac_audio_clip');
+                  stopSpeech();
                   ctx.play(tok.audioId);
                 } else {
                   speakText(tok.speak || tok.label, tok.lang || boardLang);
                 }
               },
             },
-          });
+          };
+          if (tokLang) chipAttrs.lang = tokLang;
+          if (tokRtl) chipAttrs.dir = 'rtl';
+          var chip = el('button', chipAttrs);
           if (tok.symbol) chip.appendChild(el('span', { class: 'aac-chip-sym', 'aria-hidden': 'true', text: tok.symbol }));
-          chip.appendChild(el('span', { text: tok.label }));
+          var chipLblAttrs = { text: tok.label };
+          if (tokLang) chipLblAttrs.lang = tokLang;
+          if (tokRtl) chipLblAttrs.dir = 'rtl';
+          chip.appendChild(el('span', chipLblAttrs));
           var rmBtn = el('button', {
             type: 'button',
             class: 'aac-chip-rm',
@@ -1067,6 +1122,12 @@
               click: function () {
                 var removed = strip.splice(ti, 1)[0];
                 paintStrip();
+                var nextRm = strip.length
+                  ? stripBox.querySelector('[data-aac-chip-remove="' + Math.min(ti, strip.length - 1) + '"]')
+                  : (gridButtons[0] || stripBox);
+                if (nextRm && typeof nextRm.focus === 'function') {
+                  try { nextRm.focus(); } catch (_) {}
+                }
                 ctx.announce((L.aac_removed_prefix || 'Removed ') + (removed ? removed.label : 'word') + '.');
               },
             },
@@ -1172,11 +1233,12 @@
       var rows = [];
       var folder = folders[activeFolderIdx] || folders[0];
       var tiles = Array.isArray(folder && folder.tiles) ? folder.tiles : [];
-      var tileRowCount = Math.ceil(gridButtons.length / cols);
+      var visCols = effectiveCols();
+      var tileRowCount = Math.ceil(gridButtons.length / visCols);
       for (var r = 0; r < tileRowCount; r++) {
         var rItems = [];
-        var start = r * cols;
-        for (var c = 0; c < cols && start + c < gridButtons.length; c++) {
+        var start = r * visCols;
+        for (var c = 0; c < visCols && start + c < gridButtons.length; c++) {
           (function (idx) {
             var t = tiles[idx];
             rItems.push({
@@ -1188,7 +1250,7 @@
         }
         if (rItems.length) rows.push({ kind: 'grid', label: 'Row ' + (r + 1), items: rItems });
       }
-      var stripItems = stripScanDefs.filter(function (d) { return d.el && !d.el.hidden; });
+      var stripItems = stripScanDefs.filter(function (d) { return d.el && !d.el.hidden && !d.el.disabled; });
       if (stripItems.length) {
         rows.push({ kind: 'strip', label: 'Sentence strip', items: stripItems });
       }
@@ -1200,7 +1262,7 @@
             activate: function () { toggleTokenSlot(ti); },
           };
         });
-        if (tokenResetBtn) {
+        if (tokenResetBtn && !tokenResetBtn.disabled) {
           tokItems.push({
             el: tokenResetBtn,
             label: L.aac_token_reset || 'Reset stars',
@@ -1280,7 +1342,7 @@
         if (scan.colIdx >= rowItems.length) {
           scan.colIdx = 0;
           scan.colPasses++;
-          if (scan.mode === 'auto' && scan.colPasses >= 2) {
+          if (scan.colPasses >= 2) {
             scan.phase = 'row';
             scan.colPasses = 0;
             scan.rowIdx = (scan.rowIdx + 1) % rCount;
@@ -1331,6 +1393,7 @@
       if (speakOnTap && !muted) {
         if (tile.audioId && typeof ctx.play === 'function') {
           if (ctx.support) ctx.support('aac_audio_clip');
+          stopSpeech();
           try { ctx.play(tile.audioId); } catch (_) {}
         } else {
           speakText(tile.speak || tile.label, tile.lang || boardLang);
@@ -1360,7 +1423,7 @@
         var row = rows[scan.rowIdx];
         var ci = Math.min(scan.colIdx, row.items.length - 1);
         var chosenItem = row.items[ci];
-        if (chosenItem && typeof chosenItem.activate === 'function') chosenItem.activate();
+        if (chosenItem && !(chosenItem.el && chosenItem.el.disabled) && typeof chosenItem.activate === 'function') chosenItem.activate();
         scan.phase = 'row';
         scan.colIdx = 0;
         scan.colPasses = 0;
@@ -1387,8 +1450,9 @@
       }
       var tgt = ev.target;
       var isGridTile = !!(tgt && tgt.closest && tgt.closest('[data-aac-tile]'));
-      var isScanSelect = !!(tgt && (tgt === scanSelectBtn || (tgt.closest && tgt.closest('[data-aac-scan-select]'))));
-      var isOtherCtrl = !!(tgt && !isGridTile && !isScanSelect
+      var isScanCtrl = !!(tgt && (tgt === scanSelectBtn || tgt === scanNextBtn
+        || (tgt.closest && tgt.closest('[data-aac-scan-select],[data-aac-scan-next]'))));
+      var isOtherCtrl = !!(tgt && !isGridTile && !isScanCtrl
         && ((tgt.closest && tgt.closest('button,a,summary,select,input,textarea,[role="tab"]'))
           || /^(?:BUTTON|A|SUMMARY|SELECT|INPUT|TEXTAREA)$/.test(tgt.tagName || '')));
       if (isOtherCtrl) return;
@@ -1550,6 +1614,7 @@
           reflowBtn.setAttribute('aria-pressed', mobileReflow ? 'true' : 'false');
           reflowBtn.textContent = mobileReflow ? 'Small-screen reflow: On' : 'Small-screen reflow: Off';
           gridWrap.classList.toggle('aac-mobile-reflow', mobileReflow);
+          if (scan.active) { scan.phase = 'row'; scan.rowIdx = 0; scan.colIdx = 0; paintScan(); }
           ctx.announce(mobileReflow ? 'Small-screen grid reflow enabled.' : 'Fixed ' + cols + '-column motor plan locked.');
         },
       },
@@ -1642,8 +1707,9 @@
           on: {
             click: function () { switchFolder(fi, false); },
             keydown: function (ev) {
-              if (ev.key === 'ArrowRight') { ev.preventDefault(); switchFolder((fi + 1) % folders.length, true); }
-              else if (ev.key === 'ArrowLeft') { ev.preventDefault(); switchFolder((fi - 1 + folders.length) % folders.length, true); }
+              var dirStep = isBoardRtl() ? -1 : 1;
+              if (ev.key === 'ArrowRight') { ev.preventDefault(); switchFolder((fi + dirStep + folders.length) % folders.length, true); }
+              else if (ev.key === 'ArrowLeft') { ev.preventDefault(); switchFolder((fi - dirStep + folders.length) % folders.length, true); }
               else if (ev.key === 'Home') { ev.preventDefault(); switchFolder(0, true); }
               else if (ev.key === 'End') { ev.preventDefault(); switchFolder(folders.length - 1, true); }
             },
@@ -1667,7 +1733,9 @@
         var r = Math.floor(idx / cols);
         var c = idx % cols;
         var cat = tile.category || 'noun';
-        var btn = el('button', {
+        var tileLang = String(tile.lang || boardLang || '').trim().toLowerCase();
+        var tileRtl = /^(ar|fa|he|ur)(?:-|$)/i.test(tileLang);
+        var btnAttrs = {
           type: 'button',
           class: 'aac-tile aac-cat-' + cat,
           'data-aac-tile': tile.id,
@@ -1677,10 +1745,12 @@
             click: function () { activateTile(tile, folder.kind); },
             keydown: function (ev) {
               var nextIdx = -1;
-              if (ev.key === 'ArrowRight') nextIdx = Math.min(tiles.length - 1, idx + 1);
-              else if (ev.key === 'ArrowLeft') nextIdx = Math.max(0, idx - 1);
-              else if (ev.key === 'ArrowDown') nextIdx = idx + cols < tiles.length ? idx + cols : idx;
-              else if (ev.key === 'ArrowUp') nextIdx = idx - cols >= 0 ? idx - cols : idx;
+              var dirStep = isBoardRtl() ? -1 : 1;
+              var visCols = effectiveCols();
+              if (ev.key === 'ArrowRight') nextIdx = Math.max(0, Math.min(tiles.length - 1, idx + dirStep));
+              else if (ev.key === 'ArrowLeft') nextIdx = Math.max(0, Math.min(tiles.length - 1, idx - dirStep));
+              else if (ev.key === 'ArrowDown') nextIdx = idx + visCols < tiles.length ? idx + visCols : idx;
+              else if (ev.key === 'ArrowUp') nextIdx = idx - visCols >= 0 ? idx - visCols : idx;
               else if (ev.key === 'Home') nextIdx = 0;
               else if (ev.key === 'End') nextIdx = tiles.length - 1;
               else return;
@@ -1688,7 +1758,10 @@
               if (gridButtons[nextIdx] && typeof gridButtons[nextIdx].focus === 'function') gridButtons[nextIdx].focus();
             },
           },
-        });
+        };
+        if (tileLang) btnAttrs.lang = tileLang;
+        if (tileRtl) btnAttrs.dir = 'rtl';
+        var btn = el('button', btnAttrs);
 
         var imgUri = tile.imageId && typeof ctx.image === 'function' ? ctx.image(tile.imageId) : null;
         if (imgUri && String(imgUri).indexOf('data:image/') === 0) {
@@ -1696,7 +1769,10 @@
         } else if (tile.symbol) {
           btn.appendChild(el('span', { class: 'aac-tile-sym', 'aria-hidden': 'true', text: tile.symbol }));
         }
-        btn.appendChild(el('span', { class: 'aac-tile-lbl', text: tile.label }));
+        var lblAttrs = { class: 'aac-tile-lbl', text: tile.label };
+        if (tileLang) lblAttrs.lang = tileLang;
+        if (tileRtl) lblAttrs.dir = 'rtl';
+        btn.appendChild(el('span', lblAttrs));
         btn.appendChild(el('span', { class: 'aac-tile-role', 'aria-hidden': 'true', text: cat }));
         gridButtons.push(btn);
         gridWrap.appendChild(btn);
@@ -1878,6 +1954,7 @@
     }
     if (!isObj(manifest)) return html;
     Object.keys(extra || {}).forEach(function (k) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
       if (extra[k] === undefined) delete manifest[k];
       else manifest[k] = extra[k];
     });
@@ -1959,7 +2036,7 @@
     var defaultScanMs = Math.max(600, Math.min(5000, Number(o.defaultScanMs) || 1500));
     var defaultRate = Number(o.defaultRate) > 0 ? Math.max(0.5, Math.min(1.5, Number(o.defaultRate))) : 1;
 
-    var tokenBoard = !!(o.tokenBoard || str(o.starterId).trim() === 'qb_token_economy');
+    var tokenBoard = o.tokenBoard === true || (o.tokenBoard !== false && str(o.starterId).trim() === 'qb_token_economy');
     var tokenTotal = Math.max(2, Math.min(10, Math.floor(Number(o.tokenTotal) || 5)));
     var tokenPrompt = str(o.tokenPrompt).trim().slice(0, 120) || 'I am working for...';
     var tokenReward = str(o.tokenReward).trim().slice(0, 60);
@@ -2020,6 +2097,7 @@
 
     var labels = {
       lang: lang,
+      dir: /^(ar|fa|he|ur)(?:-|$)/i.test(lang) ? 'rtl' : undefined,
       title: title,
       intro: 'Tap any word button to build a message and hear it spoken on this device. Works completely offline with no score and no timer.',
       learner_label: 'Name or initials (optional)',
@@ -2049,7 +2127,7 @@
       stationMode: !!o.stationMode,
       qrPublicKey: str(o.qrPublicKey).trim() || undefined,
       qrCrypto: o.qrCrypto,
-      stationBilingual: o.stationBilingual,
+      stationBilingual: o.stationBilingual || (root && root.AlloPacketStationBilingual) || undefined,
       attributions: Array.isArray(o.attributions) ? o.attributions : ['Fitzgerald Key color coding (educational convention)'],
     };
     if (homeLanguages) buildOpts.homeLanguages = homeLanguages;
@@ -2102,6 +2180,7 @@
     var sha = typeof loader.sha256 === 'function' ? loader.sha256(html).hex : '';
 
     return {
+      name: (slug(title) || 'aac-board') + '.html',
       html: html,
       manifest: manifest,
       sha256: sha,
@@ -2135,6 +2214,22 @@
     var homeLangs = (lesson.bilingual && Array.isArray(lesson.bilingual.codes) && lesson.bilingual.codes.length)
       ? lesson.bilingual.codes.slice()
       : (aacMeta && Array.isArray(aacMeta.homeLanguages) ? aacMeta.homeLanguages.slice() : []);
+    var cleanImages = {};
+    if (isObj(lesson.images)) {
+      Object.keys(lesson.images).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var clean = validateMediaDataUri(lesson.images[k], 'image');
+        if (clean) cleanImages[k] = clean;
+      });
+    }
+    var cleanAudio = {};
+    if (isObj(lesson.audio)) {
+      Object.keys(lesson.audio).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var clean = validateMediaDataUri(lesson.audio[k], 'audio');
+        if (clean) cleanAudio[k] = clean;
+      });
+    }
     return {
       ok: true,
       title: str(lesson.title || manifest.title || 'AAC Communication Board'),
@@ -2145,16 +2240,17 @@
       defaultScanMode: item.defaultScanMode === 'two_switch' ? 'two_switch' : 'auto',
       defaultScanMs: Number(item.defaultScanMs) || 1500,
       defaultRate: Number(item.defaultRate) || 1,
-      tokenBoard: item.tokenBoard === true || (aacMeta && aacMeta.tokenBoard === true) || (aacMeta && str(aacMeta.starterId) === 'qb_token_economy'),
+      tokenBoard: item.tokenBoard === true || (aacMeta && aacMeta.tokenBoard === true) || (item.tokenBoard !== false && !(aacMeta && aacMeta.tokenBoard === false) && aacMeta && str(aacMeta.starterId) === 'qb_token_economy'),
       tokenTotal: Math.max(2, Math.min(10, Math.floor(Number(item.tokenTotal != null ? item.tokenTotal : (aacMeta && aacMeta.tokenTotal)) || 5))),
       tokenPrompt: str(item.tokenPrompt || (aacMeta && aacMeta.tokenPrompt) || 'I am working for...').trim().slice(0, 120) || 'I am working for...',
       tokenReward: str(item.tokenReward || (aacMeta && aacMeta.tokenReward) || '').trim().slice(0, 60),
       folders: folders,
-      images: isObj(lesson.images) ? Object.assign({}, lesson.images) : {},
-      audio: isObj(lesson.audio) ? Object.assign({}, lesson.audio) : {},
+      images: cleanImages,
+      audio: cleanAudio,
       homeLanguages: homeLangs,
       bilingualGlossary: lesson.bilingual && isObj(lesson.bilingual.glossary) ? Object.assign({}, lesson.bilingual.glossary) : {},
-      stationMode: !!lesson.stationMode,
+      stationMode: !!(lesson.stationMode === true || manifest.stationMode === true),
+      skipStartScreen: lesson.skipStartScreen === true,
       qrPublicKey: lesson.qr && typeof lesson.qr.k === 'string' ? lesson.qr.k : '',
       learner: typeof manifest.learner === 'string' ? manifest.learner : '',
     };
@@ -2202,6 +2298,52 @@
     }).filter(Boolean);
   }
 
+  function lessonFromAac(options) {
+    var o = options && typeof options === 'object' ? options : {};
+    var st = (o.starterId ? starterById(o.starterId) : null) || starters()[0];
+    var title = str(o.title || (st && st.title) || 'AAC Communication Board').trim().slice(0, 120) || 'AAC Communication Board';
+    var gridLayout = cleanGrid(o.gridLayout || (st && st.gridLayout) || '4x4');
+    var cols = gridCols(gridLayout);
+    var lang = str(o.lang || (st && st.lang) || 'en').trim().toLowerCase().slice(0, 12) || 'en';
+    var folders = normalizeFolders(Array.isArray(o.folders) && o.folders.length ? o.folders : (st && st.folders ? st.folders : []));
+    var tokenBoard = o.tokenBoard === true || (o.tokenBoard !== false && !!(st && st.tokenBoard === true));
+    var tokenTotal = Math.max(2, Math.min(10, Math.floor(Number(o.tokenTotal != null ? o.tokenTotal : (st && st.tokenTotal)) || 5)));
+    var tokenPrompt = str(o.tokenPrompt || (st && st.tokenPrompt) || 'I am working for...').trim().slice(0, 120) || 'I am working for...';
+    var tokenReward = str(o.tokenReward || (st && st.tokenReward) || '').trim().slice(0, 60);
+    var boardItem = {
+      id: 'aac-board-1',
+      word: title,
+      lang: lang,
+      gridLayout: gridLayout,
+      cols: cols,
+      speakOnTap: o.speakOnTap !== false,
+      defaultScanMode: o.defaultScanMode === 'two_switch' ? 'two_switch' : 'auto',
+      defaultScanMs: Math.max(600, Math.min(5000, Number(o.defaultScanMs) || 1500)),
+      defaultRate: Number(o.defaultRate) > 0 ? Math.max(0.5, Math.min(1.5, Number(o.defaultRate))) : 1,
+      folders: folders,
+    };
+    if (tokenBoard) {
+      boardItem.tokenBoard = true;
+      boardItem.tokenTotal = tokenTotal;
+      boardItem.tokenPrompt = tokenPrompt;
+      if (tokenReward) boardItem.tokenReward = tokenReward;
+    }
+    return {
+      schema: 'alloflow-take-home-lesson/v2',
+      player: 'alloflow-word-sounds-take-home/2',
+      lessonId: 'aac-' + slug(title),
+      revision: 'aac-v1-' + fnv1a(JSON.stringify({ title: title, gridLayout: gridLayout, lang: lang, folders: folders })),
+      title: title,
+      mode: 'practice',
+      language: lang,
+      deviceVoice: true,
+      nativeSwitchScan: true,
+      skipStartScreen: o.skipStartScreen === true ? true : undefined,
+      activityTitles: { aac_board: title },
+      blocks: [{ activity: 'aac_board', items: [boardItem] }],
+    };
+  }
+
   var api = {
     GRID_LAYOUTS: GRID_LAYOUTS,
     CATEGORIES: CATEGORIES,
@@ -2214,6 +2356,7 @@
     validateMediaDataUri: validateMediaDataUri,
     formatTilesText: formatTilesText,
     parseTilesText: parseTilesText,
+    lessonFromAac: lessonFromAac,
     buildAacPacket: buildAacPacket,
     readAacPacket: readAacPacket,
     codeName: codeName,

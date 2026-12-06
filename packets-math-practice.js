@@ -279,7 +279,8 @@
     arial: { key: 'arial', docxName: 'Arial', stack: 'Arial, Helvetica, sans-serif', letterSpacing: '0', wordSpacing: 'normal', lineHeight: '1.4' },
     lexend: { key: 'lexend', docxName: 'Lexend', stack: "'Lexend', 'Atkinson Hyperlegible', Verdana, Arial, sans-serif", letterSpacing: '0.02em', wordSpacing: '0.04em', lineHeight: '1.5' },
     atkinson: { key: 'atkinson', docxName: 'Atkinson Hyperlegible', stack: "'Atkinson Hyperlegible', 'Lexend', Verdana, Arial, sans-serif", letterSpacing: '0.02em', wordSpacing: '0.04em', lineHeight: '1.5' },
-    opendyslexic: { key: 'opendyslexic', docxName: 'OpenDyslexic', stack: "'OpenDyslexic', 'Comic Sans MS', Verdana, sans-serif", letterSpacing: '0.04em', wordSpacing: '0.12em', lineHeight: '1.55' }
+    opendyslexic: { key: 'opendyslexic', docxName: 'OpenDyslexic', stack: "'OpenDyslexic', 'Comic Sans MS', Verdana, sans-serif", letterSpacing: '0.04em', wordSpacing: '0.12em', lineHeight: '1.55' },
+    andika: { key: 'andika', docxName: 'Andika', stack: "'Andika', Verdana, Arial, sans-serif", letterSpacing: '0.015em', wordSpacing: '0.03em', lineHeight: '1.5' }
   };
   function resolveWsDensity(raw) {
     var key = String(raw == null ? 'standard' : raw).trim().toLowerCase();
@@ -295,17 +296,19 @@
     if (lower === 'lexend' || lower === 'easy-read' || lower === 'easyread') return WS_FONT_STACKS.lexend;
     if (lower === 'atkinson' || lower === 'atkinson hyperlegible') return WS_FONT_STACKS.atkinson;
     if (lower === 'opendyslexic' || lower === 'dyslexic' || lower === 'comic') return WS_FONT_STACKS.opendyslexic;
+    if (lower === 'andika' || lower === 'andika (sil)' || lower === 'andika sil') return WS_FONT_STACKS.andika;
     var safe = val.replace(/[{}<>;\r\n]/g, '').trim();
     if (!safe) return WS_FONT_STACKS.arial;
     var isDys = /opendyslexic|comic/i.test(safe);
+    var isAndika = /andika/i.test(safe);
     var isEasy = /lexend|atkinson/i.test(safe);
     return {
-      key: isDys ? 'opendyslexic' : (isEasy ? 'lexend' : 'custom'),
-      docxName: isDys ? 'OpenDyslexic' : (/atkinson/i.test(safe) ? 'Atkinson Hyperlegible' : (isEasy ? 'Lexend' : safe.split(',')[0].replace(/['"]/g, '').trim() || 'Arial')),
+      key: isDys ? 'opendyslexic' : (isAndika ? 'andika' : (isEasy ? 'lexend' : 'custom')),
+      docxName: isDys ? 'OpenDyslexic' : (isAndika ? 'Andika' : (/atkinson/i.test(safe) ? 'Atkinson Hyperlegible' : (isEasy ? 'Lexend' : safe.split(',')[0].replace(/['"]/g, '').trim() || 'Arial'))),
       stack: safe,
-      letterSpacing: isDys ? '0.04em' : (isEasy ? '0.02em' : '0'),
-      wordSpacing: isDys ? '0.12em' : (isEasy ? '0.04em' : 'normal'),
-      lineHeight: isDys ? '1.55' : (isEasy ? '1.5' : '1.4')
+      letterSpacing: isDys ? '0.04em' : (isAndika ? '0.015em' : (isEasy ? '0.02em' : '0')),
+      wordSpacing: isDys ? '0.12em' : (isAndika ? '0.03em' : (isEasy ? '0.04em' : 'normal')),
+      lineHeight: isDys ? '1.55' : ((isEasy || isAndika) ? '1.5' : '1.4')
     };
   }
   function resolveWsForm(raw) {
@@ -514,6 +517,10 @@
       '.ws-form-badge { display: inline-block; padding: 2px 8px; border: 1.5px solid #000000; font-weight: 700; font-size: ' + den.metaSize + '; white-space: nowrap; }',
       'h1.ws-title { margin: 0 0 4px; font-size: ' + den.titleSize + '; color: #000000; }',
       'p.ws-directions { margin: 0; font-size: ' + den.dirSize + '; color: #000000; }',
+      '.ws-bilingual-box { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
       '.paper-glossary { margin: 10px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
       '.paper-glossary-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; }',
       '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.9em; }',
@@ -541,11 +548,11 @@
       '.ws-card-top-vertical .ws-num { align-self: flex-start; font-size: ' + den.metaSize + '; }',
       '.ws-aid { margin: 6px 0 8px; }',
       '.aid-svg { display: block; max-width: 100%; height: auto; }',
-      '.ws-work { min-height: ' + den.workMinH + '; border: 1px dashed #808080; padding: 4px 6px; font-size: 11px; color: #808080; }',
+      '.ws-work { min-height: ' + den.workMinH + '; border: 1px dashed #808080; padding: 4px 6px; font-size: 11px; color: #000000; }',
       'section.answer-key { break-before: page; page-break-before: always; padding-top: 4px; }',
       '.ak-head { border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 12px; }',
       '.ak-head h2 { margin: 0 0 4px; font-size: 18px; color: #000000; }',
-      '.ak-note { margin: 0; font-size: 12px; color: #808080; }',
+      '.ak-note { margin: 0; font-size: 12px; color: #000000; }',
       '.ak-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; list-style: none; margin: 0; padding: 0; }',
       '.ak-grid li { padding: 4px 0; border-bottom: 1px solid #808080; font-size: ' + den.akSize + '; }',
       '.ak-n { font-weight: 700; margin-right: 6px; }',
@@ -560,15 +567,24 @@
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
+    var rawBiLangs = Array.isArray(opts.homeLanguages) && opts.homeLanguages.length
+      ? opts.homeLanguages
+      : (opts.bilingualLang ? [opts.bilingualLang] : []);
+    var biLangsClean = rawBiLangs.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === i; });
+    var biBannerHtml = (biLangsClean.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
+      ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(biLangsClean, 'math', { mode: opts.mode || 'practice' })
+      : '';
     var showFormBadge = hasExplicitForm || form !== 'A';
     var formTag = showFormBadge ? (' <span class="ws-form-badge">Form ' + escHtml(form) + '</span>') : '';
     var body = [];
-    body.push('<main class="ws-sheet" data-mode="' + (scaffolded ? 'scaffolded' : 'independent') + '" data-layout="' + layout + '" data-density="' + den.name + '" data-font="' + escHtml(font.key) + '" data-page-size="' + pageSize + '" data-form="' + escHtml(form) + '">');
+    body.push('<main class="ws-sheet" data-mode="' + (scaffolded ? 'scaffolded' : 'independent') + '" data-layout="' + layout + '" data-density="' + den.name + '" data-font="' + escHtml(font.key) + '" data-page-size="' + pageSize + '" data-form="' + escHtml(form) + '"' + (biLangsClean.length ? (' data-bilingual-lang="' + escHtml(biLangsClean[0]) + '"') : '') + '>');
     body.push('<header class="ws-head">');
     body.push('<div class="ws-meta"><div class="ws-field"><span>Name:</span><span class="ws-line"></span></div><div class="ws-field ws-field-date"><span>Date:</span><span class="ws-line"></span></div>' + formTag + '</div>');
     body.push('<h1 class="ws-title">' + escHtml(title) + '</h1>');
     if (directions) body.push('<p class="ws-directions">' + escHtml(directions) + '</p>');
     body.push('</header>');
+    if (biBannerHtml) body.push(biBannerHtml);
     if (opts.bilingualGlossary && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
       var wsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(opts.bilingualGlossary, { homeLanguages: opts.homeLanguages });
       if (wsGlossHtml) body.push(wsGlossHtml);
@@ -696,16 +712,15 @@
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).slice(0, 60).forEach(function (rawTerm) {
-      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
-      var term = String(rawTerm).replace(/\s+/g, ' ').trim().slice(0, 80);
+      var term = String(rawTerm || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var map = raw[rawTerm];
-      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).slice(0, 12).forEach(function (code) {
-        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
-        var lc = String(code).trim().toLowerCase();
+        var lc = String(code || '').trim().toLowerCase();
         var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
-        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+        if (/^[a-z]{2,8}$/.test(lc) && lc !== '__proto__' && lc !== 'constructor' && lc !== 'prototype' && val) kept[lc] = val;
       });
       if (Object.keys(kept).length) out[term] = kept;
     });
@@ -938,8 +953,7 @@
     if (hadSavedMakerState) return;
     var udl = readSharedUdlDefaults();
     if (udl.fontFamily) {
-      var fontFallback = (udl.fontFamily === 'atkinson' || udl.fontFamily === 'andika') ? 'lexend' : '';
-      pickSelectOption($('f-ws-font'), udl.fontFamily, fontFallback);
+      pickSelectOption($('f-ws-font'), udl.fontFamily);
     }
     if (udl.pageSize) pickSelectOption($('f-ws-page-size'), udl.pageSize);
     if (udl.form === 'A' || udl.form === 'B' || udl.form === 'C') pickSelectOption($('f-ws-form'), udl.form);
@@ -1774,7 +1788,7 @@
     try { url = URL.createObjectURL(blob); } catch (_) { url = ''; }
     if (!url) return problem('This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
     download(url, filename);
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 0);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
   }
   var zipLoadPromise = null;
   var docxLoadPromise = null;
@@ -1796,7 +1810,7 @@
       if (existing) {
         if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
         existing.addEventListener('load', finish, { once: true });
-        existing.addEventListener('error', function () { zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
+        existing.addEventListener('error', function () { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_) {} zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
         return;
       }
       var s = doc.createElement('script');
@@ -1804,7 +1818,7 @@
       s.async = true;
       s.setAttribute('data-allo-zip', '1');
       s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
-      s.addEventListener('error', function () { zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
+      s.addEventListener('error', function () { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (_) {} zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
       (doc.head || doc.body || doc.documentElement).appendChild(s);
     });
     return zipLoadPromise;
@@ -1827,7 +1841,7 @@
       if (existing) {
         if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
         existing.addEventListener('load', finish, { once: true });
-        existing.addEventListener('error', function () { docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
+        existing.addEventListener('error', function () { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_) {} docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
         return;
       }
       var s = doc.createElement('script');
@@ -1835,7 +1849,7 @@
       s.async = true;
       s.setAttribute('data-allo-docx', '1');
       s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
-      s.addEventListener('error', function () { docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
+      s.addEventListener('error', function () { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (_) {} docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
       (doc.head || doc.body || doc.documentElement).appendChild(s);
     });
     return docxLoadPromise;
@@ -1982,6 +1996,7 @@
       selfReflection: opts.selfReflection,
       homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
       bilingualGlossary: Object.keys(wsGloss).length ? wsGloss : undefined,
+      workedExamples: opts.scaffolded ? undefined : false,
     });
     var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
     downloadBlobWithRevoke(new Blob([html], { type: 'text/html' }), slug + '-math-worksheet.html');
@@ -1994,9 +2009,16 @@
     var restore = function () {
       if (btn) { btn.disabled = false; btn.textContent = prevText || 'Download Word (.docx)'; }
     };
-    var opts = mathWorksheetOpts();
-    var orderedFacts = shuffleFactsForForm(worksheetFactsFromBuilt(), opts.form, built.title);
-    var docxGloss = cleanGlossaryObj(state && state.bilingualGlossary);
+    var opts, orderedFacts, docxGloss;
+    try {
+      opts = mathWorksheetOpts();
+      orderedFacts = shuffleFactsForForm(worksheetFactsFromBuilt(), opts.form, built.title);
+      docxGloss = cleanGlossaryObj(state && state.bilingualGlossary);
+    } catch (error) {
+      restore();
+      problem('The Word file could not be made (' + said(error) + ').');
+      return;
+    }
     Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
       var zipMod = mods[0], docxMod = mods[1];
       var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
@@ -2016,7 +2038,7 @@
         selfReflection: opts.selfReflection,
         homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
         bilingualGlossary: Object.keys(docxGloss).length ? docxGloss : undefined,
-        workedExamples: workedExamplesForMathFacts(orderedFacts),
+        workedExamples: opts.scaffolded ? workedExamplesForMathFacts(orderedFacts) : undefined,
       };
       var prep = opts.scaffolded
         ? (typeof docxMod.prepareImagesAsync === 'function'
@@ -2033,7 +2055,7 @@
         }
         setText('making-said', 'Downloaded ' + result.filename + '.');
       });
-    }, function (error) {
+    }).catch(function (error) {
       restore();
       problem('The Word file could not be made (' + said(error) + ').');
     });
@@ -2049,12 +2071,19 @@
     var restore = function () {
       if (btn) { btn.disabled = false; btn.textContent = prevText || 'Download classroom bundle (.zip)'; }
     };
-    var opts = mathWorksheetOpts();
-    var rawFacts = worksheetFactsFromBuilt();
-    var orderedFacts = shuffleFactsForForm(rawFacts, opts.form, built.title);
-    var bundleGloss = cleanGlossaryObj(state && state.bilingualGlossary);
-    var bundleLangs = cleanHomeLanguages(state && state.homeLanguages);
-    var bundleExamples = workedExamplesForMathFacts(orderedFacts);
+    var opts, rawFacts, orderedFacts, bundleGloss, bundleLangs, bundleExamples;
+    try {
+      opts = mathWorksheetOpts();
+      rawFacts = worksheetFactsFromBuilt();
+      orderedFacts = shuffleFactsForForm(rawFacts, opts.form, built.title);
+      bundleGloss = cleanGlossaryObj(state && state.bilingualGlossary);
+      bundleLangs = cleanHomeLanguages(state && state.homeLanguages);
+      bundleExamples = workedExamplesForMathFacts(orderedFacts);
+    } catch (error) {
+      restore();
+      problem('The classroom bundle could not be made (' + said(error) + ').');
+      return;
+    }
     var finishZip = function (docxEntries) {
       try {
         var zip = window.AlloPacketZip.create();
@@ -2073,15 +2102,37 @@
           workedExamples: bundleExamples,
         };
         var wsScaffolded = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: true, includeAnswerKey: false }));
-        var wsIndependent = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: false }));
-        var wsAnswerKey = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: true }));
+        var wsIndependent = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: false, workedExamples: false }));
+        var wsAnswerKey = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: true, workedExamples: false }));
+        var bundleFiles = [
+          { name: '01-Interactive-Math-Practice.html', role: 'Student digital', note: 'Offline interactive Math Fact Practice (open in any browser)' },
+          { name: '02-Worksheet-Scaffolded.html', role: 'Student paper', note: 'Printable scaffolded worksheet with visual models (no answer key)' },
+          { name: '03-Worksheet-Independent.html', role: 'Student paper', note: 'Printable independent worksheet (no models or answer key)' },
+          { name: '04-Teacher-Answer-Key.html', role: 'Teacher only', note: 'Printable Teacher Answer Key' },
+        ];
         zip.add('01-Interactive-Math-Practice.html', encoder.encode(built.html));
         zip.add('02-Worksheet-Scaffolded.html', encoder.encode(wsScaffolded));
         zip.add('03-Worksheet-Independent.html', encoder.encode(wsIndependent));
         zip.add('04-Teacher-Answer-Key.html', encoder.encode(wsAnswerKey));
         (docxEntries || []).forEach(function (entry) {
-          if (entry && entry.name && entry.bytes) zip.add(entry.name, entry.bytes);
+          if (entry && entry.name && entry.bytes) {
+            zip.add(entry.name, entry.bytes);
+            bundleFiles.push({ name: entry.name, role: 'Editable Word', note: 'Editable Word student worksheet (no answer key)' });
+          }
         });
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+          zip.add('00-README.txt', encoder.encode(window.AlloPacketHandoff.buildBundleReadme({
+            title: built.title || 'Math Fact Practice',
+            maker: 'Math Fact Practice Maker',
+            mode: 'practice',
+            fontFamily: resolveWsFont(opts.fontFamily).docxName,
+            pageSize: opts.pageSize,
+            homeLanguages: bundleLangs,
+            selfReflection: !!opts.selfReflection,
+            stationMode: !!(state && state.stationMode),
+            files: bundleFiles,
+          })));
+        }
         var parts = zip.finish();
         var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
         downloadBlobWithRevoke(new Blob(parts, { type: 'application/zip' }), slug + '-math-classroom-bundle.zip');
@@ -2102,7 +2153,7 @@
         fontFamily: resolveWsFont(opts.fontFamily).docxName,
         scaffolded: true,
         facts: worksheetFactsWithAids(orderedFacts, true),
-        answerKeyOn: opts.includeAnswerKey,
+        answerKeyOn: false,
         selfReflection: opts.selfReflection,
         homeLanguages: bundleLangs,
         bilingualGlossary: Object.keys(bundleGloss).length ? bundleGloss : undefined,
@@ -2118,11 +2169,11 @@
         fontFamily: resolveWsFont(opts.fontFamily).docxName,
         scaffolded: false,
         facts: orderedFacts,
-        answerKeyOn: opts.includeAnswerKey,
+        answerKeyOn: false,
         selfReflection: opts.selfReflection,
         homeLanguages: bundleLangs,
         bilingualGlossary: Object.keys(bundleGloss).length ? bundleGloss : undefined,
-        workedExamples: bundleExamples,
+        workedExamples: undefined,
       };
       var prep = typeof docxMod.prepareImagesAsync === 'function'
         ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(scaffModel, window, doc); }).then(function (p) { return p || scaffModel; }, function () { return prepareMathAidsFallback(scaffModel); })
@@ -2135,16 +2186,18 @@
           { name: '06-Worksheet-Independent.docx', bytes: d2.bytes },
         ]);
       });
-    }, function () {
+    }).catch(function () {
       finishZip([]);
     });
   }
   function saveFile() {
     if (!built) return;
     var url = fileUrl;
-    if (!url) { try { url = URL.createObjectURL(new Blob([built.html], { type: 'text/html' })); } catch (_) { url = ''; } }
+    var tempUrl = false;
+    if (!url) { try { url = URL.createObjectURL(new Blob([built.html], { type: 'text/html' })); tempUrl = !!url; } catch (_) { url = ''; } }
     if (!url) return problem('This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
     download(url, built.name);
+    if (tempUrl) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
     show('after-save', true);
     $('after-save').focus();
   }

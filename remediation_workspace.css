@@ -172,3 +172,156 @@
  .pdf-workspace .pdf-workspace-primary, .pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"], .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { background:Highlight; color:HighlightText; border-color:Highlight; }
  .pdf-workspace :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important; }
 }
+@media screen {
+ /* Reading themes (warm, cream, sage, sky, dim) */
+ [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .allo-docsuite.pdf-workspace {
+  --pw-bg:var(--allo-rt-surface,#faf3e0);
+  --pw-ink:var(--allo-rt-fg,#1f2937);
+  --pw-muted:var(--allo-rt-muted,#475569);
+  --pw-line:var(--allo-rt-border,#d6cbb3);
+  --pw-soft:var(--allo-rt-surface-raised,#f4ead1);
+  --pw-accent:var(--allo-rt-accent,#3730a3);
+  --pw-active:var(--allo-rt-surface-raised,#f4ead1);
+ }
+ [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-shell {
+  background-color:var(--allo-rt-surface,#faf3e0) !important;
+  color:var(--allo-rt-fg,#1f2937) !important;
+  border-color:var(--allo-rt-border,#d6cbb3) !important;
+ }
+ [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]) {
+  background-color:var(--allo-rt-surface-raised,#f4ead1) !important;
+  background-image:none !important;
+  color:var(--allo-rt-fg,#1f2937) !important;
+  border-color:var(--allo-rt-border,#d6cbb3) !important;
+ }
+ [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]) {
+  color:var(--allo-rt-fg,#1f2937) !important;
+ }
+ [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-primary {
+  background-color:#3730a3 !important;
+  color:#ffffff !important;
+  border-color:#3730a3 !important;
+ }
+ [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where(input,select,textarea) {
+  background-color:var(--allo-rt-surface,#faf3e0) !important;
+  color:var(--allo-rt-fg,#1f2937) !important;
+  border-color:var(--allo-rt-border,#94a3b8) !important;
+ }
+ [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace a {
+  color:var(--allo-rt-fg,#1f2937) !important;
+ }
+ /* Dark mode (host class, html.dark, data-reading-theme, or data-workspace-theme) */
+ :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-docsuite.pdf-workspace {
+  --pw-bg:#0f172a;
+  --pw-ink:#f1f5f9;
+  --pw-muted:#cbd5e1;
+  --pw-line:#475569;
+  --pw-soft:#1e293b;
+  --pw-accent:#a5b4fc;
+  --pw-active:#1e1b4b;
+ }
+ :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace .pdf-workspace-shell,
+ .pdf-workspace[data-workspace-theme="dark"] .pdf-workspace-shell {
+  background-color:#0f172a !important;
+  color:#f1f5f9 !important;
+  border-color:#334155 !important;
+ }
+ :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]),
+ .pdf-workspace[data-workspace-theme="dark"] :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]) {
+  background-color:#1e293b !important;
+  background-image:none !important;
+  color:#f1f5f9 !important;
+  border-color:#334155 !important;
+ }
+ :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white),
+ .pdf-workspace[data-workspace-theme="dark"] :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white) {
+  color:#e2e8f0 !important;
+ }
+ :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace button:not(.pdf-workspace-primary):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]),
+ .pdf-workspace[data-workspace-theme="dark"] button:not(.pdf-workspace-primary):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]) {
+  background-color:#1e293b !important;
+  background-image:none !important;
+  color:#f1f5f9 !important;
+  border-color:#475569 !important;
+ }
+ :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace .pdf-workspace-primary,
+ .pdf-workspace[data-workspace-theme="dark"] .pdf-workspace-primary {
+  background-color:#4338ca !important;
+  color:#ffffff !important;
+  border-color:#818cf8 !important;
+ }
+ :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where(input,select,textarea),
+ .pdf-workspace[data-workspace-theme="dark"] :where(input,select,textarea) {
+  background-color:#020617 !important;
+  color:#f8fafc !important;
+  border-color:#475569 !important;
+ }
+ :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace a,
+ .pdf-workspace[data-workspace-theme="dark"] a {
+  color:#93c5fd !important;
+ }
+ /* High Contrast (host class, data-reading-theme, or data-workspace-theme) */
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite.pdf-workspace {
+  --pw-bg:#000000;
+  --pw-ink:#ffffff;
+  --pw-muted:#ffffff;
+  --pw-line:#ffff00;
+  --pw-soft:#000000;
+  --pw-accent:#ffff00;
+  --pw-active:#000000;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-shell,
+ .pdf-workspace[data-workspace-theme="contrast"] .pdf-workspace-shell {
+  background-color:#000000 !important;
+  color:#ffffff !important;
+  border:2px solid #ffff00 !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"],
+ .pdf-workspace[data-workspace-theme="contrast"] :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"] {
+  background-color:#000000 !important;
+  background-image:none !important;
+  color:#ffffff !important;
+  border-color:#ffff00 !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div),
+ .pdf-workspace[data-workspace-theme="contrast"] :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div) {
+  color:#ffffff !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace a,
+ .pdf-workspace[data-workspace-theme="contrast"] a {
+  color:#ffff00 !important;
+  text-decoration:underline !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button,
+ .pdf-workspace[data-workspace-theme="contrast"] button {
+  background-color:#000000 !important;
+  background-image:none !important;
+  color:#ffff00 !important;
+  border:2px solid #ffff00 !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button *,
+ .pdf-workspace[data-workspace-theme="contrast"] button * {
+  color:#ffff00 !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]),
+ .pdf-workspace[data-workspace-theme="contrast"] button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) {
+  background-color:#ffff00 !important;
+  color:#000000 !important;
+  border-color:#ffff00 !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) *,
+ .pdf-workspace[data-workspace-theme="contrast"] button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) * {
+  color:#000000 !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(input,select,textarea),
+ .pdf-workspace[data-workspace-theme="contrast"] :where(input,select,textarea) {
+  background-color:#000000 !important;
+  color:#ffffff !important;
+  border:2px solid #ffff00 !important;
+ }
+ :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :focus-visible,
+ .pdf-workspace[data-workspace-theme="contrast"] :focus-visible {
+  outline:3px solid #ffff00 !important;
+  outline-offset:2px !important;
+ }
+}

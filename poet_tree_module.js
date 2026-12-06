@@ -1472,6 +1472,7 @@ if (typeof window === 'undefined') return;
         text: poemText,
         formId: currentFormId,
         targetWord: acrosticTarget,
+        illustration: illustration || imagePoemUrl || null,
         revisionId: currentRevisionId,
         savedAt: new Date().toISOString()
       };
@@ -1484,7 +1485,7 @@ if (typeof window === 'undefined') return;
       setDraftStatus('');
       addToast && addToast(tr('Poem saved.'), 'success');
       announcePT(tr('Poem saved as "') + entry.title + '."');
-    }, [poemText, poemTitle, form, acrosticTarget, saved, addToast, recordRevision]);
+    }, [poemText, poemTitle, form, acrosticTarget, illustration, imagePoemUrl, saved, addToast, recordRevision]);
 
     var exportLibrary = useCallback(function () {
       if (!saved.length) return;
@@ -3265,17 +3266,34 @@ if (typeof window === 'undefined') return;
     // proper heading hierarchy, <figure>+<figcaption> for illustration. Modern browsers (Chrome, Edge)
     // produce reasonably tagged PDFs from semantic HTML when the user uses Print → Save as PDF.
     // For strict PDF/UA-1 compliance, route through doc_pipeline_module's createTaggedPdf instead.
+    var ptDownloadHtmlFallback = function (html, filename) {
+      try {
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var urlApi = window.URL || window.webkitURL;
+        if (!urlApi || typeof urlApi.createObjectURL !== 'function') return false;
+        var url = urlApi.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { try { urlApi.revokeObjectURL(url); } catch (_) {} }, 1500);
+        return true;
+      } catch (_) { return false; }
+    };
+
     var printBroadside = useCallback(function () {
       if (!poemText.trim()) return;
-      var w = window.open('', '_blank', 'width=720,height=900');
-      if (!w) { addToast && addToast(tr('Pop-up blocked. Allow pop-ups to print.'), 'error'); return; }
-      try { w.opener = null; } catch (_) {}
       // Escape user content for HTML.
       var escHtml = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
       var safeTitle = escHtml(poemTitle || 'Untitled');
       var safeAuthor = escHtml(studentNickname || '');
       var safeFormName = form ? escHtml(form.name) : '';
       var safeFormIcon = form ? form.icon : '';
+      var docLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
+      if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(docLang)) docLang = 'en';
+      var docDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(docLang) ? 'rtl' : 'ltr';
       // Wrap poem in <article>; lines as <p>; stanza breaks as visible spacer with role="separator".
       var _ptBionicOn = typeof window !== 'undefined' && typeof window.__alloIsBionicOn === 'function' && window.__alloIsBionicOn() && typeof window.__alloBionicHtml === 'function';
       var poemHtml = poemText
@@ -3287,18 +3305,23 @@ if (typeof window === 'undefined') return;
           }
           return '<div class="stanza-break" role="separator" aria-label="stanza break"></div>';
         }).join('\n');
-      // Illustration: <figure> + <figcaption> for proper PDF tag-tree mapping; descriptive alt.
-      var safeIllus = (illustration && /^(?:data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+|https:\/\/[^\s"'<>]+|blob:[^\s"'<>]+)$/i.test(String(illustration).trim()))
-        ? String(illustration).trim() : '';
+      // Illustration (or rendered image poem): <figure> + <figcaption> for proper PDF tag-tree mapping; descriptive alt.
+      var rawArtwork = illustration || imagePoemUrl || '';
+      var safeIllus = (rawArtwork && /^(?:data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+|https:\/\/[^\s"'<>]+|blob:[^\s"'<>]+)$/i.test(String(rawArtwork).trim()))
+        ? String(rawArtwork).trim() : '';
+      var illusCaption = (!illustration && imagePoemUrl) ? 'Rendered image poem.' : 'Illustration generated for this poem.';
       var illusHtml = safeIllus
-        ? '<figure class="art-fig"><img src="' + escHtml(safeIllus) + '" alt="' + escHtml('AI illustration inspired by the poem ' + (poemTitle || 'Untitled')) + '" /><figcaption>Illustration generated for this poem.</figcaption></figure>'
+        ? '<figure class="art-fig"><img src="' + escHtml(safeIllus) + '" alt="' + escHtml('AI illustration inspired by the poem ' + (poemTitle || 'Untitled')) + '" /><figcaption>' + illusCaption + '</figcaption></figure>'
         : '';
-      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+      var html = '<!doctype html><html lang="' + escHtml(docLang) + '"' + (docDir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
+        + '<meta name="referrer" content="no-referrer">'
         + '<title>' + safeTitle + (safeAuthor ? ' by ' + safeAuthor : '') + '</title>'
         + '<meta name="author" content="' + safeAuthor + '">'
         + '<meta name="description" content="A poem' + (safeFormName ? ' in the ' + safeFormName.toLowerCase() + ' form' : '') + (safeAuthor ? ' by ' + safeAuthor : '') + '. Generated with PoetTree.">'
         + '<style>'
+        + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}'
         // Skip-link styles (visible on focus only)
         + '.skip-link{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;padding:8px 14px;background:#0f172a;color:#fff;text-decoration:none;font-weight:700}'
         + '.skip-link:focus{inset-inline-start:0;top:0;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;pointer-events:auto;z-index:1000}'
@@ -3330,8 +3353,8 @@ if (typeof window === 'undefined') return;
         + '<a class="skip-link" href="#poem-content">Skip to poem</a>'
         // Toolbar — role="banner" places it as an explicit landmark before main
         + '<div class="toolbar" role="banner">'
-        +   '<button type="button" onclick="window.print()" aria-label="Print this broadside or save as PDF">🖨️ Print / Save as PDF</button>'
-        +   '<button type="button" class="secondary" onclick="window.close()" aria-label="Close window">✕ Close</button>'
+        +   '<button type="button" id="pt-print-btn" aria-label="Print this broadside or save as PDF">🖨️ Print / Save as PDF</button>'
+        +   '<button type="button" id="pt-close-btn" class="secondary" aria-label="Close window">✕ Close</button>'
         +   '<span class="help" aria-hidden="true">Use Ctrl+P (⌘+P) → Save as PDF</span>'
         + '</div>'
         // Main content
@@ -3348,9 +3371,24 @@ if (typeof window === 'undefined') return;
         + '</main>'
         + '<footer class="site-footer" role="contentinfo">PoetTree · AlloFlow</footer>'
         + '</body></html>';
-      try { w.document.open(); w.document.write(html); w.document.close(); announcePT(tr('Broadside ready in a new window.')); }
+      var w = window.open('', '_blank', 'width=720,height=900');
+      if (!w) {
+        var slug = String(poemTitle || 'poem').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'poem';
+        var dlOk = ptDownloadHtmlFallback(html, 'poettree-broadside-' + slug + '.html');
+        addToast && addToast(dlOk ? tr('Pop-ups blocked — downloaded broadside HTML file instead.') : tr('Pop-up blocked. Allow pop-ups to print.'), dlOk ? 'info' : 'error');
+        return;
+      }
+      try { w.opener = null; } catch (_) {}
+      try {
+        w.document.open(); w.document.write(html); w.document.close();
+        var pBtn = w.document.getElementById && w.document.getElementById('pt-print-btn');
+        if (pBtn) pBtn.addEventListener('click', function () { try { w.print(); } catch (_) {} });
+        var cBtn = w.document.getElementById && w.document.getElementById('pt-close-btn');
+        if (cBtn) cBtn.addEventListener('click', function () { try { w.close(); } catch (_) {} });
+        announcePT(tr('Broadside ready in a new window.'));
+      }
       catch (er) { addToast && addToast(tr('Broadside failed.'), 'error'); }
-    }, [poemText, poemTitle, studentNickname, form, illustration, addToast]);
+    }, [poemText, poemTitle, studentNickname, form, illustration, imagePoemUrl, addToast]);
 
     // ── Print Chapbook (all saved poems as one document) ──
     // Same accessible-HTML5 pattern as the broadside but multi-page with cover + table of contents.
@@ -3360,17 +3398,17 @@ if (typeof window === 'undefined') return;
         pool = pool.filter(function (p) { return chapbookSelectedIds.indexOf(p.id) >= 0; });
       }
       if (!pool.length) { addToast && addToast(chapbookCurating ? _alloF2T("poet_tree.ui.select_at_least_one_poem_for", "Select at least one poem for this chapbook.") : tr('No poems to print yet.'), 'info'); return; }
-      var w = window.open('', '_blank', 'width=720,height=900');
-      if (!w) { addToast && addToast(tr('Pop-up blocked. Allow pop-ups to print.'), 'error'); return; }
-      try { w.opener = null; } catch (_) {}
       var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+      var docLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
+      if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(docLang)) docLang = 'en';
+      var docDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(docLang) ? 'rtl' : 'ltr';
       var safeAuthor = esc(studentNickname || 'A poet');
       var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
       var filterLabel = filterFormId ? (FORMS.find(function (f) { return f.id === filterFormId; }) || { name: filterFormId }).name : '';
       var coverTitle = chapbookCurating ? 'My Selected Poems' : (filterFormId ? esc(filterLabel + ' Collection') : esc(tr('Selected Poems')));
 
-      // Cover (header landmark) — large title, author, date, count.
-      var coverHtml = '<header class="page cover" role="banner">'
+      // Cover (header inside main) — large title, author, date, count.
+      var coverHtml = '<header class="page cover">'
         + '<div class="cover-inner">'
         + '<p class="kicker">A PoetTree Chapbook</p>'
         + '<h1 class="cover-title" id="chapbook-title">' + coverTitle + '</h1>'
@@ -3399,22 +3437,32 @@ if (typeof window === 'undefined') return;
           var lineHtml = esc(l);
           return '<p class="line">' + (_chapBionicOn ? window.__alloBionicHtml(lineHtml) : lineHtml) + '</p>';
         }).join('');
+        var rawPoemArt = p.illustration || p.imageUrl || p.imagePoemUrl || '';
+        var safePoemArt = (rawPoemArt && /^(?:data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+|https:\/\/[^\s"'<>]+|blob:[^\s"'<>]+)$/i.test(String(rawPoemArt).trim()))
+          ? String(rawPoemArt).trim() : '';
+        var poemArtHtml = safePoemArt
+          ? '<figure class="art-fig"><img src="' + esc(safePoemArt) + '" alt="' + esc('Illustration for ' + (p.title || 'Untitled')) + '" /><figcaption>Illustration for ' + safeTitle + '</figcaption></figure>'
+          : '';
         return '<article class="page poem-page" id="poem-' + (pi + 1) + '" aria-labelledby="poem-' + (pi + 1) + '-title">'
           + '<header class="poem-header">'
           +   (f ? '<p class="formtag" aria-label="Poem form: ' + esc(f.name) + '"><span aria-hidden="true">' + f.icon + '</span> ' + esc(f.name) + '</p>' : '')
           +   '<h2 class="poem-title" id="poem-' + (pi + 1) + '-title">' + safeTitle + '</h2>'
           + '</header>'
           + '<div class="poem-body" role="document">' + lines + '</div>'
+          + poemArtHtml
           + '<p class="page-num" aria-hidden="true">— ' + (pi + 1) + ' —</p>'
           + '</article>';
       }).join('');
 
-      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+      var html = '<!doctype html><html lang="' + esc(docLang) + '"' + (docDir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
+        + '<meta name="referrer" content="no-referrer">'
         + '<title>' + coverTitle + ' — by ' + safeAuthor + '</title>'
         + '<meta name="author" content="' + safeAuthor + '">'
         + '<meta name="description" content="A chapbook of ' + pool.length + ' poem' + (pool.length === 1 ? '' : 's') + ' by ' + safeAuthor + ', generated with PoetTree.">'
         + '<style>'
+        + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}'
         + '.skip-link{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;padding:8px 14px;background:#0f172a;color:#fff;text-decoration:none;font-weight:700}'
         + '.skip-link:focus{inset-inline-start:0;top:0;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;pointer-events:auto;z-index:1000}'
         + 'html,body{margin:0;padding:0;background:#fff;color:#1e293b;font-family:Georgia,serif}'
@@ -3427,12 +3475,12 @@ if (typeof window === 'undefined') return;
         + '.page{page-break-after:always;min-height:100vh;padding:64px 64px;box-sizing:border-box;display:flex;flex-direction:column;max-width:780px;margin:0 auto}'
         + '.page:last-child{page-break-after:auto}'
         // Cover styling — gradient and large display.
-        + '.cover{background:linear-gradient(135deg,#0f766e,#0891b2);color:#fff;align-items:center;justify-content:center;text-align:center}'
+        + '.cover{background-color:#0f766e;background-image:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;align-items:center;justify-content:center;text-align:center}'
         + '.cover-inner{max-width:520px}'
-        + '.cover .kicker{font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;opacity:0.85;margin:0 0 12px}'
+        + '.cover .kicker{font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;opacity:1;color:#f0fdfa;margin:0 0 12px}'
         + '.cover-title{font-size:48px;font-weight:900;margin:0 0 16px;line-height:1.1;letter-spacing:-0.5px}'
-        + '.cover-author{font-size:20px;font-style:italic;margin:0 0 24px;opacity:0.95}'
-        + '.cover-meta{font-size:13px;opacity:0.8;margin:0;font-family:system-ui,sans-serif;letter-spacing:0.05em}'
+        + '.cover-author{font-size:20px;font-style:italic;margin:0 0 24px;opacity:1;color:#ffffff}'
+        + '.cover-meta{font-size:13px;opacity:1;color:#f0fdfa;margin:0;font-family:system-ui,sans-serif;letter-spacing:0.05em}'
         // TOC styling.
         + '.toc h2{font-size:28px;font-weight:800;margin:0 0 28px;text-align:center}'
         + '.toc-list{list-style:none;padding:0;margin:0}'
@@ -3449,6 +3497,7 @@ if (typeof window === 'undefined') return;
         + '.poem-title{font-size:28px;font-weight:800;margin:0;line-height:1.2;letter-spacing:-0.3px}'
         + '.line{font-size:17px;line-height:1.85;margin:0;text-align:left}'
         + '.stanza-break{height:18px}'
+        + '.art-fig{margin:24px 0 0}.art-fig img{display:block;max-width:100%;max-height:300px;margin:0 auto;border-radius:8px;object-fit:contain}.art-fig figcaption{text-align:center;font-size:11px;color:#475569;font-style:italic;margin-top:6px}'
         + '.page-num{margin-top:auto;text-align:center;font-size:11px;color:#475569;font-family:system-ui,sans-serif;padding-top:24px}'
         // Print
         + '@media print{.toolbar,.skip-link{display:none}.page{padding:32px;page-break-after:always}.cover{background:#0f766e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{background:#fff !important}}'
@@ -3456,8 +3505,8 @@ if (typeof window === 'undefined') return;
         + '</style></head><body>'
         + '<a class="skip-link" href="#chapbook-title">Skip to chapbook</a>'
         + '<div class="toolbar" role="banner">'
-        +   '<button type="button" onclick="window.print()" aria-label="Print this chapbook or save as PDF">🖨️ Print / Save as PDF</button>'
-        +   '<button type="button" class="secondary" onclick="window.close()" aria-label="Close window">✕ Close</button>'
+        +   '<button type="button" id="pt-print-btn" aria-label="Print this chapbook or save as PDF">🖨️ Print / Save as PDF</button>'
+        +   '<button type="button" id="pt-close-btn" class="secondary" aria-label="Close window">✕ Close</button>'
         +   '<span class="help" aria-hidden="true">Use Ctrl+P (⌘+P) → Save as PDF</span>'
         + '</div>'
         + '<main role="main" aria-labelledby="chapbook-title">'
@@ -3470,7 +3519,21 @@ if (typeof window === 'undefined') return;
         +   '<p style="font-size:11px;color:#475569;font-family:system-ui,sans-serif;margin:0">Made with PoetTree · AlloFlow</p>'
         + '</div></footer>'
         + '</body></html>';
-      try { w.document.open(); w.document.write(html); w.document.close(); announcePT('Chapbook ready: ' + pool.length + ' poems, in a new window.'); }
+      var w = window.open('', '_blank', 'width=720,height=900');
+      if (!w) {
+        var dlOk = ptDownloadHtmlFallback(html, 'poettree-chapbook.html');
+        addToast && addToast(dlOk ? tr('Pop-ups blocked — downloaded chapbook HTML file instead.') : tr('Pop-up blocked. Allow pop-ups to print.'), dlOk ? 'info' : 'error');
+        return;
+      }
+      try { w.opener = null; } catch (_) {}
+      try {
+        w.document.open(); w.document.write(html); w.document.close();
+        var cpBtn = w.document.getElementById && w.document.getElementById('pt-print-btn');
+        if (cpBtn) cpBtn.addEventListener('click', function () { try { w.print(); } catch (_) {} });
+        var ccBtn = w.document.getElementById && w.document.getElementById('pt-close-btn');
+        if (ccBtn) ccBtn.addEventListener('click', function () { try { w.close(); } catch (_) {} });
+        announcePT('Chapbook ready: ' + pool.length + ' poems, in a new window.');
+      }
       catch (er) { addToast && addToast(tr('Chapbook failed.'), 'error'); }
     }, [saved, studentNickname, addToast, chapbookCurating, chapbookSelectedIds]);
 

@@ -18,10 +18,12 @@
     }
     var targetNum = Number(target);
     if (!Number.isFinite(targetNum)) return raw.indexOf(target) !== -1;
-    var rangeMatch = raw.match(/(\d+)\s*(?:-|–|—|to)\s*(\d+)/);
+    var rangeMatch = raw.match(/(pre-?k|kindergarten|\bk|\d+)\s*(?:-|–|—|to)\s*(\d+)/);
     if (rangeMatch) {
-      var lo = Number(rangeMatch[1]), hi = Number(rangeMatch[2]);
-      if (targetNum >= Math.min(lo, hi) && targetNum <= Math.max(lo, hi)) return true;
+      var loToken = rangeMatch[1];
+      var lo = (loToken === 'k' || loToken === 'kindergarten') ? 0 : /^pre-?k$/.test(loToken) ? -1 : Number(loToken);
+      var hi = Number(rangeMatch[2]);
+      if (Number.isFinite(lo) && Number.isFinite(hi) && targetNum >= Math.min(lo, hi) && targetNum <= Math.max(lo, hi)) return true;
     }
     var numbers = raw.match(/\d+/g) || [];
     for (var i = 0; i < numbers.length; i++) {
@@ -272,7 +274,7 @@
           } catch (_) { parsedPack = null; }
           var packTitle = (parsedPack && parsedPack.allopack && parsedPack.allopack.title) || safeDownload.replace(/(?:\.allopack)?\.json$/i, '') || 'AlloFlow Lesson';
           var appUrl = typeof envNow.resolveCurrentAppUrl === 'function' ? envNow.resolveCurrentAppUrl() : 'https://alloflow.dev/app/';
-          var htmlPayload = envNow.build(jsonText, { title: packTitle, kind: 'lesson', appUrl: appUrl });
+          var htmlPayload = envNow.build(jsonText, { title: packTitle, kind: 'lesson', app: appUrl });
           blob = new Blob([htmlPayload], { type: 'text/html;charset=utf-8' });
           finalName = safeDownload.replace(/(?:\.allopack)?\.json$/i, '') + '.html';
           doneMsg = 'HTML lesson file download started. Double-click it anytime to open in AlloFlow.';

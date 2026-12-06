@@ -1470,10 +1470,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
       [data-beehive-root] .bee-perspectives[data-beehive-mode-switcher] { --perspective-ink:#172033; --perspective-muted:#475569; --perspective-paper:#fff; --perspective-line:#94a3b8; container:bee-perspectives / inline-size; display:block; padding:0; border:0!important; border-radius:0; color:var(--perspective-ink); background:transparent!important; box-shadow:none!important; backdrop-filter:none; overflow:visible; }
       [data-beehive-theme="dark"] .bee-perspectives[data-beehive-mode-switcher] { --perspective-ink:#f1f5f9; --perspective-muted:#cbd5e1; --perspective-paper:#0f172a; --perspective-line:#64748b; }
-      .bee-perspective-heading h2 { margin:0; font-size:1.125rem; line-height:1.5; font-weight:800; }
-      .bee-perspective-heading p { margin:.3rem 0 .8rem; color:var(--perspective-muted); font-size:.875rem; line-height:1.6; }
-      .bee-perspectives .bee-perspective-options { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; overflow:visible; }
-      [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { --perspective-accent:#92400e; --perspective-selected:#fffbeb; position:relative; display:flex; flex-direction:column; align-items:stretch; gap:.4rem; width:100%; min-width:0; min-height:44px; margin:0; padding:1rem; border:1px solid var(--perspective-line); border-radius:.8rem; background:var(--perspective-paper); color:var(--perspective-ink); text-align:start; overflow:visible; overflow-wrap:anywhere; box-shadow:none!important; transform:none!important; transition:none; }
+      .bee-perspective-heading { display:flex; align-items:baseline; gap:.65rem; flex-wrap:wrap; margin-bottom:.4rem; }
+      .bee-perspective-heading h2 { margin:0; font-size:1.05rem; line-height:1.35; font-weight:800; }
+      .bee-perspective-heading p { margin:0; color:var(--perspective-muted); font-size:.82rem; line-height:1.4; }
+      .bee-perspectives .bee-perspective-options { display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem; overflow:visible; }
+      [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { --perspective-accent:#92400e; --perspective-selected:#fffbeb; position:relative; display:flex; flex-direction:column; align-items:stretch; gap:.2rem; width:100%; min-width:0; min-height:44px; margin:0; padding:.6rem .85rem; border:1px solid var(--perspective-line); border-radius:.75rem; background:var(--perspective-paper); color:var(--perspective-ink); text-align:start; overflow:visible; overflow-wrap:anywhere; box-shadow:none!important; transform:none!important; transition:none; }
       [data-beehive-root] .bee-perspectives [data-beehive-mode-tab="queen"] { --perspective-accent:#6b21a8; --perspective-selected:#faf5ff; }
       [data-beehive-root] .bee-perspectives [data-beehive-mode-tab="drone"] { --perspective-accent:#3730a3; --perspective-selected:#eef2ff; }
       [data-beehive-theme="dark"] .bee-perspectives [data-beehive-mode-tab="beekeeper"] { --perspective-accent:#fcd34d; --perspective-selected:#292418; }
@@ -1487,9 +1488,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       .bee-perspectives [data-perspective-selected] { margin-inline-start:auto; border:1px solid currentColor; border-radius:.4rem; padding:.1rem .4rem; color:var(--perspective-accent); font-size:.8125rem; line-height:1.5; font-weight:700; }
       [data-beehive-root] .bee-perspectives [data-beehive-mode-eyebrow] { display:block; color:var(--perspective-accent); font-size:.8125rem; line-height:1.5; font-weight:650; letter-spacing:.02em; }
       .bee-perspectives [data-perspective-purpose] { display:block; color:var(--perspective-muted); font-size:.875rem; line-height:1.6; }
-      [data-beehive-root] .bee-perspectives [data-perspective-status] { display:block; margin-top:auto; padding-top:.65rem; border-top:1px solid var(--perspective-line); color:var(--perspective-muted); font-size:.8125rem; line-height:1.6; white-space:normal; }
+      [data-beehive-root] .bee-perspectives [data-perspective-status] { display:block; margin-top:auto; padding-top:.35rem; border-top:1px solid var(--perspective-line); color:var(--perspective-muted); font-size:.8rem; line-height:1.4; white-space:normal; }
       .bee-perspective-status-label { font-weight:750; }
-      .bee-perspective-help { margin:.65rem 0 0; color:var(--perspective-muted); font-size:.8125rem; line-height:1.6; }
+      .bee-perspective-help { margin:.35rem 0 0; color:var(--perspective-muted); font-size:.8rem; line-height:1.4; }
       .bee-perspectives [data-beehive-mode-tab]:hover [data-perspective-label] { text-decoration:underline; text-underline-offset:.2em; }
       [data-beehive-root] .bee-perspectives [data-beehive-mode-tab]:focus-visible { outline:3px solid var(--perspective-accent); outline-offset:3px; }
       .bee-perspective-emblem { display:block; width:1.375rem; height:1.375rem; }
@@ -44841,11 +44842,11 @@ var i = 0;
         }
 
         var pollinationCanvasReading = beeView === 'pollination' ? bhPollinationReading(d.pollinationLab) : null;
-        var beeWorkspace = h('div', { 'data-beehive-root': 'true', 'data-beehive-visual-version': '140', 'data-beehive-colony-model': experimentProvenance.modelVersion, 'data-beehive-seed': simulationSeed, 'data-beehive-run': experimentProvenance.runSerial, 'data-beehive-theme': dk ? 'dark' : 'light', 'data-beehive-layout': focusLayout ? 'stage-first' : 'overview-first', 'data-beehive-active-mode': viewMode, 'data-beehive-health': colonyHealth >= 80 ? 'thriving' : colonyHealth >= 55 ? 'stable' : colonyHealth >= 35 ? 'stressed' : 'critical', 'data-beehive-motion-state': viewMode === 'queen' ? (queenGameActive ? (queenPaused ? 'paused' : 'live') : 'briefing') : viewMode === 'drone' ? (droneFlightActive ? (dronePaused ? 'paused' : 'live') : 'briefing') : (beekeeperMotionPaused ? 'paused' : 'ambient'), 'data-reduced-motion': prefersReducedMotion ? 'true' : 'false', role: 'region', 'aria-label': __alloT('stem.beehive.a11y_beehive_simulations_and_learning_environment', 'Beehive simulations and learning environment'), className: 'space-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200' },
+        var beeWorkspace = h('div', { 'data-beehive-root': 'true', 'data-beehive-visual-version': '140', 'data-beehive-colony-model': experimentProvenance.modelVersion, 'data-beehive-seed': simulationSeed, 'data-beehive-run': experimentProvenance.runSerial, 'data-beehive-theme': dk ? 'dark' : 'light', 'data-beehive-layout': focusLayout ? 'stage-first' : 'overview-first', 'data-beehive-active-mode': viewMode, 'data-beehive-health': colonyHealth >= 80 ? 'thriving' : colonyHealth >= 55 ? 'stable' : colonyHealth >= 35 ? 'stressed' : 'critical', 'data-beehive-motion-state': viewMode === 'queen' ? (queenGameActive ? (queenPaused ? 'paused' : 'live') : 'briefing') : viewMode === 'drone' ? (droneFlightActive ? (dronePaused ? 'paused' : 'live') : 'briefing') : (beekeeperMotionPaused ? 'paused' : 'ambient'), 'data-reduced-motion': prefersReducedMotion ? 'true' : 'false', role: 'region', 'aria-label': __alloT('stem.beehive.a11y_beehive_simulations_and_learning_environment', 'Beehive simulations and learning environment'), className: 'space-y-2.5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200' },
           // Header
           h('div', {
             'data-beehive-hero': 'true',
-            className: 'relative overflow-hidden rounded-2xl border p-3 sm:p-4 flex flex-col gap-3 ' + (dk ? 'border-amber-700/30 bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/35' : 'border-amber-200 bg-gradient-to-r from-white via-amber-50/70 to-emerald-50/55'),
+            className: 'relative overflow-hidden rounded-2xl border p-2.5 sm:p-3 flex flex-col gap-2 ' + (dk ? 'border-amber-700/30 bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/35' : 'border-amber-200 bg-gradient-to-r from-white via-amber-50/70 to-emerald-50/55'),
             style: isContrast ? { backgroundColor: '#000000', backgroundImage: 'none', border: '2px solid #ffff00', color: '#ffffff' } : undefined
           },
             h('div', { className: 'bee-hero-heading flex items-center gap-3 min-w-0' },
@@ -44884,7 +44885,7 @@ var i = 0;
             // Live Non-Spoiler Apiary Telemetry SVG Ribbon (hidden while Quiz panel is open)
             !quizOpen && !ctx.quizMode && h('div', {
               'data-beehive-telemetry-strip': 'true',
-              className: 'rounded-xl px-3 py-2',
+              className: 'rounded-xl px-3 py-1.5',
               style: isContrast
                 ? { backgroundColor: '#000000', border: '1px solid #ffff00' }
                 : { backgroundColor: dk ? 'rgba(2,6,23,0.62)' : '#1c1408', border: '1px solid ' + (dk ? 'rgba(251,191,36,0.28)' : 'rgba(217,119,6,0.35)') }
@@ -44892,6 +44893,7 @@ var i = 0;
               h('svg', {
                 viewBox: '0 0 920 40',
                 className: 'w-full h-auto block',
+                style: { maxHeight: 38, margin: '0 auto' },
                 role: 'img',
                 'aria-label': 'Colony telemetry: ' + (seasonNames[season] || 'Spring') + ' Day ' + day + ', ' + Math.round(workers).toLocaleString() + ' workers, ' + Math.round(honey) + ' pounds food stores, ' + Math.round(colonyHealth) + ' percent colony stability'
               },
@@ -44974,7 +44976,7 @@ var i = 0;
               // honey glow so the canvas reads as "looking into a
               // warm hollow" rather than a black slab.
               style: {
-                height: 'clamp(430px, 52vw, 540px)',
+                height: 'clamp(420px, 46vh, 500px)',
                 background: 'linear-gradient(180deg,#3f2f18 0%,#1f160a 60%,#0c0905 100%)',
                 boxShadow: dk
                   ? '0 0 32px rgba(251,191,36,0.18), 0 0 0 1px rgba(251,191,36,0.18), inset 0 1px 0 rgba(251,191,36,0.20), 0 6px 22px rgba(0,0,0,0.55)'

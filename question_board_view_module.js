@@ -42,6 +42,75 @@
         return R.createElement.apply(R, arguments);
     };
 
+    function _ensureQuestionBoardViewA11yCss() {
+        const doc = (root && root.document) || (typeof document !== 'undefined' ? document : null);
+        if (!doc || !doc.head) return;
+        if (doc.getElementById('allo-question-board-view-a11y-css')) return;
+        try {
+            const s = doc.createElement('style');
+            s.id = 'allo-question-board-view-a11y-css';
+            const SC = '[data-question-board-view="true"]';
+            const RT_LIGHT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+            const DARK_P = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+            const HC_P = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+            const on = (prefixes, suffix) => prefixes.map(p => `${p} ${SC}${suffix}`).join(', ');
+            const selfOn = prefixes => prefixes.map(p => `${p} ${SC}`).join(', ');
+            s.textContent = `
+${SC} button, ${SC} textarea { touch-action: manipulation; }
+${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }
+@media (prefers-reduced-motion: reduce) {
+  ${SC}, ${SC} * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media (forced-colors: active) {
+  ${SC}, ${SC} li, ${SC} p[role="note"], ${SC} p[role="status"] { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }
+  ${SC} [data-qb-state] { border: 2px solid CanvasText !important; }
+  ${SC} button, ${SC} textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
+  ${SC} :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+}
+@media screen {
+  ${RT_LIGHT} ${SC} { color: var(--allo-rt-fg, #1f2937) !important; }
+  ${RT_LIGHT} ${SC} h2, ${RT_LIGHT} ${SC} h3, ${RT_LIGHT} ${SC} label, ${RT_LIGHT} ${SC} p, ${RT_LIGHT} ${SC} span, ${RT_LIGHT} ${SC} .text-slate-900, ${RT_LIGHT} ${SC} .text-slate-700, ${RT_LIGHT} ${SC} .text-slate-600 { color: var(--allo-rt-fg, #1f2937) !important; }
+  ${RT_LIGHT} ${SC} .bg-slate-50, ${RT_LIGHT} ${SC} .bg-amber-50 { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
+  ${RT_LIGHT} ${SC} textarea, ${RT_LIGHT} ${SC} [data-qb-review-row="true"] { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }
+  ${RT_LIGHT} ${SC} [data-qb-review-row="true"] button.bg-white { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }
+  ${RT_LIGHT} ${SC} button.bg-indigo-700 { background-color: #3730a3 !important; color: #ffffff !important; }
+  ${RT_LIGHT} ${SC} button.bg-emerald-700 { background-color: #047857 !important; color: #ffffff !important; }
+  ${RT_LIGHT} ${SC} [data-qb-state] .opacity-80 { opacity: 0.95 !important; }
+
+  ${selfOn(DARK_P)} { color: #f1f5f9 !important; }
+  ${on(DARK_P, ' h2')}, ${on(DARK_P, ' h3')}, ${on(DARK_P, ' label')}, ${on(DARK_P, ' .text-slate-900')} { color: #f8fafc !important; }
+  ${on(DARK_P, ' .text-slate-700')}, ${on(DARK_P, ' .text-slate-600')} { color: #cbd5e1 !important; }
+  ${on(DARK_P, ' .bg-slate-50')} { background-color: #1e293b !important; color: #e2e8f0 !important; border-color: #475569 !important; }
+  ${on(DARK_P, ' .bg-amber-50')} { background-color: #3b2608 !important; color: #fef3c7 !important; border-color: #d97706 !important; }
+  ${on(DARK_P, ' textarea')} { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' [data-qb-review-row="true"]')} { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${on(DARK_P, ' [data-qb-review-row="true"] button.bg-white')} { background-color: #0f172a !important; color: #f8fafc !important; border-color: #94a3b8 !important; }
+  ${on(DARK_P, ' button.bg-indigo-700')} { background-color: #4338ca !important; color: #ffffff !important; border-color: #6366f1 !important; }
+  ${on(DARK_P, ' button.bg-emerald-700')} { background-color: #047857 !important; color: #ffffff !important; border-color: #10b981 !important; }
+  ${on(DARK_P, ' [data-qb-state="open"]')} { background-color: #3b2f0b !important; border-color: #ca8a04 !important; color: #fde68a !important; }
+  ${on(DARK_P, ' [data-qb-state="answered"]')} { background-color: #063023 !important; border-color: #22c55e !important; color: #bbf7d0 !important; }
+  ${on(DARK_P, ' [data-qb-state="pending"]')} { background-color: #10244a !important; border-color: #3b82f6 !important; color: #bfdbfe !important; }
+  ${on(DARK_P, ' [data-qb-state] p')}, ${on(DARK_P, ' [data-qb-state] span')} { color: inherit !important; }
+  ${on(DARK_P, ' [data-qb-state] .opacity-80')} { opacity: 0.96 !important; }
+  ${on(DARK_P, ' [data-qb-state] button')} { background-color: #0f172a !important; color: #f8fafc !important; border-color: #94a3b8 !important; }
+
+  ${selfOn(HC_P)} { background-color: #000000 !important; color: #ffffff !important; }
+  ${on(HC_P, ' h2')}, ${on(HC_P, ' h3')}, ${on(HC_P, ' label')}, ${on(HC_P, ' p')}, ${on(HC_P, ' span')} { color: #ffffff !important; }
+  ${on(HC_P, ' .bg-slate-50')}, ${on(HC_P, ' .bg-amber-50')}, ${on(HC_P, ' [data-qb-review-row="true"]')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, ' textarea')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, ' [data-qb-state="open"]')} { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; }
+  ${on(HC_P, ' [data-qb-state="answered"]')} { background-color: #000000 !important; border: 2px solid #00ff88 !important; color: #ffffff !important; }
+  ${on(HC_P, ' [data-qb-state="pending"]')} { background-color: #000000 !important; border: 2px solid #00ffff !important; color: #ffffff !important; }
+  ${on(HC_P, ' [data-qb-state] .opacity-80')} { opacity: 1 !important; }
+  ${on(HC_P, ' button')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+  ${on(HC_P, ' button.bg-indigo-700')}, ${on(HC_P, ' button.bg-emerald-700')} { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; box-shadow: inset 0 0 0 2px #ffff00 !important; }
+  ${on(HC_P, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+}`;
+            doc.head.appendChild(s);
+        } catch (_) {}
+    }
+    _ensureQuestionBoardViewA11yCss();
+
     // Borrowed from annotation_suite NOTE_COLORS — already contrast-checked —
     // but re-keyed by MEANING. A board's colour answers "has this been dealt
     // with?", which is the question a sticky note cannot answer for you.
@@ -188,6 +257,7 @@
         const answerNote = (item.answered && typeof item.answered === 'object') ? safeText(item.answered.note) : '';
         return h('li', {
             key: item.id != null ? item.id : (p.fallbackKey != null ? p.fallbackKey : 'card'),
+            'data-qb-state': state,
             className: 'rounded-lg border p-3 text-sm',
             style: { background: palette.fill, borderColor: palette.border, color: palette.text },
             // The state is colour-coded, so it must also be readable without
@@ -227,7 +297,8 @@
             if (typeof props.onPost === 'function') props.onPost(text);
         };
 
-        return h('section', { className: 'space-y-3', 'aria-label': tr('question_board.title', 'Driving questions board') }, [
+        _ensureQuestionBoardViewA11yCss();
+        return h('section', { 'data-question-board-view': 'true', className: 'space-y-3', 'aria-label': tr('question_board.title', 'Driving questions board') }, [
             h('h2', { key: 'prompt', className: 'text-base font-bold' }, vm.prompt),
 
             vm.moderation ? h('p', {
@@ -518,6 +589,7 @@
         const disabled = !!p.disabled;
         return h('li', {
             key: item.id != null ? item.id : (p.fallbackKey != null ? p.fallbackKey : 'card'),
+            'data-qb-review-row': 'true',
             className: 'flex items-start justify-between gap-2 rounded border border-slate-400 bg-white p-2 text-sm text-slate-900'
         }, [
             h('div', { key: 'text' }, [
@@ -554,6 +626,7 @@
         const disabled = !!p.disabled;
         return h('li', {
             key: item.id != null ? item.id : (p.fallbackKey != null ? p.fallbackKey : 'card'),
+            'data-qb-state': done ? 'answered' : 'open',
             className: 'flex items-start justify-between gap-2 rounded border p-2 text-sm',
             style: { background: palette.fill, borderColor: palette.border, color: palette.text },
             'aria-label': text + '. ' + palette.label + '.'
@@ -581,15 +654,16 @@
         const tr = translator(props);
         const vm = buildTeacherViewModel(contract, props.board, props.actor, { transport: props.transport, t: tr });
 
+        _ensureQuestionBoardViewA11yCss();
         // Defence in depth: the contract already refuses non-host moderation and
         // both backends enforce it, but a teacher panel rendered for a student
         // would be a bug worth failing loudly rather than rendering empty.
         if (!vm.isHost) {
-            return h('p', { role: 'alert', className: 'text-sm' },
+            return h('p', { 'data-question-board-view': 'true', role: 'alert', className: 'text-sm' },
                 tr('question_board.host_only', 'Only the teacher who created this board can review it.'));
         }
 
-        return h('section', { className: 'space-y-3', 'aria-label': tr('question_board.teacher_title', 'Driving questions board — teacher view') }, [
+        return h('section', { 'data-question-board-view': 'true', className: 'space-y-3', 'aria-label': tr('question_board.teacher_title', 'Driving questions board — teacher view') }, [
             h('h2', { key: 'prompt', className: 'text-base font-bold' }, vm.prompt),
 
             vm.moderation ? h('p', {

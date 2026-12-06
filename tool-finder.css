@@ -458,3 +458,67 @@ main .home-tool-empty a.home-tool-empty-link:hover,
         outline-offset: 2px;
     }
 }
+
+/* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-finder-hero, .tool-finder-section, .tool-access-section, .tool-directory-section) {
+    background: var(--site-bg);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-search-shell, .tool-result-card, .tool-empty-state, .tool-access-card, .tool-access-card.tool-access-recommended, .tool-directory-jump, .tool-dir-controls, .tool-dir-empty, .tool-stem-bridge, .home-tool-form, .home-tool-result) {
+    background: var(--site-surface);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+    box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-search-input-row, .tool-filter-field select, .tool-dir-search-row input, .tool-card-icon, .home-tool-result-icon, .tool-badge, .tool-badge-source, .tool-badge-ai, .tool-clear-button, .tool-dir-clear, .tool-dir-pill, .tool-stem-bridge-chip) {
+    background: var(--site-surface-alt);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-search-input-row input, .home-tool-form input) {
+    color: var(--site-ink);
+    background: transparent;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-search-input-row input::placeholder, .home-tool-form input::placeholder, .tool-finder-intro, .tool-search-hint, .tool-finder-heading-row p, .tool-results-heading p, .tool-card-summary, .tool-meta-row dt, .tool-meta-row dd, .tool-empty-state p, .tool-access-card p, .tool-directory-count, .tool-finder-directory-cue, .tool-directory-jump-count, .tool-directory-about, .tool-directory-ai, .tool-dir-status, .home-tool-result-copy > span:not(.home-tool-result-state), .tool-search-input-row svg) {
+    color: var(--site-muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-finder-hero h1, .tool-search-shell label, .tool-finder-heading-row h2, .tool-filter-field label, #toolResultCount, .tool-card-heading h2, .tool-empty-state h2, .tool-access-card h3, .tool-directory-jump-label, .tool-directory-group h3, .tool-stem-bridge-title, .home-tool-result-copy strong) {
+    color: var(--site-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-finder-eyebrow, .tool-card-category, .tool-detail-link, .tool-access-label, .tool-access-card a, .tool-results-heading a, .tool-finder-directory-cue a, .tool-directory-jump a, .tool-directory-list a, .tool-feedback-link, .tool-stem-bridge-jump) {
+    color: var(--site-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-launch-link, .home-tool-form button, .tool-dir-pill.is-active) {
+    background: var(--site-btn-bg);
+    color: var(--site-btn-fg);
+    border-color: var(--site-btn-bg);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .home-tool-finder-section {
+    background: var(--site-dark-bg);
+    color: var(--site-dark-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-tool-finder-copy h2, .home-tool-finder-copy > p, .home-tool-empty) {
+    color: var(--site-dark-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .home-tool-finder-note {
+    background: var(--site-dark-card);
+    color: var(--site-dark-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-tool-all-link, .home-tool-empty-link) {
+    color: var(--site-dark-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-results-heading, .tool-card-meta, .tool-directory-group h3) {
+    border-color: var(--site-border);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tool-search-shell, .tool-result-card, .tool-access-card, .tool-directory-jump, .tool-dir-controls, .tool-stem-bridge, .home-tool-form, .home-tool-result, .tool-launch-link, .tool-clear-button, .tool-dir-pill) {
+    border-width: 2px;
+    transition: none;
+}
+@media (prefers-contrast: more) {
+    .tool-search-shell, .tool-result-card, .tool-access-card, .tool-directory-jump, .home-tool-form, .home-tool-result {
+        border-width: 2px;
+    }
+}

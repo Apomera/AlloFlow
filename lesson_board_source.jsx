@@ -30,6 +30,51 @@ import { useRoomDialog } from './connected_escape_room_accessibility.jsx';
 const React = window.React;
 const { useState, useEffect, useRef } = React;
 const runtime = { checks: new Map(), locks: new Set(), listeners: new Set(), errors: new Map(), emit() { this.listeners.forEach(fn => fn()); } };
+// Teacher-side keyed board cache: live sessions publish an answer-stripped board on the shared
+// document so learners never receive unrevealed keys; the host grades against this authoritative
+// teacher-local copy (also persisted privately to boardHost/{attemptId} when Firestore rules allow).
+const _lbHostBoardCache = (typeof window !== 'undefined' ? (window.__alloLessonBoardHostCache = window.__alloLessonBoardHostCache || Object.create(null)) : Object.create(null));
+const _lbHostCacheKey = (appId, code, attemptId) => 'allo-lb-host-board:' + [appId || '', code || '', attemptId || ''].join(':');
+const _saveTeacherBoard = (appId, code, attemptId, fullBoard) => {
+  if (!attemptId || !fullBoard || fullBoard.answersStripped) return;
+  const k = _lbHostCacheKey(appId, code, attemptId);
+  try { _lbHostBoardCache[k] = fullBoard; } catch (_) {}
+  try { if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(k, JSON.stringify(fullBoard)); } catch (_) {}
+};
+const _loadTeacherBoard = (appId, code, attemptId) => {
+  if (!attemptId) return null;
+  const k = _lbHostCacheKey(appId, code, attemptId);
+  const mem = Object.prototype.hasOwnProperty.call(_lbHostBoardCache, k) ? _lbHostBoardCache[k] : null;
+  if (mem && !mem.answersStripped && !engine.validateBoard(mem).length) return mem;
+  try {
+    const raw = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(k) : null;
+    if (raw && raw.length < 40000) {
+      const parsed = JSON.parse(raw, (key, value) => (key === '__proto__' || key === 'constructor' || key === 'prototype') ? undefined : value);
+      if (parsed && !parsed.answersStripped && !engine.validateBoard(parsed).length) {
+        _lbHostBoardCache[k] = parsed;
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  return null;
+};
+const _clearTeacherBoard = (appId, code, attemptId) => {
+  if (!attemptId) return;
+  const k = _lbHostCacheKey(appId, code, attemptId);
+  try { delete _lbHostBoardCache[k]; } catch (_) {}
+  try { if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(k); } catch (_) {}
+};
+const _resolveTeacherBoard = (appId, code, state, hostDoc) => {
+  if (!state?.board) return null;
+  if (!state.board.answersStripped) return state.board;
+  const cached = _loadTeacherBoard(appId, code, state.attemptId);
+  if (cached) return cached;
+  if (hostDoc?.board && !hostDoc.board.answersStripped && !engine.validateBoard(hostDoc.board).length) {
+    _saveTeacherBoard(appId, code, state.attemptId, hostDoc.board);
+    return hostDoc.board;
+  }
+  return state.board;
+};
 const connection = (appId, code) => { const fb = window.__alloFirebase || {}, db = fb.db || window.__alloShared?.db; if (!db || !fb.doc || !fb.updateDoc || !appId || !code) throw Error('The live session connection is unavailable.'); return { fb, ref: fb.doc(db, 'artifacts', appId, 'public', 'data', 'sessions', code) }; };
 const scopeOf = (appId, code, state) => [appId, code, state?.attemptId].join(':');
 const runPatch = (state, patch) => Object.fromEntries(Object.entries(patch).map(([path, value]) => ['escapeRoomState.teamProgress.All.boardRuns.' + state.attemptId + '.' + path, value]));
@@ -224,10 +269,10 @@ export function LessonBoardSetup({ inputText, generatedContent, language: reques
   }, [playing]);
   const launch = async () => {
     if (stage || choice || supportBusy) return; scenery.cancel(true);setStage('launching'); setError(''); const id = ++request.current, started = scope;
-    try { const mailboxVersion = window.__alloLessonBoardMailboxVersion?.(); if (mailboxVersion !== null && mailboxVersion !== undefined && mailboxVersion < 22) throw Error('Update your Class Mailbox script to version 22 or later in Live Sessions setup before launching a board.'); const valid = engine.prepareBoard(board, source), { fb, ref } = connection(appId, activeSessionCode), media=hasSupport(support)?await liveSupport(support,valid):null; await writeBoardDocument(fb, ref, latest => {
+    try { const mailboxVersion = window.__alloLessonBoardMailboxVersion?.(); if (mailboxVersion !== null && mailboxVersion !== undefined && mailboxVersion < 22) throw Error('Update your Class Mailbox script to version 22 or later in Live Sessions setup before launching a board.'); const valid = engine.prepareBoard(board, source), { fb, ref } = connection(appId, activeSessionCode), media=hasSupport(support)?await liveSupport(support,valid):null; let launchedAttemptId = ''; await writeBoardDocument(fb, ref, latest => {
       if (!mounted.current || request.current !== id || scopeRef.current !== started) return;
       if (!latest) throw Error('The live session is no longer available.'); if (latest.escapeRoomState?.isActive || latest.quizState?.isActive) throw Error('End the current live activity before launching this board.');
-      const next = engine.createSession(valid, user?.uid, latest.roster || {}); next.boardRoles = rolesConfig(useClassRoles, latest.roster || {}); if(media)next.boardSupport=media.support; const linked = coverageSnapshot(coverage); if (linked) next.assessmentCoverage = linked; checkSize({ ...latest, escapeRoomState: next }); const learners = Object.keys(latest.roster || {}).length, short = JSON.stringify({ ...latest, escapeRoomState: next }).length + liveReserve(learners) - LIVE_LIMIT; if (short > 0) throw Error(tr(t, 'live_room_short', 'This board and its picture or vocabulary support leave too little room in the live session for a full game with {count} learners (about {chars} characters short). Turn off picture or vocabulary support, or use a board with fewer stops, then launch again.', { count: learners, chars: short })); return { escapeRoomState: next }; }); if (mounted.current && request.current === id && scopeRef.current === started) { keepInLibrary(valid); onLaunched?.(); onClose?.(); }
+      const next = engine.createSession(valid, user?.uid, latest.roster || {}, { stripAnswers: true }); launchedAttemptId = next.attemptId; _saveTeacherBoard(appId, activeSessionCode, next.attemptId, valid); next.boardRoles = rolesConfig(useClassRoles, latest.roster || {}); if(media)next.boardSupport=media.support; const linked = coverageSnapshot(coverage); if (linked) next.assessmentCoverage = linked; checkSize({ ...latest, escapeRoomState: next }); const learners = Object.keys(latest.roster || {}).length, short = JSON.stringify({ ...latest, escapeRoomState: next }).length + liveReserve(learners) - LIVE_LIMIT; if (short > 0) throw Error(tr(t, 'live_room_short', 'This board and its picture or vocabulary support leave too little room in the live session for a full game with {count} learners (about {chars} characters short). Turn off picture or vocabulary support, or use a board with fewer stops, then launch again.', { count: learners, chars: short })); return { escapeRoomState: next }; }); if (launchedAttemptId && privateTransport(ref) && typeof fb.setDoc === 'function') { try { await fb.setDoc(fb.doc(fb.db || window.__alloShared?.db, ...hostPath(appId, activeSessionCode, launchedAttemptId)), { attemptId: launchedAttemptId, ready: true, board: valid }, { merge: true }); } catch (_) {} } if (mounted.current && request.current === id && scopeRef.current === started) { keepInLibrary(valid); onLaunched?.(); onClose?.(); }
     } catch (error) { if (mounted.current && request.current === id) reportError(error); } finally { if (mounted.current && request.current === id) setStage(''); }
   };
   const coverage = React.useMemo(() => importContext ? null : assessmentCoverage(board,generatedContent), [board,generatedContent,importContext]);
@@ -279,24 +324,28 @@ export function LessonBoardHost({ sessionData, activeSessionCode, appId }) {
     probed.current = scope; const db = fb.db || window.__alloShared?.db, attemptId = state.attemptId;
     (async () => {
       try {
-        await fb.setDoc(fb.doc(db, ...hostPath(appId, activeSessionCode, attemptId)), { attemptId, ready: true }, { merge: true });
+        const cachedFull = _loadTeacherBoard(appId, activeSessionCode, attemptId);
+        await fb.setDoc(fb.doc(db, ...hostPath(appId, activeSessionCode, attemptId)), { attemptId, ready: true, ...(cachedFull ? { board: cachedFull } : {}) }, { merge: true });
         await fb.getDocs(fb.collection(db, ...answersCollectionPath(appId, activeSessionCode)));
         await writeBoardDocument(fb, ref, latest => { const fresh = latest?.escapeRoomState; return fresh?.mode === 'lesson-board' && fresh.isActive && fresh.attemptId === attemptId && fresh.privateAnswers !== true ? { 'escapeRoomState.privateAnswers': true } : null; });
       } catch (_) { /* Rules without the private paths: learners keep using the shared slot. */ }
     })();
   }, [scope, state?.isActive, state?.privateAnswers]);
   useEffect(() => {
-    if (state?.mode !== 'lesson-board' || !state.isActive || state.isPaused || runtime.locks.has(scope) || engine.validateBoard(state.board).length) return;
+    const authBoard = _resolveTeacherBoard(appId, activeSessionCode, state, privateBoard.host);
+    if (state?.mode !== 'lesson-board' || !state.isActive || state.isPaused || runtime.locks.has(scope) || engine.validateBoard(authBoard).length) return;
     // accepted: answers whose values are already in the teacher-only document (private answers only).
     const collect = (latest, accepted, enforceAccepted = false) => {
       if (current.current.scope !== scope) return null;
       const fresh = latest?.escapeRoomState;
       if (fresh?.mode !== 'lesson-board' || !fresh.isActive || fresh.isPaused || fresh.attemptId !== state.attemptId) return null;
+      const gradingBoard = _resolveTeacherBoard(appId, activeSessionCode, fresh, privateBoard.host);
+      if (engine.validateBoard(gradingBoard).length) return null;
       const run = engine.runOf(fresh), keep = fresh.privateAnswers === true;
       const requests = boardRequests(fresh, latest.roster || {}, privateActions.current).filter(([uid, action]) => !keep || !enforceAccepted || action.kind !== 'answer' || (accepted instanceof Set && accepted.has(uid + ':' + action.requestId))).slice(0, 16);
       if (!requests.length) return null;
       let next = run, patch = {}; const answered = new Set();
-      for (const [uid, action] of requests) { const planned = engine.processAction(fresh.board, next, action, uid, { attemptId: fresh.attemptId, active: fresh.isActive, paused: fresh.isPaused }); next = engine.merge(next, planned); Object.assign(patch, planned); if (Object.keys(planned).some(path => /\.answers\./.test(path))) answered.add(uid + ':' + action.requestId); }
+      for (const [uid, action] of requests) { const planned = engine.processAction(gradingBoard, next, action, uid, { attemptId: fresh.attemptId, active: fresh.isActive, paused: fresh.isPaused }); next = engine.merge(next, planned); Object.assign(patch, planned); if (Object.keys(planned).some(path => /\.answers\./.test(path))) answered.add(uid + ':' + action.requestId); }
       if (!Object.keys(patch).length) return null;
       const split = keep ? splitAnswers(patch) : { shared: patch, values: {} }, update = runPatch(fresh, split.shared); checkSize(applyDocument(latest, update));
       return { update, values: split.values, answered };
@@ -353,7 +402,7 @@ export function LessonBoardStudent({ sessionData, user, targetAppId, activeSessi
   const clearPending = message => { pendingRef.current = null; sendRef.current = null; setPending(null); setSending(false); setDelivery('ready'); setNotice(message); setError(''); try { sessionStorage.removeItem(storageKey); } catch (_) {} };
   const receipt = safeUid ? engine.stepOf(run).seen?.[safeUid] : undefined;
   useEffect(() => { if (!pending) return; if (receipt?.requestId === pending.requestId) clearPending(receipt.code === 'vote-recorded' ? tr(t, 'proposal_recorded', 'Your proposal is confirmed.') : ['answer-recorded', 'already-answered'].includes(receipt.code) ? tr(t, 'answer_recorded', 'Your response is confirmed. Wait for the shared review.') : tr(t, 'window_closed', 'This action window has closed. Review the current move.')); else if (!engine.validAction(pending,state.attemptId,run.turn,engine.stepOf(run).retryRound||0) || pending.turn !== run.turn || (pending.kind === 'vote' ? engine.stepOf(run).phase !== 'choose' : engine.stepOf(run).phase !== 'answer' || pending.targetId !== engine.stepOf(run).targetId)) clearPending(tr(t, 'moved_on', 'The board opened a new response window. Review the current move before responding again.')); }, [pending, receipt, run.turn, engine.stepOf(run).phase, engine.stepOf(run).targetId, engine.stepOf(run).retryRound]);
-  const boardComplete = !!(state?.mode === 'lesson-board' && state.isActive && state.board && !engine.validateBoard(state.board).length && engine.derive(state.board, run).complete);
+  const boardComplete = !!(state?.mode === 'lesson-board' && state.isActive && state.board && !engine.validatePublicBoard(state.board).length && engine.derive(state.board, run).complete);
   useEffect(() => { if (boardComplete) setNotice(''); }, [boardComplete]);
   useEffect(() => { setSlow(false); if (!pending) return; const timer = setTimeout(() => setSlow(true), 10000); return () => clearTimeout(timer); }, [pending?.requestId]);
   const transmit = async (action, force = false) => {
@@ -376,18 +425,18 @@ export function LessonBoardStudent({ sessionData, user, targetAppId, activeSessi
   const action = (kind, targetId, value = '') => { if (!user?.uid || pendingRef.current || state.isPaused || !state.isActive || state.teams?.[user?.uid] !== 'All') return; const next = { attemptId: state.attemptId, turn: run.turn, requestId: engine.requestId(run,'move'), kind, targetId, value }; pendingRef.current = next; setPending(next); setDelivery('ready'); setNotice(''); try { sessionStorage.setItem(storageKey, JSON.stringify(next)); setPendingSaved(true); } catch (_) { setPendingSaved(false); } transmit(next); };
   if (state?.mode !== 'lesson-board' || !state.isActive) return null;
   if (!user?.uid) return <div className="lb lb-overlay"><Styles/><p role="status">{tr(t, 'waiting_identity', 'Waiting for your live session connection…')}</p></div>;
-  if (engine.validateBoard(state.board).length) return <div className="lb lb-overlay"><Styles/><p role="alert">{tr(t, 'invalid', 'This board could not be opened. Ask the teacher to regenerate it.')}</p></div>;
+  if (engine.validatePublicBoard(state.board).length) return <div className="lb lb-overlay"><Styles/><p role="alert">{tr(t, 'invalid', 'This board could not be opened. Ask the teacher to regenerate it.')}</p></div>;
   return <div ref={studentRoot} className="lb lb-overlay" data-theme={state.board.theme} role="region" aria-label={tr(t, 'live_board', 'Cooperative lesson board')}><Styles/><div className="lb-shell"><BoardSessionGuide key={'guide:' + scope} state={state} roster={sessionData.roster} uid={user.uid} scope={scope} online={online} pending={pending} delivery={delivery} sending={sending} joining={joining} t={t} onContinue={() => { const target = studentRoot.current?.querySelector('.lb-current > h3'); target?.focus(); target?.scrollIntoView?.({block:'center'}); }}/>{state.teams?.[user?.uid] !== 'All' && <button type="button" disabled={joining} onClick={() => join(true)}>{tr(t, 'join_board', 'Join shared board')}</button>}{error && <p className="lb-notice" role="alert">{error}</p>}{pending && <div className="lb-notice" data-board-pending><div role="status"><p data-board-delivery={delivery}>{sending ? tr(t, 'sending', 'Sending your action…') : !online && delivery !== 'sent' && delivery !== 'timeout' ? tr(t, 'pending_offline', 'Your action is kept on this page. Retry when your session connection is available.') : delivery === 'timeout' ? tr(t, 'delivery_timeout', 'Delivery has not been confirmed. You can retry the same action; it will only count once.') : delivery === 'restored' ? tr(t, 'delivery_restored', 'An unconfirmed action was restored. Retry to check delivery, or wait for the teacher’s confirmation.') : delivery === 'sent' ? tr(t, 'delivery_sent', 'Action sent. Waiting for teacher confirmation. Keep this page open.') : tr(t, 'delivery_kept', 'Your action is kept on this page. Retry when connected.')}</p>{online && slow && delivery === 'sent' && <p>{tr(t, 'teacher_confirmation_help', 'Still waiting? Ask the teacher to keep the shared board open and connected.')}</p>}{!pendingSaved && <p>{tr(t, 'pending_not_saved', 'Browser storage is unavailable. Keep this page open until confirmation; a reload may lose this pending action.')}</p>}{state.isPaused && <p>{tr(t, 'delivery_paused', 'The teacher paused this board. Your action is kept; retry after the board resumes.')}</p>}</div><button type="button" ref={pendingRetry} data-board-retry-delivery aria-disabled={sending || state.isPaused || state.teams?.[user?.uid] !== 'All'} onClick={() => { if (!sending) transmit(pending, true); }}>{tr(t, 'retry_action', 'Retry this action')}</button></div>}<BoardView support={state.boardSupport} key={scope} board={state.board} run={privateOn ? withOwnAnswer(run, user.uid, ownAnswer) : run} role="student" uid={user.uid} roster={sessionData.roster} pending={pending} onReviewPending={() => { pendingRetry.current?.focus(); pendingRetry.current?.scrollIntoView?.({ block: 'center' }); }} paused={state.isPaused} busy={state.teams?.[user?.uid] !== 'All'} classRoles={state.boardRoles} notice={notice} workspaceKey={'allo-board-draft:' + scope} t={t} onMove={id => action('vote', id)} onAnswer={value => action('answer', engine.stepOf(run).targetId, value)}/></div></div>;
 }
 export function LessonBoardTeacher({ sessionData, appId, activeSessionCode, user, t }) {
   const privateBoard = usePrivateBoard(appId, activeSessionCode, sessionData?.escapeRoomState, sessionData?.escapeRoomState?.privateAnswers === true);
-  const state = sessionData?.escapeRoomState, scope = scopeOf(appId, activeSessionCode, state), run = engine.runOf(state), { busy, error: hostError } = useRuntime(scope), [error, setError] = useState(''), [confirm, setConfirm] = useState(''), current = useRef({ state, run, sessionData, scope }), mounted = useRef(true); current.current = { state, run, sessionData, scope };
+  const state = sessionData?.escapeRoomState, authBoard = _resolveTeacherBoard(appId, activeSessionCode, state, privateBoard.host), scope = scopeOf(appId, activeSessionCode, state), run = engine.runOf(state), { busy, error: hostError } = useRuntime(scope), [error, setError] = useState(''), [confirm, setConfirm] = useState(''), current = useRef({ state, run, sessionData, scope }), mounted = useRef(true); current.current = { state, run, sessionData, scope };
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { setError(''); setConfirm(''); }, [scope]);
   // End and restart replace the shared results, so keep this attempt's class report on this device first.
   const unsavedAllowed = useRef('');
   const keepResults = kind => {
-    const owner = user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, context = { appId, owner, mode: 'teacher', attemptId: state.attemptId, sessionCode: activeSessionCode, coverage: state.assessmentCoverage }, report = learningReport(state.board, run, sessionData.roster || {}, { ...context, responses: readResponses(deviceStorage(), context) });
+    const owner = user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, context = { appId, owner, mode: 'teacher', attemptId: state.attemptId, sessionCode: activeSessionCode, coverage: state.assessmentCoverage }, report = learningReport(authBoard || state.board, run, sessionData.roster || {}, { ...context, responses: readResponses(deviceStorage(), context) });
     if (!report.learners.some(item => item.answered)) return true;
     try { saveReport(localStorage, appId, owner, report); return true; }
     catch (failure) { const key = state.attemptId + ':' + kind; if (unsavedAllowed.current === key) return true; unsavedAllowed.current = key; setError(tr(t, 'report_autosave_failed', 'The class results could not be saved on this device: {reason} Download them from "Save or export learning results", or confirm again to continue without saving.', { reason: errorText(t, failure) })); return false; }
@@ -398,25 +447,62 @@ export function LessonBoardTeacher({ sessionData, appId, activeSessionCode, user
     // Rolled once per command so a retried transaction cannot reroll.
     const dice = engine.rollDice(2);
     let resolving = null;
+    let restartedAttempt = null;
     // Private answers: grade with the values in the teacher-only document, read fresh for this command.
-    let hostValues = privateBoard.host; if (kind === 'resolve' && state.privateAnswers === true) { try { const { fb } = connection(appId, activeSessionCode); hostValues = (await fb.getDoc(fb.doc(fb.db || window.__alloShared?.db, ...hostPath(appId, activeSessionCode, state.attemptId)))).data() || privateBoard.host; } catch (_) {} }
+    let hostValues = privateBoard.host; if ((kind === 'resolve' || state?.board?.answersStripped) && state.privateAnswers === true) { try { const { fb } = connection(appId, activeSessionCode); hostValues = (await fb.getDoc(fb.doc(fb.db || window.__alloShared?.db, ...hostPath(appId, activeSessionCode, state.attemptId)))).data() || privateBoard.host; } catch (_) {} }
     try { const { fb, ref } = connection(appId, activeSessionCode); await writeBoardDocument(fb,ref,latest => { const fresh = latest?.escapeRoomState;
       if(!mounted.current || current.current.scope!==scope)return;
       if (!fresh || fresh.mode !== 'lesson-board' || fresh.attemptId !== state.attemptId || !fresh.isActive) throw Error('This board has changed. Review the current session.');
+      const gradingBoard = _resolveTeacherBoard(appId, activeSessionCode, fresh, hostValues);
       const freshRun = fresh.privateAnswers === true ? withPrivateAnswers(engine.runOf(fresh), hostValues) : engine.runOf(fresh); if (freshRun.turn !== run.turn || engine.stepOf(freshRun).phase !== engine.stepOf(run).phase || engine.stepOf(freshRun).targetId !== engine.stepOf(run).targetId || (engine.stepOf(freshRun).retryRound||0)!==(engine.stepOf(run).retryRound||0)) throw Error('The teacher already advanced this move.');
       let patch;
       if (kind === 'roles') patch = { 'escapeRoomState.boardRoles': rolesConfig(!state.boardRoles?.enabled, latest.roster || {}) };
       else if (kind === 'pause') patch = { 'escapeRoomState.isPaused': !state.isPaused };
       // Ending keeps only a small marker: the class results were saved first, and a Mailbox session needs the room for later activities.
       else if (kind === 'end') patch = { escapeRoomState: { mode: 'lesson-board', isActive: false, isPaused: false, isGameOver: true, attemptId: fresh.attemptId, hostId: fresh.hostId } };
-      else if (kind === 'restart') patch = { escapeRoomState: { ...engine.createSession(fresh.board, fresh.hostId, latest.roster), boardRoles: rolesConfig(fresh.boardRoles?.enabled,latest.roster), ...(fresh.assessmentCoverage ? {assessmentCoverage:fresh.assessmentCoverage} : {}), ...(fresh.boardSupport ? {boardSupport:fresh.boardSupport} : {}) } };
-      else { if (fresh.isPaused) throw Error('Resume the board before choosing a move.'); if (kind === 'resolve' && receivedBoardResponses(fresh, latest.roster, privateBoard.actions).length) throw Error(tr(t, 'received_before_resolve', 'New responses have arrived. Confirm received responses before resolving this activity.')); if (kind === 'resolve' && fresh.privateAnswers === true && Object.values(engine.stepOf(freshRun).answers || {}).some(answer => answer?.received && typeof answer.value !== 'string')) throw Error(tr(t, 'private_answers_loading', 'Some responses are still loading. Wait a moment, then resolve again.')); if (kind === 'resolve') resolving = { targetId: engine.stepOf(freshRun).targetId, answers: Object.fromEntries(Object.entries(engine.stepOf(freshRun).answers || {}).filter(([uid]) => Object.prototype.hasOwnProperty.call(latest.roster || {}, uid)).map(([uid, answer]) => [uid, answer?.value])) }; const changes = kind === 'resolve' ? engine.resolve(fresh.board, freshRun, latest.roster, { dice }) : kind === 'retry' ? engine.retry(fresh.board,freshRun) : kind === 'next' ? engine.compactAdvance(fresh.board, freshRun) : kind.fieldChoice ? engine.chooseFieldOpportunity(fresh.board,freshRun,kind.fieldChoice) : engine.begin(fresh.board, freshRun, kind.move,kind.funding,kind.route); patch = runPatch(fresh, changes); if (kind === 'next' && fresh.boardRoles?.enabled) patch['escapeRoomState.boardRoles'] = rolesConfig(true,latest.roster || {}); }
-      checkSize(applyDocument(latest, patch)); return patch; }); if (resolving) recordResponses(deviceStorage(), { appId, owner: user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, attemptId: state.attemptId }, resolving.targetId, resolving.answers); if ((kind === 'end' || kind === 'restart') && state.privateAnswers === true && privateTransport(ref)) clearPrivateAnswers(fb, appId, activeSessionCode, state.attemptId); if (mounted.current && current.current.scope===scope && current.current.state?.attemptId === state.attemptId) setConfirm('');
+      else if (kind === 'restart') {
+        if (engine.validateBoard(gradingBoard).length) throw Error('Return to the device that launched this board before restarting it.');
+        const nextSession = engine.createSession(gradingBoard, fresh.hostId, latest.roster, { stripAnswers: !!fresh.board?.answersStripped });
+        restartedAttempt = { attemptId: nextSession.attemptId, board: gradingBoard };
+        patch = { escapeRoomState: { ...nextSession, boardRoles: rolesConfig(fresh.boardRoles?.enabled,latest.roster), ...(fresh.assessmentCoverage ? {assessmentCoverage:fresh.assessmentCoverage} : {}), ...(fresh.boardSupport ? {boardSupport:fresh.boardSupport} : {}) } };
+      }
+      else {
+        if (fresh.isPaused) throw Error('Resume the board before choosing a move.');
+        if (kind === 'resolve' && engine.validateBoard(gradingBoard).length) throw Error('The answer key for this live board is stored on the device that launched it. Return to that device or restart the board.');
+        if (kind === 'resolve' && receivedBoardResponses(fresh, latest.roster, privateBoard.actions).length) throw Error(tr(t, 'received_before_resolve', 'New responses have arrived. Confirm received responses before resolving this activity.'));
+        if (kind === 'resolve' && fresh.privateAnswers === true && Object.values(engine.stepOf(freshRun).answers || {}).some(answer => answer?.received && typeof answer.value !== 'string')) throw Error(tr(t, 'private_answers_loading', 'Some responses are still loading. Wait a moment, then resolve again.'));
+        if (kind === 'resolve') resolving = { targetId: engine.stepOf(freshRun).targetId, answers: Object.fromEntries(Object.entries(engine.stepOf(freshRun).answers || {}).filter(([uid]) => Object.prototype.hasOwnProperty.call(latest.roster || {}, uid)).map(([uid, answer]) => [uid, answer?.value])) };
+        const changes = kind === 'resolve' ? engine.resolve(gradingBoard, freshRun, latest.roster, { dice }) : kind === 'retry' ? engine.retry(gradingBoard,freshRun) : kind === 'next' ? engine.compactAdvance(gradingBoard, freshRun) : kind.fieldChoice ? engine.chooseFieldOpportunity(gradingBoard,freshRun,kind.fieldChoice) : engine.begin(gradingBoard, freshRun, kind.move,kind.funding,kind.route);
+        patch = runPatch(fresh, changes);
+        if (kind === 'resolve' && fresh.board?.answersStripped && !gradingBoard?.answersStripped) {
+          const resolvedRun = engine.merge(freshRun, changes);
+          const nextProgress = engine.derive(gradingBoard, resolvedRun);
+          const stepResult = changes['steps.t' + freshRun.turn + '.result'];
+          const toReveal = (nextProgress.complete || engine.turnLimit(gradingBoard, resolvedRun).reached)
+            ? 'all'
+            : (stepResult?.success ? [engine.stepOf(freshRun).targetId] : []);
+          if (toReveal === 'all' || toReveal.length > 0) {
+            patch['escapeRoomState.board'] = engine.revealBoardLocations(fresh.board, gradingBoard, toReveal);
+          }
+        }
+        if (kind === 'next' && fresh.boardRoles?.enabled) patch['escapeRoomState.boardRoles'] = rolesConfig(true,latest.roster || {});
+      }
+      checkSize(applyDocument(latest, patch)); return patch; });
+      if (resolving) recordResponses(deviceStorage(), { appId, owner: user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, attemptId: state.attemptId }, resolving.targetId, resolving.answers);
+      if (restartedAttempt) {
+        _saveTeacherBoard(appId, activeSessionCode, restartedAttempt.attemptId, restartedAttempt.board);
+        if (privateTransport(ref) && typeof fb.setDoc === 'function') {
+          try { await fb.setDoc(fb.doc(fb.db || window.__alloShared?.db, ...hostPath(appId, activeSessionCode, restartedAttempt.attemptId)), { attemptId: restartedAttempt.attemptId, ready: true, board: restartedAttempt.board }, { merge: true }); } catch (_) {}
+        }
+      }
+      if (kind === 'end' || kind === 'restart') _clearTeacherBoard(appId, activeSessionCode, state.attemptId);
+      if ((kind === 'end' || kind === 'restart') && state.privateAnswers === true && privateTransport(ref)) clearPrivateAnswers(fb, appId, activeSessionCode, state.attemptId);
+      if (mounted.current && current.current.scope===scope && current.current.state?.attemptId === state.attemptId) setConfirm('');
     } catch (error) { if (mounted.current && current.current.scope===scope && current.current.state?.attemptId === state.attemptId) setError(errorText(t, error)); } finally { runtime.locks.delete(scope); runtime.emit(); }
   };
   if (state?.mode !== 'lesson-board' || !state.isActive) return null;
-  if (engine.validateBoard(state.board).length) return <p role="alert">{tr(t, 'invalid', 'This board could not be opened. Ask the teacher to regenerate it.')}</p>;
-  return <section className="lb lb-panel" data-theme={state.board.theme} aria-label={tr(t, 'teacher_controls', 'Lesson board teacher controls')}><Styles/><BoardTeacherConnection key={'connection:' + scope} busy={busy} t={t}/><LessonBoardHost sessionData={sessionData} appId={appId} activeSessionCode={activeSessionCode}/><div className="lb-row"><button type="button" disabled={busy || !!confirm} onClick={() => commit('pause')}>{state.isPaused ? tr(t, 'resume', 'Resume board') : tr(t, 'pause', 'Pause board')}</button><button type="button" disabled={busy || !!confirm} onClick={() => setConfirm('restart')}>{tr(t, 'restart', 'Restart shared board')}</button><button type="button" disabled={busy || !!confirm} onClick={() => setConfirm('end')}>{tr(t, 'end', 'End board')}</button></div><p className="lb-muted">{tr(t, 'host_required', 'Keep the teacher session open and connected during live play. The teacher chooses moves and resolves activities after learners respond.')}</p>{(error || hostError) && <p role="alert" className="lb-notice">{error || errorText(t, hostError)}</p>}{confirm && <Confirmation busy={busy} t={t} title={confirm === 'restart' ? tr(t, 'restart_title', 'Restart this board?') : tr(t, 'end_title', 'End the shared board?')} message={confirm === 'restart' ? tr(t, 'restart_live_notice_saves', 'Everyone starts again with no explored locations, constructed projects, or responses. The class results so far are saved on this device first. The generated board stays the same.') : tr(t, 'end_notice_saves', 'This closes the board for everyone. The class results are saved on this device first.')} confirm={confirm === 'restart' ? tr(t, 'restart_everyone', 'Restart for everyone') : tr(t, 'end_everyone', 'End for everyone')} onCancel={() => setConfirm('')} onConfirm={() => commit(confirm)}/>}<BoardView support={state.boardSupport} key={scope} board={state.board} run={state.privateAnswers === true ? withPrivateAnswers(run, privateBoard.host) : run} role="teacher" roster={sessionData.roster || {}} workspaceKey={'allo-board-teacher-workspace:' + scope + ':' + (user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId || '')} pendingResponses={receivedBoardResponses(state, sessionData.roster, privateBoard.actions)} onCheckResponses={() => { runtime.checks.set(scope, (runtime.checks.get(scope) || 0) + 1); runtime.emit(); }} classRoles={state.boardRoles} onToggleRoles={()=>commit('roles')} reportContext={{appId, owner:user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, mode:'teacher', attemptId:state.attemptId, sessionCode:activeSessionCode, coverage:state.assessmentCoverage}} onReveal={id => recordReveal(deviceStorage(), { appId, owner: user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, attemptId: state.attemptId }, id, '*')} busy={busy || !!confirm} paused={state.isPaused} onMove={(id,funding,route) => commit({ move: id, funding, route })} onResolve={() => commit('resolve')} onRetry={()=>commit('retry')} onFieldChoice={fieldChoice=>commit({fieldChoice})} onAdvance={() => commit('next')} t={t}/></section>;
+  if (engine.validatePublicBoard(state.board).length) return <p role="alert">{tr(t, 'invalid', 'This board could not be opened. Ask the teacher to regenerate it.')}</p>;
+  return <section className="lb lb-panel" data-theme={state.board.theme} aria-label={tr(t, 'teacher_controls', 'Lesson board teacher controls')}><Styles/><BoardTeacherConnection key={'connection:' + scope} busy={busy} t={t}/><LessonBoardHost sessionData={sessionData} appId={appId} activeSessionCode={activeSessionCode}/><div className="lb-row"><button type="button" disabled={busy || !!confirm} onClick={() => commit('pause')}>{state.isPaused ? tr(t, 'resume', 'Resume board') : tr(t, 'pause', 'Pause board')}</button><button type="button" disabled={busy || !!confirm} onClick={() => setConfirm('restart')}>{tr(t, 'restart', 'Restart shared board')}</button><button type="button" disabled={busy || !!confirm} onClick={() => setConfirm('end')}>{tr(t, 'end', 'End board')}</button></div><p className="lb-muted">{tr(t, 'host_required', 'Keep the teacher session open and connected during live play. The teacher chooses moves and resolves activities after learners respond.')}</p>{(error || hostError) && <p role="alert" className="lb-notice">{error || errorText(t, hostError)}</p>}{confirm && <Confirmation busy={busy} t={t} title={confirm === 'restart' ? tr(t, 'restart_title', 'Restart this board?') : tr(t, 'end_title', 'End the shared board?')} message={confirm === 'restart' ? tr(t, 'restart_live_notice_saves', 'Everyone starts again with no explored locations, constructed projects, or responses. The class results so far are saved on this device first. The generated board stays the same.') : tr(t, 'end_notice_saves', 'This closes the board for everyone. The class results are saved on this device first.')} confirm={confirm === 'restart' ? tr(t, 'restart_everyone', 'Restart for everyone') : tr(t, 'end_everyone', 'End for everyone')} onCancel={() => setConfirm('')} onConfirm={() => commit(confirm)}/>}<BoardView support={state.boardSupport} key={scope} board={authBoard || state.board} run={state.privateAnswers === true ? withPrivateAnswers(run, privateBoard.host) : run} role="teacher" roster={sessionData.roster || {}} workspaceKey={'allo-board-teacher-workspace:' + scope + ':' + (user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId || '')} pendingResponses={receivedBoardResponses(state, sessionData.roster, privateBoard.actions)} onCheckResponses={() => { runtime.checks.set(scope, (runtime.checks.get(scope) || 0) + 1); runtime.emit(); }} classRoles={state.boardRoles} onToggleRoles={()=>commit('roles')} reportContext={{appId, owner:user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, mode:'teacher', attemptId:state.attemptId, sessionCode:activeSessionCode, coverage:state.assessmentCoverage}} onReveal={id => recordReveal(deviceStorage(), { appId, owner: user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, attemptId: state.attemptId }, id, '*')} busy={busy || !!confirm} paused={state.isPaused} onMove={(id,funding,route) => commit({ move: id, funding, route })} onResolve={() => commit('resolve')} onRetry={()=>commit('retry')} onFieldChoice={fieldChoice=>commit({fieldChoice})} onAdvance={() => commit('next')} t={t}/></section>;
 }
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.LessonBoardModule = true;

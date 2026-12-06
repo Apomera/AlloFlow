@@ -132,6 +132,7 @@ window.SelHub = window.SelHub || {
   function ccDownloadSafetyPlanText(steps, planMap, announceFn) {
     try {
       var lines = [
+        'CONFIDENTIAL — Personal Safety Plan (keep private; delete from shared devices after printing)',
         __alloT('sel.crisiscompanion.ui.my_safety_plan_stanley_brown', 'My safety plan (Stanley-Brown)'),
         ''
       ];
@@ -142,22 +143,28 @@ window.SelHub = window.SelHub || {
         lines.push(val ? val : '-');
         lines.push('');
       });
+      lines.push('Immediate Crisis Help (24/7):');
+      lines.push('- Call or text 988 (Suicide & Crisis Lifeline)');
+      lines.push('- Text HOME to 741741 (Crisis Text Line)');
+      lines.push('- Call 911 or tell a trusted adult right away in immediate danger');
       var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'my-safety-plan.txt';
+      a.download = 'CONFIDENTIAL-my-safety-plan.txt';
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+      setTimeout(function () {
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 1500);
       if (typeof announceFn === 'function') {
         announceFn(__alloT('sel.crisiscompanion.ui.safety_plan_downloaded', 'Safety plan text copy downloaded.'));
       }
       return true;
     } catch (e) {
       if (typeof announceFn === 'function') {
-        announceFn(__alloT('sel.crisiscompanion.ui.print_could_not_be_opened', 'Print could not be opened.'));
+        announceFn(__alloT('sel.crisiscompanion.ui.safety_plan_download_failed', 'Safety plan download failed. Please copy your text or try again.'));
       }
       return false;
     }
@@ -892,19 +899,30 @@ window.SelHub = window.SelHub || {
     }
     function printPlan() {
       try {
-        var win = window.open('', '_blank', 'width=720,height=900');
-        if (!win) { announce(__alloT('sel.crisiscompanion.ui.could_not_open_print_window_your', 'Could not open print window — your browser may have blocked it.')); return; }
-        try { win.opener = null; } catch (_) {}
-        var safeText = function(t) { return String(t || '').replace(/[<>&]/g, function(c) { return { '<':'&lt;', '>':'&gt;', '&':'&amp;' }[c]; }); };
-        var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>' + safeText(__alloT('sel.crisiscompanion.print.title', 'My Safety Plan')) + '</title>' +
-          '<style>body{font-family:Georgia,serif;max-width:720px;margin:24px auto;padding:0 20px;color:#1e293b;line-height:1.6}' +
-          'h1{color:#0d9488;border-bottom:2px solid #0d9488;padding-bottom:6px}' +
+        var safeText = function(t) {
+          return String(t == null ? '' : t).replace(/[&<>"']/g, function(c) {
+            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+          });
+        };
+        var docLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+        var docDir = ((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(docLang)) ? 'rtl' : 'ltr';
+        var html = '<!doctype html><html lang="' + safeText(docLang) + '" dir="' + docDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' +
+          '<meta name="referrer" content="no-referrer">' +
+          '<title>' + safeText(__alloT('sel.crisiscompanion.print.title', 'My Safety Plan')) + '</title>' +
+          '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:16mm}' +
+          'html,body{font-family:Georgia,serif;background:#fff;color:#1e293b;line-height:1.6;margin:0;padding:0}' +
+          'main{max-width:720px;margin:24px auto;padding:0 20px}' +
+          '.conf{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-family:system-ui,sans-serif;font-size:12px;font-weight:700;padding:8px 12px;border-radius:6px;margin-bottom:14px}' +
+          'h1{color:#0d9488;border-bottom:2px solid #0d9488;padding-bottom:6px;margin-top:0}' +
           'h2{color:#115e59;font-size:15px;margin-top:24px}' +
           '.subhint{font-style:italic;color:#475569;font-size:13px;margin:0 0 8px}' +
-          '.entry{background:#f8fafc;border-left:3px solid #0d9488;padding:10px 12px;border-radius:4px;white-space:pre-wrap;font-size:14px}' +
-          '.meta{font-size:11px;color:#64748b;margin-top:4px}' +
+          '.entry{background:#f8fafc;border-inline-start:3px solid #0d9488;padding:10px 12px;border-radius:4px;white-space:pre-wrap;font-size:14px}' +
+          '.meta{font-size:11px;color:#475569;margin-top:16px}' +
           '.crisis{background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;padding:14px;margin-top:24px}' +
-          '.crisis strong{color:#991b1b}</style></head><body>' +
+          '.crisis strong{color:#991b1b}' +
+          '@media print{html,body{background:#fff !important;color:#111 !important}main{margin:0;padding:0;max-width:none}}</style></head><body><main>' +
+          '<div class="conf">CONFIDENTIAL — Personal Safety Plan. Keep private and share only with people you trust.</div>' +
           '<h1>' + safeText(__alloT('sel.crisiscompanion.print.title', 'My Safety Plan')) + '</h1>' +
           '<p style="font-size:13px;color:#334155">' + safeText(__alloT('sel.crisiscompanion.print.intro', 'Built using the Stanley-Brown Safety Planning Intervention. Most useful when reviewed with a counselor or therapist.')) + '</p>';
         STEPS.forEach(function(s) {
@@ -914,18 +932,29 @@ window.SelHub = window.SelHub || {
           if (content && content.trim()) {
             html += '<div class="entry">' + safeText(content) + '</div>';
           } else {
-            html += '<div class="entry" style="color:#94a3b8;font-style:italic">' + safeText(__alloT('sel.crisiscompanion.print.empty', '(not yet filled in)')) + '</div>';
+            html += '<div class="entry" style="color:#64748b;font-style:italic">' + safeText(__alloT('sel.crisiscompanion.print.empty', '(not yet filled in)')) + '</div>';
           }
         });
         html += '<div class="crisis"><strong>' + safeText(__alloT('sel.crisiscompanion.print.crisis_head', 'If you are in crisis right now:')) + '</strong><br>' +
           _selFill(safeText(__alloT('sel.crisiscompanion.print.crisis_body', 'Call or text {call} (24/7). Text {text}. Tell a trusted adult.')), { call: '<strong>988</strong>', text: '<strong>HOME to 741741</strong>' }) + '</div>';
         html += '<p class="meta">' + safeText(_selFill(__alloT('sel.crisiscompanion.print.created', 'Created {date}'), { date: new Date().toLocaleDateString() })) + '</p>';
-        html += '<script>window.print();</' + 'script></body></html>';
-        win.document.write(html);
-        win.document.close();
-        announce(__alloT('sel.crisiscompanion.ui.print_preview_opened', 'Print preview opened.'));
+        html += '</main></body></html>';
+        if (window.SelHub && typeof window.SelHub.openSafePrintHtml === 'function') {
+          var res = window.SelHub.openSafePrintHtml(html, 'CONFIDENTIAL-my-safety-plan.html', { features: 'width=720,height=900', autoPrint: true });
+          if (res && res.opened) {
+            announce(__alloT('sel.crisiscompanion.ui.print_preview_opened', 'Print preview opened.'));
+            return;
+          }
+          if (res && res.downloaded) {
+            announce(__alloT('sel.crisiscompanion.ui.print_downloaded_fallback', 'Pop-up blocked — downloaded printable safety plan HTML instead.'));
+            return;
+          }
+        }
+        if (!ccDownloadSafetyPlanText(STEPS, entries, announce)) {
+          announce(__alloT('sel.crisiscompanion.ui.could_not_open_print_window_your', 'Could not open print window — your browser may have blocked it.'));
+        }
       } catch (e) {
-        announce(__alloT('sel.crisiscompanion.ui.print_could_not_be_opened', 'Print could not be opened.'));
+        ccDownloadSafetyPlanText(STEPS, entries, announce);
       }
     }
     var filledCount = STEPS.filter(function(s) { return (entries[s.id] || '').trim().length > 0; }).length;
@@ -2895,15 +2924,28 @@ window.SelHub = window.SelHub || {
 
       var _ccBuildSummary = function() {
         var lines = [
-          'Crisis Companion — Support & Safety Reference',
+          'CONFIDENTIAL — Crisis Companion Support & Safety Reference',
           'Immediate help: Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in immediate danger.',
           'Current section: ' + section
         ];
-        if (d.safetyPlan && typeof d.safetyPlan === 'object') {
-          Object.keys(d.safetyPlan).forEach(function(k) {
-            var v = d.safetyPlan[k];
-            if (typeof v === 'string' && v.trim()) lines.push('- ' + k + ': ' + v.trim());
+        var savedPlan = lsGet(ccKey('crisisCompanion.safetyPlan.v1'), null) || d.safetyPlan || {};
+        var stepLabels = {
+          warningSigns: '1. Warning signs',
+          internal: '2. Internal coping',
+          distract: '3. People + places that distract',
+          helpers: '4. People to ask for help',
+          professionals: '5. Professionals + crisis lines',
+          environment: '6. Making environment safer'
+        };
+        if (savedPlan && typeof savedPlan === 'object') {
+          Object.keys(savedPlan).forEach(function(k) {
+            var v = savedPlan[k];
+            if (typeof v === 'string' && v.trim()) lines.push('- ' + (stepLabels[k] || k) + ': ' + v.trim());
           });
+        }
+        var savedKit = lsGet(ccKey('crisisCompanion.toolkit.v1'), null) || d.toolkitSaved || [];
+        if (Array.isArray(savedKit) && savedKit.length) {
+          lines.push('Saved coping strategies (' + savedKit.length + '): ' + savedKit.join(', '));
         }
         return lines.join('\n');
       };

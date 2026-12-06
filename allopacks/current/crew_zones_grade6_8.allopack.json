@@ -55,7 +55,19 @@
       "canonicalPath": "allopacks/current/crew_zones_grade6_8.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "CASEL Framework: Core Social and Emotional Learning Competencies",
+        "url": "https://casel.org/fundamentals-of-sel/what-is-the-casel-framework/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "EL Education: Crew Structure & Advisory Culture",
+        "url": "https://eleducation.org/what-we-offer/our-approach/crew",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Naming your state and regulating to participate",
   "history": [

@@ -261,6 +261,9 @@ function siWorkEvidence(payload, teacherHistory) {
         proficiencyBand: rub && typeof rub.proficiencyBand === 'string' ? rub.proficiencyBand.slice(0, 40) : null,
         criteria: rub && rub.criteria && typeof rub.criteria === 'object' ? rub.criteria : null,
         evidenceCheck: rub && rub.evidenceCheck && typeof rub.evidenceCheck === 'object' ? rub.evidenceCheck : null,
+        verbatimCopyWarning: Boolean((rub && rub.verbatimCopyWarning) || cfg.verbatimCopyWarning),
+        capsApplied: Array.isArray(rub && rub.capsApplied) ? rub.capsApplied.slice(0, 8) : [],
+        outOfRangeParagraphs: Array.isArray(rub && rub.evidenceCheck && rub.evidenceCheck.outOfRangeParagraphs) ? rub.evidenceCheck.outOfRangeParagraphs.slice(0, 12) : [],
         nextStep: rub && typeof rub.nextStep === 'string' ? rub.nextStep.slice(0, 400) : '',
         questionCraft: qc ? {
           good: Math.max(0, Math.min(999, Math.round(Number(qc.good) || 0))),
@@ -275,12 +278,17 @@ function siWorkEvidence(payload, teacherHistory) {
     })
     .filter(function (entry) { return entry.body.trim(); });
 
+  var storyForgeSubmissions = siStoryForgeSubmissionItems(p);
+  var socraticCheckins = siSocraticCheckinItems(p);
+
   var evidence = {
     activities: activities,
     interviews: interviews,
     roleSwaps: roleSwaps,
     stories: siStudentStoryItems(p),
     reflections: siAdventureReflectionItems(p),
+    storyForgeSubmissions: storyForgeSubmissions,
+    socraticCheckins: socraticCheckins,
     games: games,
     totalXP: num(stats.totalXP),
     quizzesTaken: num(stats.quizzesTaken),
@@ -293,6 +301,8 @@ function siWorkEvidence(payload, teacherHistory) {
   };
   evidence.isEmpty = activities.length === 0 && games.length === 0
     && evidence.annotations.length === 0
+    && storyForgeSubmissions.length === 0
+    && socraticCheckins.length === 0
     && evidence.totalXP === null && evidence.quizzesTaken === null
     && evidence.notebookEntries === null;
   return evidence;
@@ -669,12 +679,16 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
   registerQuizzes(history);
   if (useStudentCopy) registerQuizzes(p.content);
   settleTypeNamedDefaults();
-  var SI_SHORT_TYPE_IDS = { ac: 'anchor-chart', sf: 'sentence-frames', nt: 'note-taking', quiz: 'quiz', math: 'math' };
+  var SI_SHORT_TYPE_IDS = { ac: 'anchor-chart', sf: 'sentence-frames', nt: 'note-taking', gn: 'guided-notes', quiz: 'quiz', math: 'math' };
   function findTypedResource(resId, expectedType) {
+    var types = Array.isArray(expectedType) ? expectedType : [expectedType];
     var direct = resourceMap[resId];
-    if (direct && direct.type === expectedType) return direct;
-    if (resId === expectedType || SI_SHORT_TYPE_IDS[resId] === expectedType) {
-      return defaultTypeMap[expectedType] || null;
+    if (direct && types.indexOf(direct.type) >= 0) return direct;
+    for (var ti = 0; ti < types.length; ti++) {
+      var et = types[ti];
+      if (resId === et || SI_SHORT_TYPE_IDS[resId] === et) {
+        if (defaultTypeMap[et]) return defaultTypeMap[et];
+      }
     }
     return null;
   }
@@ -864,14 +878,20 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         text = text.replace(/\[\[CHART:\s*\{[\s\S]*?\}\s*\]\]/gi, '');
         text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');
         text = text.replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '$1').replace(/\*(\S(?:.*?\S)?)\*/g, '$1');
+        var _cjkThaiRe = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0e00-\u0e7f]/;
         var termMap = Object.create(null);
         glossaryList.forEach(function (gEntry) {
-          if (!gEntry || gEntry.isSelected === false) return;
+          if (!gEntry || gEntry.isSelected === false || gEntry.selected === false) return;
           if (gEntry.term) termMap[String(gEntry.term).toLowerCase()] = gEntry;
           if (simpLang && simpLang !== 'English' && gEntry.translations && gEntry.translations[simpLang]) {
-            var trStr = String(gEntry.translations[simpLang]);
-            var possible = (trStr.indexOf(':') >= 0 ? trStr.split(':')[0] : trStr).trim();
-            if (possible.length > 1) termMap[possible.toLowerCase()] = gEntry;
+            var rawTr = gEntry.translations[simpLang];
+            var trStr = (rawTr && typeof rawTr === 'object')
+              ? String(rawTr.term || rawTr.word || rawTr.text || rawTr.value || '')
+              : String(rawTr);
+            var possible = trStr.split(/[:\uFF1A]/)[0].trim();
+            if (possible.length > 1 || (possible.length === 1 && _cjkThaiRe.test(possible))) {
+              termMap[possible.toLowerCase()] = gEntry;
+            }
           }
         });
         var sortedTerms = Object.keys(termMap).sort(function (a, b) { return b.length - a.length; });
@@ -1131,10 +1151,10 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
     // 4b. Guided-notes blank: <resId>:note:blank:<i>
     var gnBlankMatch = bare.match(/^(.+):note:blank:(\d+)$/);
     if (gnBlankMatch) {
-      var gnItem = findTypedResource(gnBlankMatch[1], 'note-taking');
+      var gnItem = findTypedResource(gnBlankMatch[1], ['note-taking', 'guided-notes']);
       var gnBlanks = gnItem && gnItem.data && Array.isArray(gnItem.data.blanks) ? gnItem.data.blanks : null;
       var gnBlank = gnBlanks ? gnBlanks[Number(gnBlankMatch[2])] : null;
-      var gnExpected = gnBlank ? String(gnBlank.answer || gnBlank.expected || '').trim() : '';
+      var gnExpected = gnBlank ? String(gnBlank.answer || gnBlank.expectedAnswer || gnBlank.expected || '').trim() : '';
       if (!gnExpected) return;
       var gnOk = normFillText(raw, false) === normFillText(gnExpected, false);
       out[key] = {
@@ -1143,6 +1163,30 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         feedback: gnOk
           ? (_alloS2T("submission_inbox.ui.auto_scored_against_guided_notes_key", "Auto-scored against guided-notes key (") + gnExpected + ').')
           : ((_alloS2T("submission_inbox.ui.auto_scored_against_guided_notes_key_2", "Auto-scored against guided-notes key (expected") + " ") + gnExpected + ').'),
+        origin: 'answer-key'
+      };
+      return;
+    }
+
+    // 4d. Visual Plan diagram label challenge: <resId>:vp-label:<panelIdx>:<labelIdx>
+    var vpLabelMatch = bare.match(/^(.+):vp-label:(\d+):(\d+)$/);
+    if (vpLabelMatch) {
+      var vpItem = findTypedResource(vpLabelMatch[1], 'image');
+      var vpPanels = vpItem && vpItem.data && vpItem.data.visualPlan && Array.isArray(vpItem.data.visualPlan.panels)
+        ? vpItem.data.visualPlan.panels
+        : (vpItem && vpItem.data && Array.isArray(vpItem.data.panels) ? vpItem.data.panels : []);
+      var vpPanel = vpPanels[Number(vpLabelMatch[2])];
+      var vpLabels = vpPanel && Array.isArray(vpPanel.labels) ? vpPanel.labels : [];
+      var vpTarget = vpLabels[Number(vpLabelMatch[3])];
+      var vpExpected = vpTarget && typeof vpTarget === 'object' ? String(vpTarget.text || vpTarget.label || vpTarget.name || '').trim() : String(vpTarget || '').trim();
+      if (!vpExpected) return;
+      var vpOk = normFillText(raw, false) === normFillText(vpExpected, false);
+      out[key] = {
+        score: vpOk ? 100 : 0,
+        status: vpOk ? 'correct' : 'incorrect',
+        feedback: vpOk
+          ? ('Auto-scored against diagram label key (' + vpExpected + ').')
+          : ('Auto-scored against diagram label key (expected ' + vpExpected + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1222,6 +1266,26 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
           : (q.evidenceIndex != null ? q.evidenceIndex
           : (q.correctEvidence != null ? q.correctEvidence : q.expectedEvidence)));
       var aeIdx = resolveListAnswerIdx(aeOpts, aeTarget);
+      if (part === 'evidence') {
+        // State EBSR rule (SBAC/PARCC/MCAS): Part B evidence earns credit only when Part A answer is correct.
+        var ansOpts = Array.isArray(q.answerOptions) ? q.answerOptions : [];
+        var ansTarget = q.correctAnswerIndex != null ? q.correctAnswerIndex
+          : (q.answerIndex != null ? q.answerIndex
+          : (q.correctAnswer != null ? q.correctAnswer : q.expectedAnswer));
+        var ansKeyIdx = resolveListAnswerIdx(ansOpts, ansTarget);
+        var pairedAnsKey = key.replace(/:evidence$/, ':answer');
+        var pairedAnsRaw = Object.prototype.hasOwnProperty.call(responses, pairedAnsKey) ? siResponseText(responses[pairedAnsKey], 400) : '';
+        var pairedAnsGrade = (ansKeyIdx >= 0 && pairedAnsRaw) ? scoreListSelection(pairedAnsRaw, ansOpts, ansKeyIdx, 'answer-evidence answer') : null;
+        if (ansKeyIdx >= 0 && (!pairedAnsGrade || pairedAnsGrade.status !== 'correct')) {
+          out[key] = {
+            score: 0,
+            status: 'incorrect',
+            feedback: _alloS2T("submission_inbox.ui.ebsr_part_a_required", "Auto-scored 0: Part B supporting evidence requires a correct Part A answer for credit."),
+            origin: 'answer-key'
+          };
+          return;
+        }
+      }
       var aeGrade = scoreListSelection(raw, aeOpts, aeIdx, 'answer-evidence ' + part);
       if (aeGrade) out[key] = aeGrade;
       return;
@@ -1705,13 +1769,13 @@ function siBuildStudentFeedbackHtml(row, rowGrades, summary, teacherHistory) {
     : (teacherHistory && Array.isArray(teacherHistory.teacherHistory) ? teacherHistory.teacherHistory : undefined);
   var body = siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, true, resolvedHistory);
   return '<!DOCTYPE html><html lang="' + escHtml(body.lang || 'en') + '"' + (body.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:; media-src data:; base-uri \'none\'; form-action \'none\';">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
     + '<meta name="referrer" content="no-referrer">'
     + '<title>' + escHtml(body.title) + '</title>'
-    + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#0f172a;background:#f8fafc;max-width:820px;margin:0 auto;padding:24px;}@media print{body{background:#fff;padding:12px;}.card{break-inside:avoid;}.no-print{display:none !important;}}</style>'
+    + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#0f172a;background:#f8fafc;max-width:820px;margin:0 auto;padding:24px;}@media print{body{background:#fff;padding:12px;}.card{break-inside:avoid;}.no-print{display:none !important;}}</style>'
     + '</head><body>'
     + '<div class="no-print" style="display:flex;justify-content:flex-end;margin-bottom:12px;">'
-    + '<button type="button" onclick="window.print()" style="padding:6px 14px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Print / Save PDF</button>'
+    + '<span style="font-size:0.84rem;color:#334155;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:6px 12px;font-weight:600;">Print / Save PDF: press Ctrl+P (⌘+P on Mac)</span>'
     + '</div>'
     + body.html + '</body></html>';
 }
@@ -1746,17 +1810,76 @@ function siBuildBatchFeedbackHtml(items, docLabel, teacherHistory) {
   }).join('');
   var title = siResponseText(labelArg || 'Class Feedback Packet', 200) || 'Class Feedback Packet';
   return '<!DOCTYPE html><html lang="' + escHtml(batchLang) + '"' + (batchDir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:; media-src data:; base-uri \'none\'; form-action \'none\';">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
     + '<meta name="referrer" content="no-referrer">'
     + '<title>' + escHtml(title) + '</title>'
-    + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#0f172a;background:#f8fafc;max-width:820px;margin:0 auto;padding:24px;}@media print{body{background:#fff;padding:12px;}.card{break-inside:avoid;}.student-page-break{page-break-after:always;break-after:page;}.student-feedback-sheet{border-bottom:none !important;margin-bottom:0 !important;padding-bottom:0 !important;}.no-print{display:none !important;}}</style>'
+    + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#0f172a;background:#f8fafc;max-width:820px;margin:0 auto;padding:24px;}@media print{body{background:#fff;padding:12px;}.card{break-inside:avoid;}.student-page-break{page-break-after:always;break-after:page;}.student-feedback-sheet{border-bottom:none !important;margin-bottom:0 !important;padding-bottom:0 !important;}.no-print{display:none !important;}}</style>'
     + '</head><body>'
     + '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:10px 14px;margin-bottom:18px;">'
     + '<span style="font-weight:700;color:#312e81;">' + escHtml(title) + ' (' + escHtml(String(safeItems.length)) + ')</span>'
-    + '<button type="button" onclick="window.print()" style="padding:6px 14px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Print / Save PDF</button>'
+    + '<span style="font-size:0.84rem;color:#312e81;font-weight:600;">Print / Save PDF: press Ctrl+P (⌘+P on Mac)</span>'
     + '</div>'
     + '<main>' + (sheets || '<p style="color:#475569;">No graded student feedback sheets yet.</p>') + '</main>'
     + '</body></html>';
+}
+
+function siScoreToStatus(score) {
+  var n = Number(score);
+  if (!Number.isFinite(n)) return 'unclear';
+  return n >= 85 ? 'correct' : (n >= 50 ? 'partially-correct' : 'incorrect');
+}
+
+function siLookupTrustedItemMeta(responseKey, history, fallbackInputText) {
+  var meta = { gradeLevel: '', standards: [], studentCriteria: [], exemplarAnswer: '', sourceExcerpt: '', conventionsPolicy: '' };
+  var list = Array.isArray(history) ? history : [];
+  if (responseKey && list.length) {
+    var bare = String(responseKey).replace(/^allo-response:/, '');
+    var qMatch = bare.match(/^(.+):q(\d+):/);
+    if (qMatch) {
+      var quiz = list.find(function (item) { return item && item.type === 'quiz' && String(item.id) === qMatch[1]; })
+        || (qMatch[1] === 'quiz' ? list.find(function (item) { return item && item.type === 'quiz'; }) : null);
+      if (quiz && quiz.data && typeof quiz.data === 'object') {
+        if (typeof quiz.data.gradeLevel === 'string' && quiz.data.gradeLevel.trim()) meta.gradeLevel = quiz.data.gradeLevel.trim();
+        if (Array.isArray(quiz.data.targetStandards) && quiz.data.targetStandards.length) meta.standards = quiz.data.targetStandards.slice(0, 6);
+        if (quiz.data.scoringPolicy && typeof quiz.data.scoringPolicy.conventionsPolicy === 'string') meta.conventionsPolicy = quiz.data.scoringPolicy.conventionsPolicy;
+        var q = Array.isArray(quiz.data.questions) ? quiz.data.questions[Number(qMatch[2])] : null;
+        if (q && typeof q === 'object') {
+          if (Array.isArray(q.studentCriteria) && q.studentCriteria.length) meta.studentCriteria = q.studentCriteria.slice(0, 12);
+          if (typeof q.exemplarAnswer === 'string' && q.exemplarAnswer.trim()) meta.exemplarAnswer = q.exemplarAnswer.trim().slice(0, 1200);
+          if (typeof q.sourceEvidence === 'string' && q.sourceEvidence.trim()) meta.sourceExcerpt = q.sourceEvidence.trim().slice(0, 4000);
+        }
+      }
+    } else {
+      var resPrefix = siResponseResourcePrefix(responseKey);
+      var matchedRes = list.find(function (item) { return item && String(item.id) === resPrefix; })
+        || list.find(function (item) {
+          return item && (
+            (/:dbq:/.test(bare) && item.type === 'dbq')
+            || (/:math:/.test(bare) && item.type === 'math')
+            || (/:note:/.test(bare) && (item.type === 'note-taking' || item.type === 'guided-notes'))
+            || (/:applied:/.test(bare) && item.type === 'applied-challenge')
+            || (/:(?:memory|card\d+):/.test(bare) && item.type === 'memory-aid')
+          );
+        });
+      if (matchedRes && matchedRes.data && typeof matchedRes.data === 'object') {
+        var md = matchedRes.data;
+        if (typeof md.gradeLevel === 'string' && md.gradeLevel.trim()) meta.gradeLevel = md.gradeLevel.trim();
+        else if (typeof matchedRes.gradeLevel === 'string' && matchedRes.gradeLevel.trim()) meta.gradeLevel = matchedRes.gradeLevel.trim();
+        if (Array.isArray(md.targetStandards) && md.targetStandards.length) meta.standards = md.targetStandards.slice(0, 6);
+        else if (Array.isArray(matchedRes.targetStandards) && matchedRes.targetStandards.length) meta.standards = matchedRes.targetStandards.slice(0, 6);
+        if (typeof md.conventionsPolicy === 'string' && md.conventionsPolicy.trim()) meta.conventionsPolicy = md.conventionsPolicy.trim();
+        else if (md.scoringPolicy && typeof md.scoringPolicy.conventionsPolicy === 'string') meta.conventionsPolicy = md.scoringPolicy.conventionsPolicy;
+        if (md.brief && Array.isArray(md.brief.criteria) && md.brief.criteria.length) meta.studentCriteria = md.brief.criteria.slice(0, 12);
+        else if (Array.isArray(md.rubric) && md.rubric.length) meta.studentCriteria = md.rubric.slice(0, 12);
+      }
+    }
+  }
+  if (!meta.sourceExcerpt) {
+    var analysis = list.slice().reverse().find(function (item) { return item && item.type === 'analysis' && item.data && typeof item.data.originalText === 'string' && item.data.originalText.trim(); });
+    if (analysis) meta.sourceExcerpt = analysis.data.originalText.trim().slice(0, 4000);
+    else if (typeof fallbackInputText === 'string' && fallbackInputText.trim()) meta.sourceExcerpt = fallbackInputText.trim().slice(0, 4000);
+  }
+  return meta;
 }
 
 function siLookupTrustedHistoryPrompt(responseKey, history) {
@@ -1804,6 +1927,13 @@ function siLookupTrustedHistoryPrompt(responseKey, history) {
         var cPrompt = dData.corroborationPrompts[Number(corrobPromptMatch[1])];
         var cPromptTxt = cPrompt && typeof cPrompt === 'object' ? (cPrompt.prompt || cPrompt.question || cPrompt.text || '') : (cPrompt || '');
         if (cPromptTxt) return 'DBQ corroboration prompt: ' + siResponseText(cPromptTxt, 600);
+      }
+      var corrobMatMatch = dbqSub.match(/^corrob-matrix:(\d+):(claim|agree|disagree)$/);
+      if (corrobMatMatch && Array.isArray(dData.documents)) {
+        var cmDoc = dData.documents[Number(corrobMatMatch[1])];
+        var cmDocTitle = cmDoc ? (cmDoc.title || ('Document ' + (cmDoc.id || (Number(corrobMatMatch[1]) + 1)))) : ('Document ' + (Number(corrobMatMatch[1]) + 1));
+        var cmColLbl = corrobMatMatch[2] === 'claim' ? 'Main Claim' : (corrobMatMatch[2] === 'agree' ? 'Agrees With' : 'Disagrees With');
+        return 'DBQ corroboration matrix (' + cmColLbl + ') for ' + siResponseText(cmDocTitle, 300);
       }
       var happMatch = dbqSub.match(/^(\d+):happ:([A-Za-z]+)$/);
       if (happMatch && Array.isArray(dData.documents)) {
@@ -1870,12 +2000,27 @@ function siLookupTrustedHistoryPrompt(responseKey, history) {
   }
   var ntMatch = bare.match(/^(.+):note:(.+)$/);
   if (ntMatch) {
-    var ntRes = history.find(function (item) { return item && item.type === 'note-taking' && String(item.id) === ntMatch[1]; })
-      || (ntMatch[1] === 'note-taking' ? history.find(function (item) { return item && item.type === 'note-taking'; }) : null);
+    var ntRes = history.find(function (item) { return item && (item.type === 'note-taking' || item.type === 'guided-notes') && String(item.id) === ntMatch[1]; })
+      || ((ntMatch[1] === 'note-taking' || ntMatch[1] === 'guided-notes' || ntMatch[1] === 'nt' || ntMatch[1] === 'gn') ? history.find(function (item) { return item && (item.type === 'note-taking' || item.type === 'guided-notes'); }) : null);
     var ntData = ntRes && ntRes.data && typeof ntRes.data === 'object' ? ntRes.data : null;
     var ntKey = ntMatch[2].replace(/:free-response$/, '');
     if (ntData) {
       if (ntKey === 'summary') return 'Note-taking summary prompt';
+      if (ntKey === 'connections') return 'Note-taking connections & memory hooks prompt';
+      if (ntKey === 'own-notes') return 'Note-taking own notes prompt';
+      var ntLabMatch = ntKey.match(/^lab:([a-z0-9-]+)$/);
+      if (ntLabMatch) return 'Lab report prompt (' + siResponseText(ntLabMatch[1].replace(/-/g, ' '), 80) + ')';
+      var ntReadMatch = ntKey.match(/^reading:(favorite-?line|thinkings?|connection|question)$/);
+      if (ntReadMatch) {
+        var rLblMap = { 'favorite-line': 'Favorite Line or Passage', favoriteline: 'Favorite Line or Passage', thinking: 'What This Made Me Think About', thinkings: 'What This Made Me Think About', connection: 'Connection', question: 'One Question I Have' };
+        return 'Reading response prompt: ' + (rLblMap[ntReadMatch[1]] || ntReadMatch[1]);
+      }
+      var ntOutlineMatch = ntKey.match(/^outline:(\d+)$/);
+      if (ntOutlineMatch && Array.isArray(ntData.sections)) {
+        var os = ntData.sections[Number(ntOutlineMatch[1])];
+        var osTitle = os && typeof os === 'object' ? (os.heading || os.title || os.label || '') : (os || '');
+        if (osTitle) return 'Outline notes prompt: ' + siResponseText(osTitle, 400);
+      }
       var ntBlankMatch = ntKey.match(/^blank:(\d+)$/);
       if (ntBlankMatch && Array.isArray(ntData.blanks)) {
         var nb = ntData.blanks[Number(ntBlankMatch[1])];
@@ -1931,7 +2076,7 @@ function siLookupTrustedHistoryPrompt(responseKey, history) {
       }
     }
   }
-  var outMatch = bare.match(/^(.+):(kwl|outline):(\d+)(?::free-response)?$/);
+  var outMatch = bare.match(/^(.+):(kwl|outline|frayer|story|cer|stw):(\d+)(?::free-response)?$/);
   if (outMatch) {
     var outRes = history.find(function (item) { return item && item.type === 'outline' && String(item.id) === outMatch[1]; })
       || (outMatch[1] === 'outline' ? history.find(function (item) { return item && item.type === 'outline'; }) : null);
@@ -1943,6 +2088,34 @@ function siLookupTrustedHistoryPrompt(responseKey, history) {
         : ([ob.label || ob.title || '', ob.scaffoldPrompt || ob.prompt || ''].filter(Boolean).join(' — '));
       if (oTxt) return 'Organizer prompt: ' + siResponseText(oTxt, 500);
     }
+  }
+  var discMatch = bare.match(/^(.+):disc:(\d+):(\d+):(\d+)$/);
+  if (discMatch) {
+    var bsRes = history.find(function (item) { return item && item.type === 'brainstorm' && String(item.id) === discMatch[1]; })
+      || (discMatch[1] === 'brainstorm' ? history.find(function (item) { return item && item.type === 'brainstorm'; }) : null);
+    var bsList = bsRes && Array.isArray(bsRes.data) ? bsRes.data : [];
+    var bsKit = bsList[Number(discMatch[2])];
+    var bsSet = bsKit && Array.isArray(bsKit.questionSets) ? bsKit.questionSets[Number(discMatch[3])] : null;
+    var bsQ = bsSet && Array.isArray(bsSet.questions) ? bsSet.questions[Number(discMatch[4])] : null;
+    if (bsQ) return 'Discussion prompt: ' + siResponseText(bsQ, 600);
+  }
+  var jigMatch = bare.match(/^(.+):jigsaw:(\d+):(\d+)$/);
+  if (jigMatch) {
+    var jRes = history.find(function (item) { return item && item.type === 'brainstorm' && String(item.id) === jigMatch[1]; })
+      || (jigMatch[1] === 'brainstorm' ? history.find(function (item) { return item && item.type === 'brainstorm'; }) : null);
+    var jList = jRes && Array.isArray(jRes.data) ? jRes.data : [];
+    var jKit = jList[Number(jigMatch[2])];
+    var jCheck = jKit && Array.isArray(jKit.accountabilityCheck) ? jKit.accountabilityCheck[Number(jigMatch[3])] : null;
+    var jQ = jCheck && typeof jCheck === 'object' ? (jCheck.q || jCheck.question || '') : (jCheck || '');
+    if (jQ) return 'Jigsaw accountability prompt: ' + siResponseText(jQ, 600);
+  }
+  var vpPromptMatch = bare.match(/^(.+):vp-label:(\d+):(\d+)$/);
+  if (vpPromptMatch) {
+    var vpRes = history.find(function (item) { return item && item.type === 'image' && String(item.id) === vpPromptMatch[1]; })
+      || (vpPromptMatch[1] === 'image' ? history.find(function (item) { return item && item.type === 'image'; }) : null);
+    var vpP = vpRes && vpRes.data && vpRes.data.visualPlan && Array.isArray(vpRes.data.visualPlan.panels) ? vpRes.data.visualPlan.panels[Number(vpPromptMatch[2])] : null;
+    var vpCap = (vpP && (vpP.caption || vpP.title)) || (vpRes && vpRes.title) || 'Diagram';
+    return 'Diagram label #' + (Number(vpPromptMatch[3]) + 1) + ' (' + siResponseText(vpCap, 240) + ')';
   }
   var acMatch = bare.match(/^(.+):ac:([^:]+):(\d+)(?::free-response)?$/);
   if (acMatch) {
@@ -2137,7 +2310,7 @@ function siResponseResourcePrefix(key) {
   if (!bare) return '';
   var gw = bare.match(/^(glossary-worksheet:[^:]+):/);
   if (gw && gw[1]) return gw[1];
-  var m = bare.match(/^(.+?):(?:q\d+:|dbq:|math:\d+:|timeline(?:-date)?:|note:|(?:\d+|paragraph-\d+):sentence-frame$|(?:kwl|outline):|ac:|cloze:|reflection:|venn:|concept-sort:|card\d+:|applied:|directions:|match:|matching:|order:|ordering:)/);
+  var m = bare.match(/^(.+?):(?:q\d+:|dbq:|math:\d+:|timeline(?:-date)?:|note:|(?:\d+|paragraph-\d+):sentence-frame$|(?:kwl|outline|frayer|story|cer|stw):|disc:|jigsaw:|vp-label:|memory:|ac:|cloze:|reflection:|venn:|concept-sort:|card\d+:|applied:|directions:|match:|matching:|order:|ordering:)/);
   if (m && m[1]) return m[1];
   var colon = bare.indexOf(':');
   return colon > 0 ? bare.slice(0, colon) : bare;
@@ -2254,11 +2427,85 @@ function siRoleSwapItems(payload, teacherHistory) {
   return out;
 }
 
-// Saved gradebook responses gain the readable text of each SCORED Role Swap so
-// the CSV StudentResponse column is not blank; untouched otherwise.
+function siPersonaReflectionItems(payload, teacherHistory) {
+  var p = (payload && typeof payload === 'object') ? payload : {};
+  var roleSwapIndexes = siRoleSwapItems(p, teacherHistory).map(function (model) { return model.contentIndex; });
+  return (Array.isArray(p.content) ? p.content : [])
+    .filter(function (item, index) { return item && item.type === 'persona-reflection' && roleSwapIndexes.indexOf(index) < 0; })
+    .slice(0, 10)
+    .map(function (item, itemIdx) {
+      var d = item.data;
+      var body = typeof d === 'string' ? d : (d && typeof d === 'object' ? [d.overview].concat((Array.isArray(d.keyInsights) ? d.keyInsights : []).map(function (k) { return k && (k.insight || k); })).filter(function (s) { return typeof s === 'string' && s; }).join('\n\n') : '');
+      var cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
+      var rawKeyId = siResponseText(cfg.submissionFingerprint || item.id || ('item-' + itemIdx), 180);
+      var text = (typeof cfg.reflectionText === 'string' && cfg.reflectionText.trim()) ? cfg.reflectionText.slice(0, 4000) : String(body || '').slice(0, 4000);
+      return {
+        key: 'persona-reflection:' + rawKeyId,
+        title: String(item.title || 'Persona Reflection').slice(0, 120),
+        text: text
+      };
+    })
+    .filter(function (entry) { return entry.text.trim(); });
+}
+
+function siStoryForgeSubmissionItems(payload) {
+  var p = (payload && typeof payload === 'object') ? payload : {};
+  return (Array.isArray(p.content) ? p.content : [])
+    .filter(function (item) { return item && item.type === 'storyforge-submission' && item.data && typeof item.data === 'object'; })
+    .slice(0, 10)
+    .map(function (item, idx) {
+      var d = item.data;
+      var rawId = siResponseText(item.id || ('sf-' + idx), 120);
+      var paras = Array.isArray(d.paragraphs) ? d.paragraphs.map(function (pr) { return typeof pr === 'string' ? pr : (pr && pr.text) || ''; }).filter(Boolean) : [];
+      var text = paras.join('\n\n') || String(d.text || d.draft || '');
+      var gr = (d.gradingResult && typeof d.gradingResult === 'object') ? d.gradingResult : null;
+      var an = (d.analytics && typeof d.analytics === 'object') ? d.analytics : {};
+      return {
+        key: 'storyforge:' + rawId,
+        title: String(d.storyTitle || item.title || 'Story Forge Draft').slice(0, 120),
+        text: text.slice(0, 6000),
+        wordCount: Number.isFinite(Number(an.totalWords)) ? Math.round(Number(an.totalWords)) : (text.trim() ? text.trim().split(/\s+/).length : 0),
+        totalScore: gr && typeof gr.totalScore === 'string' ? gr.totalScore.slice(0, 32) : '',
+        verbatimCopyWarning: Boolean(gr && gr.verbatimCopyWarning),
+        capsApplied: Array.isArray(gr && gr.capsApplied) ? gr.capsApplied.slice(0, 8) : []
+      };
+    })
+    .filter(function (entry) { return entry.text.trim(); });
+}
+
+function siSocraticCheckinItems(payload) {
+  var p = (payload && typeof payload === 'object') ? payload : {};
+  return (Array.isArray(p.content) ? p.content : [])
+    .filter(function (item) { return item && item.type === 'socratic-checkin'; })
+    .slice(0, 10)
+    .map(function (item, idx) {
+      var d = (item.data && typeof item.data === 'object') ? item.data : {};
+      var rawId = siResponseText(item.id || ('soc-' + idx), 120);
+      var text = typeof item.data === 'string' ? item.data : String(d.teachBack || d.summary || d.response || d.transcript || '');
+      var score = Number.isFinite(Number(d.score)) ? Math.max(0, Math.min(100, Math.round(Number(d.score)))) : null;
+      return {
+        key: 'socratic-checkin:' + rawId,
+        title: String(item.title || d.topic || 'Socratic Check-In').slice(0, 120),
+        text: text.slice(0, 4000),
+        score: score,
+        band: typeof d.band === 'string' ? d.band.slice(0, 40) : '',
+        verbatimCopyWarning: Boolean(d.verbatimCopyWarning)
+      };
+    })
+    .filter(function (entry) { return entry.text.trim(); });
+}
+
+// Saved gradebook responses gain the readable text of each SCORED Role Swap,
+// Student Story, Persona Reflection, Story Forge, or Socratic item so the CSV
+// StudentResponse column is not blank; untouched otherwise.
 function siResponsesWithRoleSwaps(payload, rowGrades, teacherHistory) {
   var responses = payload && payload.responses;
-  var scored = siRoleSwapItems(payload, teacherHistory).concat(siStudentStoryItems(payload)).filter(function (rs) { return rowGrades && rowGrades[rs.key]; });
+  var scored = siRoleSwapItems(payload, teacherHistory)
+    .concat(siStudentStoryItems(payload))
+    .concat(siPersonaReflectionItems(payload, teacherHistory))
+    .concat(siStoryForgeSubmissionItems(payload))
+    .concat(siSocraticCheckinItems(payload))
+    .filter(function (rs) { return rowGrades && rowGrades[rs.key]; });
   if (!scored.length) return responses;
   var out = Object.assign({}, responses && typeof responses === 'object' && !Array.isArray(responses) ? responses : {});
   scored.forEach(function (rs) { out[rs.key] = rs.text; });
@@ -2367,7 +2614,7 @@ function siStudentStoryPlayable(model) {
 var SI_RESPONSE_MANIFEST_SCHEMA_VERSION = 1;
 var SI_RESPONSE_ENTRY_LIMIT = 500;
 var SI_AI_FREEFORM_RESPONSE_TYPES = ['short-answer', 'self-explanation', 'reflection', 'free-response', 'sentence-frame', 'reasoning'];
-var SI_AI_FREEFORM_RESPONSE_SUFFIXES = ['short', 'explanation', 'reflection', 'free-response', 'short-answer', 'self-explanation', 'sentence-frame', 'reasoning'];
+var SI_AI_FREEFORM_RESPONSE_SUFFIXES = ['short', 'explanation', 'reflection', 'free-response', 'short-answer', 'self-explanation', 'sentence-frame', 'reasoning', 'transfer'];
 var SI_STRUCTURED_RESPONSE_SUFFIXES = [
   'mcq', 'multi', 'fill', 'sequence-verdict', 'sequence-item', 'sequence-principle',
   'wrong-pair', 'partner', 'answer', 'evidence', 'number', 'unit',
@@ -2432,11 +2679,14 @@ function siResponseManifestMap(payload) {
 function siIsKnownFreeformKey(key, suffix) {
   if (SI_AI_FREEFORM_RESPONSE_SUFFIXES.indexOf(suffix) >= 0) return true;
   if (/:reflection:\d+$/.test(key)) return true;
-  if (/:kwl:\d+$/.test(key)) return true;
+  if (/:(?:kwl|outline|frayer|story|cer|stw):\d+$/.test(key)) return true;
+  if (/:(?:disc:\d+:\d+:\d+|jigsaw:\d+:\d+)$/.test(key)) return true;
+  if (/:vp-label:\d+:\d+$/.test(key)) return true;
+  if (/:dbq:corrob-matrix:\d+:(?:claim|agree|disagree)$/.test(key)) return true;
   if (/:math:\d+:work$/.test(key)) return true;
   if (/:card\d+:draft$/.test(key)) return true;
   if (/:memory:[^:]+$/.test(key)) return true;
-  if (/:note:(?:summary|hypothesis|data|analysis|conclusion|favorite-?line|thinkings|connection|question|(?:notes|response|answer|cue):\d+)$/.test(key)) return true;
+  if (/:note:(?:summary|connections|own-notes|hypothesis|data|analysis|conclusion|favorite-?line|thinkings?|connection|question|lab:[a-z0-9-]+|reading:(?:favorite-?line|thinkings?|connection|question)|(?:notes|response|answer|cue|quote|outline):\d+)$/.test(key)) return true;
   if (/:applied:(?!selfcheck-[^:]+:rating$)[^:]+$/.test(key)) return true;
   return false;
 }
@@ -2450,7 +2700,7 @@ function siResponseRequiresManualReview(entry) {
   var suffix = keyParts.pop();
   var prevPart = keyParts.length ? keyParts[keyParts.length - 1] : '';
   var isAppliedField = /:applied:(?!selfcheck-[^:]+:rating$)[^:]+$/.test(key);
-  var isNoteFreeform = /:note:(?:summary|hypothesis|data|analysis|conclusion|favorite-?line|thinkings|connection|question|(?:notes|response|answer|cue):\d+)$/.test(key);
+  var isNoteFreeform = /:note:(?:summary|connections|own-notes|hypothesis|data|analysis|conclusion|favorite-?line|thinkings?|connection|question|lab:[a-z0-9-]+|reading:(?:favorite-?line|thinkings?|connection|question)|(?:notes|response|answer|cue|quote|outline):\d+)$/.test(key);
   if (key.indexOf('allo-mcq:') === 0) return true;
   if (!isAppliedField && !isNoteFreeform && SI_STRUCTURED_RESPONSE_SUFFIXES.indexOf(suffix) >= 0) return true;
   if (/^\d+$/.test(suffix) && (prevPart === 'match' || prevPart === 'order')) return true;
@@ -3967,7 +4217,7 @@ function siBuildGradebookSummaryHtml(entries, opts) {
     if (typeof score !== 'number' || !Number.isFinite(score)) return 'background:#f1f5f9;color:#475569;';
     if (score >= 85) return 'background:#dcfce7;color:#166534;';
     if (score >= 70) return 'background:#fef3c7;color:#92400e;';
-    if (score >= 40) return 'background:#fed7aa;color:#9a3412;';
+    if (score >= 50) return 'background:#fed7aa;color:#9a3412;';
     return 'background:#fee2e2;color:#991b1b;';
   }
   const safeEntries = Array.isArray(entries) ? entries.filter(e => e && typeof e === 'object') : [];
@@ -3987,8 +4237,8 @@ function siBuildGradebookSummaryHtml(entries, opts) {
   }).length;
 
   const tableHead = groupBy === 'student'
-    ? '<tr><th>Student</th><th>Class</th><th>Submissions</th><th>Avg of Avgs</th><th>Support Check</th><th>Last Graded</th></tr>'
-    : '<tr><th>Student</th><th>Class</th><th>Assignment</th><th>Avg Score</th><th>Items Scored</th><th>Review State</th><th>Graded</th></tr>';
+    ? '<tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Submissions</th><th scope="col">Avg of Avgs</th><th scope="col">Support Check</th><th scope="col">Last Graded</th></tr>'
+    : '<tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Assignment</th><th scope="col">Avg Score</th><th scope="col">Items Scored</th><th scope="col">Review State</th><th scope="col">Graded</th></tr>';
 
   const tableRows = safeEntries.length === 0
     ? '<tr><td colspan="' + (groupBy === 'student' ? '6' : '7') + '" class="empty">No saved gradebook entries in this view.</td></tr>'
@@ -4039,13 +4289,15 @@ function siBuildGradebookSummaryHtml(entries, opts) {
     'View: ' + (groupBy === 'student' ? 'By student' : 'By submission'),
   ].filter(Boolean).join(' · ');
 
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+  const gbLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+  const gbDir = ((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir) === 'rtl' || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(gbLang)) ? 'rtl' : 'ltr';
+  return '<!DOCTYPE html><html lang="' + escHtml(gbLang) + '" dir="' + gbDir + '"><head><meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
     + '<meta name="referrer" content="no-referrer">'
     + '<title>' + escHtml(title) + '</title>'
     + '<style>'
-    + '*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45;color:#0f172a;background:#f8fafc;max-width:960px;margin:0 auto;padding:24px;}'
+    + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45;color:#0f172a;background:#f8fafc;max-width:960px;margin:0 auto;padding:24px;}'
     + 'header{background:#ffffff;border:1px solid #bbf7d0;border-radius:12px;padding:16px 18px;margin-bottom:16px;}'
     + 'h1{margin:0 0 4px;font-size:1.35rem;color:#14532d;}'
     + '.sub{margin:0;color:#475569;font-size:0.88rem;}'
@@ -4054,13 +4306,15 @@ function siBuildGradebookSummaryHtml(entries, opts) {
     + '.kpi{flex:1 1 140px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;}'
     + '.kpi-val{display:block;font-size:1.2rem;font-weight:800;color:#0f172a;}'
     + '.kpi-lbl{font-size:0.76rem;color:#475569;font-weight:600;}'
-    + 'table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;font-size:0.86rem;}'
-    + 'th{background:#f0fdf4;color:#166534;text-align:left;padding:9px 10px;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid #bbf7d0;}'
-    + 'td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:top;}'
+    + '.table-wrap{overflow-x:auto;border:1px solid #cbd5e1;border-radius:10px;background:#fff;}'
+    + 'table{width:100%;border-collapse:collapse;background:#fff;font-size:0.86rem;}'
+    + 'thead{display:table-header-group;}'
+    + 'th{background:#f0fdf4;color:#166534;text-align:start;padding:9px 10px;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid #bbf7d0;}'
+    + 'td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:top;overflow-wrap:anywhere;}'
     + 'tr{break-inside:avoid;}'
     + '.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:0.76rem;white-space:nowrap;}'
     + '.empty{text-align:center;color:#475569;font-style:italic;padding:18px;}'
-    + '@media print{body{background:#fff;padding:10px;}}'
+    + '@media print{body{background:#fff;padding:10px;}.table-wrap{overflow:visible;}}'
     + '</style></head><body>'
     + '<header>'
     + '<h1>' + escHtml(title) + '</h1>'
@@ -4285,7 +4539,7 @@ function SubmissionInbox(props) { if (props && typeof props.t === 'function') _a
   return props.isOpen ? React.createElement(SubmissionInboxOpen, props) : null;
 }
 
-function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAlloSheet, onOpenInStudio, history }) { if (typeof t === 'function') _alloS2PropT = t; 
+function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAlloSheet, onOpenInStudio, history, gradeLevel, standardsInput, inputText }) { if (typeof t === 'function') _alloS2PropT = t; 
 
   // ── UI localization state (drives tr() above) ──
   var _llCtx = React.useContext(LANG_CTX);
@@ -4368,7 +4622,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   // Phase 3 v2.1 (May 12 2026): one global rubric the teacher sets at the
   // top of the inbox, used by both the per-row Grade button (as default)
   // and the new "Grade entire queue" bulk action.
-  const [globalRubric, setGlobalRubric] = useState({ rubric: '', context: '' });
+  const [globalRubric, setGlobalRubric] = useState(() => ({
+    rubric: '',
+    context: '',
+    gradeLevel: typeof gradeLevel === 'string' ? gradeLevel : '',
+    standards: typeof standardsInput === 'string' ? standardsInput : ''
+  }));
   const [globalRubricOpen, setGlobalRubricOpen] = useState(false);
   const [bulkGrading, setBulkGrading] = useState(false);
   const [bulkProgress, setBulkProgress] = useState({ current: 0, total: 0 });
@@ -4528,10 +4787,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       if (!raw) return;
       const saved = siSafeJsonParse(raw);
       if (saved && typeof saved === 'object') {
-        if (saved.globalRubric && (saved.globalRubric.rubric || saved.globalRubric.context)) {
+        if (saved.globalRubric && (saved.globalRubric.rubric || saved.globalRubric.context || saved.globalRubric.gradeLevel || saved.globalRubric.standards)) {
           setGlobalRubric({
             rubric: saved.globalRubric.rubric || '',
             context: saved.globalRubric.context || '',
+            gradeLevel: saved.globalRubric.gradeLevel || (typeof gradeLevel === 'string' ? gradeLevel : ''),
+            standards: saved.globalRubric.standards || (typeof standardsInput === 'string' ? standardsInput : ''),
           });
           setGlobalRubricOpen(true);
         }
@@ -4603,6 +4864,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       name: name,
       rubric: globalRubric.rubric || '',
       context: globalRubric.context || '',
+      gradeLevel: globalRubric.gradeLevel || '',
+      standards: globalRubric.standards || '',
       anchors: anchors.map(a => {
         const copy = Object.assign({}, a);
         delete copy.fromSubmissionIdx;
@@ -4619,7 +4882,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const loadPreset = (key) => {
     const p = rubricPresets[key];
     if (!p) return;
-    setGlobalRubric({ rubric: p.rubric || '', context: p.context || '' });
+    setGlobalRubric({
+      rubric: p.rubric || '',
+      context: p.context || '',
+      gradeLevel: p.gradeLevel || (typeof gradeLevel === 'string' ? gradeLevel : ''),
+      standards: p.standards || (typeof standardsInput === 'string' ? standardsInput : ''),
+    });
     setAnchors(Array.isArray(p.anchors) ? p.anchors.slice() : []);
     const next = { ...rubricPresets, [key]: { ...p, lastUsed: new Date().toISOString() } };
     writePresets(next);
@@ -4726,7 +4994,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const clearSavedSession = () => {
     sessionAutosaveRef.current.cancel();
     try { localStorage.removeItem('alloflow_inbox_session'); } catch (e) {}
-    setGlobalRubric({ rubric: '', context: '' });
+    setGlobalRubric({
+      rubric: '',
+      context: '',
+      gradeLevel: typeof gradeLevel === 'string' ? gradeLevel : '',
+      standards: typeof standardsInput === 'string' ? standardsInput : ''
+    });
     setAnchors([]);
     setSavedSessionMeta(null);
     addToast && addToast(tr('Cleared saved class rubric and anchors.'), 'info');
@@ -5228,7 +5501,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         const rowGrades = { ...(prev[idx] || {}) };
         matchedAnchors.forEach(a => {
           const anchorNum = Number(a.teacherScore);
-          const anchorStatus = anchorNum >= 85 ? 'correct' : (anchorNum >= 40 ? 'partially-correct' : 'incorrect');
+          const anchorStatus = siScoreToStatus(anchorNum);
           rowGrades[a.fromResponseKey] = {
             score: a.teacherScore,
             status: anchorStatus,
@@ -5239,19 +5512,30 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         return { ...prev, [idx]: rowGrades };
       });
     }
+    const existingRowGrades = grades[idx] || {};
+    const teacherEditedKeys = new Set();
+    if (!opts.forceRegrade) {
+      allResponseEntries.forEach(entry => {
+        if (entry && entry.key && existingRowGrades[entry.key] && existingRowGrades[entry.key].origin === 'teacher-edit') {
+          teacherEditedKeys.add(entry.key);
+        }
+      });
+    }
     const structuredResponseCount = allResponseEntries.filter(entry => entry.requiresManualReview).length;
     const responseEntries = allResponseEntries
-      .filter(entry => entry.rawText && entry.aiGradable && !anchoredKeys.has(entry.key));
+      .filter(entry => entry.rawText && entry.aiGradable && !anchoredKeys.has(entry.key) && !teacherEditedKeys.has(entry.key));
     if (responseEntries.length === 0) {
       if (!opts.silent) addToast && addToast(
-        anchoredKeys.size > 0
-          ? tr('All responses on this submission are already anchored.')
-          : structuredResponseCount > 0
-            ? tr('No written responses need AI grading. Structured responses are ready for your manual review.')
-            : tr('No responses to grade in this submission.'),
+        teacherEditedKeys.size > 0
+          ? tr('All written responses already have manual teacher scores (preserved).')
+          : anchoredKeys.size > 0
+            ? tr('All responses on this submission are already anchored.')
+            : structuredResponseCount > 0
+              ? tr('No written responses need AI grading. Structured responses are ready for your manual review.')
+              : tr('No responses to grade in this submission.'),
         'warn'
       );
-      return { ok: 0, fail: 0, skipped: true };
+      return { ok: 0, fail: 0, skipped: true, preservedTeacherEdits: teacherEditedKeys.size };
     }
     setGradingRow(idx);
     setReviewedRows(previous => {
@@ -5276,38 +5560,56 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         // for display only. Never place that untrusted metadata into AI context.
         const itemContext = contextText;
         const trustedPrompt = siLookupTrustedHistoryPrompt(key, history);
+        const trustedMeta = siLookupTrustedItemMeta(key, history, inputText);
         const fullItemContext = trustedPrompt ? (itemContext ? itemContext + '\n' + trustedPrompt : trustedPrompt) : itemContext;
-        const cappedSamples = siCalibrationSamplesForKey(anchors, key, r.exemplar, rowScope);
+        const effectiveExemplar = (r.exemplar || '').trim() || trustedMeta.exemplarAnswer || '';
+        const cappedSamples = siCalibrationSamplesForKey(anchors, key, effectiveExemplar, rowScope);
+        const effectiveGrade = (globalRubric.gradeLevel || '').trim() || trustedMeta.gradeLevel || (typeof gradeLevel === 'string' ? gradeLevel.trim() : '');
+        const effectiveStandards = (globalRubric.standards || '').trim() || (trustedMeta.standards && trustedMeta.standards.length ? trustedMeta.standards : (typeof standardsInput === 'string' ? standardsInput.trim() : ''));
         const result = await QH.gradeFreeformAnswerWithCalibration({
           rubric: rubricText,
           context: fullItemContext,
           studentResponse: String(value),
+          gradeLevel: effectiveGrade,
+          standards: effectiveStandards,
+          studentCriteria: trustedMeta.studentCriteria,
+          sourceExcerpt: trustedMeta.sourceExcerpt,
+          exemplarAnswer: effectiveExemplar,
+          conventionsPolicy: trustedMeta.conventionsPolicy || 'coaching_0',
           calibrationSamples: cappedSamples,
           callGemini: callGemini,
         });
         const liveRow = queueRef.current && queueRef.current[idx];
         if (!liveRow || liveRow.fileName !== row.fileName || liveRow.timestamp !== row.timestamp) break;
-        setGrades(prev => ({
-          ...prev,
-          [idx]: { ...(prev[idx] || {}), [key]: { ...result, origin: 'ai' } }
-        }));
+        setGrades(prev => {
+          if (!opts.forceRegrade && prev[idx] && prev[idx][key] && prev[idx][key].origin === 'teacher-edit') return prev;
+          return {
+            ...prev,
+            [idx]: { ...(prev[idx] || {}), [key]: { ...result, origin: 'ai' } }
+          };
+        });
         if (result.status !== 'error') ok++; else fail++;
       } catch (err) {
         const liveRow = queueRef.current && queueRef.current[idx];
         if (!liveRow || liveRow.fileName !== row.fileName || liveRow.timestamp !== row.timestamp) break;
-        setGrades(prev => ({
-          ...prev,
-          [idx]: { ...(prev[idx] || {}), [key]: { status: 'error', feedback: err.message || tr('Grader failed'), score: 0, origin: 'ai' } }
-        }));
+        setGrades(prev => {
+          if (!opts.forceRegrade && prev[idx] && prev[idx][key] && prev[idx][key].origin === 'teacher-edit') return prev;
+          return {
+            ...prev,
+            [idx]: { ...(prev[idx] || {}), [key]: { status: 'error', feedback: err.message || tr('Grader failed'), score: 0, origin: 'ai' } }
+          };
+        });
         fail++;
       }
     }
     setGradingRow(null);
     if (!opts.silent) addToast && addToast(
-      (_alloS2T("submission_inbox.ui.graded", "Graded") + " ") + ok + ' response' + (ok === 1 ? '' : 's') + (fail > 0 ? ', ' + fail + ' failed' : ''),
+      (_alloS2T("submission_inbox.ui.graded", "Graded") + " ") + ok + ' response' + (ok === 1 ? '' : 's')
+        + (fail > 0 ? ', ' + fail + ' failed' : '')
+        + (teacherEditedKeys.size > 0 ? ', ' + teacherEditedKeys.size + ' manual teacher score' + (teacherEditedKeys.size === 1 ? '' : 's') + ' preserved' : ''),
       fail > 0 ? 'warn' : 'success'
     );
-    return { ok, fail };
+    return { ok, fail, preservedTeacherEdits: teacherEditedKeys.size };
   };
   // Phase 3 v2.1: bulk-grade every decrypted submission using the global
   // rubric (and per-row override if one exists). Runs sequentially so the
@@ -5387,7 +5689,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     }
     const feedback = String(pendingAnchor.feedback || '').trim().slice(0, 2000);
     if (pendingAnchor.mode === 'manual') {
-      const status = score >= 85 ? 'correct' : (score >= 40 ? 'partially-correct' : 'incorrect');
+      const status = siScoreToStatus(score);
       setGrades(previous => ({
         ...previous,
         [pendingAnchor.submissionIdx]: {
@@ -5407,7 +5709,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     }
     const anchorRow = queue[pendingAnchor.submissionIdx];
     const anchorPayload = anchorRow && anchorRow.payload && typeof anchorRow.payload === 'object' ? anchorRow.payload : {};
-    const anchorStatus = score >= 85 ? 'correct' : (score >= 40 ? 'partially-correct' : 'incorrect');
+    const anchorStatus = siScoreToStatus(score);
     setGrades(previous => ({
       ...previous,
       [pendingAnchor.submissionIdx]: {
@@ -5481,8 +5783,13 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const rowGradeSummary = (idx) => {
     const row = queue[idx];
     const rowGrades = grades[idx] || {};
-    // Role Swap records are teacher-scored items, counted like manual-review responses.
-    const rawEntries = row && row.payload ? siResponseEntryModels(row.payload).concat(siRoleSwapItems(row.payload, history).concat(siStudentStoryItems(row.payload)).map(rs => ({ key: rs.key, requiresManualReview: true, expectedCountKnown: true }))) : [];
+    // Role Swap & Student Story records are teacher-scored items; Persona Reflection,
+    // Story Forge, and Socratic Check-In entries join the summary once teacher-scored.
+    const rawEntries = row && row.payload
+      ? siResponseEntryModels(row.payload)
+          .concat(siRoleSwapItems(row.payload, history).concat(siStudentStoryItems(row.payload)).map(rs => ({ key: rs.key, requiresManualReview: true, expectedCountKnown: true })))
+          .concat(siPersonaReflectionItems(row.payload, history).concat(siStoryForgeSubmissionItems(row.payload)).concat(siSocraticCheckinItems(row.payload)).map(ex => ({ key: ex.key, requiresManualReview: true, expectedCountKnown: true, isSelfCheck: true })))
+      : [];
     const entries = rawEntries.filter(entry => !entry.isSelfCheck || Object.prototype.hasOwnProperty.call(rowGrades, entry.key));
     const valid = entries.map(entry => ({ entry: entry, grade: rowGrades[entry.key] })).filter(item => {
       const grade = item.grade;
@@ -5692,7 +5999,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     a.download = 'alloflow_batch_feedback_' + new Date().toISOString().slice(0, 10) + '.html';
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 200);
+    if (a.parentNode) a.parentNode.removeChild(a);
+    setTimeout(() => { try { if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url); } catch (_) {} }, 1000);
     addToast && addToast(tr('Downloaded batch feedback packet ({n} students).', { n: items.length }), 'success');
   };
   const downloadStudentFeedbackSheet = (idx) => {
@@ -5708,7 +6016,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     a.download = safeDoc + '_' + safeNick + '_feedback.html';
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 200);
+    if (a.parentNode) a.parentNode.removeChild(a);
+    setTimeout(() => { try { if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url); } catch (_) {} }, 1000);
     addToast && addToast(tr('Downloaded feedback sheet for {student}.', { student: row.nickname || row.payload.nickname || tr('Student') }), 'success');
   };
   // Bulk save every row that has grades to the local gradebook.
@@ -5845,10 +6154,10 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     a.download = 'alloflow_gradebook_summary' + classSlug + '_' + dateStr + '.html';
     document.body.appendChild(a);
     a.click();
-    Promise.resolve().then(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    setTimeout(() => {
       try { if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url); } catch (_) {}
-      if (a.parentNode) a.parentNode.removeChild(a);
-    });
+    }, 1000);
     addToast && addToast(tr('Downloaded printable gradebook summary HTML ({n} submissions).', { n: filteredGradebookEntries.length }), 'success');
   };
   const gradebookSummary = React.useMemo(
@@ -5860,7 +6169,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     if (typeof score !== 'number') return { bg: '#f1f5f9', color: '#475569' };
     if (score >= 85) return { bg: '#dcfce7', color: '#166534' };
     if (score >= 65) return { bg: '#fef3c7', color: '#92400e' };
-    if (score >= 40) return { bg: '#fed7aa', color: '#9a3412' };
+    if (score >= 50) return { bg: '#fed7aa', color: '#9a3412' };
     return { bg: '#fee2e2', color: '#991b1b' };
   };
   // Review / save / status controls for one row; shared by the rubric section and response-free rows.
@@ -6870,6 +7179,30 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               placeholder: tr('e.g., "Reading response to chapter 3"'),
               style: { width: '100%', padding: '6px 8px', border: '1px solid #c7d2fe', borderRadius: 6, fontSize: '0.85rem', marginBottom: 8 }
             }),
+            /*#__PURE__*/React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 8 } },
+              /*#__PURE__*/React.createElement('div', null,
+                /*#__PURE__*/React.createElement('label', { htmlFor: 'submission-inbox-grade-level', style: { display: 'block', fontSize: '0.78rem', color: '#3730a3', fontWeight: 600, marginBottom: 4 } }, tr('Grade level (for rigor bar)')),
+                /*#__PURE__*/React.createElement('input', {
+                  id: 'submission-inbox-grade-level',
+                  type: 'text',
+                  value: globalRubric.gradeLevel || '',
+                  onChange: e => setGlobalRubric(prev => ({ ...prev, gradeLevel: e.target.value })),
+                  placeholder: tr('e.g., "10th Grade" or "4th Grade"'),
+                  style: { width: '100%', minHeight: 40, padding: '6px 8px', border: '1px solid #c7d2fe', borderRadius: 6, fontSize: '0.85rem' }
+                })
+              ),
+              /*#__PURE__*/React.createElement('div', null,
+                /*#__PURE__*/React.createElement('label', { htmlFor: 'submission-inbox-target-standards', style: { display: 'block', fontSize: '0.78rem', color: '#3730a3', fontWeight: 600, marginBottom: 4 } }, tr('Target standards (optional)')),
+                /*#__PURE__*/React.createElement('input', {
+                  id: 'submission-inbox-target-standards',
+                  type: 'text',
+                  value: globalRubric.standards || '',
+                  onChange: e => setGlobalRubric(prev => ({ ...prev, standards: e.target.value })),
+                  placeholder: tr('e.g., "CCSS RI.9-10.1; W.9-10.1"'),
+                  style: { width: '100%', minHeight: 40, padding: '6px 8px', border: '1px solid #c7d2fe', borderRadius: 6, fontSize: '0.85rem' }
+                })
+              )
+            ),
             /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.78rem', color: '#475569' } },
               tr('This rubric is used by "Grade entire queue" and as the default for each per-submission Grade button. Per-submission rubrics still override the global one when set.')
             ),
@@ -7752,8 +8085,11 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                       )
                                     )
                                   ),
-                                  g && /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, fontSize: '0.78rem' } },
+                                  g && /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 4, fontSize: '0.78rem' } },
                                     /*#__PURE__*/React.createElement('span', { style: { display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: sc.bg, color: sc.color, fontWeight: 700 } }, (typeof g.score === 'number' ? g.score : '–') + '/100'),
+                                    g.verbatimCopyWarning && /*#__PURE__*/React.createElement('span', { 'data-si-rigor-badge': 'verbatim-copy', style: { display: 'inline-block', padding: '2px 7px', borderRadius: 999, background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', fontWeight: 700, fontSize: '0.7rem' } }, tr('⚠ Verbatim copy capped')),
+                                    (g.nonEffort || (Array.isArray(g.capsApplied) && g.capsApplied.indexOf('non_effort_fast_path') >= 0)) && /*#__PURE__*/React.createElement('span', { 'data-si-rigor-badge': 'non-effort', style: { display: 'inline-block', padding: '2px 7px', borderRadius: 999, background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', fontWeight: 700, fontSize: '0.7rem' } }, tr('⚠ Non-effort (0 pts)')),
+                                    Array.isArray(g.capsApplied) && g.capsApplied.indexOf('status_score_consistency_cap') >= 0 && /*#__PURE__*/React.createElement('span', { 'data-si-rigor-badge': 'score-clamped', style: { display: 'inline-block', padding: '2px 7px', borderRadius: 999, background: '#e0e7ff', color: '#3730a3', fontWeight: 700, fontSize: '0.7rem' } }, tr('Score/status normalized')),
                                     /*#__PURE__*/React.createElement('span', { style: { color: '#475569', fontStyle: 'italic' } }, g.feedback || ''),
                                     g.keySource === 'student-file' && /*#__PURE__*/React.createElement('span', { 'data-si-key-source': 'student-file', style: { color: '#7c2d12', fontWeight: 700 } }, tr('Checked with the answer key inside the student\'s file. This project has no copy of the activity.'))
                                   )
@@ -7837,6 +8173,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                       /*#__PURE__*/React.createElement('span', { style: { flex: 1, minWidth: 0, fontSize: '0.8rem', fontWeight: 700, color: '#1e293b' } }, entry.title),
                                       entry.score !== null && /*#__PURE__*/React.createElement('span', { style: { padding: '1px 7px', borderRadius: 999, background: sc ? sc.bg : '#eef2ff', color: sc ? sc.color : '#3730a3', fontWeight: 700, fontSize: '0.7rem' } }, entry.score + '/100' + (entry.proficiencyBand ? ' · ' + entry.proficiencyBand : '')),
                                       entry.evidenceCheck && /*#__PURE__*/React.createElement('span', { style: { padding: '1px 7px', borderRadius: 999, background: entry.evidenceCheck.hasGroundedEvidence ? '#dcfce7' : '#fef3c7', color: entry.evidenceCheck.hasGroundedEvidence ? '#166534' : '#92400e', fontWeight: 700, fontSize: '0.68rem' } }, entry.evidenceCheck.hasGroundedEvidence ? '✓ Grounded evidence' : 'Needs evidence'),
+                                      entry.verbatimCopyWarning && /*#__PURE__*/React.createElement('span', { 'data-si-persona-flag': 'verbatim-copy', style: { padding: '1px 7px', borderRadius: 999, background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', fontWeight: 700, fontSize: '0.68rem' } }, tr('⚠ Verbatim copy')),
+                                      entry.outOfRangeParagraphs && entry.outOfRangeParagraphs.length > 0 && /*#__PURE__*/React.createElement('span', { 'data-si-persona-flag': 'out-of-range-cite', style: { padding: '1px 7px', borderRadius: 999, background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', fontWeight: 700, fontSize: '0.68rem' } }, tr('⚠ Cited ¶ out of range: ') + entry.outOfRangeParagraphs.map(function (n) { return '¶' + n; }).join(', ')),
                                       entry.revisionCount > 0 && /*#__PURE__*/React.createElement('span', { style: { padding: '1px 7px', borderRadius: 999, background: '#e0e7ff', color: '#3730a3', fontWeight: 700, fontSize: '0.68rem' } }, 'Revised' + (entry.revisionDelta !== null ? (' ' + (entry.revisionDelta >= 0 ? '+' : '') + entry.revisionDelta + ' pts') : '')),
                                       entry.key && /*#__PURE__*/React.createElement('button', { type: 'button', onClick: () => openManualScoreForm(idx, { key: entry.key, rawText: entry.reflectionText || entry.body }), title: tr('Score this response yourself or override the AI rubric estimate.'), style: { display: 'inline-flex', alignItems: 'center', padding: '3px 9px', borderRadius: 999, background: '#e0f2fe', color: '#075985', border: '1px solid #7dd3fc', fontWeight: 700, fontSize: '0.7rem', flexShrink: 0, cursor: 'pointer' } }, g && g.origin === 'teacher-edit' ? tr('Edit score') : tr('Score manually'))
                                     ),
@@ -7962,6 +8300,51 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                         /*#__PURE__*/React.createElement('div', null, e.text)
                                       );
                                     })
+                                  );
+                                })
+                              ),
+                              ev.storyForgeSubmissions && ev.storyForgeSubmissions.length > 0 && /*#__PURE__*/React.createElement('div', { 'data-si-storyforge-list': '', style: { marginBottom: 8 } },
+                                /*#__PURE__*/React.createElement('div', { style: subheading }, tr('Story Forge drafts ({n})', { n: ev.storyForgeSubmissions.length })),
+                                ev.storyForgeSubmissions.map(function (sf, i) {
+                                  const g = (grades[idx] || {})[sf.key];
+                                  return /*#__PURE__*/React.createElement('div', { key: 'sf-' + i, 'data-storyforge-key': sf.key, style: { marginBottom: 6, background: 'white', border: '1px solid #ddd6fe', borderRadius: 6, padding: '6px 8px', fontSize: '0.8rem', color: '#1e293b' } },
+                                    /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 4 } },
+                                      /*#__PURE__*/React.createElement('span', { style: { flex: 1, minWidth: 0, fontWeight: 700, color: '#4c1d95' } }, sf.title),
+                                      /*#__PURE__*/React.createElement('span', { style: dim }, sf.wordCount + ' words'),
+                                      sf.totalScore && /*#__PURE__*/React.createElement('span', { style: { padding: '1px 7px', borderRadius: 999, background: '#ede9fe', color: '#5b21b6', fontWeight: 700, fontSize: '0.7rem' } }, 'AI: ' + sf.totalScore),
+                                      sf.verbatimCopyWarning && /*#__PURE__*/React.createElement('span', { 'data-si-storyforge-flag': 'verbatim-copy', style: { padding: '1px 7px', borderRadius: 999, background: '#fef3c7', color: '#92400e', fontWeight: 700, fontSize: '0.68rem' } }, tr('⚠ Verbatim copy')),
+                                      /*#__PURE__*/React.createElement('button', { type: 'button', onClick: () => openManualScoreForm(idx, { key: sf.key, rawText: sf.text }), style: { display: 'inline-flex', alignItems: 'center', padding: '3px 9px', borderRadius: 999, background: '#e0f2fe', color: '#075985', border: '1px solid #7dd3fc', fontWeight: 700, fontSize: '0.7rem', cursor: 'pointer' } }, g && g.origin === 'teacher-edit' ? tr('Edit score') : tr('Score manually'))
+                                    ),
+                                    g && /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, fontSize: '0.76rem' } },
+                                      /*#__PURE__*/React.createElement('span', { style: { display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: scoreColor(g.score).bg, color: scoreColor(g.score).color, fontWeight: 700 } }, 'Teacher: ' + (typeof g.score === 'number' ? g.score : '–') + '/100'),
+                                      /*#__PURE__*/React.createElement('span', { style: { color: '#475569', fontStyle: 'italic' } }, g.feedback || '')
+                                    ),
+                                    /*#__PURE__*/React.createElement('details', null,
+                                      /*#__PURE__*/React.createElement('summary', { style: { cursor: 'pointer', fontSize: '0.74rem', fontWeight: 600, color: '#475569' } }, tr('Read Story Forge draft')),
+                                      /*#__PURE__*/React.createElement('div', { style: { marginTop: 4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 280, overflowY: 'auto' } }, sf.text)
+                                    )
+                                  );
+                                })
+                              ),
+                              ev.socraticCheckins && ev.socraticCheckins.length > 0 && /*#__PURE__*/React.createElement('div', { 'data-si-socratic-list': '', style: { marginBottom: 8 } },
+                                /*#__PURE__*/React.createElement('div', { style: subheading }, tr('Socratic check-ins ({n})', { n: ev.socraticCheckins.length })),
+                                ev.socraticCheckins.map(function (soc, i) {
+                                  const g = (grades[idx] || {})[soc.key];
+                                  return /*#__PURE__*/React.createElement('div', { key: 'soc-' + i, 'data-socratic-key': soc.key, style: { marginBottom: 6, background: 'white', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', fontSize: '0.8rem', color: '#1e293b' } },
+                                    /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 4 } },
+                                      /*#__PURE__*/React.createElement('span', { style: { flex: 1, minWidth: 0, fontWeight: 700, color: '#0369a1' } }, soc.title),
+                                      soc.score !== null && /*#__PURE__*/React.createElement('span', { style: { padding: '1px 7px', borderRadius: 999, background: scoreColor(soc.score).bg, color: scoreColor(soc.score).color, fontWeight: 700, fontSize: '0.7rem' } }, soc.score + '/100' + (soc.band ? ' · ' + soc.band : '')),
+                                      soc.verbatimCopyWarning && /*#__PURE__*/React.createElement('span', { 'data-si-socratic-flag': 'verbatim-copy', style: { padding: '1px 7px', borderRadius: 999, background: '#fef3c7', color: '#92400e', fontWeight: 700, fontSize: '0.68rem' } }, tr('⚠ Verbatim copy')),
+                                      /*#__PURE__*/React.createElement('button', { type: 'button', onClick: () => openManualScoreForm(idx, { key: soc.key, rawText: soc.text }), style: { display: 'inline-flex', alignItems: 'center', padding: '3px 9px', borderRadius: 999, background: '#e0f2fe', color: '#075985', border: '1px solid #7dd3fc', fontWeight: 700, fontSize: '0.7rem', cursor: 'pointer' } }, g && g.origin === 'teacher-edit' ? tr('Edit score') : tr('Score manually'))
+                                    ),
+                                    g && /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, fontSize: '0.76rem' } },
+                                      /*#__PURE__*/React.createElement('span', { style: { display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: scoreColor(g.score).bg, color: scoreColor(g.score).color, fontWeight: 700 } }, 'Teacher: ' + (typeof g.score === 'number' ? g.score : '–') + '/100'),
+                                      /*#__PURE__*/React.createElement('span', { style: { color: '#475569', fontStyle: 'italic' } }, g.feedback || '')
+                                    ),
+                                    /*#__PURE__*/React.createElement('details', null,
+                                      /*#__PURE__*/React.createElement('summary', { style: { cursor: 'pointer', fontSize: '0.74rem', fontWeight: 600, color: '#475569' } }, tr('Read Socratic teach-back')),
+                                      /*#__PURE__*/React.createElement('div', { style: { marginTop: 4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 240, overflowY: 'auto' } }, soc.text)
+                                    )
                                   );
                                 })
                               ),

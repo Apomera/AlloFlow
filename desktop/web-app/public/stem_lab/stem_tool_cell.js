@@ -35065,6 +35065,120 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             if (typeof setStemLabTool === 'function') setStemLabTool(toolId);
             if (typeof announceToSR === 'function') announceToSR('Scale Journey: opening ' + label);
           }
+          var cellDishFirst = d.mode !== 'interior' && d.mode !== 'microdissection' && d.mode !== 'processes' && cellModeShowsDish(d.mode);
+          function renderCellNavSection() {
+            var CELL_CATEGORIES = [
+              { id: 'interactive', label: 'Interactive Sim', icon: '🔬', desc: 'Watch, go inside a cell, trace processes, play, or quiz', color: 'green',
+                modes: ['observe', 'interior', 'microdissection', 'processes', 'osmoHunt', 'play', 'quiz', 'stemcells'] },
+              { id: 'browse', label: 'Browse Organisms', icon: '🦠', desc: 'Encyclopedia + filter + compare', color: 'cyan',
+                modes: ['encyclopedia', 'filter', 'compare'] },
+              { id: 'knowledge', label: 'Knowledge & History', icon: '📚', desc: 'History, biologists, labs, diseases, ecology', color: 'amber',
+                modes: ['history', 'biologists', 'lab', 'disease', 'ecology'] },
+              { id: 'reference', label: 'Reference & Reflection', icon: '✨', desc: 'Glossary + finale', color: 'indigo',
+                modes: ['glossary', 'library', 'finale'] }
+            ];
+            var CELL_MODE_LABELS = {
+              osmoHunt: '💧 Osmosis Lab', observe: '👁 Observe', interior: '🔬 Inside the Cell', play: '🎮 Play', quiz: '🧠 Quiz',
+              stemcells: '🌱 Stem Cells',
+              microdissection: 'Microdissection',
+              processes: '\u2699\uFE0F Cell Processes',
+              encyclopedia: '📚 Encyclopedia', filter: '🔍 Filter', compare: '⚖ Compare',
+              history: '📜 History', biologists: '🧑‍🔬 Biologists', lab: '🔬 Lab Techniques',
+              disease: '🦠 Diseases', ecology: '🌍 Ecology',
+              glossary: '📖 Glossary', library: '📚 Library', finale: '🎆 Finale'
+            };
+            var CELL_CATEGORY_STYLE = {
+              interactive: { border: '#86efac', active: '#15803d', bg: '#f0fdf4', text: '#166534' },
+              browse: { border: '#67e8f9', active: '#0e7490', bg: '#ecfeff', text: '#155e75' },
+              knowledge: { border: '#fcd34d', active: '#b45309', bg: '#fffbeb', text: '#92400e' },
+              reference: { border: '#a5b4fc', active: '#4f46e5', bg: '#eef2ff', text: '#3730a3' }
+            };
+            var CELL_MODE_TO_CATEGORY = {};
+            CELL_CATEGORIES.forEach(function(c) { c.modes.forEach(function(mid) { CELL_MODE_TO_CATEGORY[mid] = c.id; }); });
+
+            var activeCategoryId = d._cellCategory || CELL_MODE_TO_CATEGORY[d.mode] || null;
+            var atHub = !d._cellCategory && !d._cellSearch && !d._cellPicked;
+            var activeCat = CELL_CATEGORIES.find(function(c) { return c.id === activeCategoryId; });
+            var searchTerm = typeof d._cellSearch === 'string' ? d._cellSearch.trim().toLowerCase() : '';
+            var allModes = ['observe','interior','microdissection','processes','osmoHunt','play','quiz','stemcells','encyclopedia','filter','compare','history','biologists','lab','disease','ecology','glossary','library','finale'];
+            if (!cellBandAllowsClinical) { CELL_CATEGORIES.forEach(function(c) { c.modes = c.modes.filter(function(m) { return m !== 'disease'; }); }); allModes = allModes.filter(function(m) { return m !== 'disease'; }); }
+            var searchResults = searchTerm ? cellActivitySearch(searchTerm, allModes) : null;
+
+            function setMode(m) { jumpCellMode(m); }
+            function setCat(cid) { upd('_cellCategory', cid); upd('_cellSearch', ''); }
+
+            var els = [];
+            els.push(React.createElement('div', { key: 'top', className: 'flex flex-wrap items-center gap-2 w-full mb-2' },
+              React.createElement('button', { type: 'button',
+                onClick: function() { setCat(null); upd('_cellPicked', false); },
+                className: 'px-3 py-1 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-1 ' + (atHub ? 'bg-green-700 text-white' : 'transition-colors bg-slate-100 text-green-700 hover:bg-green-50 border border-green-300 active:scale-[0.97]')
+              }, '🏠 Hub'),
+              activeCat && !atHub && React.createElement('span', { className: 'text-xs text-slate-500' }, '/'),
+              activeCat && !atHub && React.createElement('span', { className: 'px-2 py-1 rounded-lg text-xs font-bold bg-slate-50 text-green-700 border border-green-200' }, activeCat.icon + ' ' + activeCat.label),
+              React.createElement('input', {
+                type: 'text',
+                placeholder: __alloT('stem.cell.search_activities_or_ideas','Search activities or ideas...'),
+                'aria-label': __alloT('stem.cell.a11y_search_modes', 'Search modes'),
+                value: d._cellSearch || '',
+                onChange: function(e) { upd('_cellSearch', e.target.value); upd('_cellCategory', null); },
+                className: 'ml-auto px-2 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600'
+              })
+            ));
+
+            if (searchResults) {
+              els.push(React.createElement('div', { key: 'search', className: 'flex flex-wrap gap-1 mb-2 w-full' },
+                searchResults.length === 0
+                  ? React.createElement('span', { className: 'text-xs text-slate-500 italic' }, 'No matches.')
+                  : searchResults.map(function(m) {
+                      return React.createElement('button', { type: 'button',
+                        key: m,
+                        'aria-current': d.mode === m ? 'true' : undefined,
+                        onClick: function() { setMode(m); upd('_cellSearch', ''); },
+                        className: 'transition-colors px-2 py-1 rounded text-xs font-bold bg-white border border-slate-500 text-slate-700 hover:bg-green-50 hover:border-green-500 active:scale-[0.97]'
+                      }, CELL_MODE_LABELS[m] || m);
+                    })
+              ));
+            }
+
+            if (atHub) els.push(renderCellInquiryCards(React.createElement, d, startCellInquiry));
+
+            if (atHub) {
+              els.push(React.createElement('div', { key: 'hub', className: 'grid gap-3 w-full sm:grid-cols-2 lg:grid-cols-4', "data-cell-mode-hub": true },
+                CELL_CATEGORIES.map(function(c) {
+                  var theme = CELL_CATEGORY_STYLE[c.id] || CELL_CATEGORY_STYLE.interactive;
+                  return React.createElement('button', { type: 'button',
+                    key: c.id,
+                    onClick: function() { setCat(c.id); setMode(c.modes[0]); },
+                    className: 'text-left p-3 rounded-xl border-2 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97]',
+                    style: { borderColor: theme.border, background: theme.bg }
+                  },
+                    React.createElement('div', { className: 'text-2xl mb-1' }, c.icon),
+                    React.createElement('div', { className: 'text-sm font-black mb-1', style: { color: theme.text } }, c.label),
+                    React.createElement('div', { className: 'text-[0.625rem] text-slate-600 italic mb-1' }, __alloT('stem.cell.' + (c.id) + '_desc', c.desc)),
+                    React.createElement('div', { className: 'text-[0.625rem] font-mono', style: { color: theme.text } }, c.modes.length + ' modes')
+                  );
+                })
+              ));
+            }
+
+            if (!atHub && activeCat && !searchTerm) {
+              var activeTheme = CELL_CATEGORY_STYLE[activeCat.id] || CELL_CATEGORY_STYLE.interactive;
+              els.push(React.createElement('div', { key: 'cat-modes', className: 'flex flex-wrap gap-1 w-full' },
+                activeCat.modes.map(function(m) {
+                  var isActive = d.mode === m;
+                  return React.createElement('button', { type: 'button',
+                    key: m,
+                    'aria-current': isActive ? 'true' : undefined,
+                    onClick: function() { setMode(m); },
+                    className: 'px-3 py-1 rounded-lg border text-xs font-bold transition-all active:scale-[0.97]',
+                    style: isActive ? { background: activeTheme.active, borderColor: activeTheme.active, color: '#fff' } : { background: '#fff', borderColor: activeTheme.border, color: activeTheme.text }
+                  }, CELL_MODE_LABELS[m] || m);
+                })
+              ));
+            }
+
+            return d.mode === 'interior' ? React.createElement('details', { 'data-cell-navigation': true, className: 'w-full rounded-xl border border-slate-200 bg-white p-3', style: { flexBasis: '100%' } }, React.createElement('summary', { className: 'cursor-pointer text-sm font-bold text-slate-700' }, 'Change activity'), React.createElement('div', { className: 'mt-3 flex flex-wrap gap-2' }, els)) : React.createElement('div', { 'data-cell-navigation': true, className: 'flex flex-wrap items-start gap-2 ml-auto', style: { flexBasis: '100%' } }, els);
+          }
           return React.createElement("div", { ref: cleanupRef, className: "max-w-6xl mx-auto animate-in fade-in duration-200", "data-cell-tool": true, "data-cell-mode": d.mode || 'observe', "data-cell-study-focus": d.mode === 'interior' && !!d.interiorStudyFocus ? 'true' : undefined },
 
             React.createElement('style', { 'data-cell-visual-style': true }, `
@@ -35368,14 +35482,15 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 @media(min-width:1000px){[data-cell-selected-structure],[data-cell-inspector-empty]{position:sticky;top:16px}}
 @media(max-width:900px){[data-cell-study-layout]>[data-cell-selected-structure],[data-cell-study-layout]>[data-cell-inspector-empty]{grid-column:1;grid-row:auto}[data-cell-study-layout]{grid-template-columns:minmax(0,1fr)}[data-cell-selected-structure]{position:static}[data-cell-interior-workspace]{padding:14px!important}[data-cell-structure-picker]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){[data-cell-interior-workspace]{padding:10px!important;border-radius:14px!important;gap:12px}[data-cell-header] h3{font-size:20px!important}[data-cell-study-nav]{padding:12px!important}[data-cell-study-nav] h4{font-size:18px!important}[data-cell-structure-picker]{grid-template-columns:repeat(2,minmax(0,1fr))}[data-cell-selected-structure]{padding:16px!important}[data-cell-diagram-heading],[data-cell-diagram-caption]{padding:10px 12px}}
-.cell-hero-banner{width:100%;border-radius:16px;padding:14px 16px;border:1px solid rgba(20,184,166,0.38);background:linear-gradient(135deg,#042f2e 0%,#115e59 54%,#0f172a 100%);color:#f0fdfa;box-shadow:0 12px 28px rgba(4,47,46,0.22),inset 0 1px 0 rgba(255,255,255,0.12);}
-.cell-hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}
-.cell-hero-emblem{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1px solid rgba(94,234,212,0.52);background:radial-gradient(circle at 30% 25%,rgba(45,212,191,0.32),rgba(4,47,46,0.9));display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,0.28);}
+.cell-hero-banner{width:100%;border-radius:14px;padding:10px 14px;border:1px solid rgba(20,184,166,0.38);background:linear-gradient(135deg,#042f2e 0%,#115e59 54%,#0f172a 100%);color:#f0fdfa;box-shadow:0 12px 28px rgba(4,47,46,0.22),inset 0 1px 0 rgba(255,255,255,0.12);}
+.cell-hero-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}
+.cell-hero-emblem{flex:0 0 42px;width:42px;height:42px;border-radius:11px;border:1px solid rgba(94,234,212,0.52);background:radial-gradient(circle at 30% 25%,rgba(45,212,191,0.32),rgba(4,47,46,0.9));display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,0.28);}
 .cell-hero-subject{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid rgba(94,234,212,0.45);background:rgba(13,148,136,0.28);color:#ccfbf1;font-size:10px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;}
-.cell-hero-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+.cell-hero-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(94,234,212,0.2);}
+.cell-hero-pills{display:flex;flex-wrap:wrap;gap:6px;}
 .cell-hero-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:750;background:rgba(15,23,42,0.52);border:1px solid rgba(94,234,212,0.3);color:#f0fdfa;}
-.cell-scale-ribbon{margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid rgba(94,234,212,0.28);background:rgba(2,6,23,0.56);}
-.cell-preset-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.cell-scale-ribbon{flex:0 1 440px;min-width:240px;border-radius:10px;overflow:hidden;border:1px solid rgba(94,234,212,0.28);background:rgba(2,6,23,0.56);}
+.cell-preset-bar{display:flex;flex-wrap:wrap;gap:6px;}
 .cell-preset-btn{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:750;background:rgba(255,255,255,0.12);border:1px solid rgba(153,246,228,0.38);color:#ffffff;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .12s ease;}
 .cell-preset-btn:hover{background:rgba(255,255,255,0.22);border-color:#99f6e4;transform:translateY(-1px);}
 .cell-preset-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px;}
@@ -35433,175 +35548,55 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                         React.createElement("h3", { className: "text-lg font-bold text-white tracking-tight m-0" }, "\uD83D\uDD2C Cell Simulator"),
                         React.createElement("span", { "data-cell-current-activity": true, className: "text-xs text-teal-100 font-semibold" }, d.mode === 'play' ? cellPlayLabel(d.playAsOrganism) : (cellModeLabelMap[activeCellMode] || "Observe"))
                       )
+                    ),
+                    React.createElement("div", { className: "cell-scale-ribbon", role: "note", "aria-label": __alloT('stem.cell.microscopy_scale_aria', 'Logarithmic microscopy size scale from 0.1 micrometer virus through 1 micrometer bacteria, 15 micrometer animal cell, 60 micrometer plant cell, to 250 micrometer Paramecium') },
+                      React.createElement("svg", {
+                        viewBox: "0 0 460 44",
+                        width: "100%",
+                        height: 40,
+                        "aria-hidden": "true",
+                        style: { display: 'block' }
+                      },
+                        React.createElement("line", { x1: 28, y1: 16, x2: 432, y2: 16, stroke: "#5eead4", strokeWidth: 1.6, opacity: 0.75 }),
+                        [
+                          { x: 46, label: "0.1 µm Virus", r: 2.5, c: "#fb7185" },
+                          { x: 136, label: "1 µm Bacteria", r: 3.5, c: "#fbbf24" },
+                          { x: 234, label: "15 µm Animal", r: 5, c: "#38bdf8" },
+                          { x: 332, label: "60 µm Plant", r: 6, c: "#34d399" },
+                          { x: 422, label: "250 µm Ciliate", r: 6.5, c: "#c084fc" }
+                        ].map(function(pt, pi) {
+                          return React.createElement("g", { key: "cs-" + pi },
+                            React.createElement("circle", { cx: pt.x, cy: 16, r: pt.r, fill: pt.c, stroke: "#f8fafc", strokeWidth: 1 }),
+                            React.createElement("text", { x: pt.x, y: 36, fill: "#e2e8f0", fontSize: 10, fontWeight: 700, textAnchor: "middle" }, pt.label)
+                          );
+                        })
+                      )
                     )
                   ),
-                  React.createElement("div", { className: "cell-hero-pills", role: "list", "aria-label": __alloT('stem.cell.workbench_telemetry_summary', 'Cell Simulator telemetry') },
-                    React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🦠 " + obsCount + "/11 " + __alloT('stem.cell.organisms_observed_unit', 'organisms observed')),
-                    React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🔎 " + discCount + " " + __alloT('stem.cell.discoveries_unit', 'discoveries')),
-                    React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes'))
-                  ),
-                  React.createElement("div", { className: "cell-scale-ribbon", role: "note", "aria-label": __alloT('stem.cell.microscopy_scale_aria', 'Logarithmic microscopy size scale from 0.1 micrometer virus through 1 micrometer bacteria, 15 micrometer animal cell, 60 micrometer plant cell, to 250 micrometer Paramecium') },
-                    React.createElement("svg", {
-                      viewBox: "0 0 460 44",
-                      width: "100%",
-                      height: 44,
-                      "aria-hidden": "true",
-                      style: { display: 'block' }
-                    },
-                      React.createElement("line", { x1: 28, y1: 16, x2: 432, y2: 16, stroke: "#5eead4", strokeWidth: 1.6, opacity: 0.75 }),
-                      [
-                        { x: 46, label: "0.1 µm Virus", r: 2.5, c: "#fb7185" },
-                        { x: 136, label: "1 µm Bacteria", r: 3.5, c: "#fbbf24" },
-                        { x: 234, label: "15 µm Animal", r: 5, c: "#38bdf8" },
-                        { x: 332, label: "60 µm Plant", r: 6, c: "#34d399" },
-                        { x: 422, label: "250 µm Ciliate", r: 6.5, c: "#c084fc" }
-                      ].map(function(pt, pi) {
-                        return React.createElement("g", { key: "cs-" + pi },
-                          React.createElement("circle", { cx: pt.x, cy: 16, r: pt.r, fill: pt.c, stroke: "#f8fafc", strokeWidth: 1 }),
-                          React.createElement("text", { x: pt.x, y: 36, fill: "#e2e8f0", fontSize: 10, fontWeight: 700, textAnchor: "middle" }, pt.label)
-                        );
+                  React.createElement("div", { className: "cell-hero-footer" },
+                    !cellPresetLocked && React.createElement("div", { className: "cell-preset-bar", role: "group", "aria-label": __alloT('stem.cell.quick_lab_presets', 'Quick launch Cell Simulator stations') },
+                      quickCellPresets.map(function(cp) {
+                        var isAct = activeCellMode === cp.id;
+                        return React.createElement("button", {
+                          key: "cell-qp-" + cp.id,
+                          type: "button",
+                          className: "cell-preset-btn",
+                          "aria-pressed": isAct ? "true" : "false",
+                          onClick: function() { jumpCellMode(cp.id); },
+                          style: isAct ? { background: "rgba(20,184,166,0.38)", borderColor: "#5eead4" } : undefined
+                        }, React.createElement("span", { "aria-hidden": "true" }, cp.icon), React.createElement("span", null, cp.label));
                       })
+                    ),
+                    React.createElement("div", { className: "cell-hero-pills", role: "list", "aria-label": __alloT('stem.cell.workbench_telemetry_summary', 'Cell Simulator telemetry') },
+                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🦠 " + obsCount + "/11 " + __alloT('stem.cell.organisms_observed_unit', 'organisms observed')),
+                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🔎 " + discCount + " " + __alloT('stem.cell.discoveries_unit', 'discoveries')),
+                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes'))
                     )
-                  ),
-                  !cellPresetLocked && React.createElement("div", { className: "cell-preset-bar", role: "group", "aria-label": __alloT('stem.cell.quick_lab_presets', 'Quick launch Cell Simulator stations') },
-                    quickCellPresets.map(function(cp) {
-                      var isAct = activeCellMode === cp.id;
-                      return React.createElement("button", {
-                        key: "cell-qp-" + cp.id,
-                        type: "button",
-                        className: "cell-preset-btn",
-                        "aria-pressed": isAct ? "true" : "false",
-                        onClick: function() { jumpCellMode(cp.id); },
-                        style: isAct ? { background: "rgba(20,184,166,0.38)", borderColor: "#5eead4" } : undefined
-                      }, React.createElement("span", { "aria-hidden": "true" }, cp.icon), React.createElement("span", null, cp.label));
-                    })
                   )
                 );
               })(),
 
-
-              (function() {
-                var CELL_CATEGORIES = [
-                  { id: 'interactive', label: 'Interactive Sim', icon: '🔬', desc: 'Watch, go inside a cell, trace processes, play, or quiz', color: 'green',
-                    modes: ['observe', 'interior', 'microdissection', 'processes', 'osmoHunt', 'play', 'quiz', 'stemcells'] },
-                  { id: 'browse', label: 'Browse Organisms', icon: '🦠', desc: 'Encyclopedia + filter + compare', color: 'cyan',
-                    modes: ['encyclopedia', 'filter', 'compare'] },
-                  { id: 'knowledge', label: 'Knowledge & History', icon: '📚', desc: 'History, biologists, labs, diseases, ecology', color: 'amber',
-                    modes: ['history', 'biologists', 'lab', 'disease', 'ecology'] },
-                  { id: 'reference', label: 'Reference & Reflection', icon: '✨', desc: 'Glossary + finale', color: 'indigo',
-                    modes: ['glossary', 'library', 'finale'] }
-                ];
-                var CELL_MODE_LABELS = {
-                  osmoHunt: '💧 Osmosis Lab', observe: '👁 Observe', interior: '🔬 Inside the Cell', play: '🎮 Play', quiz: '🧠 Quiz',
-                  stemcells: '🌱 Stem Cells',
-                  microdissection: 'Microdissection',
-                  processes: '\u2699\uFE0F Cell Processes',
-                  encyclopedia: '📚 Encyclopedia', filter: '🔍 Filter', compare: '⚖ Compare',
-                  history: '📜 History', biologists: '🧑‍🔬 Biologists', lab: '🔬 Lab Techniques',
-                  disease: '🦠 Diseases', ecology: '🌍 Ecology',
-                  glossary: '📖 Glossary', library: '📚 Library', finale: '🎆 Finale'
-                };
-                var CELL_CATEGORY_STYLE = {
-                  interactive: { border: '#86efac', active: '#15803d', bg: '#f0fdf4', text: '#166534' },
-                  browse: { border: '#67e8f9', active: '#0e7490', bg: '#ecfeff', text: '#155e75' },
-                  knowledge: { border: '#fcd34d', active: '#b45309', bg: '#fffbeb', text: '#92400e' },
-                  reference: { border: '#a5b4fc', active: '#4f46e5', bg: '#eef2ff', text: '#3730a3' }
-                };
-                var CELL_MODE_TO_CATEGORY = {};
-                CELL_CATEGORIES.forEach(function(c) { c.modes.forEach(function(mid) { CELL_MODE_TO_CATEGORY[mid] = c.id; }); });
-
-                var activeCategoryId = d._cellCategory || CELL_MODE_TO_CATEGORY[d.mode] || null;
-                var atHub = !d._cellCategory && !d._cellSearch && !d._cellPicked;
-                var activeCat = CELL_CATEGORIES.find(function(c) { return c.id === activeCategoryId; });
-                var searchTerm = typeof d._cellSearch === 'string' ? d._cellSearch.trim().toLowerCase() : '';
-                var allModes = ['observe','interior','microdissection','processes','osmoHunt','play','quiz','stemcells','encyclopedia','filter','compare','history','biologists','lab','disease','ecology','glossary','library','finale'];
-                // Grade gate: hide the Diseases mode (STIs, death tolls) from K-2 and 3-5.
-                if (!cellBandAllowsClinical) { CELL_CATEGORIES.forEach(function(c) { c.modes = c.modes.filter(function(m) { return m !== 'disease'; }); }); allModes = allModes.filter(function(m) { return m !== 'disease'; }); }
-                var searchResults = searchTerm ? cellActivitySearch(searchTerm, allModes) : null;
-
-                function setMode(m) {
-                  jumpCellMode(m);
-                }
-                function setCat(cid) { upd('_cellCategory', cid); upd('_cellSearch', ''); }
-
-                var els = [];
-                // Top bar: hub + breadcrumb + search
-                els.push(React.createElement('div', { key: 'top', className: 'flex flex-wrap items-center gap-2 w-full mb-2' },
-                  React.createElement('button', { type: 'button',
-                    onClick: function() { setCat(null); upd('_cellPicked', false); },
-                    className: 'px-3 py-1 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-1 ' + (atHub ? 'bg-green-700 text-white' : 'transition-colors bg-slate-100 text-green-700 hover:bg-green-50 border border-green-300 active:scale-[0.97]')
-                  }, '🏠 Hub'),
-                  activeCat && !atHub && React.createElement('span', { className: 'text-xs text-slate-500' }, '/'),
-                  activeCat && !atHub && React.createElement('span', { className: 'px-2 py-1 rounded-lg text-xs font-bold bg-slate-50 text-green-700 border border-green-200' }, activeCat.icon + ' ' + activeCat.label),
-                  React.createElement('input', {
-                    type: 'text',
-                    placeholder: __alloT('stem.cell.search_activities_or_ideas','Search activities or ideas...'),
-                    // Named by hand: what precedes this field is the breadcrumb
-                    // trail ("Hub" / category), not a caption for it.
-                    'aria-label': __alloT('stem.cell.a11y_search_modes', 'Search modes'),
-                    value: d._cellSearch || '',
-                    onChange: function(e) { upd('_cellSearch', e.target.value); upd('_cellCategory', null); },
-                    className: 'ml-auto px-2 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600'
-                  })
-                ));
-
-                // Search results
-                if (searchResults) {
-                  els.push(React.createElement('div', { key: 'search', className: 'flex flex-wrap gap-1 mb-2 w-full' },
-                    searchResults.length === 0
-                      ? React.createElement('span', { className: 'text-xs text-slate-500 italic' }, 'No matches.')
-                      : searchResults.map(function(m) {
-                          return React.createElement('button', { type: 'button',
-                            key: m,
-                            'aria-current': d.mode === m ? 'true' : undefined,
-                            onClick: function() { setMode(m); upd('_cellSearch', ''); },
-                            className: 'transition-colors px-2 py-1 rounded text-xs font-bold bg-white border border-slate-500 text-slate-700 hover:bg-green-50 hover:border-green-500 active:scale-[0.97]'
-                          }, CELL_MODE_LABELS[m] || m);
-                        })
-                  ));
-                }
-
-                if (atHub) els.push(renderCellInquiryCards(React.createElement, d, startCellInquiry));
-
-                // Hub: category cards
-                if (atHub) {
-                  els.push(React.createElement('div', { key: 'hub', className: 'grid gap-3 w-full sm:grid-cols-2 lg:grid-cols-4', "data-cell-mode-hub": true },
-                    CELL_CATEGORIES.map(function(c) {
-                      var theme = CELL_CATEGORY_STYLE[c.id] || CELL_CATEGORY_STYLE.interactive;
-                      return React.createElement('button', { type: 'button',
-                        key: c.id,
-                        onClick: function() { setCat(c.id); setMode(c.modes[0]); },
-                        className: 'text-left p-3 rounded-xl border-2 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97]',
-                        style: { borderColor: theme.border, background: theme.bg }
-                      },
-                        React.createElement('div', { className: 'text-2xl mb-1' }, c.icon),
-                        React.createElement('div', { className: 'text-sm font-black mb-1', style: { color: theme.text } }, c.label),
-                        React.createElement('div', { className: 'text-[0.625rem] text-slate-600 italic mb-1' }, __alloT('stem.cell.' + (c.id) + '_desc', c.desc)),
-                        React.createElement('div', { className: 'text-[0.625rem] font-mono', style: { color: theme.text } }, c.modes.length + ' modes')
-                      );
-                    })
-                  ));
-                }
-
-                // Category open: show that category's modes
-                if (!atHub && activeCat && !searchTerm) {
-                  var activeTheme = CELL_CATEGORY_STYLE[activeCat.id] || CELL_CATEGORY_STYLE.interactive;
-                  els.push(React.createElement('div', { key: 'cat-modes', className: 'flex flex-wrap gap-1 w-full' },
-                    activeCat.modes.map(function(m) {
-                      var isActive = d.mode === m;
-                      return React.createElement('button', { type: 'button',
-                        key: m,
-                        'aria-current': isActive ? 'true' : undefined,
-                        onClick: function() { setMode(m); },
-                        className: 'px-3 py-1 rounded-lg border text-xs font-bold transition-all active:scale-[0.97]',
-                        style: isActive ? { background: activeTheme.active, borderColor: activeTheme.active, color: '#fff' } : { background: '#fff', borderColor: activeTheme.border, color: activeTheme.text }
-                      }, CELL_MODE_LABELS[m] || m);
-                    })
-                  ));
-                }
-
-                return d.mode === 'interior' ? React.createElement('details', { 'data-cell-navigation': true, className: 'w-full rounded-xl border border-slate-200 bg-white p-3', style: { flexBasis: '100%' } }, React.createElement('summary', { className: 'cursor-pointer text-sm font-bold text-slate-700' }, 'Change activity'), React.createElement('div', { className: 'mt-3 flex flex-wrap gap-2' }, els)) : React.createElement('div', { 'data-cell-navigation': true, className: 'flex flex-wrap items-start gap-2 ml-auto', style: { flexBasis: '100%' } }, els);
-              })()
+              !cellDishFirst && renderCellNavSection()
 
             ),
 
@@ -36422,97 +36417,6 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                 null
               );
             })(),
-
-            // ── Challenges Progress checklist card ──
-            ['observe', 'play', 'quiz'].indexOf(activeCellMode) >= 0 && React.createElement("div", {
-              "data-cell-mission": true,
-              className: "overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm mb-3"
-            },
-              React.createElement("div", {
-                className: "grid gap-4 p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]",
-                style: { background: 'linear-gradient(135deg,#f0fdf4 0%,#f8fafc 55%,#ecfeff 100%)' }
-              },
-                React.createElement("div", { className: "space-y-3" },
-                  React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-3" },
-                    React.createElement("div", null,
-                      React.createElement("div", { className: "text-[0.6875rem] font-black uppercase text-emerald-700" }, "Cell Lab Command Deck"),
-                      React.createElement("h4", { className: "mt-1 text-xl font-black text-slate-900" }, cellModeLabelMap[activeCellMode] || "Observe"),
-                      React.createElement("p", { className: "mt-1 max-w-2xl text-sm leading-relaxed text-slate-600" }, d.mode === "play" ? (activePlayTutorial ? "Current mission: " + activePlayTutorial.objective + " Your controls model " + activePlayTutorial.movement.toLowerCase() + "." : "Choose an organism below, read its short briefing, then control or inspect it to model a real biological strategy.") : "Start with the living petri dish, inspect organelles, then trace how matter and energy move through cell processes before testing your understanding.")
-                    ),
-                    React.createElement("span", { className: "rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-black text-emerald-700 shadow-sm" },
-                      d.mode === 'play' ? "Playing" : d.quizMode ? "Quiz active" : "Explore ready"
-                    )
-                  ),
-                  React.createElement("div", { className: "grid gap-2 sm:grid-cols-2 xl:grid-cols-4" },
-                    [
-                      { label: 'Observed', value: observedCount + '/' + ORGANISMS.length, sub: 'organisms selected' },
-                      { label: 'Facts', value: discoveredCount, sub: 'biology clues unlocked' },
-                      { label: 'Organelles', value: organellesExplored, sub: 'structures inspected' },
-                      { label: 'Quests', value: completedChallengeCount + '/' + CELL_CHALLENGES.length, sub: 'mission progress' }
-                    ].map(function(stat) {
-                      return React.createElement("div", { key: stat.label, className: "min-w-0 rounded-lg border border-white bg-white/90 p-3 shadow-sm" },
-                        React.createElement("div", { className: "text-[0.6875rem] font-bold uppercase text-slate-500" }, stat.label),
-                        React.createElement("div", { className: "mt-1 truncate text-lg font-black text-slate-900" }, stat.value),
-                        React.createElement("div", { className: "truncate text-[0.6875rem] text-slate-500" }, stat.sub)
-                      );
-                    })
-                  )
-                ),
-                React.createElement("div", { className: "grid gap-2 sm:grid-cols-2" },
-                  [
-                    { id: 'observe', label: 'Petri Dish', desc: 'Watch organisms move, feed, split, and interact.', accent: '#15803d' },
-                    { id: 'interior', label: 'Inside a Cell', desc: 'Compare animal, plant, and bacterial structures.', accent: '#0e7490' },
-                    { id: 'microdissection', label: 'Microdissection', desc: 'Prepare optical sections, label structures, collect a sample, and record evidence.', accent: '#7c3aed' },
-                    { id: 'processes', label: 'Cell Processes', desc: 'Trace energy, membrane transport, photosynthesis, and protein shipping.', accent: '#b45309' },
-                    { id: 'play', label: 'Play as Cell', desc: 'Control an organism and learn its survival strategy.', accent: '#7c3aed' },
-                    { id: 'quiz', label: 'Concept Check', desc: 'Practice organelles, movement, and cell type clues.', accent: '#0284c7' }
-                  ].map(function(route) {
-                    var active = activeCellMode === route.id || (route.id === 'quiz' && d.quizMode);
-                    return React.createElement("button", { type: 'button',
-                      key: route.id,
-                      onClick: function() { jumpCellMode(route.id); },
-                      className: "rounded-lg border p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97]",
-                      style: { borderColor: active ? route.accent : route.accent + '33', background: active ? route.accent + '12' : '#fff' }
-                    },
-                      React.createElement("div", { className: "mb-1 flex items-center justify-between gap-2" },
-                        React.createElement("span", { className: "text-sm font-black text-slate-900" }, route.label),
-                        React.createElement("span", { className: "rounded-full px-2 py-0.5 text-[0.6875rem] font-bold", style: { background: active ? cellDarkenAccent(route.accent) : route.accent + '18', color: active ? '#fff' : cellDarkenAccent(route.accent) } }, active ? 'Active' : 'Open')
-                      ),
-                      React.createElement("p", { className: "text-[0.6875rem] leading-snug text-slate-600" }, route.desc)
-                    );
-                  })
-                )
-              )
-            ),
-
-            React.createElement(['observe', 'play', 'quiz'].indexOf(activeCellMode) >= 0 ? 'div' : 'details', { 'data-cell-quest-summary': true, className: 'bg-white rounded-xl border border-green-200 p-3 mb-3 shadow-sm' },
-              ['observe', 'play', 'quiz'].indexOf(activeCellMode) < 0 ? React.createElement('summary', { className: 'cursor-pointer text-sm font-bold text-green-800' }, 'Optional quests and progress') : null,
-              React.createElement('div', { className: 'flex justify-between items-center mb-2' },
-                React.createElement('h4', { className: 'text-xs font-bold text-green-800 uppercase tracking-wider flex items-center gap-1.5' },
-                  React.createElement('span', null, '🏆'), React.createElement('span', null, 'Quest Progress')
-                ),
-                React.createElement('span', { className: 'text-[0.6875rem] font-bold text-green-700 bg-green-50 px-2 py-0.5 rounded-full' },
-                  CELL_CHALLENGES.filter(function(c) { return d._completedChallenges && d._completedChallenges[c.id]; }).length + '/' + CELL_CHALLENGES.length
-                )
-              ),
-              React.createElement('div', { className: 'grid grid-cols-2 sm:grid-cols-5 gap-2' },
-                CELL_CHALLENGES.map(function(chal) {
-                  var isDone = d._completedChallenges && d._completedChallenges[chal.id];
-                  return React.createElement('div', {
-                    key: chal.id,
-                    className: 'p-2 rounded-lg border flex flex-col items-center justify-between text-center transition-all ' +
-                      (isDone ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'),
-                    title: chal.desc
-                  },
-                    React.createElement('span', { className: 'text-lg mb-1' }, chal.icon),
-                    React.createElement('span', { className: 'text-[0.625rem] font-bold leading-tight' }, chal.label),
-                    React.createElement('span', { className: 'text-[0.625rem] mt-1 px-1 rounded font-mono ' + (isDone ? 'bg-emerald-200 text-emerald-800' : 'bg-slate-200 text-slate-600') },
-                      isDone ? 'Done' : 'Locked'
-                    )
-                  );
-                })
-              )
-            ),
 
             // ── Topic-accent hero band (per mode) ──
             (function() {
@@ -37479,6 +37383,99 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
               )
 
             ),
+
+            // ── Challenges Progress checklist card (below Petri Dish so microscope sits above the fold) ──
+            ['observe', 'play', 'quiz'].indexOf(activeCellMode) >= 0 && React.createElement("div", {
+              "data-cell-mission": true,
+              className: "overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm mt-3 mb-3"
+            },
+              React.createElement("div", {
+                className: "grid gap-4 p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]",
+                style: { background: 'linear-gradient(135deg,#f0fdf4 0%,#f8fafc 55%,#ecfeff 100%)' }
+              },
+                React.createElement("div", { className: "space-y-3" },
+                  React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-3" },
+                    React.createElement("div", null,
+                      React.createElement("div", { className: "text-[0.6875rem] font-black uppercase text-emerald-700" }, "Cell Lab Command Deck"),
+                      React.createElement("h4", { className: "mt-1 text-xl font-black text-slate-900" }, cellModeLabelMap[activeCellMode] || "Observe"),
+                      React.createElement("p", { className: "mt-1 max-w-2xl text-sm leading-relaxed text-slate-600" }, d.mode === "play" ? (activePlayTutorial ? "Current mission: " + activePlayTutorial.objective + " Your controls model " + activePlayTutorial.movement.toLowerCase() + "." : "Choose an organism below, read its short briefing, then control or inspect it to model a real biological strategy.") : "Start with the living petri dish, inspect organelles, then trace how matter and energy move through cell processes before testing your understanding.")
+                    ),
+                    React.createElement("span", { className: "rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-black text-emerald-700 shadow-sm" },
+                      d.mode === 'play' ? "Playing" : d.quizMode ? "Quiz active" : "Explore ready"
+                    )
+                  ),
+                  React.createElement("div", { className: "grid gap-2 sm:grid-cols-2 xl:grid-cols-4" },
+                    [
+                      { label: 'Observed', value: observedCount + '/' + ORGANISMS.length, sub: 'organisms selected' },
+                      { label: 'Facts', value: discoveredCount, sub: 'biology clues unlocked' },
+                      { label: 'Organelles', value: organellesExplored, sub: 'structures inspected' },
+                      { label: 'Quests', value: completedChallengeCount + '/' + CELL_CHALLENGES.length, sub: 'mission progress' }
+                    ].map(function(stat) {
+                      return React.createElement("div", { key: stat.label, className: "min-w-0 rounded-lg border border-white bg-white/90 p-3 shadow-sm" },
+                        React.createElement("div", { className: "text-[0.6875rem] font-bold uppercase text-slate-500" }, stat.label),
+                        React.createElement("div", { className: "mt-1 truncate text-lg font-black text-slate-900" }, stat.value),
+                        React.createElement("div", { className: "truncate text-[0.6875rem] text-slate-500" }, stat.sub)
+                      );
+                    })
+                  )
+                ),
+                React.createElement("div", { className: "grid gap-2 sm:grid-cols-2" },
+                  [
+                    { id: 'observe', label: 'Petri Dish', desc: 'Watch organisms move, feed, split, and interact.', accent: '#15803d' },
+                    { id: 'interior', label: 'Inside a Cell', desc: 'Compare animal, plant, and bacterial structures.', accent: '#0e7490' },
+                    { id: 'microdissection', label: 'Microdissection', desc: 'Prepare optical sections, label structures, collect a sample, and record evidence.', accent: '#7c3aed' },
+                    { id: 'processes', label: 'Cell Processes', desc: 'Trace energy, membrane transport, photosynthesis, and protein shipping.', accent: '#b45309' },
+                    { id: 'play', label: 'Play as Cell', desc: 'Control an organism and learn its survival strategy.', accent: '#7c3aed' },
+                    { id: 'quiz', label: 'Concept Check', desc: 'Practice organelles, movement, and cell type clues.', accent: '#0284c7' }
+                  ].map(function(route) {
+                    var active = activeCellMode === route.id || (route.id === 'quiz' && d.quizMode);
+                    return React.createElement("button", { type: 'button',
+                      key: route.id,
+                      onClick: function() { jumpCellMode(route.id); },
+                      className: "rounded-lg border p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97]",
+                      style: { borderColor: active ? route.accent : route.accent + '33', background: active ? route.accent + '12' : '#fff' }
+                    },
+                      React.createElement("div", { className: "mb-1 flex items-center justify-between gap-2" },
+                        React.createElement("span", { className: "text-sm font-black text-slate-900" }, route.label),
+                        React.createElement("span", { className: "rounded-full px-2 py-0.5 text-[0.6875rem] font-bold", style: { background: active ? cellDarkenAccent(route.accent) : route.accent + '18', color: active ? '#fff' : cellDarkenAccent(route.accent) } }, active ? 'Active' : 'Open')
+                      ),
+                      React.createElement("p", { className: "text-[0.6875rem] leading-snug text-slate-600" }, route.desc)
+                    );
+                  })
+                )
+              )
+            ),
+
+            React.createElement(['observe', 'play', 'quiz'].indexOf(activeCellMode) >= 0 ? 'div' : 'details', { 'data-cell-quest-summary': true, className: 'bg-white rounded-xl border border-green-200 p-3 mt-3 mb-3 shadow-sm' },
+              ['observe', 'play', 'quiz'].indexOf(activeCellMode) < 0 ? React.createElement('summary', { className: 'cursor-pointer text-sm font-bold text-green-800' }, 'Optional quests and progress') : null,
+              React.createElement('div', { className: 'flex justify-between items-center mb-2' },
+                React.createElement('h4', { className: 'text-xs font-bold text-green-800 uppercase tracking-wider flex items-center gap-1.5' },
+                  React.createElement('span', null, '🏆'), React.createElement('span', null, 'Quest Progress')
+                ),
+                React.createElement('span', { className: 'text-[0.6875rem] font-bold text-green-700 bg-green-50 px-2 py-0.5 rounded-full' },
+                  CELL_CHALLENGES.filter(function(c) { return d._completedChallenges && d._completedChallenges[c.id]; }).length + '/' + CELL_CHALLENGES.length
+                )
+              ),
+              React.createElement('div', { className: 'grid grid-cols-2 sm:grid-cols-5 gap-2' },
+                CELL_CHALLENGES.map(function(chal) {
+                  var isDone = d._completedChallenges && d._completedChallenges[chal.id];
+                  return React.createElement('div', {
+                    key: chal.id,
+                    className: 'p-2 rounded-lg border flex flex-col items-center justify-between text-center transition-all ' +
+                      (isDone ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'),
+                    title: chal.desc
+                  },
+                    React.createElement('span', { className: 'text-lg mb-1' }, chal.icon),
+                    React.createElement('span', { className: 'text-[0.625rem] font-bold leading-tight' }, chal.label),
+                    React.createElement('span', { className: 'text-[0.625rem] mt-1 px-1 rounded font-mono ' + (isDone ? 'bg-emerald-200 text-emerald-800' : 'bg-slate-200 text-slate-600') },
+                      isDone ? 'Done' : 'Locked'
+                    )
+                  );
+                })
+              )
+            ),
+
+            cellDishFirst && React.createElement('div', { className: 'mt-3' }, renderCellNavSection()),
 
             // Organism selector buttons
 

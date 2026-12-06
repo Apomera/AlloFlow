@@ -2280,9 +2280,9 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             style: { maxWidth: 760, margin: '0 auto', padding: 32, background: _anxBg('#fff'), color: _anxFg('#0f172a'), borderRadius: 8, border: '1px solid ' + _anxBd('#cbd5e1'), fontFamily: '"Helvetica Neue", Arial, sans-serif' }
           },
             h('style', null,
-              '@media print { body * { visibility: hidden !important; } ' +
-              '#anxiety-print-region, #anxiety-print-region * { visibility: visible !important; } ' +
-              '#anxiety-print-region { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: none !important; padding: 0 !important; } ' +
+              '@media print { :root { color-scheme: light !important; } body { background: #fff !important; color: #0f172a !important; } body * { visibility: hidden !important; } ' +
+              '#anxiety-print-region, #anxiety-print-region * { visibility: visible !important; color: #0f172a !important; background-color: transparent !important; border-color: #94a3b8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } ' +
+              '#anxiety-print-region { position: absolute; left: 0; top: 0; width: 100%; background: #ffffff !important; box-shadow: none !important; border: none !important; padding: 0 !important; } ' +
               '.no-print { display: none !important; } ' +
               '@page { margin: 0.5in; } }'
             ),

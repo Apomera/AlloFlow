@@ -449,7 +449,7 @@ window.StemLab = window.StemLab || {
     var docEl = (typeof document !== 'undefined' && document.documentElement) ? document.documentElement : null;
     var safeSnap = (typeof opts.snapshotDataUrl === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(opts.snapshotDataUrl)) ? opts.snapshotDataUrl : '';
     return [
-      '<!doctype html><html lang="' + String((docEl && docEl.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (docEl && docEl.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>' + _esc(title) + '</title><style>',
+      '<!doctype html><html lang="' + String((docEl && docEl.lang) || 'en').replace(/[^\w-]/g, '') + '"' + (docEl && docEl.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + _esc(title) + '</title><style>',
       'body{font-family:system-ui,sans-serif;color:#1e293b;max-width:820px;margin:24px auto;padding:0 16px;line-height:1.45}',
       'h1{margin:0 0 2px;font-size:26px} .sub{color:#64748b;font-size:13px;margin-bottom:14px}',
       'img.snap{max-width:100%;border-radius:12px;border:1px solid #cbd5e1;margin:8px 0 16px}',

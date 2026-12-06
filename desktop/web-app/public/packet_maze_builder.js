@@ -5090,8 +5090,8 @@
     var incorrectBeforeCeiling = 0;
 
     scored.forEach(function (it, idx) {
-      if (!it.done || !(Number(it.attempts) > 0)) return;
       if (it.flag === 'skipped') { skipped++; return; }
+      if (!it.done || !(Number(it.attempts) > 0)) return;
       if (it.correct) {
         correct++;
         consecErrors = 0;
@@ -5115,8 +5115,17 @@
     var netScore = computeMazeNetScore(correct, incorrect);
     var sc = r.score && typeof r.score === 'object' ? r.score : {};
     var untimed = sc.untimed === true || opts.untimed === true;
-    var timeLimitS = sc.timeLimitS != null ? Number(sc.timeLimitS) : (opts.timeLimitS != null ? Number(opts.timeLimitS) : null);
-    var elapsedS = sc.elapsedS != null ? Number(sc.elapsedS) : Math.round((Number(r.durationMs) || 0) / 1000);
+    var parseFiniteOpt = function (v) {
+      if (v === null || v === undefined || typeof v === 'boolean') return null;
+      if (typeof v === 'string' && !v.trim()) return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    };
+    var rawLimit = parseFiniteOpt(sc.timeLimitS);
+    var optLimit = parseFiniteOpt(opts.timeLimitS);
+    var timeLimitS = rawLimit !== null ? rawLimit : optLimit;
+    var rawElapsed = parseFiniteOpt(sc.elapsedS);
+    var elapsedS = rawElapsed !== null ? rawElapsed : Math.round((Number(r.durationMs) || 0) / 1000);
     var completion = String(sc.completion || opts.completion || '').toLowerCase();
     var discontinueAfter3Errors = opts.discontinueAfter3Errors === true || sc.discontinueAfter3Errors === true || !!(r.check && r.check.discontinueAfter3Errors === true);
 
@@ -5124,9 +5133,9 @@
     var threeConsecutiveErrors = discontinueAfter3Errors && ceilingItem !== null;
     if (threeConsecutiveErrors) flags.push('three_consecutive_errors');
 
-    // Early-finish proration: when all blanks are completed before the timed window ends (default 180s).
+    // Early-finish proration: only when ALL blanks were genuinely attempted (no skips) before the timed window ends.
     var effectiveLimitS = !untimed && timeLimitS > 0 ? timeLimitS : null;
-    var finishedAll = scored.length > 0 && (attempted + skipped) >= scored.length;
+    var finishedAll = scored.length > 0 && skipped === 0 && attempted >= scored.length;
     var validCompletion = completion !== 'ended_early' && completion !== 'time_up_away';
     var earlyFinish = !untimed && effectiveLimitS !== null && finishedAll && validCompletion && elapsedS > 0 && elapsedS < effectiveLimitS;
     var prorated = false;
@@ -5342,7 +5351,7 @@
       if (canonical && canonical.bandKey) lesson.check.grade = canonical.bandKey;
     }
     if (homeLanguages.length) lesson.homeLanguages = homeLanguages;
-    if (hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
+    if (lesson.mode !== 'probe' && hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
     return lesson;
   }
@@ -5393,6 +5402,7 @@
     var loader = resolveLoader(opts.loader);
     var lesson = opts.lesson && Array.isArray(opts.lesson.blocks) ? clone(opts.lesson) : lessonFromMaze(opts);
     var isProbe = lesson.mode === 'probe';
+    if (isProbe && lesson.bilingualGlossary) delete lesson.bilingualGlossary;
 
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
@@ -5503,6 +5513,7 @@
     var passage = '';
     var overrides = {};
 
+    var checkKeySealed = false;
     if (mode === 'practice') {
       passage = typeof meta.passage === 'string' && meta.passage.trim()
         ? meta.passage
@@ -5521,12 +5532,13 @@
         passage = canonicalRef.passage;
         notes.push('Restored built-in Form ' + canonicalRef.form + ' matched passage text cleanly (answers stay hidden in the student check file).');
       } else {
+        checkKeySealed = true;
         passage = scoredItems.map(function (it, idx) {
           var tail = idx === scoredItems.length - 1 ? String(it.after || '') : '';
           var pick = Array.isArray(it.choices) && it.choices[0] ? it.choices[0] : 'word';
           return String(it.before || '') + pick + tail;
         }).join('');
-        notes.push('Check mode hides answers inside the file, so review the passage text and target choices before saving again.');
+        notes.push('Check mode seals answers inside the file, so the passage was reconstructed using placeholder choices — review every target answer and distractor before saving again.');
       }
     }
 
@@ -5564,6 +5576,7 @@
       benchmarkBand: typeof meta.benchmarkBand === 'string' ? meta.benchmarkBand : '',
       itemCount: scoredItems.length,
       readAloud: mode === 'practice' && !!(meta.readAloud && typeof meta.readAloud === 'object'),
+      checkKeySealed: checkKeySealed,
       notes: notes,
     };
   }

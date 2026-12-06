@@ -32,7 +32,10 @@ import {
   cleanupInstitutionPilot,
 } from "./pilot-operations";
 import { createServer } from "./pilot-server";
-import { RemediationContainer } from "./remediation-container";
+import {
+  RemediationContainer,
+  resolvedFallbackModel,
+} from "./remediation-container";
 export { RemediationContainer };
 export { RemediationWorkflow } from "./remediation-workflow";
 import {
@@ -93,6 +96,7 @@ async function runnerReleaseReadiness(env: PilotEnv): Promise<{
   }
   const expectedBuild = (await expectedRunnerBuildForModel(
     env.GEMINI_MODEL,
+    resolvedFallbackModel(env),
   )) satisfies RunnerBuildIdentity;
   const container = getContainer<RemediationContainer>(
     env.REMEDIATION_CONTAINER as DurableObjectNamespace<RemediationContainer>,

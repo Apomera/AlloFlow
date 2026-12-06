@@ -358,7 +358,8 @@ const VISUAL_ORGANIZER_SECTION_SPECS = {
   'See-Think-Wonder': ['see', 'think', 'wonder'],
 };
 
-const normalizeVisualOrganizerData = (input, typeOverride = '') => {
+const normalizeVisualOrganizerData = (input, typeOverride = '', opts = null) => {
+  const preserveEmptyItems = !!(opts && opts.preserveEmptyItems);
   const source = input && typeof input === 'object' ? input : {};
   const structureType = typeOverride || source.structureType || 'Structured Outline';
   const rawBranches = Array.isArray(source.branches) ? source.branches : [];
@@ -387,7 +388,8 @@ const normalizeVisualOrganizerData = (input, typeOverride = '') => {
       const candidate = [item.text, item.label, item.item, item.name, item.title, item.value].find((v) => typeof v === 'string' && v.trim());
       return candidate ? candidate : '';
     };
-    const textItems = branch.items.map(itemText).filter((item) => item !== '');
+    const mappedItems = branch.items.map(itemText);
+    const textItems = preserveEmptyItems ? mappedItems : mappedItems.filter((item) => item !== '');
     if (textItems.length !== branch.items.length || branch.items.some((item) => typeof item !== 'string')) {
       repairs.push(`branch-${index}-item-text`);
     }
@@ -703,6 +705,7 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
     const clone = board.cloneNode(true);
     const sourceElements = [board].concat(Array.from(board.querySelectorAll('*')));
     const clonedElements = [clone].concat(Array.from(clone.querySelectorAll('*')));
+    const allowCss = new Set(['display','position','top','left','right','bottom','inset','width','height','min-width','min-height','max-width','max-height','margin','margin-top','margin-right','margin-bottom','margin-left','padding','padding-top','padding-right','padding-bottom','padding-left','box-sizing','flex','flex-direction','flex-wrap','align-items','justify-content','gap','grid-template-columns','grid-template-rows','background','background-color','color','font-family','font-size','font-weight','font-style','line-height','text-align','white-space','overflow-wrap','word-break','border','border-top','border-right','border-bottom','border-left','border-color','border-width','border-style','border-radius','box-shadow','opacity','z-index','overflow','transform','fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin']);
     sourceElements.forEach((sourceElement, index) => {
       const cloneElement = clonedElements[index];
       if (!cloneElement || !(cloneElement instanceof Element)) return;
@@ -710,17 +713,23 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
       const declarations = [];
       for (let propertyIndex = 0; propertyIndex < computed.length; propertyIndex++) {
         const property = computed[propertyIndex];
-        if (property === 'zoom') continue;
+        if (property === 'zoom' || !allowCss.has(property)) continue;
         declarations.push(property + ':' + computed.getPropertyValue(property));
       }
       cloneElement.setAttribute('style', declarations.join(';'));
     });
+    // Strip interactive edit/collapse controls from static SVG export and convert <input> to static text nodes for valid XML
+    Array.from(clone.querySelectorAll('button[data-flow-remove-step], button[aria-expanded]')).forEach(btn => btn.remove());
     Array.from(board.querySelectorAll('input')).forEach((input, index) => {
       const cloneInput = clone.querySelectorAll('input')[index];
       if (!cloneInput) return;
-      cloneInput.setAttribute('value', input.value || '');
-      if (input.checked) cloneInput.setAttribute('checked', 'checked');
-      else cloneInput.removeAttribute('checked');
+      const span = document.createElement('span');
+      span.setAttribute('style', cloneInput.getAttribute('style') || '');
+      span.textContent = input.type === 'checkbox' || input.type === 'radio' ? (input.checked ? '☑' : '☐') : (input.value || '');
+      if (cloneInput.parentNode) cloneInput.parentNode.replaceChild(span, cloneInput);
+    });
+    Array.from(clone.querySelectorAll('svg')).forEach(innerSvg => {
+      if (!innerSvg.getAttribute('xmlns')) innerSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     });
     clone.style.zoom = '1';
     clone.style.transform = 'none';
@@ -728,10 +737,13 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
     const safeZoom = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
     const width = Math.ceil(Math.max(board.scrollWidth, boardRect.width / safeZoom));
     const height = Math.ceil(Math.max(board.scrollHeight, boardRect.height / safeZoom));
+    const xhtmlBody = (typeof XMLSerializer === 'function')
+      ? new XMLSerializer().serializeToString(clone)
+      : clone.outerHTML.replace(/<(input|br|hr|img)(\b[^>]*?)(?<!\/)>/gi, '<$1$2/>');
     return '<?xml version="1.0" encoding="UTF-8"?>' +
       '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '">' +
       '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + width + 'px;height:' + height + 'px;background:#f8fafc;">' +
-      clone.outerHTML +
+      xhtmlBody +
       '</div></foreignObject></svg>';
   };
   const exportFilenameBase = 'flow-chart-' + _organizerSlugify(topicTitle) + '-' + new Date().toISOString().slice(0, 10);
@@ -788,18 +800,37 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
   const handlePrintFlow = () => {
     try {
       const svg = buildExportSvg().replace(/^<\?xml[^>]*>\s*/, '');
-      const printWindow = window.open('', '_blank', 'width=1200,height=800');
-      if (!printWindow) throw new Error('Print window blocked');
-      try { printWindow.opener = null; } catch (_) {}
       const safeTitle = String(topicTitle || 'Flow Chart').replace(/[&<>"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]));
-      printWindow.document.open();
-      printWindow.document.write(
-        '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + safeTitle + '</title>' +
-        '<style>html,body{margin:0;background:white}body{padding:20px}svg{display:block;max-width:100%;height:auto;margin:auto}@page{size:landscape;margin:.35in}</style>' +
-        '</head><body>' + svg + '</body></html>'
-      );
-      printWindow.document.close();
-      try { printWindow.focus(); printWindow.print(); } catch (_) {}
+      const html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + safeTitle + '</title>' +
+        '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;background:white}body{padding:20px}svg{display:block;max-width:100%;height:auto;margin:auto}@page{size:landscape;margin:.35in}</style>' +
+        '</head><body>' + svg + '</body></html>';
+      const printWindow = window.open('', '_blank', 'width=1200,height=800');
+      if (printWindow) {
+        try { printWindow.opener = null; } catch (_) {}
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+        try { printWindow.focus(); printWindow.print(); } catch (_) {}
+        setToolbarMessage(t('outline.print_opened') || 'Print or Save as PDF opened');
+        return;
+      }
+      // Hidden-iframe fallback when pop-ups are blocked, with Blob HTML fallback if frame printing is unavailable.
+      let printedViaFrame = false;
+      try {
+        const frame = document.createElement('iframe');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none';
+        frame.srcdoc = html;
+        document.body.appendChild(frame);
+        frame.onload = () => {
+          try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) { try { window.print(); } catch (__) {} }
+          setTimeout(() => { try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (_) {} }, 2000);
+        };
+        printedViaFrame = true;
+      } catch (_) {}
+      if (!printedViaFrame) {
+        _downloadOrganizerBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), exportFilenameBase + '-print.html');
+      }
       setToolbarMessage(t('outline.print_opened') || 'Print or Save as PDF opened');
     } catch (error) {
       setExportState('error');
@@ -819,6 +850,16 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
           <button type="button" onClick={() => setAllCollapsed(collapsedNodes.size !== branches.length)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100">
             {collapsedNodes.size === branches.length ? (t('outline.expand_all') || 'Expand all') : (t('outline.collapse_all') || 'Collapse all')}
           </button>
+          {isEditingOutline && (
+            <button
+              type="button"
+              data-flow-add-step="true"
+              onClick={() => handleOutlineChange(null, 'add-branch', '')}
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-indigo-300 bg-indigo-50 px-3 text-xs font-black text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            >
+              <span aria-hidden="true">+</span> {t('outline.add_step') || 'Add step'}
+            </button>
+          )}
         </div>
         <div role="toolbar" aria-label={t('outline.flow_export_controls') || 'Flow chart export controls'} className="flex flex-wrap items-center gap-1.5">
           <button type="button" onClick={handleDownloadSvg} disabled={exportState === 'rendering'} className="min-h-11 rounded-lg border border-violet-300 bg-violet-50 px-3 text-xs font-black text-violet-800 hover:bg-violet-100 disabled:opacity-50" aria-label={t('outline.download_svg') || 'Download flow chart as SVG'}>SVG</button>
@@ -868,6 +909,19 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
         </div>
 
         <div role="list" className="relative z-10 space-y-16">
+          {branches.length === 0 && isEditingOutline && (
+            <div data-flow-blank-empty="true" className="mx-auto max-w-md rounded-2xl border-2 border-dashed border-indigo-200 bg-white/90 p-6 text-center shadow-sm">
+              <p className="text-sm font-bold text-slate-700 mb-3">{t('outline.flow_empty_hint') || 'Start building your flow chart by adding the first step.'}</p>
+              <button
+                type="button"
+                data-flow-add-step-empty="true"
+                onClick={() => handleOutlineChange(null, 'add-branch', '')}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-black text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              >
+                <span aria-hidden="true">+</span> {t('outline.add_step') || 'Add step'}
+              </button>
+            </div>
+          )}
           {topology.groups.map((group, levelIndex) => (
             <div key={levelIndex} className="grid items-start gap-8" style={{ gridTemplateColumns: 'repeat(' + group.length + ', minmax(15rem, 1fr))' }}>
               {group.map(branchIndex => {
@@ -889,16 +943,30 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
                     className={'relative rounded-2xl border-2 bg-white p-5 shadow-lg ' + (isDecision ? 'border-amber-400 ring-4 ring-amber-100' : isMerge ? 'border-teal-400 ring-4 ring-teal-100' : 'border-indigo-200')}
                   >
                     <div className={'absolute -top-4 left-4 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider text-white ' + (isDecision ? 'bg-amber-600' : isMerge ? 'bg-teal-700' : 'bg-indigo-600')}>{badgeText}</div>
-                    <button
-                      type="button"
-                      onClick={() => toggleNodeCollapsed(branchIndex)}
-                      aria-expanded={!isCollapsed}
-                      aria-label={(isCollapsed ? (t('outline.expand_step') || 'Expand step') : (t('outline.collapse_step') || 'Collapse step')) + ' ' + (branchIndex + 1)}
-                      className="absolute right-3 top-3 flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-lg font-black text-slate-700 shadow-sm hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
-                    >
-                      <span aria-hidden="true">{isCollapsed ? '+' : '−'}</span>
-                    </button>
-                    <div className="mt-2 pr-10">
+                    <div className="absolute right-3 top-3 flex items-center gap-1.5">
+                      {isEditingOutline && branches.length > 1 && (
+                        <button
+                          type="button"
+                          data-flow-remove-step={branchIndex}
+                          onClick={() => handleOutlineChange(branchIndex, 'remove-branch')}
+                          aria-label={(t('outline.remove_step') || 'Remove step') + ' ' + (branchIndex + 1)}
+                          title={t('outline.remove_step') || 'Remove step'}
+                          className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-rose-200 bg-white text-sm font-black text-rose-700 shadow-sm hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                        >
+                          <span aria-hidden="true">×</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleNodeCollapsed(branchIndex)}
+                        aria-expanded={!isCollapsed}
+                        aria-label={(isCollapsed ? (t('outline.expand_step') || 'Expand step') : (t('outline.collapse_step') || 'Collapse step')) + ' ' + (branchIndex + 1)}
+                        className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-lg font-black text-slate-700 shadow-sm hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      >
+                        <span aria-hidden="true">{isCollapsed ? '+' : '−'}</span>
+                      </button>
+                    </div>
+                    <div className={'mt-2 ' + (isEditingOutline && branches.length > 1 ? 'pr-24' : 'pr-12')}>
                       {isEditingOutline ? (
                         <div className="space-y-2">
                           <input
@@ -930,17 +998,39 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
                           <li key={itemIndex} className="flex items-start gap-2 text-sm text-slate-700">
                             <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-400" aria-hidden="true"></span>
                             {isEditingOutline ? (
-                              <input
-                                aria-label={(t('common.enter_item') || 'Enter item') + ' ' + (itemIndex + 1)}
-                                value={itemText}
-                                onChange={event => handleOutlineChange(branchIndex, 'item', event.target.value, itemIndex)}
-                                className="w-full rounded-md border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-indigo-200"
-                              />
+                              <div className="flex flex-1 min-w-0 items-center gap-1">
+                                <input
+                                  aria-label={(t('common.enter_item') || 'Enter item') + ' ' + (itemIndex + 1)}
+                                  value={itemText}
+                                  onChange={event => handleOutlineChange(branchIndex, 'item', event.target.value, itemIndex)}
+                                  className="flex-1 min-w-0 rounded-md border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-indigo-200"
+                                />
+                                <button
+                                  type="button"
+                                  data-flow-remove-item={`${branchIndex}-${itemIndex}`}
+                                  onClick={() => handleOutlineChange(branchIndex, 'remove-item', null, itemIndex)}
+                                  aria-label={(t('outline.remove_detail') || 'Remove detail') + ' ' + (itemIndex + 1)}
+                                  title={t('outline.remove_detail') || 'Remove detail'}
+                                  className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                                >
+                                  <span aria-hidden="true">×</span>
+                                </button>
+                              </div>
                             ) : <span>{itemText}</span>}
                           </li>
                         );
                       })}
                     </ul>
+                    {isEditingOutline && !isCollapsed && (
+                      <button
+                        type="button"
+                        data-flow-add-item={branchIndex}
+                        onClick={() => handleOutlineChange(branchIndex, 'add-item', '')}
+                        className="mt-2 inline-flex min-h-11 items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                      >
+                        <span aria-hidden="true">+</span> {t('outline.add_detail') || 'Add detail'}
+                      </button>
+                    )}
 
                     {!isCollapsed && outgoing.length > 0 && (
                       <div role="group" className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3" aria-label={t('outline.outgoing_paths') || 'Outgoing paths'}>
@@ -1238,13 +1328,51 @@ const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId
       if (notes.some(text => text.trim())) window.localStorage.setItem(kwlNotesKey, JSON.stringify(notes));
     } catch (_) { /* carry-over is a convenience; never surface it as a draft failure */ }
   }, [entry, storageKey, kwlNotesKey, type, isTeacherMode]);
+  const _vrReflectTokens = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+  const _vrReflectFiller = new Set(['idk', 'dunno', 'none', 'nothing', 'na', 'nope', 'yes', 'no', 'ok', 'okay', 'yeah', 'yep', 'whatever', 'stuff', 'things', 'blah', 'test', 'testing', 'asdf', 'qwerty', 'um', 'uh', 'lol']);
+  const _vrAuditOrganizerDraft = (fieldRows) => {
+    const combined = fieldRows.map(f => f.text).filter(Boolean).join(' ').trim();
+    const tokens = _vrReflectTokens(combined);
+    const meaningful = new Set(tokens.map(w => w.replace(/'/g, '')).filter(w => w.length >= 3 && !_vrReflectFiller.has(w)));
+    const fillerOnly = /^(?:i\s+don'?t\s+know|idk|dunno|none|nothing|n\/?a|no\s+idea|not\s+sure|yes|no|ok|okay|nope|nah|pass|skip|whatever|stuff|things|asdf+|qwerty+|zxcv+|test(?:ing)?|blah+|\W)+[.!?]*$/i.test(combined);
+    const repeatedSpam = /(.)\1{5,}/.test(combined);
+    const hasRealWord = Array.from(meaningful).some(w => w.length >= 4 && /[aeiouy]/.test(w));
+    const isNonEffort = !combined || fillerOnly || repeatedSpam || (!hasRealWord && meaningful.size < 2);
+    let verbatimCopyWarning = false;
+    if (!isNonEffort && tokens.length >= 15) {
+      const branchText = (Array.isArray(resource?.data?.branches) ? resource.data.branches : [])
+        .map(b => [b?.title || '', ...(Array.isArray(b?.items) ? b.items.map(it => typeof it === 'string' ? it : (it?.text || it?.label || '')) : [])].join(' '))
+        .join(' ');
+      const refTokens = _vrReflectTokens(branchText);
+      if (refTokens.length >= 6) {
+        const refShingles = new Set();
+        for (let i = 0; i <= refTokens.length - 6; i += 1) refShingles.add(refTokens.slice(i, i + 6).join(' '));
+        let total = 0; let hits = 0;
+        for (let j = 0; j <= tokens.length - 6; j += 1) {
+          total += 1;
+          if (refShingles.has(tokens.slice(j, j + 6).join(' '))) hits += 1;
+        }
+        verbatimCopyWarning = total > 0 && (hits / total) >= 0.75;
+      }
+    }
+    return { isNonEffort, verbatimCopyWarning, wordCount: tokens.length };
+  };
   const submit = async () => {
     if (busy || !fields.some(([id]) => String(shown.values[id] || '').trim())) return;
+    const mappedFields = fields.map(([id, label]) => ({ id, label, text: String(shown.values[id] || '').trim().slice(0, ORGANIZER_REFLECTION_MAX_CHARS) }));
+    const draftAudit = _vrAuditOrganizerDraft(mappedFields);
+    if (!isTeacherMode && draftAudit.isNonEffort) {
+      setNoticeFailed(true);
+      setNotice(tr("pass0_needs_thought", "Write a complete thought in your own words (at least 4 meaningful words) before submitting."));
+      return;
+    }
     const key = storageKey;
     const requestOwner = submissionOwner;
     const snapshot = { version: 1, resourceId: String(resource?.id || ''), structureType: type, activityId: activityId || null,
       revision: Number(shown.submitted?.revision || 0) + 1, submittedAt: Date.now(),
-      fields: fields.map(([id, label]) => ({ id, label, text: String(shown.values[id] || '').trim().slice(0, ORGANIZER_REFLECTION_MAX_CHARS) })) };
+      wordCount: draftAudit.wordCount,
+      ...(draftAudit.verbatimCopyWarning ? { verbatimCopyWarning: true } : {}),
+      fields: mappedFields };
     setBusy(true); setNotice(''); setNoticeFailed(false);
     try {
       const result = isTeacherMode ? { ok: true, message: tr("preview_saved", "Preview saved on this device. It was not submitted as student work.") }
@@ -1253,7 +1381,8 @@ const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId
       if (!result?.ok) throw new Error(result?.message || tr("submit_failed", "Your reflection could not be submitted. Your draft is still here; try again."));
       setEntry(current => current.key !== key ? current : { ...current, submitted: { signature, revision: result.revision || snapshot.revision, at: snapshot.submittedAt } });
       setNoticeFailed(false);
-      setNotice(result.message || tr("submitted_ungraded", "Reflection submitted. Your words have not been automatically graded."));
+      const baseMsg = result.message || tr("submitted_ungraded", "Reflection submitted. Your words have not been automatically graded.");
+      setNotice(draftAudit.verbatimCopyWarning ? `${baseMsg} ${tr("paraphrase_reminder", "Tip: Next time, try explaining the diagram ideas in your own words.")}` : baseMsg);
     } catch (error) { if (owner.current === requestOwner) { setNoticeFailed(true); setNotice(error.message || tr("submission_failed", "Submission failed. Your draft is still here.")); } }
     finally { if (owner.current === requestOwner) setBusy(false); }
   };
@@ -1435,7 +1564,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
   try { if (window._DEBUG_VIEW_RENDERERS) console.log("[ViewRenderers] renderOutlineContent fired"); } catch(_) {}
         if (!generatedContent || generatedContent.type !== 'outline' || !generatedContent?.data) return null;
         const requestedType = generatedContent?.data?.structureType || 'Structured Outline';
-        const organizerData = normalizeVisualOrganizerData(generatedContent?.data, requestedType);
+        const organizerData = normalizeVisualOrganizerData(generatedContent?.data, requestedType, { preserveEmptyItems: Boolean(isEditingOutline) });
         const { main, main_en, branches, structureType } = organizerData;
         const type = structureType || 'Structured Outline';
         // Persists are bound to THIS resource; a learner's work goes to their own store (host routes by role).
@@ -1736,12 +1865,24 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                     <li key={i}>
                         {isEditingOutline ? (
                              <div className="flex flex-col gap-1 mb-2">
-                                 <input aria-label={t('common.enter_it')}
-                                     value={it}
-                                     onChange={(e) => handleOutlineChange(branchIndex, 'item', e.target.value, i)}
-                                     onClick={(e) => e.stopPropagation()}
-                                     className="w-full bg-white/50 rounded px-2 py-1 focus:ring-2 focus:ring-indigo-300 border border-transparent focus:border-indigo-200 text-xs font-bold"
-                                 />
+                                 <div className="flex items-center gap-1">
+                                     <input aria-label={t('common.enter_it')}
+                                         value={it}
+                                         onChange={(e) => handleOutlineChange(branchIndex, 'item', e.target.value, i)}
+                                         onClick={(e) => e.stopPropagation()}
+                                         className="flex-1 min-w-0 bg-white/50 rounded px-2 py-1 focus:ring-2 focus:ring-indigo-300 border border-transparent focus:border-indigo-200 text-xs font-bold"
+                                     />
+                                     <button
+                                         type="button"
+                                         data-outline-remove-item={`${branchIndex}-${i}`}
+                                         onClick={(e) => { e.stopPropagation(); handleOutlineChange(branchIndex, 'remove-item', null, i); }}
+                                         aria-label={(t('outline.remove_item') || 'Remove item') + ' ' + (i + 1)}
+                                         title={t('outline.remove_item') || 'Remove item'}
+                                         className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                                     >
+                                         <X size={12} aria-hidden="true" />
+                                     </button>
+                                 </div>
                                  {showEnglish && isNonEnglish && (items_en?.[i] || items_en?.[i] === '') && (
                                      <input aria-label={t('common.enter_items_en')}
                                          value={items_en[i] || ''}
@@ -1940,6 +2081,16 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                  <ul className="text-sm font-bold text-blue-900 space-y-2">
                                     {renderVennItems(setB.items, setB.items_en, 1)}
                                  </ul>
+                                 {isEditingOutline && (
+                                     <button
+                                         type="button"
+                                         data-outline-add-item={1}
+                                         onClick={(e) => { e.stopPropagation(); handleOutlineChange(1, 'add-item', ''); }}
+                                         className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed border-blue-300 bg-white/80 px-3 py-1.5 text-xs font-bold text-blue-800 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                                     >
+                                         <Plus size={12} aria-hidden="true" /> {t('outline.add_item') || 'Add item'}
+                                     </button>
+                                 )}
                              </div>
                         </div>
                         <div className="w-full max-w-md z-20">
@@ -1950,6 +2101,16 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                  <ul className="text-xs font-black text-purple-900 space-y-2">
                                     {renderVennItems(shared.items, shared.items_en, 2)}
                                  </ul>
+                                 {isEditingOutline && (
+                                     <button
+                                         type="button"
+                                         data-outline-add-item={2}
+                                         onClick={(e) => { e.stopPropagation(); handleOutlineChange(2, 'add-item', ''); }}
+                                         className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed border-purple-300 bg-white/80 px-3 py-1.5 text-xs font-bold text-purple-800 hover:bg-purple-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                                     >
+                                         <Plus size={12} aria-hidden="true" /> {t('outline.add_item') || 'Add item'}
+                                     </button>
+                                 )}
                              </div>
                         </div>
                         <div className="w-full max-w-lg z-10">
@@ -1957,6 +2118,18 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                  <ul className="text-sm font-bold text-rose-900 space-y-2 mb-3">
                                     {renderVennItems(setA.items, setA.items_en, 0)}
                                  </ul>
+                                 {isEditingOutline && (
+                                     <div className="mb-3">
+                                         <button
+                                             type="button"
+                                             data-outline-add-item={0}
+                                             onClick={(e) => { e.stopPropagation(); handleOutlineChange(0, 'add-item', ''); }}
+                                             className="inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed border-rose-300 bg-white/80 px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                                         >
+                                             <Plus size={12} aria-hidden="true" /> {t('outline.add_item') || 'Add item'}
+                                         </button>
+                                     </div>
+                                 )}
                                  <h4 className="font-black text-rose-800 text-xl uppercase tracking-wider bg-white/50 inline-block px-6 py-2 rounded-full">
                                      {renderVennTitle(setA.title, setA.title_en, 0)}
                                  </h4>
@@ -6032,10 +6205,11 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
             return `<section class="room"><h2 style="border-color:${_mpEsc(safeRoomColor)}">${_mpEsc(room.label)}</h2><ol>${rows}</ol></section>`;
         }).join('');
         const sheetTitle = _mpEsc(palace.title || data?.main || title || 'Memory Palace');
-        const html = `<!doctype html><html lang="${String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')}"${document.documentElement.dir === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${sheetTitle}</title><style>`
-            + `body{font-family:system-ui,-apple-system,sans-serif;color:#1e293b;max-width:760px;margin:0 auto;padding:32px 24px;line-height:1.5;}`
+        const html = `<!doctype html><html lang="${String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')}"${document.documentElement.dir === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${sheetTitle}</title><style>`
+            + `:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}`
+            + `body{font-family:system-ui,-apple-system,sans-serif;color:#1e293b;background:#fff;max-width:760px;margin:0 auto;padding:32px 24px;line-height:1.5;}`
             + `h1{font-size:24px;margin:0 0 4px;}.sub{color:#64748b;font-size:13px;margin:0 0 22px;}`
-            + `.room{page-break-inside:avoid;margin-bottom:20px;}.room h2{font-size:16px;border-left:5px solid #6366f1;padding-left:10px;margin:0 0 8px;}`
+            + `.room{page-break-inside:avoid;margin-bottom:20px;}.room h2{font-size:16px;border-inline-start:5px solid #6366f1;padding-inline-start:10px;margin:0 0 8px;}`
             + `ol{list-style:none;padding:0;margin:0;}li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f7;page-break-inside:avoid;}`
             + `.num{flex:0 0 28px;height:28px;border-radius:50%;background:#6366f1;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}`
             + `.fact{font-weight:700;}.mnem{font-size:13px;color:#4338ca;margin-top:2px;}.decor{font-size:12px;color:#475569;margin-top:2px;}`
@@ -6054,8 +6228,14 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                 const pBtn = win.document.getElementById('mp-print-btn');
                 if (pBtn) pBtn.addEventListener('click', () => { try { win.print(); } catch (_) {} });
             } catch (_) {}
+        } else {
+            try {
+                _downloadOrganizerBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), _organizerSlugify(palace.title || data?.main || title || 'memory-palace') + '-study-sheet.html');
+                if (addToast) addToast('Pop-up blocked — downloaded printable study sheet HTML instead.', 'info');
+            } catch (_) {
+                if (addToast) addToast(t('memory_palace.sheet_popup') || 'Allow pop-ups to open the printable study sheet.', 'error');
+            }
         }
-        else if (addToast) addToast(t('memory_palace.sheet_popup') || 'Allow pop-ups to open the printable study sheet.', 'error');
     };
     // Place a CC0-library collectible: persist a tiny { glbItem } REFERENCE (not
     // the mesh) — the palace resolves it via GlbLibrary.loadModel, which uses the

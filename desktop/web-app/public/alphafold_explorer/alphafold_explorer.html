@@ -26,13 +26,18 @@
 <script>
 (function () {
   function applyAlloFlowTheme(value) {
-    var theme = value === 'light' || value === 'contrast' ? value : 'dark';
+    var v = String(value || '').trim();
+    var theme = (v === 'light' || v === 'contrast' || v === 'warm' || v === 'sepia' || v === 'dim') ? v : (v === 'highContrast' ? 'contrast' : 'dark');
     document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+    if (theme === 'warm' || theme === 'sepia' || theme === 'dim') document.documentElement.setAttribute('data-reading-theme', theme);
+    else document.documentElement.removeAttribute('data-reading-theme');
+    document.documentElement.style.colorScheme = (theme === 'light' || theme === 'warm' || theme === 'sepia' || theme === 'dim') ? 'light' : 'dark';
     return theme;
   }
   window.applyAlloFlowTheme = applyAlloFlowTheme;
+  var _afParams = new URLSearchParams(window.location.search);
   applyAlloFlowTheme(new URLSearchParams(window.location.search).get('theme'));
+  if (!_afParams.get('theme') && _afParams.get('readingTheme')) applyAlloFlowTheme(_afParams.get('readingTheme'));
   function isTrustedThemeOrigin(origin) {
     if (!origin) return false;
     if (origin === 'null') return window.location && window.location.origin === 'null';
@@ -54,7 +59,8 @@
 })();
 </script>
 <style>
-  :root {
+  :root,
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
     --bg: #0b1020;
     --panel: #172033;
     --panel2: #202c43;
@@ -62,7 +68,7 @@
     --line: #64748b;
     --line2: #718096;
     --text: #e5edf7;
-    --muted: #9fb1c7;
+    --muted: #cbd5e1;
     --soft: #cbd5e1;
     --teal: #14b8a6;
     --teal2: #0f766e;
@@ -91,7 +97,7 @@
     --warn-fg: #fcd34d;
     --primary-fg: #ffffff;
   }
-  :root[data-theme="light"] {
+  :root[data-theme="light"], :root[data-reading-theme="default"] {
     --bg: #f8fafc; --panel: #ffffff; --panel2: #f1f5f9; --stage: #e2e8f0;
     --line: #64748b; --line2: #475569; --text: #0f172a; --dim: #475569;
     --muted: #475569; --soft: #334155; --accent: #1d4ed8; --accent2: #4338ca;
@@ -104,7 +110,46 @@
     --code-bg: #f1f5f9; --code-fg: #0f172a; --link-fg: #0369a1;
     --focus: #1d4ed8; --warn-fg: #92400e; --primary-fg: #ffffff;
   }
-  :root[data-theme="contrast"] {
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    --bg: #fdf6ec; --panel: #fffaf5; --panel2: #f7ebd9; --stage: #f3e3c9;
+    --line: #9a7449; --line2: #7c562c; --text: #432714; --dim: #5c381c;
+    --muted: #5c381c; --soft: #432714; --accent: #9a3412; --accent2: #7c2d12;
+    --teal: #0f766e; --teal2: #7c2d12; --sky: #7c2d12; --amber: #7c2d12;
+    --red: #991b1b; --green: #14532d; --violet: #6d28d9; --ok: #14532d; --warn: #7c2d12;
+    --surface-header: #fffaf5; --surface-card: #fffaf5; --surface-input: #ffffff;
+    --surface-control: #f7ebd9; --surface-disabled: #efe2cc; --disabled-fg: #5c381c;
+    --heading: #7c2d12; --note-bg: #fef3c7; --note-border: #b45309; --note-fg: #78350f;
+    --coach-bg: #f7ebd9; --coach-border: #9a7449; --coach-fg: #432714;
+    --code-bg: #f7ebd9; --code-fg: #432714; --link-fg: #7c2d12;
+    --focus: #9a3412; --warn-fg: #7c2d12; --primary-fg: #ffffff;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    --bg: #f4ecd8; --panel: #fffaf2; --panel2: #ebe0c6; --stage: #e4d5b4;
+    --line: #8c7350; --line2: #6d5738; --text: #2a1f13; --dim: #523d28;
+    --muted: #523d28; --soft: #2a1f13; --accent: #7c3f00; --accent2: #5c2d0c;
+    --teal: #0f766e; --teal2: #5c2d0c; --sky: #5c2d0c; --amber: #713f12;
+    --red: #991b1b; --green: #14532d; --violet: #6d28d9; --ok: #14532d; --warn: #713f12;
+    --surface-header: #fffaf2; --surface-card: #fffaf2; --surface-input: #ffffff;
+    --surface-control: #ebe0c6; --surface-disabled: #e3d6b8; --disabled-fg: #523d28;
+    --heading: #5c2d0c; --note-bg: #fef3c7; --note-border: #a16207; --note-fg: #713f12;
+    --coach-bg: #ebe0c6; --coach-border: #8c7350; --coach-fg: #2a1f13;
+    --code-bg: #ebe0c6; --code-fg: #2a1f13; --link-fg: #5c2d0c;
+    --focus: #7c3f00; --warn-fg: #713f12; --primary-fg: #ffffff;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    --bg: #cfd5dc; --panel: #d7dbe0; --panel2: #c2c9d1; --stage: #b7c0ca;
+    --line: #475569; --line2: #334155; --text: #000000; --dim: #1e293b;
+    --muted: #1e293b; --soft: #000000; --accent: #1e3a8a; --accent2: #1e3a8a;
+    --teal: #0f5132; --teal2: #1e3a8a; --sky: #1e3a8a; --amber: #713f12;
+    --red: #7f1d1d; --green: #14532d; --violet: #3730a3; --ok: #14532d; --warn: #713f12;
+    --surface-header: #d7dbe0; --surface-card: #d7dbe0; --surface-input: #e2e6eb;
+    --surface-control: #c2c9d1; --surface-disabled: #bcc4ce; --disabled-fg: #1e293b;
+    --heading: #1e3a8a; --note-bg: #fef3c7; --note-border: #92400e; --note-fg: #713f12;
+    --coach-bg: #c2c9d1; --coach-border: #475569; --coach-fg: #000000;
+    --code-bg: #c2c9d1; --code-fg: #000000; --link-fg: #1e3a8a;
+    --focus: #1e3a8a; --warn-fg: #713f12; --primary-fg: #ffffff;
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
     --bg: #000000; --panel: #000000; --panel2: #0a0a0a; --stage: #000000;
     --line: #fbbf24; --line2: #ffff00; --text: #ffffff; --dim: #ffffff;
     --muted: #ffffff; --soft: #ffffff; --accent: #fbbf24; --accent2: #fbbf24;
@@ -117,11 +162,26 @@
     --code-bg: #000000; --code-fg: #ffffff; --link-fg: #00ffff;
     --focus: #ffff00; --warn-fg: #ffff00; --primary-fg: #000000;
   }
-  :root[data-theme="contrast"] * { box-shadow: none !important; text-shadow: none !important; }
-  :root[data-theme="contrast"] button,
-  :root[data-theme="contrast"] input,
-  :root[data-theme="contrast"] select,
-  :root[data-theme="contrast"] textarea { border-color: var(--line) !important; }
+  :root[data-theme="contrast"] *, :root[data-reading-theme="highContrast"] *, html.theme-contrast * { box-shadow: none !important; text-shadow: none !important; }
+  :root[data-theme="contrast"] button, :root[data-reading-theme="highContrast"] button, html.theme-contrast button,
+  :root[data-theme="contrast"] input, :root[data-reading-theme="highContrast"] input, html.theme-contrast input,
+  :root[data-theme="contrast"] select, :root[data-reading-theme="highContrast"] select, html.theme-contrast select,
+  :root[data-theme="contrast"] textarea, :root[data-reading-theme="highContrast"] textarea, html.theme-contrast textarea { border-color: var(--line) !important; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+      --bg: #000000; --panel: #000000; --panel2: #0a0a0a; --stage: #000000;
+      --line: #fbbf24; --line2: #ffff00; --text: #ffffff; --dim: #ffffff;
+      --muted: #ffffff; --soft: #ffffff; --accent: #fbbf24; --accent2: #fbbf24;
+      --teal: #00ffff; --teal2: #00ffff; --sky: #00ffff; --amber: #ffff00;
+      --red: #ff6b6b; --green: #00ff66; --violet: #ffff00; --ok: #00ff66; --warn: #ffff00;
+      --surface-header: #000000; --surface-card: #000000; --surface-input: #000000;
+      --surface-control: #0a0a0a; --surface-disabled: #111111; --disabled-fg: #e2e8f0;
+      --heading: #00ffff; --note-bg: #000000; --note-border: #ffff00; --note-fg: #ffff00;
+      --coach-bg: #000000; --coach-border: #ffff00; --coach-fg: #ffffff;
+      --code-bg: #000000; --code-fg: #ffffff; --link-fg: #00ffff;
+      --focus: #ffff00; --warn-fg: #ffff00; --primary-fg: #000000;
+    }
+  }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -588,7 +648,7 @@
     padding: 4px 8px;
     border: 1px solid var(--line2);
     border-radius: 999px;
-    background: rgba(5, 7, 13, 0.9);
+    background: var(--panel);
     color: var(--text);
     font-size: 11px;
     font-weight: 900;
@@ -612,10 +672,10 @@
     justify-content: center;
     padding: 22px;
     text-align: center;
-    color: var(--muted);
+    color: var(--text);
     font-size: 14px;
     line-height: 1.5;
-    background: #05070d;
+    background: var(--stage);
   }
   .loadmsg { display: none; z-index: 4; }
   .details {
@@ -675,7 +735,7 @@
     background: rgba(20, 184, 166, 0.09);
     border-radius: 8px;
     padding: 9px;
-    color: #ccfbf1;
+    color: var(--text);
     font-size: 12.5px;
     line-height: 1.45;
     white-space: pre-wrap;
@@ -1020,6 +1080,34 @@
     overflow: hidden;
   }
   body.viewerFocus .viewer { min-height: 0; border-bottom: 0; }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(.summaryBox, .reviewItem, .routeStep, .rubricItem, .guideStep, .legendItem, .paePrimer, .cellAtlasReturn) {
+    background: var(--panel2);
+    background-image: none;
+    color: var(--text);
+    border-color: var(--line2);
+  }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(.routeStep b, .badge, .paePrimerBadge, .rubricItem em, .cellAtlasReturnCheck[data-done="true"]) {
+    background: var(--surface-control);
+    color: var(--heading);
+    border-color: var(--line2);
+  }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.summaryBox, .reviewItem, .routeStep, .rubricItem, .guideStep, .legendItem, .paePrimer, .cellAtlasReturn, .comparisonDropZone) {
+    background: #000000;
+    background-image: none;
+    color: #ffffff;
+    border-color: #fbbf24;
+  }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.routeStep b, .badge, .paePrimerBadge, .rubricItem em, .cellAtlasReturnCheck[data-done="true"]) {
+    background: #000000;
+    color: #ffff00;
+    border-color: #fbbf24;
+  }
+  @media print {
+    :root { color-scheme: light; --bg: #ffffff; --surface: #ffffff; --surface-header: #ffffff; --surface-card: #ffffff; --surface-input: #ffffff; --surface-control: #f8fafc; --text: #0f172a; --heading: #0f172a; --muted: #334155; --line: #cbd5e1; --line2: #94a3b8; }
+    body { background: #ffffff !important; color: #0f172a !important; }
+    .skipLink, .viewerToolbar, button, input[type="file"] { display: none !important; }
+    section, .summaryBox, .reviewItem { break-inside: avoid; background: #ffffff !important; color: #0f172a !important; }
+  }
 </style>
 </head>
 <body>
@@ -1395,6 +1483,7 @@
       <div class="row">
         <button class="primary" id="loadAnnotationsBtn" type="button">Load annotations</button>
         <button class="secondary" id="useAnnotationEvidenceBtn" type="button" disabled>Use selected annotation as evidence</button>
+        <button class="secondary" id="downloadAnnotationSvgBtn" type="button" disabled>Download SVG</button>
       </div>
       <svg class="annotationPlot" id="annotationPlot" viewBox="0 0 600 130" role="img" aria-label="Load a UniProt JSON record to display annotations." hidden></svg>
       <div class="output" id="annotationOutput" hidden></div>
@@ -2412,6 +2501,31 @@
   var annotationFileInput = document.getElementById('annotationFileInput');
   var loadAnnotationsBtn = document.getElementById('loadAnnotationsBtn');
   var useAnnotationEvidenceBtn = document.getElementById('useAnnotationEvidenceBtn');
+  var downloadAnnotationSvgBtn = document.getElementById('downloadAnnotationSvgBtn');
+  function copyTextWithFallback(text, onOk, onFail) {
+    var fallback = function () {
+      var ta = null;
+      try {
+        ta = document.createElement('textarea');
+        ta.value = String(text || '');
+        ta.readOnly = true;
+        ta.setAttribute('aria-hidden', 'true');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy') === true;
+        if (ok) { onOk(); return; }
+      } catch (_) {} finally {
+        try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (_) {}
+      }
+      onFail();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(text || '')).then(onOk).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
   var annotationPlot = document.getElementById('annotationPlot');
   var annotationOutput = document.getElementById('annotationOutput');
   var annotationStatus = document.getElementById('annotationStatus');
@@ -3628,15 +3742,11 @@
 
   function copyActivityCard() {
     var text = activityCardText();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        setStatus(activityStatus, 'Activity card copied.', 'ok');
-      }).catch(function () {
-        setStatus(activityStatus, 'Copy failed. Select the card text and copy manually.', 'warn');
-      });
-    } else {
-      setStatus(activityStatus, 'Clipboard is unavailable in this browser.', 'warn');
-    }
+    copyTextWithFallback(text, function () {
+      setStatus(activityStatus, 'Activity card copied.', 'ok');
+    }, function () {
+      setStatus(activityStatus, 'Copy failed. Select the card text and copy manually.', 'warn');
+    });
   }
 
   function renderGlossary() {
@@ -3870,15 +3980,11 @@
 
   function copyRubric() {
     var text = rubricFeedbackText();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        setStatus(rubricStatus, 'Rubric feedback copied.', 'ok');
-      }).catch(function () {
-        setStatus(rubricStatus, 'Copy failed. Select the rubric text and copy manually.', 'warn');
-      });
-    } else {
-      setStatus(rubricStatus, 'Clipboard is unavailable in this browser.', 'warn');
-    }
+    copyTextWithFallback(text, function () {
+      setStatus(rubricStatus, 'Rubric feedback copied.', 'ok');
+    }, function () {
+      setStatus(rubricStatus, 'Copy failed. Select the rubric text and copy manually.', 'warn');
+    });
   }
 
   function guideDone(key) {
@@ -5587,11 +5693,15 @@
   }
 
   function downloadNotebook() {
-    var json = JSON.stringify(notebookSnapshot(), null, 2), url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    var a = el('a', { href: url, download: 'alphafold_variant_notebook.json' });
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 0);
-    setStatus(notebookStatus, 'Notebook JSON downloaded.', 'ok');
+    try {
+      var json = JSON.stringify(notebookSnapshot(), null, 2), url = URL.createObjectURL(new Blob([json], { type: 'application/json;charset=utf-8' }));
+      var a = el('a', { href: url, download: 'alphafold_variant_notebook.json' });
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+      setStatus(notebookStatus, 'Notebook JSON downloaded.', 'ok');
+    } catch (_) {
+      setStatus(notebookStatus, 'Could not download notebook JSON.', 'err');
+    }
   }
 
   function notebookMarkdown() {
@@ -5607,13 +5717,17 @@
   }
 
   function downloadNotebookReport() {
-    var markdown = notebookMarkdown();
-    var url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
-    var safeName = String(notebookNameInput.value || 'alphafold_variant_report').trim().replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'alphafold_variant_report';
-    var a = el('a', { href: url, download: safeName + '.md' });
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 0);
-    setStatus(notebookStatus, 'Readable Markdown report downloaded with privacy and interpretation reminders.', 'ok');
+    try {
+      var markdown = notebookMarkdown();
+      var url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
+      var safeName = String(notebookNameInput.value || 'alphafold_variant_report').trim().replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'alphafold_variant_report';
+      var a = el('a', { href: url, download: safeName + '.md' });
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+      setStatus(notebookStatus, 'Readable Markdown report downloaded with privacy and interpretation reminders.', 'ok');
+    } catch (_) {
+      setStatus(notebookStatus, 'Could not download Markdown report.', 'err');
+    }
   }
 
   function clearNotebook() {
@@ -5671,7 +5785,33 @@
     annotationEvidenceStatement = selected.length ? 'UniProt annotation evidence for ' + data.accession + ' at residue ' + position + ': ' + selected.map(function (feature) { return feature.type + ' ' + feature.start + '-' + feature.end + ' (' + feature.description + ')'; }).join('; ') + '. This is database annotation evidence, distinct from AlphaFold model observations.' : '';
     annotationPlot.setAttribute('aria-label', lines.join(' '));
     useAnnotationEvidenceBtn.disabled = !annotationEvidenceStatement;
+    if (downloadAnnotationSvgBtn) downloadAnnotationSvgBtn.disabled = false;
     setStatus(annotationStatus, selected.length ? 'Annotations loaded; ' + selected.length + ' feature' + (selected.length === 1 ? '' : 's') + ' overlap the selected residue.' : 'Annotations loaded; none overlap the selected residue.', selected.length ? 'ok' : 'warn');
+  }
+
+  function downloadAnnotationSvg() {
+    if (!importedAnnotations || !annotationPlot) return;
+    try {
+      var clone = annotationPlot.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.removeAttribute('hidden');
+      var bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('width', '600'); bg.setAttribute('height', '130'); bg.setAttribute('fill', '#ffffff');
+      clone.insertBefore(bg, clone.firstChild);
+      var styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      styleEl.textContent = '.backbone{stroke:#475569;stroke-width:3}.feature{fill:#0284c7;opacity:0.85}.feature.selected{fill:#d97706;stroke:#0f172a;stroke-width:1.5}text{fill:#0f172a;font:12px system-ui,sans-serif}';
+      clone.insertBefore(styleEl, bg.nextSibling);
+      Array.prototype.forEach.call(clone.querySelectorAll('line[stroke="#f8fafc"]'), function (ln) { ln.setAttribute('stroke', '#dc2626'); });
+      var xml = new XMLSerializer().serializeToString(clone);
+      var slug = String(importedAnnotations.accession || 'uniprot').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 60) || 'uniprot';
+      var url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
+      var a = el('a', { href: url, download: 'uniprot_' + slug + '_annotations.svg' });
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+      setStatus(annotationStatus, 'UniProt annotation SVG downloaded.', 'ok');
+    } catch (_) {
+      setStatus(annotationStatus, 'Could not download UniProt annotation SVG.', 'err');
+    }
   }
 
   var annotationLoadVersion = 0;
@@ -5994,10 +6134,11 @@
 
   function copyVariantScan() {
     if (!variantScanManifest) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(variantScanManifest).then(function () { renderVariantBuilder('Scan manifest copied.', 'ok'); })
-        .catch(function () { renderVariantBuilder('Copy failed. Select the manifest text and copy manually.', 'warn'); });
-    } else renderVariantBuilder('Clipboard unavailable. Select the manifest text and copy manually.', 'warn');
+    copyTextWithFallback(variantScanManifest, function () {
+      renderVariantBuilder('Scan manifest copied.', 'ok');
+    }, function () {
+      renderVariantBuilder('Copy failed. Select the manifest text and copy manually.', 'warn');
+    });
   }
 
   function applyVariantSubstitution() {
@@ -6162,40 +6303,36 @@
   function copyJson() {
     if (!lastJson) return;
     var target = formatSelect.value === 'local' ? 'AlphaFold 3 local-code runs' : 'AlphaFold Server';
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(lastJson).then(function () {
-        setStatus(sequenceStatus, 'JSON copied. Use it with ' + target + ' only for public/synthetic classroom sequences.', 'ok');
-      }).catch(function () {
-        setStatus(sequenceStatus, 'Copy failed. Select the JSON text and copy manually.', 'warn');
-      });
-    } else {
-      setStatus(sequenceStatus, 'Clipboard is unavailable. Select the JSON text and copy manually.', 'warn');
-    }
+    copyTextWithFallback(lastJson, function () {
+      setStatus(sequenceStatus, 'JSON copied. Use it with ' + target + ' only for public/synthetic classroom sequences.', 'ok');
+    }, function () {
+      setStatus(sequenceStatus, 'Copy failed. Select the JSON text and copy manually.', 'warn');
+    });
   }
 
   function downloadJson() {
     if (!lastJson) return;
-    var blob = new Blob([lastJson], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var suffix = formatSelect.value === 'local' ? 'local_code' : 'server';
-    var a = el('a', { href: url, download: 'alphafold_' + suffix + '_input.json' });
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 0);
+    try {
+      var blob = new Blob([lastJson], { type: 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var suffix = formatSelect.value === 'local' ? 'local_code' : 'server';
+      var a = el('a', { href: url, download: 'alphafold_' + suffix + '_input.json' });
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+      setStatus(sequenceStatus, 'AlphaFold input JSON downloaded.', 'ok');
+    } catch (_) {
+      setStatus(sequenceStatus, 'Could not download AlphaFold input JSON.', 'err');
+    }
   }
 
   function copyCitation() {
     var text = copyCitationBtn.getAttribute('data-citation') || '';
     if (!text) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        setStatus(citationStatus, 'Citation copied.', 'ok');
-      }).catch(function () {
-        setStatus(citationStatus, 'Copy failed. Select and copy from the record links instead.', 'warn');
-      });
-    } else {
-      setStatus(citationStatus, 'Clipboard is unavailable in this browser.', 'warn');
-    }
+    copyTextWithFallback(text, function () {
+      setStatus(citationStatus, 'Citation copied.', 'ok');
+    }, function () {
+      setStatus(citationStatus, 'Copy failed. Select and copy from the record links instead.', 'warn');
+    });
   }
 
   function labNoteText() {
@@ -6244,28 +6381,20 @@
 
   function copyLabNote() {
     var text = labNoteText();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        setStatus(citationStatus, 'Lab note copied. It does not include sequence text.', 'ok');
-      }).catch(function () {
-        setStatus(citationStatus, 'Copy failed. Try copying citation instead.', 'warn');
-      });
-    } else {
-      setStatus(citationStatus, 'Clipboard is unavailable in this browser.', 'warn');
-    }
+    copyTextWithFallback(text, function () {
+      setStatus(citationStatus, 'Lab note copied. It does not include sequence text.', 'ok');
+    }, function () {
+      setStatus(citationStatus, 'Copy failed. Try copying citation instead.', 'warn');
+    });
   }
 
   function copyAccessibleSummary() {
     var text = accessibleSummaryText();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        setStatus(citationStatus, 'Accessible summary copied. It does not include sequence text.', 'ok');
-      }).catch(function () {
-        setStatus(citationStatus, 'Copy failed. Select the accessible summary text and copy manually.', 'warn');
-      });
-    } else {
-      setStatus(citationStatus, 'Clipboard is unavailable in this browser.', 'warn');
-    }
+    copyTextWithFallback(text, function () {
+      setStatus(citationStatus, 'Accessible summary copied. It does not include sequence text.', 'ok');
+    }, function () {
+      setStatus(citationStatus, 'Copy failed. Select the accessible summary text and copy manually.', 'warn');
+    });
   }
 
   function guideFallback() {
@@ -6495,6 +6624,7 @@
   clearNotebookBtn.addEventListener('click', clearNotebook);
   loadAnnotationsBtn.addEventListener('click', loadAnnotations);
   useAnnotationEvidenceBtn.addEventListener('click', useAnnotationEvidence);
+  if (downloadAnnotationSvgBtn) downloadAnnotationSvgBtn.addEventListener('click', downloadAnnotationSvg);
 
   var params = new URLSearchParams(window.location.search);
   var requested = normalizeAccession(params.get('accession') || params.get('uniprot') || '');

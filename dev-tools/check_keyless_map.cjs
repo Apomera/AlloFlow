@@ -36,9 +36,13 @@ const acorn = require(path.join(ROOT, 'node_modules', 'acorn'));
 const QUIET = process.argv.includes('--quiet');
 const argFiles = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 
+// Generated bundles with no React in them. A minified crypto library reuses the
+// names h/e for its own helpers, which this check would read as createElement.
+const NON_REACT_BUNDLES = new Set(['submission_crypto_module.js']);
+
 function defaultFiles() {
   const files = [];
-  for (const f of fs.readdirSync(ROOT)) if (/_module\.js$/.test(f)) files.push(path.join(ROOT, f));
+  for (const f of fs.readdirSync(ROOT)) if (/_module\.js$/.test(f) && !NON_REACT_BUNDLES.has(f)) files.push(path.join(ROOT, f));
   const stemDir = path.join(ROOT, 'stem_lab');
   if (fs.existsSync(stemDir)) for (const f of fs.readdirSync(stemDir)) if (/\.js$/.test(f)) files.push(path.join(stemDir, f));
   return files;

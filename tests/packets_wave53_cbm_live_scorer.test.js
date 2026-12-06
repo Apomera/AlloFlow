@@ -296,6 +296,100 @@ describe('Wave 53 — Literacy CBM Structured Form Data & Live Tap-to-Score Engi
     w.close();
   });
 
+  it('supports Literacy CBM Restart timer (preserving taps), T keyboard shortcut, and data-timer-state visual transitions', () => {
+    const dom = new JSDOM(read('packets-literacy-cbm.html'), {
+      url: 'https://packets.test/packets-literacy-cbm.html',
+      runScripts: 'outside-only',
+      pretendToBeVisual: true,
+    });
+    const w = dom.window;
+    const d = w.document;
+
+    let nextIntervalId = 1;
+    const activeIntervals = new Map();
+    w.setInterval = (fn) => {
+      const id = nextIntervalId++;
+      activeIntervals.set(id, fn);
+      return id;
+    };
+    w.clearInterval = (id) => {
+      activeIntervals.delete(id);
+    };
+    const tickSec = (n = 1) => {
+      for (let i = 0; i < n; i++) {
+        for (const fn of Array.from(activeIntervals.values())) fn();
+      }
+    };
+
+    for (const s of d.querySelectorAll('script[src]')) {
+      w.eval(read(s.getAttribute('src')));
+    }
+
+    const disp = d.getElementById('lit-cbm-timer-display');
+    expect(disp.textContent).toBe('01:00');
+    expect(disp.getAttribute('data-timer-state')).toBe('ready');
+
+    // T shortcut starts timer
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 't', bubbles: true }));
+    expect(disp.getAttribute('data-timer-state')).toBe('running');
+
+    // Record miscue tap + last item, then advance 52s -> 00:08 remaining triggers warning state
+    const gridBtns = d.querySelectorAll('#lit-cbm-live-grid button[data-lit-idx]');
+    gridBtns[1].click();
+    gridBtns[10].dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(gridBtns[1].classList.contains('is-missed')).toBe(true);
+    expect(gridBtns[10].classList.contains('is-last')).toBe(true);
+
+    tickSec(52);
+    expect(disp.textContent).toBe('00:08');
+    expect(disp.getAttribute('data-timer-state')).toBe('warning');
+
+    // T shortcut pauses timer cleanly
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'T', bubbles: true }));
+    expect(disp.getAttribute('data-timer-state')).toBe('paused');
+
+    // Restart timer resets clock to 01:00 running WITHOUT clearing miscues or last item
+    d.getElementById('lit-cbm-timer-restart').click();
+    expect(disp.textContent).toBe('01:00');
+    expect(disp.getAttribute('data-timer-state')).toBe('running');
+    expect(gridBtns[1].classList.contains('is-missed')).toBe(true);
+    expect(gridBtns[10].classList.contains('is-last')).toBe(true);
+    expect(d.getElementById('lit-cbm-timer-status').textContent).toContain('Timer restarted at 01:00');
+
+    // Running to 60s enters done state
+    tickSec(60);
+    expect(disp.textContent).toBe('00:00');
+    expect(disp.getAttribute('data-timer-state')).toBe('done');
+
+    // Shift+R restarts timer from 01:00 while keeping recorded miscues and last item
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'R', shiftKey: true, bubbles: true }));
+    expect(disp.textContent).toBe('01:00');
+    expect(disp.getAttribute('data-timer-state')).toBe('running');
+    expect(gridBtns[1].classList.contains('is-missed')).toBe(true);
+    expect(gridBtns[10].classList.contains('is-last')).toBe(true);
+
+    // Mute timer chime preference persists across reload
+    const muteBox = d.getElementById('f-lit-mute');
+    muteBox.checked = true;
+    muteBox.dispatchEvent(new w.Event('change', { bubbles: true }));
+    const savedMute = w.localStorage.getItem('alloflow_lit_cbm_prefs_v1');
+    expect(JSON.parse(savedMute)).toEqual({ muteChime: true });
+    w.close();
+
+    const dom2 = new JSDOM(read('packets-literacy-cbm.html'), {
+      url: 'https://packets.test/packets-literacy-cbm.html',
+      runScripts: 'outside-only',
+      pretendToBeVisual: true,
+    });
+    const w2 = dom2.window;
+    w2.localStorage.setItem('alloflow_lit_cbm_prefs_v1', savedMute);
+    for (const s of w2.document.querySelectorAll('script[src]')) {
+      w2.eval(read(s.getAttribute('src')));
+    }
+    expect(w2.document.getElementById('f-lit-mute').checked).toBe(true);
+    w2.close();
+  });
+
   it('adds zero raw http(s):// or //domain.tld URLs to owned source files', () => {
     const rawUrlRe = /(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi;
     for (const file of ['packet_check_builder.js', 'packets-check.html', 'packets-check.js']) {

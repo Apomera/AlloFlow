@@ -320,7 +320,17 @@ const ReadAloudArtifactContract = (() => {
         if (value.encoding != null && value.encoding !== 'base64') {
             errors.push(issue('unsupported-audio-encoding', path + '.encoding', 'Only base64 embedded audio is supported.'));
         }
-        const mime = typeof value.mime === 'string' ? value.mime.trim().toLowerCase() : '';
+        const rawMime = typeof value.mime === 'string' ? value.mime.split(';')[0].trim().toLowerCase() : '';
+        const MIME_ALIASES = {
+            'audio/mp3': 'audio/mpeg',
+            'audio/x-wav': 'audio/wav',
+            'audio/wave': 'audio/wav',
+            'audio/x-m4a': 'audio/mp4',
+            'audio/m4a': 'audio/mp4',
+            'audio/x-aac': 'audio/aac',
+            'audio/x-flac': 'audio/flac',
+        };
+        const mime = MIME_ALIASES[rawMime] || rawMime;
         if (AUDIO_MIMES.indexOf(mime) === -1) {
             errors.push(issue('unsupported-audio-mime', path + '.mime', 'Audio MIME type is missing or unsupported.'));
         }

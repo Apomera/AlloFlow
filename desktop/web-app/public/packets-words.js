@@ -284,7 +284,7 @@
     function open(host, word, options) {
       var opts = options || {};
       var id = 'wp-' + (++serial);
-      var state = { entry: null, editing: false, rec: null, audio: null, seqTimer: 0, seqRun: 0, gone: false };
+      var state = { entry: null, editing: false, rec: null, audio: null, seqTimer: 0, seqRun: 0, seqPlaying: false, gone: false };
       var bankData = env.phonemeBank || (root && (root.AlloPhonemeBankData || (root.AlloModules && root.AlloModules.PhonemeBankData))) || null;
       var rememberedMode = 'ipa';
       var readLabelMode = function () {
@@ -325,6 +325,7 @@
       };
       var stopSequence = function () {
         state.seqRun++;
+        state.seqPlaying = false;
         if (state.seqTimer) { clearTimeout(state.seqTimer); state.seqTimer = 0; }
       };
       var playOneUri = function (uri) {
@@ -415,11 +416,17 @@
 
       // Nothing can be kept until the store has answered; then the parts are drawn again, never under the teacher's hands.
       var canKeep = false;
+      var wantOpenEditor = !!opts.openEditor;
       keeping().then(function (ok) {
         canKeep = ok;
         notKeeping.hidden = ok;
         if (state.gone) return;
-        if (!state.editing) drawSounds();
+        if (ok && wantOpenEditor && !state.editing) {
+          wantOpenEditor = false;
+          openEditor();
+        } else if (!state.editing) {
+          drawSounds();
+        }
         if (!state.rec) drawClip();
         drawPicture();
       });
@@ -605,7 +612,7 @@
         };
 
         var playSequence = function () {
-          if (state.seqTimer) {
+          if (state.seqPlaying || state.seqTimer) {
             stopSequence();
             stopAudio();
             playSeqBtn.textContent = TEXT.playSounds;
@@ -615,17 +622,20 @@
           stopAudio();
           if (!list.length) return;
           var runId = ++state.seqRun;
+          state.seqPlaying = true;
           var items = list.slice();
           var playedAny = false;
           playSeqBtn.textContent = TEXT.stopSounds;
           said(soundsPart, fmt(TEXT.playingSequence, { n: count(items.length, 'sound') }));
           var step = function (i) {
             if (state.gone || !state.editing || state.seqRun !== runId) {
+              if (state.seqRun === runId) state.seqPlaying = false;
               playSeqBtn.textContent = TEXT.playSounds;
               return;
             }
             if (i >= items.length) {
               state.seqTimer = 0;
+              state.seqPlaying = false;
               playSeqBtn.textContent = TEXT.playSounds;
               if (!playedAny) said(soundsPart, TEXT.noSequenceRecording);
               return;
@@ -633,11 +643,13 @@
             playPhoneme(items[i], true).then(function (ok) {
               if (ok) playedAny = true;
               if (state.gone || !state.editing || state.seqRun !== runId) {
+                if (state.seqRun === runId) state.seqPlaying = false;
                 playSeqBtn.textContent = TEXT.playSounds;
                 return;
               }
               if (i + 1 >= items.length) {
                 state.seqTimer = 0;
+                state.seqPlaying = false;
                 playSeqBtn.textContent = TEXT.playSounds;
                 if (!playedAny) said(soundsPart, TEXT.noSequenceRecording);
                 return;
@@ -958,8 +970,10 @@
       var play = function (getUri) {
         stopAudio();
         return Promise.resolve().then(getUri).then(function (uri) {
+          if (state.gone) return;
           if (!uri) { said(clipPart, TEXT.cannotPlay); return; }
           var start = function (address) {
+            if (state.gone) return Promise.resolve();
             if (typeof address !== 'string' || address.slice(0, 11).toLowerCase() !== 'data:audio/') return Promise.reject(new Error('bad audio'));
             var Player = root.Audio;
             if (typeof Player !== 'function') return Promise.reject(new Error('no player'));
@@ -969,10 +983,11 @@
             return going && typeof going.then === 'function' ? going : Promise.resolve();
           };
           return start(uri).then(null, function () {
+            if (state.gone) return;
             // WebM does not play in every browser: the same sound as WAV does.
             return typeof env.playable === 'function' ? env.playable(uri).then(start) : Promise.reject(new Error('cannot play'));
-          }).then(null, function () { said(clipPart, TEXT.cannotPlay); });
-        }, function () { said(clipPart, TEXT.cannotPlay); });
+          }).then(null, function () { if (!state.gone) said(clipPart, TEXT.cannotPlay); });
+        }, function () { if (!state.gone) said(clipPart, TEXT.cannotPlay); });
       };
       var releaseMicrophone = function () {
         var rec = state.rec;
@@ -1031,7 +1046,7 @@
             hear.setAttribute('data-wp', 'play');
             hear.setAttribute('aria-label', TEXT.play + ': ' + word);
             hear.addEventListener('click', function () {
-              play(mine ? function () { return mine.dataUri; } : function () { return env.bankClip(word, function (mb) { said(clipPart, fmt(TEXT.gettingSounds, { mb: mb })); }); });
+              play(mine ? function () { return mine.dataUri; } : function () { return env.bankClip(word, function (mb) { if (state.gone) return; said(clipPart, fmt(TEXT.gettingSounds, { mb: mb })); }); });
             });
             row.appendChild(hear);
           }
@@ -1090,15 +1105,24 @@
           }
           rec.recorder = recorder;
           recorder.ondataavailable = function (event) { if (event && event.data && event.data.size) rec.chunks.push(event.data); };
+          recorder.onerror = function () {
+            releaseMicrophone();
+            if (state.rec !== rec) return;
+            state.rec = null;
+            if (!state.gone) {
+              said(clipPart, TEXT.cannotRecord);
+              drawClip('record');
+            }
+          };
           recorder.onstop = function () {
             releaseMicrophone();
             if (rec.cancelled || state.rec !== rec) return;
-            if (!rec.chunks.length) { state.rec = null; said(clipPart, TEXT.nothingHeard); drawClip('record'); return; }
+            if (!rec.chunks.length) { state.rec = null; if (!state.gone) { said(clipPart, TEXT.nothingHeard); drawClip('record'); } return; }
             rec.stage = 'working';
-            drawClip();
+            if (!state.gone) drawClip();
             var blob = new root.Blob(rec.chunks, { type: (rec.chunks[0] && rec.chunks[0].type) || recorder.mimeType || mime || 'audio/webm' });
             readBlob(blob).then(decodeRecording).then(function (samples) {
-              if (state.rec !== rec) return;
+              if (state.gone || state.rec !== rec) return;
               var spoken = trimSilence(samples, RATE);
               if (!spoken) { state.rec = null; said(clipPart, TEXT.nothingHeard); drawClip('record'); return; }
               rec.uri = encodeWav(spoken, RATE);
@@ -1106,15 +1130,35 @@
               rec.stage = 'review';
               drawClip('play-new');
             }, function () {
-              if (state.rec !== rec) return;
+              if (state.gone || state.rec !== rec) return;
               state.rec = null;
               said(clipPart, TEXT.cannotRead);
               drawClip('record');
             });
           };
-          recorder.start();
+          try {
+            recorder.start();
+          } catch (_) {
+            releaseMicrophone();
+            state.rec = null;
+            if (!state.gone) {
+              said(clipPart, TEXT.cannotRecord);
+              drawClip('record');
+            }
+            return;
+          }
           rec.stage = 'recording';
-          rec.timer = setTimeout(function () { if (recorder.state !== 'inactive') recorder.stop(); }, RECORD_MS);
+          rec.timer = setTimeout(function () {
+            try {
+              if (recorder.state !== 'inactive') recorder.stop();
+            } catch (_) {
+              releaseMicrophone();
+              if (state.rec === rec) {
+                state.rec = null;
+                if (!state.gone) { said(clipPart, TEXT.cannotRecord); drawClip('record'); }
+              }
+            }
+          }, RECORD_MS);
           drawClip('stop');
         }, function (error) {
           if (state.rec !== rec) return;
@@ -1153,8 +1197,12 @@
         if (!store || !helper || typeof helper.resizeToDataUri !== 'function') { said(picturePart, TEXT.notKeeping); return; }
         said(picturePart, TEXT.readingPicture);
         helper.resizeToDataUri(file).then(function (uri) {
+          if (state.gone) return null;
           return put({ picture: { dataUri: uri, credit: { own: true } } }, picturePart, TEXT.keptPicture);
-        }, function (error) { said(picturePart, (error && error.message) || TEXT.cannotRead); return null; }).then(function () { drawPicture('use-picture'); });
+        }, function (error) {
+          if (!state.gone) said(picturePart, (error && error.message) || TEXT.cannotRead);
+          return null;
+        }).then(function () { if (!state.gone) drawPicture('use-picture'); });
       });
       panel.appendChild(chooser);
       function drawPicture(focusName) {
@@ -1205,7 +1253,7 @@
       drawSounds();
       drawClip();
       drawPicture();
-      if (opts.openEditor && canKeep) openEditor();
+      if (wantOpenEditor && canKeep) { wantOpenEditor = false; openEditor(); }
       return {
         root: panel,
         word: word,

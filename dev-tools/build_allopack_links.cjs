@@ -194,7 +194,7 @@ function renderDirectory(manifest, previewAssets = new Map()) {
     if (preview) previewAssets.set(preview.path, preview.bytes);
     return `<article class="pack-topic" data-pack-search="${esc(hay)}" data-pack-subject="${esc(g.subject)}" data-pack-grade="${esc(g.grade)}">
       ${preview ? `<figure class="pack-preview"><img src="./${esc(preview.path)}" alt="${esc(preview.alt)}" width="480" height="300" loading="lazy" decoding="async"><figcaption>Sample artwork · ${esc(preview.title)}</figcaption></figure>` : ''}
-      <p class="pack-topic-meta">${esc(g.subject)} · Grades ${esc(g.grade)}</p><h3>${esc(g.title)}</h3>
+      <p class="pack-topic-meta">${esc(g.subject)} · ${g.grade === 'K' ? 'Kindergarten' : 'Grades ' + esc(g.grade)}</p><h3>${esc(g.title)}</h3>
       ${renderVersion(g.entries[0], g.entries.length === 1)}
 ${g.entries.length > 1 ? `      <details class="pack-other-versions"><summary>Other version (${g.entries.length - 1})</summary>${g.entries.slice(1).map(e => renderVersion(e)).join('\n')}</details>` : ''}
     </article>`;

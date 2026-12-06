@@ -11981,7 +11981,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var sysName = '';
         KEY_SYSTEMS.forEach(function (k) { if (k[0] === system) sysName = k[1]; });
         var title = count > 1 ? t('stem.singing.vs_print_title_many', 'Sight-Singing') : t('stem.singing.vs_print_title_one', 'Sight-Singing Melody');
-        return '<!doctype html><html lang="' + vsEsc((document.documentElement && document.documentElement.lang) || 'en') + '"><head><meta charset="utf-8"><title>' + vsEsc(title + ' · ' + codes[0]) + '</title><style>' +
+        return '<!doctype html><html lang="' + vsEsc((document.documentElement && document.documentElement.lang) || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + vsEsc(title + ' · ' + codes[0]) + '</title><style>' +
           '@page{margin:0}html,body{margin:0;background:#fff;color:#111}body{font-family:Georgia,"Times New Roman",serif}' +
           '.sheet{padding:0.5in;-webkit-box-decoration-break:clone;box-decoration-break:clone}h1{font-size:20pt;margin:0 0 6pt}' +
           '.name{font-size:12pt;margin:0 0 6pt}.spec{font-size:9.5pt;color:#333;margin:0 0 10pt}.item{break-inside:avoid;page-break-inside:avoid;margin:0 0 4pt}' +

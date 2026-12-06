@@ -249,11 +249,12 @@ describe('remediation MCP: protocol + tool registry', () => {
     expect(cap.dataHandling.offlineToolNames).toContain('remediation_agent_requests');
     expect(cap.dataHandling.note).toMatch(/tools surface document-derived prompts to the MCP CLIENT/i);
     expect(cap.dataHandling.publicDependencyDownloadToolNames.sort()).toEqual([
-      'document_narrate_start', 'export_accessible_office', 'export_alt_format', 'pdf_finalize_edited_html', 'pdf_finalize_edited_html_start', 'pdf_remediate_agent_start', 'remediation_agent_resume', 'remediation_setup',
+      'document_narrate_start', 'pdf_finalize_edited_html', 'pdf_finalize_edited_html_start', 'pdf_remediate_agent_start', 'remediation_agent_resume', 'remediation_setup',
     ]);
     expect(cap.dataHandling.offlineToolNames).toContain('redact_document');
     expect(cap.dataHandling.offlineToolNames).toContain('remediation_selftest');
-    expect(cap.dataHandling.offlineToolNames).not.toContain('export_alt_format');
+    expect(cap.dataHandling.offlineToolNames).toContain('export_alt_format');
+    expect(cap.dataHandling.offlineToolNames).toContain('export_accessible_office');
     expect(cap.dataHandling.geminiDocumentEgressToolNames.sort()).toEqual(cap.geminiRequiredToolNames.slice().sort());
     expect(cap.dataHandling.dependencyDownloadsSendDocumentContent).toBe(false);
     const privacyGroups = [

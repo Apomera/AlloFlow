@@ -1285,14 +1285,25 @@
       return n;
     }
     function downloadJournal() {
-      const model = materialize(adapter, run);
-      const payload = { ...clone2(run), journal: adapter.view(model).receipts };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob), a = el("a");
-      a.href = url;
-      a.download = "field-journey-" + run.campaignId + "-" + run.runId + ".json";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+      try {
+        const model = materialize(adapter, run);
+        const payload = { ...clone2(run), journal: adapter.view(model).receipts };
+        const safeSlug = (v, fb) => String(v || fb).replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || fb;
+        const filename = "field-journey-" + safeSlug(run && run.campaignId, "campaign") + "-" + safeSlug(run && run.runId, "run") + ".json";
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob), a = el("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+          try { URL.revokeObjectURL(url); } catch (_) {}
+        }, 1500);
+        message("Downloaded " + filename + ".");
+      } catch (err) {
+        message("Could not download field journey journal.", true);
+      }
     }
     function activate(next, focus = true) {
       cancelNarration();

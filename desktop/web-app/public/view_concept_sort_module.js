@@ -69,33 +69,365 @@ function _csSafeImageUrl(raw) {
 function _csEscapeHtml(value) {
   return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+var _CS_FILLER_PHRASE_RE = /^(?:idk|i\s*don'?t\s*know|i\s*dont\s*know|dunno|no\s*idea|i\s*have\s*no\s*idea|not\s*sure|nothing|none|n\/?a|nope|nah|pass|skip|blank|whatever|idk\s*bro|idk\s*tbh|ok|okay|k|yes|no|yep|hi|hello|test|testing|asdf+|qwerty+|zxcv+|blah+|lol|lmao|bruh|hmm+|[\W_]+)$/i;
+var _CS_FILLER_TOKEN_RE = /^(?:idk|dunno|nothing|none|n\/?a|nope|nah|pass|skip|blank|whatever|ok|okay|k|yes|no|yep|hi|hello|test|testing|asdf+|qwerty+|zxcv+|blah+|lol|lmao|bruh|hmm+|because|rule|pattern|group|both|and|the|so|[\W_]+)$/i;
+function _csIsNonEffort(text) {
+  var raw = String(text == null ? '' : text).trim();
+  if (!raw) return true;
+  var nonAsciiLetters = (raw.match(/\p{L}/gu) || []).filter(function (ch) {
+    return ch.charCodeAt(0) > 0x7f;
+  }).length;
+  if (nonAsciiLetters >= 3) return false;
+  var cleanedPhrase = raw.replace(/[.!?,\-_;:]+$/g, '').trim();
+  if (!cleanedPhrase) return true;
+  if (_CS_FILLER_PHRASE_RE.test(cleanedPhrase)) return true;
+  var nonSpace = raw.replace(/\s+/g, '');
+  if (/(.)\1{5,}/.test(nonSpace) && new Set(nonSpace.toLowerCase()).size <= 2) return true;
+  var tokens = raw.split(/\s+/).filter(Boolean);
+  if (tokens.length > 0 && tokens.length <= 8 && tokens.every(function (tok) {
+    return _CS_FILLER_TOKEN_RE.test(tok.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '') || tok);
+  })) {
+    return true;
+  }
+  var asciiLetters = (raw.match(/[a-zA-Z]/g) || []).length;
+  var digits = (raw.match(/\d/g) || []).length;
+  if (asciiLetters < 3 && digits < 2) return true;
+  var alphaWords = raw.toLowerCase().match(/[a-z]+/g) || [];
+  if (alphaWords.length > 0 && digits === 0 && alphaWords.every(function (w) {
+    return w.length >= 6 && !/[aeiouy]/.test(w);
+  })) {
+    return true;
+  }
+  return false;
+}
+function _csDetectCardEchoOrCopy(text, cats, items, data) {
+  var prose = String(text || '').trim();
+  var unquoted = prose.replace(/"[^"\n]{3,}"/g, ' ').replace(/\u201c[^\u201d\n]{3,}\u201d/g, ' ').replace(/(^|\s)'[^'\n]{15,}'(?=\s|[.,;!?]|$)/g, ' ');
+  var tokenize = function (s) {
+    return String(s || '').toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) || [];
+  };
+  var stuWords = tokenize(unquoted);
+  var refParts = [];
+  if (data && data.sourceText) refParts.push(String(data.sourceText));
+  cats.forEach(function (c) {
+    if (c && c.label) refParts.push(String(c.label));
+    if (c && c.description) refParts.push(String(c.description));
+  });
+  items.forEach(function (it) {
+    if (it && it.content) refParts.push(String(it.content));
+    if (it && it.explanation) refParts.push(String(it.explanation));
+  });
+  var refWords = tokenize(refParts.join(' '));
+  var overlapRatio = 0;
+  var maxConsecutiveCopied = 0;
+  var shingleCopy = false;
+  if (stuWords.length >= 10 && refWords.length >= 10) {
+    var K = 5;
+    var refShingles = new Set();
+    for (var i = 0; i <= refWords.length - K; i++) refShingles.add(refWords.slice(i, i + K).join(' '));
+    var totalSh = Math.max(0, stuWords.length - K + 1);
+    var matched = 0,
+      run = 0,
+      bestRun = 0;
+    for (var j = 0; j <= stuWords.length - K; j++) {
+      if (refShingles.has(stuWords.slice(j, j + K).join(' '))) {
+        matched += 1;
+        run += 1;
+        if (run > bestRun) bestRun = run;
+      } else {
+        run = 0;
+      }
+    }
+    overlapRatio = totalSh > 0 ? matched / totalSh : 0;
+    maxConsecutiveCopied = bestRun > 0 ? bestRun + K - 1 : 0;
+    shingleCopy = overlapRatio >= 0.6 || maxConsecutiveCopied >= 18;
+  }
+  // Also catch pure card/category list dumps with virtually zero own-words reasoning
+  var isCardListEcho = false;
+  if (!shingleCopy && stuWords.length >= 6) {
+    var residual = unquoted.toLowerCase();
+    var phraseSet = cats.map(function (c) {
+      return String(c.label || '').trim().toLowerCase();
+    }).concat(items.map(function (it) {
+      return String(it.content || '').trim().toLowerCase();
+    })).filter(function (s) {
+      return s.length >= 3;
+    }).sort(function (a, b) {
+      return b.length - a.length;
+    });
+    var strippedHits = 0;
+    phraseSet.forEach(function (ph) {
+      if (residual.indexOf(ph) !== -1) {
+        strippedHits += 1;
+        residual = residual.split(ph).join(' ');
+      }
+    });
+    var stop = new Set(['and', 'or', 'the', 'a', 'an', 'in', 'is', 'are', 'to', 'of', 'with', 'for', 'into', 'under', 'vs']);
+    var ownWords = tokenize(residual).filter(function (w) {
+      return !stop.has(w) && w.length >= 2;
+    });
+    if (strippedHits >= 3 && ownWords.length < 3) isCardListEcho = true;
+  }
+  return {
+    isExcessiveCopy: shingleCopy || isCardListEcho,
+    isCardListEcho: isCardListEcho,
+    overlapRatio: Number(overlapRatio.toFixed(3)),
+    maxConsecutiveCopied: maxConsecutiveCopied,
+    unquotedWordCount: stuWords.length
+  };
+}
 function conceptSortAuditReasoning(reasoningText, data) {
   var text = String(reasoningText || '').trim();
   var lower = text.toLowerCase();
   var words = text ? text.split(/\s+/).filter(Boolean) : [];
   var cats = Array.isArray(data && data.categories) ? data.categories.filter(Boolean) : [];
   var items = Array.isArray(data && data.items) ? data.items.filter(Boolean) : [];
-  var matchedCategories = cats.filter(function (c) {
+  var isNonEffort = _csIsNonEffort(text);
+  var copyOverlap = isNonEffort ? {
+    isExcessiveCopy: false,
+    isCardListEcho: false,
+    overlapRatio: 0,
+    maxConsecutiveCopied: 0,
+    unquotedWordCount: 0
+  } : _csDetectCardEchoOrCopy(text, cats, items, data);
+  var verbatimCopyWarning = copyOverlap.isExcessiveCopy;
+  var capsApplied = [];
+  if (isNonEffort && text.length > 0) capsApplied.push('non_effort_cap');
+  if (verbatimCopyWarning) capsApplied.push('verbatim_source_copy_cap');
+  var matchedCategories = isNonEffort ? [] : cats.filter(function (c) {
     var lbl = String(c.label || '').trim().toLowerCase();
     return lbl.length >= 3 && lower.indexOf(lbl) !== -1;
   }).map(function (c) {
     return String(c.label).trim();
   });
-  var matchedItems = items.filter(function (it) {
+  var matchedItems = isNonEffort ? [] : items.filter(function (it) {
     var txt = String(it.content || '').trim().toLowerCase();
     return txt.length >= 3 && lower.indexOf(txt) !== -1;
   }).map(function (it) {
     return String(it.content).trim();
   });
-  var hasRuleOrPattern = /\b(because|rule|pattern|both|all\s+share|belong\s+to|group|categor|unlike|whereas|however|for\s+example|such\s+as|have\s+in\s+common|feature|trait|property)\b/i.test(text);
+  var rawRule = !isNonEffort && /\b(because|rule|pattern|both|all\s+share|belong\s+to|group|categor|unlike|whereas|however|for\s+example|such\s+as|have\s+in\s+common|feature|trait|property)\b/i.test(text);
+  var hasRuleOrPattern = !isNonEffort && !verbatimCopyWarning && rawRule;
+  var band = isNonEffort || words.length === 0 ? 'not_yet' : verbatimCopyWarning ? 'developing' : hasRuleOrPattern && matchedCategories.length >= Math.min(2, cats.length) && matchedItems.length >= Math.min(2, items.length) && words.length >= 12 ? 'proficient' : hasRuleOrPattern || matchedCategories.length >= 1 || matchedItems.length >= 1 ? 'developing' : 'not_yet';
   return {
     wordCount: words.length,
     matchedCategories: matchedCategories,
     totalCategories: cats.length,
     matchedItems: matchedItems,
     totalItems: items.length,
-    hasRuleOrPattern: hasRuleOrPattern
+    hasRuleOrPattern: hasRuleOrPattern,
+    isNonEffort: isNonEffort,
+    verbatimCopyWarning: verbatimCopyWarning,
+    copyOverlap: copyOverlap,
+    capsApplied: capsApplied,
+    band: band
   };
+}
+function _conceptSortExportPalette(themeKey) {
+  var palettes = {
+    'default': {
+      scheme: 'light',
+      bg: '#ffffff',
+      fg: '#0f172a',
+      h1: '#1e1b4b',
+      h2: '#312e81',
+      h2Bar: '#6366f1',
+      muted: '#475569',
+      accent: '#4338ca',
+      border: '#cbd5e1',
+      footerBorder: '#e2e8f0',
+      cardBg: '#ffffff',
+      overrideBg: '#ecfdf5',
+      overrideBorder: '#059669',
+      reasonBg: '#f8fafc',
+      reasonBorder: '#4f46e5',
+      pillBg: '#eef2ff',
+      pillBorder: '#c7d2fe',
+      pillFg: '#3730a3'
+    },
+    warm: {
+      scheme: 'light',
+      bg: '#fdf6e7',
+      fg: '#241b12',
+      h1: '#312e81',
+      h2: '#312e81',
+      h2Bar: '#4338ca',
+      muted: '#4b3b2c',
+      accent: '#3730a3',
+      border: '#d4c3a3',
+      footerBorder: '#d4c3a3',
+      cardBg: '#fffaf0',
+      overrideBg: '#eef6ee',
+      overrideBorder: '#15803d',
+      reasonBg: '#f5ead6',
+      reasonBorder: '#3730a3',
+      pillBg: '#ece8f8',
+      pillBorder: '#b8b0de',
+      pillFg: '#312e81'
+    },
+    sepia: {
+      scheme: 'light',
+      bg: '#f5ecd9',
+      fg: '#2a2016',
+      h1: '#2e2214',
+      h2: '#312e81',
+      h2Bar: '#4338ca',
+      muted: '#4a3a28',
+      accent: '#4338ca',
+      border: '#cab798',
+      footerBorder: '#cab798',
+      cardBg: '#faf3e3',
+      overrideBg: '#e8f2e6',
+      overrideBorder: '#166534',
+      reasonBg: '#ede0c7',
+      reasonBorder: '#4338ca',
+      pillBg: '#e8e4f0',
+      pillBorder: '#aea7ce',
+      pillFg: '#312e81'
+    },
+    blue: {
+      scheme: 'light',
+      bg: '#ebf4ff',
+      fg: '#0c1c30',
+      h1: '#1e3a8a',
+      h2: '#1e3a8a',
+      h2Bar: '#1d4ed8',
+      muted: '#334e6e',
+      accent: '#1d4ed8',
+      border: '#b3cdec',
+      footerBorder: '#b3cdec',
+      cardBg: '#f5f9ff',
+      overrideBg: '#e4f7ef',
+      overrideBorder: '#047857',
+      reasonBg: '#e1eefa',
+      reasonBorder: '#1d4ed8',
+      pillBg: '#dde8fc',
+      pillBorder: '#9bb8ef',
+      pillFg: '#1e3a8a'
+    },
+    green: {
+      scheme: 'light',
+      bg: '#ebf6ee',
+      fg: '#0f2618',
+      h1: '#14532d',
+      h2: '#14532d',
+      h2Bar: '#15803d',
+      muted: '#31523d',
+      accent: '#15803d',
+      border: '#b2d4bc',
+      footerBorder: '#b2d4bc',
+      cardBg: '#f4fbf6',
+      overrideBg: '#def3e5',
+      overrideBorder: '#15803d',
+      reasonBg: '#e1f1e6',
+      reasonBorder: '#15803d',
+      pillBg: '#dceee2',
+      pillBorder: '#9cc4a8',
+      pillFg: '#14532d'
+    },
+    rose: {
+      scheme: 'light',
+      bg: '#fdf1f3',
+      fg: '#2b121a',
+      h1: '#881337',
+      h2: '#881337',
+      h2Bar: '#be123c',
+      muted: '#5e3040',
+      accent: '#be123c',
+      border: '#e5bcc6',
+      footerBorder: '#e5bcc6',
+      cardBg: '#fff7f8',
+      overrideBg: '#e8f5ee',
+      overrideBorder: '#15803d',
+      reasonBg: '#f7e5ea',
+      reasonBorder: '#be123c',
+      pillBg: '#f6e1e6',
+      pillBorder: '#d9a6b3',
+      pillFg: '#881337'
+    },
+    dyslexia: {
+      scheme: 'light',
+      bg: '#faf6dc',
+      fg: '#1c1b12',
+      h1: '#1e1b4b',
+      h2: '#312e81',
+      h2Bar: '#3730a3',
+      muted: '#454229',
+      accent: '#3730a3',
+      border: '#d2ca98',
+      footerBorder: '#d2ca98',
+      cardBg: '#fdfbe9',
+      overrideBg: '#e7f4e8',
+      overrideBorder: '#15803d',
+      reasonBg: '#f2ecc8',
+      reasonBorder: '#3730a3',
+      pillBg: '#ebe8f5',
+      pillBorder: '#b2acd6',
+      pillFg: '#312e81'
+    },
+    dim: {
+      scheme: 'light',
+      bg: '#cfd5dc',
+      fg: '#111827',
+      h1: '#1e1b4b',
+      h2: '#1e1b4b',
+      h2Bar: '#312e81',
+      muted: '#26303d',
+      accent: '#312e81',
+      border: '#8c96a4',
+      footerBorder: '#8c96a4',
+      cardBg: '#dce1e7',
+      overrideBg: '#cde6d8',
+      overrideBorder: '#14532d',
+      reasonBg: '#e4e8ed',
+      reasonBorder: '#312e81',
+      pillBg: '#e4e8ed',
+      pillBorder: '#7d8796',
+      pillFg: '#1e1b4b'
+    },
+    dark: {
+      scheme: 'dark',
+      bg: '#0f172a',
+      fg: '#f1f5f9',
+      h1: '#e0e7ff',
+      h2: '#c7d2fe',
+      h2Bar: '#818cf8',
+      muted: '#cbd5e1',
+      accent: '#818cf8',
+      border: '#334155',
+      footerBorder: '#334155',
+      cardBg: '#1e293b',
+      overrideBg: '#064e3b',
+      overrideBorder: '#34d399',
+      reasonBg: '#0f172a',
+      reasonBorder: '#818cf8',
+      pillBg: '#1e1b4b',
+      pillBorder: '#6366f1',
+      pillFg: '#e0e7ff'
+    },
+    highContrast: {
+      scheme: 'dark',
+      bg: '#000000',
+      fg: '#ffffff',
+      h1: '#ffff00',
+      h2: '#ffff00',
+      h2Bar: '#ffff00',
+      muted: '#ffffff',
+      accent: '#ffff00',
+      border: '#ffffff',
+      footerBorder: '#ffffff',
+      cardBg: '#000000',
+      overrideBg: '#000000',
+      overrideBorder: '#ffff00',
+      reasonBg: '#000000',
+      reasonBorder: '#ffff00',
+      pillBg: '#000000',
+      pillBorder: '#ffff00',
+      pillFg: '#ffff00'
+    }
+  };
+  var key = typeof themeKey === 'string' && Object.prototype.hasOwnProperty.call(palettes, themeKey) ? themeKey : 'default';
+  return palettes[key];
 }
 function conceptSortBuildPortfolioHtml(opts) {
   var cfg = opts && typeof opts === 'object' ? opts : {};
@@ -107,6 +439,8 @@ function conceptSortBuildPortfolioHtml(opts) {
   var includeAnswerKey = cfg.includeAnswerKey === true;
   var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
   var attempts = Array.isArray(cfg.attempts) ? cfg.attempts.filter(Boolean) : [];
+  var p = _conceptSortExportPalette(cfg.readingTheme);
+  var bw = cfg.readingTheme === 'highContrast' ? '2px' : '1px';
   var esc = _csEscapeHtml;
   var exportedDate = '';
   try {
@@ -135,7 +469,37 @@ function conceptSortBuildPortfolioHtml(opts) {
   }).join('') + '</section>' : '<section class="card"><h2>Concept Categories</h2><p>' + (cats.length ? cats.map(function (c) {
     return '<span class="pill">' + esc(c.label) + '</span>';
   }).join(' ') : 'No categories listed.') + '</p></section>';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Concept Sort Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;background:#ffffff}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:#1e1b4b}h2{font-size:15px;margin:0 0 10px;color:#312e81;border-left:4px solid #6366f1;padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569}.card{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:#ecfdf5;border:2px solid #059669}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;border-left:3px solid #4f46e5;padding:12px;border-radius:6px}.pill{display:inline-block;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}footer{margin-top:18px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#475569;text-align:center}@media print{body{padding:0.4in;font-size:11px}}</style>' + '</head><body><header><h1>&#127183; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Categories Referenced:</strong> ' + audit.matchedCategories.length + '/' + audit.totalCategories + '</span>' + '<span><strong>Cards Referenced:</strong> ' + audit.matchedItems.length + '/' + audit.totalItems + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header>' + overrideHtml + '<section class="card"><h2>Student Sorting Rule &amp; Reasoning</h2><div class="reasoning">' + (reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)') + '</div><p style="margin-top:8px"><span class="pill">' + audit.wordCount + ' words</span> <span class="pill">' + (audit.hasRuleOrPattern ? '&#10003; Sorting rule / pattern articulated' : 'Tip: Explain the rule or pattern you used') + '</span></p></section>' + attemptsHtml + keyHtml + '<footer>Generated by AlloFlow Concept Sort &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  var _csRawLang = String(cfg.lang || cfg.language || typeof document !== 'undefined' && document.documentElement && document.documentElement.lang || 'en').trim();
+  var _csLangMap = {
+    english: 'en',
+    spanish: 'es',
+    french: 'fr',
+    german: 'de',
+    italian: 'it',
+    portuguese: 'pt',
+    arabic: 'ar',
+    hebrew: 'he',
+    persian: 'fa',
+    farsi: 'fa',
+    urdu: 'ur',
+    pashto: 'ps',
+    chinese: 'zh',
+    'chinese (simplified)': 'zh-Hans',
+    'chinese (traditional)': 'zh-Hant',
+    vietnamese: 'vi',
+    korean: 'ko',
+    japanese: 'ja',
+    russian: 'ru',
+    ukrainian: 'uk',
+    somali: 'so',
+    'haitian creole': 'ht',
+    swahili: 'sw',
+    tagalog: 'tl',
+    hindi: 'hi'
+  };
+  var _csLang = _csLangMap[_csRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_csRawLang) ? _csRawLang : 'en');
+  var _csDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_csLang) ? 'rtl' : 'ltr';
+  return '<!DOCTYPE html><html lang="' + esc(_csLang) + '" dir="' + _csDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Concept Sort Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + p.fg + ';line-height:1.6;background:' + p.bg + '}header{border-bottom:3px solid ' + p.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + p.h1 + '}h2{font-size:15px;margin:0 0 10px;color:' + p.h2 + ';border-left:4px solid ' + p.h2Bar + ';padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + p.muted + '}.card{background:' + p.cardBg + ';border:' + bw + ' solid ' + p.border + ';border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid;color:' + p.fg + '}.override-card{background:' + p.overrideBg + ';border:2px solid ' + p.overrideBorder + '}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:' + p.reasonBg + ';border-left:3px solid ' + p.reasonBorder + ';padding:12px;border-radius:6px;color:' + p.fg + '}.pill{display:inline-block;background:' + p.pillBg + ';border:' + bw + ' solid ' + p.pillBorder + ';color:' + p.pillFg + ';font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + p.footerBorder + ';font-size:11px;color:' + p.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#312e81!important;border-left-color:#6366f1!important}.meta,footer{color:#475569!important}.card{background:#ffffff!important;border:1px solid #cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border:2px solid #059669!important}.reasoning{background:#f8fafc!important;border-left-color:#4f46e5!important;color:#0f172a!important}.pill{background:#eef2ff!important;border:1px solid #c7d2fe!important;color:#3730a3!important}}</style>' + '</head><body><header><h1>&#127183; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Categories Referenced:</strong> ' + audit.matchedCategories.length + '/' + audit.totalCategories + '</span>' + '<span><strong>Cards Referenced:</strong> ' + audit.matchedItems.length + '/' + audit.totalItems + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header><main>' + overrideHtml + '<section class="card"><h2>Student Sorting Rule &amp; Reasoning</h2><div class="reasoning">' + (reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)') + '</div>' + (audit.verbatimCopyWarning ? '<p style="margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;font-size:12px;color:#78350f"><strong>Originality Notice:</strong> Reasoning repeats card/source wording without explaining a sorting rule in own words.</p>' : audit.isNonEffort && reasoningText ? '<p style="margin-top:8px;padding:8px 10px;background:#fff1f2;border:1px solid #fda4af;border-radius:6px;font-size:12px;color:#881337"><strong>Effort Check:</strong> Reasoning appears to be placeholder or non-effort text.</p>' : '') + '<p style="margin-top:8px"><span class="pill">' + audit.wordCount + ' words</span> <span class="pill">' + (audit.hasRuleOrPattern ? '&#10003; Sorting rule / pattern articulated' : 'Tip: Explain the rule or pattern you used') + '</span></p></section>' + attemptsHtml + keyHtml + '</main><footer>Generated by AlloFlow Concept Sort &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 function ConceptSortTextEditor({
   value,
@@ -526,13 +890,15 @@ function ConceptSortView(props) {
   var reasoningAudit = conceptSortAuditReasoning(studentReasoning, playableConceptSortData);
   var downloadConceptSortPortfolio = function () {
     if (!studentReasoning.trim()) return;
+    var activeTheme = typeof document !== 'undefined' && document.documentElement ? document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') || document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') || document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default') : 'default';
     var html = conceptSortBuildPortfolioHtml({
       studentName: props.studentName || '',
       title: generatedContent?.title || _conceptSortText(t, 'concept_sort.default_title', 'Concept Sort'),
       data: playableConceptSortData,
       reasoningText: studentReasoning,
       audit: reasoningAudit,
-      includeAnswerKey: false
+      includeAnswerKey: false,
+      readingTheme: activeTheme
     });
     var slug = String(generatedContent?.title || 'concept-sort').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'concept-sort';
     var blob = new Blob([html], {
@@ -543,13 +909,16 @@ function ConceptSortView(props) {
     a.href = url;
     a.download = 'concept-sort-portfolio-' + slug + '.html';
     document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () {
-      try {
-        URL.revokeObjectURL(url);
-      } catch (_) {}
-    }, 1000);
+    try {
+      a.click();
+    } finally {
+      a.remove();
+      setTimeout(function () {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1500);
+    }
   };
   var reviewQuery = String(reviewFilter || '').trim().toLowerCase();
   var filteredReviewItemCount = reviewQuery ? reviewItems.filter(function (it) {
@@ -674,13 +1043,19 @@ function ConceptSortView(props) {
   }), studentReasoning.trim().length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-concept-sort-reasoning-audit": true,
     className: "flex flex-wrap items-center gap-1.5 text-xs"
-  }, /*#__PURE__*/React.createElement("span", {
+  }, reasoningAudit.verbatimCopyWarning ? /*#__PURE__*/React.createElement("span", {
+    "data-concept-sort-verbatim-warning": true,
+    className: "rounded-full bg-amber-100 border border-amber-300 px-2.5 py-0.5 font-bold text-amber-900"
+  }, "⚠️ ", _conceptSortText(t, 'concept_sort.verbatim_warning', 'Explain the rule in your own words rather than listing cards or copying text.')) : reasoningAudit.isNonEffort ? /*#__PURE__*/React.createElement("span", {
+    "data-concept-sort-noneffort-warning": true,
+    className: "rounded-full bg-rose-100 border border-rose-300 px-2.5 py-0.5 font-bold text-rose-900"
+  }, "Tip: ", _conceptSortText(t, 'concept_sort.noneffort_tip', 'Write a real sorting rule explaining why the cards belong together.')) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 font-bold text-indigo-900"
   }, reasoningAudit.matchedCategories.length, "/", reasoningAudit.totalCategories, " ", _conceptSortText(t, 'concept_sort.categories_named', 'categories named')), reasoningAudit.matchedItems.length > 0 && /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-bold text-emerald-900"
   }, "✓ ", reasoningAudit.matchedItems.length, " ", _conceptSortText(t, 'concept_sort.cards_cited', 'card(s) cited')), reasoningAudit.hasRuleOrPattern && /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-bold text-emerald-900"
-  }, "✓ ", _conceptSortText(t, 'concept_sort.rule_detected', 'Sorting rule explained')), /*#__PURE__*/React.createElement("span", {
+  }, "✓ ", _conceptSortText(t, 'concept_sort.rule_detected', 'Sorting rule explained'))), /*#__PURE__*/React.createElement("span", {
     className: "text-slate-600"
   }, _conceptSortText(t, 'concept_sort.udl_note', 'UDL: ideas only (0% spelling penalty)'))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2"

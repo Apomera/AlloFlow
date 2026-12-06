@@ -138,6 +138,37 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
   .part > summary::before { transition: transform 0.12s ease; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .drop, .part > summary::before { transition: none !important; }
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"]) :is(.drop, .report, .hashes, .grid, .facts-table, .decision, .copy-text) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.drop, .limits, .report, .part-it, .hashes, .grid, .facts-table, .decision, .copy-text) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .report[data-result="look"] .part-count {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.drop, .limits, .report, .decision, .copy-text) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+}
+
 @media (forced-colors: active) {
   .drop.is-over { border-width: 4px; }
   .part > summary::before { border-color: CanvasText; }

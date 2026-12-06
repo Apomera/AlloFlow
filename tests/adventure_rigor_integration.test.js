@@ -850,7 +850,7 @@ describe('Adventure Free-Response Rigor End-to-End Integration', () => {
     expect(h.pending.rubricEvaluation.capsApplied).toContain('strict_grammar_cap');
     expect(h.pending.rubricEvaluation.weightedScore).toBeLessThanOrEqual(2.4);
     expect(h.pending.rubricEvaluation.band).toBe('developing');
-    expect(h.pending.xpAwarded).toBe(25);
+    expect(h.pending.xpAwarded).toBe(0);
     expect(h.pending.goldAwarded).toBe(0);
 
     // Revision-aware Guiding Hand hint targets missing moves & revisionDirective

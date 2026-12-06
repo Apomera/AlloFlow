@@ -188,10 +188,10 @@ describe('gradeFreeformAnswerWithCalibration — score clamp/interpolation', () 
   });
   it('rejects a negative score and falls back to status-based', async () => {
     const r = await Q.gradeFreeformAnswerWithCalibration({ ...base, callGemini: gemini(json({ status: 'incorrect', score: -5, feedback: 'f' })) });
-    expect(r.score).toBe(25); // incorrect → 25
+    expect(r.score).toBe(0); // incorrect (Not Yet) → 0
   });
   it('status-based fallback when score is absent', async () => {
-    const map = { correct: 90, 'partially-correct': 65, incorrect: 25, unclear: 0 };
+    const map = { correct: 90, 'partially-correct': 65, incorrect: 0, unclear: 0 };
     for (const [status, expected] of Object.entries(map)) {
       const r = await Q.gradeFreeformAnswerWithCalibration({ ...base, callGemini: gemini(json({ status, feedback: 'f' })) });
       expect(r.score, status).toBe(expected);

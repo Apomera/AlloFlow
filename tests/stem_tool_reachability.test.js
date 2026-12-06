@@ -61,6 +61,9 @@ function registeredTools() {
     if (!/^stem_tool_.*\.js$/.test(file) || file.endsWith('.bak') || file.endsWith('.codex.tmp.js')) continue;
     const src = read(`stem_lab/${file}`);
     for (const m of src.matchAll(/window\.StemLab\.registerTool\s*\(\s*['"]([A-Za-z_$][A-Za-z0-9_$]*)['"]/g)) {
+      // A call quoted inside a string is sample code a tool shows (Tool Forge starter), not a registration.
+      const before = src.slice(src.lastIndexOf('\n', m.index) + 1, m.index);
+      if ((before.match(/(?<!\\)"/g) || []).length % 2 === 1) continue;
       out.set(m[1], file);
     }
   }

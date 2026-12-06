@@ -241,3 +241,89 @@ i[data-lucide] { display:inline-block; flex-shrink:0; vertical-align:middle; }
     .tutorial-tab.is-active { background:Highlight; color:HighlightText; border-color:Highlight; }
     .home-workflow a:focus-visible, .tutorial-tab:focus-visible, .video-facade-btn:focus-visible { outline:3px solid Highlight!important; outline-offset:2px; }
 }
+
+/* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-acronym .acro-allo, .promo-acronym .acro-flow, .promo-home-heading, .home-example-heading h2, .home-example h3, .home-example h4, #classroom-example-source, .home-example summary, .home-example-glossary dt, .home-principles-head h2, .home-principles-tests strong, .home-workflow h3, main .section .card h3, main .section .card h4, main .section .card ul, main .section .card li, main .section .card strong) {
+    color: var(--site-ink) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-acronym .acro-allo .acro-i, .promo-acronym .acro-flow .acro-i, .home-example-step, .home-example a:not(.btn-primary), .home-page-nav a, .home-workflow a, .home-example-download, .home-example-copy-status, main .section .card > div[style*="color:"]) {
+    color: var(--site-link) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-acronym .acro-arrow, .promo-home-lede, .promo-cost-note, .tutorial-tab:not(.is-active) .tutorial-tab-meta, .home-example-heading > p:not(.promo-kicker), .home-example-goal, .home-example-disclosure, .home-example-hint, .home-example-detail, .home-example .home-example-review, .home-example-next p:not(.home-example-step), .home-principles-tests li, .home-page-nav-label, .home-workflow-grid p, .home-workflow-access) {
+    color: var(--site-muted) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) main > .section:is([style*="background:#fff"], [style*="background: #fff"], [style*="background:#f8fafc"], [style*="background: #f8fafc"], [style*="background:#eef2ff"], [style*="background: #eef2ff"]) {
+    background: var(--site-bg) !important;
+    color: var(--site-ink) !important;
+    border-color: var(--site-border) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) main > section.section[style*="background:var(--slate-900)"] {
+    background: var(--site-surface-alt) !important;
+    color: var(--site-ink) !important;
+    border-top: 1px solid var(--site-border) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) main > section.section[style*="background:var(--slate-900)"] p {
+    color: var(--site-muted) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.nav-logo span[style*="background:#f1f5f9"], .footer div[style*="background:#f1f5f9"], .section .card[style*="background:"], .section div[style*="background:#f1f5f9"], .section div[style*="background:#f8fafc"], .section div[style*="background:#f3f4f6"], .section div[style*="background:#eef2ff"], .section div[style*="background:#eff6ff"], .section div[style*="background:#f0fdfa"], .section div[style*="background:#f0fdf4"], .section div[style*="background:#fff7ed"], .section div[style*="background:#fef2f2"], .section div[style*="background:#fff"], .section div[style*="background: #fff"], .section a[style*="background:#fff"], .section a[style*="background: #fff"]) {
+    background: var(--site-surface) !important;
+    color: var(--site-ink) !important;
+    border-color: var(--site-border) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .section div[style*="background:#fef2f2"] :is(h3, p) {
+    color: var(--site-ink) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) main .section .btn-primary {
+    background: var(--site-btn-bg) !important;
+    color: var(--site-btn-fg) !important;
+    border-color: var(--site-btn-bg) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) main .section .btn-secondary {
+    background: var(--site-btn-sec-bg) !important;
+    color: var(--site-btn-sec-fg) !important;
+    border-color: var(--site-border) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is([style*="color:#db2777"], [style*="color: #db2777"]) {
+    color: var(--site-link) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is([style*="color:#0f172a"], [style*="color: #0f172a"], [style*="color:#1e293b"], [style*="color: #1e293b"], [style*="color:#b45309"], [style*="color: #b45309"], [style*="color:#92400e"], [style*="color: #92400e"]) {
+    color: var(--site-ink) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-example, .home-principles-band, .home-page-nav, .home-workflow) {
+    background: var(--site-bg);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-example-source, .home-example details, .home-principles-tests li, .home-workflow-grid li, .tutorial-tab, .home-principles-link, .home-example-copy) {
+    background: var(--site-surface);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-example details[open] summary, .home-workflow-number) {
+    background: var(--site-surface-alt);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-example-next, .home-example .home-example-review) {
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .tutorial-tab.is-active {
+    background: var(--site-btn-bg);
+    color: var(--site-btn-fg);
+    border-color: var(--site-btn-bg);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .tutorial-tab.is-active .tutorial-tab-meta {
+    color: var(--site-btn-fg);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.home-principles-link, .home-example-copy) {
+    color: var(--site-link);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.tutorial-tab, .home-example-source, .home-example details, .home-principles-tests li, .home-principles-link, .home-example-copy, .home-workflow-grid li) {
+    border-width: 2px;
+    transition: none;
+}
+@media (prefers-contrast: more) {
+    .tutorial-tab, .home-example-source, .home-example details, .home-principles-tests li, .home-workflow-grid li {
+        border-width: 2px;
+    }
+}

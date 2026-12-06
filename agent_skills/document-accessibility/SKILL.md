@@ -68,9 +68,10 @@ stopping. `fullAiPipelineReady: false` disables the Gemini path, not the keyless
    remediation is 5–30 min and spends real quota. Read the bands, then
    `pdf_remediate_from_scoreboard_start` on `needs-work`. Do not remediate a folder blind.
 3. Media? `transcribe_media` first, then treat the transcript as the source.
-4. Remediate. Then **`pdf_validate_ua`**. Only `clause 5, test 1` remaining is success — that is
-   the PDF/UA declaration withheld by design. `clause 7.2, test 10` is almost always lists nested
-   inside table cells; fix and re-tag.
+4. Remediate. Then **`pdf_validate_ua`**. Zero failed rules (`compliant: true`) is a clean PDF/UA-1
+   structural pass; if only `clause 5, test 1` remains, the pipeline intentionally withheld the PDF/UA
+   identification metadata because another quality/coverage gate required review. `clause 7.2, test 10`
+   is almost always non-cell children directly under `TR`; fix and re-tag.
 5. `generate_conformance_report`. Never hand-write one.
 6. Offer `export_accessible_office`, `export_alt_format`, `translate_accessible_html` and
    `describe_images` as follow-ups. Match the format to the need rather than listing all of them:
@@ -98,16 +99,21 @@ Anything else is a flag. Report disagreements; do not silently prefer your own r
 
 Say so plainly rather than improvising:
 
-- **Contracted (Grade 2) UEB braille.** `export_alt_format` produces Grade 1 / uncontracted only.
+- **Contracted (Grade 2) UEB braille in the local MCP.** `export_alt_format` produces Grade 1 / uncontracted only.
+  (The AlloFlow web app supports Grade 2 UEB via liblouis; the local MCP bundle does not ship liblouis.)
   Most fluent braille readers expect contracted UEB, so say which one you produced rather than
   handing over a `.brf` and calling it braille. A certified transcriber should review anything
   going to a student.
 - **A DAISY validator.** The package is built; nothing checks it. `selfChecked` is `false` and
   `valid` is absent for DAISY on purpose. Do not read an empty error list as a pass.
-- **epubcheck.** The ePub self-check is structural only. `valid: true` means it opens, not that
-  it conforms.
-- Anything requiring visual fidelity to the original. This **rebuilds**; it does not patch layout.
-  Wrong for signed forms and legal records.
+- **EPUB validation scope.** Bundled EPUBCheck 5.3.0 and DAISY Ace 1.4.6 run automatically on EPUB exports
+  when local Java and Chromium are installed (`epubValidation` in the result); if either runtime is missing,
+  that check reports `unavailable` (never a pass). Passing automated checks still require human review.
+- **Original-layout vs rebuild scope.** Default PDF remediation tags the original PDF layout in place
+  (`original_layout`) and supports human structural edits via `outline_accessible_html`, `edit_accessible_html`,
+  `pdf_read_annotations`, and `pdf_finalize_edited_html`. Complex interactive AcroForms and digitally signed
+  legal records still require specialist remediation (see `agent_skills/alloflow-pdf-remediation/SKILL.md`
+  for the complete 47-tool workflow).
 - Documents beyond the configured visual evidence budget: use bounded PDF page ranges; never claim coverage of unprocessed pages.
 - Languages you cannot read confidently.
 

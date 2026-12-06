@@ -2675,7 +2675,7 @@ function __alloAST(k, fb) {
     return '\uFEFF' + rows.map(function (row) {
       return row.map(function (value) {
         var text = String(value);
-        if (typeof value === 'string' && /^\s*[=+\-@\t\r]/.test(text)) text = "'" + text;
+        if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
         return '"' + text.replace(/"/g, '""') + '"';
       }).join(',');
     }).join('\r\n') + '\r\n';
@@ -5806,29 +5806,37 @@ function __alloAST(k, fb) {
       var gOX = padding, gOY = padding;
       for (var gx = 0; gx <= buildW; gx++) svg += '<line x1="' + (gOX + gx * cellSize) + '" y1="' + gOY + '" x2="' + (gOX + gx * cellSize) + '" y2="' + (gOY + buildD * cellSize) + '" stroke="#334155" stroke-width="0.5"/>\n';
       for (var gz = 0; gz <= buildD; gz++) svg += '<line x1="' + gOX + '" y1="' + (gOY + gz * cellSize) + '" x2="' + (gOX + buildW * cellSize) + '" y2="' + (gOY + gz * cellSize) + '" stroke="#334155" stroke-width="0.5"/>\n';
+      var escSvg = function (s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      };
+      var safeSvgColor = function (c) {
+        var s = String(c == null ? '' : c).trim();
+        return /^#[0-9a-fA-F]{3,8}$|^(?:rgb|hsl)a?\([0-9.,%\s]+\)$|^[a-zA-Z]{1,32}$/.test(s) ? s : '#94a3b8';
+      };
       var usedMaterials = {};
       Object.keys(topView).forEach(function (key) {
         var b = topView[key], bx = (b.x - minX) * cellSize + gOX, bz = (b.z - minZ) * cellSize + gOY;
-        var fillColor = b.color || matColorLookup[b.material || 'stone'] || '#94a3b8';
+        var fillColor = safeSvgColor(b.color || matColorLookup[b.material || 'stone'] || '#94a3b8');
         usedMaterials[b.material || 'stone'] = fillColor;
         svg += '<rect x="' + (bx + 1) + '" y="' + (bz + 1) + '" width="' + (cellSize - 2) + '" height="' + (cellSize - 2) + '" fill="' + fillColor + '" fill-opacity="0.7" stroke="' + fillColor + '" stroke-width="1.5" rx="3"/>\n';
-        svg += '<text x="' + (bx + cellSize / 2) + '" y="' + (bz + cellSize / 2 - 2) + '" text-anchor="middle" font-size="14" dominant-baseline="middle">' + (shapeIconLookup[b.shape || 'block'] || '\uD83D\uDFE6') + '</text>\n';
-        svg += '<text x="' + (bx + cellSize - 5) + '" y="' + (bz + cellSize - 5) + '" text-anchor="end" fill="#fff" font-size="8" font-weight="bold" opacity="0.8">y' + b.y + '</text>\n';
+        svg += '<text x="' + (bx + cellSize / 2) + '" y="' + (bz + cellSize / 2 - 2) + '" text-anchor="middle" font-size="14" dominant-baseline="middle">' + escSvg(shapeIconLookup[b.shape || 'block'] || '\uD83D\uDFE6') + '</text>\n';
+        svg += '<text x="' + (bx + cellSize - 5) + '" y="' + (bz + cellSize - 5) + '" text-anchor="end" fill="#fff" font-size="8" font-weight="bold" opacity="0.8">y' + escSvg(b.y) + '</text>\n';
       });
       var lY = gOY + buildD * cellSize + 20;
       svg += '<text x="' + gOX + '" y="' + lY + '" fill="#94a3b8" font-size="10" font-weight="bold">MATERIALS</text>\n';
       var li = 0;
       Object.keys(usedMaterials).forEach(function (mid) {
         var lx = gOX + li * 90;
-        svg += '<rect x="' + lx + '" y="' + (lY + 6) + '" width="12" height="12" fill="' + usedMaterials[mid] + '" rx="2"/>\n';
-        svg += '<text x="' + (lx + 16) + '" y="' + (lY + 16) + '" fill="#cbd5e1" font-size="10">' + mid.charAt(0).toUpperCase() + mid.slice(1) + '</text>\n';
+        svg += '<rect x="' + lx + '" y="' + (lY + 6) + '" width="12" height="12" fill="' + safeSvgColor(usedMaterials[mid]) + '" rx="2"/>\n';
+        svg += '<text x="' + (lx + 16) + '" y="' + (lY + 16) + '" fill="#cbd5e1" font-size="10">' + escSvg(mid.charAt(0).toUpperCase() + mid.slice(1)) + '</text>\n';
         li++;
       });
-      svg += '<text x="' + (svgW - padding) + '" y="' + lY + '" text-anchor="end" fill="#cbd5e1" font-size="10">Stability: ' + analysis.stabilityEmoji + ' ' + analysis.stability + '%</text>\n';
+      svg += '<text x="' + (svgW - padding) + '" y="' + lY + '" text-anchor="end" fill="#cbd5e1" font-size="10">Stability: ' + escSvg(analysis.stabilityEmoji) + ' ' + escSvg(analysis.stability) + '%</text>\n';
       svg += '</svg>';
-      var blob = new Blob([svg], { type: 'image/svg+xml' }), url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = 'blueprint_top_' + Date.now() + '.svg'; a.click();
-      URL.revokeObjectURL(url);
+      var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = 'blueprint_top_' + Date.now() + '.svg';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
       if (ctx.addToast) ctx.addToast('\uD83D\uDCD0 Top-down blueprint exported!', 'success');
     };
 
@@ -5837,6 +5845,13 @@ function __alloAST(k, fb) {
     // ══════════════════════════════════════════════════════════════
     var exportSideBlueprint = function () {
       if (blocks.length === 0) return;
+      var escSvg = function (s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      };
+      var safeSvgColor = function (c) {
+        var s = String(c == null ? '' : c).trim();
+        return /^#[0-9a-fA-F]{3,8}$|^(?:rgb|hsl)a?\([0-9.,%\s]+\)$|^[a-zA-Z]{1,32}$/.test(s) ? s : '#94a3b8';
+      };
       var cellSize = 40, padding = 60, legendH = 60;
       var svgW = buildW * cellSize + padding * 2, svgH = buildH * cellSize + padding * 2 + legendH;
       // Front elevation: for each (x,y) show the frontmost block (lowest z)
@@ -5861,9 +5876,9 @@ function __alloAST(k, fb) {
         var b = frontView[key];
         var bx = (b.x - minX) * cellSize + gOX;
         var by = (maxY - b.y) * cellSize + gOY; // invert Y
-        var fillColor = b.color || matColorLookup[b.material || 'stone'] || '#94a3b8';
+        var fillColor = safeSvgColor(b.color || matColorLookup[b.material || 'stone'] || '#94a3b8');
         svg += '<rect x="' + (bx + 1) + '" y="' + (by + 1) + '" width="' + (cellSize - 2) + '" height="' + (cellSize - 2) + '" fill="' + fillColor + '" fill-opacity="0.7" stroke="' + fillColor + '" stroke-width="1.5" rx="3"/>\n';
-        svg += '<text x="' + (bx + cellSize / 2) + '" y="' + (by + cellSize / 2) + '" text-anchor="middle" font-size="14" dominant-baseline="middle">' + (shapeIconLookup[b.shape || 'block'] || '\uD83D\uDFE6') + '</text>\n';
+        svg += '<text x="' + (bx + cellSize / 2) + '" y="' + (by + cellSize / 2) + '" text-anchor="middle" font-size="14" dominant-baseline="middle">' + escSvg(shapeIconLookup[b.shape || 'block'] || '\uD83D\uDFE6') + '</text>\n';
       });
       // Ground line
       var groundLineY = gOY + buildH * cellSize;
@@ -5873,11 +5888,12 @@ function __alloAST(k, fb) {
       for (var hy = 0; hy < buildH; hy++) {
         svg += '<text x="' + (gOX - 8) + '" y="' + (gOY + (buildH - 1 - hy) * cellSize + cellSize / 2 + 3) + '" text-anchor="end" fill="#94a3b8" font-size="9">y' + (minY + hy) + '</text>\n';
       }
-      svg += '<text x="' + (svgW - padding) + '" y="' + (gOY + buildH * cellSize + 30) + '" text-anchor="end" fill="#cbd5e1" font-size="10">Stability: ' + analysis.stabilityEmoji + ' ' + analysis.stability + '% \u2022 CoG height: ' + analysis.cogY + '</text>\n';
+      svg += '<text x="' + (svgW - padding) + '" y="' + (gOY + buildH * cellSize + 30) + '" text-anchor="end" fill="#cbd5e1" font-size="10">Stability: ' + escSvg(analysis.stabilityEmoji) + ' ' + escSvg(analysis.stability) + '% \u2022 CoG height: ' + escSvg(analysis.cogY) + '</text>\n';
       svg += '</svg>';
-      var blob = new Blob([svg], { type: 'image/svg+xml' }), url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = 'blueprint_side_' + Date.now() + '.svg'; a.click();
-      URL.revokeObjectURL(url);
+      var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = 'blueprint_side_' + Date.now() + '.svg';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
       if (ctx.addToast) ctx.addToast('\uD83C\uDFD7\uFE0F Side elevation exported!', 'success');
     };
 

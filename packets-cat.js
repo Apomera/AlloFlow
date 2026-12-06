@@ -35,6 +35,7 @@
   var lastFiles = null;
   var lastSummary = null;
   var activeAudio = null;
+  var CAT_PREFS_KEY = 'alloflow_cat_prefs_v1';
   var slowAudio = false;
   var slowAudioUsed = false;
   var replays = 0;
@@ -76,6 +77,40 @@
 
   function currentBiPack() {
     return typeof api.bilingualPack === 'function' ? api.bilingualPack(selectedHomeLang()) : null;
+  }
+
+  function readCatPrefs() {
+    try {
+      var ls = window.localStorage;
+      if (!ls || typeof ls.getItem !== 'function') return null;
+      var raw = ls.getItem(CAT_PREFS_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeCatPrefs() {
+    try {
+      var ls = window.localStorage;
+      if (!ls || typeof ls.setItem !== 'function') return;
+      ls.setItem(CAT_PREFS_KEY, JSON.stringify({ slowAudio: !!slowAudio }));
+    } catch (_) {}
+  }
+
+  function clearCatPrefs() {
+    try {
+      var ls = window.localStorage;
+      if (ls && typeof ls.removeItem === 'function') ls.removeItem(CAT_PREFS_KEY);
+    } catch (_) {}
+  }
+
+  function syncSlowUi() {
+    if ($('cat-slow')) $('cat-slow').setAttribute('aria-pressed', slowAudio ? 'true' : 'false');
   }
 
   function renderSetupBiPreview(pack) {
@@ -220,7 +255,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   }
 
@@ -706,9 +741,14 @@
     });
 
     showScreen('cat-done');
-    if ($('cat-done-title')) $('cat-done-title').textContent = currentMode === 'student' ? 'All done!' : 'Check summary';
-    if ($('cat-student-done-msg')) $('cat-student-done-msg').hidden = currentMode !== 'student';
-    if ($('cat-teacher-summary')) $('cat-teacher-summary').open = currentMode !== 'student';
+    if ($('cat-done-said')) $('cat-done-said').textContent = '';
+    var hideTeacher = currentMode === 'student';
+    if ($('cat-done-title')) $('cat-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
+    if ($('cat-student-done-msg')) $('cat-student-done-msg').hidden = !hideTeacher;
+    if ($('cat-teacher-summary')) $('cat-teacher-summary').open = !hideTeacher;
+    ['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice'].forEach(function (id) {
+      if ($(id)) $(id).hidden = hideTeacher;
+    });
     $('cat-done-lead').textContent = codeName + ' · ' + sum.poolLabel + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) · ' + api.tierLine(sum) + '.';
     if ($('cat-done-note')) $('cat-done-note').textContent = api.tierNote(sum);
 
@@ -839,11 +879,13 @@
           pool: assigned,
           startTier: startTier,
           mode: mode,
+          slowAudio: slowAudio,
           homeLang: homeLang,
           studentCode: studentCode,
           qrPublicKey: qrPub,
           qrCrypto: window.AlloPacketQrCrypto,
           instructions: window.AlloPacketCheckDirections || null,
+          includeAttribution: !$('cat-include-attribution') || !!$('cat-include-attribution').checked,
         });
         var fname = built.filename;
         if (usedFiles[fname]) {
@@ -895,10 +937,27 @@
       var radio = document.querySelector('input[name="cat-mode"][value="' + cfg.mode + '"]');
       if (radio) radio.checked = true;
     }
-    if (cfg.homeLang !== undefined && $('cat-lang')) {
-      $('cat-lang').value = String(cfg.homeLang || '');
+    if (typeof cfg.slowAudio === 'boolean') {
+      slowAudio = cfg.slowAudio;
+      syncSlowUi();
+    }
+    var langPick = cfg.homeLang !== undefined ? cfg.homeLang
+      : (cfg.bilingualLang !== undefined ? cfg.bilingualLang
+        : (Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages[0] : undefined));
+    if (langPick !== undefined && $('cat-lang')) {
+      $('cat-lang').value = String(langPick || '');
       biOn = true;
       syncBiUi();
+    }
+    if (typeof cfg.stationMode === 'boolean' && $('cat-station-mode')) {
+      $('cat-station-mode').checked = cfg.stationMode;
+    }
+    if ($('cat-batch-names')) {
+      if (Array.isArray(cfg.studentCodes) && cfg.studentCodes.length) {
+        $('cat-batch-names').value = cfg.studentCodes.filter(Boolean).join('\n');
+      } else if (typeof cfg.learner === 'string' && cfg.learner.trim()) {
+        $('cat-batch-names').value = cfg.learner.trim();
+      }
     }
     showScreen('cat-setup');
     if (note && $('cat-setup-said')) $('cat-setup-said').textContent = note;
@@ -933,7 +992,7 @@
       if ($('cat-setup-said')) $('cat-setup-said').textContent = res.why || 'That file was not made with Adaptive Word Reading Check.';
       return;
     }
-    var c = res.cat;
+    var c = Object.assign({}, res.cat, res.learner ? { learner: res.learner } : {});
     applySetup(c, 'Opened ' + (c.poolLabel || c.poolId) + ' (starts at Step ' + c.startTier + ', ' + (c.mode === 'adult' ? 'adult-led mode' : 'student listen-and-pick mode') + ').');
   }
 
@@ -956,6 +1015,11 @@
 
   function wire() {
     fillCodeNames();
+    var savedCatPrefs = readCatPrefs();
+    if (savedCatPrefs && typeof savedCatPrefs.slowAudio === 'boolean') {
+      slowAudio = savedCatPrefs.slowAudio;
+    }
+    syncSlowUi();
     loadPoolIndex();
     var handoff = window.AlloPacketHandoff;
     if (handoff && typeof handoff.mountStep3AutoQrToggle === 'function' && $('cat-qr-anchor')) {
@@ -1046,16 +1110,19 @@
         var mode = modeEl ? modeEl.value : 'student';
         var homeLang = selectedHomeLang();
         var qrPub = autoQr && autoQr.isOn() ? autoQr.getPublicKey() : '';
+        var stationOn = !!($('cat-station-mode') && $('cat-station-mode').checked);
         var built = api.buildOfflineHtml({
           pool: loadedPool,
           startTier: start,
           mode: mode,
+          slowAudio: slowAudio,
           homeLang: homeLang,
-          studentCode: selectedCodeName(),
+          studentCode: stationOn ? '' : selectedCodeName(),
           qrPublicKey: qrPub,
           qrCrypto: window.AlloPacketQrCrypto,
           instructions: window.AlloPacketCheckDirections || null,
-          stationMode: !!($('cat-station-mode') && $('cat-station-mode').checked),
+          stationMode: stationOn,
+          includeAttribution: !$('cat-include-attribution') || !!$('cat-include-attribution').checked,
         });
         downloadFile(built.filename, built.html, 'text/html;charset=utf-8');
         syncReadinessBar(built.bytes);
@@ -1123,8 +1190,9 @@
       $('cat-slow').addEventListener('click', function () {
         slowAudio = !slowAudio;
         if (slowAudio) { slowAudioUsed = true; itemSlowAudio = true; }
-        $('cat-slow').setAttribute('aria-pressed', slowAudio ? 'true' : 'false');
+        syncSlowUi();
         applyAudioRate(activeAudio);
+        writeCatPrefs();
       });
     }
     if ($('cat-print-summary')) {
@@ -1246,6 +1314,7 @@
       warmupObj = null;
       lastFiles = null;
       lastSummary = null;
+      if ($('cat-done-said')) $('cat-done-said').textContent = '';
       if ($('cat-qr-wrap')) $('cat-qr-wrap').hidden = true;
       clearCodeName();
       showScreen('cat-setup');
@@ -1292,12 +1361,28 @@
 
     if ($('forget')) {
       $('forget').addEventListener('click', function () {
+        stopTimer();
+        stopAudio();
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+        disarmStop();
+        disarmLeave();
+        engine = null;
+        inWarmup = false;
+        warmupObj = null;
+        lastFiles = null;
+        lastSummary = null;
+        resultsSaved = true;
+        if ($('cat-done-said')) $('cat-done-said').textContent = '';
+        if ($('cat-qr-wrap')) $('cat-qr-wrap').hidden = true;
         clearCodeName();
         if ($('cat-start')) $('cat-start').value = '3';
         if ($('cat-lang')) $('cat-lang').value = '';
         if ($('cat-station-mode')) $('cat-station-mode').checked = false;
         var stuRadio = document.querySelector('input[name="cat-mode"][value="student"]');
         if (stuRadio) stuRadio.checked = true;
+        slowAudio = false;
+        clearCatPrefs();
+        syncSlowUi();
         syncBiUi();
         showScreen('cat-setup');
         if ($('forget-said')) $('forget-said').textContent = 'Page choices reset.';
@@ -1308,7 +1393,7 @@
       var modeRadio = document.querySelector('input[name="cat-mode"]:checked');
       var modeVal = modeRadio ? modeRadio.value : 'student';
       var startVal = ($('cat-start') && $('cat-start').value) || '3';
-      var poolTag = (loadedPool && (loadedPool.label || loadedPool.id)) || (($('cat-pool') && $('cat-pool').value) || 'pool-01');
+      var poolTag = (loadedPool && (loadedPool.label || loadedPool.poolId || loadedPool.id)) || (($('cat-pool') && $('cat-pool').value) || 'pool-01');
       var lines = [];
       lines.push('Word Reading CAT \u2014 Examiner Directions (Starting Step ' + startVal + ', ' + poolTag + ')');
       lines.push('Mode: ' + (modeVal === 'adult'
@@ -1379,6 +1464,13 @@
         lines.push('Suggested next step: All checked decoding steps were solid and quick.');
       }
       lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted during adaptive screening.');
+      var catFamLang = ($('cat-lang') && $('cat-lang').value) ? String($('cat-lang').value).trim().toLowerCase() : '';
+      if (catFamLang && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.formatFamilySummaryLines === 'function') {
+        var catFamLines = window.AlloPacketHandoff.formatFamilySummaryLines(catFamLang, {
+          supports: slowAudioUsed ? ['Slower audio (0.75x)'] : [],
+        });
+        if (catFamLines.length) lines = lines.concat([''], catFamLines);
+      }
       lines.push('Informal classroom progress check generated offline without AI.');
       return lines.join('\n');
     }
@@ -1390,6 +1482,7 @@
       btn.type = 'button';
       btn.id = 'cat-copy-summary';
       btn.setAttribute('data-copy-score-summary', '1');
+      btn.hidden = currentMode === 'student';
       btn.addEventListener('click', function () {
         var text = formatCatScoreSummary(lastSummary);
         if (!text) return;
@@ -1419,6 +1512,171 @@
         } catch (_) { execFallback(); }
       });
       anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+
+      var catDocxPromise = null;
+      function ensureCatDocxTools() {
+        var existing = window.AlloPacketDocx || window.AlloPacketsDocx || null;
+        if (existing && typeof existing.buildProgressReportDocx === 'function') return Promise.resolve(existing);
+        if (catDocxPromise) return catDocxPromise;
+        catDocxPromise = new Promise(function (resolve) {
+          try {
+            var sc = document.createElement('script');
+            sc.src = 'packets_docx.js';
+            sc.async = true;
+            sc.onload = function () {
+              var mod = window.AlloPacketDocx || window.AlloPacketsDocx || null;
+              if (!mod) { catDocxPromise = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+              resolve(mod);
+            };
+            sc.onerror = function () {
+              catDocxPromise = null;
+              try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+              resolve(null);
+            };
+            (document.head || document.body || document.documentElement).appendChild(sc);
+          } catch (_) {
+            catDocxPromise = null;
+            resolve(null);
+          }
+        });
+        return catDocxPromise;
+      }
+      function buildCatConferenceDocxModel(sum) {
+        if (!sum) return null;
+        var who = selectedCodeName() || 'Student';
+        var todayIso = new Date().toISOString().slice(0, 10);
+        var familyLang = ($('cat-lang') && $('cat-lang').value) ? String($('cat-lang').value).trim().toLowerCase() : '';
+        var rows = (Array.isArray(sum.tiersChecked) ? sum.tiersChecked : []).map(function (row) {
+          return {
+            learner: who,
+            title: 'Step ' + row.tier + ': ' + row.info.name,
+            activity: 'Word Reading CAT (' + sum.poolLabel + ')',
+            date: todayIso,
+            scoreText: row.right + '/' + row.given + ' right (' + row.automatic + ' quick) \u2014 ' + statusLabel(row.status),
+            percent: row.given > 0 ? Math.round((row.right / row.given) * 100) : null,
+            correct: row.right,
+            total: row.given,
+            supports: slowAudioUsed ? ['Slower audio (0.75x)'] : [],
+            notes: [],
+          };
+        });
+        var strengths = (Array.isArray(sum.tiersChecked) ? sum.tiersChecked : [])
+          .filter(function (r) { return r.status === 'solid' || r.status === 'automatic'; })
+          .map(function (r) { return 'Step ' + r.tier + ': ' + r.info.name + ' (' + statusLabel(r.status) + ')'; });
+        var missedList = Array.isArray(sum.missedWords) ? sum.missedWords.slice(0, 12) : [];
+        var focusNotes = [api.tierLine(sum) + '.'];
+        if (sum.teachNext && sum.teachNext.info) {
+          var info = sum.teachNext.info;
+          focusNotes.push('Suggested next step: Step ' + info.tier + ' \u2014 ' + info.name + '. Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.');
+        } else {
+          focusNotes.push('All checked decoding steps were solid and quick. Continue with vocabulary, multisyllabic reading, or Maze reading practice.');
+        }
+        focusNotes.push('Check integrity: hints, worked examples, and bilingual glossary omitted during adaptive screening.');
+        if (audioFailures > 0) focusNotes.push('Audio note: ' + audioFailures + ' word(s) had playback issues during this check.');
+        return {
+          title: who + ' \u2014 Word Reading Check Conference Handout',
+          subtitle: sum.poolLabel + ' \u00b7 ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) \u00b7 ' + api.tierLine(sum) + '.',
+          singleStudent: true,
+          studentName: who,
+          learner: who,
+          generatedDate: todayIso,
+          conferenceDate: todayIso,
+          familyLang: familyLang,
+          rows: rows,
+          studentFocus: [{
+            learner: who,
+            strengths: strengths,
+            missedItems: missedList,
+            supports: slowAudioUsed ? ['Slower audio (0.75x)'] : [],
+            notes: focusNotes.join(' '),
+          }],
+          summary: { students: 1, files: 1, dateRange: todayIso },
+          notesPrompt: true,
+          credits: ['Informal classroom progress check generated offline without AI.'],
+        };
+      }
+      function openCatInResults() {
+        if (!lastFiles || !lastFiles.jsonText) return;
+        resultsSaved = true;
+        disarmLeave();
+        var handoff = window.AlloPacketHandoff;
+        var bytes = typeof TextEncoder === 'function' ? new TextEncoder().encode(lastFiles.jsonText).buffer : null;
+        if (handoff && typeof handoff.redirect === 'function' && bytes) {
+          if ($('cat-done-said')) $('cat-done-said').textContent = 'Opening ' + lastFiles.jsonName + ' in Add Up Results...';
+          Promise.resolve(handoff.redirect({ name: lastFiles.jsonName, bytes: bytes }, 'packets-results.html', '#import-results')).catch(function () {
+            downloadFile(lastFiles.jsonName, lastFiles.jsonText, 'application/json;charset=utf-8');
+          });
+        } else {
+          downloadFile(lastFiles.jsonName, lastFiles.jsonText, 'application/json;charset=utf-8');
+          if ($('cat-done-said')) $('cat-done-said').textContent = 'Saved ' + lastFiles.jsonName + '. You can drop it into Add up results.';
+        }
+      }
+      function downloadCatConferenceDocx() {
+        if (!lastSummary) return Promise.resolve(false);
+        var model = buildCatConferenceDocxModel(lastSummary);
+        if (!model) return Promise.resolve(false);
+        var docxBtnEl = $('cat-download-docx');
+        if (docxBtnEl) docxBtnEl.disabled = true;
+        if ($('cat-done-said')) $('cat-done-said').textContent = 'Preparing Word conference report (.docx)...';
+        return ensureCatDocxTools().then(function (docxLib) {
+          if (!docxLib || typeof docxLib.buildProgressReportDocx !== 'function' || !window.AlloPacketZip) {
+            if ($('cat-done-said')) $('cat-done-said').textContent = 'Could not load the Word report builder. Try Print summary instead.';
+            return false;
+          }
+          var slugWho = String(model.studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'student';
+          var catUdl = { fontFamily: '', pageSize: '' };
+          try {
+            var rawCatUdl = window.localStorage && window.localStorage.getItem('alloflow-packets-packs-udl/1');
+            if (rawCatUdl) {
+              var pUdl = JSON.parse(rawCatUdl, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+              if (pUdl && typeof pUdl === 'object') {
+                if (typeof pUdl.fontFamily === 'string') catUdl.fontFamily = pUdl.fontFamily.trim().toLowerCase();
+                if (typeof pUdl.pageSize === 'string') catUdl.pageSize = pUdl.pageSize.trim().toLowerCase();
+              }
+            }
+          } catch (_) {}
+          var res = docxLib.buildProgressReportDocx(model, {
+            singleStudent: true,
+            familyLang: model.familyLang,
+            fontFamily: catUdl.fontFamily || undefined,
+            pageSize: catUdl.pageSize || undefined,
+            zip: window.AlloPacketZip,
+            filename: 'word-reading-cat__' + slugWho + '__' + model.generatedDate + '.docx',
+          });
+          if (typeof docxLib.downloadDocx === 'function' && docxLib.downloadDocx(res, window, document)) {
+            if ($('cat-done-said')) $('cat-done-said').textContent = 'Downloaded ' + res.filename + '.';
+            return true;
+          }
+          if ($('cat-done-said')) $('cat-done-said').textContent = 'This browser could not save the Word report.';
+          return false;
+        }).catch(function () {
+          if ($('cat-done-said')) $('cat-done-said').textContent = 'Could not create the Word conference report.';
+          return false;
+        }).then(function (ok) {
+          if (docxBtnEl) docxBtnEl.disabled = false;
+          return ok;
+        });
+      }
+
+      if (!$('cat-open-results')) {
+        var openResBtn = el('button', 'btn', 'Open in Add Up Results');
+        openResBtn.type = 'button';
+        openResBtn.id = 'cat-open-results';
+        openResBtn.setAttribute('data-open-results', '1');
+        openResBtn.hidden = currentMode === 'student';
+        openResBtn.addEventListener('click', openCatInResults);
+        btn.parentNode.insertBefore(openResBtn, btn.nextSibling);
+      }
+      if (!$('cat-download-docx')) {
+        var docxBtn = el('button', 'btn', 'Word conference report (.docx)');
+        docxBtn.type = 'button';
+        docxBtn.id = 'cat-download-docx';
+        docxBtn.setAttribute('data-download-docx', '1');
+        docxBtn.hidden = currentMode === 'student';
+        docxBtn.addEventListener('click', downloadCatConferenceDocx);
+        var refBtn = $('cat-open-results') || btn;
+        refBtn.parentNode.insertBefore(docxBtn, refBtn.nextSibling);
+      }
     }
     mountCatDirectionsCopy();
     mountCatScoreCopy();

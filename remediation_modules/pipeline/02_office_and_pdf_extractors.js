@@ -439,9 +439,19 @@
       useIndexed.forEach((x, idx) => rowPosByOrig.set(x.origRow, idx));
       for (const m of merges) {
         if (!m || !m.s || !m.e) continue;
-        const r0 = rowPosByOrig.get(m.s.r);
-        if (r0 === undefined) continue;
-        const rSpan = Math.max(1, (m.e.r - m.s.r) + 1);
+        // Compute vertical span in compacted `useIndexed` row space so blank rows skipped above
+        // do not cause rowspan to overshoot and swallow real data cells below the merge.
+        let r0 = rowPosByOrig.get(m.s.r);
+        let compactedRows = 0;
+        for (let origR = m.s.r; origR <= m.e.r; origR++) {
+          const pos = rowPosByOrig.get(origR);
+          if (pos !== undefined) {
+            if (r0 === undefined) r0 = pos;
+            compactedRows++;
+          }
+        }
+        if (r0 === undefined || compactedRows === 0) continue;
+        const rSpan = Math.max(1, compactedRows);
         const cSpan = Math.max(1, (m.e.c - m.s.c) + 1);
         if (rSpan === 1 && cSpan === 1) continue;
         mergeOrigin.set(r0 + ':' + m.s.c, { colspan: cSpan, rowspan: Math.min(rSpan, use.length - r0) });
@@ -791,10 +801,46 @@
           // H12: a reversed RTL line reads as perfect fidelity to every net in the pipeline
           // (they are all count/set based), so the only way anyone finds out is this line.
           if (_ordered.rtl && !_rtlOrderLogged) { _rtlOrderLogged = true; try { warnLog('[PDF Det] right-to-left script detected — reading each line right-to-left (logical order)'); } catch (_) {} }
-          // Geometry-aware join (2026-08-04): join(' ') fragmented kerned words —
-          // see _alloJoinOrderedTextItems. The trailing whitespace collapse is
-          // unchanged, so this can only REMOVE bogus intra-word spaces.
-          let pageText = _alloJoinOrderedTextItems(items, _ordered.rtl).replace(/\s+/g, ' ').trim();
+          // Geometry-aware join with line/paragraph break preservation (Wave 13):
+          // Cluster ordered items by baseline Y jumps so line breaks (\n) and paragraph
+          // breaks (\n\n) survive extraction instead of flattening every page into one line.
+          const _joinPageWithBreaks = (orderedItems, isRtl) => {
+            if (!Array.isArray(orderedItems) || !orderedItems.length) return '';
+            const lines = [];
+            let curLine = [];
+            let prevY = null;
+            let prevH = 12;
+            for (let li = 0; li < orderedItems.length; li++) {
+              const it = orderedItems[li];
+              if (!it) continue;
+              const tr = Array.isArray(it.transform) ? it.transform : null;
+              const y = tr && Number.isFinite(tr[5]) ? tr[5] : null;
+              const h = Math.max(6, Math.min(72, Math.abs((tr && tr[3]) || it.height || prevH || 12)));
+              if (curLine.length && prevY !== null && y !== null) {
+                const dy = Math.abs(prevY - y);
+                if (dy > Math.max(4, prevH * 0.55)) {
+                  const lineStr = _alloJoinOrderedTextItems(curLine, isRtl).replace(/[ \t]+/g, ' ').trim();
+                  if (lineStr) lines.push({ text: lineStr, gapAfter: dy > Math.max(12, prevH * 1.65) ? '\n\n' : '\n' });
+                  curLine = [];
+                }
+              }
+              curLine.push(it);
+              if (y !== null) prevY = y;
+              prevH = h;
+            }
+            if (curLine.length) {
+              const tailStr = _alloJoinOrderedTextItems(curLine, isRtl).replace(/[ \t]+/g, ' ').trim();
+              if (tailStr) lines.push({ text: tailStr, gapAfter: '' });
+            }
+            if (!lines.length) return _alloJoinOrderedTextItems(orderedItems, isRtl).replace(/\s+/g, ' ').trim();
+            let out = '';
+            for (let k = 0; k < lines.length; k++) {
+              out += lines[k].text;
+              if (k + 1 < lines.length) out += lines[k].gapAfter || '\n';
+            }
+            return out.trim();
+          };
+          let pageText = _joinPageWithBreaks(items, _ordered.rtl);
           // Mechanism 2 repair: pdf.js also inserts spurious spaces INSIDE
           // items ("legal p ermanent ... U nited S tates"), which no join can
           // reach. Each pdf.js space is kept or dropped individually against
@@ -3178,12 +3224,15 @@
   // boxes drive the positioned searchable layer; in 'eng' they mis-segment non-Latin scripts).
   // Returns null on any failure so the caller falls back to English. Vision extraction itself
   // is language-agnostic, so this is purely to sharpen the Tesseract pass.
-  const _detectOcrLanguage = async (base64, mimeType) => {
+  const _detectOcrLanguage = async (base64, mimeType, options) => {
     if (!callGeminiVision) return null;
     try {
+      const _langOpts = { operation: 'ocr-lang-detect' };
+      if (options && options.signal) _langOpts.signal = options.signal;
+      if (options && options.owner) _langOpts.owner = options.owner;
       const resp = await callGeminiVision(
         'What is the PRIMARY written language of this document? Respond with ONLY the ISO 639-1 two-letter lowercase code (e.g. en, es, fr, de, it, pt, ru, ar, zh, ja, ko, vi, hi, fa, ur, th, tr). If unsure, respond "en". Output the code and nothing else.',
-        base64, mimeType
+        base64, mimeType, _langOpts
       );
       const m = String(resp || '').trim().toLowerCase().match(/[a-z]{2,3}(-[a-z]{2,4})?/);
       return m ? m[0] : null;
@@ -4334,6 +4383,44 @@
       const elems = Array.from(node.children || []).filter((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'e').map(childrenText);
       return beg + elems.join(', ') + end;
     }
+    if (local === 'm') {
+      const rows = Array.from(node.children || [])
+        .filter((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'mr')
+        .map((mr) => Array.from(mr.children || [])
+          .filter((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'e')
+          .map((e) => childrenText(e).trim())
+          .join(', '));
+      return rows.length ? '[' + rows.join('; ') + ']' : '';
+    }
+    if (local === 'func') {
+      const fn = childrenText(childBy('fName')).trim();
+      const arg = childrenText(childBy('e')).trim();
+      return fn ? `${fn}(${arg})` : arg;
+    }
+    if (local === 'limLow' || local === 'limUpp') {
+      const e = childrenText(childBy('e')).trim();
+      const lim = childrenText(childBy('lim')).trim();
+      return local === 'limLow' ? `${e}_(${lim})` : `${e}^(${lim})`;
+    }
+    if (local === 'acc' || local === 'bar') {
+      return childrenText(childBy('e')).trim();
+    }
+    if (local === 'eqArr') {
+      const eqs = Array.from(node.children || [])
+        .filter((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'e')
+        .map((e) => childrenText(e).trim())
+        .filter(Boolean);
+      return eqs.join('; ');
+    }
+    if (local === 'sPre') {
+      const sub = childrenText(childBy('sub')).trim();
+      const sup = childrenText(childBy('sup')).trim();
+      const e = childrenText(childBy('e')).trim();
+      return `${sub ? `_(${sub})` : ''}${sup ? `^(${sup})` : ''}${e}`;
+    }
+    if (local === 'groupChr') {
+      return childrenText(childBy('e')).trim();
+    }
     if (node.children && node.children.length) {
       return Array.from(node.children).map(_docxOmmlNodeToText).join('');
     }
@@ -4675,12 +4762,77 @@
         // did NOT attach to a collected image (non-blip shapes, skipped media)
         // so figure captions aren't duplicated as text.
         const altMarkers = [];
+        const slideTables = [];
+        const slideLinks = [];
         let slideImgs = [];
         try {
           const slideXml = await _ooxmlInflatePart(zip.file(sf), 'string', _OOXML_XML_PART_MAX_BYTES, sf);
+          const relsPath = 'ppt/slides/_rels/' + sf.split('/').pop() + '.rels';
+          const relsTargetMap = new Map();
+          try {
+            const relsF = zip.file(relsPath);
+            if (relsF) {
+              const relsXml = await _ooxmlInflatePart(relsF, 'string', _OOXML_RELS_PART_MAX_BYTES, 'PowerPoint slide relationships');
+              const relMatches = relsXml.match(/<Relationship\b[^>]*>/gi) || [];
+              for (const tag of relMatches) {
+                const idM = tag.match(/\bId\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+                const tgtM = tag.match(/\bTarget\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+                const id = idM && (idM[1] || idM[2]);
+                const tgt = tgtM && (tgtM[1] || tgtM[2]);
+                if (id && tgt) relsTargetMap.set(id, _decodeXmlEntities(tgt));
+              }
+            }
+          } catch (_) {}
+          // Wave 13: Extract structured <a:tbl> tables as Markdown pipe tables and <a:hlinkClick> links.
+          try {
+            if (typeof DOMParser !== 'undefined') {
+              const sDoc = new DOMParser().parseFromString(slideXml, 'application/xml');
+              if (sDoc && !sDoc.querySelector('parsererror')) {
+                const allEls = Array.from(sDoc.getElementsByTagName('*'));
+                for (const tbl of allEls.filter((el) => String(el.localName || el.nodeName || '').replace(/^[^:]+:/, '') === 'tbl')) {
+                  const rows = Array.from(tbl.children || [])
+                    .filter((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'tr')
+                    .map((tr) => Array.from(tr.children || [])
+                      .filter((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'tc')
+                      .map((tc) => Array.from(tc.getElementsByTagName('*'))
+                        .filter((t) => String(t.localName || t.nodeName || '').replace(/^[^:]+:/, '') === 't')
+                        .map((t) => t.textContent || '')
+                        .join(' ')
+                        .replace(/\s+/g, ' ')
+                        .replace(/\|/g, '\\|')
+                        .trim()));
+                  if (rows.length && rows[0].length) {
+                    const colN = Math.max(...rows.map((r) => r.length));
+                    const pad = (r) => Array.from({ length: colN }, (_, i) => r[i] || '');
+                    const mdRows = ['| ' + pad(rows[0]).join(' | ') + ' |', '| ' + Array(colN).fill('---').join(' | ') + ' |'];
+                    for (let ri = 1; ri < rows.length; ri++) mdRows.push('| ' + pad(rows[ri]).join(' | ') + ' |');
+                    slideTables.push(mdRows.join('\n'));
+                  }
+                }
+                const seenLinks = new Set();
+                for (const hl of allEls.filter((el) => String(el.localName || el.nodeName || '').replace(/^[^:]+:/, '') === 'hlinkClick')) {
+                  const rId = hl.getAttribute('r:id') || hl.getAttribute('id') || '';
+                  const url = relsTargetMap.get(rId) || '';
+                  if (!/^https?:\/\/|^mailto:/i.test(url)) continue;
+                  let label = '';
+                  const runParent = hl.parentNode && hl.parentNode.parentNode;
+                  if (runParent) {
+                    label = Array.from(runParent.getElementsByTagName('*'))
+                      .filter((t) => String(t.localName || t.nodeName || '').replace(/^[^:]+:/, '') === 't')
+                      .map((t) => t.textContent || '').join('').replace(/\s+/g, ' ').trim();
+                  }
+                  const key = (label || url) + '|' + url;
+                  if (!seenLinks.has(key)) {
+                    seenLinks.add(key);
+                    slideLinks.push('[' + (label || url) + '](' + url + ')');
+                  }
+                }
+              }
+            }
+          } catch (_) {}
           try {
             slideImgs = await _officeMediaFromPart(
-              zip, 'ppt/slides/_rels/' + sf.split('/').pop() + '.rels', slideXml,
+              zip, relsPath, slideXml,
               (tgt) => {
                 const clean = String(tgt || '').replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/\/(?:\.\/)+/g, '/');
                 const rawPath = clean.charAt(0) === '/' ? clean.slice(1) : ('ppt/slides/' + clean);
@@ -4708,6 +4860,8 @@
         const blockParts = [];
         blockParts.push(_ALLO_SECTION_OPEN('SLIDE', num));
         if (slideText && slideText.trim()) blockParts.push(slideText);
+        if (slideTables.length) blockParts.push(slideTables.join('\n\n'));
+        if (slideLinks.length) blockParts.push('Links: ' + slideLinks.join(', '));
         if (altMarkers.length) blockParts.push(altMarkers.join('\n'));
         if (notesText && notesText.trim()) {
           blockParts.push('[Teacher speaker notes for slide ' + num + ' — instructional context, not student-facing copy]');
@@ -4731,11 +4885,17 @@
       // rels cross-ref so these are NOT linked back to their containing slide.
       const trailingParts = [];
       for (const cf of chartFiles) {
-        // chart text uses <c:tx><c:rich>...<a:t>...</a:t></c:rich></c:tx> — best-effort regex with XML entity decoding
+        // Wave 13: Extract both <a:t> chart titles/labels AND <c:v> numeric/category values from numCache/strCache.
         try {
           const xml = await _ooxmlInflatePart(zip.file(cf), 'string', _OOXML_XML_PART_MAX_BYTES, cf);
-          const m = xml.match(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g) || [];
-          const txt = m.map(s => _decodeXmlEntities(s.replace(/<[^>]+>/g, ''))).filter(Boolean).join(' ').trim();
+          const labels = (xml.match(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g) || [])
+            .map((s) => _decodeXmlEntities(s.replace(/<[^>]+>/g, '')).trim()).filter(Boolean);
+          const vals = (xml.match(/<c:v[^>]*>([\s\S]*?)<\/c:v>/g) || [])
+            .map((s) => _decodeXmlEntities(s.replace(/<[^>]+>/g, '')).trim()).filter(Boolean).slice(0, 200);
+          const parts = [];
+          if (labels.length) parts.push(labels.join(' '));
+          if (vals.length) parts.push('Chart values: ' + vals.join(', '));
+          const txt = parts.join('\n').trim();
           if (txt) trailingParts.push(_ALLO_SECTION_OPEN('CHART', cf.match(/chart(\d+)/)[1]) + '\n' + txt + '\n' + _ALLO_SECTION_CLOSE);
         } catch (_) {}
       }

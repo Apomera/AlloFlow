@@ -37,9 +37,8 @@
     if (qr && (qr === true || qr.aiDisabled === true || qr.aiPolicy === 'off')) return false;
     return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true;
   };
-  // Student AI off: callTTS returns no cloud voice; read with the device voice instead of silence.
+  // Device-voice fallback whenever cloud TTS returns no playable audio (offline, keyless, QR-blocked, or student AI off).
   var _selStudentDeviceVoice = function (text, rate) {
-    if (window.__alloStudentAiDisabled !== true) return false;
     try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) return false; } catch (_) {}
     try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return false; } catch (_) {}
     var synth = window.speechSynthesis;
@@ -47,6 +46,7 @@
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;
     try {
       var u = new SpeechSynthesisUtterance(phrase);
+      u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
       var r = Number(rate) > 0 ? Number(rate) : (Number(window.__alloPlaybackRate) || 1);
       u.rate = Math.max(0.5, Math.min(2, r));
       if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
@@ -645,8 +645,14 @@
           var list = t.closest ? t.closest('[role="tablist"]') : null;
           if (!list) return;
           var vertical = list.getAttribute('aria-orientation') === 'vertical';
-          var prev = vertical ? 'ArrowUp' : 'ArrowLeft';
-          var next = vertical ? 'ArrowDown' : 'ArrowRight';
+          var isRtl = false;
+          try {
+            isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(list).direction === 'rtl')
+              || !!(list.closest && list.closest('[dir="rtl"]'))
+              || (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl');
+          } catch (_) {}
+          var prev = vertical ? 'ArrowUp' : (isRtl ? 'ArrowRight' : 'ArrowLeft');
+          var next = vertical ? 'ArrowDown' : (isRtl ? 'ArrowLeft' : 'ArrowRight');
           if (k !== prev && k !== next && k !== 'Home' && k !== 'End') return;
           var tabs = Array.prototype.filter.call(list.querySelectorAll('[role="tab"]'), function(el) {
             return el.closest('[role="tablist"]') === list && !el.disabled && el.getAttribute('aria-disabled') !== 'true';
@@ -839,14 +845,13 @@
             var all = window.__alloflowSelToolData || {};
             var slot = Object.assign({}, (_selHasOwn.call(all, toolId) && all[toolId]) || {});
             slot._lsKey = lsKey;
-            // On bind, snapshot the current storage value so the next save picks
-            // it up even if the tool hasn't dirtied state yet. Unauthenticated
-            // Student Mode reads sessionStorage rather than shared localStorage.
-            var _isUnauthStudent = false;
+            // Student sessions read sessionStorage rather than shared localStorage so
+            // reflections and tool state never persist across shared classroom devices.
+            var _isStudentSession = false;
             try {
-              _isUnauthStudent = (typeof window !== 'undefined' && (window.__alloStudentView === true || Boolean(window.__alloQrStudentMode)) && !(typeof window.__alloActiveLearnerKey === 'string' && window.__alloActiveLearnerKey.trim()));
+              _isStudentSession = (typeof window !== 'undefined' && (window.__alloStudentView === true || Boolean(window.__alloQrStudentMode)));
             } catch (e) {}
-            var _bindStore = _isUnauthStudent ? (typeof sessionStorage !== 'undefined' ? sessionStorage : null) : (typeof localStorage !== 'undefined' ? localStorage : null);
+            var _bindStore = _isStudentSession ? (typeof sessionStorage !== 'undefined' ? sessionStorage : null) : (typeof localStorage !== 'undefined' ? localStorage : null);
             try { slot._lsValue = JSON.parse((_bindStore ? _bindStore.getItem(lsKey) : null) || 'null', _selJsonReviver); } catch (e) {}
             var patch = {}; patch[toolId] = slot;
             window.__alloflowSelToolData = Object.assign({}, all, patch);
@@ -929,13 +934,51 @@
     // never left reading a grid. Kept deliberately short and unambiguous: a
     // false positive costs one extra line of text, not a false alarm.
     var _selCrisisTerms = [
-      'suicide', 'suicidal', 'kill myself', 'want to die', 'wanna die', 'end it',
-      'end my life', 'self harm', 'selfharm', 'hurt myself', 'cut myself',
-      'cutting', 'overdose', 'no reason to live', 'better off dead', 'hopeless'
+      'suicide', 'suicidal', 'kill myself', 'killing myself', 'want to die', 'wanna die', 'end it',
+      'end my life', 'ending my life', 'take my own life', 'self harm', 'selfharm', 'hurt myself',
+      'hurting myself', 'harm myself', 'harming myself', 'cut myself', 'cutting', 'overdose',
+      'no reason to live', 'better off dead', 'hopeless', 'kms', 'unalive myself', 'hang myself',
+      'shoot myself', 'burn myself', 'not safe at home', 'he hits me', 'she hits me', 'beats me'
     ];
+    function _selNormalizeCrisisInput(raw) {
+      var s = String(raw || '').slice(0, 20000);
+      try { s = s.normalize('NFKC'); } catch (e) {}
+      s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+      try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+      return s.replace(/[\u2018\u2019\u02BC\uFF07]/g, "'").replace(/\s+/g, ' ').toLowerCase().trim();
+    }
+    function _selScanCriticalText(raw) {
+      var q = _selNormalizeCrisisInput(raw);
+      if (q.length < 3) return { triggered: false, matchedTerm: null };
+      try {
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          var scan = window.SelHub.scanForCrisis(q);
+          if (scan && scan.triggered) return { triggered: true, matchedTerm: scan.matchedTerm || 'crisis phrase' };
+        }
+        var checker = typeof window !== 'undefined' && (
+          (window.__alloShared && window.__alloShared.SafetyContentChecker)
+          || window.SafetyContentChecker
+          || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+        );
+        if (checker && typeof checker.check === 'function') {
+          var res = checker.check(q);
+          var flags = Array.isArray(res) ? res : (res && typeof res === 'object' ? [res] : []);
+          var hit = flags.find(function (f) {
+            return f && (
+              f.severity === 'critical' || f.severity === 'crisis' || f.level === 'critical'
+              || f.category === 'self_harm' || f.category === 'harm_to_others' || f.category === 'abuse_disclosure'
+              || f.blocked === true || f.crisis === true
+            );
+          });
+          if (hit) return { triggered: true, matchedTerm: hit.match || hit.category || 'crisis phrase' };
+        }
+      } catch (e) {}
+      return { triggered: false, matchedTerm: null };
+    }
     function _selQueryIsCrisis(query) {
-      var q = String(query || '').toLowerCase().trim();
+      var q = _selNormalizeCrisisInput(query);
       if (q.length < 3) return false;
+      if (_selScanCriticalText(q).triggered) return true;
       for (var i = 0; i < _selCrisisTerms.length; i++) {
         if (q.indexOf(_selCrisisTerms[i]) !== -1) return true;
       }
@@ -2544,6 +2587,8 @@
 
     window.AlloModules = window.AlloModules || {};
     window.AlloModules.SelHub = function SelHubModal(props) {
+      // Tools probe this name as a text checker; a non-object argument is never props, so stop before any hook.
+      if (!props || typeof props !== 'object') return null;
       var React = (typeof window !== 'undefined' && window.React) || require('react');
       var h = React.createElement;
 
@@ -2602,6 +2647,31 @@
       var _selToolSearch  = React.useState('');
       var selToolSearch   = _selToolSearch[0];
       var setSelToolSearch = _selToolSearch[1];
+      var _lastSearchCrisisRef = React.useRef('');
+      var _stationCrisisFlaggedRef = React.useRef({});
+      React.useEffect(function () {
+        var crit = _selScanCriticalText(selToolSearch);
+        if (!crit.triggered) {
+          _lastSearchCrisisRef.current = '';
+          return;
+        }
+        var sig = String(crit.matchedTerm || '') + ':' + selToolSearch.trim().slice(0, 60).toLowerCase();
+        if (_lastSearchCrisisRef.current === sig) return;
+        _lastSearchCrisisRef.current = sig;
+        if (typeof onSafetyFlag === 'function') {
+          try {
+            onSafetyFlag({
+              category: 'self_harm',
+              match: crit.matchedTerm || 'crisis search',
+              severity: 'critical',
+              source: 'sel_hub_search',
+              context: String(selToolSearch || '').slice(0, 100),
+              timestamp: new Date().toISOString(),
+              aiGenerated: false
+            });
+          } catch (e) {}
+        }
+      }, [selToolSearch, onSafetyFlag]);
 
       // Category filter (CASEL competencies)
       var _selCategoryFilter = React.useState(null); // null = show all
@@ -2624,15 +2694,12 @@
       var saveHealth = _saveHealth[0], setSaveHealth = _saveHealth[1];
       var _projectSaveNotice = React.useState('');
       var projectSaveNotice = _projectSaveNotice[0], setProjectSaveNotice = _projectSaveNotice[1];
-      var _selLearnerKey = '';
-      try {
-        if (typeof window !== 'undefined' && typeof window.__alloActiveLearnerKey === 'string') {
-          _selLearnerKey = window.__alloActiveLearnerKey.trim();
-        }
-      } catch (e) {}
-      var _selUnauthStudentEphemeral = !selTeacherView && !activeSessionCode && (!studentCodename || studentCodename === 'student') && !_selLearnerKey;
+      // Every non-teacher session (student, QR student, independent, or parent)
+      // routes personal SEL reflections, checkpoints, Share Packets, and usage to
+      // sessionStorage so shared classroom devices never leak prior learners' data.
+      var _selUseSessionStorage = !selTeacherView;
       function _selTargetStorage(key) {
-        if (_selUnauthStudentEphemeral && (key === 'alloflow_sel_snapshots' || key === 'alloflow_student_artifacts' || key === 'alloflow_sel_station_progress' || key === 'alloflow_sel_tool_usage' || key === 'alloflow_sel_streak' || key === 'alloflow_sel_active_station')) {
+        if (_selUseSessionStorage && (key === 'alloflow_sel_snapshots' || key === 'alloflow_student_artifacts' || key === 'alloflow_sel_station_progress' || key === 'alloflow_sel_tool_usage' || key === 'alloflow_sel_streak' || key === 'alloflow_sel_active_station')) {
           try { if (typeof sessionStorage !== 'undefined' && sessionStorage) return sessionStorage; } catch (e) {}
           return null;
         }
@@ -3614,7 +3681,7 @@
             } else if (q.type === 'freeResponse') {
               done = q.params && q.params.selfCheck
                 ? !!qp.markedComplete
-                : (qp.response || '').length >= (q.params && q.params.minLength || 30);
+                : String(qp.response || '').trim().length >= (q.params && q.params.minLength || 30);
             } else if (q.type === 'manualComplete') {
               done = !!qp.markedComplete;
             }
@@ -4793,10 +4860,14 @@
             + '<p style="white-space:pre-wrap;line-height:1.55;margin:0;">' + _selPacketEscape(sharedText) + '</p>'
             + '</section>';
         }).join('');
-        var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">'
+        var docLangRaw = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
+        var docLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(docLangRaw) ? docLangRaw : 'en';
+        var isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl')
+          || /^(?:ar|he|fa|prs|ur|ps|sd|ug|dv|yi|ckb|ku)(?:-|$)/i.test(docLang);
+        var html = '<!doctype html><html lang="' + docLang + '" dir="' + (isRtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">'
           + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
           + '<title>SEL Share Packet</title></head>'
-          + '<body style="font-family:Arial,sans-serif;color:#0f172a;margin:28px;">'
+          + '<body style="font-family:Arial,sans-serif;color:#0f172a;margin:28px;text-align:start;">'
           + '<h1 style="margin:0 0 4px;">SEL Share Packet</h1>'
           + '<p style="margin:0 0 16px;color:#475569;">Student-selected sharing choices. Created ' + _selPacketEscape(new Date(packet.createdAt).toLocaleString()) + '.</p>'
           + body
@@ -4850,7 +4921,7 @@
         };
         setStudentArtifacts(function(prev) {
           var artifactStore = window.AlloModules && window.AlloModules.StudentArtifactStore;
-          if (artifactStore && typeof artifactStore.save === 'function') {
+          if (!_selUseSessionStorage && artifactStore && typeof artifactStore.save === 'function') {
             return artifactStore.save(artifact, { source: 'sel_hub', replaceExisting: !!existingArtifact, limit: 80 });
           }
           var existingMatched = false;
@@ -5682,6 +5753,35 @@
       function updateStationQuest(qid, patch) {
         if (!activeStation) return;
         var stationId = activeStation.id;
+        if (patch && typeof patch.response === 'string') {
+          var crit = _selScanCriticalText(patch.response);
+          var flagKey = stationId + ':' + qid;
+          if (crit.triggered) {
+            if (_stationCrisisFlaggedRef.current[flagKey] !== crit.matchedTerm) {
+              _stationCrisisFlaggedRef.current[flagKey] = crit.matchedTerm;
+              if (typeof onSafetyFlag === 'function') {
+                try {
+                  onSafetyFlag({
+                    category: 'self_harm',
+                    match: crit.matchedTerm || 'crisis phrase',
+                    severity: 'critical',
+                    source: 'sel_station_' + qid,
+                    context: patch.response.slice(0, 100),
+                    timestamp: new Date().toISOString(),
+                    aiGenerated: false
+                  });
+                } catch (e) {}
+              }
+              try {
+                if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+                  window.SelHub.showCrisisModal({ toolName: 'sel_station_' + qid, contentSnippet: patch.response });
+                }
+              } catch (e) {}
+            }
+          } else if (_stationCrisisFlaggedRef.current[flagKey]) {
+            delete _stationCrisisFlaggedRef.current[flagKey];
+          }
+        }
         setQuestProgress(function(prev) {
           var next = Object.assign({}, prev);
           var steps = Object.assign({}, prev[stationId] || {});
@@ -5768,12 +5868,27 @@
                 reflection && h('div', null,
                   h('p', { style: { margin: '10px 0 6px' } }, (q.params && q.params.prompt) || __alloT('sel.hub.ui.default_reflect', 'What did you notice? What would you keep or change?')),
                   selfCheck && h('p', { style: { fontSize: 13, color: _t.textMuted } }, __alloT('sel.hub.ui.self_check_ways', 'Think, draw, speak, sign, or use AAC. A written note is optional. Mark the step complete yourself, or pass for now.')),
-                  !selfCheck && h('p', { style: { fontSize: 13, color: _t.textMuted } }, _selFill(__alloT('sel.hub.ui.length_target', 'This saved step uses a length target: {count} / {target} characters. Length does not measure reflection quality. Your note remains editable.'), { count: (qp.response || '').length, target: target })),
+                  !selfCheck && h('p', { style: { fontSize: 13, color: _t.textMuted } }, _selFill(__alloT('sel.hub.ui.length_target', 'This saved step uses a length target: {count} / {target} characters. Length does not measure reflection quality. Your note remains editable.'), { count: String(qp.response || '').trim().length, target: target })),
                   h('textarea', { 'aria-label': _selFill(__alloT('sel.hub.ui.reflection_for', 'Reflection for {name}'), { name: q.label }), value: qp.response || '', rows: 3,
                     onChange: function(ev) { updateStationQuest(q.qid, { response: ev.target.value }); },
                     placeholder: selfCheck ? __alloT('sel.hub.ui.optional_note', 'Optional note: what helped, or what you might try next...') : __alloT('sel.hub.ui.write_reflection', 'Write a reflection...'),
                     style: { display: 'block', width: '100%', padding: 10, borderRadius: 8, border: '1px solid ' + _t.border, background: _t.bgInput, color: _t.text, fontFamily: 'inherit', fontSize: 14, lineHeight: 1.5, resize: 'vertical', boxSizing: 'border-box' }
-                  })
+                  }),
+                  _selScanCriticalText(qp.response || '').triggered && (
+                    (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')
+                      ? window.SelHub.renderCrisisResources(h, gradeBand(toolGradeLevel))
+                      : h('div', {
+                          role: 'alert',
+                          'aria-live': 'assertive',
+                          style: { marginTop: 10, padding: 12, borderRadius: 10, background: isContrast ? '#000000' : (isDark ? '#2e1414' : '#fef2f2'), border: '2px solid ' + (isContrast ? '#ffff00' : '#dc2626'), color: isContrast ? '#ffff00' : _t.text }
+                        },
+                        h('p', { style: { margin: '0 0 6px', fontSize: 13, fontWeight: 800 } }, __alloT('sel.safety.banner_title', 'You matter. Help is available.')),
+                        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 13 } },
+                          h('a', { href: 'tel:988', style: { color: isContrast ? '#00ff00' : (isDark ? '#fca5a5' : '#991b1b'), fontWeight: 700, textDecoration: 'underline' } }, __alloT('sel.safety.banner_988', '988 Suicide & Crisis Lifeline — call or text 988')),
+                          h('a', { href: 'sms:741741?&body=HOME', style: { color: isContrast ? '#00ff00' : (isDark ? '#fca5a5' : '#991b1b'), fontWeight: 700, textDecoration: 'underline' } }, __alloT('sel.safety.banner_741741', 'Crisis Text Line — text HOME to 741741'))
+                        )
+                      )
+                  )
                 ),
                 manual && h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 } },
                   h('button', { type: 'button', 'aria-label': _selFill(__alloT('sel.hub.ui.mark_complete_aria', 'Mark "{name}" as complete'), { name: q.label }), 'aria-pressed': done, style: Object.assign({}, buttonStyle, done ? { background: _t.accent, color: _t.accentText } : {}), onClick: function() {
@@ -5949,9 +6064,20 @@
             return h('p', { style: { margin: '0 0 10px', fontSize: 13, lineHeight: 1.6, fontWeight: 700, color: _t.text } },
               __alloT('sel.hub.ui.crisis_elementary', 'If you cannot find an adult right away, keep asking until someone listens. You deserve help.'));
           }
+          var crisisLinkStyle = { color: isContrast ? '#00ff00' : (isDark ? '#fca5a5' : '#991b1b'), fontWeight: 800, textDecoration: 'underline', fontFamily: 'monospace', display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 4px', touchAction: 'manipulation' };
           return h('div', { style: { margin: '0 0 10px', fontSize: 13, lineHeight: 1.7, color: _t.text } },
-            h('div', null, __alloT('sel.hub.ui.crisis_call_or_text', 'Call or text') + ' ', h('strong', { style: { fontFamily: 'monospace' } }, '988'), ' — ' + __alloT('sel.hub.ui.crisis_988', 'the 988 Suicide & Crisis Lifeline (free, confidential, 24/7).')),
-            h('div', null, __alloT('sel.hub.ui.crisis_text', 'Text') + ' ', h('strong', { style: { fontFamily: 'monospace' } }, 'HOME to 741741'), ' — ' + __alloT('sel.hub.ui.crisis_text_line', 'Crisis Text Line (free, confidential, 24/7).'))
+            h('div', null,
+              __alloT('sel.hub.ui.crisis_call_or_text', 'Call or text') + ' ',
+              h('a', { href: 'tel:988', style: crisisLinkStyle }, '988'),
+              ' (',
+              h('a', { href: 'sms:988', style: crisisLinkStyle }, __alloT('sel.hub.ui.crisis_text_988', 'text 988')),
+              ') — ' + __alloT('sel.hub.ui.crisis_988', 'the 988 Suicide & Crisis Lifeline (free, confidential, 24/7).')
+            ),
+            h('div', null,
+              __alloT('sel.hub.ui.crisis_text', 'Text') + ' ',
+              h('a', { href: 'sms:741741?&body=HOME', style: crisisLinkStyle }, 'HOME to 741741'),
+              ' — ' + __alloT('sel.hub.ui.crisis_text_line', 'Crisis Text Line (free, confidential, 24/7).')
+            )
           );
         }
 
@@ -6229,7 +6355,8 @@
           // convention the crisis tool uses (elementary gets a person, not a
           // phone number). FLAGGED FOR AARON: wording + band split.
           _selQueryIsCrisis(selToolSearch) && h('div', {
-            role: 'region',
+            role: 'alert',
+            'aria-live': 'assertive',
             'aria-label': __alloT('sel.hub.ui.support_options', 'Support options'),
             style: {
               marginBottom: 12, padding: 14, borderRadius: 10,
@@ -6910,7 +7037,7 @@
                   // that works, while screen-reader users got no such signal.
                   cursor: 'pointer',
                   opacity: 1,
-                  textAlign: 'left', transition: 'transform 0.15s, box-shadow 0.15s',
+                  textAlign: 'start', transition: 'transform 0.15s, box-shadow 0.15s',
                   position: 'relative'
                 },
                 onMouseEnter: function(e) { { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 4px 20px ' + cardColor + '33'; } },
@@ -7004,8 +7131,8 @@
                   tool.recommendedRange && h('span', { style: { fontSize: 12, color: _t.accentSoftText, fontWeight: 600 } }, _selFill(__alloT('sel.hub.ui.suggested_grades', 'Suggested grades {range}'), { range: tool.recommendedRange })),
                   teacherCue && h('span', { 'data-sel-card-time': tool.id, style: { fontSize: 12, color: _t.textMuted, fontWeight: 800 } }, teacherCue.time)
                 ),
-                // Left accent bar
-                h('div', { style: { position: 'absolute', left: 0, top: 8, bottom: 8, width: 3, borderRadius: 3, background: cardColor } })
+                // Start-edge accent bar (flips automatically in RTL)
+                h('div', { style: { position: 'absolute', insetInlineStart: 0, top: 8, bottom: 8, width: 3, borderRadius: 3, background: cardColor } })
               );
             })
           ),
@@ -7121,7 +7248,7 @@
               if (url) { var a = new Audio(url); a.play().catch(function() {}); }
               else _selStudentDeviceVoice(text, speed);
               return url;
-            }).catch(function(e) { console.warn('[SEL TTS]', e && e.message); return null; });
+            }).catch(function(e) { console.warn('[SEL TTS]', e && e.message); _selStudentDeviceVoice(text, speed); return null; });
           } : null,
           callImagen: _selAiUsable('images', callImagen) ? callImagen : null,
           callGeminiVision: _selAiUsable('vision', callGeminiVision) ? callGeminiVision : null,

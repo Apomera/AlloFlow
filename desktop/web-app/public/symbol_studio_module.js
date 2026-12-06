@@ -1851,6 +1851,7 @@
       + '<dt>Backspace</dt><dd>Delete last word</dd></dl></div>';
     return '<!DOCTYPE html>\n<html lang=' + quote + escHtml(locale) + quote + ' dir=' + quote + direction + quote + '><head>'
       + '<meta charset=' + quote + 'UTF-8' + quote + '>'
+      + '<meta name=' + quote + 'referrer' + quote + ' content=' + quote + 'no-referrer' + quote + '>'
       + '<meta http-equiv=' + quote + 'Content-Security-Policy' + quote + ' content=' + quote + "default-src 'none'; img-src data: blob: https:; media-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';" + quote + '>'
       + '<meta name=' + quote + 'viewport' + quote
       + ' content=' + quote + 'width=device-width,initial-scale=1' + quote + '><meta name=' + quote + 'alloflow-aac-format' + quote
@@ -6505,7 +6506,7 @@
         + 'window.speakAll=speakAll;window.delLast=delLast;window.clearAll=clearAll;window.toggleScan=toggleScan;window.toggleHC=toggleHC;window.toggleHelp=toggleHelp;window.setScanSpd=setScanSpd;window.toggleScanMode=toggleScanMode;window.advScan=advScan;'
         + (isMultiPage ? 'window.switchPage=switchPage;' : '')
         + 'document.addEventListener("DOMContentLoaded",init);})();';
-      var html = '<!DOCTYPE html>\n<html lang="' + escHtml(lang) + '" dir="' + dir + '">\n<head>\n<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; media-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>' + title + ' \u2014 AAC Communication Board</title>\n<style>\n' + css + '</style>\n</head>\n<body>\n'
+      var html = '<!DOCTYPE html>\n<html lang="' + escHtml(lang) + '" dir="' + dir + '">\n<head>\n<meta charset="UTF-8">\n<meta name="referrer" content="no-referrer">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; media-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>' + title + ' \u2014 AAC Communication Board</title>\n<style>\n' + css + '</style>\n</head>\n<body>\n'
         + '<a href="#board-main" class="skip-link">Skip to communication board</a>\n'
         + '<div id="live-region" role="status" aria-live="assertive" aria-atomic="true"></div>\n'
         + '<header role="banner"><h1>' + title + '</h1><nav class="controls" aria-label="Board controls">'
@@ -6733,7 +6734,7 @@
         + '})();';
 
       var html = '<!DOCTYPE html>\n<html lang="' + escHtml(lang) + '" dir="' + dir + '">\n<head>\n'
-        + '<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; media-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+        + '<meta charset="UTF-8">\n<meta name="referrer" content="no-referrer">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; media-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
         + '<title>' + title + ' \u2014 AlloFlow Quick Board</title>\n'
         + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
         + '<a href="#board" class="skip-link">Skip to board</a>\n'
@@ -10464,14 +10465,47 @@
             e('button', { onClick: function () { exportGardenCSV(bank, counts, total); }, 'aria-label': t('symbol_studio.export_research_csv','Export research CSV'), style: Object.assign({}, S.btn('#dbeafe', '#1d4ed8', false), { fontSize: '11px' }) }, '🔬 Research CSV'))));
     }
 
+    function _ssDocLangDir() {
+      var lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+      var rawDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir) || '';
+      var dir = (rawDir === 'rtl' || rawDir === 'ltr') ? rawDir : (/^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(lang) ? 'rtl' : 'ltr');
+      return { lang: escHtml(lang), dir: dir };
+    }
+    function _ssDownloadHtmlFallback(html, filename) {
+      try {
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename || 'symbol_studio_printable.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        if (addToast) addToast('Pop-up blocked — downloaded printable HTML file instead.', 'info');
+        return true;
+      } catch (_) { return false; }
+    }
+    function _ssOpenPrintHtmlOrDownload(html, filename) {
+      var w2 = null;
+      try { w2 = window.open('', '_blank'); } catch (_) { w2 = null; }
+      if (w2) {
+        try { w2.opener = null; } catch (_) {}
+        try { w2.document.write(html); w2.document.close(); w2.print(); return true; } catch (_) {}
+      }
+      return _ssDownloadHtmlFallback(html, filename);
+    }
+
     function printGardenReport(bank, counts, total) {
       var prof = profiles.find(function (p) { return p.id === activeProfileId; }) || { name: 'Student' };
       var name = escHtml(prof.name || 'Student');
       var codename = escHtml(prof.codename || '');
-      var now = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      var now = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'long', day: 'numeric' });
       var rows = bank.slice().sort(function (a, b) { var ai = GROWTH_ORDER.indexOf(a.growth), bi = GROWTH_ORDER.indexOf(b.growth); return bi !== ai ? bi - ai : a.displayLabel.localeCompare(b.displayLabel); });
-      var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>' + name + '\'s Vocabulary Report</title><style>'
-        + 'body{font-family:Georgia,"Times New Roman",serif;max-width:780px;margin:0 auto;padding:30px;color:#1f2937;line-height:1.6}'
+      var _ld = _ssDocLangDir();
+      var html = '<!DOCTYPE html><html lang="' + _ld.lang + '" dir="' + _ld.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>' + name + '\'s Vocabulary Report</title><style>'
+        + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+        + 'body{font-family:Georgia,"Times New Roman",serif;max-width:780px;margin:0 auto;padding:30px;color:#1f2937;background:#fff;line-height:1.6}'
         + 'h1{font-size:28px;margin:0;color:#1f2937;font-weight:800;letter-spacing:-0.5px}'
         + 'h2{font-size:16px;margin:24px 0 10px;color:#374151;border-bottom:2px solid #e5e7eb;padding-bottom:6px}'
         + '.hero{text-align:center;padding:24px 20px;background:linear-gradient(135deg,#fefce8 0%,#f0fdf4 50%,#ede9fe 100%);border-radius:16px;margin-bottom:24px}'
@@ -10631,7 +10665,7 @@
           });
           var topWords = Object.keys(wordHits).sort(function (a, b) { return wordHits[b] - wordHits[a]; }).slice(0, 4).join(', ') || '—';
           var tc = goalTypeColors[g.type] || '#6b7280';
-          html += '<tr><td>' + escHtml(g.text) + '</td><td><span class="badge" style="background:' + tc + ';color:#fff">' + escHtml(g.type) + '</span></td><td><strong>' + g.currentCount + '/' + g.targetCount + '</strong> (' + pct + '%)</td><td style="font-size:11px;color:#6b7280">' + escHtml(topWords) + '</td></tr>';
+          html += '<tr><td>' + escHtml(g.text) + '</td><td><span class="badge" style="background:' + tc + ';color:#fff">' + escHtml(g.type) + '</span></td><td><strong>' + escHtml(g.currentCount) + '/' + escHtml(g.targetCount) + '</strong> (' + escHtml(pct) + '%)</td><td style="font-size:11px;color:#6b7280">' + escHtml(topWords) + '</td></tr>';
         });
         html += '</table>';
       }
@@ -10641,12 +10675,14 @@
       html += name + '\'s vocabulary is tracked across all tools automatically. No words are lost. Every interaction counts.<br>';
       html += '<strong>Every word in this garden belongs to ' + name + '.</strong>';
       html += '</div>' + pictureCreditsHTML(creditsForPrintedImages(html, galleryStateRef.current)) + '</body></html>';
-      var w2 = window.open('', '_blank'); if (w2) { try { w2.opener = null; } catch (_) {} } if (w2) { w2.document.write(html); w2.document.close(); w2.print(); }
+      _ssOpenPrintHtmlOrDownload(html, 'word_garden_report.html');
     }
 
     function printGardenPoster(_, grouped, studentName, total) {
       studentName = escHtml(studentName || 'Student');
-      var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>' + studentName + '\'s Word Garden</title><style>'
+      var _ldP = _ssDocLangDir();
+      var html = '<!DOCTYPE html><html lang="' + _ldP.lang + '" dir="' + _ldP.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>' + studentName + '\'s Word Garden</title><style>'
+        + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
         + 'body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:20px;color:#1f2937;background:linear-gradient(180deg,#e0f2fe 0%,#f0fdf4 40%,#fefce8 80%,#fef3c7 100%)}'
         + '.poster{border:4px solid #4ade80;border-radius:24px;padding:30px;background:rgba(255,255,255,0.85);box-shadow:0 0 40px rgba(74,222,128,0.15)}'
         + '.title{text-align:center;margin-bottom:20px}'
@@ -10686,14 +10722,14 @@
       });
       html += '<div class="footer">Every word in this garden belongs to ' + studentName + '. 🌳</div>';
       html += pictureCreditsHTML(creditsForPrintedImages(html, galleryStateRef.current)) + '</div></body></html>';
-      var w2 = window.open('', '_blank'); if (w2) { try { w2.opener = null; } catch (_) {} } if (w2) { w2.document.write(html); w2.document.close(); w2.print(); }
+      _ssOpenPrintHtmlOrDownload(html, 'word_garden_poster.html');
     }
 
     function printGardenHomeNote(bank, counts, total) {
       var prof = profiles.find(function (p) { return p.id === activeProfileId; }) || { name: 'Student' };
       var name = escHtml(prof.name || 'your child');
       var codename = escHtml(prof.codename || '');
-      var now = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      var now = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { month: 'long', day: 'numeric', year: 'numeric' });
       // Pick 3-5 words to practice at home: prefer growing/sprout words with images
       // Prefer weekly focus words (core, near threshold, fewest contexts) for home practice
       var practiceWords = bank.filter(function (w) { return (w.growth === 'growing' || w.growth === 'sprout') && w.image; })
@@ -10704,8 +10740,10 @@
         }).slice(0, 4);
       if (practiceWords.length < 2) practiceWords = bank.filter(function (w) { return w.image; }).slice(0, 4);
       var masteredList = bank.filter(function (w) { return w.growth === 'mastered'; }).map(function (w) { return escHtml(w.displayLabel); });
-      var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>Home Note — ' + name + '</title><style>'
-        + 'body{font-family:Georgia,serif;max-width:680px;margin:0 auto;padding:24px;color:#1f2937;line-height:1.7}'
+      var _ldH = _ssDocLangDir();
+      var html = '<!DOCTYPE html><html lang="' + _ldH.lang + '" dir="' + _ldH.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>Home Note — ' + name + '</title><style>'
+        + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+        + 'body{font-family:Georgia,serif;max-width:680px;margin:0 auto;padding:24px;color:#1f2937;background:#fff;line-height:1.7}'
         + '.header{background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border:2px solid #86efac;border-radius:16px;padding:20px;text-align:center;margin-bottom:20px}'
         + '.header h1{font-size:22px;margin:0;color:#15803d;font-weight:800}'
         + '.header .date{font-size:12px;color:#6b7280;margin-top:4px}'
@@ -10756,10 +10794,10 @@
         if (phonicsExamples.length >= 2) {
           html += '<div class="section"><h2>🔤 Sound Games at Home</h2>';
           html += '<p style="font-size:13px;color:#6b7280;margin:0 0 8px">' + name + ' is learning these words at school. You can help with their <strong>sounds</strong> too — no special training needed!</p>';
-          html += '<div class="tip"><strong>🔗 Blending Game:</strong> Say the sounds in "' + phonicsExamples[0].displayLabel + '" slowly: "' + phonicsExamples[0].displayLabel.split('').join(' ... ') + '" — then ask ' + name + ' to guess the word. Cheer when they get it!</div>';
-          html += '<div class="tip"><strong>📦 Breaking Apart:</strong> Say "' + phonicsExamples[1].displayLabel + '" and clap once for each sound. How many claps? Count together!</div>';
+          html += '<div class="tip"><strong>🔗 Blending Game:</strong> Say the sounds in "' + escHtml(phonicsExamples[0].displayLabel) + '" slowly: "' + escHtml(phonicsExamples[0].displayLabel.split('').join(' ... ')) + '" — then ask ' + name + ' to guess the word. Cheer when they get it!</div>';
+          html += '<div class="tip"><strong>📦 Breaking Apart:</strong> Say "' + escHtml(phonicsExamples[1].displayLabel) + '" and clap once for each sound. How many claps? Count together!</div>';
           if (phonicsExamples.length >= 3) {
-            html += '<div class="tip"><strong>🎵 Rhyme Time:</strong> "What rhymes with ' + phonicsExamples[2].displayLabel + '?" Make up silly words together — even nonsense words count! Rhyming builds the brain\'s sound awareness.</div>';
+            html += '<div class="tip"><strong>🎵 Rhyme Time:</strong> "What rhymes with ' + escHtml(phonicsExamples[2].displayLabel) + '?" Make up silly words together — even nonsense words count! Rhyming builds the brain\'s sound awareness.</div>';
           }
           html += '<p style="font-size:11px;color:#6b7280;margin:8px 0 0;font-style:italic">These games build <strong>phonological awareness</strong> — the ability to hear and manipulate sounds in words. It\'s the #1 predictor of reading success, and it\'s free to practice!</p>';
           html += '</div>';
@@ -10781,7 +10819,7 @@
       html += '<br>This note contains vocabulary guidance only — no clinical assessments or diagnoses.<br>';
       html += '<strong>Thank you for helping ' + name + '\'s words grow. 🌳</strong>';
       html += '</div></body></html>';
-      var w2 = window.open('', '_blank'); if (w2) { try { w2.opener = null; } catch (_) {} } if (w2) { w2.document.write(html); w2.document.close(); w2.print(); }
+      _ssOpenPrintHtmlOrDownload(html, 'word_garden_home_note.html');
     }
 
     function exportGardenCSV(bank) {
@@ -10798,7 +10836,7 @@
       // CSV headers
       var rows = [];
       // Sheet 1: Per-word data
-      rows.push('--- WORD-LEVEL DATA ---');
+      rows.push(csvCell('--- WORD-LEVEL DATA ---'));
       rows.push('codename,export_date,word,category,comm_function,growth_level,context_count,context_types,aac_uses,quest_correct,quest_wrong,familiarity_score,is_core,has_image');
       bank.forEach(function (w) {
         rows.push([csvCell(codename), now, csvCell(w.displayLabel), csvCell(w.category), csvCell(w.commFn || ''), csvCell(w.growth), w.uniqueContextCount,
@@ -10807,7 +10845,7 @@
       });
       rows.push('');
       // Sheet 2: Aggregate metrics
-      rows.push('--- AGGREGATE METRICS ---');
+      rows.push(csvCell('--- AGGREGATE METRICS ---'));
       rows.push('codename,export_date,total_resource_words,well_practiced,blooming,growing,sprout,seed,symbol_taps,unique_tapped_labels,tap_type_token_ratio,mean_symbols_per_message,speech_requests,known_message_lengths,unknown_message_lengths,metrics_version,fn_requesting,fn_rejecting,fn_commenting,fn_social,fn_questioning,fn_expressing,iep_goals_active,core_words_total,core_words_strong');
       var coreTotal = bank.filter(function (w) { return w.isCore; }).length;
       var coreStrong = bank.filter(function (w) { return w.isCore && (w.growth === 'mastered' || w.growth === 'blooming'); }).length;
@@ -10825,7 +10863,7 @@
       rows.push('');
       // Sheet 3: IEP goal trial log
       if (activeGoals.length > 0) {
-        rows.push('--- IEP GOAL TRIALS ---');
+        rows.push(csvCell('--- IEP GOAL TRIALS ---'));
         rows.push('codename,export_date,goal_id,goal_text,goal_type,target_count,current_count,trial_timestamp,trial_success,trial_context');
         activeGoals.forEach(function (g) {
           (g.trials || []).forEach(function (t) {
@@ -10837,7 +10875,7 @@
       var exportWishes = profileWishes;
       if (exportWishes.length > 0) {
         rows.push('');
-        rows.push('--- WISH SEEDS (Communication Intent) ---');
+        rows.push(csvCell('--- WISH SEEDS (Communication Intent) ---'));
         rows.push('codename,export_date,wish_word,wish_note,wish_timestamp,wish_fulfilled');
         exportWishes.forEach(function (w) {
           var fulfilled = bank.some(function (b) { return b.key === symbolActivityKey(w.label) && b.contextTypes.length > 1; }) ? 1 : 0;
@@ -10848,7 +10886,8 @@
       var blob = new Blob(['\uFEFF' + String(csv || '').replace(/^\uFEFF/, '')], { type: 'text/csv;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
-      a.href = url; a.download = 'garden_' + codename.replace(/\s+/g, '_') + '_' + now + '.csv';
+      var safeCode = String(codename || 'student').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'student';
+      a.href = url; a.download = 'garden_' + safeCode + '_' + now + '.csv';
       document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
       addToast && addToast(t('toasts.research_csv_exported'), 'success');
     }
@@ -13146,13 +13185,15 @@
     // window opens, fall back to printing the app itself (works outside a sandbox; a refused
     // print() fires no beforeprint, so the teacher is told instead of left guessing).
     function openPrintWindow(opts) {
-      var html = '<!DOCTYPE html><html lang="' + escHtml(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>' + escHtml(opts.title || 'Symbol Studio') + '</title><style>'
+      var _ldWin = _ssDocLangDir();
+      var html = '<!DOCTYPE html><html lang="' + _ldWin.lang + '" dir="' + _ldWin.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>' + escHtml(opts.title || 'Symbol Studio') + '</title><style>'
+        + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
         + 'body{margin:0;padding:24px;color:#111;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}'
         + '.print-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font:14px system-ui,sans-serif;color:#374151}'
         + '.print-bar button{font:600 15px system-ui,sans-serif;padding:10px 18px;border:0;border-radius:8px;background:#1e40af;color:#fff;cursor:pointer}'
         + (opts.css || '')
         + '@media print{.print-bar{display:none}body{padding:0}}'
-        + '</style></head><body><div class="print-bar"><button type="button" onclick="window.print()">🖨️ ' + escHtml(t('symbol_studio.print', 'Print')) + '</button><span>'
+        + '</style></head><body><div class="print-bar"><button type="button" id="ss-print-now">🖨️ ' + escHtml(t('symbol_studio.print', 'Print')) + '</button><span>'
         + escHtml(t('symbol_studio.print_window_hint', 'If the print dialog does not open, press Ctrl+P (⌘P on a Mac).')) + '</span></div>'
         + opts.body + '</body></html>';
       var win = null;
@@ -13160,6 +13201,10 @@
       if (win) {
         try {
           win.document.open(); win.document.write(html); win.document.close();
+          try {
+            var btn = win.document.getElementById && win.document.getElementById('ss-print-now');
+            if (btn) btn.addEventListener('click', function () { try { win.print(); } catch (_) {} });
+          } catch (_) {}
           try { win.focus(); } catch (_) {}
           var tries = 0;
           (function printWhenReady() {
@@ -13187,6 +13232,8 @@
         if (sizing) setTimeout(function () { if (sizing.parentNode) sizing.parentNode.removeChild(sizing); }, 2000);
         if (fired) return true;
       }
+      var safeTitle = String(opts.title || 'symbol_studio').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'symbol_studio';
+      if (_ssDownloadHtmlFallback(html, safeTitle + '_printable.html')) return true;
       if (addToast) addToast(t('symbol_studio.print_window_blocked', 'Printing is blocked here. Allow pop-ups for this page, then press Print again.'), 'error');
       return false;
     }

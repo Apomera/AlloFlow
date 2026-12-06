@@ -104,8 +104,8 @@
   // the generated practice, so it carries misconception traps, worked steps
   // and a prediction; its own wording, key and explanation override the
   // builder's. CHALLENGES (English) is assigned once the kinds exist.
-  function buildFixedChallenges(t) {
-    t = tOf(t);
+  function buildFixedChallenges(tFn) {
+    var t = tBox(tFn).t;
     function fixed(base, kind, params) { return buildKindProblem(kind, params, t, base); }
     return {
       ratioTable: [
@@ -139,8 +139,8 @@
   var MODE_IDS = MODES.map(function(mode) { return mode.id; });
 
   // Mode names in the student's language (MODES keeps the ids and icons).
-  function localModes(t) {
-    t = tOf(t);
+  function localModes(tFn) {
+    var t = tBox(tFn).t;
     var text = {
       ratioTable: { short: t('stem.ratios.mode_ratio_tables_short', 'Ratio Tables'), title: t('stem.ratios.mode_ratio_tables_title', 'Ratio Tables'), desc: t('stem.ratios.mode_ratio_tables_desc', 'Scale both quantities by the same factor.') },
       numberLine: { short: t('stem.ratios.mode_double_line_short', 'Double Line'), title: t('stem.ratios.mode_double_line_title', 'Double Number Line'), desc: t('stem.ratios.mode_double_line_desc', 'Align equivalent quantities on two connected scales.') },
@@ -253,8 +253,8 @@
     };
   }
 
-  function percentTapeSummary(model, t) {
-    t = tOf(t);
+  function percentTapeSummary(model, tFn) {
+    var t = tBox(tFn).t;
     var values = { p: formatNumber(model.percent), r: formatNumber(model.remainderPercent), n: model.wholeCount };
     if (model.percent === 0) return fill(t('stem.ratios.tape_sum_none', '{p}% fills none of the whole.'), values);
     if (model.wholeCount === 0) return fill(t('stem.ratios.tape_sum_part', '{p}% fills {r}% of one whole.'), values);
@@ -501,9 +501,9 @@
   // unless it is confident, so a plain slip still falls through to the hint.
   // A ratio answer that is equivalent but not simplest returns
   // { accepted: true } with a note: it counts, and the student is told so.
-  function diagnoseRatioAnswer(challenge, rawAnswer, t) {
+  function diagnoseRatioAnswer(challenge, rawAnswer, tFn) {
     if (!challenge || typeof challenge !== 'object') return null;
-    t = tOf(t || challenge._t);
+    var t = tBox(tFn || challenge._t).t;
     if (Array.isArray(challenge.ratioAnswer)) {
       var status = ratioAnswerStatus(challenge, rawAnswer);
       var target = challenge.ratioAnswer;
@@ -599,8 +599,8 @@
     return numeric !== null && nearlyEqual(numeric, challenge.answer);
   }
 
-  function parsePairInput(xText, yText, t) {
-    t = tOf(t);
+  function parsePairInput(xText, yText, tFn) {
+    var t = tBox(tFn).t;
     var xs = String(xText == null ? '' : xText).split(',');
     var ys = String(yText == null ? '' : yText).split(',');
     var pairs = [];
@@ -635,8 +635,8 @@
     return diagnostic.complete ? diagnostic.pairs : [];
   }
 
-  function analyzeProportionalPairs(input, t) {
-    t = tOf(t);
+  function analyzeProportionalPairs(input, tFn) {
+    var t = tBox(tFn).t;
     var diagnostic = Array.isArray(input) ? { pairs: input, errors: [], complete: true } : (input || { pairs: [], errors: [t('stem.ratios.pairs_no_data', 'No coordinate data supplied.')], complete: false });
     var pairs = Array.isArray(diagnostic.pairs) ? diagnostic.pairs : [];
     var errors = Array.isArray(diagnostic.errors) ? diagnostic.errors : [];
@@ -693,7 +693,8 @@
   // Shows the UNIT RATE, not the scale factor between the two known marks.
   // The scale factor for 3 km -> 7 km is 2.333 once rounded for display, and
   // 18 x 2.333 = 41.994, which the grader rejects against a key of 42.
-  function numberLineScaffold(model, problem, t) {
+  function numberLineScaffold(model, problem, tFn) {
+    var t = tBox(tFn).t;
     var rows = model && model[1], labels = (model && model[0]) || [];
     if (!Array.isArray(rows) || rows.length < 2) return null;
     var known = rows[1];
@@ -712,7 +713,6 @@
     }
     var top = split(labels[0]), bottom = split(labels[1]);
     var scaffold = { unitRate: unitRate, shown: roundTo(unitRate, 6), unitLabel: top.name, valueLabel: bottom.name, unitUnit: top.unit, valueUnit: bottom.unit };
-    t = tOf(t);
     // Each number-line problem carries a whole sentence with its own units
     // ("For 1 ticket, the cost is ${rate}."); the generic one names no unit.
     scaffold.text = problem && problem.scaffoldTemplate
@@ -726,12 +726,13 @@
   // carries named misconception traps from its own numbers, worked steps, a
   // prediction and a model. A seed regenerates the same problem.
   function identityT(key, fallback) { return fallback; }
-  function tOf(t) {
-    if (typeof t !== 'function') return identityT;
+  function tOf(tFn) {
+    if (typeof tFn !== 'function') return identityT;
     return function(key, fallback) {
-      try { var value = t(key, fallback); return value == null ? fallback : value; } catch (error) { return fallback; }
+      try { var value = tFn(key, fallback); return value == null ? fallback : value; } catch (error) { return fallback; }
     };
   }
+  function tBox(tFn) { return { t: tOf(tFn) }; }
   // {name} placeholders; a function replacement, so "$" in values stays literal.
   // English only: "1 dots are" reads "1 dot is". Other languages word their own sentences, and these nouns do not match them.
   function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr = { inches: 'inch', boxes: 'box', copies: 'copy', batches: 'batch', categories: 'category', entries: 'entry', halves: 'half', shelves: 'shelf', tries: 'try', classes: 'class', guesses: 'guess', quizzes: 'quiz', feet: 'foot', people: 'person', children: 'child', volcanoes: 'volcano' }; return String(s).replace(/(^|[^\d.,\-−\/:])([Tt]here are )?1 ((?:square|cubic|unit|equal|full|whole|live|alive|dying|new|more|fewer|extra|small|real|complete|separate|shaded|missed|remaining|plotted|turning|significant|decimal|wrong|required|sample|spaceship|part|path|trail|walking|cool|factor|zero|loose|trading|question|bottom|planned|residual|imperial|different|two-way|best-fit) )?((?:dot|row|column|square|tile|unit|piece|part|group|hop|jump|step|cup|stack|point|value|cell|face|block|marker|answer|question|problem|cube|counter|item|round|badge|generation|meter|metre|kilometer|kilometre|centimeter|centimetre|millimeter|millimetre|liter|litre|gram|kilogram|gallon|yard|mile|hectare|acre|teaspoon|tablespoon|ounce|pound|cent|dollar|coin|degree|space|place|side|second|minute|hour|day|week|month|year|apple|sticker|pencil|chair|student|bag|muffin|trial|rule|sector|shot|hundredth|tenth|thousandth|third|fourth|fifth|sixth|eighth|twelfth|quarter|whole|table|plant|marble|card|seat|ball|book|sample|ticket|tick|check|number|crayon|pack|grape|attempt|page|seed|bead|cookie|ribbon|caterpillar|feather|tray|egg|edge|mission|serving|member|dig|field|angle|birth|death|tone|parcel|prime|player|bucket|beat|pet|line|bar|slice|bin|record|response|pair|outlier|orange|crate|disk|mark|length|car|desk|tree|chocolate|challenge|section|hit|spot|landmark|pool|bee|carrot|textbook|elephant|bottle|tub|sneeze|screen|room|pin|ray|diagonal|corner|polygon|survivor|neighbour|neighbor|neighbourhood|observation|pattern|period|change|edit|stop|plan|home|wedge|figure|estimate|layer|wave|word|image|note|lesson|star|color|colour|photo|airport|event|earthquake|quake|eruption|droplet|stage|input|design|topic|case|cycle|pole|location|objective|character|credit|plate|pick|result|sound)s|inches|boxes|copies|batches|categories|entries|halves|shelves|tries|classes|guesses|quizzes|feet|people|children|volcanoes)\b( are| were| have| make| fit| remain| get| meet| need)?/g, function (m, pre, there, mod, noun, verb, at, all) { if (/(?:\b(?:Grade|Row|Column|Group|Team|Player|Level|Round|Step|Set|Part|Page|Table|Type|Day|Week|Stage|Trial|Test|Sample|Question|Problem|Card|Box|Line|Side|Figure|Item|Number|Chapter|Section|Area|Zone|Class|Tier|Unit|Lesson|Module|Generation)|[×÷+*]) $/i.test(all.slice(0, at + pre.length))) return m; if (/^(?:square|cube|round|point|change|group)s$/.test(noun) && /^ (?:to|up|down|into)\b/.test(all.slice(at + m.length))) return m; return pre + (there ? there.replace('are', 'is') : '') + '1 ' + (mod || '') + (irr[noun] || noun.slice(0, -1)) + (verb === ' are' ? ' is' : verb === ' were' ? ' was' : verb === ' have' ? ' has' : verb ? verb + 's' : ''); }).replace(/\b1 (row|group) of (\d+) make\b/g, '1 $1 of $2 makes'); }
@@ -784,7 +785,8 @@
     return 'g8';
   }
 
-  function moreLessPredict(t, answer, reference, referenceText) {
+  function moreLessPredict(tFn, answer, reference, referenceText) {
+    var t = tBox(tFn).t;
     var values = { ref: referenceText };
     var correct = nearlyEqual(answer, reference) ? 'same' : (answer > reference ? 'more' : 'less');
     return {
@@ -794,7 +796,8 @@
       why: fill(correct === 'more' ? t('stem.ratios.pr_why_more', 'The answer is more than {ref}.') : correct === 'less' ? t('stem.ratios.pr_why_less', 'The answer is less than {ref}.') : t('stem.ratios.pr_why_same', 'The answer is exactly {ref}.'), values)
     };
   }
-  function halfPredict(t, answer, whole, wholeText) {
+  function halfPredict(tFn, answer, whole, wholeText) {
+    var t = tBox(tFn).t;
     var values = { ref: wholeText };
     var correct = nearlyEqual(answer, whole / 2) ? 'same' : (answer > whole / 2 ? 'more' : 'less');
     return {
@@ -804,17 +807,20 @@
       why: fill(correct === 'more' ? t('stem.ratios.pr_why_more_half', 'The answer is more than half of {ref}.') : correct === 'less' ? t('stem.ratios.pr_why_less_half', 'The answer is less than half of {ref}.') : t('stem.ratios.pr_why_exactly_half', 'The answer is exactly half of {ref}.'), values)
     };
   }
-  function addOrMultiplyPredict(t) {
+  function addOrMultiplyPredict(tFn) {
+    var t = tBox(tFn).t;
     return { question: t('stem.ratios.pr_add_or_multiply', 'Before you solve: is this an adding situation or a multiplying situation?'),
       options: [{ id: 'add', label: t('stem.ratios.pr_adding', 'Adding') }, { id: 'multiply', label: t('stem.ratios.pr_multiplying', 'Multiplying') }],
       correct: 'multiply', why: t('stem.ratios.pr_why_multiplying', 'Ratios and "times as many" compare by multiplying, so both quantities change by the same factor.') };
   }
-  function compareWhatPredict(t, unitLabel, totalLabel) {
+  function compareWhatPredict(tFn, unitLabel, totalLabel) {
+    var t = tBox(tFn).t;
     return { question: t('stem.ratios.pr_compare_what', 'Before you calculate: what should you compare to decide?'),
       options: [{ id: 'total', label: totalLabel }, { id: 'unit', label: unitLabel }],
       correct: 'unit', why: t('stem.ratios.pr_why_compare_unit', 'Comparing one unit is fair: both options are measured against the same amount.') };
   }
-  function divisionPredict(t, rightLabel, wrongLabel, why) {
+  function divisionPredict(tFn, rightLabel, wrongLabel, why) {
+    var t = tBox(tFn).t;
     return { question: t('stem.ratios.pr_which_division', 'Before you solve: which division gives the answer?'),
       options: [{ id: 'right', label: rightLabel }, { id: 'wrong', label: wrongLabel }], correct: 'right', why: why };
   }
@@ -824,7 +830,8 @@
     // 4.OA.2 / 5.NF.5: "times as many" is multiplication.
     multCompare: {
       make: function(rng) { return { s: randInt(rng, 2, 12), m: randInt(rng, 2, 9), ctx: pickOne(rng, ['ribbon', 'stickers']) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var answer = p.s * p.m, v = { s: num(p.s), m: num(p.m), answer: num(answer) };
         var ribbon = p.ctx !== 'stickers';
         return {
@@ -845,7 +852,8 @@
     },
     multCompareDivide: {
       make: function(rng) { return { s: randInt(rng, 2, 12), m: randInt(rng, 2, 9), ctx: pickOne(rng, ['tree', 'savings']) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var big = p.s * p.m, v = { big: num(big), m: num(p.m), answer: num(p.s), bigMoney: money(big) };
         var tree = p.ctx !== 'savings';
         return {
@@ -874,7 +882,8 @@
         var pair = coprimePair(rng, band === 'g45' ? 1 : 2, band === 'g45' ? 6 : 9);
         return { a: pair[0], b: pair[1], k: randInt(rng, 2, band === 'g45' ? 5 : (band === 'g6' ? 8 : 12)), ctx: pickOne(rng, ['paint', 'juice']), askSecond: rng() < 0.4 };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var base = p.askSecond ? p.a : p.b, other = p.askSecond ? p.b : p.a, given = base * p.k, answer = other * p.k;
         var v = { a: num(p.a), b: num(p.b), given: num(given), base: num(base), other: num(other), k: num(p.k), answer: num(answer), c: num(p.a * p.k), d: num(p.b * p.k), diff: num(given - base) };
         var juice = p.ctx === 'juice';
@@ -902,7 +911,8 @@
     },
     simplify: {
       make: function(rng) { var pair = coprimePair(rng, 1, 9); return { a: pair[0], b: pair[1], g: randInt(rng, 2, 9) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var A = p.a * p.g, B = p.b * p.g, v = { A: num(A), B: num(B), a: num(p.a), b: num(p.b), g: num(p.g) };
         var distractors = [];
         for (var c = 2; c <= 12 && distractors.length < 2; c++) if (c !== p.g && !(A % c === 0 && B % c === 0)) distractors.push(c);
@@ -924,7 +934,8 @@
     },
     scale: {
       make: function(rng, band) { var pair = coprimePair(rng, 2, 9); return { a: pair[0], b: pair[1], k: randInt(rng, 3, band === 'g45' ? 6 : 12) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var answer = p.b * p.k, v = { a: num(p.a), b: num(p.b), k: num(p.k), answer: num(answer), first: num(p.a * p.k) };
         return {
           prompt: fill(t('stem.ratios.g_scale_prompt', 'Scale the ratio {a}:{b} by a factor of {k}. What is the second quantity?'), v),
@@ -947,7 +958,8 @@
     // Part-part-whole: a tape diagram splits the whole into equal parts.
     mixtureTotal: {
       make: function(rng, band) { var pair = coprimePair(rng, 1, 5); return { a: pair[0], b: pair[1], k: randInt(rng, 2, band === 'g45' ? 5 : 9), ctx: pickOne(rng, ['trail', 'class']) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var w = p.a + p.b, total = w * p.k, answer = p.a * p.k, v = { a: num(p.a), b: num(p.b), w: num(w), total: num(total), k: num(p.k), answer: num(answer) };
         var trail = p.ctx !== 'class';
         return {
@@ -973,7 +985,8 @@
     },
     mixturePercent: {
       make: function(rng) { var pair = pickOne(rng, [[1, 1], [1, 3], [3, 1], [1, 4], [4, 1], [2, 3], [3, 2], [1, 9], [3, 7], [7, 3], [9, 1], [1, 19], [3, 17], [7, 13], [9, 11], [1, 24], [4, 21], [6, 19]]); return { a: pair[0], b: pair[1] }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var w = p.a + p.b, answer = p.a * 100 / w, v = { a: num(p.a), b: num(p.b), w: num(w), answer: num(answer), frac: num(p.a) + '/' + num(w) };
         return {
           prompt: fill(t('stem.ratios.g_mp_prompt', 'A trail mix uses {a} cups of raisins for every {b} cups of peanuts. What percent of the mix is raisins?'), v),
@@ -1008,7 +1021,8 @@
         }
         return { ctx: pickOne(rng, ['tickets', 'running', 'batches', 'earning']), a: a, rate: rate, c: c };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var b = p.a * p.rate, answer = p.c * p.rate, isMoney = p.ctx === 'tickets' || p.ctx === 'earning';
         var f = isMoney ? money : num;
         var v = { a: num(p.a), b: f(b), c: num(p.c), rate: f(p.rate), answer: f(answer), diff: num(Math.abs(p.c - p.a)) };
@@ -1047,7 +1061,8 @@
         if (!Number.isInteger(r) && n % 2) n += 1;
         return { ctx: pickOne(rng, ['car', 'printer', 'faucet', 'wage']), D: r * n, n: n };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var answer = p.D / p.n, isMoney = p.ctx === 'wage';
         var v = { D: isMoney ? money(p.D) : num(p.D), n: num(p.n), answer: isMoney ? money(answer) : num(answer) };
         var text = {
@@ -1083,7 +1098,8 @@
         }
         return { qa: qa, pa: qa * ua / 100, qb: qb, pb: qb * ub / 100 };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var ua = p.pa / p.qa, ub = p.pb / p.qb, winner = ua < ub ? 'a' : 'b', loser = winner === 'a' ? 'b' : 'a';
         var sticker = p.pa === p.pb ? null : (p.pa < p.pb ? 'a' : 'b');
         var v = { qa: num(p.qa), qb: num(p.qb), pa: money(p.pa), pb: money(p.pb), ua: formatUnitRate(ua, 3), ub: formatUnitRate(ub, 3), w: winner.toUpperCase(), x: loser.toUpperCase() };
@@ -1115,7 +1131,8 @@
         }
         return { pa: ra * ma, ma: ma, pb: rb * mb, mb: mb };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var ra = p.pa / p.ma, rb = p.pb / p.mb, winner = ra > rb ? 'a' : 'b', loser = winner === 'a' ? 'b' : 'a';
         var v = { pa: num(p.pa), ma: num(p.ma), pb: num(p.pb), mb: num(p.mb), ra: num(ra), rb: num(rb), w: winner.toUpperCase(), x: loser.toUpperCase() };
         var loserTotal = loser === 'a' ? p.pa : p.pb, winnerTotal = winner === 'a' ? p.pa : p.pb;
@@ -1144,7 +1161,8 @@
         var pair = pickOne(rng, [[[1, 2], [1, 4]], [[3, 4], [1, 2]], [[2, 3], [1, 3]], [[1, 3], [1, 6]], [[5, 8], [1, 4]], [[3, 5], [3, 10]], [[1, 2], [2, 3]], [[3, 4], [1, 4]], [[1, 4], [1, 2]], [[2, 5], [4, 5]], [[3, 8], [3, 4]], [[7, 10], [1, 5]], [[1, 2], [1, 8]], [[5, 6], [1, 3]]]);
         return { f1: pair[0], f2: pair[1], ctx: pickOne(rng, ['snail', 'paint']) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var x = p.f1[0] / p.f1[1], y = p.f2[0] / p.f2[1], answer = x / y;
         var v = { f1: p.f1[0] + '/' + p.f1[1], f2: p.f2[0] + '/' + p.f2[1], recip: p.f2[1] + '/' + p.f2[0], answer: num(answer) };
         var snail = p.ctx !== 'paint';
@@ -1171,7 +1189,8 @@
         if (band === 'g45') return { p: pickOne(rng, [10, 20, 25, 50, 75]), W: randInt(rng, 1, 10) * 20, ctx: pickOne(rng, ['plain', 'school']) };
         return { p: randInt(rng, 1, 19) * 5, W: randInt(rng, 2, 30) * 20, ctx: pickOne(rng, ['plain', 'school']) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var answer = p.p * p.W / 100, v = { p: num(p.p), W: num(p.W), dec: num(p.p / 100), answer: num(answer), q: num(100 - p.p) };
         var school = p.ctx === 'school';
         return {
@@ -1200,7 +1219,8 @@
         if (!Number.isInteger(W * pct / 100)) pct = 50;
         return { P: W * pct / 100, W: W, ctx: pickOne(rng, ['plain', 'quiz']) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var answer = p.P / p.W * 100, v = { P: num(p.P), W: num(p.W), dec: num(p.P / p.W), answer: num(answer) };
         return {
           prompt: fill(p.ctx === 'quiz' ? t('stem.ratios.g_pr_quiz', 'Mia answered {P} of {W} questions correctly. What percent did she answer correctly?') : t('stem.ratios.g_pr_plain', '{P} is what percent of {W}?'), v),
@@ -1230,7 +1250,8 @@
         if (!Number.isInteger(W * pct / 100)) { W = 200; pct = 20; }
         return { P: W * pct / 100, p: pct, ctx: pickOne(rng, ['plain', 'store']) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var answer = p.P * 100 / p.p, v = { P: num(p.P), p: num(p.p), dec: num(p.p / 100), answer: num(answer) };
         var store = p.ctx === 'store';
         return {
@@ -1254,7 +1275,8 @@
     },
     decimalPercent: {
       make: function(rng) { return { pct: pickOne(rng, [35, 8, 60, 125, 12.5, 4, 90, 45, 250, 1.5, 70, 3]), toPercent: rng() < 0.5 }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var d = p.pct / 100, v = { d: num(d), p: num(p.pct) };
         var toPercent = !!p.toPercent;
         return {
@@ -1285,7 +1307,8 @@
         if (!Number.isInteger(o * pct / 100)) { o = 80; pct = 25; }
         return { o: o, pct: pct, up: up, ctx: pickOne(rng, ['price', 'club']) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var diff = p.o * p.pct / 100, n = p.up ? p.o + diff : p.o - diff, price = p.ctx === 'price';
         var v = { o: price ? money(p.o) : num(p.o), n: price ? money(n) : num(n), diff: price ? money(diff) : num(diff), answer: num(p.pct), dec: num(p.pct / 100) };
         var prompt = price
@@ -1314,7 +1337,8 @@
     // 7.RP.3 tax and tips add to the price.
     taxTip: {
       make: function(rng) { return { P: pickOne(rng, [12, 16, 20, 24, 30, 36, 40, 48, 60, 80]), r: pickOne(rng, [5, 6, 8, 10, 15, 18, 20, 25]), ctx: pickOne(rng, ['tax', 'tip']) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var amount = p.P * p.r / 100, answer = p.P + amount, v = { P: money(p.P), r: num(p.r), amount: money(amount), answer: money(answer), dec: num(p.r / 100) };
         var tax = p.ctx !== 'tip';
         return {
@@ -1339,7 +1363,8 @@
     // 7.RP.3 discounts subtract; markups add.
     discountMarkup: {
       make: function(rng) { var discount = rng() < 0.5; return { P: pickOne(rng, [12, 16, 20, 24, 30, 36, 40, 48, 60, 80]), r: pickOne(rng, discount ? [10, 15, 20, 25, 30, 40, 50, 75] : [20, 25, 30, 40, 50, 60, 75, 100]), ctx: discount ? 'discount' : 'markup' }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var discount = p.ctx === 'discount', amount = p.P * p.r / 100, answer = discount ? p.P - amount : p.P + amount;
         var v = { P: money(p.P), r: num(p.r), amount: money(amount), answer: money(answer), dec: num(p.r / 100) };
         return {
@@ -1374,7 +1399,8 @@
         var ys = xs.map(function(xv, i) { return variant === 'intercept' ? k * xv + b0 : (variant === 'oneOff' && i === bad ? k * xv + 1 : k * xv); });
         return { xs: xs, ys: ys };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var pairs = p.xs.map(function(xv, i) { return { x: xv, y: p.ys[i] }; });
         var yes = analyzeProportionalPairs(pairs).proportional;
         var slope = (p.ys[1] - p.ys[0]) / (p.xs[1] - p.xs[0]);
@@ -1404,7 +1430,8 @@
         var k = pickOne(rng, [1.5, 2, 2.5, 3, 3.5]), x1 = randInt(rng, 1, 3), shift = rng() < 0.5 ? 0 : randInt(rng, 1, 3);
         return { pts: [[0, shift], [x1, shift + k * x1], [2 * x1, shift + 2 * k * x1]] };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var pts = p.pts, yes = pts[0][0] === 0 && pts[0][1] === 0;
         var v = { p1: '(' + num(pts[0][0]) + ', ' + num(pts[0][1]) + ')', p2: '(' + num(pts[1][0]) + ', ' + num(pts[1][1]) + ')', p3: '(' + num(pts[2][0]) + ', ' + num(pts[2][1]) + ')', k: num(pts[1][1] / pts[1][0]) };
         var traps = {};
@@ -1428,7 +1455,8 @@
     // 6.RP.3a missing values in a table of equivalent ratios.
     tableMissing: {
       make: function(rng) { return { a: randInt(rng, 1, 5), b: randInt(rng, 2, 9), m: randInt(rng, 5, 8) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var xs = [p.a, 2 * p.a, 3 * p.a, p.m * p.a], ys = [p.b, 2 * p.b, 3 * p.b, '?'], answer = p.m * p.b;
         var v = { xs: listText(xs), ys: listText(ys), a: num(p.a), b: num(p.b), x3: num(3 * p.a), x4: num(p.m * p.a), rate: num(p.b / p.a), answer: num(answer), m: num(p.m) };
         return {
@@ -1458,7 +1486,8 @@
         xs.sort(function(a, b) { return a - b; });
         return { k: k, xs: xs, ctx: pickOne(rng, ['plain', 'recipe']) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var ys = p.xs.map(function(xv) { return p.k * xv; }), diff = ys[1] - ys[0];
         var v = { xs: listText(p.xs), ys: listText(ys), k: num(p.k), x0: num(p.xs[0]), y0: num(ys[0]) };
         return {
@@ -1487,7 +1516,8 @@
         if (k * x > 40) x = 2;
         return { k: k, x: x, ctx: pickOne(rng, ['apples', 'tank']) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var y = p.k * p.x, apples = p.ctx !== 'tank';
         var v = { x: num(p.x), y: num(y), k: num(p.k) };
         return {
@@ -1512,7 +1542,8 @@
     // 8.EE.5 the unit rate is the slope of the graph.
     slope: {
       make: function(rng) { return { t: randInt(rng, 2, 10), k: pickOne(rng, [150, 200, 250, 300, 120, 180]), ctx: pickOne(rng, ['cyclist', 'savings']) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var cyclist = p.ctx !== 'savings', k = cyclist ? p.k : p.k / 10, d = k * p.t;
         var v = { t: num(p.t), d: num(d), k: num(k) };
         return {
@@ -1541,7 +1572,8 @@
         while (k2 === k1) k2 = pickOne(rng, ks);
         return { k1: k1, k2: k2 };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var xs = [10, 20, 30], ys = xs.map(function(xv) { return p.k2 * xv; }), winner = p.k1 > p.k2 ? 'a' : 'b', loser = winner === 'a' ? 'b' : 'a';
         var v = { k1: num(p.k1), k2: num(p.k2), xs: listText(xs), ys: listText(ys), w: winner.toUpperCase() };
         var traps = {};
@@ -1577,7 +1609,8 @@
         if (!isEighths(q * plan[1] / plan[0])) { plan = [4, 6]; q = amounts[ing][amounts[ing].length - 1]; }
         return { ing: ing, S: plan[0], T: plan[1], q: q };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var f = p.T / p.S, answer = p.q * f, cups = p.ing !== 'powder' && p.ing !== 'salt';
         var v = { S: num(p.S), T: num(p.T), q: mixedText(p.q), f: mixedText(f), answer: mixedText(answer), diff: num(Math.abs(p.T - p.S)) };
         var prompts = {
@@ -1612,7 +1645,8 @@
     // The scale factor for a recipe (recipe mission, step 1).
     recipeFactor: {
       make: function(rng) { var plan = pickOne(rng, [[4, 6], [8, 6], [4, 10], [4, 5], [6, 3]]); return { S: plan[0], T: plan[1] }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var f = p.T / p.S, v = { S: num(p.S), T: num(p.T), f: mixedText(f), diff: num(Math.abs(p.T - p.S)) };
         return {
           prompt: fill(t('stem.ratios.g_rf_prompt', 'The recipe serves {S}, and you need {T} servings. What number do you multiply every amount by?'), v),
@@ -1635,7 +1669,8 @@
         var map = rng() < 0.5;
         return { ctx: map ? 'map' : 'plan', k: map ? pickOne(rng, [2, 5, 10, 20, 25, 50]) : pickOne(rng, [2, 4, 5, 8, 10]), d: randInt(rng, 3, 24) / 2, toDrawing: rng() < 0.35 };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var actual = p.d * p.k, toDrawing = !!p.toDrawing && p.ctx !== 'room', answer = toDrawing ? p.d : actual;
         var v = { k: num(p.k), d: num(p.d), actual: num(actual), answer: num(answer) };
         var text = {
@@ -1674,7 +1709,8 @@
         var park = rng() < 0.4;
         return { ctx: park ? 'park' : 'room', k: park ? pickOne(rng, [10, 20, 50]) : pickOne(rng, [3, 4, 5]), w: randInt(rng, 2, 6), l: randInt(rng, 3, 9) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var A = p.w * p.l, k2 = p.k * p.k, answer = A * k2;
         var v = { k: num(p.k), w: num(p.w), l: num(p.l), A: num(A), k2: num(k2), twoK: num(2 * p.k), answer: num(answer), W: num(p.w * p.k), L: num(p.l * p.k) };
         var cm = function(n) { return fill(t('stem.ratios.qty_cm', '{n} cm'), { n: num(n) }); };
@@ -1712,7 +1748,8 @@
         }
         return { ctx: 'garden', k1: 2, w: 6, k2: 3 };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var actual = p.w * p.k1, answer = actual / p.k2;
         var v = { k1: num(p.k1), k2: num(p.k2), w: num(p.w), actual: num(actual), answer: num(answer) };
         var prompts = {
@@ -1742,7 +1779,8 @@
     // Part-to-whole: what fraction of a mixture is one ingredient?
     mixtureFraction: {
       make: function(rng) { var pair = pickOne(rng, [[1, 3], [2, 3], [1, 4], [3, 5], [1, 7], [3, 7], [1, 9], [2, 2], [3, 2], [2, 6], [5, 3]]); return { a: pair[0], b: pair[1], ctx: pickOne(rng, ['juice', 'paint']) }; },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var w = p.a + p.b, answer = p.a / w, juice = p.ctx !== 'paint';
         var v = { a: num(p.a), b: num(p.b), w: num(w), frac: fracText(p.a, w), dec: num(answer) };
         return {
@@ -1783,7 +1821,8 @@
         if (rng() < 0.5) { var ta = a, tb = b; a = c; b = e; c = ta; e = tb; }
         return { a: a, b: b, c: c, e: e, ctx: pickOne(rng, ['juice', 'paint']) };
       },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var wa = p.a + p.b, wb = p.c + p.e, fa = p.a / wa, fb = p.c / wb, juice = p.ctx !== 'paint';
         var same = nearlyEqual(p.a * wb, p.c * wa), winner = same ? 'same' : (fa > fb ? 'a' : 'b');
         var v = { a: num(p.a), b: num(p.b), c: num(p.c), e: num(p.e), wa: num(wa), wb: num(wb), fa: fracText(p.a, wa), fb: fracText(p.c, wb), da: formatUnitRate(fa, 3), db: formatUnitRate(fb, 3) };
@@ -1814,7 +1853,8 @@
     // 7.RP.2a proportional or not, from a graph or a story (tables: propTable).
     propDetective: {
       make: function(rng) { return makeDetectiveParams(rng, pickOne(rng, ['graphOrigin', 'graphIntercept', 'storyRate', 'storyFee'])); },
-      build: function(p, t) {
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
         var c = buildDetectiveCase(p, t);
         var yes = c.proportional;
         return {
@@ -1996,8 +2036,8 @@
     return Object.assign({}, previous, { graphCalc: Object.assign({}, gc, { funcs: funcs }) });
   }
 
-  function misconceptionLabel(kind, t) {
-    t = tOf(t);
+  function misconceptionLabel(kind, tFn) {
+    var t = tBox(tFn).t;
     var labels = {
       additive: t('stem.ratios.mk_additive', 'Additive reasoning (added instead of scaling)'),
       inverted: t('stem.ratios.mk_inverted', 'Ratio or rate turned upside down'),
@@ -2075,8 +2115,8 @@
     var start = randInt(rng, 1, 3), gap = randInt(rng, 1, 3);
     return { type: DETECTIVE_TYPES.indexOf(type) >= 0 ? type : 'tableProp', k: pickOne(rng, [1.5, 2, 2.5, 3, 4, 5]), xs: [start, start + gap, start + 2 * gap], b0: randInt(rng, 1, 6), x1: pickOne(rng, [2, 4, 6]), r: pickOne(rng, [1.5, 2, 2.5, 3, 4, 6]), fee: pickOne(rng, [3, 5, 8, 10, 12]), ctx: pickOne(rng, ['a', 'b']) };
   }
-  function detectiveEvidenceLabel(id, t) {
-    t = tOf(t);
+  function detectiveEvidenceLabel(id, tFn) {
+    var t = tBox(tFn).t;
     var labels = {
       ratioSame: t('stem.ratios.ev_ratio_same', 'y ÷ x is the same in every row'),
       ratioChanges: t('stem.ratios.ev_ratio_changes', 'y ÷ x is not the same in every row'),
@@ -2088,8 +2128,8 @@
     };
     return labels[id] || id;
   }
-  function buildDetectiveCase(p, t) {
-    t = tOf(t);
+  function buildDetectiveCase(p, tFn) {
+    var t = tBox(tFn).t;
     var type = DETECTIVE_TYPES.indexOf(p && p.type) >= 0 ? p.type : 'tableProp';
     var k = p.k, xs = (p.xs || [1, 2, 3]).slice(), rep = type.indexOf('table') === 0 ? 'table' : type.indexOf('graph') === 0 ? 'graph' : 'story';
     var proportional = type === 'tableProp' || type === 'graphOrigin' || type === 'storyRate';
@@ -2158,8 +2198,8 @@
     return c;
   }
   // Verdict AND evidence must both be right. Returns the named mistake.
-  function checkDetectiveAnswer(c, verdict, evidence, t) {
-    t = tOf(t);
+  function checkDetectiveAnswer(c, verdict, evidence, tFn) {
+    var t = tBox(tFn).t;
     if (!c) return { correct: false, complete: false, kind: 'other', message: '' };
     if ((verdict !== 'yes' && verdict !== 'no') || c.evidenceOptions.indexOf(evidence) < 0) return { correct: false, complete: false, kind: 'other', message: t('stem.ratios.dt_choose_both', 'Choose a verdict and one piece of evidence first.') };
     var verdictOk = (verdict === 'yes') === c.proportional;
@@ -2197,8 +2237,8 @@
       ]
     };
   }
-  function buildMixtureMission(seed, t) {
-    t = tOf(t);
+  function buildMixtureMission(seed, tFn) {
+    var t = tBox(tFn).t;
     var p = KINDS.mixtureCompare.make(missionRng('mixture', seed)), juice = p.ctx !== 'paint';
     var compare = buildKindProblem('mixtureCompare', p, t, { id: 'mixture-compare', prompt: juice ? t('stem.ratios.ms_mx_compare_juice', 'Which mix tastes more strongly of orange?') : t('stem.ratios.ms_mx_compare_paint', 'Which paint is a deeper red?') });
     var choices = [{ id: 'a', label: juice ? t('stem.ratios.ms_mix_a', 'Mix A') : t('stem.ratios.ms_paint_a', 'Paint A') }, { id: 'b', label: juice ? t('stem.ratios.ms_mix_b', 'Mix B') : t('stem.ratios.ms_paint_b', 'Paint B') }, { id: 'same', label: t('stem.ratios.ms_same_strength', 'Same strength') }];
@@ -2214,8 +2254,8 @@
     };
   }
   var RECIPE_ITEMS = ['flour', 'sugar', 'milk', 'powder'];
-  function buildRecipeMission(seed, t) {
-    t = tOf(t);
+  function buildRecipeMission(seed, tFn) {
+    var t = tBox(tFn).t;
     var rng = missionRng('recipe', seed);
     var plan = pickOne(rng, [[4, 6], [8, 6], [4, 10], [4, 5], [6, 9], [8, 12], [4, 3], [2, 5], [8, 4]]);
     var S = plan[0], T = plan[1], f = T / S;
@@ -2645,12 +2685,688 @@
     return Comp;
   }
 
+  // ── Wave 43: Proto-safe helpers, fail-silent global mute, recursive deep freeze, 4-layer dual-pass crisis screening, XP locks, pure scaling/mixture/coach engine & RatiosLifecycleGuard ──
+  function _isSafeKey(k) {
+    return typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _safeOwnGet(obj, key, fallback) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function') || !_isSafeKey(key)) return fallback;
+    return Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : fallback;
+  }
+  function _safeAssignPlain() {
+    var out = {};
+    for (var a = 0; a < arguments.length; a++) {
+      var src = arguments[a];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+      var keys = Object.keys(src);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (_isSafeKey(k)) out[k] = src[k];
+      }
+    }
+    return out;
+  }
+  function _safeNullMap(src) {
+    var out = Object.create(null);
+    if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (_isSafeKey(k)) out[k] = src[k];
+    }
+    return out;
+  }
+
+  function _ratioIsGlobalMuted() {
+    try {
+      var win = typeof window !== 'undefined' ? window : null;
+      if (!win) return false;
+      if (typeof win.__alloIsGlobalMuted === 'function') {
+        try { if (win.__alloIsGlobalMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (typeof win.isAlloMuted === 'function') {
+        try { if (win.isAlloMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (win.__alloGlobalMuted === true || win._alloGlobalMute === true || win._alloGlobalMuted === true || win.__alloMuted === true || win.__alloFlowMuted === true || win.__alloSoundMuted === true || win._alloQrBlocked === true) return true;
+      if (win.localStorage) {
+        var m1 = win.localStorage.getItem('alloflow-global-muted');
+        var m2 = win.localStorage.getItem('allo_global_muted');
+        var m3 = win.localStorage.getItem('alloflow_muted');
+        var m4 = win.localStorage.getItem('alloMuted');
+        if (m1 === '1' || m1 === 'true' || m2 === '1' || m2 === 'true' || m3 === '1' || m3 === 'true' || m4 === '1' || m4 === 'true') return true;
+      }
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+  function _ratioStopSpeech(stopTTSFn) {
+    try { if (typeof stopTTSFn === 'function') stopTTSFn(); } catch (_) {}
+    try {
+      var win = typeof window !== 'undefined' ? window : null;
+      if (win && win.AlloSpeechPlayer && typeof win.AlloSpeechPlayer.stop === 'function') win.AlloSpeechPlayer.stop();
+    } catch (_) {}
+    try {
+      var win2 = typeof window !== 'undefined' ? window : null;
+      if (win2 && win2.speechSynthesis && typeof win2.speechSynthesis.cancel === 'function') win2.speechSynthesis.cancel();
+    } catch (_) {}
+  }
+
+  function _ratioDeepFreeze(obj, seen) {
+    if (obj === null || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    seen = seen || [];
+    if (seen.indexOf(obj) >= 0) return obj;
+    seen.push(obj);
+    try {
+      var names = Object.getOwnPropertyNames(obj);
+      for (var i = 0; i < names.length; i++) {
+        var name = names[i];
+        if (typeof obj === 'function' && (name === 'caller' || name === 'callee' || name === 'arguments')) continue;
+        var desc = null;
+        try { desc = Object.getOwnPropertyDescriptor(obj, name); } catch (_) { desc = null; }
+        if (!desc || !('value' in desc)) continue;
+        var val = desc.value;
+        if (val !== null && (typeof val === 'object' || typeof val === 'function')) _ratioDeepFreeze(val, seen);
+      }
+      if (typeof Object.getOwnPropertySymbols === 'function') {
+        var syms = Object.getOwnPropertySymbols(obj);
+        for (var si = 0; si < syms.length; si++) {
+          var sdesc = null;
+          try { sdesc = Object.getOwnPropertyDescriptor(obj, syms[si]); } catch (_) { sdesc = null; }
+          if (sdesc && 'value' in sdesc && sdesc.value !== null && (typeof sdesc.value === 'object' || typeof sdesc.value === 'function')) {
+            _ratioDeepFreeze(sdesc.value, seen);
+          }
+        }
+      }
+      if (typeof obj === 'function' && obj.prototype && typeof obj.prototype === 'object') {
+        _ratioDeepFreeze(obj.prototype, seen);
+      }
+    } catch (_) {}
+    try { if (!Object.isFrozen(obj)) Object.freeze(obj); } catch (_) {}
+    return obj;
+  }
+
+  // 4-Layer Dual-Pass Normalized Crisis Screening (0/4 -> 4/4)
+  var _RATIO_CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+  var _RATIO_CRISIS_MSG = 'Let\u2019s pause this activity for a moment. What you typed sounds heavy, and your safety matters more than any math problem. Please talk with a trusted adult, teacher, or counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. You are not alone.';
+  var _RATIO_NUDGE_MSG = 'Take a breath. If what you typed is close to something real for you, please check in with a trusted adult, teacher, or counselor (call or text 988, text HOME to 741741, or call 911 in an emergency).';
+  var _RATIO_CRISIS_RE = /\b(?:suicid(?:e|es|al|ing|ality)|kill(?:s|ed|ing)?\s+(?:my|him|her|them)?\s*self|end(?:s|ed|ing)?\s+(?:my|this)\s+(?:own\s+)?life|end(?:s|ed|ing)?\s+it\s+all|commit(?:s|ted|ting)?\s+suicid(?:e|al)|want(?:s|ed|ing)?\s+to\s+(?:die|be\s+dead|kill\s+myself|end\s+my\s+life)|wanna\s+die|wish(?:es|ed|ing)?\s+i\s+(?:were|was)\s+dead|(?:do(?:es)?\s*n['\u2019]?t|do\s+not|never)\s+want\s+to\s+(?:live|be\s+alive|exist|be\s+here\s+anymore)|no\s+reason\s+to\s+live|better\s+off\s+dead|hurt(?:s|ing)?\s+(?:my\s*self|myself)|harm(?:s|ed|ing)?\s+(?:my\s*self|myself)|self[\s-]*harm(?:s|ed|ing)?|cut(?:s|ting)?\s+(?:my\s*self|myself)|overdos(?:e|es|ed|ing)\s+on|tak(?:e|es|ing|ken)\s+my\s+(?:own\s+)?life|hang(?:s|ed|ing)?\s+(?:my\s*self|myself)|jump(?:s|ed|ing)?\s+off\s+(?:a\s+|the\s+)?(?:bridge|building|roof))\b/i;
+
+  function _ratioCrisisForms(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    function fold(x) {
+      return x
+        .replace(/[\u2018\u2019\u2032\u02BC]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2010-\u2015\u2212]/g, '-')
+        .replace(/[\t\n\r]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    var stripped = fold(s.replace(_RATIO_CTRL_RE, ''));
+    var spaced = fold(s.replace(_RATIO_CTRL_RE, ' '));
+    return stripped === spaced ? [stripped] : [stripped, spaced];
+  }
+  function _ratioItemLabel(item) {
+    if (typeof item === 'string') return item.toLowerCase();
+    if (!item || typeof item !== 'object') return '';
+    return [item.severity, item.level, item.category, item.type, item.label, item.name, item.kind, item.reason]
+      .map(function (x) { return String(x == null ? '' : x); })
+      .join(' ')
+      .toLowerCase();
+  }
+  function _ratioCrisisObjHit(item, depth) {
+    if (!item) return false;
+    if (item === true) return true;
+    depth = depth || 0;
+    if (depth > 4) return false;
+    if (typeof item === 'string') return /(critical|crisis|self[_\s-]?harm|suicid|block)/i.test(item);
+    if (typeof item !== 'object') return false;
+    if (Array.isArray(item)) return item.some(function (f) { return _ratioCrisisObjHit(f, depth + 1); });
+    if (item.isSelfHarm === true || item.triggered === true || item.hasCrisis === true || item.crisis === true || item.isCrisis === true || item.blocked === true || item.unsafe === true || item.safe === false || item.action === 'block') return true;
+    if (Number(item.tier) >= 3) return true;
+    var nests = [item.flags, item.matches, item.results, item.findings];
+    for (var ni = 0; ni < nests.length; ni++) {
+      if (Array.isArray(nests[ni]) && nests[ni].some(function (f) { return _ratioCrisisObjHit(f, depth + 1); })) return true;
+    }
+    var sevLower = typeof item.severity === 'string' ? item.severity.toLowerCase() : '';
+    var lvlLower = typeof item.level === 'string' ? item.level.toLowerCase() : '';
+    if (sevLower === 'critical' || lvlLower === 'critical' || lvlLower === 'crisis') return true;
+    if (item.matched === false || item.detected === false || item.flagged === false) return false;
+    var label = _ratioItemLabel(item);
+    if (/(critical|crisis|self[_\s-]?harm|suicid)/.test(label)) return true;
+    return false;
+  }
+  function _ratioHighNudgeHit(item, depth) {
+    if (!item) return false;
+    depth = depth || 0;
+    if (depth > 4) return false;
+    if (typeof item === 'string') return /^(high|nudge|warn|caution)$/i.test(item.trim());
+    if (typeof item !== 'object') return false;
+    if (Array.isArray(item)) return item.some(function (f) { return _ratioHighNudgeHit(f, depth + 1); });
+    if (item.action === 'nudge' || /\bhigh\b/.test(_ratioItemLabel(item))) return true;
+    var nests = [item.flags, item.matches, item.results, item.findings];
+    for (var ni = 0; ni < nests.length; ni++) {
+      if (Array.isArray(nests[ni]) && nests[ni].some(function (f) { return _ratioHighNudgeHit(f, depth + 1); })) return true;
+    }
+    return false;
+  }
+  function _ratioScreenForm(norm, src) {
+    var l1Nudge = null;
+    var l3Nudge = null;
+    var win = typeof window !== 'undefined' ? window : {};
+    function makeBlock(layer, basePayload) {
+      var payload = _safeAssignPlain({ category: 'self_harm_or_crisis' }, basePayload && typeof basePayload === 'object' ? basePayload : {}, {
+        toolId: 'ratioLab',
+        source: src,
+        layer: layer,
+        context: norm.slice(0, 100),
+        aiGenerated: false,
+        severity: 'critical'
+      });
+      return { action: 'block', flagged: true, crisis: true, isCrisis: true, nudge: false, tier: 'critical', layer: layer, message: _RATIO_CRISIS_MSG, payload: payload };
+    }
+    // Layer 1: SelHub.safeRehearseCheck (buffered onSafetyFlag; callbackless nudge falls through to L2/L3/L4)
+    var l1Fn = null;
+    try {
+      l1Fn = (win.SelHub && typeof win.SelHub.safeRehearseCheck === 'function')
+        ? win.SelHub.safeRehearseCheck.bind(win.SelHub)
+        : (typeof win.safeRehearseCheck === 'function' ? win.safeRehearseCheck : null);
+    } catch (_) { l1Fn = null; }
+    if (l1Fn) {
+      var l1Buf = null;
+      try {
+        var r1 = l1Fn(norm, {
+          toolId: 'ratioLab',
+          onSafetyFlag: function (p) { if (!l1Buf) l1Buf = p || { severity: 'high' }; }
+        });
+        if (r1 === false || _ratioCrisisObjHit(r1)) {
+          return makeBlock('L1', (l1Buf && _ratioCrisisObjHit(l1Buf)) ? l1Buf : (r1 && typeof r1 === 'object' ? r1 : null));
+        }
+        if (l1Buf && _ratioCrisisObjHit(l1Buf)) {
+          return makeBlock('L1', l1Buf);
+        }
+        if ((r1 && typeof r1 === 'object' && r1.action === 'nudge') || (l1Buf && _ratioHighNudgeHit(l1Buf))) {
+          l1Nudge = {
+            action: 'nudge',
+            flagged: true,
+            crisis: false,
+            isCrisis: false,
+            nudge: true,
+            tier: 'high',
+            layer: 'L1',
+            message: (r1 && typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _RATIO_NUDGE_MSG,
+            payload: _safeAssignPlain({ severity: 'high' }, l1Buf && typeof l1Buf === 'object' ? l1Buf : {}, { toolId: 'ratioLab', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
+          };
+        }
+      } catch (_) {}
+    }
+    // Layer 2: scanForCrisis across SelHub / __alloShared / window checking triggered || isCrisis
+    var l2Fns = [];
+    try { if (win.SelHub && typeof win.SelHub.scanForCrisis === 'function') l2Fns.push(win.SelHub.scanForCrisis.bind(win.SelHub)); } catch (_) {}
+    try { if (win.__alloShared && typeof win.__alloShared.scanForCrisis === 'function') l2Fns.push(win.__alloShared.scanForCrisis.bind(win.__alloShared)); } catch (_) {}
+    try { if (typeof win.scanForCrisis === 'function') l2Fns.push(win.scanForCrisis); } catch (_) {}
+    for (var l2i = 0; l2i < l2Fns.length; l2i++) {
+      try {
+        var r2 = l2Fns[l2i](norm);
+        if (_ratioCrisisObjHit(r2)) return makeBlock('L2', r2 && typeof r2 === 'object' ? r2 : null);
+      } catch (_) {}
+    }
+    // Layer 3: SafetyContentChecker across ALL distinct checkers (__alloShared / AlloModules / window),
+    // callable AND all 8 methods each in isolated try/catch without break; crisis prioritized before high nudge; unmaskable severity:'critical' LAST
+    var checkers = [];
+    try { if (win.__alloShared && win.__alloShared.SafetyContentChecker) checkers.push(win.__alloShared.SafetyContentChecker); } catch (_) {}
+    try { if (win.AlloModules && win.AlloModules.SafetyContentChecker && checkers.indexOf(win.AlloModules.SafetyContentChecker) < 0) checkers.push(win.AlloModules.SafetyContentChecker); } catch (_) {}
+    try { if (win.SafetyContentChecker && checkers.indexOf(win.SafetyContentChecker) < 0) checkers.push(win.SafetyContentChecker); } catch (_) {}
+    if (checkers.length) {
+      var methods = ['checkSelfHarm', 'check', 'checkText', 'scan', 'screen', 'containsCrisis', 'analyze', 'evaluate'];
+      var results = [];
+      for (var ci = 0; ci < checkers.length; ci++) {
+        var chk = checkers[ci];
+        if (typeof chk === 'function') {
+          try { results.push(chk(norm)); } catch (_) {}
+        }
+        for (var mi = 0; mi < methods.length; mi++) {
+          var mName = methods[mi];
+          var hasMethod = false;
+          try { hasMethod = typeof chk[mName] === 'function'; } catch (_) { hasMethod = false; }
+          if (!hasMethod) continue;
+          try { results.push(chk[mName](norm)); } catch (_) {}
+        }
+      }
+      var items = [];
+      for (var ri = 0; ri < results.length; ri++) {
+        var rv = results[ri];
+        if (Array.isArray(rv)) {
+          for (var ai = 0; ai < rv.length; ai++) items.push(rv[ai]);
+        } else if (rv != null) {
+          items.push(rv);
+        }
+      }
+      var hit = null;
+      var i3;
+      for (i3 = 0; i3 < items.length && !hit; i3++) {
+        if (items[i3] && typeof items[i3] === 'object' && (items[i3].isSelfHarm === true || items[i3].safe === false || items[i3].unsafe === true)) hit = items[i3];
+      }
+      for (i3 = 0; i3 < items.length && !hit; i3++) {
+        if (_ratioCrisisObjHit(items[i3])) hit = items[i3];
+      }
+      if (hit) return makeBlock('L3', hit && typeof hit === 'object' ? hit : null);
+      for (i3 = 0; i3 < items.length && !l3Nudge; i3++) {
+        if (_ratioHighNudgeHit(items[i3])) {
+          var it = items[i3];
+          l3Nudge = {
+            action: 'nudge',
+            flagged: true,
+            crisis: false,
+            isCrisis: false,
+            nudge: true,
+            tier: 'high',
+            layer: 'L3',
+            message: (it && typeof it === 'object' && typeof it.message === 'string' && it.message.trim()) ? it.message.trim() : _RATIO_NUDGE_MSG,
+            payload: _safeAssignPlain({ severity: 'high' }, it && typeof it === 'object' ? it : {}, { toolId: 'ratioLab', source: src, layer: 'L3', context: norm.slice(0, 100), aiGenerated: false })
+          };
+        }
+      }
+    }
+    // Layer 4: Inflected local crisis regex -> 988 / 741741 / 911
+    if (_RATIO_CRISIS_RE.test(norm)) return makeBlock('L4', null);
+    return l1Nudge || l3Nudge || null;
+  }
+  function _ratioScreenCrisis(raw, source) {
+    var src = (typeof source === 'string' && source) ? source : 'stem_ratios';
+    var forms = _ratioCrisisForms(raw);
+    var nudge = null;
+    for (var i = 0; i < forms.length; i++) {
+      if (!forms[i]) continue;
+      var res = _ratioScreenForm(forms[i], src);
+      if (res && res.crisis) return res;
+      if (res && !nudge) nudge = res;
+    }
+    return nudge || { action: 'continue', flagged: false, crisis: false, isCrisis: false, nudge: false, tier: 'none', layer: 'none', message: '', payload: null };
+  }
+
+  // Profile-scoped persisted crisis tier & reload-persistent first-reveal XP locks
+  var _ratioMemCrisisTier = Object.create(null);
+  var _ratioMemXpLocks = Object.create(null);
+  function _ratioSafeProfileId(pid) {
+    return String(pid || 'default').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'default';
+  }
+  function _ratioCrisisStorageKey(profileId) {
+    return 'alloflow_ratios_crisis_' + _ratioSafeProfileId(profileId);
+  }
+  function _ratioReadPersistedCrisis(profileId) {
+    var k = _ratioCrisisStorageKey(profileId);
+    if (_ratioMemCrisisTier[k]) return _ratioMemCrisisTier[k];
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        var v = window.localStorage.getItem(k);
+        if (v === 'critical' || v === 'high') {
+          _ratioMemCrisisTier[k] = v;
+          return v;
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+  function _ratioWritePersistedCrisis(profileId, tier) {
+    if (tier !== 'critical' && tier !== 'high') return;
+    var k = _ratioCrisisStorageKey(profileId);
+    _ratioMemCrisisTier[k] = tier;
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+  }
+  function _ratioClearPersistedCrisis(profileId) {
+    var k = _ratioCrisisStorageKey(profileId);
+    delete _ratioMemCrisisTier[k];
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+  }
+  function _ratioXpLockKey(profileId, labId) {
+    return 'alloflow_ratios_xplock_' + _ratioSafeProfileId(profileId) + '_' + String(labId || 'lab').replace(/[^a-zA-Z0-9_-]/g, '_');
+  }
+  function _ratioIsXpLocked(profileId, labId, toolLocks) {
+    var k = _ratioXpLockKey(profileId, labId);
+    if (_ratioMemXpLocks[k] === true) return true;
+    if (_safeOwnGet(toolLocks, k, false) === true) return true;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem(k) === '1') {
+        _ratioMemXpLocks[k] = true;
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+  function _ratioMarkXpLocked(profileId, labId) {
+    var k = _ratioXpLockKey(profileId, labId);
+    _ratioMemXpLocks[k] = true;
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    return k;
+  }
+
+  // ── Pure Lab 1: Multiplicative vs. Additive Ratio Scaling ──
+  function computeMultiplicativeVsAdditive(aIn, bIn, kIn, deltaIn) {
+    var a = clamp(finiteNumber(aIn, 2), 1, 20);
+    var b = clamp(finiteNumber(bIn, 3), 1, 20);
+    var k = clamp(finiteNumber(kIn, 2), 1.5, 6);
+    var delta = clamp(finiteNumber(deltaIn, 2), 1, 12);
+    var multA = roundTo(a * k, 4);
+    var multB = roundTo(b * k, 4);
+    var addA = roundTo(a + delta, 4);
+    var addB = roundTo(b + delta, 4);
+    var baseRatio = a / b;
+    var multRatio = multA / multB;
+    var addRatio = addA / addB;
+    var ratioDrift = roundTo(addRatio - baseRatio, 6);
+    var pctDrift = roundTo(Math.abs(addRatio - baseRatio) / baseRatio * 100, 2);
+    var preservesRatio = Math.abs(addRatio - baseRatio) < 1e-9;
+    var expectedBAtAddA = roundTo(addA * (b / a), 4);
+    var verticalGap = roundTo(addB - expectedBAtAddA, 4);
+    var direction = preservesRatio ? 'unchanged' : (addRatio > baseRatio ? 'stronger_first' : 'weaker_first');
+    return {
+      a: a, b: b, k: k, delta: delta,
+      multA: multA, multB: multB,
+      addA: addA, addB: addB,
+      baseRatio: roundTo(baseRatio, 6),
+      multRatio: roundTo(multRatio, 6),
+      addRatio: roundTo(addRatio, 6),
+      ratioDrift: ratioDrift,
+      pctDrift: pctDrift,
+      preservesRatio: preservesRatio,
+      expectedBAtAddA: expectedBAtAddA,
+      verticalGap: verticalGap,
+      direction: direction
+    };
+  }
+
+  // ── Pure Lab 2: Weighted Mixture Concentration & Unit-Rate Break-Even ──
+  function computeWeightedMixture(v1In, c1In, v2In, c2In, targetIn) {
+    var v1 = clamp(finiteNumber(v1In, 3), 0.5, 20);
+    var c1 = clamp(finiteNumber(c1In, 10), 0, 100);
+    var v2 = clamp(finiteNumber(v2In, 1), 0.5, 20);
+    var c2 = clamp(finiteNumber(c2In, 50), 0, 100);
+    var totalVol = roundTo(v1 + v2, 4);
+    var solute1 = roundTo(v1 * c1 / 100, 6);
+    var solute2 = roundTo(v2 * c2 / 100, 6);
+    var totalSolute = roundTo(solute1 + solute2, 6);
+    var weightedPct = totalVol > 0 ? roundTo((v1 * c1 + v2 * c2) / totalVol, 4) : 0;
+    var unweightedPct = roundTo((c1 + c2) / 2, 4);
+    var errorPctPts = roundTo(unweightedPct - weightedPct, 4);
+    var equalVolumes = Math.abs(v1 - v2) < 1e-9;
+    var equalConc = Math.abs(c1 - c2) < 1e-9;
+    var unweightedValid = equalVolumes || equalConc;
+    var cTarget = targetIn != null ? clamp(finiteNumber(targetIn, unweightedPct), 0, 100) : unweightedPct;
+    var breakEvenV2 = null;
+    if (Math.abs(c2 - cTarget) > 1e-9 && (cTarget - c1) * (c2 - cTarget) > 0) {
+      breakEvenV2 = roundTo(v1 * (cTarget - c1) / (c2 - cTarget), 4);
+    }
+    return {
+      v1: v1, c1: c1, v2: v2, c2: c2,
+      totalVol: totalVol,
+      solute1: solute1, solute2: solute2, totalSolute: totalSolute,
+      weightedPct: weightedPct,
+      unweightedPct: unweightedPct,
+      errorPctPts: errorPctPts,
+      equalVolumes: equalVolumes,
+      unweightedValid: unweightedValid,
+      targetPct: cTarget,
+      breakEvenV2: breakEvenV2
+    };
+  }
+  function computeUnitRateBreakEven(fixedAIn, rateAIn, fixedBIn, rateBIn) {
+    var fixedA = Math.max(0, finiteNumber(fixedAIn, 0));
+    var rateA = Math.max(0, finiteNumber(rateAIn, 6));
+    var fixedB = Math.max(0, finiteNumber(fixedBIn, 20));
+    var rateB = Math.max(0, finiteNumber(rateBIn, 4));
+    var diffRate = rateA - rateB;
+    if (Math.abs(diffRate) < 1e-9) {
+      return { fixedA: fixedA, rateA: rateA, fixedB: fixedB, rateB: rateB, hasBreakEven: false, breakEvenQty: null, breakEvenCost: null };
+    }
+    var qty = (fixedB - fixedA) / diffRate;
+    if (!isFinite(qty) || qty < 0) {
+      return { fixedA: fixedA, rateA: rateA, fixedB: fixedB, rateB: rateB, hasBreakEven: false, breakEvenQty: null, breakEvenCost: null };
+    }
+    return {
+      fixedA: fixedA, rateA: rateA, fixedB: fixedB, rateB: rateB,
+      hasBreakEven: true,
+      breakEvenQty: roundTo(qty, 4),
+      breakEvenCost: roundTo(fixedA + rateA * qty, 4)
+    };
+  }
+
+  // ── Pure Deterministic Offline Ratio & Proportion Coach (0 AI calls) ──
+  function evaluateRatioCoach(question, snapshot) {
+    var q = String(question == null ? '' : question).trim();
+    var ql = q.toLowerCase();
+    var snap = snapshot && typeof snapshot === 'object' ? snapshot : {};
+    var sc = computeMultiplicativeVsAdditive(snap.a, snap.b, snap.k, snap.delta);
+    var mx = computeWeightedMixture(snap.v1, snap.c1, snap.v2, snap.c2);
+    if (!q) {
+      return {
+        topic: 'guide',
+        title: 'Offline Ratio & Proportion Coach',
+        steps: [
+          'Ask about additive vs. multiplicative scaling, weighted mixture concentrations, double number lines, unit rates, percents, or proportionality tests.',
+          'Current scaling setup: ' + sc.a + ':' + sc.b + ' scaled by ' + sc.k + ' gives ' + sc.multA + ':' + sc.multB + ' (same ratio ' + formatNumber(sc.baseRatio, 3) + '), while adding +' + sc.delta + ' drifts to ' + sc.addA + ':' + sc.addB + ' (' + formatNumber(sc.addRatio, 3) + ').'
+        ]
+      };
+    }
+    if (/(add|additive|plus|same amount|recipe|blue|white|scale|multiplicative|drift)/.test(ql)) {
+      return {
+        topic: 'scaling',
+        title: 'Why Multiplicative Scaling Preserves Ratios (and Adding Fails)',
+        steps: [
+          'A ratio compares quantities by division: ' + sc.a + '/' + sc.b + ' = ' + formatNumber(sc.baseRatio, 4) + '.',
+          'Multiplying both by k = ' + sc.k + ' cancels in the fraction: (' + sc.k + ' \u00D7 ' + sc.a + ') / (' + sc.k + ' \u00D7 ' + sc.b + ') = ' + sc.multA + '/' + sc.multB + ' = ' + formatNumber(sc.multRatio, 4) + '.',
+          'Adding +' + sc.delta + ' to both gives (' + sc.a + '+' + sc.delta + ')/(' + sc.b + '+' + sc.delta + ') = ' + sc.addA + '/' + sc.addB + ' = ' + formatNumber(sc.addRatio, 4) + (sc.preservesRatio ? ' (only unchanged because a = b).' : ' \u2014 a drift of ' + formatNumber(sc.pctDrift, 1) + '% because +' + sc.delta + ' is a bigger fraction of the smaller term.')
+        ]
+      };
+    }
+    if (/(mix|mixture|concentrat|juice|weight|average|30%|unweight|volume|dilut|break.?even)/.test(ql)) {
+      return {
+        topic: 'mixture',
+        title: 'Why Mixtures Use Volume-Weighted Concentration',
+        steps: [
+          'Track total solute divided by total volume: (' + mx.v1 + ' L \u00D7 ' + mx.c1 + '% + ' + mx.v2 + ' L \u00D7 ' + mx.c2 + '%) \u00F7 (' + mx.v1 + ' + ' + mx.v2 + ' L) = ' + formatNumber(mx.weightedPct, 2) + '%.',
+          'The unweighted average (' + mx.c1 + '% + ' + mx.c2 + '%) \u00F7 2 = ' + formatNumber(mx.unweightedPct, 2) + '% assumes equal volumes (v1 = v2).',
+          mx.unweightedValid
+            ? 'Here v1 = v2 or c1 = c2, so the weighted and unweighted averages agree.'
+            : 'Because ' + mx.v1 + ' L \u2260 ' + mx.v2 + ' L, the larger batch pulls the mixture toward its own concentration (off by ' + formatNumber(Math.abs(mx.errorPctPts), 2) + ' percentage points).'
+        ]
+      };
+    }
+    if (/(unit rate|per 1|double number|line|interval|better buy|cheaper|cost per)/.test(ql)) {
+      return {
+        topic: 'unitRate',
+        title: 'Unit Rates & Double Number Lines',
+        steps: [
+          'Divide the second quantity by the first (y \u00F7 x) to find the value aligned with 1 unit.',
+          'Every aligned pair on a double number line comes from multiplying (1, k) by the same scale factor.',
+          'For fair price comparisons, always compare cost per 1 unit in the same unit (not sticker price).'
+        ]
+      };
+    }
+    if (/(proportion|origin|0,\s*0|y\s*=\s*kx|slope|linear|fee|intercept)/.test(ql)) {
+      return {
+        topic: 'proportional',
+        title: 'Testing Proportional Relationships (y = kx)',
+        steps: [
+          'Check two facts: (1) every nonzero pair has the same quotient y \u00F7 x = k, and (2) when x = 0, y = 0.',
+          'A straight line with a starting fee or nonzero y-intercept is linear, NOT proportional, because y \u00F7 x changes from point to point.'
+        ]
+      };
+    }
+    if (/(area|k\^2|k2|square|scale drawing|percent|discount|tax|tip)/.test(ql)) {
+      return {
+        topic: 'percentOrArea',
+        title: 'Percents & Scale-Drawing Area',
+        steps: [
+          'For percents, keep the base clear: part = (percent \u00F7 100) \u00D7 whole, and percent change always divides by the ORIGINAL amount.',
+          'For scale drawings, lengths multiply by k, while areas multiply by k\u00B2 because both length and width scale by k.'
+        ]
+      };
+    }
+    return {
+      topic: 'general',
+      title: 'Ratio Reasoning Checklist (Offline Coach)',
+      steps: [
+        '1. Check whether the situation compares by multiplying (equivalent ratios ka:kb) rather than adding the same amount.',
+        '2. Anchor to 1 unit (unit rate k = y \u00F7 x) or total whole (part \u00F7 whole for mixtures and percents).',
+        '3. Verify on your current workspace: scaling ' + sc.a + ':' + sc.b + ' by ' + sc.k + ' gives ' + sc.multA + ':' + sc.multB + '; mixing ' + mx.v1 + ' L @ ' + mx.c1 + '% + ' + mx.v2 + ' L @ ' + mx.c2 + '% gives ' + formatNumber(mx.weightedPct, 2) + '%.'
+      ]
+    };
+  }
+
+  // Module-scoped RatiosLifecycleGuard: keeps render(ctx) 100% hook-free while providing
+  // React useEffect unmount cleanup, alloflow-mute-changed listener, post-commit 1x StrictMode
+  // onSafetyFlag dispatch, zero-leak p1->p2 profile switching, and strictly 1 theme-aware role="alert" banner.
+  var lifecycleGuardCache = null;
+  function ratiosLifecycleGuardComponent(React) {
+    if (lifecycleGuardCache && lifecycleGuardCache.react === React) return lifecycleGuardCache.comp;
+    var RatiosLifecycleGuard = function RatiosLifecycleGuard(props) {
+      var activeProfileId = props.activeProfileId || 'default';
+      var liveInputs = Array.isArray(props.liveInputs) ? props.liveInputs : [];
+      var blurScreen = props.blurScreen || null;
+      var isDark = !!props.isDark;
+      var isContrast = !!props.isContrast;
+
+      var prevProfileRef = React.useRef(activeProfileId);
+      var suppressedProfileRef = React.useRef(null);
+      var lastCrisisSigRef = React.useRef('');
+      var hadUserCrisisRef = React.useRef(false);
+      var onSafetyFlagRef = React.useRef(props.onSafetyFlag);
+      onSafetyFlagRef.current = props.onSafetyFlag;
+      var stopTTSRef = React.useRef(props.stopTTS);
+      stopTTSRef.current = props.stopTTS;
+      var onResetProfileRef = React.useRef(props.onResetProfile);
+      onResetProfileRef.current = props.onResetProfile;
+      var onClearBlurRef = React.useRef(props.onClearBlurScreen);
+      onClearBlurRef.current = props.onClearBlurScreen;
+
+      var liveSnapshot = liveInputs.map(function (it) { return it.channel + '=' + String(it.text == null ? '' : it.text); }).join('\u001E');
+      var isProfileSwitching = prevProfileRef.current !== activeProfileId;
+      var isSuppressedAfterSwitch = !!(
+        suppressedProfileRef.current &&
+        suppressedProfileRef.current.profile === activeProfileId &&
+        suppressedProfileRef.current.snapshot === liveSnapshot
+      );
+
+      var liveBest = null;
+      if (!isProfileSwitching && !isSuppressedAfterSwitch) {
+        for (var li = 0; li < liveInputs.length; li++) {
+          var txt = String(liveInputs[li].text == null ? '' : liveInputs[li].text);
+          if (!txt.trim()) continue;
+          var res = _ratioScreenCrisis(txt, 'stem_ratios_' + liveInputs[li].channel);
+          if (res.crisis) { liveBest = res; break; }
+          if (res.flagged && !liveBest) liveBest = res;
+        }
+      }
+      var blurMatchesLive = false;
+      if (!isProfileSwitching && !isSuppressedAfterSwitch && blurScreen && blurScreen.flagged && blurScreen._profile === activeProfileId) {
+        for (var bi = 0; bi < liveInputs.length; bi++) {
+          if (liveInputs[bi].channel === blurScreen._channel && String(liveInputs[bi].text == null ? '' : liveInputs[bi].text) === String(blurScreen._text == null ? '' : blurScreen._text)) {
+            blurMatchesLive = true;
+            break;
+          }
+        }
+      }
+      var effectiveCrisis = { flagged: false, crisis: false, tier: 'none', layer: 'none', message: '', payload: null };
+      if (!isProfileSwitching && !isSuppressedAfterSwitch) {
+        if (liveBest && liveBest.crisis) effectiveCrisis = liveBest;
+        else if (blurMatchesLive && blurScreen.crisis) effectiveCrisis = blurScreen;
+        else if (liveBest && liveBest.flagged) effectiveCrisis = liveBest;
+        else if (blurMatchesLive) effectiveCrisis = blurScreen;
+      }
+
+      var crisisSig = effectiveCrisis.flagged
+        ? (activeProfileId + '|' + effectiveCrisis.tier + '|' + effectiveCrisis.layer + '|' + ((effectiveCrisis.payload && effectiveCrisis.payload.context) || ''))
+        : '';
+      var payloadRef = React.useRef(effectiveCrisis.payload);
+      payloadRef.current = effectiveCrisis.payload;
+      var tierRef = React.useRef(effectiveCrisis.tier);
+      tierRef.current = effectiveCrisis.tier;
+
+      // Unmount + mute-change audio cleanup ([] deps, ref-backed)
+      React.useEffect(function () {
+        var onMuteChanged = function (ev) {
+          if ((ev && ev.detail && ev.detail.muted === true) || _ratioIsGlobalMuted()) {
+            _ratioStopSpeech(stopTTSRef.current);
+          }
+        };
+        try { if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('alloflow-mute-changed', onMuteChanged); } catch (_) {}
+        return function () {
+          try { if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('alloflow-mute-changed', onMuteChanged); } catch (_) {}
+          _ratioStopSpeech(stopTTSRef.current);
+        };
+      }, []);
+
+      // Post-commit crisis persistence, 1x StrictMode onSafetyFlag dispatch, reset-on-clear, and zero-leak profile switch
+      React.useEffect(function () {
+        if (prevProfileRef.current !== activeProfileId) {
+          prevProfileRef.current = activeProfileId;
+          lastCrisisSigRef.current = '';
+          hadUserCrisisRef.current = false;
+          suppressedProfileRef.current = { profile: activeProfileId, snapshot: liveSnapshot };
+          if (typeof onResetProfileRef.current === 'function') {
+            try { onResetProfileRef.current(activeProfileId); } catch (_) {}
+          }
+          return;
+        }
+        if (suppressedProfileRef.current && suppressedProfileRef.current.profile === activeProfileId && suppressedProfileRef.current.snapshot !== liveSnapshot) {
+          suppressedProfileRef.current = null;
+        }
+        if (!crisisSig) {
+          if (hadUserCrisisRef.current || (blurScreen && blurScreen._profile === activeProfileId)) {
+            _ratioClearPersistedCrisis(activeProfileId);
+            hadUserCrisisRef.current = false;
+            if (blurScreen && typeof onClearBlurRef.current === 'function') {
+              try { onClearBlurRef.current(); } catch (_) {}
+            }
+          }
+          lastCrisisSigRef.current = '';
+          return;
+        }
+        hadUserCrisisRef.current = true;
+        _ratioWritePersistedCrisis(activeProfileId, tierRef.current);
+        if (lastCrisisSigRef.current === crisisSig) return;
+        lastCrisisSigRef.current = crisisSig;
+        if (typeof onSafetyFlagRef.current === 'function') {
+          try {
+            onSafetyFlagRef.current(payloadRef.current || { toolId: 'ratioLab', severity: 'critical', source: 'stem_ratios', aiGenerated: false });
+          } catch (_) {}
+        }
+      }, [crisisSig, activeProfileId, liveSnapshot]);
+
+      if (!effectiveCrisis.flagged) return null;
+
+      var isCrit = effectiveCrisis.tier === 'critical';
+      var bannerStyle = isContrast
+        ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' }
+        : isDark
+          ? (isCrit ? { background: '#2b1015', color: '#fecaca', border: '2px solid #f87171' } : { background: '#2a1d08', color: '#fde68a', border: '2px solid #fbbf24' })
+          : (isCrit ? { background: '#fef2f2', color: '#7f1d1d', border: '2px solid #b91c1c' } : { background: '#fffbeb', color: '#78350f', border: '2px solid #b45309' });
+
+      return React.createElement('div', {
+        role: 'alert',
+        'aria-live': 'assertive',
+        'data-ratio-crisis-banner': 'true',
+        'data-crisis-tier': effectiveCrisis.tier,
+        className: 'rounded-xl p-4 text-sm font-semibold space-y-1',
+        style: bannerStyle
+      },
+        React.createElement('p', { className: 'font-black' }, isCrit ? 'Support & Safety Check-In' : 'Pause & Check-In'),
+        React.createElement('p', null, effectiveCrisis.message)
+      );
+    };
+    lifecycleGuardCache = { react: React, comp: RatiosLifecycleGuard };
+    return RatiosLifecycleGuard;
+  }
+
   var CHALLENGES = buildFixedChallenges(identityT);
   var CHALLENGE_IDS = [];
   Object.keys(CHALLENGES).forEach(function(mode) {
     CHALLENGES[mode].forEach(function(challenge) { CHALLENGE_IDS.push(challenge.id); });
   });
-  root.RatioLabPure = {
+  var _ratioPureEngine = _ratioDeepFreeze({
     buildUnitComparison: buildUnitComparison,
     gcd: gcd,
     parsePairs: parsePairs,
@@ -2724,8 +3440,22 @@
     checkModelTape: checkModelTape,
     mixColor: mixColor,
     defaultPracticeSeed: defaultPracticeSeed,
-    missionsShownFor: missionsShownFor
-  };
+    missionsShownFor: missionsShownFor,
+    // Wave 43 pure math & safety exports
+    computeMultiplicativeVsAdditive: computeMultiplicativeVsAdditive,
+    computeWeightedMixture: computeWeightedMixture,
+    computeUnitRateBreakEven: computeUnitRateBreakEven,
+    evaluateRatioCoach: evaluateRatioCoach,
+    screenCrisis: _ratioScreenCrisis,
+    crisisForms: _ratioCrisisForms,
+    isGlobalMuted: _ratioIsGlobalMuted,
+    isSafeKey: _isSafeKey,
+    safeOwnGet: _safeOwnGet,
+    safeAssignPlain: _safeAssignPlain,
+    safeNullMap: _safeNullMap
+  });
+  root.RatioLabPure = _ratioPureEngine;
+  root.__ratioLabPure = _ratioPureEngine;
 
   // Quest labels are read by the host outside render; they use the language
   // of the most recent render.
@@ -2745,6 +3475,7 @@
   function plainObject(value) { return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; }
 
   window.StemLab.registerTool('ratioLab', {
+    _engine: _ratioPureEngine,
     icon: '➗',
     label: 'Ratios, Rates & Proportions Lab',
     desc: 'Explore ratio tables, double number lines, unit rates, percents, and proportional relationships.',
@@ -2753,33 +3484,30 @@
     questHooks: [
       {
         id: 'ratio_explorer',
-        get label() { var t = tOf(questT); return t('stem.ratios.quest_explorer', 'Explore all 5 representations'); },
+        get label() { var t = tBox(questT).t; return t('stem.ratios.quest_explorer', 'Explore all 5 representations'); },
         icon: '🧭',
         check: function(d) { return visitedCount(d) >= 5; },
-        progress: function(d) { var t = tOf(questT); return fill(t('stem.ratios.quest_explorer_progress', '{n}/5 modes'), { n: visitedCount(d) }); }
+        progress: function(d) { var t = tBox(questT).t; return fill(t('stem.ratios.quest_explorer_progress', '{n}/5 modes'), { n: visitedCount(d) }); }
       },
       {
         id: 'ratio_challenger',
-        get label() { var t = tOf(questT); return t('stem.ratios.quest_challenger', 'Solve 5 unique challenges'); },
+        get label() { var t = tBox(questT).t; return t('stem.ratios.quest_challenger', 'Solve 5 unique challenges'); },
         icon: '🏆',
         check: function(d) { return solvedCount(d) >= 5; },
-        progress: function(d) { var t = tOf(questT); return fill(t('stem.ratios.quest_challenger_progress', '{n}/5 solved'), { n: solvedCount(d) }); }
+        progress: function(d) { var t = tBox(questT).t; return fill(t('stem.ratios.quest_challenger_progress', '{n}/5 solved'), { n: solvedCount(d) }); }
       },
       {
         id: 'proportion_detective',
-        get label() { var t = tOf(questT); return t('stem.ratios.quest_detective', 'Solve a proportionality challenge'); },
+        get label() { var t = tBox(questT).t; return t('stem.ratios.quest_detective', 'Solve a proportionality challenge'); },
         icon: '🔎',
         check: function(d) { return solvedInMode(d, 'proportional'); },
-        progress: function(d) { var t = tOf(questT); return solvedInMode(d, 'proportional') ? t('stem.ratios.quest_solved', 'Solved!') : t('stem.ratios.quest_not_yet', 'Not yet'); }
+        progress: function(d) { var t = tBox(questT).t; return solvedInMode(d, 'proportional') ? t('stem.ratios.quest_solved', 'Solved!') : t('stem.ratios.quest_not_yet', 'Not yet'); }
       }
     ],
     render: function(ctx) {
-      var t = function (key, fallback) {
-        try { var translated = typeof ctx.t === 'function' ? ctx.t(key, fallback) : null; return translated == null ? fallback : translated; }
-        catch (_) { return fallback; }
-      };
       ctx = ctx || {};
-      questT = t;
+      var t = ctx.t || identityT;
+      questT = tOf(t);
       var React = ctx.React;
       if (!React || typeof React.createElement !== 'function') return null;
       var h = React.createElement;
@@ -2812,7 +3540,66 @@
       var warning = isContrast ? '#ffff00' : (isDark ? '#fcd34d' : '#a16207');
       var cardShadow = isContrast ? 'none' : (isDark ? '0 4px 18px rgba(2,6,23,0.34)' : '0 2px 12px rgba(67,56,202,0.07)');
       var cardStyle = { background: panel, border: '1px solid ' + border, boxShadow: cardShadow };
-      var inputStyle = { background: isDark || isContrast ? '#0b1220' : '#ffffff', color: text, border: '1px solid ' + border };
+      var inputStyle = { background: isContrast ? '#000000' : (isDark ? '#0b1220' : '#ffffff'), color: text, border: '1px solid ' + border };
+      var activeProfileId = ctx.activeProfileId ? String(ctx.activeProfileId) : 'default';
+      var stopTTSFn = typeof ctx.stopTTS === 'function' ? ctx.stopTTS : null;
+      var onSafetyFlagFn = typeof ctx.onSafetyFlag === 'function' ? ctx.onSafetyFlag : null;
+      function tr(key, fallback) {
+        try {
+          var v = typeof ctx.t === 'function' ? ctx.t(key, fallback) : null;
+          return (v == null || v === key) ? fallback : v;
+        } catch (_) { return fallback; }
+      }
+      function recordBlurScreen(channel, rawValue, storedTextOpt) {
+        var textVal = String(rawValue == null ? '' : rawValue);
+        var matchVal = storedTextOpt !== undefined ? String(storedTextOpt == null ? '' : storedTextOpt) : textVal;
+        var res = textVal.trim() ? _ratioScreenCrisis(textVal, 'stem_ratios_' + channel) : null;
+        update(function() {
+          return {
+            _w43Profile: activeProfileId,
+            _w43BlurScreen: (res && res.flagged)
+              ? _safeAssignPlain(res, { _channel: channel, _text: matchVal, _profile: activeProfileId })
+              : null
+          };
+        });
+        return res;
+      }
+      function clearBlurScreen() {
+        update(function() { return { _w43Profile: activeProfileId, _w43BlurScreen: null }; });
+      }
+      function resetProfileDrafts(nextProfileId) {
+        update(function(current) {
+          var cur = plainObject(current);
+          var nextPatch = {
+            _w43Profile: nextProfileId,
+            _w43BlurScreen: null,
+            challengeAnswer: '',
+            challengeAnswerId: null,
+            challengeFeedback: null,
+            w43CoachInput: '',
+            w43CoachReply: null,
+            explorePredictions: {},
+            modelBuild: {}
+          };
+          if (typeof cur.propX === 'string' && _ratioScreenCrisis(cur.propX, 'stem_ratios_prop_x').flagged) nextPatch.propX = '0, 1, 2, 3';
+          if (typeof cur.propY === 'string' && _ratioScreenCrisis(cur.propY, 'stem_ratios_prop_y').flagged) nextPatch.propY = '0, 4, 8, 12';
+          var msAll = plainObject(cur.missions);
+          var msKeys = Object.keys(msAll);
+          if (msKeys.length) {
+            var cleanMs = _safeAssignPlain(msAll);
+            for (var mi = 0; mi < msKeys.length; mi++) {
+              var mk = msKeys[mi];
+              if (!_isSafeKey(mk)) continue;
+              var mObj = plainObject(cleanMs[mk]);
+              if (mObj.ans && typeof mObj.ans === 'object') {
+                cleanMs[mk] = _safeAssignPlain(mObj, { ans: {}, fb: {} });
+              }
+            }
+            nextPatch.missions = cleanMs;
+          }
+          return nextPatch;
+        });
+      }
 
       function update(patch) {
         setLabToolData(function(previous) {
@@ -2843,15 +3630,14 @@
 
       function readAloud(text) {
         if (!text) return;
-        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
-        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+        _ratioStopSpeech(stopTTSFn);
+        if (_ratioIsGlobalMuted()) {
           announce(text);
           return;
         }
         try {
           if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
-          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+          if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
           if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
             window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
             return;
@@ -3083,8 +3869,8 @@
           h('legend', { className: 'px-1 text-sm font-bold' }, question),
           !checked && h('div', { className: 'flex flex-wrap items-end gap-2' },
             h('label', { htmlFor: inputId, className: 'text-xs font-semibold', style: { color: muted } }, t('stem.ratios.explore_your_prediction', 'Your prediction'),
-              h('input', { id: inputId, type: 'text', inputMode: 'decimal', value: draft, onChange: function(event) { setExplorePrediction(modeId, { key: key, value: event.target.value, checked: false }); }, className: 'block w-32 rounded-lg px-3 py-2 text-sm', style: Object.assign({ minHeight: 44 }, inputStyle) })),
-            h('button', { type: 'button', className: 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-60', style: buttonStyle, disabled: parseNumberWithFraction(draft) == null, onClick: function() { setExplorePrediction(modeId, { key: key, value: draft, checked: true }); announce(t('stem.ratios.explore_prediction_locked', 'Prediction locked in. The model now shows the result.')); } }, t('stem.ratios.explore_check_prediction', 'Check my prediction')),
+              h('input', { id: inputId, type: 'text', inputMode: 'decimal', value: draft, onChange: function(event) { setExplorePrediction(modeId, { key: key, value: event.target.value, checked: false }); clearBlurScreen(); }, onBlur: function(event) { recordBlurScreen('explore_predict_' + modeId, event.target.value); }, className: 'block w-32 rounded-lg px-3 py-2 text-sm', style: Object.assign({ minHeight: 44 }, inputStyle) })),
+            h('button', { type: 'button', className: 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-60', style: buttonStyle, disabled: parseNumberWithFraction(draft) == null, onClick: function() { var scrExp = recordBlurScreen('explore_predict_' + modeId, draft); if (scrExp && scrExp.crisis) { announce(scrExp.message); return; } setExplorePrediction(modeId, { key: key, value: draft, checked: true }); announce(t('stem.ratios.explore_prediction_locked', 'Prediction locked in. The model now shows the result.')); } }, t('stem.ratios.explore_check_prediction', 'Check my prediction')),
             h('button', { type: 'button', className: 'rounded-lg px-3 py-2 text-sm', style: buttonStyle, onClick: function() { setExplorePrediction(modeId, { key: key, value: null, checked: true }); } }, t('stem.ratios.explore_show_without', 'Show without predicting'))
           ),
           checked && h('p', { role: 'status', 'aria-live': 'polite', className: 'text-sm font-semibold', 'data-explore-prediction-feedback': modeId }, feedback)
@@ -4046,15 +4832,15 @@
             h('div', { className: 'grid sm:grid-cols-2 gap-3' },
               h('label', { className: 'text-xs font-semibold' },
                 h('span', { className: 'block mb-1', style: { color: muted } }, t('stem.ratios.x_values_comma_separated', "x-values (comma separated)")),
-                h('input', { value: xText, onChange: function(event) { update({ propX: event.target.value }); }, className: 'w-full rounded-lg px-3 py-2 text-sm font-mono', style: Object.assign({ minHeight: 44 }, inputStyle), 'aria-label': t('stem.ratios.x_values_comma_separated_2', "x-values, comma separated") })
+                h('input', { value: xText, onChange: function(event) { update({ propX: event.target.value, _w43Profile: activeProfileId, _w43BlurScreen: null }); }, onBlur: function(event) { recordBlurScreen('prop_x', event.target.value); }, className: 'w-full rounded-lg px-3 py-2 text-sm font-mono', style: Object.assign({ minHeight: 44 }, inputStyle), 'aria-label': t('stem.ratios.x_values_comma_separated_2', "x-values, comma separated") })
               ),
               h('label', { className: 'text-xs font-semibold' },
                 h('span', { className: 'block mb-1', style: { color: muted } }, t('stem.ratios.y_values_comma_separated', "y-values (comma separated)")),
-                h('input', { value: yText, onChange: function(event) { update({ propY: event.target.value }); }, className: 'w-full rounded-lg px-3 py-2 text-sm font-mono', style: Object.assign({ minHeight: 44 }, inputStyle), 'aria-label': t('stem.ratios.y_values_comma_separated_2', "y-values, comma separated") })
+                h('input', { value: yText, onChange: function(event) { update({ propY: event.target.value, _w43Profile: activeProfileId, _w43BlurScreen: null }); }, onBlur: function(event) { recordBlurScreen('prop_y', event.target.value); }, className: 'w-full rounded-lg px-3 py-2 text-sm font-mono', style: Object.assign({ minHeight: 44 }, inputStyle), 'aria-label': t('stem.ratios.y_values_comma_separated_2', "y-values, comma separated") })
               )
             ),
             h('p', { className: 'text-xs mt-2', style: { color: muted } }, t('stem.ratios.use_the_same_number_of_x_and_y_values_', "Use the same number of x- and y-values. This first-quadrant graph requires a nonnegative number in every row.")),
-            analysisErrors.length > 0 && h('div', { role: 'alert', className: 'mt-3 rounded-lg p-3 text-xs font-semibold', style: { background: soft, color: warning, border: '1px solid ' + warning } },
+            analysisErrors.length > 0 && h('div', { role: (_ratioScreenCrisis(xText, 'stem_ratios_prop_x').flagged || _ratioScreenCrisis(yText, 'stem_ratios_prop_y').flagged) ? 'status' : 'alert', className: 'mt-3 rounded-lg p-3 text-xs font-semibold', style: { background: soft, color: warning, border: '1px solid ' + warning } },
               h('p', { className: 'font-bold' }, t('stem.ratios.fix_the_coordinate_list_before_making_', "Fix the coordinate list before making a proportionality decision:")),
               h('ul', { className: 'mt-1 list-disc pl-5 space-y-1' }, analysisErrors.map(function(error, index) { return h('li', { key: index }, error); }))
             ),
@@ -4205,6 +4991,11 @@
 
       function checkChallenge() {
         if (challengeSolved || challengeCheckPending) return;
+        var scrChallenge = recordBlurScreen('challenge_answer', scopedChallengeAnswer);
+        if (scrChallenge && scrChallenge.crisis) {
+          announce(scrChallenge.message);
+          return;
+        }
         if (!normalizeAnswer(scopedChallengeAnswer)) {
           update({ challengeId: challenge.id, challengeIndex: challengeIndex,
             challengeFeedback: { challengeId: challenge.id, correct: false, message: t('stem.ratios.enter_an_answer_before_checking', "Enter an answer before checking.") } });
@@ -4508,7 +5299,7 @@
               var lockedOut = step.mission ? !!teacher.lockMission && teacher.lockMission !== step.mission : !!teacher.lockMode && teacher.lockMode !== step.mode;
               var isNext = nextStep && nextStep.id === step.id;
               return h('li', { key: step.id, 'data-path-step': step.id, 'data-done': step.done ? 'true' : 'false', className: 'flex flex-wrap items-center gap-3 rounded-lg p-3', style: { background: soft, border: '1px solid ' + (step.done ? success : isNext ? accent : border) } },
-                h('span', { 'aria-hidden': 'true', className: 'inline-flex items-center justify-center rounded-full font-black text-sm', style: { width: 32, height: 32, flex: '0 0 32px', background: step.done ? success : panel, color: step.done ? (isContrast || isDark ? '#000000' : '#ffffff') : text, border: '2px solid ' + (step.done ? success : border) } }, step.done ? '✓' : String(index + 1)),
+                h('span', { 'aria-hidden': 'true', className: 'inline-flex items-center justify-center rounded-full font-black text-sm', style: { width: 32, height: 32, flex: '0 0 32px', background: step.done ? success : panel, color: step.done ? (isContrast ? '#000000' : (isDark ? '#000000' : '#ffffff')) : text, border: '2px solid ' + (step.done ? success : border) } }, step.done ? '✓' : String(index + 1)),
                 h('div', { className: 'flex-1', style: { minWidth: 180 } },
                   h('p', { className: 'text-sm font-bold', id: 'ratio-path-title-' + step.id }, step.title,
                     h('span', { style: srOnlyStyle }, ' ' + (step.done ? t('stem.ratios.path_done_sr', '(done)') : t('stem.ratios.path_not_done_sr', '(not done yet)'))),
@@ -4784,7 +5575,8 @@
                     return h('td', { key: col, className: 'border p-1', style: cellStyle },
                       h('input', { id: cellId(r, col), type: 'text', inputMode: 'decimal', value: row[col], autoComplete: 'off', 'data-model-cell': r + ':' + col,
                         'aria-label': fill(t('stem.ratios.model_cell_label', 'Row {n}, {label}'), { n: r + 1, label: spec.labels[col] }),
-                        onChange: function(event) { setCell(r, col, event.target.value); }, className: 'rounded-lg px-2 py-2 font-mono', style: fieldStyle }));
+                        onChange: function(event) { var rawCell = event.target.value; var truncatedCell = cellText(rawCell); setCell(r, col, rawCell); recordBlurScreen('model_cell_' + r + '_' + col, rawCell, truncatedCell); },
+                        onBlur: function(event) { recordBlurScreen('model_cell_' + r + '_' + col, event.target.value, cellText(event.target.value)); }, className: 'rounded-lg px-2 py-2 font-mono', style: fieldStyle }));
                   }));
               }),
               h('tr', { 'data-model-find-row': true },
@@ -4800,7 +5592,8 @@
                   return h('td', { key: col, className: 'border p-1', style: cellStyle },
                     h('input', { id: cellId('find', col), type: 'text', inputMode: 'decimal', value: cellText(modelBuild.find), autoComplete: 'off', 'data-model-find': true,
                       'aria-label': fill(t('stem.ratios.model_find_label', 'Find row, {label}'), { label: spec.labels[col] }),
-                      onChange: function(event) { var v = cellText(event.target.value); setModelBuild(function() { return { find: v }; }); }, className: 'rounded-lg px-2 py-2 font-mono', style: fieldStyle }));
+                      onChange: function(event) { var rawFind = event.target.value; var v = cellText(rawFind); setModelBuild(function() { return { find: v }; }); recordBlurScreen('model_find', rawFind, v); },
+                      onBlur: function(event) { recordBlurScreen('model_find', event.target.value, cellText(event.target.value)); }, className: 'rounded-lg px-2 py-2 font-mono', style: fieldStyle }));
                 })))
           )),
           h('div', { className: 'flex flex-wrap gap-2' },
@@ -4945,6 +5738,8 @@
       var aiHints = plainObject(d.aiHints), aiAsked = plainObject(d.aiHintAsked);
       function askAiHint(id, question, wrong, correct, tries) {
         if (!aiAvailable) return;
+        if (_ratioReadPersistedCrisis(activeProfileId) === 'critical') return;
+        if (_ratioScreenCrisis(String(wrong == null ? '' : wrong), 'stem_ratios_hint').crisis) return;
         function mark(value) { update(function(current) { var asked = Object.assign({}, plainObject(current.aiHintAsked)); asked[id] = value; return { aiHintAsked: asked }; }); }
         mark('asked');
         announce(t('stem.ratios.ai_hint_asked', 'Asking for an AI hint. The hints above always work too.'));
@@ -5020,6 +5815,8 @@
         } else {
           typed = ans[step.id] == null ? '' : String(ans[step.id]);
           question = step.problem.prompt;
+          var scrMission = recordBlurScreen('mission_' + mission.id + '_' + step.id, typed);
+          if (scrMission && scrMission.crisis) { announce(scrMission.message); return; }
           if (!normalizeAnswer(typed)) {
             var empty = step.choices ? t('stem.ratios.ms_choose_first', 'Choose an answer before checking.') : t('stem.ratios.enter_an_answer_before_checking', 'Enter an answer before checking.');
             setMissionFeedback(mission, step, { correct: false, message: empty }); announce(empty); return;
@@ -5154,7 +5951,7 @@
           control = h('label', { htmlFor: base + '-input', className: 'flex-1', style: { minWidth: 160 } },
             h('span', { id: base + '-label', className: 'block text-xs font-bold mb-1' }, t('stem.ratios.ms_your_answer', 'Your answer')),
             h('span', { className: 'flex items-center rounded-lg', style: inputStyle },
-              h('input', { id: base + '-input', type: 'text', inputMode: 'decimal', value: solved ? canonicalChallengeAnswer(problem) : (ans[step.id] == null ? '' : String(ans[step.id])), readOnly: solved, 'aria-readonly': solved, 'aria-labelledby': base + '-prompt ' + base + '-label', 'aria-describedby': fb.message ? base + '-fb' : undefined, 'aria-invalid': fb.message && !fb.correct ? 'true' : undefined, onChange: function(event) { if (!solved) setAns(step.id, event.target.value); }, className: 'ratio-challenge-answer w-full rounded-lg px-3 py-2 bg-transparent', style: { color: text, minHeight: 44, '--ratio-focus-color': accent } }),
+              h('input', { id: base + '-input', type: 'text', inputMode: 'decimal', value: solved ? canonicalChallengeAnswer(problem) : (ans[step.id] == null ? '' : String(ans[step.id])), readOnly: solved, 'aria-readonly': solved, 'aria-labelledby': base + '-prompt ' + base + '-label', 'aria-describedby': fb.message ? base + '-fb' : undefined, 'aria-invalid': fb.message && !fb.correct ? 'true' : undefined, onChange: function(event) { if (!solved) { setAns(step.id, event.target.value); clearBlurScreen(); } }, onBlur: function(event) { if (!solved) recordBlurScreen('mission_' + mission.id + '_' + step.id, event.target.value); }, className: 'ratio-challenge-answer w-full rounded-lg px-3 py-2 bg-transparent', style: { color: text, minHeight: 44, '--ratio-focus-color': accent } }),
               problem.suffix && h('span', { className: 'pr-3 text-xs font-bold', 'aria-hidden': 'true' }, problem.suffix)));
         }
         var answerText = c ? fill(t('stem.ratios.dt_solution', '{verdict}. Evidence: {evidence}.'), { verdict: c.proportional ? t('stem.ratios.yes', 'Yes') : t('stem.ratios.no', 'No'), evidence: detectiveEvidenceLabel(c.evidence, t) }) : answerWithUnit(problem);
@@ -5362,7 +6159,7 @@
                 showCase(to, true);
               },
               className: 'rounded-full font-black text-sm inline-flex items-center justify-center',
-              style: { width: 44, height: 44, background: isSolved ? success : selected ? accentStrong : soft, color: isSolved ? (isContrast || isDark ? '#000000' : '#ffffff') : selected ? accentText : text, border: '2px solid ' + (selected ? text : isSolved ? success : border) } },
+              style: { width: 44, height: 44, background: isSolved ? success : selected ? accentStrong : soft, color: isSolved ? (isContrast ? '#000000' : (isDark ? '#000000' : '#ffffff')) : selected ? accentText : text, border: '2px solid ' + (selected ? text : isSolved ? success : border) } },
               isSolved ? '✓' : String(index + 1));
           })),
           h('p', { className: 'text-xs font-semibold', style: { color: muted }, 'data-ratio-case-count': current + 1 }, fill(t('stem.ratios.dt_case_of', 'Case {n} of {total}'), { n: current + 1, total: total })),
@@ -5517,8 +6314,639 @@
               update({ showGrade6Missions: true, missionTab: 'mixture' });
               announce(t('stem.ratios.ms_grade6_opened', 'The Grade 6 Mixtures mission is open.'));
               focusLater('ratio-mission-tab-mixture');
-            }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: buttonStyle }, t('stem.ratios.ms_grade6_show', 'Try the Grade 6 mission'))));
+            }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: buttonStyle }, t('stem.ratios.ms_grade6_show', 'Try the Grade 6 mission'))),
+          renderWeightedMixtureLab(),
+          renderOfflineCoach('missions'));
       }
+
+      // ── Wave 43 Non-Default Deep Interactive Pedagogy: Scaling Lab, Weighted Mixture Lab & Offline Coach ──
+      var dangerInk = isContrast ? '#ffff00' : (isDark ? '#fca5a5' : '#b91c1c');
+      var trapBg = isContrast ? '#000000' : (isDark ? '#2a1218' : '#fef2f2');
+      var okBg = isContrast ? '#000000' : (isDark ? '#0e2822' : '#ecfdf5');
+
+      function renderOfflineCoach(scopeId) {
+        var coachInput = typeof d.w43CoachInput === 'string' ? d.w43CoachInput : '';
+        var coachReply = (d.w43CoachReply && typeof d.w43CoachReply === 'object' && d.w43CoachReply._profile === activeProfileId) ? d.w43CoachReply : null;
+        var scSnap = {
+          a: clamp(finiteNumber(d.w43ScaleA, 2), 1, 20),
+          b: clamp(finiteNumber(d.w43ScaleB, 3), 1, 20),
+          k: clamp(finiteNumber(d.w43ScaleK, 2), 1.5, 6),
+          delta: clamp(finiteNumber(d.w43ScaleDelta, 2), 1, 12),
+          v1: clamp(finiteNumber(d.w43MixV1, 3), 0.5, 20),
+          c1: clamp(finiteNumber(d.w43MixC1, 10), 0, 100),
+          v2: clamp(finiteNumber(d.w43MixV2, 1), 0.5, 20),
+          c2: clamp(finiteNumber(d.w43MixC2, 50), 0, 100)
+        };
+        function submitCoach(overrideText) {
+          var qText = overrideText !== undefined ? String(overrideText) : coachInput;
+          var scr = recordBlurScreen('offline_coach', qText);
+          if (scr && scr.crisis) {
+            update({ w43CoachInput: qText, w43CoachReply: null, _w43Profile: activeProfileId });
+            announce(scr.message);
+            return;
+          }
+          var out = evaluateRatioCoach(qText, scSnap);
+          update({
+            w43CoachInput: qText,
+            w43CoachReply: _safeAssignPlain(out, { _profile: activeProfileId }),
+            _w43Profile: activeProfileId
+          });
+          announce(out.title);
+        }
+        var labelId = 'ratio-w43-coach-label-' + scopeId;
+        var inputId = 'ratio-w43-coach-input-' + scopeId;
+        var headingId = 'ratio-w43-coach-heading-' + scopeId;
+        var starters = [
+          tr('stem.ratios.w43_coach_q1', "Why can't I add 2 to both sides of 2:3?"),
+          tr('stem.ratios.w43_coach_q2', "Why isn't 3 L of 10% + 1 L of 50% equal to 30%?"),
+          tr('stem.ratios.w43_coach_q3', 'How do I test if y = kx is proportional?')
+        ];
+        return h('section', {
+          className: 'rounded-2xl p-4 sm:p-5 space-y-3',
+          'aria-labelledby': headingId,
+          'data-ratio-offline-coach': scopeId,
+          style: cardStyle
+        },
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+            h('div', null,
+              h('h3', { id: headingId, className: 'font-black text-base', style: { color: accent } }, tr('stem.ratios.w43_coach_title', 'Deterministic Offline Ratio & Proportion Coach')),
+              h('p', { className: 'text-xs', style: { color: muted } }, tr('stem.ratios.w43_coach_sub', '100% offline deterministic math coaching (0 AI calls). Ask a question about scaling, mixtures, unit rates, or proportionality.'))
+            )
+          ),
+          h('div', { className: 'flex flex-wrap gap-2' }, starters.map(function(qStr, idx) {
+            return h('button', {
+              key: idx,
+              type: 'button',
+              'data-ratio-coach-starter': idx,
+              onClick: function() { submitCoach(qStr); },
+              className: 'rounded-lg px-3 py-2 text-xs font-bold',
+              style: { background: soft, color: text, border: '1px solid ' + border, minHeight: 44 }
+            }, qStr);
+          })),
+          h('form', {
+            className: 'flex flex-col sm:flex-row gap-2',
+            onSubmit: function(event) { event.preventDefault(); submitCoach(); }
+          },
+            h('label', { htmlFor: inputId, className: 'flex-1' },
+              h('span', { id: labelId, className: 'block text-xs font-bold mb-1' }, tr('stem.ratios.w43_coach_prompt_label', 'Ask the offline ratio coach')),
+              h('input', {
+                id: inputId,
+                type: 'text',
+                value: coachInput,
+                'aria-labelledby': labelId,
+                placeholder: tr('stem.ratios.w43_coach_placeholder', 'e.g., Why does adding 2 change a 2:3 ratio?'),
+                onChange: function(event) {
+                  update({ w43CoachInput: event.target.value, _w43Profile: activeProfileId, _w43BlurScreen: null });
+                },
+                onBlur: function(event) {
+                  recordBlurScreen('offline_coach', event.target.value);
+                },
+                className: 'w-full rounded-lg px-3 py-2 text-sm',
+                style: _safeAssignPlain({ minHeight: 44 }, inputStyle)
+              })
+            ),
+            h('div', { className: 'flex items-end gap-2' },
+              h('button', {
+                type: 'button',
+                'data-ratio-coach-submit': scopeId,
+                onClick: function() { submitCoach(); },
+                className: 'rounded-lg px-4 py-2 text-sm font-bold',
+                style: { background: accentStrong, color: accentText, border: isContrast ? '2px solid #ffffff' : 'none', minHeight: 44 }
+              }, tr('stem.ratios.w43_coach_ask', 'Ask Offline Coach')),
+              coachInput && h('button', {
+                type: 'button',
+                onClick: function() { update({ w43CoachInput: '', w43CoachReply: null, _w43Profile: activeProfileId, _w43BlurScreen: null }); },
+                className: 'rounded-lg px-3 py-2 text-xs font-bold',
+                style: { background: soft, color: text, border: '1px solid ' + border, minHeight: 44 }
+              }, tr('stem.ratios.w43_coach_clear', 'Clear'))
+            )
+          ),
+          coachReply && h('div', {
+            role: 'status',
+            'aria-live': 'polite',
+            'data-ratio-coach-reply': scopeId,
+            className: 'rounded-xl p-3 space-y-1 text-sm',
+            style: { background: soft, border: '1px solid ' + accent }
+          },
+            h('p', { className: 'font-bold', style: { color: accent } }, coachReply.title),
+            h('ul', { className: 'list-disc pl-5 space-y-1' }, (coachReply.steps || []).map(function(st, i) {
+              return h('li', { key: i }, st);
+            }))
+          )
+        );
+      }
+
+      function renderMultiplicativeVsAdditiveLab() {
+        var a = clamp(finiteNumber(d.w43ScaleA, 2), 1, 12);
+        var b = clamp(finiteNumber(d.w43ScaleB, 3), 1, 12);
+        var k = clamp(finiteNumber(d.w43ScaleK, 2), 1.5, 5);
+        var delta = clamp(finiteNumber(d.w43ScaleDelta, 2), 1, 10);
+        var m = computeMultiplicativeVsAdditive(a, b, k, delta);
+
+        var forecastPick = typeof d.w43ScaleForecastPick === 'string' ? d.w43ScaleForecastPick : '';
+        var forecastRevealed = d.w43ScaleForecastRevealed === true && d.w43ScaleForecastProfile === activeProfileId;
+        var xpLocked = _ratioIsXpLocked(activeProfileId, 'scale_vs_add', d.w43XpLocks);
+        var forecastAwarded = d.w43ScaleForecastXpAwarded === true && d.w43ScaleForecastProfile === activeProfileId;
+
+        var presets = [
+          { id: 'recipe23', label: tr('stem.ratios.w43_preset_23', '2:3 Recipe (+2 trap)'), a: 2, b: 3, k: 2, delta: 2 },
+          { id: 'conc14', label: tr('stem.ratios.w43_preset_14', '1:4 Concentrate (+3 trap)'), a: 1, b: 4, k: 3, delta: 3 },
+          { id: 'strong52', label: tr('stem.ratios.w43_preset_52', '5:2 Strong Mix (+4 trap)'), a: 5, b: 2, k: 2, delta: 4 },
+          { id: 'equal33', label: tr('stem.ratios.w43_preset_33', '3:3 Equal (a = b)'), a: 3, b: 3, k: 2, delta: 2 }
+        ];
+
+        // Dynamic-scale SVG: Double Number Line + Origin Slope-Ray Plot comparing (ka, kb) vs (a+delta, b+delta)
+        var maxX = Math.max(m.multA, m.addA, m.a, 4) * 1.15;
+        var maxY = Math.max(m.multB, m.addB, m.expectedBAtAddA, m.b, 4) * 1.15;
+        var plotL = 56, plotR = 456, plotT = 26, plotB = 196;
+        var sx = function(v) { return roundTo(plotL + (v / maxX) * (plotR - plotL), 2); };
+        var sy = function(v) { return roundTo(plotB - (v / maxY) * (plotB - plotT), 2); };
+        var rayEndX = Math.min(maxX, maxY * (m.a / m.b));
+        var rayEndY = rayEndX * (m.b / m.a);
+
+        var svgDesc = 'Slope ray through origin (0,0), base (' + m.a + ',' + m.b + '), and multiplicative (' + m.multA + ',' + m.multB + ') with exact ratio ' + formatNumber(m.baseRatio, 3) + '. Additive point (' + m.addA + ',' + m.addB + ') has ratio ' + formatNumber(m.addRatio, 3) + ' (drift ' + formatNumber(m.pctDrift, 1) + '%).';
+
+        function revealScaleForecast() {
+          if (!forecastPick) return;
+          var isRight = forecastPick === 'higher';
+          var alreadyLocked = _ratioIsXpLocked(activeProfileId, 'scale_vs_add', d.w43XpLocks);
+          var earned = false;
+          var lockKey = _ratioMarkXpLocked(activeProfileId, 'scale_vs_add');
+          if (!alreadyLocked && isRight) {
+            earned = true;
+            if (typeof ctx.awardXP === 'function') {
+              try { ctx.awardXP('ratioLab', 15, tr('stem.ratios.w43_scale_xp_reason', 'Multiplicative vs. Additive Scaling Forecast')); } catch (_) {}
+            }
+          }
+          update(function(current) {
+            var cur = plainObject(current);
+            var locks = _safeAssignPlain(plainObject(cur.w43XpLocks));
+            locks[lockKey] = true;
+            return {
+              w43ScaleForecastRevealed: true,
+              w43ScaleForecastProfile: activeProfileId,
+              w43ScaleForecastXpAwarded: earned || (cur.w43ScaleForecastXpAwarded === true && cur.w43ScaleForecastProfile === activeProfileId),
+              w43XpLocks: locks
+            };
+          });
+          announce(isRight ? tr('stem.ratios.w43_scale_reveal_ok', 'Forecast matched! Adding to both terms shifts unequal ratios toward 1:1.') : tr('stem.ratios.w43_scale_reveal_miss', 'Evidence revealed: adding 2 to 2:3 gives 4:5 (0.80), which is stronger than 2:3 (0.667).'));
+        }
+
+        return h('section', {
+          className: 'rounded-2xl p-4 sm:p-5 space-y-4',
+          'aria-labelledby': 'ratio-w43-scale-heading',
+          'data-ratio-w43-scale-lab': 'true',
+          style: _safeAssignPlain({}, cardStyle, { border: '2px solid ' + accent })
+        },
+          h('div', { className: 'space-y-1' },
+            h('h3', { id: 'ratio-w43-scale-heading', className: 'font-black text-base sm:text-lg', style: { color: accent } }, tr('stem.ratios.w43_scale_title', 'Multiplicative vs. Additive Ratio Scaling Lab')),
+            h('p', { className: 'text-sm', style: { color: muted } }, tr('stem.ratios.w43_scale_desc', 'Compare true multiplicative scaling (k·a, k·b) against the classic additive trap (a + δ, b + δ) and measure exact ratio drift.'))
+          ),
+          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': tr('stem.ratios.w43_scale_presets_label', 'Scaling presets') },
+            presets.map(function(pr) {
+              return h('button', {
+                key: pr.id,
+                type: 'button',
+                'data-w43-scale-preset': pr.id,
+                onClick: function() { update({ w43ScaleA: pr.a, w43ScaleB: pr.b, w43ScaleK: pr.k, w43ScaleDelta: pr.delta }); },
+                className: 'rounded-lg px-3 py-2 text-xs font-bold',
+                style: { background: soft, color: text, border: '1px solid ' + border, minHeight: 44 }
+              }, pr.label);
+            })
+          ),
+          h('div', { className: 'grid sm:grid-cols-2 lg:grid-cols-4 gap-3' },
+            h('label', { className: 'block text-xs font-bold space-y-1' },
+              h('span', null, tr('stem.ratios.w43_lbl_a', 'First part (a): ') + m.a),
+              h('input', {
+                type: 'range', min: 1, max: 12, step: 1, value: m.a,
+                'aria-valuetext': m.a + ' units for first part a',
+                onChange: function(e) { update({ w43ScaleA: Number(e.target.value) }); },
+                className: 'w-full', style: { accentColor: accent }
+              })
+            ),
+            h('label', { className: 'block text-xs font-bold space-y-1' },
+              h('span', null, tr('stem.ratios.w43_lbl_b', 'Second part (b): ') + m.b),
+              h('input', {
+                type: 'range', min: 1, max: 12, step: 1, value: m.b,
+                'aria-valuetext': m.b + ' units for second part b',
+                onChange: function(e) { update({ w43ScaleB: Number(e.target.value) }); },
+                className: 'w-full', style: { accentColor: accent }
+              })
+            ),
+            h('label', { className: 'block text-xs font-bold space-y-1' },
+              h('span', null, tr('stem.ratios.w43_lbl_k', 'Scale factor (k): ') + m.k + '\u00D7'),
+              h('input', {
+                type: 'range', min: 1.5, max: 5, step: 0.5, value: m.k,
+                'aria-valuetext': 'Scale factor ' + m.k + ' times',
+                onChange: function(e) { update({ w43ScaleK: Number(e.target.value) }); },
+                className: 'w-full', style: { accentColor: success }
+              })
+            ),
+            h('label', { className: 'block text-xs font-bold space-y-1' },
+              h('span', null, tr('stem.ratios.w43_lbl_delta', 'Additive shift (+\u03B4): +') + m.delta),
+              h('input', {
+                type: 'range', min: 1, max: 10, step: 1, value: m.delta,
+                'aria-valuetext': 'Additive shift plus ' + m.delta + ' to both parts',
+                onChange: function(e) { update({ w43ScaleDelta: Number(e.target.value) }); },
+                className: 'w-full', style: { accentColor: dangerInk }
+              })
+            )
+          ),
+          h('div', { className: 'grid md:grid-cols-3 gap-3 text-sm' },
+            h('div', { className: 'rounded-xl p-3', style: { background: soft, border: '1px solid ' + border } },
+              h('div', { className: 'text-xs font-bold', style: { color: muted } }, tr('stem.ratios.w43_base_card', 'Base Ratio a:b')),
+              h('div', { className: 'text-lg font-black font-mono' }, m.a + ':' + m.b + ' (' + formatNumber(m.baseRatio, 3) + ')')
+            ),
+            h('div', { className: 'rounded-xl p-3', style: { background: okBg, border: '1px solid ' + success } },
+              h('div', { className: 'text-xs font-bold', style: { color: success } }, tr('stem.ratios.w43_mult_card', 'Multiplicative (k·a : k·b)')),
+              h('div', { className: 'text-lg font-black font-mono' }, m.multA + ':' + m.multB + ' (' + formatNumber(m.multRatio, 3) + ')'),
+              h('div', { className: 'text-xs', style: { color: muted } }, tr('stem.ratios.w43_zero_drift', 'Exact drift: 0% (stays on origin ray)'))
+            ),
+            h('div', { className: 'rounded-xl p-3', style: { background: trapBg, border: '1px solid ' + dangerInk } },
+              h('div', { className: 'text-xs font-bold', style: { color: dangerInk } }, tr('stem.ratios.w43_add_card', 'Additive Trap (a+\u03B4 : b+\u03B4)')),
+              h('div', { className: 'text-lg font-black font-mono' }, m.addA + ':' + m.addB + ' (' + formatNumber(m.addRatio, 3) + ')'),
+              h('div', { className: 'text-xs font-semibold', style: { color: dangerInk } }, m.preservesRatio
+                ? tr('stem.ratios.w43_equal_special', '0% drift ONLY because a = b (1:1 ratio)')
+                : ('Ratio drift: ' + (m.ratioDrift > 0 ? '+' : '') + formatNumber(m.ratioDrift, 3) + ' (' + formatNumber(m.pctDrift, 1) + '% off!)'))
+            )
+          ),
+          h('div', { className: 'rounded-xl p-3', style: { background: soft, border: '1px solid ' + border } },
+            h('svg', {
+              viewBox: '0 0 490 230',
+              role: 'img',
+              'aria-labelledby': 'ratio-w43-scale-svg-title ratio-w43-scale-svg-desc',
+              'data-ratio-w43-scale-svg': 'true',
+              style: { width: '100%', maxWidth: 520, display: 'block', margin: '0 auto' }
+            },
+              h('title', { id: 'ratio-w43-scale-svg-title' }, tr('stem.ratios.w43_scale_svg_title', 'Proportional slope ray vs. additive trap plot')),
+              h('desc', { id: 'ratio-w43-scale-svg-desc' }, svgDesc),
+              h('line', { x1: plotL, y1: plotB, x2: plotR, y2: plotB, stroke: text, strokeWidth: 2 }),
+              h('line', { x1: plotL, y1: plotT, x2: plotL, y2: plotB, stroke: text, strokeWidth: 2 }),
+              h('line', { x1: sx(0), y1: sy(0), x2: sx(rayEndX), y2: sy(rayEndY), stroke: success, strokeWidth: 3 }),
+              !m.preservesRatio && h('line', {
+                x1: sx(m.addA), y1: sy(m.addB), x2: sx(m.addA), y2: sy(m.expectedBAtAddA),
+                stroke: dangerInk, strokeWidth: 2, strokeDasharray: '4 3'
+              }),
+              h('circle', { cx: sx(m.a), cy: sy(m.b), r: 5, fill: accentStrong, stroke: panel, strokeWidth: 1.5 }),
+              h('text', { x: sx(m.a) + 7, y: sy(m.b) - 6, fill: text, fontSize: 11, fontWeight: 700 }, 'Base (' + m.a + ',' + m.b + ')'),
+              h('circle', { cx: sx(m.multA), cy: sy(m.multB), r: 6, fill: success, stroke: panel, strokeWidth: 1.5 }),
+              h('text', { x: Math.min(plotR - 95, sx(m.multA) + 7), y: Math.max(plotT + 14, sy(m.multB) - 6), fill: success, fontSize: 11, fontWeight: 800 }, 'k\u00D7 (' + m.multA + ',' + m.multB + ')'),
+              h('circle', { cx: sx(m.addA), cy: sy(m.addB), r: 6, fill: dangerInk, stroke: panel, strokeWidth: 1.5 }),
+              h('text', { x: Math.min(plotR - 105, sx(m.addA) + 7), y: Math.min(plotB - 8, sy(m.addB) + 15), fill: dangerInk, fontSize: 11, fontWeight: 800 }, '+\u03B4 (' + m.addA + ',' + m.addB + ')'),
+              h('text', { x: plotR, y: plotB + 18, textAnchor: 'end', fill: muted, fontSize: 11, fontWeight: 700 }, tr('stem.ratios.w43_axis_a', 'Part a (max ' + formatNumber(maxX, 1) + ')')),
+              h('text', { x: plotL + 4, y: plotT - 8, fill: muted, fontSize: 11, fontWeight: 700 }, tr('stem.ratios.w43_axis_b', 'Part b (max ' + formatNumber(maxY, 1) + ')'))
+            ),
+            h('div', { className: 'sr-only', 'data-ratio-w43-scale-sr-table': 'true' },
+              h('table', null,
+                h('caption', null, tr('stem.ratios.w43_scale_tbl_cap', 'Comparison of base, multiplicative, and additive ratios')),
+                h('thead', null, h('tr', null,
+                  h('th', { scope: 'col' }, 'Model'),
+                  h('th', { scope: 'col' }, 'Pair (a, b)'),
+                  h('th', { scope: 'col' }, 'Ratio a/b'),
+                  h('th', { scope: 'col' }, 'Drift')
+                )),
+                h('tbody', null,
+                  h('tr', null, h('td', null, 'Base'), h('td', null, m.a + ':' + m.b), h('td', null, formatNumber(m.baseRatio, 4)), h('td', null, '0%')),
+                  h('tr', null, h('td', null, 'Multiplicative'), h('td', null, m.multA + ':' + m.multB), h('td', null, formatNumber(m.multRatio, 4)), h('td', null, '0%')),
+                  h('tr', null, h('td', null, 'Additive trap'), h('td', null, m.addA + ':' + m.addB), h('td', null, formatNumber(m.addRatio, 4)), h('td', null, formatNumber(m.pctDrift, 2) + '%'))
+                )
+              )
+            )
+          ),
+          h('fieldset', {
+            className: 'rounded-xl p-4 space-y-3',
+            'data-ratio-w43-scale-forecast': 'true',
+            style: { background: soft, border: '1px solid ' + accent, minWidth: 0 }
+          },
+            h('legend', { className: 'px-1 text-sm font-black' }, tr('stem.ratios.w43_scale_fc_legend', 'Forecast before revealing: Adding 2 cups to both ingredients of a 2:3 recipe')),
+            h('p', { className: 'text-sm' }, tr('stem.ratios.w43_scale_fc_q', 'A recipe uses 2 cups blue and 3 cups white (ratio 2:3). If you add 2 cups to BOTH ingredients (4:5), what happens to the blue-to-white ratio?')),
+            h('div', { className: 'space-y-2' }, [
+              { id: 'same', label: tr('stem.ratios.w43_scale_opt_same', 'It stays 2:3 because you added the same amount to both') },
+              { id: 'higher', label: tr('stem.ratios.w43_scale_opt_higher', 'It becomes stronger in blue (4/5 = 0.80 vs. 2/3 \u2248 0.667) — additive shifts pull unequal ratios toward 1:1') },
+              { id: 'lower', label: tr('stem.ratios.w43_scale_opt_lower', 'It becomes weaker in blue because 5 is larger than 3') }
+            ].map(function(opt) {
+              return h('label', { key: opt.id, className: 'flex items-center gap-2 rounded-lg p-2 text-sm cursor-pointer', style: { background: panel, border: '1px solid ' + border } },
+                h('input', {
+                  type: 'radio',
+                  name: 'ratio-w43-scale-forecast',
+                  value: opt.id,
+                  checked: forecastPick === opt.id,
+                  onChange: function() { update({ w43ScaleForecastPick: opt.id }); },
+                  style: { accentColor: accent }
+                }),
+                h('span', null, opt.label)
+              );
+            })),
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('button', {
+                type: 'button',
+                disabled: !forecastPick,
+                'data-ratio-w43-scale-reveal-btn': 'true',
+                onClick: revealScaleForecast,
+                className: 'rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-60',
+                style: { background: accentStrong, color: accentText, border: isContrast ? '2px solid #ffffff' : 'none', minHeight: 44 }
+              }, tr('stem.ratios.w43_scale_reveal_btn', 'Reveal Scaling Evidence')),
+              h('span', { className: 'text-xs font-semibold', style: { color: muted } }, xpLocked
+                ? tr('stem.ratios.w43_xp_locked_note', 'First-reveal XP check recorded for this profile.')
+                : tr('stem.ratios.w43_xp_avail_note', 'Accurate first forecast awards +15 XP (locked on first reveal).'))
+            ),
+            forecastRevealed && h('div', {
+              role: 'status',
+              'aria-live': 'polite',
+              'data-ratio-w43-scale-whynot': 'true',
+              className: 'rounded-lg p-3 space-y-1 text-sm',
+              style: { background: panel, border: '1px solid ' + (forecastPick === 'higher' ? success : dangerInk) }
+            },
+              h('p', { className: 'font-bold', style: { color: forecastPick === 'higher' ? success : dangerInk } },
+                forecastPick === 'higher'
+                  ? (forecastAwarded ? tr('stem.ratios.w43_scale_win_xp', 'Accurate forecast! +15 XP awarded.') : tr('stem.ratios.w43_scale_win', 'Accurate forecast!'))
+                  : tr('stem.ratios.w43_scale_miss', 'Evidence check: 4/5 = 0.80 is stronger than 2/3 \u2248 0.667 (0 XP on wrong first reveal).')),
+              h('p', null, tr('stem.ratios.w43_scale_whynot', 'Why not "stays the same"? Adding 2 cups to both 2:3 ingredients does NOT keep the same recipe ratio: it doubles the 2 cups (+100%) while increasing the 3 cups by only 66.7%. In general, (a + \u03B4)/(b + \u03B4) \u2260 a/b unless a = b; only multiplying both terms by the same factor k preserves (ka)/(kb) = a/b.'))
+            )
+          )
+        );
+      }
+
+      function renderWeightedMixtureLab() {
+        var v1 = clamp(finiteNumber(d.w43MixV1, 3), 1, 12);
+        var c1 = clamp(finiteNumber(d.w43MixC1, 10), 0, 100);
+        var v2 = clamp(finiteNumber(d.w43MixV2, 1), 1, 12);
+        var c2 = clamp(finiteNumber(d.w43MixC2, 50), 0, 100);
+        var mx = computeWeightedMixture(v1, c1, v2, c2);
+        var be = computeUnitRateBreakEven(0, 6, 20, 4);
+
+        var forecastPick = typeof d.w43MixForecastPick === 'string' ? d.w43MixForecastPick : '';
+        var forecastRevealed = d.w43MixForecastRevealed === true && d.w43MixForecastProfile === activeProfileId;
+        var xpLocked = _ratioIsXpLocked(activeProfileId, 'weighted_mixture', d.w43XpLocks);
+        var forecastAwarded = d.w43MixForecastXpAwarded === true && d.w43MixForecastProfile === activeProfileId;
+
+        var presets = [
+          { id: 'juice31', label: tr('stem.ratios.w43_mix_p1', '3 L @ 10% + 1 L @ 50% (Trap)'), v1: 3, c1: 10, v2: 1, c2: 50 },
+          { id: 'juice13', label: tr('stem.ratios.w43_mix_p2', '1 L @ 10% + 3 L @ 50% (Strong)'), v1: 1, c1: 10, v2: 3, c2: 50 },
+          { id: 'equal22', label: tr('stem.ratios.w43_mix_p3', '2 L @ 20% + 2 L @ 60% (Equal Vol)'), v1: 2, c1: 20, v2: 2, c2: 60 }
+        ];
+
+        var maxPct = Math.max(20, Math.min(100, Math.ceil(Math.max(mx.c1, mx.c2, mx.weightedPct, mx.unweightedPct, 10) / 10) * 10));
+        var barTop = 26, barBot = 178, barH = barBot - barTop;
+        var yPct = function(pct) { return roundTo(barBot - (pct / maxPct) * barH, 2); };
+        var bars = [
+          { id: 'a', label: 'Mix A (' + mx.v1 + ' L)', pct: mx.c1, fill: accentStrong, x: 74 },
+          { id: 'b', label: 'Mix B (' + mx.v2 + ' L)', pct: mx.c2, fill: warning, x: 194 },
+          { id: 'w', label: 'Weighted (' + mx.totalVol + ' L)', pct: mx.weightedPct, fill: success, x: 314 }
+        ];
+        var svgDesc = 'Mix A: ' + mx.v1 + ' L at ' + mx.c1 + '%. Mix B: ' + mx.v2 + ' L at ' + mx.c2 + '%. Exact weighted concentration: ' + formatNumber(mx.weightedPct, 2) + '%. Naive unweighted average: ' + formatNumber(mx.unweightedPct, 2) + '% (error ' + formatNumber(Math.abs(mx.errorPctPts), 2) + ' percentage points).';
+
+        function revealMixForecast() {
+          if (!forecastPick) return;
+          var isRight = forecastPick === 'weighted20';
+          var alreadyLocked = _ratioIsXpLocked(activeProfileId, 'weighted_mixture', d.w43XpLocks);
+          var earned = false;
+          var lockKey = _ratioMarkXpLocked(activeProfileId, 'weighted_mixture');
+          if (!alreadyLocked && isRight) {
+            earned = true;
+            if (typeof ctx.awardXP === 'function') {
+              try { ctx.awardXP('ratioLab', 15, tr('stem.ratios.w43_mix_xp_reason', 'Weighted Mixture Concentration Forecast')); } catch (_) {}
+            }
+          }
+          update(function(current) {
+            var cur = plainObject(current);
+            var locks = _safeAssignPlain(plainObject(cur.w43XpLocks));
+            locks[lockKey] = true;
+            return {
+              w43MixForecastRevealed: true,
+              w43MixForecastProfile: activeProfileId,
+              w43MixForecastXpAwarded: earned || (cur.w43MixForecastXpAwarded === true && cur.w43MixForecastProfile === activeProfileId),
+              w43XpLocks: locks
+            };
+          });
+          announce(isRight ? tr('stem.ratios.w43_mix_reveal_ok', 'Forecast matched! Weighted concentration is 20%, not 30%.') : tr('stem.ratios.w43_mix_reveal_miss', 'Evidence revealed: (3*10% + 1*50%) / 4 = 20%, not 30%.'));
+        }
+
+        return h('section', {
+          className: 'rounded-2xl p-4 sm:p-5 space-y-4',
+          'aria-labelledby': 'ratio-w43-mix-heading',
+          'data-ratio-w43-mix-lab': 'true',
+          style: _safeAssignPlain({}, cardStyle, { border: '2px solid ' + accent })
+        },
+          h('div', { className: 'space-y-1' },
+            h('h3', { id: 'ratio-w43-mix-heading', className: 'font-black text-base sm:text-lg', style: { color: accent } }, tr('stem.ratios.w43_mix_title', 'Weighted Mixture Concentration & Unit-Rate Break-Even Lab')),
+            h('p', { className: 'text-sm', style: { color: muted } }, tr('stem.ratios.w43_mix_desc', 'Combine two solutions (v\u2081, c\u2081) and (v\u2082, c\u2082) to compute exact weighted concentration (v\u2081c\u2081 + v\u2082c\u2082)/(v\u2081 + v\u2082) and see why the unweighted average (c\u2081 + c\u2082)/2 fails when v\u2081 \u2260 v\u2082.'))
+          ),
+          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': tr('stem.ratios.w43_mix_presets_label', 'Mixture presets') },
+            presets.map(function(pr) {
+              return h('button', {
+                key: pr.id,
+                type: 'button',
+                'data-w43-mix-preset': pr.id,
+                onClick: function() { update({ w43MixV1: pr.v1, w43MixC1: pr.c1, w43MixV2: pr.v2, w43MixC2: pr.c2 }); },
+                className: 'rounded-lg px-3 py-2 text-xs font-bold',
+                style: { background: soft, color: text, border: '1px solid ' + border, minHeight: 44 }
+              }, pr.label);
+            })
+          ),
+          h('div', { className: 'grid sm:grid-cols-2 lg:grid-cols-4 gap-3' },
+            h('label', { className: 'block text-xs font-bold space-y-1' },
+              h('span', null, tr('stem.ratios.w43_lbl_v1', 'Volume 1 (v\u2081): ') + mx.v1 + ' L'),
+              h('input', {
+                type: 'range', min: 1, max: 12, step: 1, value: mx.v1,
+                'aria-valuetext': mx.v1 + ' liters of Mix A',
+                onChange: function(e) { update({ w43MixV1: Number(e.target.value) }); },
+                className: 'w-full', style: { accentColor: accent }
+              })
+            ),
+            h('label', { className: 'block text-xs font-bold space-y-1' },
+              h('span', null, tr('stem.ratios.w43_lbl_c1', 'Concentration 1 (c\u2081): ') + mx.c1 + '%'),
+              h('input', {
+                type: 'range', min: 0, max: 100, step: 5, value: mx.c1,
+                'aria-valuetext': mx.c1 + ' percent concentration for Mix A',
+                onChange: function(e) { update({ w43MixC1: Number(e.target.value) }); },
+                className: 'w-full', style: { accentColor: accent }
+              })
+            ),
+            h('label', { className: 'block text-xs font-bold space-y-1' },
+              h('span', null, tr('stem.ratios.w43_lbl_v2', 'Volume 2 (v\u2082): ') + mx.v2 + ' L'),
+              h('input', {
+                type: 'range', min: 1, max: 12, step: 1, value: mx.v2,
+                'aria-valuetext': mx.v2 + ' liters of Mix B',
+                onChange: function(e) { update({ w43MixV2: Number(e.target.value) }); },
+                className: 'w-full', style: { accentColor: warning }
+              })
+            ),
+            h('label', { className: 'block text-xs font-bold space-y-1' },
+              h('span', null, tr('stem.ratios.w43_lbl_c2', 'Concentration 2 (c\u2082): ') + mx.c2 + '%'),
+              h('input', {
+                type: 'range', min: 0, max: 100, step: 5, value: mx.c2,
+                'aria-valuetext': mx.c2 + ' percent concentration for Mix B',
+                onChange: function(e) { update({ w43MixC2: Number(e.target.value) }); },
+                className: 'w-full', style: { accentColor: warning }
+              })
+            )
+          ),
+          h('div', { className: 'grid md:grid-cols-3 gap-3 text-sm' },
+            h('div', { className: 'rounded-xl p-3', style: { background: okBg, border: '1px solid ' + success } },
+              h('div', { className: 'text-xs font-bold', style: { color: success } }, tr('stem.ratios.w43_weighted_card', 'Exact Weighted Concentration')),
+              h('div', { className: 'text-lg font-black font-mono' }, formatNumber(mx.weightedPct, 2) + '%'),
+              h('div', { className: 'text-xs', style: { color: muted } }, formatNumber(mx.totalSolute, 3) + ' L pure / ' + mx.totalVol + ' L total')
+            ),
+            h('div', { className: 'rounded-xl p-3', style: { background: trapBg, border: '1px solid ' + dangerInk } },
+              h('div', { className: 'text-xs font-bold', style: { color: dangerInk } }, tr('stem.ratios.w43_unweighted_card', 'Naive Unweighted Average')),
+              h('div', { className: 'text-lg font-black font-mono' }, formatNumber(mx.unweightedPct, 2) + '%'),
+              h('div', { className: 'text-xs font-semibold', style: { color: dangerInk } }, mx.unweightedValid
+                ? tr('stem.ratios.w43_unweighted_eq', 'Matches ONLY because v\u2081 = v\u2082 or c\u2081 = c\u2082')
+                : ('Off by ' + formatNumber(Math.abs(mx.errorPctPts), 2) + ' percentage pts!'))
+            ),
+            h('div', { className: 'rounded-xl p-3', style: { background: soft, border: '1px solid ' + border } },
+              h('div', { className: 'text-xs font-bold', style: { color: muted } }, tr('stem.ratios.w43_breakeven_card', 'Midpoint & Unit-Rate Break-Even')),
+              h('div', { className: 'text-sm font-bold' }, 'Midpoint balance: v\u2082* = ' + mx.v1 + ' L'),
+              h('div', { className: 'text-xs', style: { color: muted } }, 'Rate break-even ($6/u vs $20+$4/u): ' + be.breakEvenQty + ' units ($' + be.breakEvenCost + ')')
+            )
+          ),
+          h('div', { className: 'rounded-xl p-3', style: { background: soft, border: '1px solid ' + border } },
+            h('svg', {
+              viewBox: '0 0 460 210',
+              role: 'img',
+              'aria-labelledby': 'ratio-w43-mix-svg-title ratio-w43-mix-svg-desc',
+              'data-ratio-w43-mix-svg': 'true',
+              style: { width: '100%', maxWidth: 500, display: 'block', margin: '0 auto' }
+            },
+              h('title', { id: 'ratio-w43-mix-svg-title' }, tr('stem.ratios.w43_mix_svg_title', 'Weighted mixture concentration vs. unweighted average bar chart')),
+              h('desc', { id: 'ratio-w43-mix-svg-desc' }, svgDesc),
+              h('line', { x1: 48, y1: barBot, x2: 432, y2: barBot, stroke: text, strokeWidth: 2 }),
+              h('line', { x1: 48, y1: barTop, x2: 48, y2: barBot, stroke: text, strokeWidth: 2 }),
+              [0, 0.5, 1].map(function(frac, idx) {
+                var val = roundTo(maxPct * frac, 1);
+                var y = yPct(val);
+                return h('g', { key: idx },
+                  h('line', { x1: 44, y1: y, x2: 432, y2: y, stroke: border, strokeWidth: 1, strokeDasharray: idx === 0 ? undefined : '2 3' }),
+                  h('text', { x: 40, y: y + 4, textAnchor: 'end', fill: muted, fontSize: 10 }, val + '%')
+                );
+              }),
+              bars.map(function(bar) {
+                var y = yPct(bar.pct);
+                var hBar = Math.max(2, roundTo(barBot - y, 2));
+                return h('g', { key: bar.id },
+                  h('rect', { x: bar.x, y: y, width: 76, height: hBar, rx: 4, fill: bar.fill, stroke: isContrast ? '#ffffff' : 'none', strokeWidth: isContrast ? 1.5 : 0 }),
+                  h('text', { x: bar.x + 38, y: Math.max(16, y - 6), textAnchor: 'middle', fill: text, fontSize: 11, fontWeight: 800 }, formatNumber(bar.pct, 1) + '%'),
+                  h('text', { x: bar.x + 38, y: barBot + 16, textAnchor: 'middle', fill: text, fontSize: 10, fontWeight: 700 }, bar.label)
+                );
+              }),
+              h('line', { x1: 48, y1: yPct(mx.unweightedPct), x2: 432, y2: yPct(mx.unweightedPct), stroke: dangerInk, strokeWidth: 2, strokeDasharray: '6 4' }),
+              h('text', { x: 430, y: Math.max(18, yPct(mx.unweightedPct) - 5), textAnchor: 'end', fill: dangerInk, fontSize: 10, fontWeight: 800 }, 'Unweighted avg: ' + formatNumber(mx.unweightedPct, 1) + '%')
+            ),
+            h('div', { className: 'sr-only', 'data-ratio-w43-mix-sr-table': 'true' },
+              h('table', null,
+                h('caption', null, tr('stem.ratios.w43_mix_tbl_cap', 'Weighted mixture concentration data table')),
+                h('thead', null, h('tr', null,
+                  h('th', { scope: 'col' }, 'Solution'),
+                  h('th', { scope: 'col' }, 'Volume (L)'),
+                  h('th', { scope: 'col' }, 'Concentration (%)'),
+                  h('th', { scope: 'col' }, 'Pure Solute (L)')
+                )),
+                h('tbody', null,
+                  h('tr', null, h('td', null, 'Mix A'), h('td', null, mx.v1), h('td', null, mx.c1 + '%'), h('td', null, formatNumber(mx.solute1, 3))),
+                  h('tr', null, h('td', null, 'Mix B'), h('td', null, mx.v2), h('td', null, mx.c2 + '%'), h('td', null, formatNumber(mx.solute2, 3))),
+                  h('tr', null, h('td', null, 'Exact Weighted'), h('td', null, mx.totalVol), h('td', null, formatNumber(mx.weightedPct, 2) + '%'), h('td', null, formatNumber(mx.totalSolute, 3))),
+                  h('tr', null, h('td', null, 'Naive Unweighted Avg'), h('td', null, '\u2014'), h('td', null, formatNumber(mx.unweightedPct, 2) + '%'), h('td', null, 'Error ' + formatNumber(Math.abs(mx.errorPctPts), 2) + ' pts'))
+                )
+              )
+            )
+          ),
+          h('fieldset', {
+            className: 'rounded-xl p-4 space-y-3',
+            'data-ratio-w43-mix-forecast': 'true',
+            style: { background: soft, border: '1px solid ' + accent, minWidth: 0 }
+          },
+            h('legend', { className: 'px-1 text-sm font-black' }, tr('stem.ratios.w43_mix_fc_legend', 'Forecast before revealing: Mixing 3 L of 10% juice with 1 L of 50% juice')),
+            h('p', { className: 'text-sm' }, tr('stem.ratios.w43_mix_fc_q', 'You pour 3 L of 10% orange juice and 1 L of 50% orange juice into one pitcher. What is the final juice concentration?')),
+            h('div', { className: 'space-y-2' }, [
+              { id: 'avg30', label: tr('stem.ratios.w43_mix_opt_30', '30% — the midpoint halfway between 10% and 50%') },
+              { id: 'weighted20', label: tr('stem.ratios.w43_mix_opt_20', '20% — weighted by volume: (3\u00D710% + 1\u00D750%) \u00F7 4 L = 20%') },
+              { id: 'sum60', label: tr('stem.ratios.w43_mix_opt_60', '60% — add 10% and 50% together') }
+            ].map(function(opt) {
+              return h('label', { key: opt.id, className: 'flex items-center gap-2 rounded-lg p-2 text-sm cursor-pointer', style: { background: panel, border: '1px solid ' + border } },
+                h('input', {
+                  type: 'radio',
+                  name: 'ratio-w43-mix-forecast',
+                  value: opt.id,
+                  checked: forecastPick === opt.id,
+                  onChange: function() { update({ w43MixForecastPick: opt.id }); },
+                  style: { accentColor: accent }
+                }),
+                h('span', null, opt.label)
+              );
+            })),
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('button', {
+                type: 'button',
+                disabled: !forecastPick,
+                'data-ratio-w43-mix-reveal-btn': 'true',
+                onClick: revealMixForecast,
+                className: 'rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-60',
+                style: { background: accentStrong, color: accentText, border: isContrast ? '2px solid #ffffff' : 'none', minHeight: 44 }
+              }, tr('stem.ratios.w43_mix_reveal_btn', 'Reveal Mixture Evidence')),
+              h('span', { className: 'text-xs font-semibold', style: { color: muted } }, xpLocked
+                ? tr('stem.ratios.w43_xp_locked_note', 'First-reveal XP check recorded for this profile.')
+                : tr('stem.ratios.w43_xp_avail_note', 'Accurate first forecast awards +15 XP (locked on first reveal).'))
+            ),
+            forecastRevealed && h('div', {
+              role: 'status',
+              'aria-live': 'polite',
+              'data-ratio-w43-mix-whynot': 'true',
+              className: 'rounded-lg p-3 space-y-1 text-sm',
+              style: { background: panel, border: '1px solid ' + (forecastPick === 'weighted20' ? success : dangerInk) }
+            },
+              h('p', { className: 'font-bold', style: { color: forecastPick === 'weighted20' ? success : dangerInk } },
+                forecastPick === 'weighted20'
+                  ? (forecastAwarded ? tr('stem.ratios.w43_mix_win_xp', 'Accurate forecast! +15 XP awarded.') : tr('stem.ratios.w43_mix_win', 'Accurate forecast!'))
+                  : tr('stem.ratios.w43_mix_miss', 'Evidence check: exact concentration is 20%, not 30% (0 XP on wrong first reveal).')),
+              h('p', null, tr('stem.ratios.w43_mix_whynot', 'Why not 30%? Mixing 3 L of 10% juice with 1 L of 50% juice yields 0.3 L + 0.5 L = 0.8 L of pure juice in 4 L total = 20%, NOT 30%. The unweighted average (c\u2081 + c\u2082)/2 only works when volumes are equal (v\u2081 = v\u2082); here the 3 L batch carries three times the weight of the 1 L batch.'))
+            )
+          )
+        );
+      }
+
+      function collectLiveInputs() {
+        var list = [
+          { channel: 'challenge_answer', text: displayedChallengeAnswer },
+          { channel: 'prop_x', text: typeof d.propX === 'string' ? d.propX : '' },
+          { channel: 'prop_y', text: typeof d.propY === 'string' ? d.propY : '' },
+          { channel: 'offline_coach', text: typeof d.w43CoachInput === 'string' ? d.w43CoachInput : '' }
+        ];
+        var expPreds = plainObject(d.explorePredictions);
+        var expKeys = Object.keys(expPreds);
+        for (var ei = 0; ei < expKeys.length; ei++) {
+          var ek = expKeys[ei];
+          if (!_isSafeKey(ek)) continue;
+          var eObj = plainObject(expPreds[ek]);
+          if (typeof eObj.value === 'string' && eObj.value) {
+            list.push({ channel: 'explore_predict_' + ek, text: eObj.value });
+          }
+        }
+        var mb = plainObject(plainObject(d.modelBuild)[challenge.id]);
+        if (Array.isArray(mb.rows)) {
+          for (var ri = 0; ri < mb.rows.length; ri++) {
+            var rowItem = Array.isArray(mb.rows[ri]) ? mb.rows[ri] : [];
+            if (typeof rowItem[0] === 'string' && rowItem[0]) list.push({ channel: 'model_cell_' + ri + '_0', text: rowItem[0] });
+            if (typeof rowItem[1] === 'string' && rowItem[1]) list.push({ channel: 'model_cell_' + ri + '_1', text: rowItem[1] });
+          }
+        }
+        if (typeof mb.find === 'string' && mb.find) list.push({ channel: 'model_find', text: mb.find });
+        var msAll = plainObject(d.missions);
+        var msKeys = Object.keys(msAll);
+        for (var mi = 0; mi < msKeys.length; mi++) {
+          var mk = msKeys[mi];
+          if (!_isSafeKey(mk)) continue;
+          var mAns = plainObject(plainObject(msAll[mk]).ans);
+          var aKeys = Object.keys(mAns);
+          for (var ai = 0; ai < aKeys.length; ai++) {
+            var ak = aKeys[ai];
+            if (!_isSafeKey(ak)) continue;
+            if (typeof mAns[ak] === 'string' && mAns[ak]) list.push({ channel: 'mission_' + mk + '_' + ak, text: mAns[ak] });
+          }
+        }
+        return list;
+      }
+      var liveCrisisInputs = collectLiveInputs();
 
       // Practice | Missions: one tab stop, arrow keys move between the two.
       var VIEW_IDS = ['practice', 'missions'];
@@ -5621,6 +7049,18 @@
           )
         ),
 
+        h(ratiosLifecycleGuardComponent(React), {
+          activeProfileId: activeProfileId,
+          liveInputs: liveCrisisInputs,
+          blurScreen: d._w43BlurScreen || null,
+          isDark: isDark,
+          isContrast: isContrast,
+          onSafetyFlag: onSafetyFlagFn,
+          stopTTS: stopTTSFn,
+          onResetProfile: resetProfileDrafts,
+          onClearBlurScreen: clearBlurScreen
+        }),
+
         renderLearningPath(),
 
         renderViewTabs(),
@@ -5716,8 +7156,11 @@
                         if (!isPractice) cursors[mode] = challenge.id;
                         return { challengeCursorByMode: cursors, challengeId: isPractice ? current.challengeId : challenge.id,
                           challengeIndex: isPractice ? current.challengeIndex : challengeIndex, challengeAnswer: nextAnswer,
-                          challengeAnswerId: challenge.id, challengeFeedback: null };
+                          challengeAnswerId: challenge.id, challengeFeedback: null, _w43Profile: activeProfileId, _w43BlurScreen: null };
                       });
+                    },
+                    onBlur: function(event) {
+                      if (!challengeSolved) recordBlurScreen('challenge_answer', event.target.value);
                     },
                     readOnly: challengeSolved,
                     'aria-readonly': challengeSolved,
@@ -5743,7 +7186,9 @@
             unitLink && unitLinkButton(unitLink, challenge.id),
             linkExpr && h('button', { type: 'button', 'data-ratio-graph-link': linkExpr, onClick: function() { openTool('graphCalc', t('stem.ratios.graphing_calculator', 'Graphing Calculator'), linkExpr); }, className: 'rounded-lg px-3 py-2 text-sm font-bold', style: buttonStyle }, fill(t('stem.ratios.graph_this_line', 'Graph y = {expr} in the Graphing Calculator'), { expr: linkExpr.replace('*', '') })),
             renderWorkedExample()
-          )
+          ),
+          mode === 'numberLine' && renderMultiplicativeVsAdditiveLab(),
+          mode === 'numberLine' && renderOfflineCoach('numberLine')
         ),
 
         labView === 'missions' && renderMissions()),

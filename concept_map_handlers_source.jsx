@@ -866,7 +866,7 @@ const handleBatchGenerateForRoster = async (resourceTypes = ['simplified'], deps
 let _lessonPlanReqEpoch = 0;
 
 const handleGenerateLessonPlan = async (switchView = true, deps) => {
-  const { inputText, gradeLevel, isIndependentMode, isParentMode, currentUiLanguage, leveledTextLanguage, lessonCustomAdditions, history, alloBotRef, setIsProcessing, setGenerationStep, setGeneratedContent, setActiveView, setHistory, setError, addToast, t, callGemini, cleanJson, safeJsonParse, warnLog, getLessonContext, getAssetManifest, buildStudyGuidePrompt, buildParentGuidePrompt, buildLessonPlanPrompt, flyToElement } = deps;
+  const { inputText, gradeLevel, dokLevel, targetStandards, standardsInput, standardsPromptString, selectedReadingSourceId, activeUnitId, isIndependentMode, isParentMode, currentUiLanguage, leveledTextLanguage, lessonCustomAdditions, history, alloBotRef, setIsProcessing, setGenerationStep, setGeneratedContent, setActiveView, setHistory, setError, addToast, t, callGemini, cleanJson, safeJsonParse, warnLog, getLessonContext, getAssetManifest, buildStudyGuidePrompt, buildParentGuidePrompt, buildLessonPlanPrompt, flyToElement } = deps;
   try { if (window._DEBUG_CMAP_HANDLERS) console.log("[CmapHandlers] handleGenerateLessonPlan fired"); } catch(_) {}
         if (!inputText || !String(inputText).trim()) return;
         if (!_cmapAiUsable('text', callGemini)) {
@@ -889,7 +889,24 @@ const handleGenerateLessonPlan = async (switchView = true, deps) => {
         if (typeof addToast === 'function') addToast(typeof t === 'function' ? t(startToastKey) : '', "info");
         try {
             const contextTrace = [], inventoryTrace = [];
-            const context = getLessonContext(history, { trace: segment => contextTrace.push(segment) });
+            const _lpStandardsList = Array.isArray(targetStandards) && targetStandards.length
+                ? targetStandards
+                : (String(standardsPromptString || standardsInput || '').trim()
+                    ? String(standardsPromptString || standardsInput).split(/[;\n]+/).map(s => s.trim()).filter(Boolean)
+                    : []);
+            const _lpStandardsPrompt = String(standardsPromptString || '').trim()
+                || _lpStandardsList.map(st => typeof st === 'string' ? st : (st && (st.code ? (st.code + (st.text || st.description ? ': ' + (st.text || st.description) : '')) : (st.text || st.description || '')))).filter(Boolean).join('; ');
+            const context = getLessonContext(history, {
+                trace: segment => contextTrace.push(segment),
+                ...(selectedReadingSourceId ? { selectedReadingSourceId } : {}),
+                inputText,
+                ...(activeUnitId ? { unitId: activeUnitId } : {}),
+                ...(_lpStandardsList.length ? { targetStandards: _lpStandardsList } : {})
+            });
+            const _pendingUnitPathNode = window.AlloModules?.UtilsPure?.consumePendingUnitPathNode?.() || null;
+            const _unitPathBlock = _pendingUnitPathNode
+                ? `\n--- UNIT PATH CONTEXT ---\nThis lesson is node ${_pendingUnitPathNode.index || '?'} of ${_pendingUnitPathNode.count || '?'} on the unit path "${String(_pendingUnitPathNode.title || 'unit').replace(/\s+/g, ' ').slice(0, 200)}". Node: "${String(_pendingUnitPathNode.label || '').replace(/\s+/g, ' ').slice(0, 300)}". Keep the through-line: build on the prior lesson and set up the next node; do not restart the unit.\n---------------------------\n`
+                : '';
             const assetManifest = getAssetManifest(history, { trace: item => inventoryTrace.push(item) });
             let prompt;
             // 2026-08-16 (L4): these three passed currentUiLanguage — the app
@@ -907,12 +924,13 @@ const handleGenerateLessonPlan = async (switchView = true, deps) => {
             const planLanguage = (window.AlloModules?.UtilsPure?.resolvePlanOutputLanguage)
                 ? window.AlloModules.UtilsPure.resolvePlanOutputLanguage(leveledTextLanguage, currentUiLanguage)
                 : (leveledTextLanguage && leveledTextLanguage !== 'All Selected Languages' ? leveledTextLanguage : (currentUiLanguage || 'English'));
+            const _planPromptOverrides = { gradeLevel: gradeLevel || '', dokLevel: dokLevel || '', standardsPromptString: _lpStandardsPrompt || '' };
             if (isIndependentMode) {
-                prompt = buildStudyGuidePrompt(context, planLanguage, lessonCustomAdditions);
+                prompt = buildStudyGuidePrompt(context, planLanguage, lessonCustomAdditions, _planPromptOverrides);
             } else if (isParentMode) {
-                prompt = buildParentGuidePrompt(context, planLanguage, lessonCustomAdditions);
+                prompt = buildParentGuidePrompt(context, planLanguage, lessonCustomAdditions, _planPromptOverrides);
             } else {
-                prompt = buildLessonPlanPrompt(context, assetManifest, planLanguage, lessonCustomAdditions);
+                prompt = buildLessonPlanPrompt(context + _unitPathBlock, assetManifest, planLanguage, lessonCustomAdditions, _planPromptOverrides);
             }
             const captureInputs = window.AlloModules?.UtilsPure?.capturePlanningInputs;
             const generationInputs = typeof captureInputs === "function" ? captureInputs({
@@ -936,6 +954,17 @@ const handleGenerateLessonPlan = async (switchView = true, deps) => {
                 if (typeof warnLog === 'function') warnLog("Lesson Plan Parse Error:", parseErr);
                 throw new Error("Failed to parse Lesson Plan JSON. The AI response was not valid.");
             }
+            if (!content.objectives || !Array.isArray(content.objectives)) content.objectives = [];
+            {
+                const _utils = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UtilsPure) || {};
+                const _latestQuiz = (Array.isArray(history) ? history : []).slice().reverse()
+                    .find(h => h && h.type === 'quiz' && h.data && Array.isArray(h.data.questions) && h.data.questions.length > 0);
+                const _concepts = _latestQuiz && typeof _utils.getQuizConceptLabels === 'function' ? _utils.getQuizConceptLabels(_latestQuiz) : [];
+                content.successCriteria = typeof _utils.normalizeSuccessCriteria === 'function'
+                    ? _utils.normalizeSuccessCriteria(content.successCriteria, { concepts: _concepts, objectives: content.objectives })
+                    : (Array.isArray(content.successCriteria) ? content.successCriteria : []);
+                if (_latestQuiz) content.successCriteriaQuizId = _latestQuiz.id;
+            }
             if (!content.extensions) content.extensions = [];
             if (!Array.isArray(content.extensions)) {
                 if (content.extensions) {
@@ -944,11 +973,7 @@ const handleGenerateLessonPlan = async (switchView = true, deps) => {
                     content.extensions = [];
                 }
             }
-            // Consume the Unit Path stamp on this route too. Shared with the
-            // dispatcher via UtilsPure so both buttons apply the same freshness
-            // rule and the same record shape.
-            const _unitPathStamp = window.AlloModules?.UtilsPure?.consumePendingUnitPathNode?.() || null;
-            if (_unitPathStamp) content.unitPath = _unitPathStamp;
+            if (_pendingUnitPathNode) content.unitPath = _pendingUnitPathNode;
             const guideTitle = isIndependentMode
                 ? tr(t, 'common.study_guide', 'Study Guide')
                 : (isParentMode

@@ -54,6 +54,51 @@
       "about": { "@id": "https://apomera.github.io/AlloFlow/#software" }
     }
     </script>
+    <style>
+        /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.paper-download-bar, .paper-toc, .paper, .paper-callout, .paper-warning, .paper-flow li) {
+            background: var(--site-surface) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .paper-download-bar button.no-print {
+            background: var(--site-btn-sec-bg) !important;
+            color: var(--site-btn-sec-fg) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.paper h1, .paper h2, .paper h3, .paper h4, .paper strong, .paper th, .paper-download-bar strong) {
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.paper p, .paper li, .paper td, .paper-subtitle, .paper-meta, .paper-download-bar p, .source-list li) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.paper a, .paper-toc a, .paper-download-bar a, .promo-kicker) {
+            color: var(--site-link) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.paper code, .paper pre, .paper thead th, .paper tbody th) {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.paper-header, .paper table, .paper td, .paper th) {
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.paper-download-bar, .paper-toc, .paper, .paper-callout, .paper-warning, .paper-download-bar button.no-print) {
+            border-width: 2px !important;
+            transition: none !important;
+        }
+        @media (prefers-contrast: more) {
+            .paper-toc, .paper-callout, .paper-warning, .paper-download-bar button.no-print { border-width: 2px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .paper-toc a, .paper-download-bar button.no-print { transition: none !important; }
+        }
+        @media (forced-colors: active) {
+            .paper-download-bar, .paper-toc, .paper-callout, .paper-warning, .paper-download-bar button.no-print { border-color: CanvasText; }
+            .paper-toc a:focus-visible, .paper a:focus-visible, button:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
+    </style>
 </head>
 
 <body class="promo-page">

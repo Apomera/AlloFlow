@@ -415,21 +415,32 @@
   // ---------------------------------------------------------------------------
   // Low-level OOXML WordprocessingML XML Builders (strict element order)
   // ---------------------------------------------------------------------------
+  function complexScriptFont(fontFamily) {
+    var f = String(fontFamily || 'Arial').trim();
+    var low = f.toLowerCase();
+    if (low === 'lexend' || low === 'atkinson hyperlegible' || low === 'opendyslexic' || low === 'andika') {
+      return 'Arial';
+    }
+    return f || 'Arial';
+  }
+
   function rXml(text, opt) {
     var o = opt || {};
     var pr = '';
-    if (o.font || o.bold || o.italic || o.color || o.sz || o.underline || o.rtl) {
+    if (o.font || o.bold || o.italic || o.color || o.sz || o.underline || o.rtl !== undefined) {
       pr += '<w:rPr>';
       if (o.font) {
         var fn = xmlEsc(o.font);
-        pr += '<w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + fn + '"/>';
+        var csFn = xmlEsc(complexScriptFont(o.font));
+        pr += '<w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + csFn + '"/>';
       }
       if (o.bold) pr += '<w:b/><w:bCs/>';
       if (o.italic) pr += '<w:i/><w:iCs/>';
       if (o.color) pr += '<w:color w:val="' + xmlEsc(o.color) + '"/>';
       if (o.sz) pr += '<w:sz w:val="' + Math.round(o.sz) + '"/><w:szCs w:val="' + Math.round(o.sz) + '"/>';
       if (o.underline) pr += '<w:u w:val="single"/>';
-      if (o.rtl) pr += '<w:rtl/>';
+      if (o.rtl === true) pr += '<w:rtl/>';
+      else if (o.rtl === false) pr += '<w:rtl w:val="0"/>';
       pr += '</w:rPr>';
     }
     return '<w:r>' + pr + '<w:t xml:space="preserve">' + xmlEsc(text) + '</w:t></w:r>';
@@ -520,9 +531,9 @@
     var padV = o.padV != null ? o.padV : 70;
     var padH = o.padH != null ? o.padH : 100;
     var pr = '<w:tblPr>'
+      + (o.bidiVisual ? '<w:bidiVisual/>' : '')
       + '<w:tblW w:w="' + Math.round(totalW) + '" w:type="dxa"/>'
       + (o.align ? '<w:jc w:val="' + xmlEsc(o.align) + '"/>' : '')
-      + (o.bidiVisual ? '<w:bidiVisual/>' : '')
       + '<w:tblBorders>'
       + borderTag('top', bSpec.top)
       + borderTag('left', bSpec.left)
@@ -720,6 +731,7 @@
   }
 
   function resolveSelfReflection(model, opts) {
+    if (isCheckModeDocx(model, opts)) return false;
     if (opts && opts.selfReflection !== undefined) return opts.selfReflection === true;
     if (model && model.selfReflection !== undefined) return model.selfReflection === true;
     return false;
@@ -795,17 +807,177 @@
       ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Note done ou yo ak obs\u00e8vasyon ou yo nan tablo a. Apre sa, ekri yon afimasyon kl\u00e8, bay pr\u00e8v yo, epi esplike rezonman ou.' },
       sw: { heading: 'Maelekezo (Kiswahili)', text: 'Rekodi data na uchunguzi wako kwenye jedwali. Kisha andika dai lililo wazi, lihimili kwa ushahidi, na eleza sababu zako.' },
       fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0627\u062f\u0647\u200c\u0647\u0627 \u0648 \u0645\u0634\u0627\u0647\u062f\u0627\u062a \u062e\u0648\u062f \u0631\u0627 \u062f\u0631 \u062c\u062f\u0648\u0644 \u062b\u0628\u062a \u06a9\u0646\u06cc\u062f. \u0633\u067e\u0633 \u0627\u062f\u0639\u0627\u06cc \u0631\u0648\u0634\u0646\u06cc \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f\u060c \u0622\u0646 \u0631\u0627 \u0628\u0627 \u0634\u0648\u0627\u0647\u062f \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u06a9\u0646\u06cc\u062f \u0648 \u0627\u0633\u062a\u062f\u0644\u0627\u0644 \u062e\u0648\u062f \u0631\u0627 \u062a\u0648\u0636\u06cc\u062d \u062f\u0647\u06cc\u062f.' }
+    },
+    playlist: {
+      es: { heading: 'Instrucciones de la unidad (Espa\u00f1ol)', text: 'Completa cada etapa en orden y marca tus casillas al empezar y terminar. Las etapas de Pr\u00e1ctica incluyen ayudas; las etapas de Comprobaci\u00f3n se hacen de forma independiente.' },
+      fr: { heading: 'Consignes de l\u2019unit\u00e9 (Fran\u00e7ais)', text: 'Compl\u00e8te chaque \u00e9tape dans l\u2019ordre et coche tes cases au fur et \u00e0 mesure. Les \u00e9tapes de Pratique offrent des aides ; les \u00e9tapes de V\u00e9rification se font en autonomie.' },
+      zh: { heading: '\u5355\u5143\u5b66\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u987a\u5e8f\u5b8c\u6210\u6bcf\u4e2a\u9636\u6bb5\u5e76\u52fe\u9009\u8fdb\u5ea6\u3002\u7ec3\u4e60\u9636\u6bb5\u63d0\u4f9b\u5b66\u4e60\u652f\u6301\uff1b\u6d4b\u9a8c\u9636\u6bb5\u8bf7\u72ec\u7acb\u5b8c\u6210\u3002' },
+      ar: { headingEn: 'Unit Directions (Arabic)', heading: '\u062a\u0639\u0644\u064a\u0645\u0627\u062a \u0627\u0644\u0648\u062d\u062f\u0629 (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0623\u0643\u0645\u0644 \u0643\u0644 \u0645\u0631\u062d\u0644\u0629 \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0648\u0636\u0639 \u0639\u0644\u0627\u0645\u0629 \u0639\u0644\u0649 \u062a\u0642\u062f\u0645\u0643. \u062a\u062a\u0636\u0645\u0646 \u0645\u0631\u0627\u062d\u0644 \u0627\u0644\u062a\u062f\u0631\u064a\u0628 \u0623\u062f\u0648\u0627\u062a \u062f\u0639\u0645\u060c \u0623\u0645\u0627 \u0645\u0631\u0627\u062d\u0644 \u0627\u0644\u0641\u062d\u0635 \u0641\u062a\u064f\u0646\u062c\u0632 \u0628\u0634\u0643\u0644 \u0645\u0633\u062a\u0642\u0644.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn b\u00e0i h\u1ecdc (Ti\u1ebfng Vi\u1ec7t)', text: 'Ho\u00e0n th\u00e0nh t\u1eebng ch\u1eb7ng theo th\u1ee9 t\u1ef1 v\u00e0 \u0111\u00e1nh d\u1ea5u ti\u1ebfn \u0111\u1ed9. Ch\u1eb7ng Luy\u1ec7n t\u1eadp c\u00f3 g\u1ee3i \u00fd h\u1ed7 tr\u1ee3; ch\u1eb7ng Ki\u1ec3m tra l\u00e0m \u0111\u1ed9c l\u1eadp.' },
+      pt: { heading: 'Instru\u00e7\u00f5es da unidade (Portugu\u00eas)', text: 'Complete cada etapa em ordem e marque seu progresso. As etapas de Pr\u00e1tica oferecem apoios; as etapas de Verifica\u00e7\u00e3o s\u00e3o feitas de forma independente.' },
+      so: { heading: 'Tilmaamaha cutubka (Soomaali)', text: 'Dhammaystir marxalad kasta siday u kala horreeyaan oo calaamadee horumarkaaga. Marxaladaha Tababarka waxay leeyihiin taageero; marxaladaha Hubinta waxaa loo qabtaa si madax-bannaan.' },
+      ht: { heading: 'Enstriksyon inite a (Krey\u00f2l Ayisyen)', text: 'Fini chak etap nan l\u00f2d epi make pwogr\u00e8 ou. Etap Pratik yo gen sip\u00f2; etap Verifikasyon yo f\u00e8t pou kont ou.' },
+      sw: { heading: 'Maelekezo ya somo (Kiswahili)', text: 'Kamilisha kila hatua kwa mpangilio na uweke alama ya maendeleo yako. Hatua za Mazoezi zina msaada; hatua za Ukaguzi zinafanywa kwa kujitegemea.' },
+      fa: { headingEn: 'Unit Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0648\u0627\u062d\u062f \u062f\u0631\u0633\u06cc (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0645\u0631\u062d\u0644\u0647 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f \u0648 \u067e\u06cc\u0634\u0631\u0641\u062a \u062e\u0648\u062f \u0631\u0627 \u0639\u0644\u0627\u0645\u062a \u0628\u0632\u0646\u06cc\u062f. \u0645\u0631\u0627\u062d\u0644 \u062a\u0645\u0631\u06cc\u0646 \u0634\u0627\u0645\u0644 \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u0627\u0633\u062a \u0648 \u0645\u0631\u0627\u062d\u0644 \u0628\u0631\u0631\u0633\u06cc \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0627\u0646\u062c\u0627\u0645 \u0645\u06cc\u200c\u0634\u0648\u062f.' }
+    },
+    word_sounds: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Escucha o lee cada palabra despacio, escribe o marca cada sonido y l\u00e9ela en voz alta.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: '\u00c9coute ou lis chaque mot lentement, \u00e9cris ou entoure chaque son, puis lis le mot \u00e0 voix haute.' },
+      zh: { heading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4ed4\u7ec6\u542c\u6216\u6162\u6162\u62fc\u8bfb\u6bcf\u4e2a\u5355\u8bcd\uff0c\u5199\u51fa\u6216\u5708\u51fa\u6bcf\u4e2a\u97f3\u7d20\uff0c\u7136\u540e\u5927\u58f0\u6717\u8bfb\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0633\u062a\u0645\u0639 \u0623\u0648 \u0627\u0642\u0631\u0623 \u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0628\u0637\u0621\u060c \u0648\u0627\u0643\u062a\u0628 \u0623\u0648 \u062d\u062f\u062f \u0643\u0644 \u0635\u0648\u062a\u060c \u062b\u0645 \u0627\u0642\u0631\u0623 \u0627\u0644\u0643\u0644\u0645\u0629 \u0628\u0635\u0648\u062a \u0645\u0633\u0645\u0648\u0639.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'Nghe ho\u1eb7c \u0111\u1ecdc ch\u1eadm t\u1eebng t\u1eeb, vi\u1ebft ho\u1eb7c khoanh t\u1eebng \u00e2m, r\u1ed3i \u0111\u1ecdc to t\u1eeb \u0111\u00f3.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Ou\u00e7a ou leia cada palavra devagar, escreva ou marque cada som e leia a palavra em voz alta.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si tartiib ah u dhegayso ama u akhri eray kasta, qor ama calaamadee cod kasta, kaddibna cod dheer ku akhri.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Koute oswa li chak mo dousman, ekri oswa make chak son, epi li mo a awotvwa.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Sikiliza au soma kila neno polepole, andika au tia alama kila sauti, kisha soma neno hilo kwa sauti.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0647\u200c\u0622\u0631\u0627\u0645\u06cc \u06af\u0648\u0634 \u062f\u0647\u06cc\u062f \u06cc\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f\u060c \u0647\u0631 \u0635\u062f\u0627 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u06cc\u0627 \u0639\u0644\u0627\u0645\u062a \u0628\u0632\u0646\u06cc\u062f \u0648 \u0633\u067e\u0633 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u0628\u062e\u0648\u0627\u0646\u06cc\u062f.' }
+    },
+    vocab: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa el banco de palabras para relacionar cada palabra con su significado y completa cada oraci\u00f3n con las pistas del contexto.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Utilise la banque de mots pour associer chaque mot \u00e0 sa d\u00e9finition et compl\u00e8te chaque phrase \u00e0 l\u2019aide du contexte.' },
+      zh: { heading: '\u8bcd\u6c47\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4f7f\u7528\u8bcd\u5e93\u5c06\u6bcf\u4e2a\u8bcd\u8bed\u4e0e\u5176\u91ca\u4e49\u914d\u5bf9\uff0c\u5e76\u6839\u636e\u4e0a\u4e0b\u6587\u7ebf\u7d22\u5b8c\u6210\u53e5\u5b50\u586b\u7a7a\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0633\u062a\u062e\u062f\u0645 \u0628\u0646\u0643 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0644\u0631\u0628\u0637 \u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0645\u0639\u0646\u0627\u0647\u0627 \u0648\u0623\u0643\u0645\u0644 \u0643\u0644 \u062c\u0645\u0644\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062f\u0644\u0627\u0644\u0627\u062a \u0627\u0644\u0633\u064a\u0627\u0642.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'D\u00f9ng kho t\u1eeb \u0111\u1ec3 n\u1ed1i m\u1ed7i t\u1eeb v\u1edbi ngh\u0129a \u0111\u00fang v\u00e0 \u0111i\u1ec1n v\u00e0o ch\u1ed7 tr\u1ed1ng theo ng\u1eef c\u1ea3nh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Use o banco de palavras para ligar cada palavra ao seu significado e complete cada frase usando o contexto.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Adeegso kaydka erayada si aad eray kasta ugu xirto macnihiisa, kaddibna dhammaystir weedh kasta adigoo eegaya macnaha guud.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'S\u00e8vi ak bank mo a pou mare chak mo ak sans li epi konplete chak fraz ak endis ki nan kont\u00e8ks la.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Tumia benki ya maneno kuoanisha kila neno na maana yake kisha kamilisha kila sentensi kwa kutumia muktadha.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0628\u0627\u0646\u06a9 \u0648\u0627\u0698\u06af\u0627\u0646 \u0628\u0631\u0627\u06cc \u0648\u0635\u0644 \u06a9\u0631\u062f\u0646 \u0647\u0631 \u0648\u0627\u0698\u0647 \u0628\u0647 \u0645\u0639\u0646\u0627\u06cc \u0622\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u0628\u0627 \u0633\u0631\u0646\u062e\u200c\u0647\u0627\u06cc \u0645\u062a\u0646 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f.' }
+    },
+    vocab_check: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Relaciona cada palabra con su significado y completa cada oraci\u00f3n por tu cuenta.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Associe chaque mot \u00e0 sa d\u00e9finition et compl\u00e8te chaque phrase en autonomie.' },
+      zh: { heading: '\u8bcd\u6c47\u6d4b\u9a8c\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u72ec\u7acb\u5c06\u6bcf\u4e2a\u8bcd\u8bed\u4e0e\u5176\u91ca\u4e49\u914d\u5bf9\uff0c\u5e76\u5b8c\u6210\u6bcf\u9053\u53e5\u5b50\u586b\u7a7a\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0631\u0628\u0637 \u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0645\u0639\u0646\u0627\u0647\u0627 \u0648\u0623\u0643\u0645\u0644 \u0643\u0644 \u062c\u0645\u0644\u0629 \u0628\u0645\u0641\u0631\u062f\u0643.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'T\u1ef1 n\u1ed1i m\u1ed7i t\u1eeb v\u1edbi ngh\u0129a \u0111\u00fang v\u00e0 \u0111i\u1ec1n v\u00e0o ch\u1ed7 tr\u1ed1ng trong m\u1ed7i c\u00e2u.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Ligue cada palavra ao seu significado e complete cada frase por conta pr\u00f3pria.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si madax-bannaan eray kasta ugu xir macnihiisa oo dhammaystir weedh kasta.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Mare chak mo ak sans li epi konplete chak fraz pou kont ou.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Oanisha kila neno na maana yake kisha kamilisha kila sentensi kwa kujitegemea.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0628\u0647 \u0645\u0639\u0646\u0627\u06cc \u0622\u0646 \u0648\u0635\u0644 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f.' }
+    },
+    math: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Resuelve cada problema de matem\u00e1ticas en orden con claridad. Si es una comprobaci\u00f3n con tiempo, trabaja a paso constante hasta que termine el tiempo.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'R\u00e9sous chaque calcul dans l\u2019ordre et \u00e9cris ta r\u00e9ponse clairement. Si l\u2019exercice est chronom\u00e9tr\u00e9, travaille r\u00e9guli\u00e8rement jusqu\u2019\u00e0 la fin du temps.' },
+      zh: { heading: '\u6570\u5b66\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u987a\u5e8f\u6e05\u6670\u5730\u5b8c\u6210\u6bcf\u9053\u6570\u5b66\u9898\u3002\u5982\u679c\u662f\u8ba1\u65f6\u6d4b\u9a8c\uff0c\u8bf7\u4fdd\u6301\u7a33\u5b9a\u8282\u594f\u76f4\u5230\u65f6\u95f4\u7ed3\u675f\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u062d\u0644\u0651 \u0643\u0644 \u0645\u0633\u0623\u0644\u0629 \u062d\u0633\u0627\u0628\u064a\u0629 \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0648\u0627\u0643\u062a\u0628 \u0625\u062c\u0627\u0628\u062a\u0643 \u0628\u0648\u0636\u0648\u062d. \u0625\u0630\u0627 \u0643\u0627\u0646 \u0627\u0644\u0641\u062d\u0635 \u0645\u0648\u0642\u0648\u062a\u064b\u0627\u060c \u0641\u0627\u0639\u0645\u0644 \u0628\u062b\u0628\u0627\u062a \u062d\u062a\u0649 \u064a\u0646\u062a\u0647\u064a \u0627\u0644\u0648\u0642\u062a.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'Gi\u1ea3i t\u1eebng b\u00e0i to\u00e1n theo th\u1ee9 t\u1ef1 v\u00e0 vi\u1ebft r\u00f5 \u0111\u00e1p \u00e1n. N\u1ebfu l\u00e0 b\u00e0i ki\u1ec3m tra t\u00ednh gi\u1edd, l\u00e0m \u0111\u1ec1u tay \u0111\u1ebfn khi h\u1ebft gi\u1edd.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Resolva cada problema de matem\u00e1tica em ordem com clareza. Se for cronometrado, trabalhe em ritmo constante at\u00e9 o tempo acabar.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si nadiif ah u xalli xisaab kasta siday u kala horreeyaan. Haddii wakhti xaddidan jiro, si deggan oo joogto ah u shaqee ilaa wakhtigu dhammaado.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Rezoud chak pwobl\u00e8m matematik nan l\u00f2d epi ekri repons ou kl\u00e8. Si li gen tan limite, travay ak yon ritm regilye jiskaske tan an fini.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Kokotoa kila swali la hesabu kwa mpangilio na uandike jibu kwa uwazi. Kama kuna muda maalum, fanya kwa utulivu hadi muda uishe.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0645\u0633\u0626\u0644\u0647 \u0631\u06cc\u0627\u0636\u06cc \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0648 \u0628\u0627 \u062e\u0637 \u062e\u0648\u0627\u0646\u0627 \u062d\u0644 \u06a9\u0646\u06cc\u062f. \u0627\u06af\u0631 \u0632\u0645\u0627\u0646\u200c\u062f\u0627\u0631 \u0627\u0633\u062a\u060c \u0628\u0627 \u0631\u0648\u0646\u062f \u067e\u06cc\u0648\u0633\u062a\u0647 \u062a\u0627 \u067e\u0627\u06cc\u0627\u0646 \u0632\u0645\u0627\u0646 \u0627\u062f\u0627\u0645\u0647 \u062f\u0647\u06cc\u062f.' }
+    },
+    maze: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto en silencio. En cada grupo entre par\u00e9ntesis, encierra en un c\u00edrculo la palabra que tiene m\u00e1s sentido en la oraci\u00f3n.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Lis le passage en silence. Pour chaque groupe entre parenth\u00e8ses, entoure le mot qui a le plus de sens dans la phrase.' },
+      zh: { heading: '\u9605\u8bfb\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u9ed8\u8bfb\u77ed\u6587\uff0c\u5728\u6bcf\u7ec4\u62ec\u53f7\u4e2d\u5708\u51fa\u6700\u7b26\u5408\u53e5\u610f\u7684\u4e00\u4e2a\u8bcd\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0628\u0647\u062f\u0648\u0621. \u0641\u064a \u0643\u0644 \u0645\u062c\u0645\u0648\u0639\u0629 \u0628\u064a\u0646 \u0642\u0648\u0633\u064a\u0646\u060c \u0636\u0639 \u062f\u0627\u0626\u0631\u0629 \u062d\u0648\u0644 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0623\u0646\u0633\u0628 \u0644\u0645\u0639\u0646\u0649 \u0627\u0644\u062c\u0645\u0644\u0629.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: '\u0110\u1ecdc th\u1ea7m \u0111o\u1ea1n v\u0103n. \u1ede m\u1ed7i nh\u00f3m trong ngo\u1eb7c, khoanh tr\u00f2n m\u1ed9t t\u1eeb ph\u00f9 h\u1ee3p nh\u1ea5t v\u1edbi ngh\u0129a c\u1ee7a c\u00e2u.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Leia o texto em sil\u00eancio. Em cada grupo entre par\u00eanteses, circule a palavra que faz mais sentido na frase.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si aamusan u akhri qoraalka. Koox kasta oo qaansooyinka ku jirta, goobo geli erayga ugu macnaha fiican weedha.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Li t\u00e8ks la an silans. Nan chak gwoup ki nan parant\u00e8z, f\u00e8 yon s\u00e8k alantou mo ki gen plis sans nan fraz la.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Soma kifungu kimya kimya. Katika kila kundi kwenye mabano, zungushia neno moja linaloleta maana bora zaidi kwenye sentensi.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u062f\u0631 \u0633\u06a9\u0648\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f. \u062f\u0631 \u0647\u0631 \u06af\u0631\u0648\u0647 \u062f\u0627\u062e\u0644 \u067e\u0631\u0627\u0646\u062a\u0632\u060c \u062f\u0648\u0631 \u0648\u0627\u0698\u0647\u200c\u0627\u06cc \u06a9\u0647 \u0628\u0647\u062a\u0631\u06cc\u0646 \u0645\u0639\u0646\u0627 \u0631\u0627 \u062f\u0631 \u062c\u0645\u0644\u0647 \u062f\u0627\u0631\u062f \u062e\u0637 \u0628\u06a9\u0634\u06cc\u062f.' }
+    },
+    read_along: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto en voz alta o en silencio, usa las notas de lectura cuando las necesites y responde cada pregunta con oraciones completas.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Lis le texte \u00e0 voix haute ou en silence, utilise les notes de lecture au besoin et r\u00e9ponds aux questions par des phrases compl\u00e8tes.' },
+      zh: { heading: '\u9605\u8bfb\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6717\u8bfb\u6216\u9ed8\u8bfb\u77ed\u6587\uff0c\u6309\u9700\u4f7f\u7528\u9605\u8bfb\u63d0\u793a\uff0c\u5e76\u7528\u5b8c\u6574\u7684\u53e5\u5b50\u56de\u7b54\u95ee\u9898\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0628\u0635\u0648\u062a \u0645\u0633\u0645\u0648\u0639 \u0623\u0648 \u0628\u0647\u062f\u0648\u0621\u060c \u0648\u0627\u0633\u062a\u0639\u0646 \u0628\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0639\u0646\u062f \u0627\u0644\u062d\u0627\u062c\u0629\u060c \u062b\u0645 \u0623\u062c\u0628 \u0639\u0646 \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0628\u062c\u0645\u0644 \u0643\u0627\u0645\u0644\u0629.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: '\u0110\u1ecdc to ho\u1eb7c \u0111\u1ecdc th\u1ea7m \u0111o\u1ea1n v\u0103n, s\u1eed d\u1ee5ng ghi ch\u00fa \u0111\u1ecdc khi c\u1ea7n v\u00e0 tr\u1ea3 l\u1eddi c\u00e1c c\u00e2u h\u1ecfi b\u1eb1ng c\u00e2u ho\u00e0n ch\u1ec9nh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Leia o texto em voz alta ou em sil\u00eancio, use as notas de leitura quando precisar e responda \u00e0s perguntas com frases completas.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Qoraalka kor u akhri ama si aamusan u akhri, adeegso qoraallada caawinta haddii loo baahdo, kaddibna ku jawaab weero dhammaystiran.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Li t\u00e8ks la awotvwa oswa an silans, s\u00e8vi ak n\u00f2t lekti yo l\u00e8 ou bezwen, epi reponn kesyon yo ak fraz konpl\u00e8.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Soma kifungu kwa sauti au kimya kimya, tumia maelezo ya usomaji inapohitajika, kisha jibu maswali kwa sentensi kamili.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u06cc\u0627 \u062f\u0631 \u0633\u06a9\u0648\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f\u060c \u062f\u0631 \u0635\u0648\u0631\u062a \u0646\u06cc\u0627\u0632 \u0627\u0632 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627\u06cc \u062e\u0648\u0627\u0646\u062f\u0646 \u06a9\u0645\u06a9 \u0628\u06af\u06cc\u0631\u06cc\u062f \u0648 \u0628\u0647 \u067e\u0631\u0633\u0634\u200c\u0647\u0627 \u0628\u0627 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc \u06a9\u0627\u0645\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.' }
+    },
+    read_along_check: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto con atenci\u00f3n y responde cada pregunta por tu cuenta con oraciones completas.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Lis le texte attentivement et r\u00e9ponds \u00e0 chaque question en autonomie par des phrases compl\u00e8tes.' },
+      zh: { heading: '\u9605\u8bfb\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u77ed\u6587\uff0c\u72ec\u7acb\u7528\u5b8c\u6574\u7684\u53e5\u5b50\u56de\u7b54\u6bcf\u9053\u95ee\u9898\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0623\u062c\u0628 \u0639\u0646 \u0643\u0644 \u0633\u0624\u0627\u0644 \u0628\u0645\u0641\u0631\u062f\u0643 \u0648\u0628\u062c\u0645\u0644 \u0643\u0627\u0645\u0644\u0629.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: '\u0110\u1ecdc k\u1ef9 \u0111o\u1ea1n v\u0103n v\u00e0 t\u1ef1 tr\u1ea3 l\u1eddi t\u1eebng c\u00e2u h\u1ecfi b\u1eb1ng c\u00e2u ho\u00e0n ch\u1ec9nh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Leia o texto com aten\u00e7\u00e3o e responda a cada pergunta por conta pr\u00f3pria com frases completas.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si taxaddar leh u akhri qoraalka oo si madax-bannaan su\u2019aal kasta ugu jawaab weero dhammaystiran.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Li t\u00e8ks la av\u00e8k atansyon epi reponn chak kesyon pou kont ou ak fraz konpl\u00e8.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Soma kifungu kwa makini kisha jibu kila swali kwa kujitegemea kwa sentensi kamili.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0628\u0647 \u0647\u0631 \u067e\u0631\u0633\u0634 \u0628\u0627 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc \u06a9\u0627\u0645\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.' }
+    },
+    choice: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue las instrucciones de la actividad de abajo, muestra tu razonamiento con claridad y marca cada casilla al terminar.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Suis les consignes de l\u2019activit\u00e9 ci-dessous, montre ton raisonnement clairement et coche chaque case termin\u00e9e.' },
+      zh: { heading: '\u6d3b\u52a8\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u4e0b\u65b9\u6d3b\u52a8\u8bf4\u660e\u5b8c\u6210\u4efb\u52a1\uff0c\u6e05\u6670\u5199\u51fa\u601d\u8def\uff0c\u5b8c\u6210\u4e00\u9879\u52fe\u9009\u4e00\u9879\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u062a\u0651\u0628\u0639 \u062a\u0639\u0644\u064a\u0645\u0627\u062a \u0627\u0644\u0646\u0634\u0627\u0637 \u0623\u062f\u0646\u0627\u0647\u060c \u0648\u0648\u0636\u0651\u062d \u062a\u0641\u0643\u064a\u0631\u0643 \u0628\u062e\u0637 \u0645\u0631\u062a\u0628\u060c \u0648\u0636\u0639 \u0639\u0644\u0627\u0645\u0629 \u0639\u0646\u062f \u0625\u0646\u0647\u0627\u0621 \u0643\u0644 \u0645\u0631\u0628\u0639.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'L\u00e0m theo h\u01b0\u1edbng d\u1eabn ho\u1ea1t \u0111\u1ed9ng b\u00ean d\u01b0\u1edbi, tr\u00ecnh b\u00e0y suy ngh\u0129 r\u00f5 r\u00e0ng v\u00e0 \u0111\u00e1nh d\u1ea5u m\u1ed7i \u00f4 \u0111\u00e3 xong.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Siga as instru\u00e7\u00f5es da atividade abaixo, mostre seu racioc\u00ednio com clareza e marque cada quadro ao concluir.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Raac tilmaamaha hawsha hoose, si nadiif ah u muuji fikirkaaga, oo sax sanduuq kasta marka aad dhammayso.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv enstriksyon aktivite ki anba a, montre jan ou reflechi ak pw\u00f2pte, epi tcheke chak kare l\u00e8 ou fini.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Fuata maelekezo ya shughuli hapa chini, onesha mawazo yako kwa unadhifu, na weka alama kwenye kila kisanduku ukimaliza.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0633\u062a\u0648\u0631\u0627\u0644\u0639\u0645\u0644 \u0641\u0639\u0627\u0644\u06cc\u062a \u0632\u06cc\u0631 \u0631\u0627 \u062f\u0646\u0628\u0627\u0644 \u06a9\u0646\u06cc\u062f\u060c \u0637\u0631\u0632 \u0641\u06a9\u0631 \u062e\u0648\u062f \u0631\u0627 \u0645\u0631\u062a\u0628 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u0648 \u067e\u0633 \u0627\u0632 \u0627\u0646\u062c\u0627\u0645 \u0647\u0631 \u0628\u062e\u0634 \u0622\u0646 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f.' }
+    },
+    symbol_runner: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Avanza fila por fila de izquierda a derecha y nombra o escribe cada s\u00edmbolo con claridad a un ritmo constante.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Avance ligne par ligne de gauche \u00e0 droite et nomme ou \u00e9cris chaque symbole clairement \u00e0 un rythme r\u00e9gulier.' },
+      zh: { heading: '\u7b26\u53f7\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4ece\u5de6\u5230\u53f3\u9010\u884c\u8fdb\u884c\uff0c\u4ee5\u7a33\u5b9a\u8282\u594f\u6e05\u6670\u5730\u8bfb\u51fa\u6216\u5199\u51fa\u6bcf\u4e2a\u7b26\u53f7\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u062a\u062d\u0631\u0651\u0643 \u0639\u0628\u0631 \u0643\u0644 \u0635\u0641 \u0645\u0646 \u0627\u0644\u064a\u0633\u0627\u0631 \u0625\u0644\u0649 \u0627\u0644\u064a\u0645\u064a\u0646 \u0648\u0627\u0646\u0637\u0642 \u0623\u0648 \u0627\u0643\u062a\u0628 \u0643\u0644 \u0631\u0645\u0632 \u0628\u0648\u0636\u0648\u062d \u0648\u0628\u0648\u062a\u064a\u0631\u0629 \u062b\u0627\u0628\u062a\u0629.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: '\u0110i theo t\u1eebng h\u00e0ng t\u1eeb tr\u00e1i sang ph\u1ea3i v\u00e0 \u0111\u1ecdc ho\u1eb7c vi\u1ebft r\u00f5 t\u1eebng k\u00fd hi\u1ec7u v\u1edbi nh\u1ecbp \u0111\u1ed9 \u1ed5n \u0111\u1ecbnh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Siga cada linha da esquerda para a direita e diga ou escreva cada s\u00edmbolo com clareza em ritmo constante.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Safka kasta bidix ilaa midig u raac oo si cad oo joogto ah u sheeg ama u qor calaamad kasta.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak liy soti ag\u00f2ch ale adwat epi nonmen oswa ekri chak senb\u00f2l kl\u00e8 ak yon ritm regilye.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila mstari kutoka kushoto kwenda kulia na taja au andika kila alama kwa uwazi na kwa kasi ya kawaida.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u062f\u0631 \u0647\u0631 \u0631\u062f\u06cc\u0641 \u0627\u0632 \u0686\u067e \u0628\u0647 \u0631\u0627\u0633\u062a \u062d\u0631\u06a9\u062a \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0646\u0645\u0627\u062f \u0631\u0627 \u0628\u0627 \u0631\u0648\u0646\u062f \u062b\u0627\u0628\u062a \u0648 \u0648\u0627\u0636\u062d \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u06cc\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.' }
+    },
+    general: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue cada secci\u00f3n en orden, escribe tus respuestas con claridad y marca cada casilla a medida que termines.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Suis chaque section dans l\u2019ordre, \u00e9cris tes r\u00e9ponses proprement et coche chaque case au fur et \u00e0 mesure.' },
+      zh: { heading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u987a\u5e8f\u5b8c\u6210\u6bcf\u4e2a\u90e8\u5206\uff0c\u5de5\u6574\u5199\u51fa\u7b54\u6848\uff0c\u5e76\u5728\u5b8c\u6210\u540e\u52fe\u9009\u5bf9\u5e94\u65b9\u6846\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u062a\u0651\u0628\u0639 \u0643\u0644 \u0642\u0633\u0645 \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628\u060c \u0648\u0627\u0643\u062a\u0628 \u0625\u062c\u0627\u0628\u0627\u062a\u0643 \u0628\u062e\u0637 \u0645\u0631\u062a\u0628\u060c \u0648\u0636\u0639 \u0639\u0644\u0627\u0645\u0629 \u0641\u064a \u0643\u0644 \u0645\u0631\u0628\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0646\u062a\u0647\u0627\u0621.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'L\u00e0m t\u1eebng ph\u1ea7n theo th\u1ee9 t\u1ef1, vi\u1ebft c\u00e2u tr\u1ea3 l\u1eddi g\u1ecdn g\u00e0ng v\u00e0 \u0111\u00e1nh d\u1ea5u v\u00e0o m\u1ed7i \u00f4 khi ho\u00e0n th\u00e0nh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Siga cada se\u00e7\u00e3o em ordem, escreva suas respostas com capricho e marque cada quadro ao terminar.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Qayb kasta siday u kala horreeyaan u raac, jawaabahaaga si nadiif ah u qor, oo sax sanduuq kasta marka aad dhammayso.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak seksyon nan l\u00f2d, ekri repons ou yo pw\u00f2p, epi tcheke chak kare pandan ou ap fini.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila sehemu kwa mpangilio, andika majibu yako kwa unadhifu, na weka alama kwenye kila kisanduku ukimaliza.' },
+      fa: { headingEn: 'Directions (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0628\u062e\u0634 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0627\u0646\u062c\u0627\u0645 \u062f\u0647\u06cc\u062f\u060c \u067e\u0627\u0633\u062e\u200c\u0647\u0627\u06cc \u062e\u0648\u062f \u0631\u0627 \u062e\u0648\u0627\u0646\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u0648 \u067e\u0633 \u0627\u0632 \u067e\u0627\u06cc\u0627\u0646 \u0647\u0631 \u0642\u0633\u0645\u062a \u0622\u0646 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f.' }
+    },
+    aac: {
+      es: { heading: 'C\u00f3mo usar este tablero (Espa\u00f1ol)', text: 'Se\u00f1ala los s\u00edmbolos en orden para formar frases mientras dices cada palabra en voz alta con calma, sin guiar la mano del estudiante.' },
+      fr: { heading: 'Mode d\u2019emploi du tableau (Fran\u00e7ais)', text: 'Montre les symboles dans l\u2019ordre pour former des phrases en disant chaque mot calmement \u00e0 voix haute, sans guider la main.' },
+      zh: { heading: '\u6c9f\u901a\u677f\u4f7f\u7528\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u6309\u987a\u5e8f\u6307\u5411\u7b26\u53f7\u7ec4\u6210\u77ed\u8bed\uff0c\u5e76\u5e73\u9759\u8bfb\u51fa\u6bcf\u4e2a\u8bcd\uff0c\u65e0\u9700\u624b\u628a\u624b\u7275\u5f15\u3002' },
+      ar: { headingEn: 'Partner Guide (Arabic)', heading: '\u0625\u0631\u0634\u0627\u062f\u0627\u062a \u0627\u0644\u062a\u0648\u0627\u0635\u0644 (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0623\u0634\u0650\u0631 \u0625\u0644\u0649 \u0627\u0644\u0631\u0645\u0648\u0632 \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0644\u062a\u0643\u0648\u064a\u0646 \u0639\u0628\u0627\u0631\u0627\u062a \u0645\u0639 \u0646\u0637\u0642 \u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0647\u062f\u0648\u0621\u060c \u062f\u0648\u0646 \u0627\u0644\u062d\u0627\u062c\u0629 \u0644\u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u064a\u062f.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn s\u1eed d\u1ee5ng b\u1ea3ng (Ti\u1ebfng Vi\u1ec7t)', text: 'Ch\u1ec9 v\u00e0o c\u00e1c bi\u1ec3u t\u01b0\u1ee3ng theo th\u1ee9 t\u1ef1 \u0111\u1ec3 t\u1ea1o c\u1ee5m t\u1eeb v\u00e0 n\u00f3i ch\u1eadm r\u00e3i t\u1eebng t\u1eeb, kh\u00f4ng c\u1ea7n c\u1ea7m tay k\u00e9o.' },
+      pt: { heading: 'Como usar a prancha (Portugu\u00eas)', text: 'Aponte os s\u00edmbolos em ordem para formar frases enquanto diz cada palavra com calma, sem precisar guiar a m\u00e3o.' },
+      so: { heading: 'Tilmaanta looxa hadalka (Soomaali)', text: 'Farta ku fiiq calaamadaha siday u kala horreeyaan si aad weedho u samayso adigoo eray kasta si deggan ugu dhawaaqaya, iyadoo aan gacanta la qaban.' },
+      ht: { heading: 'Kijan pou s\u00e8vi ak tablo a (Krey\u00f2l Ayisyen)', text: 'Montre senb\u00f2l yo nan l\u00f2d pou f\u00f2me fraz pandan ou di chak mo ak kalm, san ou pa bezwen kenbe men el\u00e8v la.' },
+      sw: { heading: 'Mwongozo wa ubao (Kiswahili)', text: 'Onyesha alama kwa mpangilio ili kuunda maneno huku ukitamka kila neno kwa utulivu, bila kulazimisha mkono.' },
+      fa: { headingEn: 'Partner Guide (Farsi / Dari)', heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0631\u062a\u0628\u0627\u0637 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0628\u0631\u0627\u06cc \u0633\u0627\u062e\u062a \u0639\u0628\u0627\u0631\u062a\u060c \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0628\u0647 \u0646\u0645\u0627\u062f\u0647\u0627 \u0627\u0634\u0627\u0631\u0647 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u0628\u06cc\u0627\u0646 \u06a9\u0646\u06cc\u062f\u061b \u0646\u06cc\u0627\u0632\u06cc \u0628\u0647 \u0647\u062f\u0627\u06cc\u062a \u062f\u0633\u062a \u0646\u06cc\u0633\u062a.' }
     }
   };
 
-  function resolveBilingualLang(model, opts) {
-    var raw = (opts && opts.bilingualLang !== undefined)
-      ? opts.bilingualLang
-      : ((model && model.bilingualLang !== undefined)
-        ? model.bilingualLang
-        : ((model && Array.isArray(model.homeLanguages) && model.homeLanguages[0]) || ''));
+  function normalizeBilingualLangCode(raw) {
     var code = String(raw == null ? '' : raw).trim().toLowerCase().split(/[-_]/)[0];
     return (code === 'es' || code === 'fr' || code === 'zh' || code === 'ar' || code === 'vi' || code === 'pt' || code === 'so' || code === 'ht' || code === 'sw' || code === 'fa') ? code : '';
+  }
+
+  function resolveBilingualLang(model, opts) {
+    var optRaw = opts && opts.bilingualLang !== undefined ? String(opts.bilingualLang == null ? '' : opts.bilingualLang).trim().toLowerCase() : '';
+    if (optRaw === 'off' || optRaw === 'none' || optRaw === 'en') return '';
+    var optCode = normalizeBilingualLangCode(optRaw);
+    if (optCode) return optCode;
+    var modRaw = model && model.bilingualLang !== undefined ? String(model.bilingualLang == null ? '' : model.bilingualLang).trim().toLowerCase() : '';
+    if (modRaw === 'off' || modRaw === 'none' || modRaw === 'en') return '';
+    var modCode = normalizeBilingualLangCode(modRaw);
+    if (modCode) return modCode;
+    var lists = [];
+    if (opts && Array.isArray(opts.homeLanguages)) lists.push(opts.homeLanguages);
+    if (model && Array.isArray(model.homeLanguages)) lists.push(model.homeLanguages);
+    for (var i = 0; i < lists.length; i++) {
+      for (var j = 0; j < lists[i].length; j++) {
+        var c = normalizeBilingualLangCode(lists[i][j]);
+        if (c) return c;
+      }
+    }
+    return '';
   }
 
   function buildBilingualDirectionsBoxXml(langCode, kind, d, contentW) {
@@ -1030,12 +1202,13 @@
   // ---------------------------------------------------------------------------
   function buildStylesXml(d, fontFamily) {
     var fn = xmlEsc(fontFamily || 'Arial');
+    var csFn = xmlEsc(complexScriptFont(fontFamily || 'Arial'));
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
       + '<w:styles xmlns:w="' + NS_W + '">\n'
       + '  <w:docDefaults>\n'
       + '    <w:rPrDefault>\n'
       + '      <w:rPr>\n'
-      + '        <w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + fn + '"/>\n'
+      + '        <w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + csFn + '"/>\n'
       + '        <w:color w:val="000000"/>\n'
       + '        <w:sz w:val="' + d.bodyHp + '"/>\n'
       + '        <w:szCs w:val="' + d.bodyHp + '"/>\n'
@@ -1051,7 +1224,7 @@
       + '    <w:name w:val="Normal"/>\n'
       + '    <w:qFormat/>\n'
       + '    <w:pPr><w:spacing w:after="' + d.paraAfter + '" w:line="' + d.lineTw + '" w:lineRule="auto"/></w:pPr>\n'
-      + '    <w:rPr><w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + fn + '"/><w:color w:val="000000"/><w:sz w:val="' + d.bodyHp + '"/><w:szCs w:val="' + d.bodyHp + '"/></w:rPr>\n'
+      + '    <w:rPr><w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + csFn + '"/><w:color w:val="000000"/><w:sz w:val="' + d.bodyHp + '"/><w:szCs w:val="' + d.bodyHp + '"/></w:rPr>\n'
       + '  </w:style>\n'
       + '  <w:style w:type="paragraph" w:styleId="Title">\n'
       + '    <w:name w:val="Title"/>\n'
@@ -1179,6 +1352,14 @@
     return typeof uri === 'string' && /^data:image\/svg\+xml/i.test(uri.trim());
   }
 
+  function isNonWordRasterDataUri(uri) {
+    return typeof uri === 'string' && /^data:image\/(?:webp|gif)(?:;[^,]*)?;base64,/i.test(uri.trim());
+  }
+
+  function needsWordRasterization(uri) {
+    return isSvgDataUri(uri) || isNonWordRasterDataUri(uri);
+  }
+
   function drawingRunXml(drawingXml) {
     return drawingXml ? ('<w:r>' + drawingXml + '</w:r>') : '';
   }
@@ -1274,7 +1455,7 @@
   }
 
   function rasterizeSvgDataUri(svgUri, w, d, opts) {
-    if (!isSvgDataUri(svgUri)) return Promise.resolve(svgUri);
+    if (!needsWordRasterization(svgUri)) return Promise.resolve(svgUri);
     if (!w || !d || typeof w.Image !== 'function' || typeof d.createElement !== 'function') {
       return Promise.resolve(svgUri);
     }
@@ -1354,11 +1535,11 @@
     var cache = Object.create(null);
     var jobs = [];
     var wordUriMap = Object.create(null);
-    var URI_KEYS = ['uri', 'imgUri', 'pictureUri', 'picture'];
+    var URI_KEYS = ['uri', 'imgUri', 'pictureUri', 'picture', 'imageUri', 'iconUri', 'icon'];
 
     function queueRaster(svgUri, onDone, rOpts) {
       var trimmed = String(svgUri || '').trim();
-      if (!isSvgDataUri(trimmed)) return;
+      if (!needsWordRasterization(trimmed)) return;
       var dimTag = rOpts && (rOpts.maxW || rOpts.maxH) ? ('|' + (rOpts.maxW || 0) + 'x' + (rOpts.maxH || 0)) : '';
       var cacheKey = trimmed + dimTag;
       if (!cache[cacheKey]) {
@@ -1369,12 +1550,13 @@
       }));
     }
 
-    function cloneAndQueueObj(item, wordHint) {
+    function cloneAndQueueObj(item, wordHint, depth) {
       if (!item || typeof item !== 'object') return item;
+      var curDepth = Number(depth) || 0;
       var cloned = Object.assign({}, item);
       var wKey = wordHint ? String(wordHint).toLowerCase() : (cloned.word ? String(cloned.word).toLowerCase() : '');
       URI_KEYS.forEach(function (k) {
-        if (typeof cloned[k] === 'string' && isSvgDataUri(cloned[k])) {
+        if (typeof cloned[k] === 'string' && needsWordRasterization(cloned[k])) {
           queueRaster(cloned[k], function (pngUri) {
             cloned[k] = pngUri;
             if (wKey) wordUriMap[wKey] = pngUri;
@@ -1383,12 +1565,12 @@
           wordUriMap[wKey] = cloned[k];
         }
       });
-      if (typeof cloned.aidUri === 'string' && isSvgDataUri(cloned.aidUri)) {
+      if (typeof cloned.aidUri === 'string' && needsWordRasterization(cloned.aidUri)) {
         queueRaster(cloned.aidUri, function (pngUri) {
           cloned.aidUri = pngUri;
         }, { maxW: 440, maxH: 220 });
       }
-      if (typeof cloned.traceStripUri === 'string' && isSvgDataUri(cloned.traceStripUri)) {
+      if (typeof cloned.traceStripUri === 'string' && needsWordRasterization(cloned.traceStripUri)) {
         queueRaster(cloned.traceStripUri, function (pngUri) {
           cloned.traceStripUri = pngUri;
         }, { maxW: 720, maxH: 200 });
@@ -1397,7 +1579,7 @@
         cloned.parts = cloned.parts.map(function (pt) {
           if (!pt || typeof pt !== 'object') return pt;
           var pClone = Object.assign({}, pt);
-          if (typeof pClone.traceStripUri === 'string' && isSvgDataUri(pClone.traceStripUri)) {
+          if (typeof pClone.traceStripUri === 'string' && needsWordRasterization(pClone.traceStripUri)) {
             queueRaster(pClone.traceStripUri, function (pngUri) {
               pClone.traceStripUri = pngUri;
             }, { maxW: 720, maxH: 200 });
@@ -1410,7 +1592,7 @@
           if (!ch || typeof ch !== 'object') return ch;
           var cClone = Object.assign({}, ch);
           URI_KEYS.forEach(function (k) {
-            if (typeof cClone[k] === 'string' && isSvgDataUri(cClone[k])) {
+            if (typeof cClone[k] === 'string' && needsWordRasterization(cClone[k])) {
               var cWord = String(cClone.text || cClone.word || cClone.label || '').toLowerCase();
               queueRaster(cClone[k], function (pngUri) {
                 cClone[k] = pngUri;
@@ -1426,7 +1608,7 @@
           if (!ch || typeof ch !== 'object') return ch;
           var chClone = Object.assign({}, ch);
           URI_KEYS.forEach(function (k) {
-            if (typeof chClone[k] === 'string' && isSvgDataUri(chClone[k])) {
+            if (typeof chClone[k] === 'string' && needsWordRasterization(chClone[k])) {
               var chWord = String(chClone.text || chClone.word || chClone.label || '').toLowerCase();
               queueRaster(chClone[k], function (pngUri) {
                 chClone[k] = pngUri;
@@ -1435,6 +1617,15 @@
             }
           });
           return chClone;
+        });
+      }
+      if (curDepth < 4) {
+        ['tiles', 'entries', 'cards', 'items', 'options', 'pairs', 'categories'].forEach(function (subKey) {
+          if (Array.isArray(cloned[subKey])) {
+            cloned[subKey] = cloned[subKey].map(function (sub) {
+              return sub && typeof sub === 'object' ? cloneAndQueueObj(sub, sub.word || sub.label || '', curDepth + 1) : sub;
+            });
+          }
         });
       }
       return cloned;
@@ -1470,10 +1661,22 @@
     if (Array.isArray(out.words)) {
       out.words = out.words.map(function (it) { return cloneAndQueueObj(it, it && it.word); });
     }
+    if (Array.isArray(out.entries)) {
+      out.entries = out.entries.map(function (it) { return cloneAndQueueObj(it, it && it.word); });
+    }
+    if (Array.isArray(out.matchWords)) {
+      out.matchWords = out.matchWords.map(function (it) { return cloneAndQueueObj(it, it && it.word); });
+    }
+    if (Array.isArray(out.folders)) {
+      out.folders = out.folders.map(function (f) { return cloneAndQueueObj(f, f && f.name); });
+    }
+    if (Array.isArray(out.categories)) {
+      out.categories = out.categories.map(function (c) { return cloneAndQueueObj(c, c && c.label); });
+    }
     if (out.images && typeof out.images === 'object') {
       if (Array.isArray(out.images)) {
         out.images = out.images.map(function (entry, idx) {
-          if (typeof entry === 'string' && isSvgDataUri(entry)) {
+          if (typeof entry === 'string' && needsWordRasterization(entry)) {
             var slot = entry;
             queueRaster(entry, function (pngUri) { out.images[idx] = pngUri; });
             return slot;
@@ -1484,7 +1687,7 @@
         var imgMap = Object.assign({}, out.images);
         Object.keys(imgMap).forEach(function (key) {
           var val = imgMap[key];
-          if (typeof val === 'string' && isSvgDataUri(val)) {
+          if (typeof val === 'string' && needsWordRasterization(val)) {
             queueRaster(val, function (pngUri) {
               imgMap[key] = pngUri;
               wordUriMap[String(key).toLowerCase()] = pngUri;
@@ -1516,7 +1719,7 @@
                 if (!cleanW || Object.prototype.hasOwnProperty.call(wordUriMap, lowW)) return;
                 var wUri = '';
                 try { wUri = extractImageUri(model.pictureFor(cleanW)); } catch (_) { wUri = ''; }
-                if (wUri && isSvgDataUri(wUri)) {
+                if (wUri && needsWordRasterization(wUri)) {
                   queueRaster(wUri, function (pngUri) { wordUriMap[lowW] = pngUri; });
                 } else if (wUri && isRasterDataUri(wUri)) {
                   wordUriMap[lowW] = wUri;
@@ -1797,10 +2000,11 @@
     var title = String(o.title || m.title || 'Word Sounds Activity Worksheet').trim() || 'Word Sounds Activity Worksheet';
     var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var headerFields = o.headerFields || m.headerFields || {};
+    var isWsCheck = isCheckModeDocx(m, o);
     var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
       : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
-    var hintsOn = o.hintsOn !== undefined ? !!o.hintsOn
-      : (o.hints !== undefined ? !!o.hints : (m.hintsOn !== undefined ? !!m.hintsOn : true));
+    var hintsOn = isWsCheck ? false : (o.hintsOn !== undefined ? !!o.hintsOn
+      : (o.hints !== undefined ? !!o.hints : (m.hintsOn !== undefined ? !!m.hintsOn : true)));
     var showListeningWords = o.showListeningWords !== undefined ? !!o.showListeningWords
       : (o.listeningWords !== undefined ? !!o.listeningWords
         : (m.showListeningWords !== undefined ? !!m.showListeningWords : false));
@@ -1814,7 +2018,7 @@
           : (m.syllablesOn !== undefined ? !!m.syllablesOn
             : (m.showSyllables !== undefined ? !!m.showSyllables
               : (m.syllables !== undefined ? !!m.syllables : undefined)))));
-    var syllablesOn = syllablesExplicit !== undefined ? syllablesExplicit : !!formatWordFn;
+    var syllablesOn = isWsCheck ? false : (syllablesExplicit !== undefined ? syllablesExplicit : !!formatWordFn);
     var syllablesSrc = o.syllablesSrc || o.syllableLookup || o.syllablesTable
       || m.syllablesSrc || m.syllableLookup || m.syllablesTable
       || (root && root.AlloModules && root.AlloModules.SyllableTableEn) || null;
@@ -1868,6 +2072,10 @@
 
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+    var wsBiLang = resolveBilingualLang(m, o);
+    if (wsBiLang) {
+      body.push(buildBilingualDirectionsBoxXml(wsBiLang, 'word_sounds', d, contentW));
+    }
     var wsGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (wsGlossXml) body.push(wsGlossXml);
     var rawWsEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
@@ -2249,7 +2457,7 @@
             rXml(fmtWord(String(it.word || ''), allowSyl), { bold: true, sz: d.wordHp }),
             rXml('      \u2610 Read aloud     \u2610 Read smoothly', { sz: d.smallHp })
           ])), { before: d.itemBefore, after: d.itemAfter, keepLines: true }));
-          if (Array.isArray(it.choices) && it.choices.length) {
+          if (picturesEnabled && Array.isArray(it.choices) && it.choices.length) {
             var decChoiceDraws = [];
             it.choices.forEach(function (c) {
               var cUri = c && typeof c === 'object' ? extractImageUri(c.pictureUri || c.imgUri || c.uri) : '';
@@ -2403,7 +2611,7 @@
   // ---------------------------------------------------------------------------
   // 2. Vocabulary Practice Worksheet (.docx)
   // ---------------------------------------------------------------------------
-  function buildMatchingTableXml(words, defs, d, contentW, isRtl, fmtWord) {
+  function buildMatchingTableXml(words, defs, d, contentW, isRtl, fmtWord, glossLookup) {
     var leftW = Math.round(contentW * 0.42);
     var rightW = contentW - leftW;
     var maxRows = Math.max(words.length, defs.length);
@@ -2411,15 +2619,27 @@
     for (var i = 0; i < maxRows; i++) {
       var wItem = words[i];
       var dItem = defs[i];
-      var wText = wItem ? String(wItem.word || '') : '';
+      var rawW = wItem ? String(wItem.word || '') : '';
+      var wText = rawW;
       if (wText && typeof fmtWord === 'function') wText = fmtWord(wText);
-      var leftP = wItem
-        ? pXml([
+      var leftParas;
+      if (wItem) {
+        var mPairs = glossaryTermPairs(glossLookup, rawW);
+        leftParas = [
+          pXml([
             rXml(String(wItem.num != null ? wItem.num : (i + 1)) + '.  ', { bold: true, sz: d.bodyHp, rtl: isRtl }),
             rXml('_____  ', { sz: d.bodyHp }),
             rXml(wText, { bold: true, sz: d.bodyHp + 2, rtl: isRtl })
-          ], { before: 40, after: 50, bidi: isRtl, align: isRtl ? 'right' : 'left' })
-        : pXml('', { before: 0, after: 0 });
+          ], { before: 40, after: mPairs.length ? 12 : 50, bidi: isRtl, align: isRtl ? 'right' : 'left' })
+        ];
+        if (mPairs.length) {
+          var mSubRuns = glossaryRunsFromPairs(mPairs, d.smallHp);
+          var mHasRtl = mPairs.some(function (p) { return p.rtl; });
+          leftParas.push(pXml(mSubRuns, { before: 0, after: 40, indentLeft: 320, bidi: mHasRtl }));
+        }
+      } else {
+        leftParas = pXml('', { before: 0, after: 0 });
+      }
       var rightP = dItem
         ? pXml([
             rXml(String(dItem.letter || letterLabel(i)) + '.  ', { bold: true, sz: d.bodyHp, rtl: isRtl }),
@@ -2427,7 +2647,7 @@
           ], { before: 40, after: 50, bidi: isRtl, align: isRtl ? 'right' : 'left' })
         : pXml('', { before: 0, after: 0 });
       rows.push(rowXml([
-        cellXml(leftP, leftW, { padV: d.cellPadV, padH: d.cellPadH }),
+        cellXml(leftParas, leftW, { padV: d.cellPadV, padH: d.cellPadH }),
         cellXml(rightP, rightW, { padV: d.cellPadV, padH: d.cellPadH })
       ], { cantSplit: true }));
     }
@@ -2456,8 +2676,9 @@
     var title = String(o.title || m.title || 'Vocabulary Practice Worksheet').trim() || 'Vocabulary Practice Worksheet';
     var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var headerFields = o.headerFields || m.headerFields || {};
-    var wordBankOn = o.wordBankOn !== undefined ? !!o.wordBankOn
-      : (m.wordBankOn !== undefined ? !!m.wordBankOn : true);
+    var isVocCheck = isCheckModeDocx(m, o);
+    var wordBankOn = isVocCheck ? false : (o.wordBankOn !== undefined ? !!o.wordBankOn
+      : (m.wordBankOn !== undefined ? !!m.wordBankOn : true));
     var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
       : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
     var formatWordFn = typeof o.formatWord === 'function' ? o.formatWord
@@ -2468,7 +2689,7 @@
           : (m.syllablesOn !== undefined ? !!m.syllablesOn
             : (m.showSyllables !== undefined ? !!m.showSyllables
               : (m.syllables !== undefined ? !!m.syllables : undefined)))));
-    var syllablesOn = syllablesExplicit !== undefined ? syllablesExplicit : !!formatWordFn;
+    var syllablesOn = isVocCheck ? false : (syllablesExplicit !== undefined ? syllablesExplicit : !!formatWordFn);
     var syllablesSrc = o.syllablesSrc || o.syllableLookup || o.syllablesTable
       || m.syllablesSrc || m.syllableLookup || m.syllablesTable
       || (root && root.AlloModules && root.AlloModules.SyllableTableEn) || null;
@@ -2488,6 +2709,10 @@
 
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+    var vocBiLang = resolveBilingualLang(m, o);
+    if (vocBiLang) {
+      body.push(buildBilingualDirectionsBoxXml(vocBiLang, isVocCheck ? 'vocab_check' : 'vocab', d, contentW));
+    }
 
     // Word Bank shaded box
     if (wordBankOn && wordBank.length && !isPartHidden(hiddenParts, ['wordBank', 'word_bank', 'bank'])) {
@@ -2506,6 +2731,7 @@
     var vocGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (vocGlossXml) body.push(vocGlossXml);
     var isVocProbe = isCheckModeDocx(m, o);
+    var vocGlossLookup = buildTermGlossaryLookup(m, o, 2);
     var rawVocEx = !isVocProbe && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
     var vocExamples = rawVocEx.map(function (ex) {
       if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };
@@ -2537,7 +2763,7 @@
         var p1Head = overrideHeading(sectionOverrides, ['matching', 'part1'], 'Part 1 \u2014 Match the Word to Its Meaning');
         var p1Dir = overrideDirections(sectionOverrides, ['matching', 'part1'], 'Write the letter of the matching meaning on the line next to each word.');
         body.push(sectionHeadXml(p1Head, p1Dir, d, false));
-        body.push(buildMatchingTableXml(matchWords, matchDefs, d, contentW, false, fmtVocab));
+        body.push(buildMatchingTableXml(matchWords, matchDefs, d, contentW, false, fmtVocab, vocGlossLookup));
         keySections.push({
           heading: p1Head,
           lines: matchWords.map(function (it) {
@@ -2576,12 +2802,18 @@
       clozeItems.forEach(function (item, idx) {
         var n = item.num != null ? item.num : (idx + 1);
         var isCloze = item.hasCloze !== false && (item.before != null || item.after != null);
+        var hasSentenceCloze = !isCloze && item.hasCloze !== false && typeof item.sentence === 'string' && item.sentence.trim().length > 0;
         if (isCloze) {
           body.push(pXml([
             rXml(n + '.  ', { bold: true, sz: d.bodyHp }),
             rXml(String(item.before || ''), { sz: d.bodyHp }),
             rXml('__________________', { sz: d.bodyHp }),
             rXml(String(item.after || ''), { sz: d.bodyHp })
+          ], { before: d.itemBefore, after: d.itemAfter, indentLeft: 320, hanging: 320, keepLines: true }));
+        } else if (hasSentenceCloze) {
+          body.push(pXml([
+            rXml(n + '.  ', { bold: true, sz: d.bodyHp }),
+            rXml(String(item.sentence).trim(), { sz: d.bodyHp })
           ], { before: d.itemBefore, after: d.itemAfter, indentLeft: 320, hanging: 320, keepLines: true }));
         } else {
           var promptText = String(item.prompt || ('Write your own sentence using the word "' + String(item.word || '') + '":'));
@@ -2597,10 +2829,16 @@
         heading: p2Head,
         lines: clozeItems.map(function (item) {
           var isCloze = item.hasCloze !== false && (item.before != null || item.after != null);
+          var hasSentenceCloze = !isCloze && item.hasCloze !== false && typeof item.sentence === 'string' && item.sentence.trim().length > 0;
           if (isCloze) {
             var ans = String(item.answer || item.word || '');
             var comp = String(item.completed || (String(item.before || '') + ans + String(item.after || '')));
             return ans + ' \u2014 "' + comp + '"';
+          }
+          if (hasSentenceCloze) {
+            var sAns = String(item.answer || item.word || '');
+            var sComp = String(item.completed || String(item.sentence).replace(/_{2,}/, sAns));
+            return sAns + ' \u2014 "' + sComp + '"';
           }
           return String(item.word || '') + ' \u2014 Answers will vary (sentence using "' + String(item.word || '') + '").';
         })
@@ -2723,10 +2961,11 @@
     var headerFields = o.headerFields || m.headerFields || {};
     var lang = String(o.lang || m.lang || 'en').trim() || 'en';
     var isRtl = Boolean(o.isRtl !== undefined ? o.isRtl : (m.isRtl !== undefined ? m.isRtl : isRtlLang(lang)));
+    var isCheckRa = isCheckModeDocx(m, o);
     var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
       : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
-    var showSupports = o.showSupports !== undefined ? !!o.showSupports
-      : (o.supports !== undefined ? !!o.supports : (m.showSupports !== undefined ? !!m.showSupports : true));
+    var showSupports = isCheckRa ? false : (o.showSupports !== undefined ? !!o.showSupports
+      : (o.supports !== undefined ? !!o.supports : (m.showSupports !== undefined ? !!m.showSupports : true)));
     var formatWordFn = typeof o.formatWord === 'function' ? o.formatWord
       : (typeof m.formatWord === 'function' ? m.formatWord : null);
     var showSyllablesExplicit = o.syllablesOn !== undefined ? !!o.syllablesOn
@@ -2761,8 +3000,11 @@
 
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, isRtl));
+    var raBiXml = buildBilingualDirectionsBoxXml(resolveBilingualLang(m, o), isCheckRa ? 'read_along_check' : 'read_along', d, contentW);
+    if (raBiXml) body.push(raBiXml);
     var raGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (raGlossXml) body.push(raGlossXml);
+    var raGlossLookup = buildTermGlossaryLookup(m, o, 2);
     var rawRaEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
       ? (o.workedExamples || m.workedExamples) : [];
     var raExamples = rawRaEx.map(function (ex) {
@@ -2887,7 +3129,7 @@
       var p3Head = overrideHeading(sectionOverrides, ['matching', 'keyWords', 'keywords', 'part3'], 'Part 3 \u2014 Match the Key Words');
       var p3Dir = overrideDirections(sectionOverrides, ['matching', 'keyWords', 'keywords', 'part3'], 'Write the letter of the matching meaning on the line next to each word.');
       body.push(sectionHeadXml(p3Head, p3Dir, d, isRtl));
-      body.push(buildMatchingTableXml(matchWords, matchDefs, d, contentW, isRtl));
+      body.push(buildMatchingTableXml(matchWords, matchDefs, d, contentW, isRtl, null, raGlossLookup));
 
       keySections.push({
         heading: p3Head,
@@ -2923,7 +3165,7 @@
           var qKeySuffix = qKeyBits.length ? (' [' + qKeyBits.join(' \u00b7 ') + ']') : '';
 
           var isMc = (q.kind === 'mc' || q.kind === 'tf') && Array.isArray(q.choices) && q.choices.length > 0;
-          var isOrder = q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 3;
+          var isOrder = q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 2;
           if (isMc) {
             var ansIdx = (typeof q.answer === 'number' && q.answer >= 0 && q.answer < q.choices.length) ? q.answer : 0;
             q.choices.forEach(function (choice, ci) {
@@ -2944,7 +3186,21 @@
             });
             qKeyLines.push(prompt + ' \u2014 ' + letterLabel(ansIdx) + '. ' + choiceText(q.choices[ansIdx]) + qKeySuffix);
           } else if (isOrder) {
-            var initOrd = q.events.length === 3 ? [1, 2, 0] : [2, 0, 3, 1];
+            var evLen = q.events.length;
+            var initOrd = Array.isArray(q.displayOrder) && q.displayOrder.length === evLen
+              ? q.displayOrder.slice()
+              : (evLen === 2 ? [1, 0] : (evLen === 3 ? [1, 2, 0] : (evLen === 4 ? [2, 0, 3, 1] : (function (n) {
+                var arr = [];
+                for (var oi0 = 0; oi0 < n; oi0++) arr.push((oi0 * 2 + 1) % n);
+                var uniq = Object.create(null);
+                var valid = arr.every(function (v) { if (uniq[v]) return false; uniq[v] = true; return true; });
+                if (!valid) {
+                  arr = [];
+                  for (var oi1 = 1; oi1 < n; oi1++) arr.push(oi1);
+                  arr.push(0);
+                }
+                return arr;
+              })(evLen))));
             initOrd.forEach(function (evIdx, oi) {
               body.push(pXml([
                 rXml('_____  ', { bold: true, sz: d.bodyHp }),
@@ -3015,10 +3271,13 @@
     var fontFamily = resolveFontFamily(p, o);
     var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || p.title || 'Worksheet').trim() || 'Worksheet';
+    var isCheckMode = isCheckModeDocx(p, o);
+    var isRtl = o.isRtl !== undefined ? !!o.isRtl : (p.isRtl !== undefined ? !!p.isRtl : isRtlLang(o.lang || p.lang || ''));
 
     var condParts = [];
-    condParts.push('Speed: ' + (o.slow ? 'Slow (0.8x)' : 'Standard (1.0x)'));
+    condParts.push('Speed: ' + (o.slow ? 'Slow (0.75x)' : 'Standard (1.0x)'));
     condParts.push('Response pause: ' + (Number(o.autoSec) > 0 ? (Number(o.autoSec) + 's auto-advance') : 'Manual'));
+    if (isCheckMode) condParts.push('Mode: Check (live assessment \u2014 administer without hints or translations)');
     if (p.hasSoundGap) condParts.push('Sound gap: ' + ((Number(o.gapMs) || 700) / 1000).toFixed(1) + 's');
     if (p.hasDirections) {
       var dirLabel = o.dirMode === 'every' ? 'Every item' : (o.dirMode === 'none' ? 'Words / sounds only' : 'First item per section');
@@ -3141,8 +3400,8 @@
           var scoreShade = val !== null ? 'F3F3F3' : '';
           sRows.push(rowXml([
             cellXml(pXml([rXml(tag, { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), sWidths[0], { padV: d.cellPadV, padH: 50 }),
-            cellXml(pXml([rXml(String((it && it.script) || ''), { sz: d.smallHp })], { before: 15, after: 15 }), sWidths[1], { padV: d.cellPadV, padH: d.cellPadH }),
-            cellXml(pXml([rXml(String((it && it.answer) || ''), { sz: d.smallHp })], { before: 15, after: 15 }), sWidths[2], { padV: d.cellPadV, padH: d.cellPadH }),
+            cellXml(pXml([rXml(String((it && it.script) || ''), { sz: d.smallHp, rtl: isRtl })], { before: 15, after: 15, bidi: isRtl, align: isRtl ? 'right' : 'left' }), sWidths[1], { padV: d.cellPadV, padH: d.cellPadH }),
+            cellXml(pXml([rXml(String((it && it.answer) || ''), { sz: d.smallHp, rtl: isRtl })], { before: 15, after: 15, bidi: isRtl, align: isRtl ? 'right' : 'left' }), sWidths[2], { padV: d.cellPadV, padH: d.cellPadH }),
             cellXml(pXml(scoreCellRuns, { before: 15, after: 15, align: 'center' }), sWidths[3], { padV: d.cellPadV, padH: 40, shade: scoreShade }),
             cellXml(pXml(reps > 0 ? [rXml(String(reps), { bold: true, sz: d.smallHp })] : '', { before: 15, after: 15, align: 'center' }), sWidths[4], { padV: d.cellPadV, padH: 40 }),
             cellXml(pXml(noteTxt ? [rXml(noteTxt, { sz: d.smallHp })] : '', { before: 15, after: 15 }), sWidths[5], { padV: d.cellPadV, padH: d.cellPadH })
@@ -3184,7 +3443,7 @@
           var uNote = rec && rec.note ? String(rec.note).trim() : '';
           uRows.push(rowXml([
             cellXml(pXml([rXml(tag, { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), uWidths[0], { padV: d.cellPadV, padH: 50 }),
-            cellXml(pXml([rXml(String((it && it.script) || ''), { sz: d.smallHp })], { before: 15, after: 15 }), uWidths[1], { padV: d.cellPadV, padH: d.cellPadH }),
+            cellXml(pXml([rXml(String((it && it.script) || ''), { sz: d.smallHp, rtl: isRtl })], { before: 15, after: 15, bidi: isRtl, align: isRtl ? 'right' : 'left' }), uWidths[1], { padV: d.cellPadV, padH: d.cellPadH }),
             cellXml(pXml([rXml(isDone ? '[\u2713]' : '[ ]', { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), uWidths[2], { padV: d.cellPadV, padH: 40 }),
             cellXml(pXml(uNote ? [rXml(uNote, { sz: d.smallHp })] : '', { before: 15, after: 15 }), uWidths[3], { padV: d.cellPadV, padH: d.cellPadH })
           ], { cantSplit: true }));
@@ -3223,7 +3482,7 @@
       pXml([rXml('Summary & Observations', { bold: true, sz: d.headingHp })], { before: 20, after: 60 }),
       totalLine,
       pXml([
-        rXml(slowBox + ' Used slow playback (0.8x)    \u2610 Needed extra wait time    ' + repBox + ' Repeated items    \u2610 Self-corrected    \u2610 Fatigue / took a break', { sz: d.smallHp })
+        rXml(slowBox + ' Used slow playback (0.75x)    \u2610 Needed extra wait time    ' + repBox + ' Repeated items    \u2610 Self-corrected    \u2610 Fatigue / took a break', { sz: d.smallHp })
       ], { before: 20, after: 100 }),
       pXml([rXml('Next teaching focus / notes:', { bold: true, sz: d.smallHp })], { before: 30, after: 40 })
     ];
@@ -3476,6 +3735,10 @@
         keepNext: true
       }));
     }
+    var mathBiLang = resolveBilingualLang(m, o);
+    if (mathBiLang) {
+      body.push(buildBilingualDirectionsBoxXml(mathBiLang, 'math', d, contentW));
+    }
 
     var isProbeMath = timeSec > 0 || isCheckModeDocx(m, o);
     var mathGlossXml = isProbeMath ? '' : buildBilingualGlossaryBoxXml(m, o, d, contentW);
@@ -3507,7 +3770,7 @@
     if (!items.length) {
       body.push(pXml([rXml('No math problems are available yet.', { italic: true, sz: d.bodyHp })], { before: 120, after: 120 }));
     } else {
-      var hasVisualAids = items.some(function (it) { return !!(it.aidUri && isRasterDataUri(it.aidUri)); });
+      var hasVisualAids = !isProbeMath && items.some(function (it) { return !!(it.aidUri && isRasterDataUri(it.aidUri)); });
       var explicitCols = Number(o.columns || m.columns) || 0;
       var maxExprLen = items.reduce(function (mx, it) { return Math.max(mx, it.expr.length); }, 0);
       var cols;
@@ -3540,7 +3803,7 @@
           var tag = it.practice ? 'Practice:' : (it.numLabel + '.');
           var canStack = layout === 'vertical' && !it.isPair && !it.hasEquals && !it.hasBlank
             && it.a !== null && it.b !== null && it.opSym;
-          var aidDraw = it.aidUri
+          var aidDraw = (!isProbeMath && it.aidUri)
             ? imgReg.addImage(
                 it.aidUri,
                 Math.max(1.4, Math.min(2.75, (widths[c] / 1440) - 0.25)),
@@ -3571,7 +3834,7 @@
             if (aidDraw) {
               cellParas.push(pXml([drawingRunXml(aidDraw)], { before: 30, after: 40, align: 'center' }));
             }
-            if (it.hint) {
+            if (it.hint && !isProbeMath) {
               cellParas.push(pXml([rXml('Hint: ' + it.hint, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '555555' })], {
                 before: 10,
                 after: 10
@@ -3608,7 +3871,7 @@
                 }));
               }
             }
-            if (it.hint) {
+            if (it.hint && !isProbeMath) {
               hParas.push(pXml([rXml('Hint: ' + it.hint, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '555555' })], {
                 before: 0,
                 after: 40,
@@ -3635,7 +3898,7 @@
       }));
     }
 
-    if (resolveSelfReflection(m, o)) {
+    if (!isProbeMath && resolveSelfReflection(m, o)) {
       body.push(buildSelfReflectionFooterXml(d, contentW));
     }
     body.push(creditsFooterXml(resolveCredits(m, o), d));
@@ -3886,6 +4149,10 @@
         keepNext: true
       }));
     }
+    var mazeBiLang = resolveBilingualLang(m, o);
+    if (mazeBiLang) {
+      body.push(buildBilingualDirectionsBoxXml(mazeBiLang, 'maze', d, contentW));
+    }
 
     if (!isCheckModeDocx(m, o)) {
       var mazeGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
@@ -3975,7 +4242,10 @@
       cantSplit: false
     }));
 
-    if (resolveSelfReflection(m, o)) {
+    var mazeSelfReflect = (o && o.selfReflection !== undefined)
+      ? (o.selfReflection === true)
+      : !!(m && m.selfReflection === true);
+    if (mazeSelfReflect) {
       body.push(buildSelfReflectionFooterXml(d, contentW));
     }
     body.push(creditsFooterXml(resolveCredits(m, o), d));
@@ -4267,8 +4537,8 @@
     });
   }
 
-  function appendClozeShortXml(body, keyRows, spec, d, contentW, keyPrefix) {
-    var bankWords = Array.isArray(spec.wordBank) ? spec.wordBank.map(choiceText).filter(Boolean) : [];
+  function appendClozeShortXml(body, keyRows, spec, d, contentW, keyPrefix, isCheck) {
+    var bankWords = !isCheck && Array.isArray(spec.wordBank) ? spec.wordBank.map(choiceText).filter(Boolean) : [];
     if (bankWords.length) {
       body.push(shadedBoxXml(
         pXml([
@@ -4297,7 +4567,7 @@
     });
   }
 
-  function appendTieredWritingXml(body, spec, d, contentW, compactMode) {
+  function appendTieredWritingXml(body, spec, d, contentW, compactMode, isCheck) {
     var passage = String(spec.passage || '').trim();
     var passageTitle = String(spec.passageTitle || '').trim();
     if (passage) {
@@ -4330,8 +4600,8 @@
       body.push(pXml('', { before: 40, after: 20 }));
     }
 
-    var frames = Array.isArray(spec.frames) ? spec.frames.map(choiceText).filter(Boolean) : [];
-    var starters = Array.isArray(spec.starters) ? spec.starters.map(choiceText).filter(Boolean) : [];
+    var frames = !isCheck && Array.isArray(spec.frames) ? spec.frames.map(choiceText).filter(Boolean) : [];
+    var starters = !isCheck && Array.isArray(spec.starters) ? spec.starters.map(choiceText).filter(Boolean) : [];
     if (frames.length || starters.length) {
       var stTitle = frames.length && starters.length
         ? 'Sentence Frames & Sentence Starters'
@@ -4349,7 +4619,7 @@
       body.push(pXml('', { before: 40, after: 20 }));
     }
 
-    var wordBank = Array.isArray(spec.wordBank) ? spec.wordBank.map(choiceText).filter(Boolean) : [];
+    var wordBank = !isCheck && Array.isArray(spec.wordBank) ? spec.wordBank.map(choiceText).filter(Boolean) : [];
     if (wordBank.length) {
       body.push(shadedBoxXml(
         pXml([
@@ -4368,9 +4638,11 @@
       body.push(writingLineXml(d, { dashedTop: true, after: 50 }));
     }
 
-    var rubric = Array.isArray(spec.rubric) && spec.rubric.length
-      ? spec.rubric
-      : (Array.isArray(spec.checklist) ? spec.checklist : []);
+    var rubric = !isCheck
+      ? (Array.isArray(spec.rubric) && spec.rubric.length
+        ? spec.rubric
+        : (Array.isArray(spec.checklist) ? spec.checklist : []))
+      : [];
     var rubricClean = rubric.map(choiceText).filter(Boolean);
     if (rubricClean.length) {
       body.push(pXml([rXml('Self-Check Rubric', { bold: true, sz: d.bodyHp })], { before: 120, after: 45, keepNext: true }));
@@ -4440,10 +4712,14 @@
       }));
     }
 
+    var choiceBiXml = buildBilingualDirectionsBoxXml(resolveBilingualLang(m, o), 'choice', d, contentW);
+    if (choiceBiXml) body.push(choiceBiXml);
+
     var choiceGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (choiceGlossXml) body.push(choiceGlossXml);
 
-    var rawChoiceEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+    var choiceIsCheck = isCheckModeDocx(m, o);
+    var rawChoiceEx = (!choiceIsCheck && Array.isArray(o.workedExamples || m.workedExamples))
       ? (o.workedExamples || m.workedExamples) : [];
     if (rawChoiceEx.length) {
       var exParas = [pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 40 })];
@@ -4536,9 +4812,9 @@
           } else if (pw.kind === 'sequence_order') {
             appendSequenceOrderXml(body, keyRows, Object.assign({ copyLines: false }, pw.data), d, contentW, prefix);
           } else if (pw.kind === 'cloze_short') {
-            appendClozeShortXml(body, keyRows, pw.data, d, contentW, prefix);
+            appendClozeShortXml(body, keyRows, pw.data, d, contentW, prefix, choiceIsCheck);
           } else if (pw.kind === 'tiered_writing') {
-            appendTieredWritingXml(body, pw.data, d, contentW, true);
+            appendTieredWritingXml(body, pw.data, d, contentW, true, choiceIsCheck);
           }
         });
       }
@@ -4549,7 +4825,7 @@
       keyHeaders = ['Order', 'Step'];
       appendSequenceOrderXml(body, keyRows, m, d, contentW, '');
     } else if (activity === 'tiered_writing') {
-      appendTieredWritingXml(body, m, d, contentW, false);
+      appendTieredWritingXml(body, m, d, contentW, false, choiceIsCheck);
     }
 
     if (resolveSelfReflection(m, o)) {
@@ -4890,7 +5166,7 @@
 
     (Array.isArray(copy.ideas) ? copy.ideas : []).forEach(function (idea) {
       var pOpt = rtl
-        ? { before: 8, after: 22, bidi: true, align: 'right', indentRight: 220, hanging: 160, keepLines: true }
+        ? { before: 8, after: 22, bidi: true, align: 'right', indentLeft: 220, hanging: 160, keepLines: true }
         : { before: 8, after: 22, indentLeft: 220, hanging: 160, keepLines: true };
       paras.push(pXml([
         rXml('\u2022  ' + idea, { sz: d.smallHp, color: '222222', rtl: rtl })
@@ -6061,6 +6337,70 @@
     return 'FFFFFF';
   }
 
+  function buildTermGlossaryLookup(m, o, maxLangs) {
+    if (isCheckModeDocx(m, o)) return null;
+    var rawGloss = (o && o.bilingualGlossary && typeof o.bilingualGlossary === 'object' && !Array.isArray(o.bilingualGlossary))
+      ? o.bilingualGlossary
+      : ((m && m.bilingualGlossary && typeof m.bilingualGlossary === 'object' && !Array.isArray(m.bilingualGlossary)) ? m.bilingualGlossary : null);
+    if (!rawGloss) return null;
+    var cap = Math.max(1, Math.min(4, Number(maxLangs) || 2));
+    var explicitLang = (o && typeof o.bilingualLang === 'string' && o.bilingualLang.trim()) ? resolveBilingualLang({}, o) : '';
+    var modelLangs = [];
+    var addLang = function (c) {
+      var lc = String(c || '').trim().toLowerCase().split(/[-_]/)[0];
+      if (lc && modelLangs.indexOf(lc) < 0) modelLangs.push(lc);
+    };
+    if (o && Array.isArray(o.homeLanguages)) o.homeLanguages.forEach(addLang);
+    if (m && Array.isArray(m.homeLanguages)) m.homeLanguages.forEach(addLang);
+    var prefLangs = [];
+    if (modelLangs.length > 1 && (!explicitLang || modelLangs.indexOf(explicitLang) >= 0)) {
+      if (explicitLang) prefLangs.push(explicitLang);
+      modelLangs.forEach(function (lc) { if (prefLangs.indexOf(lc) < 0) prefLangs.push(lc); });
+    } else if (explicitLang) {
+      prefLangs.push(explicitLang);
+    } else if (modelLangs.length) {
+      prefLangs = modelLangs.slice();
+    } else {
+      var single = resolveBilingualLang(m, o);
+      if (single) prefLangs.push(single);
+    }
+    var lookup = Object.create(null);
+    Object.keys(rawGloss).forEach(function (rawTerm) {
+      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
+      var map = rawGloss[rawTerm];
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+      var key = String(rawTerm).replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!key) return;
+      var codes = Object.keys(map).filter(function (c) {
+        return c !== '__proto__' && c !== 'constructor' && c !== 'prototype' && typeof map[c] === 'string' && map[c].trim();
+      });
+      if (!codes.length) return;
+      var matched = prefLangs.length ? prefLangs.filter(function (lc) { return codes.indexOf(lc) >= 0; }).slice(0, cap) : [];
+      var useCodes = matched.length ? matched : codes.slice(0, cap);
+      lookup[key] = useCodes.map(function (c) {
+        var lc = String(c).trim().toLowerCase();
+        return { code: lc, val: map[c].trim(), rtl: isRtlLang(lc) };
+      });
+    });
+    return lookup;
+  }
+
+  function glossaryTermPairs(lookup, term) {
+    if (!lookup) return [];
+    var key = String(term || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    return (key && Array.isArray(lookup[key])) ? lookup[key] : [];
+  }
+
+  function glossaryRunsFromPairs(pairs, szHp) {
+    if (!Array.isArray(pairs) || !pairs.length) return [];
+    var out = [];
+    pairs.forEach(function (pair, pi) {
+      if (pi > 0) out.push(rXml('  \u00b7  ', { sz: szHp, color: '555555' }));
+      out.push(rXml(pair.val, { sz: szHp, color: '333333', rtl: !!pair.rtl }));
+    });
+    return out;
+  }
+
   function buildAacBoardDocx(model, opts) {
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
@@ -6080,15 +6420,19 @@
     var reqRows = Math.max(1, Math.min(12, Math.floor(Number(o.rows != null ? o.rows : m.rows) || 3)));
     var totalRows = Math.max(reqRows, Math.ceil(rawCells.length / cols) || 1);
     var imgReg = createImageRegistry();
+    var aacGlossLookup = buildTermGlossaryLookup(m, o, 2);
 
+    var boardLang = String(o.lang || m.lang || '').trim().toLowerCase();
+    var boardRtl = o.isRtl !== undefined ? !!o.isRtl : (m.isRtl !== undefined ? !!m.isRtl : isRtlLang(boardLang));
     var body = [];
 
     // Title & Subtitle
-    body.push(pXml([rXml(title, { bold: true, sz: d.titleHp, color: '000000' })], {
+    body.push(pXml([rXml(title, { bold: true, sz: d.titleHp, color: '000000', rtl: boardRtl || /[\u0590-\u06FF\u0750-\u077F]/.test(title) })], {
       style: 'Title',
       before: 0,
       after: subtitle ? 35 : 80,
       align: 'center',
+      bidi: boardRtl || /[\u0590-\u06FF\u0750-\u077F]/.test(title),
       keepNext: true
     }));
     if (subtitle) {
@@ -6099,6 +6443,12 @@
         align: 'center',
         keepNext: true
       }));
+    }
+
+    var aacBiXml = buildBilingualDirectionsBoxXml(resolveBilingualLang(m, o), 'aac', d, contentW);
+    if (aacBiXml) {
+      body.push(aacBiXml);
+      body.push(pXml('', { before: 40, after: 40 }));
     }
 
     // Optional Sentence Strip Box
@@ -6157,11 +6507,23 @@
           cellParas.push(pXml([drawingRunXml(drawXml)], { before: 30, after: 50, align: 'center' }));
         }
         if (lbl) {
-          cellParas.push(pXml([rXml(lbl, { bold: true, sz: labelSz, color: '000000' })], {
+          var aacIsCheck = isCheckModeDocx(m, o);
+          var tilePairs = !cObj.folderHeader ? glossaryTermPairs(aacGlossLookup, lbl) : [];
+          if (!aacIsCheck && !tilePairs.length && !cObj.folderHeader && typeof cObj.translation === 'string' && cObj.translation.trim()) {
+            tilePairs = [{ code: '', val: cObj.translation.trim(), rtl: /[\u0590-\u06FF\u0750-\u077F]/.test(cObj.translation) }];
+          }
+          var cellRtl = isRtlLang(cObj.lang || '') || boardRtl || /[\u0590-\u06FF\u0750-\u077F]/.test(lbl);
+          cellParas.push(pXml([rXml(lbl, { bold: true, sz: labelSz, color: '000000', rtl: cellRtl })], {
             before: drawXml ? 15 : 40,
-            after: 30,
-            align: 'center'
+            after: tilePairs.length ? 12 : 30,
+            align: 'center',
+            bidi: cellRtl
           }));
+          if (tilePairs.length) {
+            var tileSubRuns = glossaryRunsFromPairs(tilePairs, Math.max(16, labelSz - 8));
+            var tileHasRtl = tilePairs.some(function (tp) { return tp.rtl; });
+            cellParas.push(pXml(tileSubRuns, { before: 0, after: 25, align: 'center', bidi: tileHasRtl }));
+          }
         }
         if (!cellParas.length) {
           cellParas.push(pXml('', { before: 0, after: 0, align: 'center' }));
@@ -6180,7 +6542,8 @@
     body.push(tableXml(widths, gridRows, {
       borders: 'w:val="single" w:sz="10" w:space="0" w:color="000000"',
       padV: 80,
-      padH: 70
+      padH: 70,
+      bidiVisual: boardRtl
     }));
 
     var aacGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
@@ -6188,7 +6551,7 @@
       body.push(pXml('', { before: 80, after: 40 }));
       body.push(aacGlossXml);
     }
-    var rawAacEx = Array.isArray(o.modelExamples || m.modelExamples) ? (o.modelExamples || m.modelExamples) : [];
+    var rawAacEx = !isCheckModeDocx(m, o) && Array.isArray(o.modelExamples || m.modelExamples) ? (o.modelExamples || m.modelExamples) : [];
     var aacExamples = rawAacEx.map(function (ex) {
       if (typeof ex === 'string') return { label: 'Model Example', text: ex.replace(/\s+/g, ' ').trim() };
       if (!ex || typeof ex !== 'object') return null;
@@ -6287,6 +6650,22 @@
       }));
     }
 
+    var hasExplicitBiDirSection = sections.some(function (sec) {
+      return sec && typeof sec === 'object' && /home-language directions/i.test(String(sec.heading || sec.title || ''));
+    });
+    var genIsCheck = isCheckModeDocx(m, o);
+    if (!hasExplicitBiDirSection) {
+      var rawGenBiKind = String(o.directionsKind || m.directionsKind || 'general').trim().toLowerCase();
+      var genBiKind = Object.prototype.hasOwnProperty.call(BILINGUAL_DIRECTIONS_COPY, rawGenBiKind) ? rawGenBiKind : 'general';
+      if (genIsCheck && (genBiKind === 'vocab' || genBiKind === 'read_along') && Object.prototype.hasOwnProperty.call(BILINGUAL_DIRECTIONS_COPY, genBiKind + '_check')) {
+        genBiKind = genBiKind + '_check';
+      }
+      if (!(genIsCheck && genBiKind === 'playlist')) {
+        var genBiXml = buildBilingualDirectionsBoxXml(resolveBilingualLang(m, o), genBiKind, d, contentW);
+        if (genBiXml) body.push(genBiXml);
+      }
+    }
+
     var hasExplicitGlossSection = sections.some(function (sec) {
       return sec && typeof sec === 'object' && /bilingual glossary/i.test(String(sec.heading || sec.title || ''));
     });
@@ -6323,17 +6702,22 @@
     sections.forEach(function (sec, sIdx) {
       if (!sec || typeof sec !== 'object' || sec.hidden) return;
       var heading = String(sec.heading || sec.title || sec.label || '').trim();
-      if (/^Worked Example Reference/i.test(heading) && (isCheckModeDocx(m, o) || genExamples.length > 0)) return;
+      if (/^Worked Example Reference/i.test(heading) && (genIsCheck || genExamples.length > 0)) return;
+      if (/bilingual glossary/i.test(heading) && genIsCheck) return;
+      if (/how did this feel|self[- ]reflection/i.test(heading) && genIsCheck) return;
       renderedAny = true;
       var sType = inferGeneralSectionType(sec);
       var secDir = String(sec.directions || '').trim();
+      var secIsRtl = !!(sec.rtl || sec.dir === 'rtl' || /[\u0590-\u06FF\u0750-\u077F]/.test(heading) || /[\u0590-\u06FF\u0750-\u077F]/.test(secDir));
       if (heading) {
-        body.push(sectionHeadXml(heading, secDir, d, false));
+        body.push(sectionHeadXml(heading, secDir, d, secIsRtl));
       } else if (secDir) {
-        body.push(pXml([rXml(secDir, { italic: true, sz: d.dirHp, color: '222222' })], {
+        body.push(pXml([rXml(secDir, { italic: true, sz: d.dirHp, color: '222222', rtl: secIsRtl })], {
           style: 'Directions',
           before: 80,
           after: 60,
+          bidi: secIsRtl,
+          align: secIsRtl ? 'right' : 'left',
           keepNext: true
         }));
       }
@@ -6348,18 +6732,20 @@
           var box = isObj && it.checked ? '\u2611  ' : '\u2610  ';
           var picUri = isObj ? resolveObjImageUri(it) : '';
           var drawXml = picUri ? imgReg.addImage(picUri, 0.55, 0.55, primary || ('Step ' + (idx + 1))) : null;
-          var runs = [rXml(box, { bold: true, sz: d.bodyHp + 1 })];
+          var runs = [rXml(box, { bold: true, sz: d.bodyHp + 1, rtl: secIsRtl })];
           if (drawXml) {
             runs.push(drawingRunXml(drawXml));
-            runs.push(rXml('  ', { sz: d.bodyHp }));
+            runs.push(rXml('  ', { sz: d.bodyHp, rtl: secIsRtl }));
           }
-          if (primary) runs.push(rXml(primary, { bold: !!detail, sz: d.bodyHp }));
-          if (detail) runs.push(rXml((primary ? ' \u2014 ' : '') + detail, { sz: d.bodyHp, color: '222222' }));
+          if (primary) runs.push(rXml(primary, { bold: !!detail, sz: d.bodyHp, rtl: secIsRtl }));
+          if (detail) runs.push(rXml((primary ? ' \u2014 ' : '') + detail, { sz: d.bodyHp, color: '222222', rtl: secIsRtl }));
           body.push(pXml(runs, {
             before: Math.round(d.itemBefore * 0.7),
             after: Math.round(d.itemAfter * 0.7),
-            indentLeft: 280,
-            hanging: 280,
+            indentLeft: secIsRtl ? 0 : 280,
+            hanging: secIsRtl ? 0 : 280,
+            bidi: secIsRtl,
+            align: secIsRtl ? 'right' : 'left',
             keepLines: true
           }));
         });
@@ -6378,13 +6764,13 @@
           if (!prompt) return;
           var picUri = isObj ? resolveObjImageUri(q) : '';
           var drawXml = picUri ? imgReg.addImage(picUri, 0.65, 0.65, 'Question ' + (idx + 1)) : null;
-          var qRuns = [rXml((idx + 1) + '.  ', { bold: true, sz: d.bodyHp })];
+          var qRuns = [rXml((idx + 1) + '.  ', { bold: true, sz: d.bodyHp, rtl: secIsRtl })];
           if (drawXml) {
             qRuns.push(drawingRunXml(drawXml));
-            qRuns.push(rXml('  ', { sz: d.bodyHp }));
+            qRuns.push(rXml('  ', { sz: d.bodyHp, rtl: secIsRtl }));
           }
-          qRuns.push(rXml(prompt, { bold: true, sz: d.bodyHp }));
-          body.push(pXml(qRuns, { before: d.itemBefore, after: 45, keepNext: true }));
+          qRuns.push(rXml(prompt, { bold: true, sz: d.bodyHp, rtl: secIsRtl }));
+          body.push(pXml(qRuns, { before: d.itemBefore, after: 45, bidi: secIsRtl, align: secIsRtl ? 'right' : 'left', keepNext: true }));
 
           var qChoices = isObj
             ? (Array.isArray(q.choices) ? q.choices : (Array.isArray(q.options) ? q.options : []))
@@ -6392,13 +6778,15 @@
           if (qChoices.length) {
             qChoices.forEach(function (ch, ci) {
               body.push(pXml([
-                rXml('\u2610  ', { sz: d.bodyHp }),
-                rXml(letterLabel(ci) + '.  ', { bold: true, sz: d.bodyHp }),
-                rXml(choiceText(ch), { sz: d.bodyHp })
+                rXml('\u2610  ', { sz: d.bodyHp, rtl: secIsRtl }),
+                rXml(letterLabel(ci) + '.  ', { bold: true, sz: d.bodyHp, rtl: secIsRtl }),
+                rXml(choiceText(ch), { sz: d.bodyHp, rtl: secIsRtl })
               ], {
                 before: 20,
                 after: ci === qChoices.length - 1 ? d.itemAfter : 25,
-                indentLeft: 400,
+                indentLeft: secIsRtl ? 0 : 400,
+                bidi: secIsRtl,
+                align: secIsRtl ? 'right' : 'left',
                 keepLines: true
               }));
             });
@@ -6409,7 +6797,8 @@
               qKeyLines.push(prompt + ' \u2014 ' + ansTxt);
             }
           } else {
-            var qLines = Math.max(1, Math.min(10, Number((isObj && q.writeLines) || sec.writeLines) || 2));
+            var rawLines = (isObj && q.writeLines !== undefined && q.writeLines !== null) ? q.writeLines : sec.writeLines;
+            var qLines = rawLines === 0 ? 0 : Math.max(1, Math.min(10, Number(rawLines) || 2));
             for (var ql = 0; ql < qLines; ql++) {
               body.push(writingLineXml(d, {
                 dashedTop: true,
@@ -6421,7 +6810,7 @@
               qKeyLines.push(prompt + ' \u2014 ' + String(q.answer).trim());
             }
           }
-          if (isObj && q.hint && String(q.hint).trim()) {
+          if (!isCheckModeDocx(m, o) && isObj && q.hint && String(q.hint).trim()) {
             body.push(pXml([rXml('Hint: ' + String(q.hint).trim(), { italic: true, sz: d.smallHp, color: '444444' })], {
               before: 0,
               after: 40,
@@ -6449,8 +6838,10 @@
         if (colLabels.length) {
           var hCells = [];
           for (var hc = 0; hc < colCount; hc++) {
+            var hLbl = String(colLabels[hc] || '');
+            var hRtl = secIsRtl || /[\u0590-\u06FF\u0750-\u077F]/.test(hLbl);
             hCells.push(cellXml(
-              pXml([rXml(String(colLabels[hc] || ''), { bold: true, sz: d.smallHp })], { before: 20, after: 20 }),
+              pXml([rXml(hLbl, { bold: true, sz: d.smallHp, rtl: hRtl })], { before: 20, after: 20, bidi: hRtl, align: hRtl ? 'right' : 'left' }),
               tWidths[hc],
               { shade: 'EFEFEF', vAlign: 'center', padV: d.cellPadV, padH: d.cellPadH }
             ));
@@ -6471,10 +6862,12 @@
               var cDraw = cPic ? imgReg.addImage(cPic, 0.6, 0.6, cText || 'Image') : null;
               var cParas = [];
               if (cDraw) cParas.push(pXml([drawingRunXml(cDraw)], { before: 15, after: 20, align: 'center' }));
-              cParas.push(pXml([rXml(cText, { bold: !!(cObj && cObj.bold), sz: d.smallHp })], {
+              var cellRtl = secIsRtl || !!(cObj && (cObj.rtl || cObj.dir === 'rtl')) || /[\u0590-\u06FF\u0750-\u077F]/.test(cText);
+              cParas.push(pXml([rXml(cText, { bold: !!(cObj && cObj.bold), sz: d.smallHp, rtl: cellRtl })], {
                 before: 15,
                 after: 15,
-                align: (cObj && cObj.align) || 'left'
+                bidi: cellRtl,
+                align: (cObj && cObj.align) || (cellRtl ? 'right' : 'left')
               }));
               rCells.push(cellXml(cParas, tWidths[rc], {
                 shade: (cObj && normalizeHexFill(cObj.shade)) || '',
@@ -6497,7 +6890,8 @@
         body.push(tableXml(tWidths, tRows, {
           borders: 'w:val="single" w:sz="6" w:space="0" w:color="000000"',
           padV: d.cellPadV,
-          padH: d.cellPadH
+          padH: d.cellPadH,
+          bidiVisual: secIsRtl
         }));
         body.push(pXml('', { before: 30, after: 40 }));
       } else if (sType === 'first_then') {
@@ -6567,13 +6961,15 @@
             var cPic = resolveObjImageUri(cardObj);
             var cDraw = cPic ? imgReg.addImage(cPic, 0.8, 0.8, cTitle || ('Card ' + (ci + 1))) : null;
             var cParas = [];
+            var cardIsRtl = !!(secIsRtl || cardObj.rtl || cardObj.dir === 'rtl' || /[\u0590-\u06FF\u0750-\u077F]/.test(cTitle) || /[\u0590-\u06FF\u0750-\u077F]/.test(cText));
+            var cardAlign = cardIsRtl ? 'right' : 'left';
             if (cDraw) cParas.push(pXml([drawingRunXml(cDraw)], { before: 20, after: 40, align: 'center' }));
             if (cTitle) {
               var prefix = (cardObj.checkbox || sec.checkboxes) ? '\u2610  ' : '';
-              cParas.push(pXml([rXml(prefix + cTitle, { bold: true, sz: d.bodyHp + 1 })], { before: 20, after: cText ? 40 : 30 }));
+              cParas.push(pXml([rXml(prefix + cTitle, { bold: true, sz: d.bodyHp + 1, rtl: cardIsRtl })], { before: 20, after: cText ? 40 : 30, bidi: cardIsRtl, align: cardAlign }));
             }
             if (cText) {
-              cParas.push(pXml([rXml(cText, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 30 }));
+              cParas.push(pXml([rXml(cText, { sz: d.bodyHp, color: '222222', rtl: cardIsRtl })], { before: 10, after: 30, bidi: cardIsRtl, align: cardAlign }));
             }
             var cLines = Number(cardObj.writeLines || 0);
             for (var wl = 0; wl < Math.min(6, cLines); wl++) {
@@ -6591,11 +6987,12 @@
         body.push(tableXml(cardWidths, cardRows, {
           borders: 'w:val="single" w:sz="10" w:space="0" w:color="000000"',
           padV: d.cellPadV + 20,
-          padH: d.cellPadH + 20
+          padH: d.cellPadH + 20,
+          bidiVisual: secIsRtl
         }));
         body.push(pXml('', { before: 30, after: 40 }));
       } else if (sType === 'cloze') {
-        var wb = Array.isArray(sec.wordBank) ? sec.wordBank.map(choiceText).filter(Boolean) : [];
+        var wb = !genIsCheck && Array.isArray(sec.wordBank) ? sec.wordBank.map(choiceText).filter(Boolean) : [];
         if (wb.length) {
           body.push(shadedBoxXml(
             pXml([
@@ -6622,10 +7019,11 @@
             lineTxt = rawStr.replace(/_{2,}|\[blank\]/gi, '______________').trim();
           }
           if (!lineTxt) return;
+          var clRtl = secIsRtl || /[\u0590-\u06FF\u0750-\u077F]/.test(lineTxt);
           body.push(pXml([
-            rXml((idx + 1) + '.  ', { bold: true, sz: d.bodyHp }),
-            rXml(lineTxt, { sz: d.bodyHp })
-          ], { before: d.itemBefore, after: d.itemAfter, indentLeft: 320, hanging: 320, keepLines: true }));
+            rXml((idx + 1) + '.  ', { bold: true, sz: d.bodyHp, rtl: clRtl }),
+            rXml(lineTxt, { sz: d.bodyHp, rtl: clRtl })
+          ], { before: d.itemBefore, after: d.itemAfter, indentLeft: clRtl ? 0 : 320, hanging: clRtl ? 0 : 320, bidi: clRtl, align: clRtl ? 'right' : 'left', keepLines: true }));
           if (isObj && ci.answer != null && String(ci.answer).trim()) {
             clKeyLines.push(String(ci.answer).trim());
           }
@@ -6637,7 +7035,8 @@
         linePrompts.forEach(function (lp) {
           var txt = typeof lp === 'string' ? lp.trim() : choiceText(lp).trim();
           if (txt) {
-            body.push(pXml([rXml(txt, { sz: d.bodyHp })], { before: 40, after: 45 }));
+            var lpRtl = secIsRtl || /[\u0590-\u06FF\u0750-\u077F]/.test(txt);
+            body.push(pXml([rXml(txt, { sz: d.bodyHp, rtl: lpRtl })], { before: 40, after: 45, bidi: lpRtl, align: lpRtl ? 'right' : 'left' }));
           }
         });
         var numLines = Math.max(1, Math.min(24, Number(sec.writeLines != null ? sec.writeLines : 4) || 4));
@@ -6649,6 +7048,13 @@
 
     if (!renderedAny) {
       body.push(pXml([rXml('No handout sections are available yet.', { italic: true, sz: d.bodyHp })], { before: 120, after: 120 }));
+    }
+
+    var hasExplicitReflectSection = sections.some(function (sec) {
+      return sec && typeof sec === 'object' && /how did this feel|self[- ]reflection/i.test(String(sec.heading || sec.title || sec.label || ''));
+    });
+    if (!hasExplicitReflectSection && resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
     }
 
     body.push(creditsFooterXml(resolveCredits(m, o), d));
@@ -6703,17 +7109,21 @@
     var showsRaw = String(o.shows || m.shows || 'both').trim().toLowerCase();
     var shows = (showsRaw === 'word' || showsRaw === 'picture') ? showsRaw : 'both';
     var linesOn = o.lines !== undefined ? !!o.lines : (m.lines !== undefined ? !!m.lines : true);
+    var duplexOn = o.duplex === true || m.duplex === true;
     var pagesRaw = String(o.pages || m.pages || 'both').trim().toLowerCase();
     var pagesMode = (pagesRaw === 'cards' || pagesRaw === 'list') ? pagesRaw : 'both';
 
     var rawCards = Array.isArray(m.cards) ? m.cards : (Array.isArray(m.words) ? m.words : []);
     var cards = rawCards.map(function (entry) {
-      if (typeof entry === 'string') return { word: entry.trim(), displayWord: entry.trim(), pictureUri: '' };
+      if (typeof entry === 'string') return { word: entry.trim(), displayWord: entry.trim(), pictureUri: '', definition: '', example: '', pos: '' };
       if (!entry || typeof entry !== 'object') return null;
       var w = String(entry.word || '').trim();
       var disp = String(entry.displayWord || w).trim();
       var uri = String(entry.pictureUri || entry.uri || entry.picture || '').trim();
-      return w ? { word: w, displayWord: disp || w, pictureUri: uri } : null;
+      var def = String(entry.definition || entry.meaning || '').trim();
+      var ex = String(entry.example || '').trim();
+      var pos = String(entry.pos || '').trim();
+      return w ? { word: w, displayWord: disp || w, pictureUri: uri, definition: def, example: ex, pos: pos } : null;
     }).filter(Boolean);
 
     var wcIsCheck = isCheckModeDocx(m, o);
@@ -6826,7 +7236,8 @@
                   rXml(card.displayWord, { bold: true, sz: mainHp, color: '000000' })
                 ], { before: drawXml ? 20 : 0, after: subRuns.length ? 30 : 0, align: 'center' }));
                 if (subRuns.length) {
-                  cellParas.push(pXml(subRuns, { before: 0, after: 0, align: 'center' }));
+                  var subHasRtl = subRuns.some(function (r) { return String(r).indexOf('<w:rtl/>') >= 0; });
+                  cellParas.push(pXml(subRuns, { before: 0, after: 0, align: 'center', bidi: subHasRtl }));
                 }
               }
               cells.push(cellXml(cellParas, colWidths[c], { vAlign: 'center', padV: 110, padH: 100 }));
@@ -6834,6 +7245,47 @@
             tblRows.push(rowXml(cells, { cantSplit: true, height: layoutCfg.rowH, hRule: 'exact' }));
           }
           body.push(tableXml(colWidths, tblRows, { borders: borderSpec, padV: 90, padH: 90 }));
+
+          if (duplexOn) {
+            body.push(pageBreakXml());
+            body.push(pXml([
+              rXml(title + '  \u2014  ', { bold: true, sz: d.smallHp, color: '000000' }),
+              rXml('Card Backs, page ' + (pIdx + 1) + ' of ' + totalPages + ' (print double-sided, flip on long edge)', { sz: d.smallHp, color: '555555' })
+            ], { before: 0, after: 80, keepNext: true }));
+            var backRows = [];
+            for (var br = 0; br < layoutCfg.rows; br++) {
+              var bCells = [];
+              for (var bc = 0; bc < layoutCfg.cols; bc++) {
+                // Mirror columns horizontally so each card back aligns behind its front when flipped on long edge
+                var mirrorCol = layoutCfg.cols - 1 - bc;
+                var bCard = slice[br * layoutCfg.cols + mirrorCol];
+                if (!bCard) {
+                  bCells.push(cellXml(pXml('', { before: 0, after: 0 }), colWidths[bc], { vAlign: 'center', padV: 90, padH: 90 }));
+                  continue;
+                }
+                var backParas = [];
+                var headRuns = [rXml(bCard.displayWord, { bold: true, sz: Math.max(24, Math.round(layoutCfg.wordHp * 0.44)), color: '000000' })];
+                if (bCard.pos) headRuns.push(rXml('  (' + bCard.pos + ')', { italic: true, sz: d.smallHp, color: '555555' }));
+                backParas.push(pXml(headRuns, { before: 0, after: 60, align: 'center' }));
+                if (bCard.definition) {
+                  backParas.push(pXml([rXml(bCard.definition, { sz: d.bodyHp, color: '000000' })], { before: 20, after: bCard.example ? 60 : 20, align: 'center' }));
+                } else {
+                  backParas.push(pXml([rXml('Definition / Notes: ____________________________', { sz: d.smallHp, color: '555555' })], { before: 40, after: 40, align: 'center' }));
+                }
+                if (bCard.example) {
+                  backParas.push(pXml([rXml('\u201c' + bCard.example + '\u201d', { italic: true, sz: d.smallHp, color: '333333' })], { before: 20, after: 30, align: 'center' }));
+                }
+                var bGloss = wcGlossRuns(bCard.word, d.smallHp);
+                if (bGloss.length) {
+                  var bHasRtl = bGloss.some(function (r) { return String(r).indexOf('<w:rtl/>') >= 0; });
+                  backParas.push(pXml(bGloss, { before: 20, after: 0, align: 'center', bidi: bHasRtl }));
+                }
+                bCells.push(cellXml(backParas, colWidths[bc], { vAlign: 'center', padV: 110, padH: 100 }));
+              }
+              backRows.push(rowXml(bCells, { cantSplit: true, height: layoutCfg.rowH, hRule: 'exact' }));
+            }
+            body.push(tableXml(colWidths, backRows, { borders: borderSpec, padV: 90, padH: 90 }));
+          }
         }
       }
 
@@ -6926,13 +7378,14 @@
     var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
       : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
 
+    var srIsCheckDocx = isCheckModeDocx(m, o);
     var variant = String(o.variant || m.variant || 'all').trim().toLowerCase();
     var includeRan = o.includeRan !== undefined ? !!o.includeRan
       : (m.includeRan !== undefined ? !!m.includeRan : (variant === 'all' || variant === 'ran'));
-    var includeFlashcards = o.includeFlashcards !== undefined ? !!o.includeFlashcards
-      : (m.includeFlashcards !== undefined ? !!m.includeFlashcards : (variant === 'all' || variant === 'flashcards'));
-    var includeCcc = o.includeCcc !== undefined ? !!o.includeCcc
-      : (m.includeCcc !== undefined ? !!m.includeCcc : (variant === 'all' || variant === 'ccc'));
+    var includeFlashcards = srIsCheckDocx ? false : (o.includeFlashcards !== undefined ? !!o.includeFlashcards
+      : (m.includeFlashcards !== undefined ? !!m.includeFlashcards : (variant === 'all' || variant === 'flashcards')));
+    var includeCcc = srIsCheckDocx ? false : (o.includeCcc !== undefined ? !!o.includeCcc
+      : (m.includeCcc !== undefined ? !!m.includeCcc : (variant === 'all' || variant === 'ccc')));
 
     var rawPool = Array.isArray(m.items) && m.items.length ? m.items
       : (Array.isArray(m.pool) && m.pool.length ? m.pool
@@ -6986,28 +7439,26 @@
     var imgReg = createImageRegistry();
     var body = [];
     var hasRenderedPart = false;
-
-    // 1. 5x8 Rapid Naming (RAN) Grid
-    if (includeRan) {
-      hasRenderedPart = true;
-      body.push(buildWorksheetHeaderXml(title + ' \u2014 5\u00d78 Naming Grid', subtitle, headerFields, d, contentW, false));
-      body.push(pXml([
-        rXml('Seconds used (max 60 s): ', { bold: true, sz: d.smallHp }),
-        rXml('____________      ', { sz: d.smallHp }),
-        rXml('Directions: ', { bold: true, sz: d.smallHp }),
-        rXml(ruleText, { italic: true, sz: d.smallHp, color: '222222' })
-      ], { before: 80, after: 100, keepNext: true }));
-      var srGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    var srBiDirXml = buildBilingualDirectionsBoxXml(resolveBilingualLang(m, o), 'symbol_runner', d, contentW);
+    var srBiDirEmitted = false;
+    var srGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+    var rawSrEx = !srIsCheckDocx && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
+    var srExamples = rawSrEx.map(function (ex) {
+      if (typeof ex === 'string') return { label: 'Worked example', text: ex.replace(/\s+/g, ' ').trim() };
+      if (!ex || typeof ex !== 'object') return null;
+      var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return null;
+      return { label: String(ex.label || 'Worked example').replace(/\s+/g, ' ').trim(), text: txt };
+    }).filter(Boolean).slice(0, 4);
+    var srMetaEmitted = false;
+    var emitSrMetaBoxesOnce = function () {
+      if (srMetaEmitted) return;
+      srMetaEmitted = true;
+      if (srBiDirXml && !srBiDirEmitted) {
+        body.push(srBiDirXml);
+        srBiDirEmitted = true;
+      }
       if (srGlossXml) body.push(srGlossXml);
-      var srIsCheckDocx = isCheckModeDocx(m, o);
-      var rawSrEx = !srIsCheckDocx && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
-      var srExamples = rawSrEx.map(function (ex) {
-        if (typeof ex === 'string') return { label: 'Worked example', text: ex.replace(/\s+/g, ' ').trim() };
-        if (!ex || typeof ex !== 'object') return null;
-        var txt = String(ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
-        if (!txt) return null;
-        return { label: String(ex.label || 'Worked example').replace(/\s+/g, ' ').trim(), text: txt };
-      }).filter(Boolean).slice(0, 4);
       if (srExamples.length) {
         var srExParas = [
           pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
@@ -7020,6 +7471,19 @@
         });
         body.push(shadedBoxXml(srExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
       }
+    };
+
+    // 1. 5x8 Rapid Naming (RAN) Grid
+    if (includeRan) {
+      hasRenderedPart = true;
+      body.push(buildWorksheetHeaderXml(title + ' \u2014 5\u00d78 Naming Grid', subtitle, headerFields, d, contentW, false));
+      body.push(pXml([
+        rXml('Seconds used (max 60 s): ', { bold: true, sz: d.smallHp }),
+        rXml('____________      ', { sz: d.smallHp }),
+        rXml('Directions: ', { bold: true, sz: d.smallHp }),
+        rXml(ruleText, { italic: true, sz: d.smallHp, color: '222222' })
+      ], { before: 80, after: 100, keepNext: true }));
+      emitSrMetaBoxesOnce();
 
       if (ranItems.length) {
         var ranCols = 8;
@@ -7069,6 +7533,7 @@
       if (hasRenderedPart) body.push(pageBreakXml());
       hasRenderedPart = true;
       body.push(sectionHeadXml(title + ' \u2014 Cut-and-Fold Flashcards', 'Cut across each row, fold along the center dashed line, and tape or glue front to back.', d, false));
+      emitSrMetaBoxesOnce();
       var fcWidths = equalColWidths(contentW, 2);
       var fcRows = [
         rowXml([
@@ -7120,6 +7585,7 @@
         d,
         false
       ));
+      emitSrMetaBoxesOnce();
       var cccItems = uniquePool.slice(0, 20);
       var wNum = 600;
       var wStudy = Math.round((contentW - wNum) * 0.34);
@@ -7161,6 +7627,10 @@
         padV: 55,
         padH: 80
       }));
+    }
+
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
     }
 
     body.push(creditsFooterXml(resolveCredits(m, o), d));
@@ -7268,7 +7738,7 @@
     var introParts = [
       String(o.directions || m.directions || 'Complete each stage in order and check off your progress as you go.').trim()
     ];
-    if (homeLanguages.length) {
+    if (homeLanguages.length && !isCheckPlaylist) {
       introParts.push('Home-language directions available in file: ' + homeLanguages.join(', ') + '.');
     }
     if (isCheckPlaylist) {
@@ -7286,6 +7756,11 @@
       d,
       { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 100 }
     ));
+
+    var plBiLang = !isCheckPlaylist ? resolveBilingualLang(m, o) : '';
+    if (plBiLang) {
+      body.push(buildBilingualDirectionsBoxXml(plBiLang, 'playlist', d, contentW));
+    }
 
     var plGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (plGlossXml) body.push(plGlossXml);
@@ -7325,22 +7800,36 @@
         ], { cantSplit: true, header: true })
       ];
 
+      var anyStageCheck = isCheckPlaylist || stages.some(function (st) {
+        return st.mode === 'probe' || st.mode === 'check' || st.isCheck === true;
+      });
+      var anyStagePractice = !isCheckPlaylist && stages.some(function (st) {
+        return !(st.mode === 'probe' || st.mode === 'check' || st.isCheck === true);
+      });
       stages.forEach(function (st, idx) {
         var stageNum = idx + 1;
         var stLabel = String(st.label || st.title || st.activity || ('Stage ' + stageNum)).trim();
         var stDomain = String(st.domain || '').trim();
+        var stIsCheck = isCheckPlaylist || st.mode === 'probe' || st.mode === 'check' || st.isCheck === true;
         var itemCnt = Number(st.itemCount) || 0;
         var metaBits = [];
         if (stDomain) metaBits.push(stDomain);
+        if (stIsCheck) metaBits.push('Check');
+        else if (anyStageCheck && anyStagePractice) metaBits.push('Practice');
         if (itemCnt > 0) metaBits.push(itemCnt + (itemCnt === 1 ? ' item' : ' items'));
         var stSummary = String(st.summary || st.description || '').trim();
         var stNote = String(st.notes || st.note || '').trim();
 
         var badgeParas = [
-          pXml([rXml('STAGE ' + stageNum, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: stDomain ? 20 : 15, align: 'center' })
+          pXml([rXml('STAGE ' + stageNum, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: (stDomain || stIsCheck) ? 15 : 15, align: 'center' })
         ];
         if (stDomain) {
-          badgeParas.push(pXml([rXml(stDomain, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '333333' })], { before: 0, after: 15, align: 'center' }));
+          badgeParas.push(pXml([rXml(stDomain, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '333333' })], { before: 0, after: stIsCheck ? 10 : 15, align: 'center' }));
+        }
+        if (stIsCheck) {
+          badgeParas.push(pXml([rXml('[CHECK]', { bold: true, sz: Math.max(16, d.smallHp - 2), color: '000000' })], { before: 0, after: 10, align: 'center' }));
+        } else if (anyStageCheck && anyStagePractice) {
+          badgeParas.push(pXml([rXml('[PRACTICE]', { sz: Math.max(16, d.smallHp - 2), color: '444444' })], { before: 0, after: 10, align: 'center' }));
         }
 
         var detailParas = [
@@ -7350,10 +7839,15 @@
           ].filter(Boolean), { before: 15, after: 35 })
         ];
         if (stSummary) {
-          detailParas.push(pXml([rXml(stSummary, { italic: true, sz: d.smallHp, color: '333333' })], { before: 0, after: 35 }));
+          detailParas.push(pXml([rXml(stSummary, { italic: true, sz: d.smallHp, color: '333333' })], { before: 0, after: 30 }));
+        }
+        if (stIsCheck) {
+          detailParas.push(pXml([rXml('Check stage: hints, worked examples, and bilingual glossary are omitted.', { italic: true, sz: Math.max(16, d.smallHp - 1), color: '222222' })], { before: 0, after: 30 }));
         }
         detailParas.push(pXml([
-          rXml('\u2610 Started      \u2610 Finished stage      \u2610 Checked feedback', { bold: true, sz: d.smallHp, color: '000000' })
+          rXml(stIsCheck
+            ? '\u2610 Started      \u2610 Finished check      \u2610 Saved / scanned result'
+            : '\u2610 Started      \u2610 Finished stage      \u2610 Checked feedback', { bold: true, sz: d.smallHp, color: '000000' })
         ], { before: 15, after: 45 }));
         detailParas.push(pXml([
           rXml('My quick note or question: ', { bold: true, sz: Math.max(16, d.smallHp - 1), color: '333333' }),
@@ -7479,7 +7973,7 @@
       rXml(studentTitle, { bold: true, sz: 34, color: '000000' })
     ], { style: 'Title', before: 0, after: 40, keepNext: true }));
     body.push(pXml([
-      rXml('Student Copy  \u00b7  Form ' + formCode + (grade ? ('  \u00b7  Grade ' + grade) : ''), { bold: true, sz: 20, color: '333333' })
+      rXml('Student Copy  \u00b7  Form ' + formCode, { bold: true, sz: 20, color: '333333' })
     ], { before: 0, after: 70, keepNext: true }));
 
     var sfLeft = Math.round(contentW * 0.62);
@@ -7777,12 +8271,14 @@
     };
 
     var colWidths = equalColWidths(contentW, 2);
+    var isFrayerProbe = isCheckModeDocx(m, o);
+    var frGlossLookup = buildTermGlossaryLookup(m, o, 2);
 
     var buildFrayerCardXml = function (entry) {
       var defParas = [
         pXml([rXml('Definition', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: 45, keepNext: true })
       ];
-      if (entry.definition) {
+      if (!isFrayerProbe && entry.definition) {
         defParas.push(pXml([rXml(entry.definition, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 50 }));
         defParas = defParas.concat(makeQuadLines(1));
       } else {
@@ -7796,7 +8292,7 @@
       if (picDraw) {
         charParas.push(pXml([drawingRunXml(picDraw)], { before: 15, after: 35, align: 'center' }));
         charParas = charParas.concat(makeQuadLines(1));
-      } else if (entry.characteristics) {
+      } else if (!isFrayerProbe && entry.characteristics) {
         charParas.push(pXml([rXml(entry.characteristics, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 50 }));
         charParas = charParas.concat(makeQuadLines(1));
       } else {
@@ -7806,7 +8302,7 @@
       var exParas = [
         pXml([rXml('Examples', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: 45, keepNext: true })
       ];
-      if (entry.example) {
+      if (!isFrayerProbe && entry.example) {
         exParas.push(pXml([rXml(entry.example, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 50 }));
         exParas = exParas.concat(makeQuadLines(1));
       } else {
@@ -7816,20 +8312,30 @@
       var nonExParas = [
         pXml([rXml('Non-Examples', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: 45, keepNext: true })
       ];
-      if (entry.nonExamples) {
+      if (!isFrayerProbe && entry.nonExamples) {
         nonExParas.push(pXml([rXml(entry.nonExamples, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 50 }));
         nonExParas = nonExParas.concat(makeQuadLines(1));
       } else {
         nonExParas = nonExParas.concat(makeQuadLines(3));
       }
 
+      var frPairs = glossaryTermPairs(frGlossLookup, entry.word);
+      var targetCellParas = [
+        pXml([
+          rXml('Target Word:  ', { bold: true, sz: d.smallHp, color: '333333' }),
+          rXml(entry.word, { bold: true, sz: d.wordHp + 4, color: '000000' })
+        ], { before: 25, after: frPairs.length ? 12 : 25, align: 'center' })
+      ];
+      if (frPairs.length) {
+        var frSubRuns = glossaryRunsFromPairs(frPairs, d.bodyHp);
+        var frHasRtl = frPairs.some(function (p) { return p.rtl; });
+        targetCellParas.push(pXml(frSubRuns, { before: 0, after: 20, align: 'center', bidi: frHasRtl }));
+      }
+
       var rows = [
         rowXml([
           cellXml(
-            pXml([
-              rXml('Target Word:  ', { bold: true, sz: d.smallHp, color: '333333' }),
-              rXml(entry.word, { bold: true, sz: d.wordHp + 4, color: '000000' })
-            ], { before: 25, after: 25, align: 'center' }),
+            targetCellParas,
             contentW,
             { span: 2, shade: 'EFEFEF', vAlign: 'center', padV: 60, padH: 90 }
           )
@@ -7851,7 +8357,6 @@
       });
     };
 
-    var isFrayerProbe = isCheckModeDocx(m, o);
     var rawFrEx = !isFrayerProbe && Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
     var frExamples = rawFrEx.map(function (ex) {
       if (typeof ex === 'string') return { label: 'Frayer Model Example', text: ex.replace(/\s+/g, ' ').trim() };
@@ -7980,11 +8485,13 @@
     }).filter(Boolean).slice(0, 8);
     if (!prompts.length) prompts = DEFAULT_CORNELL_PROMPTS.slice();
 
+    var isCornellProbe = isCheckModeDocx(m, o);
+    var cornellGlossLookup = buildTermGlossaryLookup(m, o, 2);
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
     var wsGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (wsGlossXml) body.push(wsGlossXml);
-    var rawWsEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+    var rawWsEx = (!isCornellProbe && Array.isArray(o.workedExamples || m.workedExamples))
       ? (o.workedExamples || m.workedExamples) : [];
     var wsExamples = rawWsEx.map(function (ex) {
       if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };
@@ -8030,8 +8537,15 @@
       var vw = vocabWords[i] || null;
       var cueParas = [];
       if (vw) {
-        cueParas.push(pXml([rXml(vw.word, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: vw.meaning ? 20 : 35 }));
-        if (vw.meaning) {
+        var cuePairs = glossaryTermPairs(cornellGlossLookup, vw.word);
+        var showMeaning = !isCornellProbe && !!vw.meaning;
+        cueParas.push(pXml([rXml(vw.word, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: (cuePairs.length || showMeaning) ? 14 : 35 }));
+        if (cuePairs.length) {
+          var cueSubRuns = glossaryRunsFromPairs(cuePairs, d.smallHp);
+          var cueHasRtl = cuePairs.some(function (p) { return p.rtl; });
+          cueParas.push(pXml(cueSubRuns, { before: 0, after: showMeaning ? 16 : 25, bidi: cueHasRtl }));
+        }
+        if (showMeaning) {
           cueParas.push(pXml([rXml(vw.meaning, { italic: true, sz: d.smallHp, color: '333333' })], { before: 0, after: 25 }));
         } else {
           cueParas.push(writingLineXml(d, { height: 220, after: 25 }));
@@ -8061,30 +8575,32 @@
       padH: 85
     }));
 
-    // 2. Academic Sentence Frames
-    body.push(sectionHeadXml(
-      'Academic Sentence Frames',
-      'Use these sentence frames to share key ideas, text evidence, and questions.',
-      d,
-      false
-    ));
-    var frameParas = [];
-    prompts.forEach(function (promptText, idx) {
-      frameParas.push(pXml([rXml(promptText, { bold: true, sz: d.bodyHp, color: '000000' })], {
-        before: idx === 0 ? 15 : 65,
-        after: 25,
-        keepNext: true
+    // 2. Academic Sentence Frames (Practice only — omitted in Check mode)
+    if (!isCornellProbe) {
+      body.push(sectionHeadXml(
+        'Academic Sentence Frames',
+        'Use these sentence frames to share key ideas, text evidence, and questions.',
+        d,
+        false
+      ));
+      var frameParas = [];
+      prompts.forEach(function (promptText, idx) {
+        frameParas.push(pXml([rXml(promptText, { bold: true, sz: d.bodyHp, color: '000000' })], {
+          before: idx === 0 ? 15 : 65,
+          after: 25,
+          keepNext: true
+        }));
+        frameParas.push(writingLineXml(d, { height: 240, after: 30 }));
+        frameParas.push(writingLineXml(d, { height: 240, after: 20 }));
+      });
+      body.push(shadedBoxXml(frameParas, contentW, d, {
+        shade: 'FFFFFF',
+        borderSz: 8,
+        padV: d.cellPadV + 10,
+        padH: d.cellPadH + 20,
+        cantSplit: false
       }));
-      frameParas.push(writingLineXml(d, { height: 240, after: 30 }));
-      frameParas.push(writingLineXml(d, { height: 240, after: 20 }));
-    });
-    body.push(shadedBoxXml(frameParas, contentW, d, {
-      shade: 'FFFFFF',
-      borderSz: 8,
-      padV: d.cellPadV + 10,
-      padH: d.cellPadH + 20,
-      cantSplit: false
-    }));
+    }
 
     // 3. Summary Box
     body.push(pXml('', { before: 80, after: 15 }));
@@ -8195,16 +8711,18 @@
     var headerFields = o.headerFields || m.headerFields || {};
     var scenario = String(o.scenario != null ? o.scenario : (m.scenario || '')).replace(/\s+/g, ' ').trim();
     var question = String(o.investigationQuestion || m.investigationQuestion || actDefaults.question).replace(/\s+/g, ' ').trim();
-    var dataCols = Array.isArray(m.dataColumns) && m.dataColumns.length
+    var cleanDataCols = Array.isArray(m.dataColumns)
       ? m.dataColumns.map(function (c) { return String(c || '').trim(); }).filter(Boolean)
-      : actDefaults.columns;
+      : [];
+    var dataCols = cleanDataCols.length ? cleanDataCols : actDefaults.columns;
     var dataRows = Array.isArray(m.dataRows) && m.dataRows.length ? m.dataRows : actDefaults.rows;
 
+    var isCerProbe = isCheckModeDocx(m, o);
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
     var wsGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (wsGlossXml) body.push(wsGlossXml);
-    var rawWsEx = (!isCheckModeDocx(m, o) && Array.isArray(o.workedExamples || m.workedExamples))
+    var rawWsEx = (!isCerProbe && Array.isArray(o.workedExamples || m.workedExamples))
       ? (o.workedExamples || m.workedExamples) : [];
     var wsExamples = rawWsEx.map(function (ex) {
       if (typeof ex === 'string') return { label: 'Example', text: ex.replace(/\s+/g, ' ').trim() };

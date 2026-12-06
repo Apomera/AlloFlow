@@ -39,10 +39,35 @@ function _ensureTeacherHistoryTabA11yCss() {
     "#ui-roster-strip :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }",
     "#ui-roster-strip :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }",
     "@media (forced-colors: active) { #ui-roster-strip :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }",
-    "@media (prefers-reduced-motion: reduce) { #ui-roster-strip, #ui-roster-strip * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }"
+    "@media (prefers-reduced-motion: reduce) { #ui-roster-strip, #ui-roster-strip * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }",
+    "@media screen {",
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #ui-roster-strip { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #ui-roster-strip :where(div,p,span)[class*="bg-"] { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #ui-roster-strip :where(div,p,span,strong,label) { color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #ui-roster-strip button:not([class~="bg-indigo-700"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #ui-roster-strip [class~="bg-indigo-700"] { background-color: #4338ca !important; color: #ffffff !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #ui-roster-strip :is(input,select) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #ui-roster-strip { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; color-scheme: dark; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #ui-roster-strip :where(div,p,span)[class*="bg-"] { background-color: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #ui-roster-strip :where(div,p,span,strong,label) { color: #f1f5f9 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #ui-roster-strip button:not([class~="bg-indigo-700"]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #ui-roster-strip button:not([class~="bg-indigo-700"]) * { color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #ui-roster-strip [class~="bg-indigo-700"] { background-color: #4338ca !important; border-color: #818cf8 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #ui-roster-strip :is(input,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #ui-roster-strip :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) #ui-roster-strip { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; color-scheme: dark; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) #ui-roster-strip :where(div,p,span)[class*="bg-"] { background-color: #000000 !important; border-color: #ffffff !important; color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) #ui-roster-strip :where(div,p,span,strong,label) { color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) #ui-roster-strip button:not([class~="bg-indigo-700"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) #ui-roster-strip button:not([class~="bg-indigo-700"]) * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) #ui-roster-strip [class~="bg-indigo-700"] { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) #ui-roster-strip :is(input,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) #ui-roster-strip :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    "}"
   ].join("\n");
   document.head.appendChild(style);
 }
+_ensureTeacherHistoryTabA11yCss();
 function TeacherHistoryTab({
   handleApplyRosterGroup,
   hasSourceOrAnalysis,

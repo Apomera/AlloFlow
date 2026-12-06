@@ -188,8 +188,7 @@ fixed now.
 server. In an unattended session the model drives the loop without prompting; the run's
 `bridgeStats.clientLatencySeconds` in the final result shows how long its answers took.
 
-**OpenAI Codex CLI.** Codex does not load MCP skills, so give it the loop in the prompt, for
-example: "Remediate C:\path\file.pdf with the alloflow-remediation tools. Start it with
+**OpenAI Codex CLI.** `npx -y alloflow-remediation-mcp setup --host codex` installs both the MCP config and the `alloflow-pdf-remediation` skill into `~/.agents/skills/`. If configuring manually without the skill, include the loop in your prompt, for example: "Remediate C:\path\file.pdf with the alloflow-remediation tools. Start it with
 pdf_remediate_agent_start and max_run_minutes 90, then keep calling remediation_agent_requests
 and answer everything pending with remediation_agent_respond_batch until the run is completed.
 Answer each prompt in exactly the format it asks for, reply UNCHANGED when a fix fragment needs no
@@ -207,8 +206,7 @@ so expect to say "continue" several times during a run, and the tunnel must stay
 run (the server keeps the run alive while it waits, up to `max_run_minutes`). Keep
 `ALLOFLOW_MCP_ALLOWED_ROOTS` on the folder being processed and stop the tunnel afterwards.
 
-**Gemini CLI, Cursor, Windsurf, VS Code.** Same as Codex: no skill, so put the loop in the prompt;
-keep the long tool timeout; expect to nudge the loop on a long document.
+**Gemini CLI, Cursor, Windsurf, VS Code.** `alloflow-remediation-mcp setup` installs the bundled `alloflow-pdf-remediation` skill for Gemini CLI (`~/.gemini/skills/`), Cursor (`~/.cursor/skills/`), Claude Code (`~/.claude/skills/`), and Antigravity (`~/.gemini/config/plugins/alloflow-remediation/skills/`). For hosts that do not auto-load skills (such as Windsurf or manual VS Code setups), put the loop in the prompt, keep a generous tool timeout, and expect to nudge long documents.
 
 **When it looks stuck.** Poll `remediation_agent_requests` once with `wait_seconds: 30`. If it
 returns a pending request, the pipeline is waiting for the host, not the other way round. If it

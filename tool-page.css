@@ -73,7 +73,7 @@
 .tool-page-crumbs li + li::before {
     content: "/";
     margin-right: 10px;
-    color: #94a3b8;
+    color: #64748b;
 }
 .tool-page-crumbs a {
     color: #3730a3;
@@ -280,7 +280,7 @@
         color: #9aa9c4;
     }
     .tool-page-crumbs li + li::before {
-        color: #64748b;
+        color: #94a3b8;
     }
     .tool-page-eyebrow,
     .tool-page-crumbs a,

@@ -1,6 +1,6 @@
 {
   "generated": "2026-09-13",
-  "count": 303,
+  "count": 312,
   "keys": [
     "t",
     "addToast",
@@ -263,6 +263,7 @@
     "cycleColorOverlay",
     "animationsDisabled",
     "adjustVoiceSpeed",
+    "adjustVoiceVolume",
     "startCrosswordGame",
     "startWordScrambleGame",
     "setGlossaryFilterChoice",
@@ -304,6 +305,14 @@
     "rerunPipelineFix",
     "stopPipelineFix",
     "pipelineFixRunning",
-    "spotlightUiLanguage"
+    "spotlightUiLanguage",
+    "lessonMapMode",
+    "lessonMapSurface",
+    "openLessonMap",
+    "walkthroughActive",
+    "startLessonWalkthrough",
+    "exitLessonWalkthrough",
+    "getWalkthroughVoiceState",
+    "invokeWalkthroughVoiceAction"
   ]
 }

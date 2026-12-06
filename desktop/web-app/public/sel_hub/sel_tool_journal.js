@@ -2354,13 +2354,19 @@
           heroBand,
           (function() {
             var buildTxt = function() {
-              var entries = Array.isArray(d.entries) ? d.entries : [];
-              var lines = ['SEL Reflection Journal — Export', 'Current tab: ' + activeTab + ' | Saved entries: ' + entries.length];
+              var entries = Array.isArray(d.journalEntries) ? d.journalEntries.filter(Boolean)
+                : (Array.isArray(d.entries) ? d.entries : []);
+              var lines = [
+                'CONFIDENTIAL — SEL Reflection Journal Export',
+                'Current tab: ' + activeTab + ' | Saved entries: ' + entries.length
+              ];
               if (entries.length) {
                 lines.push('', 'RECENT ENTRIES:');
-                entries.slice(-8).reverse().forEach(function(item) {
-                  var when = item && item.date ? (item.date + ': ') : '';
-                  var txt = typeof item === 'string' ? item : (item && (item.text || item.content || item.body || item.note) || '');
+                entries.slice(-10).reverse().forEach(function(item) {
+                  var when = (item && (item.date || item.timestamp))
+                    ? ((item.date || new Date(item.timestamp).toLocaleDateString()) + ': ')
+                    : '';
+                  var txt = typeof item === 'string' ? item : (item && (item.text || item.content || item.body || item.note || item.response) || '');
                   if (txt) lines.push('- ' + when + String(txt).trim());
                 });
               }
@@ -2389,10 +2395,13 @@
               try {
                 var blob = new Blob([buildTxt()], { type: 'text/plain;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
-                var link = document.createElement('a'); link.href = url; link.download = 'sel-reflection-journal.txt';
-                document.body.appendChild(link); link.click(); document.body.removeChild(link);
-                setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-                addToast('Downloaded sel-reflection-journal.txt', 'success'); ann('Journal downloaded.');
+                var link = document.createElement('a'); link.href = url; link.download = 'CONFIDENTIAL-sel-reflection-journal.txt';
+                document.body.appendChild(link); link.click();
+                setTimeout(function() {
+                  try { if (link.parentNode) link.parentNode.removeChild(link); } catch (_) {}
+                  try { URL.revokeObjectURL(url); } catch (_) {}
+                }, 1500);
+                addToast('Downloaded CONFIDENTIAL-sel-reflection-journal.txt', 'success'); ann('Journal downloaded.');
               } catch (_) { addToast('Could not download file', 'warning'); }
             };
             var bStyle = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _jouBd('#475569'), background: _jouBg('#1e293b'), color: _jouFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };

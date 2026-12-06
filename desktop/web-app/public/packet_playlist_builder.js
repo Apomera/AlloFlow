@@ -104,16 +104,20 @@
 
   function withCodeName(html, learner) {
     var clean = codeName(learner);
-    if (!clean) return html;
     var tag = '<script type="application/json" id="packet-manifest">';
-    var start = html.indexOf(tag);
+    var start = typeof html === 'string' ? html.indexOf(tag) : -1;
     if (start < 0) return html;
     var bodyStart = start + tag.length;
     var end = html.indexOf('</script>', bodyStart);
     if (end < 0) return html;
     try {
-      var obj = JSON.parse(html.slice(bodyStart, end));
-      obj.learner = clean;
+      var obj = JSON.parse(html.slice(bodyStart, end), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!obj || typeof obj !== 'object') return html;
+      if (clean) obj.learner = clean;
+      else if (Object.prototype.hasOwnProperty.call(obj, 'learner')) delete obj.learner;
+      else return html;
       var json = JSON.stringify(obj)
         .replace(/</g, '\\u003c')
         .replace(/>/g, '\\u003e')
@@ -535,7 +539,12 @@
       }
       if (maxItems > 0 && items.length > maxItems) {
         items = items.slice(0, maxItems);
-        items.forEach(function (it, idx) { it.blankNumber = idx + 1; it.totalBlanks = items.length; });
+        items.forEach(function (it, idx) {
+          it.blankNum = idx + 1;
+          it.blankTotal = items.length;
+          it.blankNumber = idx + 1;
+          it.totalBlanks = items.length;
+        });
       }
     } else if (source === 'manipulatives') {
       if (!builders.manipulatives || !builders.manipulatives.ADAPTERS || !builders.manipulatives.ADAPTERS[activity]) {
@@ -550,6 +559,8 @@
         items = clone(mpl.blocks[0].items);
         if (mpl.stretchItems && Array.isArray(mpl.stretchItems[activity])) {
           stretchItems = clone(mpl.stretchItems[activity]);
+        } else if (Array.isArray(mpl.stretchItems) && mpl.stretchItems.length) {
+          stretchItems = clone(mpl.stretchItems);
         }
       }
     } else if (source === 'stemLab') {
@@ -593,6 +604,8 @@
         items = clone(lsl.blocks[0].items);
         if (lsl.stretchItems && Array.isArray(lsl.stretchItems[activity])) {
           stretchItems = clone(lsl.stretchItems[activity]);
+        } else if (Array.isArray(lsl.stretchItems) && lsl.stretchItems.length) {
+          stretchItems = clone(lsl.stretchItems);
         }
       }
     } else if (source === 'sel') {
@@ -639,11 +652,13 @@
         if (!it || typeof it !== 'object') return;
         delete it.workedExample;
         delete it.hint;
+        delete it.hints;
         if (Array.isArray(it.pathways)) {
           it.pathways.forEach(function (pw) {
             if (pw && pw.data && typeof pw.data === 'object') {
               delete pw.data.workedExample;
               delete pw.data.hint;
+              delete pw.data.hints;
             }
           });
         }
@@ -705,34 +720,74 @@
     return null;
   }
 
-  function rewriteMediaRefs(node, audioMap, imageMap, depth) {
+  // Wave 152 (P0): Restrict media-key rewriting strictly to media reference fields so bare keys like 'cat' never corrupt word/answer/id/text.
+  var AUDIO_REF_KEYS = {
+    audio: true, wordAudio: true, askAudio: true, choiceAudio: true, sayAudio: true, a: true,
+    audioId: true, audioKey: true, sound: true, clip: true, clips: true,
+    promptAudio: true, introAudio: true, answerAudio: true, letterAudio: true, lowerAudio: true,
+    sentenceAudio: true, readBack: true, audios: true, instruction: true, phonemeClips: true,
+    sounds: true, question: true, units: true, prompt: true
+  };
+  var IMAGE_REF_KEYS = { image: true, imageId: true, wordPicture: true, img: true, picture: true, pic: true, media: true, imageKey: true, diagram: true };
+  function rewriteMediaRefs(node, audioMap, imageMap, depth, parentKey) {
     if ((depth || 0) > 12 || node == null) return node;
     if (typeof node === 'string') {
-      if (audioMap && Object.prototype.hasOwnProperty.call(audioMap, node)) return audioMap[node];
-      if (imageMap && Object.prototype.hasOwnProperty.call(imageMap, node)) return imageMap[node];
+      if (parentKey && AUDIO_REF_KEYS[parentKey] && audioMap && Object.prototype.hasOwnProperty.call(audioMap, node)) return audioMap[node];
+      if (parentKey && IMAGE_REF_KEYS[parentKey] && imageMap && Object.prototype.hasOwnProperty.call(imageMap, node)) return imageMap[node];
       return node;
     }
     if (Array.isArray(node)) {
-      return node.map(function (el) { return rewriteMediaRefs(el, audioMap, imageMap, (depth || 0) + 1); });
+      return node.map(function (el) { return rewriteMediaRefs(el, audioMap, imageMap, (depth || 0) + 1, parentKey); });
     }
     if (typeof node === 'object') {
       var out = {};
       Object.keys(node).forEach(function (k) {
         if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
-        out[k] = rewriteMediaRefs(node[k], audioMap, imageMap, (depth || 0) + 1);
+        out[k] = rewriteMediaRefs(node[k], audioMap, imageMap, (depth || 0) + 1, k);
       });
       return out;
     }
     return node;
   }
 
-  function cleanMediaMap(raw, prefixRe) {
+  function isSafeSvgDataUri(uri) {
+    if (!/^data:image\/svg\+xml(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*(?:;base64)?,/i.test(uri)) return false;
+    var comma = uri.indexOf(',');
+    if (comma < 0) return false;
+    var head = uri.slice(0, comma).toLowerCase();
+    var body = uri.slice(comma + 1);
+    var decoded = '';
+    try {
+      if (/;base64/i.test(head)) {
+        if (typeof atob === 'function') decoded = atob(body.replace(/\s+/g, ''));
+        else if (typeof Buffer !== 'undefined') decoded = Buffer.from(body, 'base64').toString('utf8');
+        else return false;
+      } else {
+        decoded = decodeURIComponent(body);
+      }
+    } catch (_) {
+      return false;
+    }
+    if (!decoded || decoded.indexOf('<svg') < 0 || decoded.indexOf('</svg>') < 0) return false;
+    if (/<(?:script|foreignObject|iframe|object|embed|set|animate|animateTransform|animateMotion|use|style)\b/i.test(decoded)) return false;
+    if (/[\s\/]on[a-z]+\s*=/i.test(decoded)) return false;
+    if (/&#/i.test(decoded)) return false;
+    if (/javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i.test(decoded)) return false;
+    if (/(?:xlink:)?href\s*=\s*['"]?\s*(?:https?:|\/\/|javascript:|data:)/i.test(decoded)) return false;
+    if (/src\s*=\s*['"]?\s*(?:https?:|\/\/)/i.test(decoded)) return false;
+    if (/@import\b|url\(\s*['"]?\s*(?:https?:|\/\/)/i.test(decoded)) return false;
+    return true;
+  }
+
+  function cleanMediaMap(raw, prefixRe, checkSvg) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).forEach(function (k) {
       if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
       var v = raw[k];
-      if (typeof v === 'string' && prefixRe.test(v)) out[k] = v;
+      if (typeof v !== 'string' || !prefixRe.test(v)) return;
+      if (checkSvg && /^data:image\/svg\+xml/i.test(v) && !isSafeSvgDataUri(v)) return;
+      out[k] = v;
     });
     return out;
   }
@@ -762,10 +817,18 @@
     if (firstAct === 'sound_check' || firstAct === 'word_reading_cat') {
       return fail('Adaptive Sound Skills Check and Word Reading CAT use standalone branching engines and cannot be combined into a playlist.');
     }
+    var hasSealedCheckItems = lesson.mode === 'probe' && blocks.some(function (b) {
+      return (b.items || []).some(function (it) {
+        return it && typeof it === 'object' && (!!it.sealed || (typeof it.key === 'string' && it.key.length >= 12 && it.answer === undefined));
+      });
+    });
+    if (hasSealedCheckItems) {
+      return fail('Sealed Check files cannot be combined into a Unit Playlist because their answers are locked. Import a Practice packet instead, or run the Check file by itself.');
+    }
     var primaryMeta = describeActivity(firstAct);
     var totalItems = blocks.reduce(function (n, b) { return n + b.items.length; }, 0);
-    var audio = cleanMediaMap(lesson.audio, /^data:audio\/[a-z0-9.+-]+;base64,/i);
-    var images = cleanMediaMap(lesson.images, /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9._+-]+(?:=[^;,]+)?)*(?:;base64)?,/i);
+    var audio = cleanMediaMap(lesson.audio, /^data:audio\/[a-z0-9.+-]+;base64,/i, false);
+    var images = cleanMediaMap(lesson.images, /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9._+-]+(?:=[^;,]+)?)*(?:;base64)?,/i, true);
     var title = str(lesson.title || (parts.manifest && parts.manifest.title) || (primaryMeta && primaryMeta.label) || firstAct, 80);
     var domain = (primaryMeta && primaryMeta.domain) || 'Imported Packet';
     var extraMeta = {};
@@ -919,7 +982,11 @@
       }
       if (st.extraMeta) {
         if (st.extraMeta.showLetters) mergedReadAlongMeta.showLetters = true;
-        if (st.extraMeta.glossary && !mergedReadAlongMeta.glossary) mergedReadAlongMeta.glossary = clone(st.extraMeta.glossary);
+        if (st.extraMeta.glossary && !mergedReadAlongMeta.glossary) {
+          mergedReadAlongMeta.glossary = (audioMap || imageMap)
+            ? rewriteMediaRefs(clone(st.extraMeta.glossary), audioMap, imageMap, 0)
+            : clone(st.extraMeta.glossary);
+        }
         if (st.extraMeta.pos && !mergedReadAlongMeta.pos) mergedReadAlongMeta.pos = clone(st.extraMeta.pos);
         if (st.extraMeta.feedback && audioMap) {
           if (Array.isArray(st.extraMeta.feedback.correct) && !mergedFeedback.correct.length) {
@@ -944,11 +1011,13 @@
           if (isStageCheck) {
             delete it.workedExample;
             delete it.hint;
+            delete it.hints;
             if (Array.isArray(it.pathways)) {
               it.pathways.forEach(function (pw) {
                 if (pw && pw.data && typeof pw.data === 'object') {
                   delete pw.data.workedExample;
                   delete pw.data.hint;
+                  delete pw.data.hints;
                 }
               });
             }
@@ -1115,7 +1184,9 @@
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
     var rawGloss = isProbe ? null : (opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary);
     var hasGloss = !isProbe && !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
-    var readAloudOn = opts.readAloud !== false;
+    var readAloudOn = isProbe
+      ? (opts.allowReadAloudInCheck === true || opts.readAloud === true)
+      : (opts.readAloud !== false);
     var extraAdapters = Object.assign({}, assembled.extraAdapters);
     var extraCss = assembled.extraCss;
     if (readAloudOn && assembled.sourcesUsed.indexOf('choice') >= 0 && builders.choice && typeof builders.choice.wrapChoiceAdapters === 'function') {
@@ -1131,7 +1202,7 @@
     var readAloudClips = readAloudOn ? mergeReadAloudClipsForSources(assembled.sourcesUsed, opts.readAloudClips) : null;
 
     var buildOpts = {
-      core: assembled.needsWsCore ? (opts.core || root.WS_CORE) : opts.core,
+      core: assembled.needsWsCore ? (opts.core || root.WS_CORE || (typeof root.createWordSoundsCore === 'function' ? root.createWordSoundsCore() : undefined)) : opts.core,
       extraAdapters: extraAdapters,
       extraCss: extraCss,
       labels: Object.assign({}, assembled.labels, opts.labels || {}),
@@ -1201,7 +1272,7 @@
     var stageBlocks = blocks.filter(function (b) { return b && b.activity !== 'playlist_roadmap' && Array.isArray(b.items); });
     var metaList = (lesson.playlist && Array.isArray(lesson.playlist.stages)) ? lesson.playlist.stages : [];
     var lessonAudio = cleanMediaMap(lesson.audio, /^data:audio\/[a-z0-9.+-]+;base64,/i);
-    var lessonImages = cleanMediaMap(lesson.images, /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9._+-]+(?:=[^;,]+)?)*(?:;base64)?,/i);
+    var lessonImages = cleanMediaMap(lesson.images, /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9._+-]+(?:=[^;,]+)?)*(?:;base64)?,/i, true);
     var stages = [];
     var blockCursor = 0;
     var stageCount = metaList.length || stageBlocks.length;
@@ -1225,6 +1296,8 @@
         maxItems: (m.maxItems != null && m.maxItems !== '') ? Math.max(0, Math.floor(Number(m.maxItems) || 0)) : 0,
         items: clone(b0.items),
       };
+      if (m.mode === 'probe' || m.mode === 'check') stObj.mode = m.mode;
+      else if (cat && (cat.mode === 'probe' || cat.mode === 'check')) stObj.mode = cat.mode;
       if (isImported) {
         stObj.importedPacket = true;
         stObj.blocks = slice.map(function (sb) { return { activity: sb.activity, items: clone(sb.items) }; });
@@ -1234,6 +1307,22 @@
         Object.keys(lessonImages).forEach(function (k) { if (k.indexOf(prefix) === 0) stImg[k] = lessonImages[k]; });
         if (Object.keys(stAud).length) stObj.audio = stAud;
         if (Object.keys(stImg).length) stObj.images = stImg;
+        var stExtra = {};
+        if (lesson.showLetters) stExtra.showLetters = true;
+        if (lesson.glossary && typeof lesson.glossary === 'object' && slice.some(function (sb) { return sb && sb.activity === 'read_along'; })) {
+          stExtra.glossary = clone(lesson.glossary);
+        }
+        if (lesson.pos && typeof lesson.pos === 'object' && slice.some(function (sb) { return sb && sb.activity === 'read_along'; })) {
+          stExtra.pos = clone(lesson.pos);
+        }
+        if (lesson.feedback && typeof lesson.feedback === 'object') {
+          var fbCor = Array.isArray(lesson.feedback.correct)
+            ? lesson.feedback.correct.filter(function (k) { return typeof k === 'string' && k.indexOf(prefix) === 0; })
+            : [];
+          var fbRet = (typeof lesson.feedback.retry === 'string' && lesson.feedback.retry.indexOf(prefix) === 0) ? lesson.feedback.retry : '';
+          if (fbCor.length || fbRet) stExtra.feedback = { correct: fbCor, retry: fbRet };
+        }
+        if (Object.keys(stExtra).length) stObj.extraMeta = stExtra;
       }
       stages.push(stObj);
     }

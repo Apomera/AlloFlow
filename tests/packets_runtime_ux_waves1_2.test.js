@@ -417,12 +417,12 @@ describe('2. Student offline runtime polish', () => {
     const more = panel.querySelector('details.lt-more');
     expect(more).toBeTruthy();
     expect(more.open).toBe(false);
-    expect(more.querySelector('summary').textContent).toBe('More reading tools');
+    expect(more.querySelector('summary').textContent).toBe('Custom size & colors');
     expect(more.querySelector('[data-tool-custom-size]')).toBeTruthy();
     expect(more.querySelector('[data-tool-custom-bg]')).toBeTruthy();
     expect(more.querySelector('[data-tool-custom-ink]')).toBeTruthy();
-    expect(more.querySelector('[data-tool="sounds-0"]')).toBeTruthy();
-    expect(more.querySelector('[data-tool="bold-0"]')).toBeTruthy();
+    expect(panel.querySelector('[data-tool="sounds-0"]')).toBeTruthy();
+    expect(panel.querySelector('[data-tool="bold-0"]')).toBeTruthy();
 
     // Core tools stay outside the fold
     expect(panel.querySelector('[data-tool="size-0"]').closest('details.lt-more')).toBeNull();
@@ -430,12 +430,12 @@ describe('2. Student offline runtime polish', () => {
     expect(panel.querySelector('[data-tool="spacing-0"]').closest('details.lt-more')).toBeNull();
     expect(panel.querySelector('[data-tool="speed-0"]').closest('details.lt-more')).toBeNull();
 
-    // Toggling details.lt-more toggles .lt-m on #lt-panel (controlling Magnifier visibility via CSS)
+    // Toggling details.lt-more toggles .lt-m on #lt-panel, while the 3-tab Reading Tools CSS scopes Look/Read/Access panes
     expect(panel.classList.contains('lt-m')).toBe(false);
     more.open = true;
     more.dispatchEvent(new d.defaultView.Event('toggle'));
     expect(panel.classList.contains('lt-m')).toBe(true);
-    expect(css).toContain('.lt-panel:not(.lt-m) [data-tool-group=lens]{display:none}');
+    expect(css).toContain('.lt-panel[data-lt-tab="look"] [data-lt-pane]:not([data-lt-pane="look"])');
   });
 
   it('supports Enter on #learner-name, shows (Question X of Y) in resume note, shows bold mixed progress, and hides [data-last-step] on save', () => {
@@ -798,11 +798,11 @@ describe('4. Results page -> next-packet loop UX', () => {
     expect(fold.textContent).toContain('7 + 8');
     expect(fold.textContent).toContain('9 + 6');
 
-    const learnerCards = page.$('learner-body').querySelectorAll('section.next-practice');
+    const learnerCards = page.$('learner-body').querySelectorAll('section.followup-card, section.next-practice');
     expect(learnerCards).toHaveLength(1);
     expect(page.$('learner-body').querySelectorAll(':scope > p.actions')).toHaveLength(0);
     expect(page.$('learner-body').querySelectorAll('p.actions a.nav-new-tab')).toHaveLength(0);
-    // Check missed fold sits right above Next practice card
+    // Check missed fold sits right above Next practice / Follow-Up card
     expect(fold.nextElementSibling).toBe(learnerCards[0]);
 
     // Step to next student (RedFox3)

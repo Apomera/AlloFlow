@@ -16,3 +16,25 @@
 @media(forced-colors:active){.scene-lens-observation,.scene-lens-pair figure{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none}#sceneLensPrompt{color:CanvasText}.scene-lens-pair svg{forced-color-adjust:none}}
 @media(prefers-reduced-motion:reduce){.scene-lens-observation{animation:none;transition:none}}
 @media print{.scene-lens-observation{display:none}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .scene-lens-observation {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--green);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .scene-lens-pair figure {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #sceneLensPrompt {
+  color: var(--muted);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.scene-lens-observation, .scene-lens-pair figure) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .scene-lens-observation, .scene-lens-pair figure { border-width: 2px; }
+}

@@ -1,0 +1,74 @@
+{
+  "cb-term-separation-powers": {
+    "file": "cb-term-separation-powers.webp",
+    "alt": "Three distinct miniature neoclassical buildings—a slate-navy domed hall, a bronze columned portico, and a sage pedimented courthouse—stand side by side on a marble base.",
+    "altSource": "vision",
+    "altHash": "img-cpz-4f6711fc"
+  },
+  "cb-term-veto": {
+    "file": "cb-term-veto.webp",
+    "alt": "A rolled cream parchment scroll rests on a wooden desk bound by a red ribbon and crimson wax seal while a curved slate arrow loops back toward the left.",
+    "altSource": "vision",
+    "altHash": "img-dn7-d311b440"
+  },
+  "cb-term-judicial-review": {
+    "file": "cb-term-judicial-review.webp",
+    "alt": "Brass balance scales and a wooden gavel rest beside an open leather-bound volume while a magnifying glass casts warm golden light over an unrolled scroll.",
+    "altSource": "vision",
+    "altHash": "img-kzj-b75e0cf6"
+  },
+  "cb-term-federalism": {
+    "file": "cb-term-federalism.webp",
+    "alt": "Two overlapping translucent rings show a national domed building on the left, three regional town halls on the right, and a shared stone bridge and balance scale in the golden center.",
+    "altSource": "vision",
+    "altHash": "img-l8r-d4313677"
+  },
+  "cb-term-bicameral": {
+    "file": "cb-term-bicameral.webp",
+    "alt": "An architectural cutaway of a domed classical hall reveals two separate semicircular debating chambers—one larger in slate-blue on the left and one smaller in warm bronze on the right.",
+    "altSource": "vision",
+    "altHash": "img-xa7-cbe4c7d0"
+  },
+  "cb-term-confirmation": {
+    "file": "cb-term-confirmation.webp",
+    "alt": "A seated nominee at a foreground wooden table faces a raised curved panel of five attentive committee members with open notebooks and a small wooden gavel.",
+    "altSource": "vision",
+    "altHash": "img-vn3-31440efa"
+  },
+  "cb-term-amendment": {
+    "file": "cb-term-amendment.webp",
+    "alt": "A hand uses a brass needle and crimson silk thread to stitch a fresh sheet of vellum cleanly onto the lower edge of an aged parchment scroll.",
+    "altSource": "vision",
+    "altHash": "img-cif-cb16a195"
+  },
+  "cb-term-precedent": {
+    "file": "cb-term-precedent.webp",
+    "alt": "Four aligned carved marble stepping blocks recede straight back along a bronze guide line with a letter-free brass compass resting squarely on the front block.",
+    "altSource": "vision",
+    "altHash": "img-dur-d5f404ab"
+  },
+  "cb-panel-three-branches": {
+    "file": "cb-panel-three-branches.webp",
+    "alt": "A triangular diagram links a slate-navy domed Capitol (top-left), a bronze columned Executive building (top-right), and a sage pedimented Courthouse (bottom) with bidirectional curved arrows.",
+    "altSource": "vision",
+    "altHash": "img-q7v-dc24f950"
+  },
+  "cb-panel-bill-veto-override": {
+    "file": "cb-panel-bill-veto-override.webp",
+    "alt": "A flow diagram shows two legislative chambers passing a scroll to an executive desk, splitting into a green approval arrow to a golden law book, a red wax-sealed return arrow, and raised hands overriding into law on the right.",
+    "altSource": "vision",
+    "altHash": "img-ohb-b0fcc1be"
+  },
+  "cb-panel-federalism-layers": {
+    "file": "cb-panel-federalism-layers.webp",
+    "alt": "Three columns show national symbols (Capitol dome, globe, compass) on the left, shared civic institutions (balance scale, highway bridge, treasury) in the center, and local institutions (schoolhouse, fire station, library) on the right.",
+    "altSource": "vision",
+    "altHash": "img-16vv-4608e598"
+  },
+  "cb-panel-constitutional-hearing": {
+    "file": "cb-panel-constitutional-hearing.webp",
+    "alt": "In a sunlit classical courtroom, five robed justices behind a curved mahogany bench listen to a standing advocate at a lectern while public observers sit quietly on foreground benches.",
+    "altSource": "vision",
+    "altHash": "img-1xy3-82e85d82"
+  }
+}

@@ -1,6 +1,94 @@
 // Image changes use the host's resource/entry task, shared with AI generation.
 // Mulberry is fetched only when its picker opens, a search is submitted, or a result is selected.
 // Host "Needs AI setup" doorway for teacher AI actions; null on old hosts.
+function _ensureGlossaryImageControlsA11yCss() {
+  if (typeof document === 'undefined' || !document.head) return;
+  if (document.getElementById('allo-glossary-image-controls-a11y-css')) return;
+  try {
+    const s = document.createElement('style');
+    s.id = 'allo-glossary-image-controls-a11y-css';
+    const SCOPES = ['[data-glossary-image-controls="true"]', '[data-glossary-image-dialog="true"]', '[data-glossary-batch-images]'];
+    const RT_LIGHT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    const DARK_P = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    const HC_P = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    const on = (prefixes, suffix) => prefixes.map(p => SCOPES.map(sc => `${p} ${sc}${suffix}`).join(', ')).join(', ');
+    const selfOn = (prefixes, sel) => prefixes.map(p => `${p} ${sel}`).join(', ');
+    let css = `
+${SCOPES.map(sc => `${sc} button, ${sc} a, ${sc} input, ${sc} textarea, ${sc} select`).join(', ')} { touch-action: manipulation; }
+${SCOPES.map(sc => `${sc} button:focus-visible, ${sc} a:focus-visible, ${sc} input:focus-visible, ${sc} textarea:focus-visible, ${sc} select:focus-visible`).join(', ')} { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }
+@media (prefers-reduced-motion: reduce) {
+  ${SCOPES.map(sc => `${sc}, ${sc} *`).join(', ')} { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  ${SCOPES.map(sc => `${sc}`).join(', ')} { forced-color-adjust: auto; }
+  [data-glossary-image-dialog="true"], [data-glossary-batch-images], [data-glossary-batch-images] fieldset, [data-glossary-batch-confirm] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
+  ${SCOPES.map(sc => `${sc} button, ${sc} input, ${sc} textarea, ${sc} select`).join(', ')} { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
+  ${SCOPES.map(sc => `${sc} a`).join(', ')} { color: LinkText !important; }
+  ${SCOPES.map(sc => `${sc} :focus-visible`).join(', ')} { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+}
+@media screen {
+  ${RT_LIGHT} [data-glossary-image-dialog="true"],
+  ${RT_LIGHT} [data-glossary-batch-images] { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
+  ${RT_LIGHT} [data-glossary-image-controls="true"] { color: var(--allo-rt-fg, #1f2937) !important; }
+  ${RT_LIGHT} [data-glossary-batch-images] fieldset,
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] .bg-white { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
+  ${RT_LIGHT} [data-glossary-image-controls="true"] button,
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] button,
+  ${RT_LIGHT} [data-glossary-batch-images] button,
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] input:not([type="checkbox"]),
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] textarea,
+  ${RT_LIGHT} [data-glossary-batch-images] input:not([type="checkbox"]) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }
+  ${RT_LIGHT} [data-glossary-image-controls="true"] .text-slate-600,
+  ${RT_LIGHT} [data-glossary-image-controls="true"] .text-slate-700,
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] .text-slate-600,
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] .text-slate-700,
+  ${RT_LIGHT} [data-glossary-batch-images] .text-slate-700,
+  ${RT_LIGHT} [data-glossary-batch-images] .text-slate-800,
+  ${RT_LIGHT} [data-glossary-batch-images] label,
+  ${RT_LIGHT} [data-glossary-batch-images] legend,
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] label,
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] h2 { color: var(--allo-rt-fg, #1f2937) !important; }
+  ${RT_LIGHT} [data-glossary-image-dialog="true"] img.bg-white { background-color: #ffffff !important; }
+
+  ${selfOn(DARK_P, '[data-glossary-image-dialog="true"]')},
+  ${selfOn(DARK_P, '[data-glossary-batch-images]')} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${selfOn(DARK_P, '[data-glossary-image-controls="true"]')} { color: #f1f5f9 !important; }
+  ${on(DARK_P, ' fieldset')},
+  ${on(DARK_P, ' .bg-white')} { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  ${on(DARK_P, ' [data-glossary-batch-confirm]')} { background-color: #3b2608 !important; color: #fef3c7 !important; border-color: #d97706 !important; }
+  ${on(DARK_P, ' button')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' button:hover:not(:disabled)')} { background-color: #334155 !important; }
+  ${on(DARK_P, ' input:not([type="checkbox"])')},
+  ${on(DARK_P, ' textarea')},
+  ${on(DARK_P, ' select')} { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }
+  ${on(DARK_P, ' h2')}, ${on(DARK_P, ' label')}, ${on(DARK_P, ' legend')}, ${on(DARK_P, ' p')} { color: #f1f5f9 !important; }
+  ${on(DARK_P, ' .text-slate-600')}, ${on(DARK_P, ' .text-slate-700')}, ${on(DARK_P, ' .text-slate-800')} { color: #cbd5e1 !important; }
+  ${on(DARK_P, ' [role="alert"]')}, ${on(DARK_P, ' .text-red-700')} { color: #fca5a5 !important; }
+  ${on(DARK_P, ' a')} { color: #93c5fd !important; }
+  ${on(DARK_P, ' img.bg-white')} { background-color: #ffffff !important; border-color: #64748b !important; }
+
+  ${selfOn(HC_P, '[data-glossary-image-dialog="true"]')},
+  ${selfOn(HC_P, '[data-glossary-batch-images]')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${selfOn(HC_P, '[data-glossary-image-controls="true"]')} { color: #ffffff !important; }
+  ${on(HC_P, ' fieldset')},
+  ${on(HC_P, ' .bg-white')},
+  ${on(HC_P, ' [data-glossary-batch-confirm]')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, ' button')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+  ${on(HC_P, ' button[aria-pressed="true"]')}, ${on(HC_P, ' button[aria-expanded="true"]')} { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; box-shadow: inset 0 0 0 2px #ffff00 !important; }
+  ${on(HC_P, ' button[aria-pressed="true"] *')}, ${on(HC_P, ' button[aria-expanded="true"] *')} { color: #ffff00 !important; }
+  ${on(HC_P, ' input:not([type="checkbox"])')}, ${on(HC_P, ' textarea')}, ${on(HC_P, ' select')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }
+  ${on(HC_P, ' h2')}, ${on(HC_P, ' label')}, ${on(HC_P, ' legend')}, ${on(HC_P, ' p')}, ${on(HC_P, ' span')} { color: #ffffff !important; }
+  ${on(HC_P, ' [role="alert"]')}, ${on(HC_P, ' .text-red-700')} { color: #ffff00 !important; }
+  ${on(HC_P, ' a')} { color: #00ffff !important; }
+  ${on(HC_P, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+  ${on(HC_P, ' img.bg-white')} { background-color: #ffffff !important; border: 2px solid #ffff00 !important; }
+}`;
+    s.textContent = css;
+    document.head.appendChild(s);
+  } catch (_) {}
+}
+_ensureGlossaryImageControlsA11yCss();
+
 function _isGlossaryAiBlocked(fn) {
   if (typeof window === 'undefined') return false;
   if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true || window.__alloOfflineOnly === true) return true;

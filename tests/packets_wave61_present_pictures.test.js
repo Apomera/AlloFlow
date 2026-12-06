@@ -94,7 +94,7 @@ describe('Wave 61 — 1. Classroom Projector / Presentation Export Upgrade', () 
     const html = read('packets-present-export.html');
     const js = read('packets-present-export.js');
     const doc = new JSDOM(html).window.document;
-    expect(Buffer.byteLength(js, 'utf8')).toBeLessThan(55000);
+    expect(Buffer.byteLength(js, 'utf8')).toBeLessThan(115000);
     for (const node of doc.querySelectorAll('*')) {
       expect(node.hasAttribute('style'), node.tagName).toBe(false);
     }

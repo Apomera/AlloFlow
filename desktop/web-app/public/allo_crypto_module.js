@@ -405,6 +405,7 @@
   }
   async function encryptRecord(value, dek, aad) {
     _assertVaultKey(dek);
+    if (!_vaultKeyMaterial || !_vaultKeyMaterial.has(dek)) throw new Error('Vault key has been destroyed or was not created by this AlloCrypto instance.');
     var additionalData = _recordAad(aad);
     var iv = _randomBytes(12);
     var ct = await _subtle().encrypt({ name: 'AES-GCM', iv: iv, tagLength: 128, additionalData: additionalData }, dek, _serializeJSON(value, 'encryptRecord value'));
@@ -412,6 +413,7 @@
   }
   async function decryptRecord(env, dek, aad) {
     _assertVaultKey(dek);
+    if (!_vaultKeyMaterial || !_vaultKeyMaterial.has(dek)) throw new Error('Vault key has been destroyed or was not created by this AlloCrypto instance.');
     var parsed = _validateRecordEnvelope(env);
     var pt;
     try {
@@ -423,13 +425,16 @@
   }
 
   // ── Offline recovery codes ─────────────────────────────────────────────
-  // 160 random bits plus a 20-bit checksum, encoded with an unambiguous
-  // Crockford-style alphabet. The code is returned to the caller once and is
-  // never persisted by this module; vaults store only a password-wrapped DEK.
+  // 256 random bits (128-bit post-quantum Grover security margin) plus a
+  // 20-bit checksum, encoded with an unambiguous Crockford-style alphabet
+  // (52 payload chars + 4 checksum chars = 14 four-character groups).
+  // The code is returned to the caller once and is never persisted by this
+  // module; vaults store only a password-wrapped DEK.
   var RECOVERY_CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  var RECOVERY_CODE_BYTES = 20;
-  var RECOVERY_CODE_PAYLOAD_CHARS = 32;
+  var RECOVERY_CODE_BYTES = 32;
+  var RECOVERY_CODE_PAYLOAD_CHARS = 52;
   var RECOVERY_CODE_CHECK_CHARS = 4;
+  var RECOVERY_CODE_TAIL_PAD_BITS = (RECOVERY_CODE_PAYLOAD_CHARS * 5) - (RECOVERY_CODE_BYTES * 8);
 
   function _recoveryCrc32(bytes) {
     var crc = 0xffffffff;
@@ -474,7 +479,12 @@
       }
       buffer &= bits ? ((1 << bits) - 1) : 0;
     }
-    if (offset !== RECOVERY_CODE_BYTES || bits !== 0) throw new Error('Recovery code has an invalid length.');
+    if (offset !== RECOVERY_CODE_BYTES || bits !== RECOVERY_CODE_TAIL_PAD_BITS) {
+      throw new Error('Recovery code has an invalid length.');
+    }
+    if (bits > 0 && (buffer & ((1 << bits) - 1)) !== 0) {
+      throw new Error('Recovery code contains non-canonical padding.');
+    }
     return output;
   }
   function _recoveryEncodeChecksum(bytes) {

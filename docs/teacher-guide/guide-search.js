@@ -254,8 +254,136 @@
     });
   }
 
+  function appendRuns(parent, runs) {
+    if (!Array.isArray(runs)) return;
+    for (var i = 0; i < runs.length; i += 1) {
+      var run = runs[i];
+      if (!run || typeof run !== 'object') continue;
+      if (typeof run.link === 'string' && /^[a-z0-9-]+\.html(?:#[a-z0-9-]+)?$/i.test(run.link)) {
+        var a = document.createElement('a');
+        a.setAttribute('href', run.link);
+        a.textContent = String(run.text || run.link);
+        parent.appendChild(a);
+      } else if (typeof run.strong === 'string') {
+        var strong = document.createElement('strong');
+        strong.textContent = run.strong;
+        parent.appendChild(strong);
+      } else if (typeof run.text === 'string') {
+        parent.appendChild(document.createTextNode(run.text));
+      }
+    }
+  }
+
+  function setupChapterTranslations() {
+    var switcher = document.querySelector('[data-chapter-lang-switcher]');
+    var dataEl = document.getElementById('guide-chapter-translations');
+    var host = document.querySelector('[data-chapter-translated-body]');
+    if (!switcher || !dataEl || !host) return;
+    var parsed;
+    try {
+      parsed = JSON.parse(dataEl.textContent || '{}', function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_err) {
+      return;
+    }
+    var list = Array.isArray(parsed && parsed.languages) ? parsed.languages : [];
+    var byCode = Object.create(null);
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i] && typeof list[i].code === 'string') byCode[list[i].code.toLowerCase()] = list[i];
+    }
+    var article = switcher.closest('.guide-article');
+    if (!article) return;
+    var h1 = article.querySelector('h1');
+    var summary = article.querySelector('.chapter-summary');
+    var statusEl = switcher.querySelector('[data-chapter-lang-status]');
+    var enTitle = h1 ? h1.textContent : '';
+    var enSummary = summary ? summary.textContent : '';
+    var searchEl = article.querySelector('[data-guide-search]');
+    var enBodyNodes = [];
+    var collecting = false;
+    for (var c = 0; c < article.children.length; c += 1) {
+      var child = article.children[c];
+      if (child === searchEl) { collecting = true; continue; }
+      if (collecting && child !== host && child !== dataEl) enBodyNodes.push(child);
+    }
+    var sectionNav = article.querySelector('nav.section-nav');
+    var buttons = Array.prototype.slice.call(switcher.querySelectorAll('[data-guide-lang]'));
+
+    function applyLang(rawCode, syncUrl) {
+      var key = String(rawCode || 'en').trim().toLowerCase();
+      var entry = byCode[key] || byCode[key.split('-')[0]] || null;
+      var activeCode = entry ? entry.code : 'en';
+      var dir = entry && entry.dir === 'rtl' ? 'rtl' : 'ltr';
+      document.documentElement.lang = activeCode;
+      article.setAttribute('lang', activeCode);
+      article.setAttribute('dir', dir);
+      for (var b = 0; b < buttons.length; b += 1) {
+        buttons[b].setAttribute('aria-pressed', buttons[b].getAttribute('data-guide-lang') === activeCode ? 'true' : 'false');
+      }
+      if (!entry) {
+        if (h1) h1.textContent = enTitle;
+        if (summary) summary.textContent = enSummary;
+        if (sectionNav) sectionNav.removeAttribute('hidden');
+        for (var n = 0; n < enBodyNodes.length; n += 1) enBodyNodes[n].removeAttribute('hidden');
+        host.setAttribute('hidden', '');
+        while (host.firstChild) host.removeChild(host.firstChild);
+        if (statusEl) statusEl.textContent = 'Showing guide in English.';
+      } else {
+        if (h1) h1.textContent = String(entry.title || enTitle);
+        if (summary) summary.textContent = String(entry.summary || enSummary);
+        if (sectionNav) sectionNav.setAttribute('hidden', '');
+        for (var m = 0; m < enBodyNodes.length; m += 1) enBodyNodes[m].setAttribute('hidden', '');
+        while (host.firstChild) host.removeChild(host.firstChild);
+        var blocks = Array.isArray(entry.blocks) ? entry.blocks : [];
+        for (var k = 0; k < blocks.length; k += 1) {
+          var blk = blocks[k];
+          if (!blk || typeof blk !== 'object') continue;
+          if (blk.type === 'h2') {
+            var h2 = document.createElement('h2');
+            h2.textContent = String(blk.text || '');
+            host.appendChild(h2);
+          } else if (blk.type === 'p') {
+            var p = document.createElement('p');
+            appendRuns(p, blk.runs);
+            host.appendChild(p);
+          } else if (blk.type === 'ul' && Array.isArray(blk.items)) {
+            var ul = document.createElement('ul');
+            for (var it = 0; it < blk.items.length; it += 1) {
+              var li = document.createElement('li');
+              appendRuns(li, blk.items[it]);
+              ul.appendChild(li);
+            }
+            host.appendChild(ul);
+          }
+        }
+        host.removeAttribute('hidden');
+        if (statusEl) statusEl.textContent = 'Showing guide in ' + String(entry.endonym || activeCode) + '.';
+      }
+      if (syncUrl) {
+        try {
+          var url = new URL(window.location.href);
+          if (activeCode === 'en') url.searchParams.delete('lang');
+          else url.searchParams.set('lang', activeCode);
+          window.history.replaceState(null, '', url.href);
+        } catch (_err) {}
+      }
+    }
+
+    for (var j = 0; j < buttons.length; j += 1) {
+      buttons[j].addEventListener('click', function () {
+        applyLang(this.getAttribute('data-guide-lang') || 'en', true);
+      });
+    }
+    try {
+      var initial = new URL(window.location.href).searchParams.get('lang');
+      if (initial) applyLang(initial, false);
+    } catch (_err) {}
+  }
+
   function start() {
     document.querySelectorAll('[data-guide-search]').forEach(setupPanel);
+    setupChapterTranslations();
   }
 
   if (document.readyState === 'loading') {

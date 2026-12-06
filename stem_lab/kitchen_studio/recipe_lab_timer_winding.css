@@ -20,3 +20,39 @@
 @media(max-width:650px){.kitchen-gesture-coach[data-tool="timer-wind"]{top:auto;bottom:8px;max-height:130px;padding:.65rem .75rem}.kitchen-gesture-coach[data-tool="timer-wind"] #gestureDetail{display:none}.kitchen-gesture-coach[data-tool="timer-wind"] #gestureInstruction{font-size:.88rem}.kitchen-gesture-coach[data-tool="timer-wind"] .gesture-exit{font-size:.72rem}}
 @media(forced-colors:active){.timer-winding-lesson,.timer-wind-card,#timerWindKeyboardPanel,#timerWindControl,#timerWindStation,#timerWindingSummary,.timer-wind-status{background:Canvas;color:CanvasText;border:1px solid CanvasText}.timer-winding-lesson>summary,.timer-winding-lesson summary small,.timer-wind-card[data-phase=elapsed] .timer-wind-reading,.timer-wind-card[data-phase=view-only] .timer-wind-reading,.timer-winding-body .timer-wind-note,.timer-winding-body .timer-wind-receipt{color:CanvasText;background:Canvas}.timer-wind-card[data-phase=elapsed]{border:2px solid Highlight}#timerWindControl{forced-color-adjust:none}.timer-winding-lesson button:focus-visible,.timer-winding-lesson select:focus-visible,.timer-winding-lesson summary:focus-visible,#timerWindControl:focus-visible{outline-color:Highlight}}
 @media(prefers-reduced-motion:reduce){.timer-winding-lesson *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.timer-winding-lesson, #timerWindKeyboardPanel, #timerWindStation, #timerWindControl) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.timer-winding-lesson > summary, #timerWindingSummary, .timer-wind-card, .timer-wind-card[data-phase="view-only"], .timer-wind-status) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .timer-wind-card[data-phase="elapsed"] {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .timer-wind-card[data-phase="elapsed"] .timer-wind-reading {
+  color: var(--ks-warn-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .timer-winding-lesson > summary::before {
+  color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.timer-winding-lesson summary small, .timer-wind-card[data-phase="view-only"] .timer-wind-reading, .timer-winding-body .timer-wind-receipt, .timer-winding-body .timer-wind-note) {
+  color: var(--muted);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) #timerWindControl text {
+  fill: var(--ink);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.timer-winding-lesson, .timer-wind-card, #timerWindKeyboardPanel, #timerWindingSummary) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .timer-winding-lesson, .timer-wind-card, #timerWindKeyboardPanel { border-width: 2px; }
+}

@@ -26,9 +26,12 @@
 <script>
 (function () {
   function applyAlloFlowTheme(value) {
-    var theme = value === 'light' || value === 'contrast' ? value : 'dark';
+    var v = String(value || '').trim();
+    var theme = (v === 'light' || v === 'contrast' || v === 'warm' || v === 'sepia' || v === 'dim') ? v : (v === 'highContrast' ? 'contrast' : 'dark');
     document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+    if (theme === 'warm' || theme === 'sepia' || theme === 'dim') document.documentElement.setAttribute('data-reading-theme', theme);
+    else document.documentElement.removeAttribute('data-reading-theme');
+    document.documentElement.style.colorScheme = (theme === 'light' || theme === 'warm' || theme === 'sepia' || theme === 'dim') ? 'light' : 'dark';
     return theme;
   }
   var params = new URLSearchParams(window.location.search);
@@ -57,6 +60,7 @@
   }
   window.applyAlloFlowTheme = applyAlloFlowTheme;
   applyAlloFlowTheme(params.get('theme'));
+  if (!params.get('theme') && params.get('readingTheme')) applyAlloFlowTheme(params.get('readingTheme'));
   window.addEventListener('message', function (event) {
     if (!event || !window.opener || event.source !== window.opener) return;
     if (!isTrustedThemeOrigin(event.origin)) return;
@@ -67,32 +71,63 @@
 })();
 </script>
 <style>
-  :root {
+  :root,
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
     --bg: #0f172a; --panel: #1e293b; --panel2: #273449; --line: #334155; --control-line: #64748b;
     --text: #e2e8f0; --dim: #cbd5e1; --accent: #fb7185; --accent2: #be123c; --ok: #4ade80;
   }
-  :root[data-theme="light"] {
+  :root[data-theme="light"], :root[data-reading-theme="default"] {
     --bg: #f8fafc; --panel: #ffffff; --panel2: #f1f5f9; --stage: #e2e8f0;
     --line: #64748b; --control-line: #64748b; --line2: #475569; --text: #0f172a; --dim: #475569;
     --muted: #475569; --soft: #334155; --accent: #1d4ed8; --accent2: #4338ca;
     --teal: #0f766e; --teal2: #115e59; --sky: #0369a1; --amber: #92400e;
     --red: #b91c1c; --green: #047857; --violet: #6d28d9; --ok: #047857; --warn: #92400e;
   }
-  :root[data-theme="contrast"] {
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    --bg: #fdf6ec; --panel: #fffaf5; --panel2: #f7ebd9; --stage: #f3e3c9;
+    --line: #d4b895; --control-line: #9a7449; --line2: #7c562c; --text: #432714; --dim: #5c381c;
+    --muted: #5c381c; --soft: #432714; --accent: #9a3412; --accent2: #7c2d12;
+    --ok: #14532d; --warn: #7c2d12;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    --bg: #f4ecd8; --panel: #fffaf2; --panel2: #ebe0c6; --stage: #e4d5b4;
+    --line: #c9b796; --control-line: #8c7350; --line2: #6d5738; --text: #2a1f13; --dim: #523d28;
+    --muted: #523d28; --soft: #2a1f13; --accent: #7c3f00; --accent2: #5c2d0c;
+    --ok: #14532d; --warn: #713f12;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    --bg: #cfd5dc; --panel: #d7dbe0; --panel2: #c2c9d1; --stage: #b7c0ca;
+    --line: #7a8694; --control-line: #475569; --line2: #334155; --text: #000000; --dim: #1e293b;
+    --muted: #1e293b; --soft: #000000; --accent: #1e3a8a; --accent2: #1e3a8a;
+    --ok: #14532d; --warn: #713f12;
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
     --bg: #000000; --panel: #000000; --panel2: #0a0a0a; --stage: #000000;
     --line: #fbbf24; --control-line: #fbbf24; --line2: #ffff00; --text: #ffffff; --dim: #ffffff;
     --muted: #ffffff; --soft: #ffffff; --accent: #fbbf24; --accent2: #fbbf24;
     --teal: #00ffff; --teal2: #00ffff; --sky: #00ffff; --amber: #ffff00;
     --red: #ff6b6b; --green: #00ff66; --violet: #ffff00; --ok: #00ff66; --warn: #ffff00;
   }
-  :root[data-theme="contrast"] * { box-shadow: none !important; text-shadow: none !important; }
-  :root[data-theme="contrast"] button,
-  :root[data-theme="contrast"] input,
-  :root[data-theme="contrast"] select,
-  :root[data-theme="contrast"] textarea { border-color: var(--line) !important; }
+  :root[data-theme="contrast"] *, :root[data-reading-theme="highContrast"] *, html.theme-contrast * { box-shadow: none !important; text-shadow: none !important; }
+  :root[data-theme="contrast"] button, :root[data-reading-theme="highContrast"] button, html.theme-contrast button,
+  :root[data-theme="contrast"] input, :root[data-reading-theme="highContrast"] input, html.theme-contrast input,
+  :root[data-theme="contrast"] select, :root[data-reading-theme="highContrast"] select, html.theme-contrast select,
+  :root[data-theme="contrast"] textarea, :root[data-reading-theme="highContrast"] textarea, html.theme-contrast textarea { border-color: var(--line) !important; }
   :root[data-theme="contrast"] button.go { background: var(--accent2); color: #000; }
+  :root[data-reading-theme="highContrast"] button.go, html.theme-contrast button.go { background: var(--accent2); color: #000; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+      --bg: #000000; --panel: #000000; --panel2: #0a0a0a; --stage: #000000;
+      --line: #fbbf24; --control-line: #fbbf24; --line2: #ffff00; --text: #ffffff; --dim: #ffffff;
+      --accent: #fbbf24; --accent2: #fbbf24; --ok: #00ff66; --warn: #ffff00;
+    }
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) button.go { background: #fbbf24; color: #000; }
+  }
   :focus-visible { outline: 3px solid #facc15 !important; outline-offset: 2px; }
-  :root[data-theme="light"] :focus-visible { outline-color: #1d4ed8 !important; }
+  :root[data-theme="light"] :focus-visible, :root[data-reading-theme="default"] :focus-visible { outline-color: #1d4ed8 !important; }
+  :root[data-theme="warm"] :focus-visible, :root[data-reading-theme="warm"] :focus-visible { outline-color: #9a3412 !important; }
+  :root[data-theme="sepia"] :focus-visible, :root[data-reading-theme="sepia"] :focus-visible { outline-color: #7c3f00 !important; }
+  :root[data-theme="dim"] :focus-visible, :root[data-reading-theme="dim"] :focus-visible { outline-color: #1e3a8a !important; }
   :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 9999; min-height: 44px; display: inline-flex; align-items: center; background: #1e293b; color: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 2px solid #facc15; font-weight: 700; text-decoration: none; }
   .skip-link:focus { inset-inline-start: 8px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; }
@@ -115,6 +150,7 @@
   header button { min-height: 44px; background: var(--panel2); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
   header button:hover { border-color: var(--accent); }
   #timeline-embed { flex: 1 1 auto; min-height: 0; background: #fff; }
+  #timeline-embed:empty { flex: 0 0 0; background: var(--bg); }
   .empty { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; color: var(--dim); text-align: center; padding: 24px; }
   .empty div { max-width: 460px; line-height: 1.6; }
   /* Manual builder drawer */
@@ -136,6 +172,13 @@
   .evlist .ev { padding: 5px 0; border-bottom: 1px solid var(--line); }
   .privacy { padding: 8px 14px; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--dim); line-height: 1.45; margin-top: auto; }
   .credit { padding: 4px 14px 6px; font-size: 10px; color: var(--dim); }
+  .export-status { font-size: 11.5px; color: var(--ok); }
+  @media print {
+    :root { color-scheme: light; }
+    body { background: #ffffff !important; color: #0f172a !important; }
+    .skip-link, header, .drawer, footer.credit { display: none !important; }
+    main, #timeline-embed { height: auto !important; overflow: visible !important; background: #ffffff !important; color: #0f172a !important; }
+  }
 </style>
 </head>
 <body>
@@ -144,6 +187,9 @@
   <h1><span aria-hidden="true">🕰️ </span>Timeline Studio</h1>
   <span class="sub">TimelineJS by Knight Lab (open source, MPL) + AlloFlow</span>
   <span class="spacer"></span>
+  <span id="exportStatus" class="export-status" role="status" aria-live="polite"></span>
+  <button id="exportHtmlBtn" type="button"><span aria-hidden="true">📄 </span>Export HTML</button>
+  <button id="exportJsonBtn" type="button"><span aria-hidden="true">💾 </span>Export JSON</button>
   <button id="builderBtn" type="button" aria-expanded="false" aria-controls="drawer"><span aria-hidden="true">✍️ </span>Add events</button>
 </header>
 <main id="main" tabindex="-1" style="flex:1 1 auto;display:flex;flex-direction:column;min-height:0">
@@ -515,6 +561,78 @@
     refreshEvList();
     toOpener({ type: 'allotimeline-manual-added' });
   });
+
+  // ── Standalone HTML & JSON Export ──
+  var exportStatus = document.getElementById('exportStatus');
+  var exportHtmlBtn = document.getElementById('exportHtmlBtn');
+  var exportJsonBtn = document.getElementById('exportJsonBtn');
+  function setExportMsg(msg) {
+    if (!exportStatus) return;
+    exportStatus.textContent = msg;
+    clearTimeout(setExportMsg._t);
+    if (msg) setExportMsg._t = setTimeout(function () { exportStatus.textContent = ''; }, 3200);
+  }
+  function timelineSlug() {
+    var raw = plainTimelineLabel(data && data.title && data.title.text && data.title.text.headline);
+    return String(raw || 'timeline').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'timeline';
+  }
+  function triggerFileDownload(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    try { a.click(); } finally { a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+  }
+  function formatDateLabel(dt) {
+    if (!dt || typeof dt !== 'object') return '';
+    if (dt.display_date) return plainTimelineLabel(dt.display_date);
+    var parts = [];
+    if (dt.year != null && dt.year !== '') parts.push(String(dt.year));
+    if (dt.month != null && dt.month !== '') parts.push(String(dt.month).padStart(2, '0'));
+    if (dt.day != null && dt.day !== '') parts.push(String(dt.day).padStart(2, '0'));
+    return parts.join('-');
+  }
+  function exportTimelineHtml() {
+    if (!data || !Array.isArray(data.events) || !data.events.length) {
+      setExportMsg('Add at least one event before exporting.');
+      return;
+    }
+    try {
+      var titleText = plainTimelineLabel(data.title && data.title.text && data.title.text.headline) || 'Timeline';
+      var introText = plainTimelineLabel(data.title && data.title.text && data.title.text.text);
+      var rawLang = String((document.documentElement && document.documentElement.lang) || 'en').trim();
+      var safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+      var isRtl = (document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+      var itemsHtml = data.events.map(function (ev) {
+        var dt = formatDateLabel(ev.start_date) + (ev.end_date ? ' – ' + formatDateLabel(ev.end_date) : '');
+        var head = plainTimelineLabel(ev.text && ev.text.headline);
+        var desc = (ev.text && ev.text.text) ? plainTimelineLabel(ev.text.text) : '';
+        var group = ev.group ? '<span class="grp">' + escapeTimelineText(plainTimelineLabel(ev.group)) + '</span>' : '';
+        return '<article class="ev"><div class="dt">' + escapeTimelineText(dt || 'Date not specified') + group + '</div><h2>' + escapeTimelineText(head) + '</h2>' + (desc ? '<p>' + escapeTimelineText(desc) + '</p>' : '') + '</article>';
+      }).join('');
+      var html = '<!doctype html><html lang="' + escapeTimelineText(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + escapeTimelineText(titleText) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:820px;margin:24px auto;padding:0 18px;background:#ffffff;color:#0f172a;line-height:1.55}h1{font-size:1.6rem;border-bottom:2px solid #be123c;padding-bottom:8px;margin-bottom:8px}.intro{color:#475569;margin-bottom:18px}.ev{border-inline-start:3px solid #be123c;padding:8px 14px;margin:12px 0;background:#f8fafc;border-radius:6px;break-inside:avoid}.dt{font-size:0.85rem;font-weight:700;color:#be123c;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grp{background:#e2e8f0;color:#1e293b;padding:1px 7px;border-radius:999px;font-size:0.75rem}h2{font-size:1.1rem;margin:4px 0 6px}p{margin:0;white-space:pre-wrap}footer{margin-top:24px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:0.8rem;color:#475569}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>' + escapeTimelineText(titleText) + '</h1>' + (introText && introText !== '(untitled)' ? '<p class="intro">' + escapeTimelineText(introText) + '</p>' : '') + itemsHtml + '</main><footer>Exported from AlloFlow Timeline Studio.</footer></body></html>';
+      triggerFileDownload(html, timelineSlug() + '-timeline.html', 'text/html;charset=utf-8');
+      setExportMsg('Timeline HTML exported.');
+    } catch (_) {
+      setExportMsg('Could not export HTML.');
+    }
+  }
+  function exportTimelineJson() {
+    if (!data || !Array.isArray(data.events) || !data.events.length) {
+      setExportMsg('Add at least one event before exporting.');
+      return;
+    }
+    try {
+      triggerFileDownload(JSON.stringify(data, null, 2), timelineSlug() + '-timeline.json', 'application/json;charset=utf-8');
+      setExportMsg('Timeline JSON exported.');
+    } catch (_) {
+      setExportMsg('Could not export JSON.');
+    }
+  }
+  if (exportHtmlBtn) exportHtmlBtn.addEventListener('click', exportTimelineHtml);
+  if (exportJsonBtn) exportJsonBtn.addEventListener('click', exportTimelineJson);
 
   // ── Boot ──
   var hello = function () { toOpener({ type: 'allotimeline-hello' }); };

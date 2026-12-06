@@ -54,3 +54,11 @@
   .v-pic-main img { border-color: Highlight; }
   .v-mark, .v-warn { border-color: CanvasText; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-pics, .v-pics *, .v-tools, .v-tools * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

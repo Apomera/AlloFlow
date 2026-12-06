@@ -145,7 +145,9 @@ async function expectClosedVerified(html) {
   expect(report.result).toBe('closed');
   expect(report.counts.look).toBe(0);
   expect(report.counts.notExpected).toBe(0);
-  expect(html.split('http').length - 1).toBe(html.split('http-equiv').length - 1);
+  // Subtract allowlisted offline goDeeper attribution links (https://alloflow.dev/...) alongside http-equiv.
+  const goDeeperMatches = (html.match(/https:\/\/alloflow\.dev\//g) || []).length;
+  expect(html.split('http').length - 1).toBe((html.split('http-equiv').length - 1) + goDeeperMatches);
 }
 
 async function readBlobText(blob) {
@@ -498,7 +500,10 @@ describe('Wave 50 P0 — Sealed Check TOOLS, Strict Local Read Aloud & Check Gat
     rootEl.querySelector('[data-seg-tile="0"]').click();
     rootEl.querySelector('[data-seg-box="0"]').click();
     rootEl.querySelector('[data-seg-box="0"]').click();
-    expect(announced[announced.length - 1]).toContain('seleccionado');
+    // segmentation writes to its live status node [data-seg-say] directly to prevent duplicate screen-reader speech.
+    const sayEl = rootEl.querySelector('[data-seg-say]');
+    const statusText = (sayEl && sayEl.textContent) || announced[announced.length - 1] || '';
+    expect(statusText).toContain('seleccionado');
     dom.window.close();
   });
 

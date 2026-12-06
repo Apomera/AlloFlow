@@ -2396,11 +2396,25 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             }
             return snippets.map((sn) => ({ text: line, axeId: null, nodes: (v && v.nodes) || 0, nodeHtmls: [], snippet: sn }));
           };
+          const _wcag22Entries = [];
+          const _w22 = axeResults && axeResults.wcag22LayoutChecks;
+          if (_w22 && _w22.skipped === false) {
+            if (_w22.reflow320 && _w22.reflow320.passed === false) {
+              _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 1.4.10 Reflow): Page overflows horizontally by ${_w22.reflow320.overflowPx}px at 320px viewport — wrap wide tables in overflow-x:auto containers and avoid fixed pixel widths`, axeId: null, nodes: 1, nodeHtmls: [], snippet: null });
+            }
+            if (_w22.textSpacing && _w22.textSpacing.passed === false) {
+              _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 1.4.12 Text Spacing): ${_w22.textSpacing.clippedCount} element(s) clip text under expanded line/letter/word spacing — remove fixed heights with overflow:hidden`, axeId: null, nodes: _w22.textSpacing.clippedCount, nodeHtmls: [], snippet: null });
+            }
+            if (_w22.targetSize && _w22.targetSize.passed === false) {
+              _wcag22Entries.push({ text: `MODERATE (WCAG 2.2 2.5.8 Target Size): ${_w22.targetSize.undersizedCount} standalone interactive control(s) measure below 24x24px — add min-width/min-height or padding`, axeId: null, nodes: _w22.targetSize.undersizedCount, nodeHtmls: [], snippet: null });
+            }
+          }
           const _fixEntries = []
             .concat((axeResults ? axeResults.critical || [] : []).filter(_keepAxeForAi).map(v => _axeEntry(v, `CRITICAL (axe-core): ${v.description} (${v.id}, ${v.nodes} elements)`)))
             .concat((axeResults ? axeResults.serious || [] : []).filter(_keepAxeForAi).map(v => _axeEntry(v, `SERIOUS (axe-core): ${v.description} (${v.id}, ${v.nodes} elements)`)))
             .concat((axeResults ? axeResults.moderate || [] : []).filter(_keepAxeForAi).map(v => _axeEntry(v, `MODERATE (axe-core): ${v.description} (${v.id})`)))
             .concat((axeResults ? axeResults.minor || [] : []).filter(_keepAxeForAi).map(v => _axeEntry(v, `MINOR (axe-core): ${v.description} (${v.id})`)))
+            .concat(_wcag22Entries)
             .concat((equalAccessResults ? equalAccessResults.fails || [] : []).flatMap(v => _eaEntries(v, 'CONFIRMED FAIL')))
             .concat((equalAccessResults ? equalAccessResults.potentialFindings || [] : []).flatMap(v => _eaEntries(v, 'POTENTIAL REVIEW FINDING')))
             .concat((equalAccessResults ? equalAccessResults.manualFindings || [] : []).flatMap(v => _eaEntries(v, 'MANUAL REVIEW FINDING')))
@@ -3500,6 +3514,18 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
               window.__lastGroundTruthPageMap = det.pages;
               window.__lastGroundTruthMethod = 'pdfjs';
               if (det.pageCount > 0) effectivePageCount = det.pageCount;
+              // Wave 13: Wire extractPdfFormFieldsDeterministic (FERPA consent:false — structure/labels only, zero filled values)
+              // when the PDF contains interactive AcroForm widgets so HTML remediation can preserve labelled controls.
+              try {
+                if (typeof extractPdfFormFieldsDeterministic === 'function' && window.__alloSourceFormFields && window.__alloSourceFormFields.count > 0) {
+                  const _ff = await extractPdfFormFieldsDeterministic(_base64, { consent: false });
+                  if (_ff && Array.isArray(_ff.fields) && _ff.fields.length) {
+                    const _fieldLines = _ff.fields.slice(0, 60).map((f) => `- [p${f.page || '?'}] ${f.type || 'field'}: ${f.label || f.name || 'unlabelled'}${Array.isArray(f.options) && f.options.length ? ' (' + f.options.slice(0, 8).join(', ') + ')' : ''}`);
+                    window.__alloExtractedFormFieldSummary = { count: _ff.fields.length, hasSignatures: Boolean(_ff.hasSignatures), suppressedForConsent: _ff.suppressedForConsent !== false };
+                    extractedText = extractedText + '\n\n[Interactive PDF Form Fields — preserve as labelled accessible HTML form controls (values intentionally omitted for privacy)]:\n' + _fieldLines.join('\n');
+                  }
+                }
+              } catch (_) {}
               updateProgress(1, `Extracted ${det.sourceCharCount.toLocaleString()} chars deterministically from ${det.pageCount} pages`);
               warnLog(`[Det] PDF text layer → ${det.sourceCharCount} chars / ${det.pageCount} pages (avg ${Math.round(det.sourceCharCount / Math.max(1, det.pageCount))}/page)`);
               // ── Mixed scanned+digital rescue ──
@@ -4656,7 +4682,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
         let _ocrTessLang = 'eng';
         try {
           const _override = _s().pdfOcrLanguage || null;
-          const _langCode = _override || await _detectOcrLanguage(_base64, _mimeType);
+          const _langCode = _override || await _detectOcrLanguage(_base64, _mimeType, { signal: _runAbortSignal });
           if (_langCode) {
             _ocrTessLang = _toTesseractLang(_langCode);
             updateProgress(1, 'Document language: ' + String(_langCode).toLowerCase() + ' → OCR model "' + _ocrTessLang + '"' + (_override ? ' (user-set)' : ' (auto-detected)'));

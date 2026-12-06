@@ -1,0 +1,6 @@
+# AlloFlow Security Vulnerability Disclosure Policy (RFC 9116)
+Contact: https://github.com/Apomera/AlloFlow/security/advisories/new
+Expires: 2027-12-05T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://alloflow-cdn.pages.dev/.well-known/security.txt
+Policy: https://github.com/Apomera/AlloFlow/blob/main/SECURITY.md

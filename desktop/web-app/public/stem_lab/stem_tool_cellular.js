@@ -563,7 +563,7 @@
   // ═══════════════════════════════════════════════════════════════════════
   function csvCell(v) {
     var s = v == null ? '' : String(v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function buildCsv(header, rows) { return [header.map(csvCell).join(',')].concat(rows.map(function (row) { return row.map(csvCell).join(','); })).join('\r\n'); }
@@ -2336,7 +2336,7 @@
       if (!w || !w.document) { announce(t('stem.cellular.sr_png_blocked', 'The new window was blocked. Save the picture shown under the buttons instead (right-click or long-press it).')); return; }
       var pageLang = escHtml(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en');
       var pageDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') ? ' dir="rtl"' : '';
-      try { w.document.open(); w.document.write('<!doctype html><html lang="' + pageLang + '"' + pageDir + '><head><meta charset="utf-8"><title>' + escHtml(t('stem.cellular.png_window_title', 'Cellular Automaton Lab picture')) + '</title></head><body style="margin:0;background:#020617;display:flex;justify-content:center"><img alt="' + escHtml(pngAlt(pngShot)) + '" src="' + escHtml(pngShot.url) + '" style="max-width:100%;height:auto"></body></html>'); w.document.close(); } catch (e2) {}
+      try { w.document.open(); w.document.write('<!doctype html><html lang="' + pageLang + '"' + pageDir + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + escHtml(t('stem.cellular.png_window_title', 'Cellular Automaton Lab picture')) + '</title></head><body style="margin:0;background:#020617;display:flex;justify-content:center"><img alt="' + escHtml(pngAlt(pngShot)) + '" src="' + escHtml(pngShot.url) + '" style="max-width:100%;height:auto"></body></html>'); w.document.close(); } catch (e2) {}
       announce(t('stem.cellular.sr_png_window', 'The picture opened in a new window.'));
     }
     function renderPngShot() {

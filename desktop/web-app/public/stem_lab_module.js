@@ -1721,6 +1721,61 @@
           } catch (routeError) {}
           return Promise.resolve().then(function () { return settle(viaExec()); });
         },
+        // Safe printable offline HTML builder & popup opener for STEM Lab tools.
+        // Enforces strict offline CSP, no-referrer, dynamic lang/dir, light @media print,
+        // w.opener = null, and automatic Blob HTML download fallback when popups are blocked.
+        buildPrintableHtml: function (opts) {
+          var o = opts && typeof opts === 'object' ? opts : {};
+          var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+          var rawLang = String(o.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+          var safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+          var isRtl = o.dir === 'rtl' || (o.dir !== 'ltr' && ((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang)));
+          var imgSrc = o.allowHttpsImg ? 'data: blob: https:' : (o.allowDataImg === false ? "'none'" : 'data: blob:');
+          var csp = "default-src 'none'; style-src 'unsafe-inline'; img-src " + imgSrc + "; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'";
+          var baseCss = ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1e293b;background:#ffffff;line-height:1.55;margin:20px auto;max-width:860px;padding:0 16px}@media print{body{margin:0;padding:0;background:#ffffff !important;color:#111827 !important}.no-print{display:none !important}}';
+          var extraCss = typeof o.styles === 'string' ? o.styles : '';
+          var title = esc(o.title || 'AlloFlow STEM Lab Export');
+          var body = typeof o.bodyHtml === 'string' ? o.bodyHtml : '';
+          return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + csp + '"><meta name="referrer" content="no-referrer"><title>' + title + '</title><style>' + baseCss + extraCss + '</style></head><body><main>' + body + '</main></body></html>';
+        },
+        openSafePopup: function (html, fallbackFilename, opts) {
+          var o = opts && typeof opts === 'object' ? opts : {};
+          var docHtml = String(html == null ? '' : html);
+          var fname = String(fallbackFilename || 'stem-lab-export.html');
+          var downloadFallback = function () {
+            try {
+              var blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = fname;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+              return true;
+            } catch (_) { return false; }
+          };
+          var w = null;
+          try { w = window.open('', '_blank', o.features || ''); } catch (_) { w = null; }
+          if (!w || !w.document) {
+            var downloaded = downloadFallback();
+            return { opened: false, downloaded: downloaded, window: null };
+          }
+          try { w.opener = null; } catch (_) {}
+          try {
+            w.document.open();
+            w.document.write(docHtml);
+            w.document.close();
+            if (o.autoPrint) {
+              setTimeout(function () { try { w.focus(); w.print(); } catch (_) {} }, typeof o.printDelayMs === 'number' ? o.printDelayMs : 250);
+            }
+            return { opened: true, downloaded: false, window: w };
+          } catch (_) {
+            var dl = downloadFallback();
+            return { opened: false, downloaded: dl, window: null };
+          }
+        },
         // renderer.dispose() frees GPU objects but leaves the WebGL CONTEXT alive until the canvas is garbage
         // collected. Chromium caps concurrent contexts at about 16 and the lab has some twenty 3D tools, so a
         // student moving through a few of them gets an earlier tool's context evicted, and that tool paints black

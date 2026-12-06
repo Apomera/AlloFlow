@@ -263,3 +263,11 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 .sr-chip button:hover { background: var(--accent-soft); color: var(--ink); }
 .sr-chip button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 @media (forced-colors: active) { .sr-chip { border-color: CanvasText; } }
+
+/* Literacy CBM live timer state pill (peripheral ready / running / 10s warning / paused / done) */
+#lit-cbm-timer-display[data-timer-state] { display: inline-flex; align-items: center; padding: 0.2rem 0.75rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font-variant-numeric: tabular-nums; }
+#lit-cbm-timer-display[data-timer-state="running"] { border-color: var(--accent); color: var(--ink); }
+#lit-cbm-timer-display[data-timer-state="warning"] { background: var(--warn-bg, var(--note)); border-color: var(--warn, var(--accent)); color: var(--warn, var(--ink)); }
+#lit-cbm-timer-display[data-timer-state="paused"] { background: var(--note); border-color: var(--line-strong); color: var(--ink); }
+#lit-cbm-timer-display[data-timer-state="done"] { background: var(--warn-bg, var(--note)); border-color: var(--warn, var(--accent)); color: var(--ink); }
+@media (forced-colors: active) { #lit-cbm-timer-display[data-timer-state] { border-color: CanvasText; } }

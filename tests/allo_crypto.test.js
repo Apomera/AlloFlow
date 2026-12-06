@@ -195,9 +195,9 @@ describe('AlloCrypto - optional local vault primitives', () => {
 });
 
 describe('AlloCrypto - offline recovery codes', () => {
-  it('generates a 160-bit, checksummed, unambiguous grouped code', () => {
+  it('generates a 256-bit (128-bit PQ Grover margin), checksummed, unambiguous grouped code', () => {
     const code = AlloCrypto.generateRecoveryCode();
-    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4}){8}$/);
+    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4}){13}$/);
     expect(AlloCrypto.validateRecoveryCode(code)).toBe(true);
     expect(AlloCrypto.normalizeRecoveryCode(code.toLowerCase().replace(/-/g, ' '))).toBe(code);
   });

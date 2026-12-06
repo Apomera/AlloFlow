@@ -811,6 +811,7 @@ const _extractLessonFromHtml = async (htmlText) => {
     if (metaText == null || lessonText == null) {
         return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
     }
+    lessonText = String(lessonText).replace(/\r\n?/g, '\n');
     let meta;
     try {
         meta = JSON.parse(metaText, (k, v) => {
@@ -836,16 +837,19 @@ const _extractLessonFromHtml = async (htmlText) => {
     if (typeof meta.bytes !== 'number' || meta.bytes !== actualBytes || typeof meta.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(meta.sha256)) {
         return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
     }
+    const subtle = (typeof window !== 'undefined' && window.crypto && window.crypto.subtle) || (typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.subtle);
+    if (!subtle || typeof subtle.digest !== 'function' || typeof TextEncoder === 'undefined') {
+        return { ok: false, code: 'verify-unavailable', error: 'Unable to verify this lesson file signature in this browser context. Reload over HTTPS or wait for AlloFlow to finish loading.' };
+    }
     try {
-        const subtle = (typeof window !== 'undefined' && window.crypto && window.crypto.subtle) || (typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.subtle);
-        if (subtle && typeof TextEncoder !== 'undefined') {
-            const digest = await subtle.digest('SHA-256', new TextEncoder().encode(lessonText));
-            const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-            if (hex.toLowerCase() !== meta.sha256.toLowerCase()) {
-                return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
-            }
+        const digest = await subtle.digest('SHA-256', new TextEncoder().encode(lessonText));
+        const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        if (hex.toLowerCase() !== meta.sha256.toLowerCase()) {
+            return { ok: false, code: 'damaged', error: 'This lesson file is damaged or incomplete. Ask for a new copy.' };
         }
-    } catch (_) {}
+    } catch (_) {
+        return { ok: false, code: 'verify-unavailable', error: 'Unable to verify this lesson file signature in this browser context. Reload over HTTPS or wait for AlloFlow to finish loading.' };
+    }
     return { ok: true, text: lessonText, meta };
 };
 
@@ -1180,6 +1184,7 @@ const handleLoadProject = (e, deps) => {
                     if (rawData.wordSoundsState.phonemeMastery) setPhonemeMastery(rawData.wordSoundsState.phonemeMastery);
                     if (rawData.wordSoundsState.dailyProgress) setWordSoundsDailyProgress(rawData.wordSoundsState.dailyProgress);
                     if (rawData.wordSoundsState.confusionPatterns) setWordSoundsConfusionPatterns(rawData.wordSoundsState.confusionPatterns);
+                    if (rawData.wordSoundsState.sessionScore !== undefined && typeof deps.setWordSoundsScore === 'function') deps.setWordSoundsScore(rawData.wordSoundsState.sessionScore);
                 }
                 if (rawData.probeHistory) setProbeHistory(rawData.probeHistory);
                 if (rawData.interventionLogs) setInterventionLogs(rawData.interventionLogs);
@@ -1430,12 +1435,20 @@ const handleLoadProject = (e, deps) => {
                 try { localStorage.setItem('alloflow_student_artifacts', JSON.stringify(restoredStudentArtifacts)); } catch (e) {}
                 window.dispatchEvent(new CustomEvent('alloflow-student-artifacts-restored'));
             } catch (e) { warnLog && warnLog('Student artifacts restore failed:', _projectDiagnosticErrorSummary(e)); }
-            // Rehydrate sticker overlays. Stickers are saved into the
-            // project JSON by phase_k_helpers.executeSaveFile so a teacher's
-            // feedback or a student's marks survive reload. Falls back to
-            // empty array if the loaded file pre-dates the stickers field.
+            // Rehydrate sticker overlays across ALL resources (stickersByResource)
+            // and clear any prior session/student stickersMapRef before hydrating
+            // to prevent cross-project or cross-student annotation bleed.
+            const _loadedStickersMap = Object.create(null);
+            if (rawData && rawData.stickersByResource && typeof rawData.stickersByResource === 'object' && !Array.isArray(rawData.stickersByResource)) {
+                Object.keys(rawData.stickersByResource).forEach((k) => {
+                    if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+                    if (Array.isArray(rawData.stickersByResource[k])) _loadedStickersMap[k] = rawData.stickersByResource[k];
+                });
+            }
+            const _legacyFlatStickers = Array.isArray(rawData.stickers) ? rawData.stickers : [];
+            if (deps.stickersMapRef) deps.stickersMapRef.current = Object.assign({}, _loadedStickersMap);
             if (typeof setStickers === 'function') {
-                setStickers(Array.isArray(rawData.stickers) ? rawData.stickers : []);
+                setStickers(_legacyFlatStickers);
             }
             if (Array.isArray(loadedHistory)) {
                 const hydrated = hydrateHistory(loadedHistory);
@@ -1457,6 +1470,19 @@ const handleLoadProject = (e, deps) => {
                         ? rawData.sourceTopic.trim()
                         : (typeof rawData?.allopack?.title === 'string' && rawData.allopack.title.trim() ? rawData.allopack.title.trim() : '');
                     if (restoredTopic) deps.setSourceTopic(restoredTopic.slice(0, 160));
+                }
+                const restoredGrade = rawData?.gradeLevel || rawData?.allopack?.gradeLevel || '';
+                if (restoredGrade && typeof deps.setGradeLevel === 'function') deps.setGradeLevel(String(restoredGrade));
+                const restoredLang = rawData?.leveledTextLanguage || rawData?.allopack?.language || '';
+                if (restoredLang && typeof deps.setLeveledTextLanguage === 'function') deps.setLeveledTextLanguage(String(restoredLang));
+                if (typeof rawData?.inputText === 'string' && rawData.inputText && typeof deps.setInputText === 'function') deps.setInputText(rawData.inputText);
+                if (Array.isArray(rawData?.targetStandards) && rawData.targetStandards.length && typeof deps.setTargetStandards === 'function') deps.setTargetStandards(rawData.targetStandards);
+                if (Array.isArray(rawData?.selectedLanguages) && rawData.selectedLanguages.length && typeof deps.setSelectedLanguages === 'function') deps.setSelectedLanguages(rawData.selectedLanguages);
+                if (rawData?.exportConfig && typeof rawData.exportConfig === 'object' && !Array.isArray(rawData.exportConfig) && typeof deps.setExportConfig === 'function') {
+                    deps.setExportConfig((prev) => ({ ...(prev || {}), ...rawData.exportConfig }));
+                }
+                if (rawData?.persistedLessonDNA && typeof rawData.persistedLessonDNA === 'object' && typeof deps.setPersistedLessonDNA === 'function') {
+                    deps.setPersistedLessonDNA(rawData.persistedLessonDNA);
                 }
                 setHistory(hydratedHistory);
                 if (isStudentSave) {
@@ -1489,10 +1515,21 @@ const handleLoadProject = (e, deps) => {
                         // type/data/id discarded text role, source linkage,
                         // standards context, and complexity evidence immediately
                         // after a successful project load.
+                        const _activeLoadedId = lastItem.id || 'default';
+                        if (deps.stickersMapRef && deps.stickersMapRef.current) {
+                            if (!Array.isArray(deps.stickersMapRef.current[_activeLoadedId]) && _legacyFlatStickers.length) {
+                                deps.stickersMapRef.current[_activeLoadedId] = _legacyFlatStickers;
+                            }
+                            if (deps.prevResourceIdRef) deps.prevResourceIdRef.current = _activeLoadedId;
+                            if (typeof setStickers === 'function') {
+                                setStickers(Array.isArray(deps.stickersMapRef.current[_activeLoadedId]) ? deps.stickersMapRef.current[_activeLoadedId] : []);
+                            }
+                        }
                         setGeneratedContent({ ...lastItem });
                         setActiveView(lastItem.type);
                         setIsMapLocked(false);
                     } else {
+                        if (deps.prevResourceIdRef) deps.prevResourceIdRef.current = 'default';
                         setGeneratedContent(null);
                         setActiveView('input');
                         setIsMapLocked(false);

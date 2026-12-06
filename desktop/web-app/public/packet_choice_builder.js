@@ -786,7 +786,7 @@
     }
     var readAloudOn = !isProbe
       ? true
-      : (opts.allowReadAloudInCheck === true || (opts.allowReadAloudInCheck !== false && lesson.readAloud !== false));
+      : (opts.allowReadAloudInCheck === true || (opts.allowReadAloudInCheck !== false && !!(lesson.check && lesson.check.readAloudAccommodation === true)));
     if (isProbe && lesson.bilingualGlossary) delete lesson.bilingualGlossary;
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
@@ -894,6 +894,8 @@
       stationMode: lesson.stationMode === true || manifest.stationMode === true,
       qrPublicKey: (lesson.qr && typeof lesson.qr.k === 'string') ? lesson.qr.k : '',
       learner: codeName(manifest.learner || ''),
+      readAloud: lesson.readAloud !== false,
+      allowReadAloudInCheck: mode === 'probe' && !!((lesson.check && lesson.check.readAloudAccommodation === true) || (manifest.check && manifest.check.readAloudAccommodation === true)),
       teacherCode: teacherCode,
       notes: notes,
     };

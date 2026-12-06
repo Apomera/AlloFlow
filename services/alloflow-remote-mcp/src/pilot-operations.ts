@@ -62,6 +62,8 @@ export type PublicJob = {
   updatedAt: string;
   startedAt?: string;
   completedAt?: string;
+  runStage?: JobRow["run_stage"];
+  throttleWaitUntil?: string;
   targetScore: number;
   fixPasses: number;
   effort: "standard" | "thorough";
@@ -72,6 +74,7 @@ export type PublicJob = {
   beforeScore?: number;
   afterScore?: number;
   resultAvailable: boolean;
+  htmlAvailable: boolean;
   reportAvailable: boolean;
   verificationState?: JobRow["verification_state"];
   requiresReview: boolean;
@@ -95,6 +98,10 @@ export function publicJob(job: JobRow): PublicJob {
     updatedAt: toIso(job.updated_at),
     startedAt: job.started_at ? toIso(job.started_at) : undefined,
     completedAt: job.completed_at ? toIso(job.completed_at) : undefined,
+    runStage: job.run_stage ?? undefined,
+    throttleWaitUntil: job.throttle_wait_until
+      ? toIso(job.throttle_wait_until)
+      : undefined,
     targetScore: job.target_score,
     fixPasses: job.fix_passes,
     effort: job.effort_profile,
@@ -106,7 +113,13 @@ export function publicJob(job: JobRow): PublicJob {
     beforeScore: job.before_score ?? undefined,
     afterScore: job.after_score ?? undefined,
     resultAvailable:
-      outputAvailable && Boolean(job.result_key),
+      outputAvailable &&
+      Boolean(job.result_key) &&
+      Boolean(job.result_sha256),
+    htmlAvailable:
+      outputAvailable &&
+      Boolean(job.html_key) &&
+      Boolean(job.html_sha256),
     reportAvailable:
       outputAvailable &&
       Boolean(job.report_key) &&
@@ -244,13 +257,14 @@ export async function remediationReport(
     throw new PilotError("not_found", 404);
   }
   const job = await getJobForOwner(env, jobId, principal);
+  const hasPdfArtifact = Boolean(job.result_size_bytes && job.result_sha256);
+  const hasHtmlArtifact = Boolean(job.html_size_bytes && job.html_sha256);
   if (
     job.status !== "completed" ||
     !job.report_key ||
     !job.report_size_bytes ||
     !job.report_sha256 ||
-    !job.result_size_bytes ||
-    !job.result_sha256 ||
+    (!hasPdfArtifact && !hasHtmlArtifact) ||
     !job.output_expires_at ||
     job.output_expires_at <= nowSeconds()
   ) {
@@ -281,8 +295,10 @@ export async function remediationReport(
       job: publicJob(job),
       report: sanitizeRemediationReport(value, {
         jobId: job.id,
-        resultSizeBytes: job.result_size_bytes,
-        resultSha256: job.result_sha256,
+        resultSizeBytes: hasPdfArtifact ? job.result_size_bytes : null,
+        resultSha256: hasPdfArtifact ? job.result_sha256 : null,
+        htmlSizeBytes: hasHtmlArtifact ? (job.html_size_bytes ?? null) : null,
+        htmlSha256: hasHtmlArtifact ? (job.html_sha256 ?? null) : null,
         targetScore: job.target_score,
         fixPasses: job.fix_passes,
         effortProfile: job.effort_profile,
@@ -306,12 +322,15 @@ export async function remediationResult(
   env: PilotEnv,
   principal: PilotPrincipal,
   jobId: string,
+  format?: "pdf" | "html",
 ): Promise<{
   job: PublicJob;
+  artifactFormat: "pdf" | "html";
   downloadUrl: string;
   downloadLinkExpiresAt: string;
   sha256: string;
   sizeBytes: number;
+  pdfWithheldReason?: string;
 }> {
   const config = assertPilotBindings(env);
   if (!isOpaqueId(jobId, "job")) {
@@ -322,16 +341,49 @@ export async function remediationResult(
     config,
     principal,
     jobId,
+    format,
   );
-  if (!job.result_sha256 || !job.result_size_bytes) {
-    throw new PilotError("result_not_ready", 409);
+  const hasPdf = Boolean(
+    job.result_key && job.result_sha256 && job.result_size_bytes,
+  );
+  const hasHtml = Boolean(
+    job.html_key && job.html_sha256 && job.html_size_bytes,
+  );
+  const resolvedFormat: "pdf" | "html" =
+    format === "html"
+      ? "html"
+      : format === "pdf"
+        ? "pdf"
+        : hasPdf
+          ? "pdf"
+          : "html";
+  if (resolvedFormat === "pdf") {
+    if (!hasPdf || !job.result_sha256 || !job.result_size_bytes) {
+      throw new PilotError(
+        hasHtml ? "pdf_withheld_for_review" : "result_not_ready",
+        409,
+      );
+    }
+    return {
+      job: publicJob(job),
+      artifactFormat: "pdf",
+      downloadUrl: `${config.origin}/result/${job.id}#grant=${grant}`,
+      downloadLinkExpiresAt: toIso(expiresAt),
+      sha256: job.result_sha256,
+      sizeBytes: job.result_size_bytes,
+    };
+  }
+  if (!hasHtml || !job.html_sha256 || !job.html_size_bytes) {
+    throw new PilotError("html_result_not_available", 409);
   }
   return {
     job: publicJob(job),
-    downloadUrl: `${config.origin}/result/${job.id}#grant=${grant}`,
+    artifactFormat: "html",
+    downloadUrl: `${config.origin}/result/${job.id}/html#grant=${grant}`,
     downloadLinkExpiresAt: toIso(expiresAt),
-    sha256: job.result_sha256,
-    sizeBytes: job.result_size_bytes,
+    sha256: job.html_sha256,
+    sizeBytes: job.html_size_bytes,
+    ...(!hasPdf ? { pdfWithheldReason: "tagged_pdf_withheld_for_review" } : {}),
   };
 }
 
@@ -450,15 +502,21 @@ async function deleteArtifacts(env: PilotEnv, job: JobRow): Promise<void> {
     throw new PilotError("pilot_not_configured", 503);
   }
   const keys = new Set<string>(
-    [current.input_key, current.result_key, current.report_key].filter(
-      (key): key is string => Boolean(key),
-    ),
+    [
+      current.input_key,
+      current.result_key,
+      current.report_key,
+      current.html_key,
+    ].filter((key): key is string => Boolean(key)),
   );
   keys.add(
     `tenant/${current.institution_id}/output/${current.id}/tagged.pdf`,
   );
   keys.add(
     `tenant/${current.institution_id}/output/${current.id}/report.json`,
+  );
+  keys.add(
+    `tenant/${current.institution_id}/output/${current.id}/accessible.html`,
   );
   for (
     let attemptNumber = 1;
@@ -471,6 +529,7 @@ async function deleteArtifacts(env: PilotEnv, job: JobRow): Promise<void> {
     );
     keys.add(attemptKeys.resultKey);
     keys.add(attemptKeys.reportKey);
+    keys.add(attemptKeys.htmlKey);
   }
   if (keys.size > 0) {
     await env.DOCUMENTS.delete([...keys]);

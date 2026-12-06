@@ -177,7 +177,8 @@ describe('Present on the Preview page', () => {
     expect(css).toContain('.try-present .try-tab { display: flex; position: absolute; top: calc(100% + 2px);');
     expect(css).toContain('.try-present .try-top:hover, .try-present .try-peek:hover + .try-top, .try-present.try-open .try-top { transform: none;');
     // :has() in a rule of its own, so a browser without it still reads the others; :focus-within where :has() is missing.
-    expect(css).toContain('.try-present .try-top:has(:focus-visible) { transform: none;');
+    // 2026-12-06 (Wave 157): exclude .try-tab so focusing the collapsed Menu tab (e.g., on fullscreen decline) doesn't yank #try-top open with aria-expanded="false".
+    expect(css).toContain('.try-present .try-top:has(:focus-visible:not(.try-tab)) { transform: none;');
     expect(css).toContain('@supports not selector(:has(*)) { .try-present .try-top:focus-within { transform: none;');
     expect(css).toMatch(/\.try-peek, \.try-tab \{ display: none; \}/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.try-present \.try-top \{ transition-duration: 0s; \}/);

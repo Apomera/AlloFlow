@@ -171,7 +171,7 @@ body.pc-on > :not(.pc) { display: none !important; }
   font-size: min(13pt, calc(70cqi / var(--n, 6) + 7pt));
 }
 .pc-list-gloss { font-size: 0.78em; font-weight: 400; color: #000000; }
-.pc-dot { font-weight: 400; color: #808080; margin: 0 -0.04em; }
+.pc-dot { font-weight: 400; color: #000000; margin: 0 -0.04em; }
 .pc-per-4 { --word-max: 64pt; --word-max-pic: 44pt; }
 .pc-per-6 { --word-max: 50pt; --word-max-pic: 34pt; }
 .pc-per-12 { --word-max: 34pt; --word-max-pic: 24pt; }
@@ -385,6 +385,9 @@ body.pc-on > :not(.pc) { display: none !important; }
   border-bottom: 0.25mm solid #808080; font-size: 11.5pt; color: #000000;
   break-inside: avoid; page-break-inside: avoid;
 }
+.pc-vocab-match-word-col { display: inline-flex; flex-direction: column; gap: 0.6mm; min-width: 0; }
+.pc-match-bi { display: block; font-size: 9.5pt; font-weight: 400; line-height: 1.3; color: #000000; }
+.pc-match-bi [dir="rtl"] { direction: rtl; unicode-bidi: isolate; }
 .pc-vocab-match-blank { display: inline-block; width: 10mm; border-bottom: 0.5mm solid #000000; flex: none; }
 .pc-vocab-match-letter { min-width: 6mm; font-weight: 700; color: #000000; flex: none; }
 .pc-vocab-cloze-text { margin: 0; font-size: 12pt; line-height: 1.55; color: #000000; }
@@ -545,6 +548,12 @@ body.pc-on > :not(.pc) { display: none !important; }
 
 @media print {
   @page { margin: 12mm; }
+  @page pc-a4 { size: A4; margin: 12mm; }
+  @page pc-letter { size: letter; margin: 12mm; }
+  html[data-pc-page-size="a4"] .pc-sheet,
+  html[data-pc-page-size="a4"] .pc-ws-sheet { page: pc-a4; }
+  html[data-pc-page-size="letter"] .pc-sheet,
+  html[data-pc-page-size="letter"] .pc-ws-sheet { page: pc-letter; }
   body.pc-on, body.pc-on.paper-on { background: #ffffff; color: #000000; }
   body.pc-on.paper-on #paper { display: none !important; }
   body.pc-on.paper-on > #print-read-along-worksheet-view:not([hidden]),

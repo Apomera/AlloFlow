@@ -547,6 +547,7 @@
       }
       return items;
     }
+    var seenQuizIds = Object.create(null);
     for (var i = 0; i < rawQs.length && items.length < 30; i++) {
       var q = rawQs[i];
       if (!isObj(q)) continue;
@@ -590,8 +591,16 @@
         }).filter(Boolean).slice(0, 2).join(' ');
       }
 
+      var rawQId = str(q.id, 40) || ('qz-' + (items.length + 1));
+      var uniqueQId = rawQId;
+      if (seenQuizIds[uniqueQId]) {
+        var dupN = 2;
+        while (seenQuizIds[rawQId.slice(0, 34) + '-' + dupN]) dupN++;
+        uniqueQId = rawQId.slice(0, 34) + '-' + dupN;
+      }
+      seenQuizIds[uniqueQId] = true;
       var item = {
-        id: str(q.id, 40) || ('qz-' + (items.length + 1)),
+        id: uniqueQId,
         word: 'Question ' + (items.length + 1),
         prompt: prompt,
         questionKind: qKind,
@@ -765,9 +774,13 @@
     if (Array.isArray(d.events) && d.events.length) {
       var evs = d.events.filter(isObj).slice(0, 10).map(function (e, ei) {
         var sd = isObj(e.start_date) ? e.start_date : {};
-        var yr = Number(sd.year != null ? sd.year : e.year);
-        var mo = Number(sd.month != null ? sd.month : 0) || 0;
-        var dy = Number(sd.day != null ? sd.day : 0) || 0;
+        var rawYr = sd.year != null && String(sd.year).trim() !== '' ? sd.year
+          : (e.year != null && String(e.year).trim() !== '' ? e.year : NaN);
+        var yr = Number(rawYr);
+        var rawMo = sd.month != null && String(sd.month).trim() !== '' ? Number(sd.month) : 0;
+        var rawDy = sd.day != null && String(sd.day).trim() !== '' ? Number(sd.day) : 0;
+        var mo = isFinite(rawMo) ? rawMo : 0;
+        var dy = isFinite(rawDy) ? rawDy : 0;
         var sortKey = isFinite(yr) ? (yr * 10000 + mo * 100 + dy) : ei;
         var dateLabel = isFinite(yr)
           ? (String(yr) + (mo > 0 ? '-' + (mo < 10 ? '0' + mo : mo) : '') + (dy > 0 ? '-' + (dy < 10 ? '0' + dy : dy) : ''))
@@ -776,16 +789,26 @@
         var body = isObj(e.text) ? str(e.text.text, 240) : str(e.description || e.summary || e.text, 240);
         var label = headline || dateLabel;
         var text = body ? (headline && body !== headline ? (dateLabel + ': ' + body) : body) : (dateLabel + ' - ' + label);
-        return { sortKey: sortKey, id: 'ev-' + (ei + 1), label: label, text: text };
+        var checkText = body || headline || ('Event ' + (ei + 1));
+        var checkLabel = headline || ('Event ' + (ei + 1));
+        return { sortKey: sortKey, id: 'ev-' + (ei + 1), label: label, text: text, dateLabel: dateLabel, checkText: checkText, checkLabel: checkLabel };
       });
       evs.sort(function (a, b) { return a.sortKey - b.sortKey; });
-      steps = evs.map(function (e, i) { return { id: 's' + (i + 1), label: e.label, text: e.text }; });
+      steps = evs.map(function (e, i) {
+        return { id: 's' + (i + 1), label: e.label, text: e.text, dateLabel: e.dateLabel, checkText: e.checkText, checkLabel: e.checkLabel };
+      });
     } else if (Array.isArray(d.items) && d.items.length >= 2 && isObj(d.items[0]) && (d.items[0].date || d.items[0].event)) {
       steps = d.items.filter(isObj).slice(0, 10).map(function (it, i) {
+        var dateVal = str(it.date, 60);
         var lbl = str(it.date || it.label || it.title || ('Event ' + (i + 1)), 60);
         var txt = str(it.event || it.description || it.text || it.summary, 240);
         if (!txt) return null;
-        return { id: 's' + (i + 1), label: lbl, text: txt };
+        var outStep = { id: 's' + (i + 1), label: lbl, text: txt };
+        if (dateVal) {
+          outStep.dateLabel = dateVal;
+          outStep.checkLabel = str(it.title || it.label || ('Event ' + (i + 1)), 60);
+        }
+        return outStep;
       }).filter(Boolean);
     } else if (Array.isArray(d.steps) && d.steps.length) {
       steps = d.steps.slice(0, 10).map(function (s, i) {
@@ -798,7 +821,7 @@
         return null;
       }).filter(Boolean);
     }
-    if (steps.length < 2) return [];
+    if (steps.length < 3) return [];
     return [{
       id: 'timeline-1',
       word: extractTitle(d, 'Timeline Sequence'),
@@ -1236,9 +1259,11 @@
         click: function () {
           exVisible = !exVisible;
           exBox.hidden = !exVisible;
+          exBox.setAttribute('role', 'status');
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? 'Hide worked example' : 'See worked example';
-          if (exVisible && ctx.support) ctx.support('workedExample');
+          if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
+          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: 'See worked example',
@@ -1373,6 +1398,9 @@
     var norm = function (v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' '); };
     var got = norm(response);
     if (!got) return { correct: false, digitsCorrect: null, digitsPossible: null };
+    if (item && item.questionKind === 'mc') {
+      return { correct: got === norm(answer), digitsCorrect: null, digitsPossible: null };
+    }
     var list = String(answer == null ? '' : answer).split('||').map(norm).filter(Boolean);
     return { correct: list.indexOf(got) >= 0, digitsCorrect: null, digitsPossible: null };
   }
@@ -1529,9 +1557,11 @@
           click: function () {
             cclExOpen = !cclExOpen;
             cclExBox.hidden = !cclExOpen;
+            cclExBox.setAttribute('role', 'status');
             cclExBtn.setAttribute('aria-expanded', cclExOpen ? 'true' : 'false');
             cclExBtn.textContent = cclExOpen ? 'Hide worked example' : 'See worked example';
-            if (cclExOpen && ctx.support) ctx.support('workedExample');
+            if (typeof ctx.announce === 'function') ctx.announce(cclExOpen ? ('Worked example shown. ' + cclExBox.textContent) : 'Worked example hidden.');
+            if (cclExOpen && !cclExBox._exLogged) { cclExBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
           },
         },
         text: 'See worked example',
@@ -2094,7 +2124,7 @@
     '.cmp-tools{margin:0 0 10px}',
     '.cmp-btn-sm{min-height:44px;padding:6px 14px;font-size:.92rem}',
     '.cmp-mc-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}',
-    '.cmp-mc-btn{min-height:44px;text-align:left;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}',
+    '.cmp-mc-btn{min-height:44px;text-align:start;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}',
     '.cmp-mc-btn:focus-visible{outline:4px solid var(--focus);outline-offset:2px}',
     '.cmp-mc-btn.is-right{border-color:var(--ok);background:var(--ok-bg);color:var(--ink)}',
     '.cmp-mc-btn.is-tried{opacity:.65;text-decoration:line-through}',
@@ -2124,14 +2154,14 @@
     '.adv-puzzle-prompt{margin:0 0 8px;font-weight:700}',
     '.adv-reward-box{margin:10px 0;padding:10px 12px;border-radius:10px;border:2px solid var(--ok);background:var(--ok-bg);font-weight:600}',
     '.adv-debrief{margin:10px 0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}',
-    '.anc-eq{margin:0 0 14px;padding:12px 14px;border-radius:12px;border-left:5px solid var(--accent);background:var(--bg);font-weight:700;font-size:1.05rem}',
+    '.anc-eq{margin:0 0 14px;padding:12px 14px;border-radius:12px;border-inline-start:5px solid var(--accent);background:var(--bg);font-weight:700;font-size:1.05rem}',
     '.anc-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}',
     '@media (min-width:680px){.anc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '@media (min-width:860px){.anc-grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}}',
     '.anc-card{padding:14px;border-radius:12px;border:2px solid var(--line);border-top:5px solid var(--accent);background:var(--card)}',
     '.anc-card-title{margin:0 0 8px;font-size:1.1rem;color:var(--ink)}',
     '.anc-summary{margin:0 0 8px;line-height:1.5}',
-    '.anc-bullets{margin:0 0 8px;padding-left:20px;list-style:disc}',
+    '.anc-bullets{margin:0 0 8px;padding-inline-start:20px;list-style:disc}',
     '.anc-bullets li{margin:4px 0}',
     '.anc-example{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:.94rem}',
     '.anc-takeaway{margin:8px 0 0;font-weight:700;color:var(--accent)}',
@@ -2633,6 +2663,11 @@
         return str(it.category || it.categoryId || it.bucket || it.correctCategory || it.group, 20) === '?';
       });
     }
+    if (kind === 'timeline') {
+      if (str(d.order, 20) === '?' || d.needsReorder === true) return true;
+      var stList = Array.isArray(d.steps) ? d.steps : Array.isArray(d.events) ? d.events : [];
+      return stList.some(function (s) { return isObj(s) && str(s.order, 20) === '?'; });
+    }
     return false;
   }
 
@@ -2851,6 +2886,62 @@
           return bc;
         });
       }
+      if (Array.isArray(copy.categories)) {
+        copy.categories = copy.categories.map(function (c) {
+          if (!isObj(c)) return c;
+          var cc = Object.assign({}, c);
+          cc.description = '';
+          delete cc.hint;
+          return cc;
+        });
+      }
+      if (Array.isArray(copy.cards)) {
+        copy.cards = copy.cards.map(function (card) {
+          if (!isObj(card)) return card;
+          var kc = Object.assign({}, card);
+          delete kc.detail;
+          delete kc.hint;
+          return kc;
+        });
+      }
+      if (Array.isArray(copy.steps)) {
+        copy.steps = copy.steps.map(function (st, si) {
+          if (!isObj(st)) return st;
+          var sc = Object.assign({}, st);
+          if (sc.checkText) {
+            sc.text = sc.checkText;
+          } else if (sc.dateLabel && typeof sc.text === 'string' && sc.text.indexOf(sc.dateLabel) === 0) {
+            var stripped = sc.text.slice(sc.dateLabel.length).replace(/^\s*[:\-–—]\s*/, '').trim();
+            if (stripped) sc.text = stripped;
+          }
+          if (sc.checkLabel) {
+            sc.label = sc.checkLabel;
+          } else if (sc.dateLabel && sc.label === sc.dateLabel) {
+            sc.label = 'Event ' + (si + 1);
+          }
+          delete sc.dateLabel;
+          delete sc.checkText;
+          delete sc.checkLabel;
+          return sc;
+        });
+      }
+      return copy;
+    });
+  }
+
+  function cleanPracticeTimelineHelpers(items) {
+    if (!Array.isArray(items)) return [];
+    return items.map(function (it) {
+      if (!isObj(it) || !Array.isArray(it.steps)) return it;
+      var copy = Object.assign({}, it);
+      copy.steps = copy.steps.map(function (st) {
+        if (!isObj(st)) return st;
+        var sc = Object.assign({}, st);
+        delete sc.dateLabel;
+        delete sc.checkText;
+        delete sc.checkLabel;
+        return sc;
+      });
       return copy;
     });
   }
@@ -2875,8 +2966,8 @@
 
     var kind = inspected.kind;
     var title = str(o.title || inspected.title, 80) || 'Offline Activity';
-    var isProbe = o.mode === 'probe' && !!CHECK_CAPABLE[kind];
-    var compiledItems = isProbe ? stripPracticeScaffoldsForCheck(inspected.items) : inspected.items;
+    var isProbe = (o.mode === 'probe' || o.mode === 'check') && !!CHECK_CAPABLE[kind];
+    var compiledItems = isProbe ? stripPracticeScaffoldsForCheck(inspected.items) : cleanPracticeTimelineHelpers(inspected.items);
     var homeLanguages = Array.isArray(o.homeLanguages) && o.homeLanguages.length ? o.homeLanguages.slice() : undefined;
     var bilingualGlossary = isObj(o.bilingualGlossary) && Object.keys(o.bilingualGlossary).length ? o.bilingualGlossary : undefined;
     var qrKey = str(o.qrPublicKey).trim() || undefined;
@@ -2906,6 +2997,8 @@
         homeLanguages: homeLanguages,
         bilingualGlossary: isProbe ? undefined : bilingualGlossary,
         stationMode: !!o.stationMode,
+        readAloud: o.readAloud,
+        allowReadAloudInCheck: o.allowReadAloudInCheck,
         qrPublicKey: qrKey,
         learner: learner,
         loader: loader,
@@ -2935,6 +3028,7 @@
         blocks: [{ activity: targetActivity, items: compiledItems }],
       };
       lesson.activityTitles[targetActivity] = ADAPTERS[targetActivity].title;
+      var readAloudOn = isProbe ? (o.readAloud === true || o.allowReadAloudInCheck === true) : (o.readAloud !== false);
       if (isProbe) {
         lesson.form = str(o.form || 'Form A', 40);
         lesson.timeLimitS = Number(o.timeLimitS) > 0 ? Math.round(Number(o.timeLimitS)) : null;
@@ -2945,6 +3039,7 @@
           scoringVersion: 1,
           formVersion: 1,
         };
+        if (readAloudOn) lesson.check.readAloudAccommodation = true;
       }
 
       var labels = {};
@@ -2956,7 +3051,6 @@
         labels.done_practice = 'Study guide reviewed (not scored).';
       }
 
-      var readAloudOn = isProbe ? (o.readAloud === true || o.allowReadAloudInCheck === true) : (o.readAloud !== false);
       var effAdapters = readAloudOn ? wrapCompiledAdapters(ADAPTERS) : ADAPTERS;
       var buildOpts = {
         extraAdapters: isProbe ? undefined : effAdapters,
@@ -3067,7 +3161,9 @@
         artifact = {
           kind: 'cloze',
           title: str(lesson.title || manifest.title || 'Cloze Check', 80),
+          prompt: it0.prompt || undefined,
           passage: rebuiltPassage,
+          wordBank: Array.isArray(it0.wordBank) && it0.wordBank.length ? it0.wordBank.slice() : undefined,
           blanks: (Array.isArray(it0.blanks) ? it0.blanks : []).map(function (b) { return { id: b.id, answer: '?', choices: Array.isArray(b.choices) ? b.choices.slice() : [] }; }),
         };
       } else if (meta.sourceKind === 'concept_sort' && blkItems[0]) {
@@ -3083,6 +3179,7 @@
           kind: 'timeline',
           title: str(lesson.title || manifest.title || 'Timeline Check', 80),
           prompt: blkItems[0].prompt || '',
+          order: '?',
           steps: Array.isArray(blkItems[0].steps) ? blkItems[0].steps : [],
         };
       }

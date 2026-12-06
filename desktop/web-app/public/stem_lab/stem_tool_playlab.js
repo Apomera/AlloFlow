@@ -3689,10 +3689,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           : '<span class="badge-empty">No badges yet — keep running plays!</span>';
         var fieldColor = isSoccer ? '#10b981' : '#16a34a';
         var matchupColor = matchup ? matchup.color: 'var(--allo-stem-text-soft, #94a3b8)';
-        var cardHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+        var plLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+        var plDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(plLang) ? 'rtl' : 'ltr';
+        var cardHtml = '<!DOCTYPE html><html lang="' + plLang + '" dir="' + plDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">'
           + '<title>PlayLab Trading Card — ' + escapeHtml(name) + '</title>'
           + '<style>'
-          + '*{box-sizing:border-box} body{margin:30px;font-family:Georgia,serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center}'
+          + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}*{box-sizing:border-box} body{margin:30px;font-family:Georgia,serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center}'
           + '.card{width:380px;border:8px solid #fbbf24;border-radius:18px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#1a1a1a;padding:0;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.3)}'
           + '.banner{background:linear-gradient(135deg,#1e293b,#334155);color:#fbbf24;padding:14px 20px;text-align:center}'
           + '.banner .icon{font-size:32px;display:block;margin-bottom:4px}'
@@ -3733,13 +3735,19 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           + '</div>'
           + '</body></html>';
         try {
-          var win = window.open('', '_blank');
-          if (win) {
-            win.opener = null;
-            win.document.write(cardHtml);
-            win.document.close();
-            setTimeout(function() { try { win.print(); } catch(e) {} }, 400);
-          } else if (addToast) addToast('Pop-up blocked — allow pop-ups to print', 'error');
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var res = window.StemLab.openSafePopup(cardHtml, 'playlab-trading-card.html', { autoPrint: true, printDelayMs: 400 });
+            if (res && !res.opened && res.downloaded && addToast) addToast('Pop-up blocked — downloaded printable HTML card instead.', 'info');
+            else if (!res || (!res.opened && !res.downloaded)) { if (addToast) addToast('Pop-up blocked — allow pop-ups to print', 'error'); }
+          } else {
+            var win = window.open('', '_blank');
+            if (win) {
+              win.opener = null;
+              win.document.write(cardHtml);
+              win.document.close();
+              setTimeout(function() { try { win.print(); } catch(e) {} }, 400);
+            } else if (addToast) addToast('Pop-up blocked — allow pop-ups to print', 'error');
+          }
         } catch(e) {
           if (addToast) addToast('Card export failed', 'error');
         }
@@ -3760,10 +3768,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           return;
         }
         var dateStr = new Date().toLocaleDateString();
-        var sheetHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+        var plSheetLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+        var plSheetDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(plSheetLang) ? 'rtl' : 'ltr';
+        var sheetHtml = '<!DOCTYPE html><html lang="' + plSheetLang + '" dir="' + plSheetDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">'
           + '<title>PlayLab Activity Sheet — ' + escapeHtml(sportLabel) + '</title>'
           + '<style>'
-          + 'body{font-family:Georgia,serif;max-width:780px;margin:30px auto;padding:0 20px;color:#1a1a1a;line-height:1.5}'
+          + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,serif;max-width:780px;margin:30px auto;padding:0 20px;background:#ffffff;color:#1a1a1a;line-height:1.5}'
           + 'h1{font-size:22px;border-bottom:3px solid #1a1a1a;padding-bottom:6px;margin-bottom:6px}'
           + '.meta{color:#666;font-size:11px;margin-bottom:24px}'
           + '.scenario{margin-bottom:32px;page-break-inside:avoid;border:1px solid #cbd5e1;border-radius:6px;padding:14px}'
@@ -3798,13 +3808,19 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         sheetHtml += '<footer>PlayLab — STEAM Lab tool for tactical play design · AlloFlow</footer>'
           + '</body></html>';
         try {
-          var win = window.open('', '_blank');
-          if (win) {
-            win.opener = null;
-            win.document.write(sheetHtml);
-            win.document.close();
-            setTimeout(function() { try { win.print(); } catch(e) {} }, 300);
-          } else if (addToast) addToast('Pop-up blocked — allow pop-ups to print', 'error');
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var res2 = window.StemLab.openSafePopup(sheetHtml, 'playlab-activity-sheet.html', { autoPrint: true, printDelayMs: 300 });
+            if (res2 && !res2.opened && res2.downloaded && addToast) addToast('Pop-up blocked — downloaded printable HTML activity sheet instead.', 'info');
+            else if (!res2 || (!res2.opened && !res2.downloaded)) { if (addToast) addToast('Pop-up blocked — allow pop-ups to print', 'error'); }
+          } else {
+            var win = window.open('', '_blank');
+            if (win) {
+              win.opener = null;
+              win.document.write(sheetHtml);
+              win.document.close();
+              setTimeout(function() { try { win.print(); } catch(e) {} }, 300);
+            } else if (addToast) addToast('Pop-up blocked — allow pop-ups to print', 'error');
+          }
         } catch(e) {
           if (addToast) addToast('Print failed', 'error');
         }

@@ -87,6 +87,12 @@ function tr(tFn, key, fallback, params) {
   var isPlausibleProse = H.isPlausibleProse || function() {
     return { ok: true };
   };
+  var hasNonLatinScript = H.hasNonLatinScript || function(s) {
+    return typeof s === "string" && /[^\u0000-\u024F\s\d.,!?;:'"()\-\u2013\u2014\/\\[\]{}@#$%^&*_+=~`<>|\u00A0-\u00BF]/u.test(s);
+  };
+  var isCjkOrNoSpaceScript = H.isCjkOrNoSpaceScript || function(s) {
+    return typeof s === "string" && /[\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(s);
+  };
   var normalizeForCompare = H.normalizeForCompare || function(s) {
     return (s || "").toLowerCase();
   };
@@ -631,7 +637,7 @@ function tr(tFn, key, fallback, params) {
         continue;
       }
       var lower = text.toLowerCase();
-      if (!/[?]/.test(text) && !/\b(wonder|why|how|what|whether|does|do|could|would|is|are|will|can)\b/.test(lower)) {
+      if (!/[?\u061F\uFF1F\u00BF]/.test(text) && !hasNonLatinScript(text) && !/\b(wonder|why|how|what|whether|does|do|could|would|is|are|will|can)\b/.test(lower)) {
         signals.push("not_question_shaped");
         continue;
       }
@@ -700,7 +706,8 @@ function tr(tFn, key, fallback, params) {
       return { ok: false, reason: "Pick a confidence level for your model first.", bypass_signals: ["no_confidence"] };
     }
     var lower = normalizeForCompare(latest.text);
-    if (devLevel !== "k2") {
+    var nonLatinModel = hasNonLatinScript(latest.text);
+    if (devLevel !== "k2" && !nonLatinModel) {
       var hasMechVerb = MECHANISM_VERBS.some(function(v) {
         return typeof v === "string" && v && new RegExp("\\b" + _escapeRegExp(v) + "\\b").test(lower);
       });
@@ -714,9 +721,15 @@ function tr(tFn, key, fallback, params) {
     }
     var stop = H.SHARED_STOP_WORDS || /* @__PURE__ */ new Set();
     var contentSet = /* @__PURE__ */ new Set();
-    lower.split(/\W+/).forEach(function(w) {
-      if (w.length > 3 && !stop.has(w)) contentSet.add(w);
-    });
+    if (isCjkOrNoSpaceScript(lower) && !/\s/.test(lower)) {
+      var cjkChars = lower.match(/\p{L}/gu) || [];
+      for (var ci = 0; ci < cjkChars.length - 1; ci += 2) contentSet.add(cjkChars[ci] + cjkChars[ci + 1]);
+    } else {
+      var minEntityLen = nonLatinModel ? 2 : 3;
+      lower.split(/[^\p{L}\p{N}]+/u).forEach(function(w) {
+        if (w.length > minEntityLen && !stop.has(w)) contentSet.add(w);
+      });
+    }
     if (contentSet.size < (devLevel === "k2" ? 3 : 5)) {
       return {
         ok: false,
@@ -778,7 +791,7 @@ function tr(tFn, key, fallback, params) {
         bypass_signals: ["steelman_mirrors_reading"]
       };
     }
-    if (!PERSPECTIVE_MARKERS_RE.test(ownSteelman)) {
+    if (!hasNonLatinScript(ownSteelman) && !PERSPECTIVE_MARKERS_RE.test(ownSteelman)) {
       return {
         ok: false,
         reason: 'A steelman argues from the other side. Try starting with "Someone could reasonably read this as ___" or "On the other hand ___".',
@@ -861,12 +874,22 @@ function tr(tFn, key, fallback, params) {
         };
       }
       var claimNorm = normalizeForCompare(c.text);
+      var nonLatinClaim = hasNonLatinScript(c.text);
       var hits = 0;
-      claimNorm.split(/\W+/).forEach(function(tok) {
-        if (tok.length > 4 && !stop.has(tok)) {
-          if (evidenceCorpus.indexOf(tok) !== -1 || latestSnap.indexOf(tok) !== -1) hits++;
+      if (isCjkOrNoSpaceScript(claimNorm) && !/\s/.test(claimNorm)) {
+        var cChars = claimNorm.match(/\p{L}/gu) || [];
+        for (var cki = 0; cki < cChars.length - 1; cki++) {
+          var bg = cChars[cki] + cChars[cki + 1];
+          if (evidenceCorpus.indexOf(bg) !== -1 || latestSnap.indexOf(bg) !== -1) hits++;
         }
-      });
+      } else {
+        var minTokLen = nonLatinClaim ? 2 : 4;
+        claimNorm.split(/[^\p{L}\p{N}]+/u).forEach(function(tok) {
+          if (tok.length > minTokLen && !stop.has(tok)) {
+            if (evidenceCorpus.indexOf(tok) !== -1 || latestSnap.indexOf(tok) !== -1) hits++;
+          }
+        });
+      }
       if (hits === 0) {
         signals.push("claim_" + i + "_disconnected");
         return {

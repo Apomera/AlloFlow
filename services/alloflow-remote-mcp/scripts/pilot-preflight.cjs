@@ -375,7 +375,7 @@ function validatePilotConfig(config, raw, options = {}) {
     containers[0].image_build_context !== "." ||
     !Number.isSafeInteger(containers[0].max_instances) ||
     containers[0].max_instances < 1 ||
-    containers[0].max_instances > 2
+    containers[0].max_instances > 3
   ) {
     errors.push("container must use the bounded staged runner definition");
   }

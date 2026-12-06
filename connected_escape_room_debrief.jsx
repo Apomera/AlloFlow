@@ -29,8 +29,28 @@ function QuickRetrievalCheck({ room, t }) {
     })}
   </section>;
 }
-function PersonalReflection({room,progress,scope,t}) {
+const _cerCheckCrisisSafety = (raw) => {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  try {
+    const checker = typeof window !== 'undefined' && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker);
+    if (checker && typeof checker.check === 'function') {
+      const res = checker.check(s);
+      if (Array.isArray(res)) {
+        const hit = res.find(f => f && (f.severity === 'critical' || f.severity === 'high' || f.category === 'self_harm' || f.category === 'suicide' || f.category === 'violence'));
+        if (hit) return { flagged: true, category: hit.category || 'safety', severity: hit.severity || 'critical' };
+      } else if (res && (res.isUnsafe || res.flagged || res.hasCritical || res.severity === 'critical')) {
+        return { flagged: true, category: res.category || 'safety', severity: res.severity || 'critical' };
+      }
+    }
+  } catch (_) {}
+  return null;
+};
+function PersonalReflection({room,progress,scope,onDraftChange,onSafetyFlag,t}) {
   const urlsRef = React.useRef([]);
+  const latestTextRef = React.useRef('');
+  const dirtyRef = React.useRef(false);
+  const flaggedKeyRef = React.useRef('');
   React.useEffect(() => () => { urlsRef.current.forEach(([url, timer]) => { clearTimeout(timer); URL.revokeObjectURL(url); }); }, []);
   const storage = () => {
     try {
@@ -42,27 +62,65 @@ function PersonalReflection({room,progress,scope,t}) {
   const [entry] = React.useState(() => readReflection(storage(),room,scope));
   const [text,setText] = React.useState(entry.text);
   const [status,setStatus] = React.useState(entry.status);
-  React.useEffect(() => { const next=readReflection(storage(),room,scope);setText(next.text);setStatus(next.status); },[storageKey]);
+  latestTextRef.current = text;
+  React.useEffect(() => {
+    const next=readReflection(storage(),room,scope);
+    dirtyRef.current = false;
+    latestTextRef.current = next.text;
+    setText(next.text);
+    setStatus(next.status);
+    onDraftChange?.(next.text);
+  },[storageKey]);
+  // Debounced auto-save so a teacher ending the live room never destroys an unsaved debrief draft.
+  React.useEffect(() => {
+    if (!scope || !dirtyRef.current) return undefined;
+    const timer = setTimeout(() => {
+      if (!dirtyRef.current) return;
+      const ok = saveReflection(storage(), room, scope, latestTextRef.current);
+      if (ok) { dirtyRef.current = false; setStatus('saved'); }
+      else setStatus('unavailable');
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [text, scope, storageKey, room]);
+  // Synchronous flush on unmount (e.g., when teacher clicks End room mid-sentence).
+  React.useEffect(() => () => {
+    if (dirtyRef.current && scope && latestTextRef.current && latestTextRef.current.trim()) {
+      saveReflection(storage(), room, scope, latestTextRef.current);
+      dirtyRef.current = false;
+    }
+  }, [storageKey, room, scope]);
   const evidenceAudit = React.useMemo(() => auditEscapeReflectionEvidence(text, room), [text, room]);
+  const safetyHit = React.useMemo(() => _cerCheckCrisisSafety(text), [text]);
+  React.useEffect(() => {
+    if (!safetyHit) return;
+    const key = storageKey + ':' + safetyHit.category + ':' + text.trim().slice(0, 60);
+    if (flaggedKeyRef.current === key) return;
+    flaggedKeyRef.current = key;
+    try { onSafetyFlag?.({ surface: 'connected-escape-reflection', category: safetyHit.category, severity: safetyHit.severity, snippet: text.trim().slice(0, 160) }); } catch (_) {}
+  }, [safetyHit, storageKey, text, onSafetyFlag]);
   const download = () => {
-    const blob=new Blob([cerMd().plain(room.title)+'\n\n'+text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.href=url;link.download='escape-room-reflection.txt';document.body.appendChild(link);
-    try { link.click(); } finally { link.remove(); const timer=setTimeout(()=>URL.revokeObjectURL(url),60000); urlsRef.current.push([url,timer]); }
+    try {
+      const blob=new Blob([cerMd().plain(room.title)+'\n\n'+text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='escape-room-reflection.txt';document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); const timer=setTimeout(()=>{ try { URL.revokeObjectURL(url); } catch (_) {} urlsRef.current = urlsRef.current.filter(([u]) => u !== url); },1500); urlsRef.current.push([url,timer]); }
+    } catch (_) {}
   };
   const downloadHtmlPortfolio = () => {
-    const html = buildEscapeDebriefPortfolioHtml({ room, progress, reflectionText: text, evidenceAudit });
-    const slug = String(cerMd().plain(room.title) || 'escape-room').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'escape-room';
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `escape-debrief-portfolio-${slug}.html`;
-    document.body.appendChild(link);
-    try { link.click(); } finally { link.remove(); const timer = setTimeout(() => URL.revokeObjectURL(url), 60000); urlsRef.current.push([url, timer]); }
+    try {
+      const html = buildEscapeDebriefPortfolioHtml({ room, progress, reflectionText: text, evidenceAudit });
+      const slug = String(cerMd().plain(room.title) || 'escape-room').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'escape-room';
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `escape-debrief-portfolio-${slug}.html`;
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); const timer = setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} urlsRef.current = urlsRef.current.filter(([u]) => u !== url); }, 1500); urlsRef.current.push([url, timer]); }
+    } catch (_) {}
   };
-  return <section data-room-personal-reflection><h4>{tr(t,'personal_reflection_title','Your explanation')}</h4><p>{tr(t,'personal_reflection_help','Explain how two discoveries connect, then apply the idea to a new example. This response is unscored. Save it on this device or download it to share with your teacher.')}</p><label>{tr(t,'personal_reflection_label','My evidence, connection, and new example')}<textarea maxLength={4000} value={text} onChange={event=>{setText(event.target.value);setStatus('unsaved');}}/></label>{text.trim().length > 0 && <div className="cer-row" data-cer-reflection-evidence style={{ marginTop: 8, marginBottom: 8, flexWrap: 'wrap', gap: 6 }}><span className="cer-status-pill">{evidenceAudit.meetsTwoDiscoveryGoal ? `✓ ${tr(t, 'reflection_evidence_met', 'Referenced {n}/{total} discoveries', { n: evidenceAudit.matchedDiscoveries.length, total: evidenceAudit.totalDiscoveries })}` : tr(t, 'reflection_evidence_tip', 'Tip: Name {target}+ discoveries from your trail ({n} matched)', { target: evidenceAudit.targetCount, n: evidenceAudit.matchedDiscoveries.length })}</span><span className="cer-status-pill">{evidenceAudit.hasTransferOrReasoning ? `✓ ${tr(t, 'reflection_transfer_met', 'Includes reasoning / example')}` : tr(t, 'reflection_transfer_tip', 'Tip: Add a connection or real-world example')}</span><small className="cer-muted">{tr(t, 'reflection_udl_note', 'UDL: ideas & evidence only (0% spelling penalty)')}</small></div>}<div className="cer-row"><button type="button" disabled={!scope} onClick={()=>setStatus(saveReflection(storage(),room,scope,text)?'saved':'unavailable')}>{tr(t,'personal_reflection_save','Save on this device')}</button><button type="button" disabled={!text.trim()} onClick={download}>{tr(t,'personal_reflection_download','Download my explanation')}</button><button type="button" data-cer-download-portfolio-html onClick={downloadHtmlPortfolio}>{tr(t,'personal_reflection_download_portfolio','Download debrief portfolio (HTML)')}</button></div><p role="status" className="cer-muted">{status==='saved'?tr(t,'personal_reflection_saved','Saved on this device. This has not been sent to your teacher.'):status==='unavailable'?tr(t,'personal_reflection_unavailable','Device storage is unavailable. Your text remains here; download a copy before leaving.'):status==='preview'?tr(t,'personal_reflection_preview','Preview responses are not saved.'):status==='unsaved'?tr(t,'personal_reflection_unsaved','Changes not yet saved.'):''}</p></section>;
+  return <section data-room-personal-reflection><h4>{tr(t,'personal_reflection_title','Your explanation')}</h4><p>{tr(t,'personal_reflection_help','Explain how two discoveries connect, then apply the idea to a new example. This response is unscored. Save it on this device or download it to share with your teacher.')}</p><label>{tr(t,'personal_reflection_label','My evidence, connection, and new example')}<textarea dir="auto" maxLength={4000} value={text} onChange={event=>{const val=event.target.value;dirtyRef.current=true;latestTextRef.current=val;setText(val);setStatus('unsaved');onDraftChange?.(val);}}/></label>{safetyHit && <div role="alert" className="cer-alert cer-warn" data-cer-reflection-safety-notice="true"><strong>{tr(t, 'reflection_safety_title', 'You matter — support is available.')}</strong> {tr(t, 'reflection_safety_body', 'If you or someone you know is going through a hard time or feels unsafe, please talk with a trusted adult, teacher, or school counselor. In the US & Canada you can call or text 988 anytime (free and confidential), or text HOME to 741741.')}</div>}{text.trim().length > 0 && <div className="cer-row" data-cer-reflection-evidence style={{ marginTop: 8, marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>{evidenceAudit.verbatimCopyWarning ? <span className="cer-status-pill" data-cer-reflection-verbatim-warning>{tr(t, 'reflection_verbatim_tip', '⚠️ Originality check: Most of your reflection matches the room text word-for-word. Put the connection in your own words (or use quotation marks for quotes).')}</span> : evidenceAudit.isNonEffort ? <span className="cer-status-pill" data-cer-reflection-noneffort-warning>{tr(t, 'reflection_noneffort_tip', 'Tip: Write a real explanation connecting two discoveries in your own words.')}</span> : <><span className="cer-status-pill">{evidenceAudit.meetsTwoDiscoveryGoal ? `✓ ${tr(t, 'reflection_evidence_met', 'Referenced {n}/{total} discoveries', { n: evidenceAudit.matchedDiscoveries.length, total: evidenceAudit.totalDiscoveries })}` : tr(t, 'reflection_evidence_tip', 'Tip: Name {target}+ discoveries from your trail ({n} matched)', { target: evidenceAudit.targetCount, n: evidenceAudit.matchedDiscoveries.length })}</span><span className="cer-status-pill">{evidenceAudit.hasTransferOrReasoning ? `✓ ${tr(t, 'reflection_transfer_met', 'Includes reasoning / example')}` : tr(t, 'reflection_transfer_tip', 'Tip: Add a connection or real-world example')}</span></>}<small className="cer-muted">{tr(t, 'reflection_udl_note', 'UDL: ideas & evidence only (0% spelling penalty)')}</small></div>}<div className="cer-row"><button type="button" disabled={!scope} onClick={()=>{dirtyRef.current=false;setStatus(saveReflection(storage(),room,scope,text)?'saved':'unavailable');}}>{tr(t,'personal_reflection_save','Save on this device')}</button><button type="button" disabled={!text.trim()} onClick={download}>{tr(t,'personal_reflection_download','Download my explanation')}</button><button type="button" data-cer-download-portfolio-html onClick={downloadHtmlPortfolio}>{tr(t,'personal_reflection_download_portfolio','Download debrief portfolio (HTML)')}</button></div><p role="status" className="cer-muted">{status==='saved'?tr(t,'personal_reflection_saved','Saved on this device. This has not been sent to your teacher.'):status==='unavailable'?tr(t,'personal_reflection_unavailable','Device storage is unavailable. Your text remains here; download a copy before leaving.'):status==='preview'?tr(t,'personal_reflection_preview','Preview responses are not saved.'):status==='unsaved'?tr(t,'personal_reflection_unsaved','Changes not yet saved.'):''}</p></section>;
 }
-export function RoomDebrief({ room, progress, solo = false, teacher = false, onSelect, headingRef, reflectionScope, t }) {
+export function RoomDebrief({ room, progress, solo = false, teacher = false, onSelect, headingRef, reflectionScope, onReflectionDraftChange, onSafetyFlag, t }) {
   const recap = roomDebrief(room, progress), md = cerMd();
   if (!recap) return null;
   const reasoningObjects = recap.objects.filter(obj => ['configure', 'sequence', 'route'].includes(obj.type));
@@ -98,6 +156,18 @@ export function RoomDebrief({ room, progress, solo = false, teacher = false, onS
       <ul className="cer-facts"><li>{tr(t, 'reflection_clue', 'Which clue helped you most? Explain how it changed your thinking.')}</li><li>{tr(t, 'reflection_connections', 'Choose two discoveries from different parts of the room. How did they work together to open the exit?')}</li><li>{tr(t, 'reflection_transfer', 'Where else could you use an idea from this lesson? Give an example.')}</li></ul>
       <p className="cer-muted">{tr(t, 'reflection_help', 'Use the discovery review as evidence. You can discuss these prompts or reflect quietly at your own pace.')}</p>
     </details>
-    {!teacher && <PersonalReflection key={reflectionScope || 'preview'} room={room} progress={progress} scope={reflectionScope} t={t}/>}
+    {!teacher && <PersonalReflection key={reflectionScope || 'preview'} room={room} progress={progress} scope={reflectionScope} onDraftChange={onReflectionDraftChange} onSafetyFlag={onSafetyFlag} t={t}/>}
+    {teacher && <div className="cer-row" style={{ marginTop: 12 }}><button type="button" data-cer-teacher-download-debrief="true" onClick={() => {
+      try {
+        const html = buildEscapeDebriefPortfolioHtml({ room, progress, teacherMode: true });
+        const slug = String(cerMd().plain(room.title) || 'escape-room').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'escape-room';
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = `escape-teacher-debrief-${slug}.html`;
+        document.body.appendChild(link);
+        try { link.click(); } finally { link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
+      } catch (_) {}
+    }}>{tr(t, 'teacher_download_debrief', 'Download teacher debrief (HTML)')}</button></div>}
   </section>;
 }

@@ -302,6 +302,10 @@
       if (raHomeLangs.length) out.homeLanguages = raHomeLangs;
       var raGloss = sanitizeDraftGlossary(draft.bilingualGlossary);
       if (raGloss) out.bilingualGlossary = raGloss;
+      if (draft.stationMode === true) out.stationMode = true;
+      if (typeof draft.mode === 'string' && /^(practice|probe|check)$/i.test(draft.mode.trim())) out.mode = draft.mode.trim().toLowerCase();
+      if (typeof draft.helpMode === 'string' && /^(standard|practice|dynamic|check|custom)$/i.test(draft.helpMode.trim())) out.helpMode = draft.helpMode.trim().toLowerCase();
+      if (typeof draft.qrPublicKey === 'string' && draft.qrPublicKey.trim()) out.qrPublicKey = draft.qrPublicKey.trim().slice(0, 200);
       if (typeof draft.focusSummary === 'string' && draft.focusSummary.trim()) out.focusSummary = draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240);
       return out;
     }
@@ -337,6 +341,9 @@
       if (vocLangs.length) vocabOut.homeLanguages = vocLangs;
       var vocGloss = sanitizeDraftGlossary(draft.bilingualGlossary);
       if (vocGloss) vocabOut.bilingualGlossary = vocGloss;
+      if (draft.stationMode === true) vocabOut.stationMode = true;
+      if (typeof draft.mode === 'string' && /^(practice|probe|check)$/i.test(draft.mode.trim())) vocabOut.mode = draft.mode.trim().toLowerCase();
+      if (typeof draft.qrPublicKey === 'string' && draft.qrPublicKey.trim()) vocabOut.qrPublicKey = draft.qrPublicKey.trim().slice(0, 200);
       if (typeof draft.focusSummary === 'string' && draft.focusSummary.trim()) vocabOut.focusSummary = draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240);
       return vocabOut;
     }
@@ -389,6 +396,22 @@
       };
       var wsCodes = cleanStudentCodes(draft.studentCodes);
       if (wsCodes.length) wsOut.studentCodes = wsCodes;
+      var wsHomeLangs = sanitizeHomeLangs(draft.homeLanguages);
+      if (wsHomeLangs.length) wsOut.homeLanguages = wsHomeLangs;
+      var wsGloss = sanitizeDraftGlossary(draft.bilingualGlossary);
+      if (wsGloss) wsOut.bilingualGlossary = wsGloss;
+      if (draft.stationMode === true) wsOut.stationMode = true;
+      if (typeof draft.helpMode === 'string' && /^(practice|dynamic|check|custom)$/i.test(draft.helpMode.trim())) wsOut.helpMode = draft.helpMode.trim().toLowerCase();
+      if (draft.helpPlan && typeof draft.helpPlan === 'object' && !Array.isArray(draft.helpPlan)) {
+        var hpOut = {};
+        if (typeof draft.helpPlan.mode === 'string' && /^(practice|dynamic|check|custom)$/i.test(draft.helpPlan.mode.trim())) hpOut.mode = draft.helpPlan.mode.trim().toLowerCase();
+        if (typeof draft.helpPlan.before === 'boolean') hpOut.before = draft.helpPlan.before;
+        if (typeof draft.helpPlan.afterMiss === 'boolean') hpOut.afterMiss = draft.helpPlan.afterMiss;
+        if (typeof draft.helpPlan.afterItem === 'boolean') hpOut.afterItem = draft.helpPlan.afterItem;
+        if (typeof draft.helpPlan.shortLadder === 'boolean') hpOut.shortLadder = draft.helpPlan.shortLadder;
+        if (Object.keys(hpOut).length) wsOut.helpPlan = hpOut;
+      }
+      if (typeof draft.qrPublicKey === 'string' && draft.qrPublicKey.trim()) wsOut.qrPublicKey = draft.qrPublicKey.trim().slice(0, 200);
       if (typeof draft.focusSummary === 'string' && draft.focusSummary.trim()) wsOut.focusSummary = draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240);
       return wsOut;
     }
@@ -872,7 +895,7 @@
     var builderName = m.builder && typeof m.builder === 'object' ? String(m.builder.name || '') : '';
     var every = function (re) { return blocks.length > 0 && blocks.every(function (b) { return re.test(b.activity); }); };
     var some = function (re) { return blocks.some(function (b) { return re.test(b.activity); }); };
-    if ((lesson.soundCheck && typeof lesson.soundCheck === 'object') || checkMeasure === 'sound_skills_check' || /sound_check/i.test(builderName) || every(/^sound_skills_check$/)) {
+    if ((lesson.soundCheck && typeof lesson.soundCheck === 'object') || checkMeasure === 'sound_skills_check' || /sound_check/i.test(builderName) || every(/^sound_(?:skills_)?check$/)) {
       return { kind: 'sound_check', href: OWNER_PAGES.sound_check.href, name: OWNER_PAGES.sound_check.name, hash: OWNER_PAGES.sound_check.hash };
     }
     if ((lesson.cat && typeof lesson.cat === 'object') || checkMeasure === 'word_reading_cat' || /word_reading_cat|cat_builder/i.test(builderName) || every(/^word_reading_cat$/)) {
@@ -966,7 +989,13 @@
     if (!d || !d.head) return Promise.reject(new Error('Encrypted QR module is not loaded on this page.'));
     if (qrCryptoLoadPromise) return qrCryptoLoadPromise;
     qrCryptoLoadPromise = new Promise(function (resolve, reject) {
+      var settled = false;
+      var timer = null;
+      var clearTimer = function () { if (timer != null) { try { (root.clearTimeout || clearTimeout)(timer); } catch (_) {} timer = null; } };
       var finish = function () {
+        if (settled) return;
+        settled = true;
+        clearTimer();
         if (root && root.AlloPacketQrCrypto && typeof root.AlloPacketQrCrypto.generateKeyPair === 'function') {
           resolve(root.AlloPacketQrCrypto);
         } else {
@@ -974,18 +1003,40 @@
           reject(new Error('Could not load the encrypted QR module.'));
         }
       };
+      var failLoad = function (node, msg) {
+        if (settled) return;
+        settled = true;
+        clearTimer();
+        qrCryptoLoadPromise = null;
+        if (node && node.parentNode && node.getAttribute('data-qr-crypto-dynamic') === '1') {
+          try { node.parentNode.removeChild(node); } catch (_) {}
+        }
+        reject(new Error(msg || 'Could not load packets_qr_crypto.js.'));
+      };
       var existing = d.querySelector('script[src$="packets_qr_crypto.js"]');
       if (existing) {
         if (root && root.AlloPacketQrCrypto) { finish(); return; }
+        if (existing.getAttribute('data-qr-crypto-failed') === '1' && existing.parentNode) {
+          try { existing.parentNode.removeChild(existing); } catch (_) {}
+          existing = null;
+        }
+      }
+      if (existing) {
+        timer = (root.setTimeout || setTimeout)(function () { failLoad(existing, 'Timed out loading packets_qr_crypto.js.'); }, 15000);
         existing.addEventListener('load', finish, { once: true });
-        existing.addEventListener('error', function () { qrCryptoLoadPromise = null; reject(new Error('Could not load packets_qr_crypto.js.')); }, { once: true });
+        existing.addEventListener('error', function () {
+          try { existing.setAttribute('data-qr-crypto-failed', '1'); } catch (_) {}
+          failLoad(existing, 'Could not load packets_qr_crypto.js.');
+        }, { once: true });
         return;
       }
       var s = d.createElement('script');
       s.src = 'packets_qr_crypto.js';
       s.async = false;
+      s.setAttribute('data-qr-crypto-dynamic', '1');
+      timer = (root.setTimeout || setTimeout)(function () { failLoad(s, 'Timed out loading packets_qr_crypto.js.'); }, 15000);
       s.addEventListener('load', finish, { once: true });
-      s.addEventListener('error', function () { qrCryptoLoadPromise = null; reject(new Error('Could not load packets_qr_crypto.js.')); }, { once: true });
+      s.addEventListener('error', function () { failLoad(s, 'Could not load packets_qr_crypto.js.'); }, { once: true });
       d.head.appendChild(s);
     });
     return qrCryptoLoadPromise;
@@ -1252,7 +1303,7 @@
       if (box.hidden) return;
       var why = typeof holdState === 'function' ? holdState() : (pending ? 'pending' : '');
       if (!why) return;
-      var t = e.target && e.target.closest ? e.target.closest('#save, #batch-make') : null;
+      var t = e.target && e.target.closest ? e.target.closest('#save, #batch-make, #download-bundle, #sr-save-html, #sr-batch-make, #sc-save-offline, #sc-batch-zip, #cat-save-offline, #cat-batch-zip') : null;
       if (!t) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -2493,7 +2544,13 @@
   function toArrayBufferLike(v) {
     if (!v || typeof v !== 'object') return null;
     if (typeof v.byteLength === 'number' && !v.buffer) return v.byteLength > 0 ? v : null;
-    if (v.buffer && typeof v.buffer.byteLength === 'number') return v.buffer.byteLength > 0 ? v.buffer : null;
+    if (v.buffer && typeof v.buffer.byteLength === 'number') {
+      var len = typeof v.byteLength === 'number' ? v.byteLength : v.buffer.byteLength;
+      if (len <= 0) return null;
+      var off = typeof v.byteOffset === 'number' ? v.byteOffset : 0;
+      if (off === 0 && len === v.buffer.byteLength) return v.buffer;
+      return typeof v.buffer.slice === 'function' ? v.buffer.slice(off, off + len) : v.buffer;
+    }
     return null;
   }
 
@@ -2530,6 +2587,7 @@
     return new Promise(function (resolve) {
       var ch = null;
       var done = false;
+      var sent = false;
       var reqId = 'qr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
       var pingTimer = 0;
       var ackTimer = 0;
@@ -2546,6 +2604,8 @@
         var msg = ev && ev.data;
         if (!msg || typeof msg !== 'object' || msg.reqId !== reqId) return;
         if (msg.type === 'pong') {
+          if (sent) return;
+          sent = true;
           if (pingTimer) { root.clearTimeout(pingTimer); pingTimer = 0; }
           try {
             ch.postMessage({ type: 'append-zip', reqId: reqId, name: String(file.name || 'sealed-qr-results.zip').slice(0, 160), bytes: buf });
@@ -2696,7 +2756,318 @@
     return btn;
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+  var FAMILY_SUMMARY_COPY = {
+    es: {
+      dir: 'ltr',
+      heading: 'Family Summary / Resumen para la familia',
+      about: 'Muestra pr\u00e1ctica reciente en clase y comprobaciones breves. Es una foto del momento para guiar el apoyo, no una calificaci\u00f3n ni una etiqueta.',
+      celebrate: 'Elogie el intento, la paciencia y cada paso constante hacia adelante.',
+      supportsLabel: 'Apoyos de estudio que ayudaron en la pr\u00e1ctica: ',
+      workedExampleNote: 'Us\u00f3 ejemplos resueltos paso a paso durante la pr\u00e1ctica (solo en pr\u00e1ctica, no en comprobaciones).',
+    },
+    fr: {
+      dir: 'ltr',
+      heading: 'Family Summary / R\u00e9sum\u00e9 pour la famille',
+      about: 'Pr\u00e9sente les exercices r\u00e9cents en classe et de courtes v\u00e9rifications. C\u2019est un aper\u00e7u pour guider le soutien, pas une note ni une \u00e9tiquette.',
+      celebrate: 'F\u00e9licitez la pers\u00e9v\u00e9rance, les essais et chaque petit progr\u00e8s r\u00e9gulier.',
+      supportsLabel: 'Outils d\u2019aide utilis\u00e9s pendant la pratique : ',
+      workedExampleNote: 'A consult\u00e9 des exemples r\u00e9solus \u00e9tape par \u00e9tape pendant la pratique (pratique uniquement, pas dans les v\u00e9rifications).',
+    },
+    zh: {
+      dir: 'ltr',
+      heading: 'Family Summary / \u5bb6\u5ead\u6458\u8981',
+      about: '\u8fd9\u4efd\u6458\u8981\u8bb0\u5f55\u4e86\u8fd1\u671f\u8bfe\u5802\u7ec3\u4e60\u548c\u7b80\u77ed\u68c0\u6d4b\uff0c\u7528\u4e8e\u6307\u5bfc\u5b66\u4e60\u652f\u6301\uff0c\u4e0d\u662f\u6210\u7ee9\u6216\u6807\u7b7e\u3002',
+      celebrate: '\u8bf7\u80af\u5b9a\u5b69\u5b50\u7684\u52aa\u529b\u3001\u8010\u5fc3\u4ee5\u53ca\u6bcf\u4e00\u6b65\u7a33\u6b65\u8fdb\u6b65\u3002',
+      supportsLabel: '\u7ec3\u4e60\u4e2d\u4f7f\u7528\u7684\u5b66\u4e60\u652f\u6301\uff1a',
+      workedExampleNote: '\u5728\u7ec3\u4e60\u4e2d\u4f7f\u7528\u4e86\u5206\u6b65\u793a\u4f8b\uff08\u4ec5\u9650\u7ec3\u4e60\uff0c\u68c0\u6d4b\u4e2d\u4e0d\u63d0\u4f9b\uff09\u3002',
+    },
+    ar: {
+      dir: 'rtl',
+      heading: '\u0645\u0644\u062e\u0635 \u0644\u0644\u0639\u0627\u0626\u0644\u0629 (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)',
+      about: '\u064a\u0639\u0631\u0636 \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635 \u0627\u0644\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0627\u0644\u0635\u0641\u064a\u0629 \u0627\u0644\u0623\u062e\u064a\u0631\u0629 \u0648\u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a \u0627\u0644\u0642\u0635\u064a\u0631\u0629 \u0644\u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u062f\u0639\u0645\u060c \u0648\u0644\u064a\u0633 \u062f\u0631\u062c\u0629 \u0623\u0648 \u062a\u0635\u0646\u064a\u0641\u064b\u0627.',
+      celebrate: '\u0634\u062c\u0651\u0639\u0648\u0627 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0648\u0627\u0644\u0635\u0628\u0631 \u0648\u0643\u0644 \u062e\u0637\u0648\u0629 \u062b\u0627\u0628\u062a\u0629 \u0625\u0644\u0649 \u0627\u0644\u0623\u0645\u0627\u0645.',
+      supportsLabel: '\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u0629 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u062a\u062f\u0631\u064a\u0628: ',
+      workedExampleNote: '\u0627\u0633\u062a\u0639\u0627\u0646 \u0628\u0623\u0645\u062b\u0644\u0629 \u0645\u062d\u0644\u0648\u0644\u0629 \u062e\u0637\u0648\u0629 \u0628\u062e\u0637\u0648\u0629 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u062a\u062f\u0631\u064a\u0628 (\u0641\u064a \u0627\u0644\u062a\u062f\u0631\u064a\u0628 \u0641\u0642\u0637 \u0648\u0644\u064a\u0633 \u0641\u064a \u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a).',
+    },
+    vi: {
+      dir: 'ltr',
+      heading: 'Family Summary / T\u00f3m t\u1eaft d\u00e0nh cho gia \u0111\u00ecnh',
+      about: 'Ghi l\u1ea1i c\u00e1c b\u00e0i luy\u1ec7n t\u1eadp g\u1ea7n \u0111\u00e2y tr\u00ean l\u1edbp v\u00e0 c\u00e1c b\u00e0i ki\u1ec3m tra ng\u1eafn \u0111\u1ec3 h\u1ed7 tr\u1ee3 vi\u1ec7c h\u1ecdc, kh\u00f4ng ph\u1ea3i \u0111i\u1ec3m s\u1ed1 hay g\u1eafn nh\u00e3n.',
+      celebrate: 'H\u00e3y khen ng\u1ee3i s\u1ef1 c\u1ed1 g\u1eafng, ki\u00ean tr\u00ec v\u00e0 t\u1eebng b\u01b0\u1edbc ti\u1ebfn v\u1eefng v\u00e0ng c\u1ee7a em.',
+      supportsLabel: 'C\u00e1c c\u00f4ng c\u1ee5 h\u1ed7 tr\u1ee3 \u0111\u00e3 d\u00f9ng khi luy\u1ec7n t\u1eadp: ',
+      workedExampleNote: '\u0110\u00e3 xem v\u00ed d\u1ee5 h\u01b0\u1edbng d\u1eabn t\u1eebng b\u01b0\u1edbc khi luy\u1ec7n t\u1eadp (ch\u1ec9 c\u00f3 trong b\u00e0i luy\u1ec7n t\u1eadp, kh\u00f4ng c\u00f3 trong b\u00e0i ki\u1ec3m tra).',
+    },
+    pt: {
+      dir: 'ltr',
+      heading: 'Family Summary / Resumo para a fam\u00edlia',
+      about: 'Mostra pr\u00e1ticas recentes em sala de aula e verifica\u00e7\u00f5es r\u00e1pidas para orientar o apoio, n\u00e3o uma nota nem um r\u00f3tulo.',
+      celebrate: 'Elogie a dedica\u00e7\u00e3o, as tentativas e cada passo constante para a frente.',
+      supportsLabel: 'Apoios de estudo usados na pr\u00e1tica: ',
+      workedExampleNote: 'Usou exemplos resolvidos passo a passo durante a pr\u00e1tica (somente na pr\u00e1tica, n\u00e3o nas verifica\u00e7\u00f5es).',
+    },
+    so: {
+      dir: 'ltr',
+      heading: 'Family Summary / Koobidda qoyska',
+      about: 'Waxay muujinaysaa tababarkii u dambeeyay ee fasalka iyo hubin gaaban si loo hago taageerada, ma aha darajo ama calaamadayn.',
+      celebrate: 'Ammaan isku dayga, dulqaadka, iyo tallaabo kasta oo joogto ah oo horay loo qaado.',
+      supportsLabel: 'Qalabka taageerada ee la adeegsaday intii lagu jiray tababarka: ',
+      workedExampleNote: 'Waxa la adeegsaday tusaalooyin tallaabo-tallaabo ah intii lagu jiray tababarka (tababarka oo keliya, ma aha hubinta).',
+    },
+    ht: {
+      dir: 'ltr',
+      heading: 'Family Summary / Rezime pou fanmi an',
+      about: 'Li montre pratik klas ki sot f\u00e8t yo ak ti verifikasyon kout pou gide sip\u00f2 a, pa yon n\u00f2t ni yon etik\u00e8t.',
+      celebrate: 'Felisite ef\u00f2 a, pasyans lan, ak chak ti pa ki f\u00e8t pou avanse.',
+      supportsLabel: 'Zouti sip\u00f2 ki te ede pandan pratik la: ',
+      workedExampleNote: 'Li te s\u00e8vi ak egzanp etap pa etap pandan pratik la (pratik s\u00e8lman, pa nan verifikasyon).',
+    },
+    sw: {
+      dir: 'ltr',
+      heading: 'Family Summary / Muhtasari wa familia',
+      about: 'Inaonesha mazoezi ya karibuni darasani na ukaguzi mfupi ili kuongoza msaada, si alama wala lebo.',
+      celebrate: 'Pongeza bidii, uvumilivu, na kila hatua thabiti ya kusonga mbele.',
+      supportsLabel: 'Vifaa vya msaada vilivyotumika wakati wa mazoezi: ',
+      workedExampleNote: 'Alitumia mifano iliyotatuliwa hatua kwa hatua wakati wa mazoezi (mazoezi pekee, si kwenye ukaguzi).',
+    },
+    fa: {
+      dir: 'rtl',
+      heading: '\u062e\u0644\u0627\u0635\u0647 \u0628\u0631\u0627\u06cc \u062e\u0627\u0646\u0648\u0627\u062f\u0647 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)',
+      about: '\u0627\u06cc\u0646 \u062e\u0644\u0627\u0635\u0647 \u062a\u0645\u0631\u06cc\u0646\u200c\u0647\u0627\u06cc \u0627\u062e\u06cc\u0631 \u06a9\u0644\u0627\u0633 \u0648 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627\u06cc \u06a9\u0648\u062a\u0627\u0647 \u0631\u0627 \u0628\u0631\u0627\u06cc \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u062d\u0645\u0627\u06cc\u062a \u0622\u0645\u0648\u0632\u0634\u06cc \u0646\u0634\u0627\u0646 \u0645\u06cc\u200c\u062f\u0647\u062f\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u06cc\u0627 \u0628\u0631\u0686\u0633\u0628.',
+      celebrate: '\u062a\u0644\u0627\u0634\u060c \u0635\u0628\u0631 \u0648 \u0647\u0631 \u06af\u0627\u0645 \u067e\u06cc\u0648\u0633\u062a\u0647 \u0631\u0648 \u0628\u0647 \u062c\u0644\u0648 \u0631\u0627 \u062a\u0634\u0648\u06cc\u0642 \u06a9\u0646\u06cc\u062f.',
+      supportsLabel: '\u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u06a9\u0645\u06a9\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647\u200c\u0634\u062f\u0647 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646: ',
+      workedExampleNote: '\u062f\u0631 \u062d\u06cc\u0646 \u062a\u0645\u0631\u06cc\u0646 \u0627\u0632 \u0646\u0645\u0648\u0646\u0647\u200c\u0647\u0627\u06cc \u062d\u0644\u200c\u0634\u062f\u0647 \u06af\u0627\u0645\u200c\u0628\u0647\u200c\u06af\u0627\u0645 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0631\u062f (\u0641\u0642\u0637 \u062f\u0631 \u062a\u0645\u0631\u06cc\u0646\u060c \u0646\u0647 \u062f\u0631 \u0628\u0631\u0631\u0633\u06cc\u200c\u0647\u0627).',
+    },
+  };
+
+  function formatFamilySummaryLines(langCode, opts) {
+    var code = String(langCode == null ? '' : langCode).trim().toLowerCase().split(/[-_]/)[0];
+    if (!code || !Object.prototype.hasOwnProperty.call(FAMILY_SUMMARY_COPY, code)) return [];
+    var pack = FAMILY_SUMMARY_COPY[code];
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var lines = [pack.heading, pack.about, pack.celebrate];
+    var rawSups = Array.isArray(o.supports) ? o.supports : [];
+    var seen = Object.create(null);
+    var labels = [];
+    var hasWorkedEx = !!o.hasWorkedExample;
+    rawSups.forEach(function (item) {
+      var clean = String(item || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      if (/worked\s*example/i.test(clean)) hasWorkedEx = true;
+      var k = clean.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      labels.push(clean);
+    });
+    if ((hasWorkedEx || labels.length) && pack.supportsLabel) {
+      var bits = [];
+      if (hasWorkedEx && pack.workedExampleNote) bits.push(pack.workedExampleNote);
+      if (labels.length) bits.push(labels.slice(0, 5).join(', '));
+      lines.push(pack.supportsLabel + bits.join(' \u00b7 '));
+    }
+    return lines;
+  }
+
+  var BILINGUAL_PRINT_DIRECTIONS_CSS = '.ws-bilingual-box{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}'
+    + '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}'
+    + '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:0.92em;color:#000000}'
+    + '.ws-bilingual-text{margin:0;font-size:0.92em;color:#000000}';
+
+  var BILINGUAL_PRINT_DIRECTIONS = {
+    math: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Resuelve cada problema de matem\u00e1ticas en orden con claridad. Si es una comprobaci\u00f3n con tiempo, trabaja a paso constante hasta que termine el tiempo.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'R\u00e9sous chaque calcul dans l\u2019ordre et \u00e9cris ta r\u00e9ponse clairement. Si l\u2019exercice est chronom\u00e9tr\u00e9, travaille r\u00e9guli\u00e8rement jusqu\u2019\u00e0 la fin du temps.' },
+      zh: { heading: '\u6570\u5b66\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u987a\u5e8f\u6e05\u6670\u5730\u5b8c\u6210\u6bcf\u9053\u6570\u5b66\u9898\u3002\u5982\u679c\u662f\u8ba1\u65f6\u6d4b\u9a8c\uff0c\u8bf7\u4fdd\u6301\u7a33\u5b9a\u8282\u594f\u76f4\u5230\u65f6\u95f4\u7ed3\u675f\u3002' },
+      ar: { heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u062d\u0644\u0651 \u0643\u0644 \u0645\u0633\u0623\u0644\u0629 \u062d\u0633\u0627\u0628\u064a\u0629 \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0648\u0627\u0643\u062a\u0628 \u0625\u062c\u0627\u0628\u062a\u0643 \u0628\u0648\u0636\u0648\u062d. \u0625\u0630\u0627 \u0643\u0627\u0646 \u0627\u0644\u0641\u062d\u0635 \u0645\u0648\u0642\u0648\u062a\u064b\u0627\u060c \u0641\u0627\u0639\u0645\u0644 \u0628\u062b\u0628\u0627\u062a \u062d\u062a\u0649 \u064a\u0646\u062a\u0647\u064a \u0627\u0644\u0648\u0642\u062a.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'Gi\u1ea3i t\u1eebng b\u00e0i to\u00e1n theo th\u1ee9 t\u1ef1 v\u00e0 vi\u1ebft r\u00f5 \u0111\u00e1p \u00e1n. N\u1ebfu l\u00e0 b\u00e0i ki\u1ec3m tra t\u00ednh gi\u1edd, l\u00e0m \u0111\u1ec1u tay \u0111\u1ebfn khi h\u1ebft gi\u1edd.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Resolva cada problema de matem\u00e1tica em ordem com clareza. Se for cronometrado, trabalhe em ritmo constante at\u00e9 o tempo acabar.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si nadiif ah u xalli xisaab kasta siday u kala horreeyaan. Haddii wakhti xaddidan jiro, si deggan oo joogto ah u shaqee ilaa wakhtigu dhammaado.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Rezoud chak pwobl\u00e8m matematik nan l\u00f2d epi ekri repons ou kl\u00e8. Si li gen tan limite, travay ak yon ritm regilye jiskaske tan an fini.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Kokotoa kila swali la hesabu kwa mpangilio na uandike jibu kwa uwazi. Kama kuna muda maalum, fanya kwa utulivu hadi muda uishe.' },
+      fa: { heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0645\u0633\u0626\u0644\u0647 \u0631\u06cc\u0627\u0636\u06cc \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0648 \u0628\u0627 \u062e\u0637 \u062e\u0648\u0627\u0646\u0627 \u062d\u0644 \u06a9\u0646\u06cc\u062f. \u0627\u06af\u0631 \u0632\u0645\u0627\u0646\u200c\u062f\u0627\u0631 \u0627\u0633\u062a\u060c \u0628\u0627 \u0631\u0648\u0646\u062f \u067e\u06cc\u0648\u0633\u062a\u0647 \u062a\u0627 \u067e\u0627\u06cc\u0627\u0646 \u0632\u0645\u0627\u0646 \u0627\u062f\u0627\u0645\u0647 \u062f\u0647\u06cc\u062f.' }
+    },
+    read_along: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto en voz alta o en silencio, usa las notas de lectura cuando las necesites y responde cada pregunta con oraciones completas.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Lis le texte \u00e0 voix haute ou en silence, utilise les notes de lecture au besoin et r\u00e9ponds aux questions par des phrases compl\u00e8tes.' },
+      zh: { heading: '\u9605\u8bfb\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6717\u8bfb\u6216\u9ed8\u8bfb\u77ed\u6587\uff0c\u6309\u9700\u4f7f\u7528\u9605\u8bfb\u63d0\u793a\uff0c\u5e76\u7528\u5b8c\u6574\u7684\u53e5\u5b50\u56de\u7b54\u95ee\u9898\u3002' },
+      ar: { heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0628\u0635\u0648\u062a \u0645\u0633\u0645\u0648\u0639 \u0623\u0648 \u0628\u0647\u062f\u0648\u0621\u060c \u0648\u0627\u0633\u062a\u0639\u0646 \u0628\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0639\u0646\u062f \u0627\u0644\u062d\u0627\u062c\u0629\u060c \u062b\u0645 \u0623\u062c\u0628 \u0639\u0646 \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0628\u062c\u0645\u0644 \u0643\u0627\u0645\u0644\u0629.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: '\u0110\u1ecdc to ho\u1eb7c \u0111\u1ecdc th\u1ea7m \u0111o\u1ea1n v\u0103n, s\u1eed d\u1ee5ng ghi ch\u00fa \u0111\u1ecdc khi c\u1ea7n v\u00e0 tr\u1ea3 l\u1eddi c\u00e1c c\u00e2u h\u1ecfi b\u1eb1ng c\u00e2u ho\u00e0n ch\u1ec9nh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Leia o texto em voz alta ou em sil\u00eancio, use as notas de leitura quando precisar e responda \u00e0s perguntas com frases completas.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Qoraalka kor u akhri ama si aamusan u akhri, adeegso qoraallada caawinta haddii loo baahdo, kaddibna ku jawaab weero dhammaystiran.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Li t\u00e8ks la awotvwa oswa an silans, s\u00e8vi ak n\u00f2t lekti yo l\u00e8 ou bezwen, epi reponn kesyon yo ak fraz konpl\u00e8.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Soma kifungu kwa sauti au kimya kimya, tumia maelezo ya usomaji inapohitajika, kisha jibu maswali kwa sentensi kamili.' },
+      fa: { heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u06cc\u0627 \u062f\u0631 \u0633\u06a9\u0648\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f\u060c \u062f\u0631 \u0635\u0648\u0631\u062a \u0646\u06cc\u0627\u0632 \u0627\u0632 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627\u06cc \u062e\u0648\u0627\u0646\u062f\u0646 \u06a9\u0645\u06a9 \u0628\u06af\u06cc\u0631\u06cc\u062f \u0648 \u0628\u0647 \u067e\u0631\u0633\u0634\u200c\u0647\u0627 \u0628\u0627 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc \u06a9\u0627\u0645\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.' }
+    },
+    read_along_check: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto con atenci\u00f3n y responde cada pregunta por tu cuenta con oraciones completas.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Lis le texte attentivement et r\u00e9ponds \u00e0 chaque question en autonomie par des phrases compl\u00e8tes.' },
+      zh: { heading: '\u9605\u8bfb\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u77ed\u6587\uff0c\u72ec\u7acb\u7528\u5b8c\u6574\u7684\u53e5\u5b50\u56de\u7b54\u6bcf\u9053\u95ee\u9898\u3002' },
+      ar: { heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0623\u062c\u0628 \u0639\u0646 \u0643\u0644 \u0633\u0624\u0627\u0644 \u0628\u0645\u0641\u0631\u062f\u0643 \u0648\u0628\u062c\u0645\u0644 \u0643\u0627\u0645\u0644\u0629.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: '\u0110\u1ecdc k\u1ef9 \u0111o\u1ea1n v\u0103n v\u00e0 t\u1ef1 tr\u1ea3 l\u1eddi t\u1eebng c\u00e2u h\u1ecfi b\u1eb1ng c\u00e2u ho\u00e0n ch\u1ec9nh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Leia o texto com aten\u00e7\u00e3o e responda a cada pergunta por conta pr\u00f3pria com frases completas.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si taxaddar leh u akhri qoraalka oo si madax-bannaan su\u2019aal kasta ugu jawaab weero dhammaystiran.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Li t\u00e8ks la av\u00e8k atansyon epi reponn chak kesyon pou kont ou ak fraz konpl\u00e8.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Soma kifungu kwa makini kisha jibu kila swali kwa kujitegemea kwa sentensi kamili.' },
+      fa: { heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0645\u062a\u0646 \u0631\u0627 \u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646\u06cc\u062f \u0648 \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0628\u0647 \u0647\u0631 \u067e\u0631\u0633\u0634 \u0628\u0627 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc \u06a9\u0627\u0645\u0644 \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f.' }
+    },
+    vocab: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa el banco de palabras para relacionar cada palabra con su significado y completa cada oraci\u00f3n con las pistas del contexto.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Utilise la banque de mots pour associer chaque mot \u00e0 sa d\u00e9finition et compl\u00e8te chaque phrase \u00e0 l\u2019aide du contexte.' },
+      zh: { heading: '\u8bcd\u6c47\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4f7f\u7528\u8bcd\u5e93\u5c06\u6bcf\u4e2a\u8bcd\u8bed\u4e0e\u5176\u91ca\u4e49\u914d\u5bf9\uff0c\u5e76\u6839\u636e\u4e0a\u4e0b\u6587\u7ebf\u7d22\u5b8c\u6210\u53e5\u5b50\u586b\u7a7a\u3002' },
+      ar: { heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0633\u062a\u062e\u062f\u0645 \u0628\u0646\u0643 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0644\u0631\u0628\u0637 \u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0645\u0639\u0646\u0627\u0647\u0627 \u0648\u0623\u0643\u0645\u0644 \u0643\u0644 \u062c\u0645\u0644\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062f\u0644\u0627\u0644\u0627\u062a \u0627\u0644\u0633\u064a\u0627\u0642.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'D\u00f9ng kho t\u1eeb \u0111\u1ec3 n\u1ed1i m\u1ed7i t\u1eeb v\u1edbi ngh\u0129a \u0111\u00fang v\u00e0 \u0111i\u1ec1n v\u00e0o ch\u1ed7 tr\u1ed1ng theo ng\u1eef c\u1ea3nh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Use o banco de palavras para ligar cada palavra ao seu significado e complete cada frase usando o contexto.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Adeegso kaydka erayada si aad eray kasta ugu xirto macnihiisa, kaddibna dhammaystir weedh kasta adigoo eegaya macnaha guud.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'S\u00e8vi ak bank mo a pou mare chak mo ak sans li epi konplete chak fraz ak endis ki nan kont\u00e8ks la.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Tumia benki ya maneno kuoanisha kila neno na maana yake kisha kamilisha kila sentensi kwa kutumia muktadha.' },
+      fa: { heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0627\u0632 \u0628\u0627\u0646\u06a9 \u0648\u0627\u0698\u06af\u0627\u0646 \u0628\u0631\u0627\u06cc \u0648\u0635\u0644 \u06a9\u0631\u062f\u0646 \u0647\u0631 \u0648\u0627\u0698\u0647 \u0628\u0647 \u0645\u0639\u0646\u0627\u06cc \u0622\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u0628\u0627 \u0633\u0631\u0646\u062e\u200c\u0647\u0627\u06cc \u0645\u062a\u0646 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f.' }
+    },
+    vocab_check: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Relaciona cada palabra con su significado y completa cada oraci\u00f3n por tu cuenta.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Associe chaque mot \u00e0 sa d\u00e9finition et compl\u00e8te chaque phrase en autonomie.' },
+      zh: { heading: '\u8bcd\u6c47\u6d4b\u9a8c\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u72ec\u7acb\u5c06\u6bcf\u4e2a\u8bcd\u8bed\u4e0e\u5176\u91ca\u4e49\u914d\u5bf9\uff0c\u5e76\u5b8c\u6210\u6bcf\u9053\u53e5\u5b50\u586b\u7a7a\u3002' },
+      ar: { heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0631\u0628\u0637 \u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0645\u0639\u0646\u0627\u0647\u0627 \u0648\u0623\u0643\u0645\u0644 \u0643\u0644 \u062c\u0645\u0644\u0629 \u0628\u0645\u0641\u0631\u062f\u0643.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'T\u1ef1 n\u1ed1i m\u1ed7i t\u1eeb v\u1edbi ngh\u0129a \u0111\u00fang v\u00e0 \u0111i\u1ec1n v\u00e0o ch\u1ed7 tr\u1ed1ng trong m\u1ed7i c\u00e2u.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Ligue cada palavra ao seu significado e complete cada frase por conta pr\u00f3pria.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Si madax-bannaan eray kasta ugu xir macnihiisa oo dhammaystir weedh kasta.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Mare chak mo ak sans li epi konplete chak fraz pou kont ou.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Oanisha kila neno na maana yake kisha kamilisha kila sentensi kwa kujitegemea.' },
+      fa: { heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0628\u0647 \u0645\u0639\u0646\u0627\u06cc \u0622\u0646 \u0648\u0635\u0644 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f.' }
+    },
+    aac: {
+      es: { heading: 'C\u00f3mo usar este tablero (Espa\u00f1ol)', text: 'Se\u00f1ala los s\u00edmbolos en orden para formar frases mientras dices cada palabra en voz alta con calma, sin guiar la mano del estudiante.' },
+      fr: { heading: 'Mode d\u2019emploi du tableau (Fran\u00e7ais)', text: 'Montre les symboles dans l\u2019ordre pour former des phrases en disant chaque mot calmement \u00e0 voix haute, sans guider la main.' },
+      zh: { heading: '\u6c9f\u901a\u677f\u4f7f\u7528\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u987a\u5e8f\u6307\u5411\u7b26\u53f7\u7ec4\u6210\u77ed\u8bed\uff0c\u540c\u65f6\u5e73\u9759\u81ea\u7136\u5730\u8bfb\u51fa\u6bcf\u4e2a\u8bcd\uff0c\u65e0\u9700\u7275\u624b\u5f15\u5bfc\u3002' },
+      ar: { heading: '\u0643\u064a\u0641\u064a\u0629 \u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0647\u0630\u0647 \u0627\u0644\u0644\u0648\u062d\u0629 (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0623\u0634\u0631 \u0625\u0644\u0649 \u0627\u0644\u0631\u0645\u0648\u0632 \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0644\u062a\u0643\u0648\u064a\u0646 \u0639\u0628\u0627\u0631\u0627\u062a \u0623\u062b\u0646\u0627\u0621 \u0646\u0637\u0642 \u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0647\u062f\u0648\u0621 \u0648\u0628\u0635\u0648\u062a \u0645\u0633\u0645\u0648\u0639\u060c \u062f\u0648\u0646 \u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u064a\u062f.' },
+      vi: { heading: 'C\u00e1ch d\u00f9ng b\u1ea3ng giao ti\u1ebfp (Ti\u1ebfng Vi\u1ec7t)', text: 'Ch\u1ec9 v\u00e0o c\u00e1c bi\u1ec3u t\u01b0\u1ee3ng theo th\u1ee9 t\u1ef1 \u0111\u1ec3 t\u1ea1o c\u1ee5m t\u1eeb v\u00e0 \u0111\u1ecdc t\u1ef1 nhi\u00ean t\u1eebng t\u1eeb, kh\u00f4ng c\u1ea7n c\u1ea7m tay \u0111i\u1ec1u h\u01b0\u1edbng.' },
+      pt: { heading: 'Como usar este quadro (Portugu\u00eas)', text: 'Aponte os s\u00edmbolos em ordem para formar frases enquanto diz cada palavra em voz alta com calma, sem guiar a m\u00e3o do estudante.' },
+      so: { heading: 'Sida loo isticmaalo sabbuuraddan (Soomaali)', text: 'Tilmaan calaamadaha siday u kala horreeyaan si aad weedho u samayso adigoo si deggan kor ugu dhawaaqaya eray kasta, iyadoon gacanta la jiidin.' },
+      ht: { heading: 'Kijan pou itilize tablo sa a (Krey\u00f2l Ayisyen)', text: 'Montre senb\u00f2l yo nan l\u00f2d pou f\u00f2me fraz pandan ou ap di chak mo awotvwa ak kalm, san f\u00f2se men el\u00e8v la.' },
+      sw: { heading: 'Jinsi ya kutumia ubao huu (Kiswahili)', text: 'Onyesha alama kwa mpangilio kutengeneza sentensi huku ukisema kila neno kwa utulivu na kwa sauti, bila kulazimisha mkono.' },
+      fa: { heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u062a\u0627\u0628\u0644\u0648 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0628\u0631\u0627\u06cc \u0633\u0627\u062e\u062a \u0639\u0628\u0627\u0631\u062a\u200c\u0647\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0628\u0647 \u0646\u0645\u0627\u062f\u0647\u0627 \u0627\u0634\u0627\u0631\u0647 \u06a9\u0646\u06cc\u062f \u0648 \u0647\u0631 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0627 \u0622\u0631\u0627\u0645\u0634 \u0648 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u0628\u06af\u0648\u06cc\u06cc\u062f\u060c \u0628\u062f\u0648\u0646 \u0647\u062f\u0627\u06cc\u062a \u062f\u0633\u062a.' }
+    },
+    playlist: {
+      es: { heading: 'Instrucciones de la unidad (Espa\u00f1ol)', text: 'Completa cada etapa en orden y marca tus casillas al empezar y terminar. Las etapas de Pr\u00e1ctica incluyen ayudas; las etapas de Comprobaci\u00f3n se hacen de forma independiente.' },
+      fr: { heading: 'Consignes de l\u2019unit\u00e9 (Fran\u00e7ais)', text: 'Compl\u00e8te chaque \u00e9tape dans l\u2019ordre et coche tes cases au fur et \u00e0 mesure. Les \u00e9tapes de Pratique offrent des aides ; les \u00e9tapes de V\u00e9rification se font en autonomie.' },
+      zh: { heading: '\u5355\u5143\u5b66\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u987a\u5e8f\u5b8c\u6210\u6bcf\u4e2a\u9636\u6bb5\u5e76\u52fe\u9009\u8fdb\u5ea6\u3002\u7ec3\u4e60\u9636\u6bb5\u63d0\u4f9b\u5b66\u4e60\u652f\u6301\uff1b\u6d4b\u9a8c\u9636\u6bb5\u8bf7\u72ec\u7acb\u5b8c\u6210\u3002' },
+      ar: { heading: '\u062a\u0639\u0644\u064a\u0645\u0627\u062a \u0627\u0644\u0648\u062d\u062f\u0629 (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0623\u0643\u0645\u0644 \u0643\u0644 \u0645\u0631\u062d\u0644\u0629 \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0648\u0636\u0639 \u0639\u0644\u0627\u0645\u0629 \u0639\u0644\u0649 \u062a\u0642\u062f\u0645\u0643. \u062a\u062a\u0636\u0645\u0646 \u0645\u0631\u0627\u062d\u0644 \u0627\u0644\u062a\u062f\u0631\u064a\u0628 \u0623\u062f\u0648\u0627\u062a \u062f\u0639\u0645\u060c \u0623\u0645\u0627 \u0645\u0631\u0627\u062d\u0644 \u0627\u0644\u0641\u062d\u0635 \u0641\u062a\u064f\u0646\u062c\u0632 \u0628\u0634\u0643\u0644 \u0645\u0633\u062a\u0642\u0644.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn b\u00e0i h\u1ecdc (Ti\u1ebfng Vi\u1ec7t)', text: 'Ho\u00e0n th\u00e0nh t\u1eebng ch\u1eb7ng theo th\u1ee9 t\u1ef1 v\u00e0 \u0111\u00e1nh d\u1ea5u ti\u1ebfn \u0111\u1ed9. Ch\u1eb7ng Luy\u1ec7n t\u1eadp c\u00f3 g\u1ee3i \u00fd h\u1ed7 tr\u1ee3; ch\u1eb7ng Ki\u1ec3m tra l\u00e0m \u0111\u1ed9c l\u1eadp.' },
+      pt: { heading: 'Instru\u00e7\u00f5es da unidade (Portugu\u00eas)', text: 'Complete cada etapa em ordem e marque seu progresso. As etapas de Pr\u00e1tica oferecem apoios; as etapas de Verifica\u00e7\u00e3o s\u00e3o feitas de forma independente.' },
+      so: { heading: 'Tilmaamaha cutubka (Soomaali)', text: 'Dhammaystir marxalad kasta siday u kala horreeyaan oo calaamadee horumarkaaga. Marxaladaha Tababarka waxay leeyihiin taageero; marxaladaha Hubinta waxaa loo qabtaa si madax-bannaan.' },
+      ht: { heading: 'Enstriksyon inite a (Krey\u00f2l Ayisyen)', text: 'Fini chak etap nan l\u00f2d epi make pwogr\u00e8 ou. Etap Pratik yo gen sip\u00f2; etap Verifikasyon yo f\u00e8t pou kont ou.' },
+      sw: { heading: 'Maelekezo ya somo (Kiswahili)', text: 'Kamilisha kila hatua kwa mpangilio na uweke alama ya maendeleo yako. Hatua za Mazoezi zina msaada; hatua za Ukaguzi zinafanywa kwa kujitegemea.' },
+      fa: { heading: '\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0648\u0627\u062d\u062f \u062f\u0631\u0633\u06cc (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0645\u0631\u062d\u0644\u0647 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u06a9\u0627\u0645\u0644 \u06a9\u0646\u06cc\u062f \u0648 \u067e\u06cc\u0634\u0631\u0641\u062a \u062e\u0648\u062f \u0631\u0627 \u0639\u0644\u0627\u0645\u062a \u0628\u0632\u0646\u06cc\u062f. \u0645\u0631\u0627\u062d\u0644 \u062a\u0645\u0631\u06cc\u0646 \u0634\u0627\u0645\u0644 \u0631\u0627\u0647\u0646\u0645\u0627\u06cc\u06cc \u0627\u0633\u062a \u0648 \u0645\u0631\u0627\u062d\u0644 \u0628\u0631\u0631\u0633\u06cc \u0628\u0647\u200c\u0635\u0648\u0631\u062a \u0645\u0633\u062a\u0642\u0644 \u0627\u0646\u062c\u0627\u0645 \u0645\u06cc\u200c\u0634\u0648\u062f.' }
+    },
+    general: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue cada secci\u00f3n en orden, escribe tus respuestas con claridad y marca cada casilla a medida que termines.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Suis chaque section dans l\u2019ordre, \u00e9cris tes r\u00e9ponses proprement et coche chaque case au fur et \u00e0 mesure.' },
+      zh: { heading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u987a\u5e8f\u5b8c\u6210\u6bcf\u4e2a\u90e8\u5206\uff0c\u5de5\u6574\u5199\u51fa\u7b54\u6848\uff0c\u5e76\u5728\u5b8c\u6210\u540e\u52fe\u9009\u5bf9\u5e94\u65b9\u6846\u3002' },
+      ar: { heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u062a\u0651\u0628\u0639 \u0643\u0644 \u0642\u0633\u0645 \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628\u060c \u0648\u0627\u0643\u062a\u0628 \u0625\u062c\u0627\u0628\u0627\u062a\u0643 \u0628\u062e\u0637 \u0645\u0631\u062a\u0628\u060c \u0648\u0636\u0639 \u0639\u0644\u0627\u0645\u0629 \u0641\u064a \u0643\u0644 \u0645\u0631\u0628\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0646\u062a\u0647\u0627\u0621.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'L\u00e0m t\u1eebng ph\u1ea7n theo th\u1ee9 t\u1ef1, vi\u1ebft c\u00e2u tr\u1ea3 l\u1eddi g\u1ecdn g\u00e0ng v\u00e0 \u0111\u00e1nh d\u1ea5u v\u00e0o m\u1ed7i \u00f4 khi ho\u00e0n th\u00e0nh.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Siga cada se\u00e7\u00e3o em ordem, escreva suas respostas com capricho e marque cada quadro ao terminar.' },
+      so: { heading: 'Tilmaamaha (Soomaali)', text: 'Qayb kasta siday u kala horreeyaan u raac, jawaabahaaga si nadiif ah u qor, oo sax sanduuq kasta marka aad dhammayso.' },
+      ht: { heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak seksyon nan l\u00f2d, ekri repons ou yo pw\u00f2p, epi tcheke chak kare pandan ou ap fini.' },
+      sw: { heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila sehemu kwa mpangilio, andika majibu yako kwa unadhifu, na weka alama kwenye kila kisanduku ukimaliza.' },
+      fa: { heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0628\u062e\u0634 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0627\u0646\u062c\u0627\u0645 \u062f\u0647\u06cc\u062f\u060c \u067e\u0627\u0633\u062e\u200c\u0647\u0627\u06cc \u062e\u0648\u062f \u0631\u0627 \u062e\u0648\u0627\u0646\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f \u0648 \u067e\u0633 \u0627\u0632 \u067e\u0627\u06cc\u0627\u0646 \u0647\u0631 \u0642\u0633\u0645\u062a \u0622\u0646 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f.' }
+    }
+  };
+
+  function normalizeBilingualDirCodes(rawLangs) {
+    var src = Array.isArray(rawLangs) ? rawLangs : (typeof rawLangs === 'string' && rawLangs.trim() ? [rawLangs] : []);
+    var seen = Object.create(null);
+    var out = [];
+    src.forEach(function (item) {
+      var code = String(item || '').trim().toLowerCase().split(/[-_]/)[0];
+      if (!/^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(code) || seen[code]) return;
+      seen[code] = true;
+      out.push(code);
+    });
+    return out;
+  }
+
+  function renderBilingualDirectionsHtml(rawLangs, kind, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var k = Object.prototype.hasOwnProperty.call(BILINGUAL_PRINT_DIRECTIONS, String(kind || '').trim().toLowerCase())
+      ? String(kind || '').trim().toLowerCase()
+      : 'general';
+    var isCheck = o.allCheck === true || o.mode === 'probe' || o.mode === 'check';
+    if (k === 'playlist' && isCheck) return '';
+    if (isCheck && (k === 'read_along' || k === 'vocab') && Object.prototype.hasOwnProperty.call(BILINGUAL_PRINT_DIRECTIONS, k + '_check')) {
+      k = k + '_check';
+    }
+    var codes = normalizeBilingualDirCodes(rawLangs);
+    if (!codes.length) return '';
+    var table = BILINGUAL_PRINT_DIRECTIONS[k] || BILINGUAL_PRINT_DIRECTIONS.general;
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    return codes.map(function (code) {
+      var entry = table[code];
+      if (!entry) return '';
+      var dir = (code === 'ar' || code === 'fa') ? 'rtl' : 'ltr';
+      return '<div class="ws-bilingual-box" lang="' + esc(code) + '" dir="' + dir + '" data-bilingual-lang="' + esc(code) + '">'
+        + '<p class="ws-bilingual-head">' + esc(entry.heading) + '</p>'
+        + '<p class="ws-bilingual-text">' + esc(entry.text) + '</p>'
+        + '</div>';
+    }).filter(Boolean).join('\n');
+  }
+
+  function buildBundleReadme(spec) {
+    var s = spec && typeof spec === 'object' ? spec : {};
+    var title = String(s.title || 'AlloFlow Packet').replace(/\s+/g, ' ').trim() || 'AlloFlow Packet';
+    var maker = String(s.maker || 'AlloFlow Packets').replace(/\s+/g, ' ').trim();
+    var modeRaw = String(s.mode || 'practice').trim().toLowerCase();
+    var isCheck = modeRaw === 'probe' || modeRaw === 'check';
+    var modeText = s.modeLabel
+      ? String(s.modeLabel).trim()
+      : (isCheck
+        ? 'Check (assessment — hints, worked examples, and bilingual glossary omitted)'
+        : 'Practice (student supports enabled as configured)');
+    var udlBits = [];
+    if (s.fontFamily) udlBits.push('Font: ' + String(s.fontFamily).trim());
+    if (s.pageSize) udlBits.push('Page: ' + (String(s.pageSize).trim().toLowerCase() === 'a4' ? 'A4' : 'US Letter'));
+    var langs = normalizeBilingualDirCodes(s.homeLanguages || s.bilingualLang);
+    if (langs.length) udlBits.push('Home language(s): ' + langs.join(', '));
+    if (s.selfReflection === true) udlBits.push('Student self-reflection: On');
+    if (s.stationMode === true) udlBits.push('Shared-Device Station Mode: On');
+
+    var lines = [
+      'ALLOFLOW PACKETS — CLASSROOM BUNDLE',
+      '===================================',
+      'Title: ' + title,
+      'Maker: ' + maker,
+      'Mode: ' + modeText,
+    ];
+    if (udlBits.length) lines.push('Print & UDL Settings: ' + udlBits.join(' | '));
+    lines.push('');
+    lines.push('FILES IN THIS BUNDLE');
+    lines.push('--------------------');
+    var files = Array.isArray(s.files) ? s.files : [];
+    files.forEach(function (entry) {
+      if (!entry) return;
+      if (typeof entry === 'string') {
+        lines.push('- ' + entry);
+        return;
+      }
+      var name = String(entry.name || '').trim();
+      if (!name) return;
+      var role = entry.role ? (' [' + String(entry.role).trim() + ']') : '';
+      var note = entry.note ? (' — ' + String(entry.note).trim()) : '';
+      lines.push('- ' + name + role + note);
+    });
+    lines.push('');
+    lines.push('DISTRIBUTION TIPS');
+    lines.push('-----------------');
+    lines.push('- Student digital file: Share the 01-*.html file via LMS, shared drive, or USB. In Google Classroom / Drive, students download the HTML file first and open it in a browser (Drive preview does not run offline interactive files).');
+    lines.push('- Paper & Word copies: Print student sheets in black and white at 100% scale. Keep Teacher Answer Keys separate from student copies.');
+    if (isCheck) {
+      lines.push('- Check-mode integrity: Hints, worked examples, and content glossaries are omitted from both digital and printable student copies.');
+    }
+    lines.push('- Privacy: 100% offline. No student accounts, no trackers, and no student data leaves the device.');
+    lines.push('');
+    return lines.join('\r\n');
+  }
+
+  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };
   root.AlloPacketHandoff = api;

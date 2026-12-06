@@ -163,6 +163,6 @@ describe('the guards', () => {
     expect(r.find((x) => x.file === 'lame.min.js').from).toMatch(/^packets_audio_kit\.js:\d+$/);
     expect(r.find((x) => x.file === 'engine_runtime_integrity.json').from).toMatch(/^packets_voice_engine\.js:\d+$/);
     expect(r.some((x) => /word_audio_shards\/<\d+ files/.test(x.file))).toBe(true);
-    expect(site.OTHER_SITES.some((s) => s.pages.includes('packets-feedback.html') && s.site.includes('alloflow-catalog-submit'))).toBe(true);
+    expect(site.OTHER_SITES.some((s) => s.pages.includes('packets-feedback.html') && s.site.includes('api.alloflow.dev'))).toBe(true);
   });
 });

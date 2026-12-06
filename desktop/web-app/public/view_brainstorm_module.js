@@ -36,7 +36,7 @@
   if (typeof document === 'undefined' || !document.head || document.getElementById('allo-brainstorm-a11y-css')) return;
   var st = document.createElement('style');
   st.id = 'allo-brainstorm-a11y-css';
-  st.textContent = ['[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{touch-action:manipulation;box-sizing:border-box}', '[data-help-key="brainstorm_panel"] button:focus-visible,[data-help-key="brainstorm_panel"] input:focus-visible,[data-help-key="brainstorm_panel"] select:focus-visible,[data-help-key="brainstorm_panel"] textarea:focus-visible,[data-help-key="brainstorm_panel"] summary:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', '.theme-contrast [data-help-key="brainstorm_panel"] :focus-visible,[data-reading-theme="highContrast"] [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(div,p,details,table,thead,tbody,th,td)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div,svg){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,table,tbody,td)[class*="bg-"]{background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-indigo-700,.text-indigo-800,.text-indigo-900){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-amber-700,.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-cyan-700,.text-cyan-900){color:#a5f3fc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-emerald-700,.text-emerald-800,.text-emerald-900){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-violet-700,.text-violet-800,.text-violet-900,.text-violet-950){color:#ddd6fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-rose-700,.text-rose-900){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#1e293b!important;border-color:#475569!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,table,thead,tbody,th,td,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(th,td){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,th,td,div,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '}', '@media (forced-colors:active){[data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{border:1px solid ButtonText}}', '@media (prefers-reduced-motion:reduce){[data-help-key="brainstorm_panel"] *,[data-help-key="brainstorm_panel"] *::before,[data-help-key="brainstorm_panel"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}'].join('');
+  st.textContent = ['[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{touch-action:manipulation;box-sizing:border-box}', '[data-help-key="brainstorm_panel"] button:focus-visible,[data-help-key="brainstorm_panel"] input:focus-visible,[data-help-key="brainstorm_panel"] select:focus-visible,[data-help-key="brainstorm_panel"] textarea:focus-visible,[data-help-key="brainstorm_panel"] summary:focus-visible,[data-help-key="brainstorm_panel"] [data-help-key="brainstorm_rubric"]:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px}', '.theme-contrast [data-help-key="brainstorm_panel"] :focus-visible,[data-reading-theme="highContrast"] [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,thead,tbody,th,td)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] fieldset{border-color:var(--allo-rt-border,#a85b2f)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div,svg){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,tbody,td)[class*="bg-"]{background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] fieldset{border-color:#475569!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-indigo-700,.text-indigo-800,.text-indigo-900){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-amber-700,.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-cyan-700,.text-cyan-900){color:#a5f3fc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-emerald-700,.text-emerald-800,.text-emerald-900){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-violet-700,.text-violet-800,.text-violet-900,.text-violet-950){color:#ddd6fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-rose-700,.text-rose-900){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#1e293b!important;border:1px dashed #475569!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled :where(span,svg){color:#94a3b8!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,thead,tbody,th,td,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] fieldset{border:2px solid #ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(th,td){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled :where(span,svg){color:#cbd5e1!important}', '}', '@media (forced-colors:active){[data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{border:1px solid ButtonText}}', '@media (prefers-reduced-motion:reduce){[data-help-key="brainstorm_panel"] *,[data-help-key="brainstorm_panel"] *::before,[data-help-key="brainstorm_panel"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}'].join('');
   document.head.appendChild(st);
 }
 ensureBrainstormPolishCss();
@@ -352,6 +352,92 @@ function activityCollectPrompts(items) {
   });
   return prompts;
 }
+var _BS_FILLER_WORDS = {
+  idk: 1,
+  dunno: 1,
+  none: 1,
+  nothing: 1,
+  na: 1,
+  nope: 1,
+  yes: 1,
+  no: 1,
+  ok: 1,
+  okay: 1,
+  yeah: 1,
+  yep: 1,
+  sure: 1,
+  maybe: 1,
+  whatever: 1,
+  stuff: 1,
+  things: 1,
+  blah: 1,
+  test: 1,
+  testing: 1,
+  asdf: 1,
+  qwerty: 1,
+  um: 1,
+  uh: 1,
+  hmm: 1,
+  lol: 1,
+  idkwhat: 1,
+  because: 1,
+  since: 1,
+  therefore: 1,
+  so: 1,
+  the: 1,
+  a: 1,
+  an: 1,
+  is: 1,
+  are: 1,
+  it: 1,
+  i: 1,
+  dont: 1,
+  know: 1,
+  think: 1,
+  just: 1,
+  very: 1,
+  really: 1,
+  good: 1,
+  bad: 1
+};
+function _bsTokenize(str) {
+  return String(str || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+}
+function _bsIsNonEffort(response) {
+  var raw = String(response || '').trim();
+  if (!raw) return false;
+  if (/(.)\1{5,}/.test(raw)) return true;
+  if (/^(?:i\s+don'?t\s+know|idk|none|nothing|n\/?a|no\s+idea|not\s+sure|because\s+(?:idk|yes|no|why|nothing|stuff|it\s+is)|asdf+|qwerty+|\W)+[.!?]*$/i.test(raw)) return true;
+  var tokens = _bsTokenize(raw);
+  if (tokens.length < 4) return true;
+  var meaningful = {};
+  var meaningfulCount = 0;
+  tokens.forEach(function (w) {
+    var clean = w.replace(/'/g, '');
+    if (clean.length >= 3 && !_BS_FILLER_WORDS[clean] && !meaningful[clean]) {
+      meaningful[clean] = true;
+      meaningfulCount += 1;
+    }
+  });
+  return meaningfulCount < 2;
+}
+function _bsCopyOverlapRatio(response, sourceText) {
+  var respTokens = _bsTokenize(response);
+  if (respTokens.length < 15) return 0;
+  var srcTokens = _bsTokenize(sourceText);
+  if (srcTokens.length < 6) return 0;
+  var shingles = {};
+  for (var i = 0; i <= srcTokens.length - 6; i += 1) {
+    shingles[srcTokens.slice(i, i + 6).join(' ')] = true;
+  }
+  var total = 0;
+  var hits = 0;
+  for (var j = 0; j <= respTokens.length - 6; j += 1) {
+    total += 1;
+    if (shingles[respTokens.slice(j, j + 6).join(' ')]) hits += 1;
+  }
+  return total > 0 ? hits / total : 0;
+}
 function activityAuditResponses(items, answers, sourceText) {
   var ansMap = answers && typeof answers === 'object' ? answers : {};
   var prompts = activityCollectPrompts(items);
@@ -360,18 +446,24 @@ function activityAuditResponses(items, answers, sourceText) {
   var answeredCount = 0;
   var totalWords = 0;
   var reasoningCount = 0;
+  var nonEffortCount = 0;
+  var verbatimCopyCount = 0;
   var enriched = prompts.map(function (p) {
     var raw = _bsOwn(ansMap, p.key);
     var response = typeof raw === 'string' ? raw.trim() : '';
-    var words = response ? response.split(/\s+/).filter(Boolean).length : 0;
+    var tokens = response ? _bsTokenize(response) : [];
+    var words = tokens.length;
+    var isNonEffort = !!response && _bsIsNonEffort(response);
+    var copyRatio = response ? _bsCopyOverlapRatio(response, sourceText) : 0;
+    var verbatimCopyWarning = copyRatio >= 0.7;
     var hasSourceOverlap = false;
-    if (response && normSource.length >= 40) {
-      var tokens = response.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) {
+    if (response && !isNonEffort && !verbatimCopyWarning && normSource.length >= 40) {
+      var longTokens = tokens.filter(function (w) {
         return w.length >= 6;
       });
       var uniqueHits = {};
       var hitCount = 0;
-      tokens.forEach(function (w) {
+      longTokens.forEach(function (w) {
         if (!uniqueHits[w] && normSource.indexOf(w) !== -1) {
           uniqueHits[w] = true;
           hitCount += 1;
@@ -379,16 +471,30 @@ function activityAuditResponses(items, answers, sourceText) {
       });
       hasSourceOverlap = hitCount >= 2;
     }
-    var hasReasoning = !!response && (evidenceRe.test(response) || hasSourceOverlap);
+    var meaningfulTokens = {};
+    var meaningfulCount = 0;
+    tokens.forEach(function (w) {
+      var clean = w.replace(/'/g, '');
+      if (clean.length >= 3 && !_BS_FILLER_WORDS[clean] && !meaningfulTokens[clean]) {
+        meaningfulTokens[clean] = true;
+        meaningfulCount += 1;
+      }
+    });
+    var hasSubstantiveConnector = evidenceRe.test(response) && words >= 6 && meaningfulCount >= 3;
+    var hasReasoning = !!response && !isNonEffort && !verbatimCopyWarning && (hasSubstantiveConnector || hasSourceOverlap && words >= 5);
     if (response) {
       answeredCount += 1;
       totalWords += words;
+      if (isNonEffort) nonEffortCount += 1;
+      if (verbatimCopyWarning) verbatimCopyCount += 1;
       if (hasReasoning) reasoningCount += 1;
     }
     return Object.assign({}, p, {
       response: response,
       words: words,
-      hasReasoning: hasReasoning
+      hasReasoning: hasReasoning,
+      isNonEffort: isNonEffort,
+      verbatimCopyWarning: verbatimCopyWarning
     });
   });
   var totalPrompts = enriched.length;
@@ -398,6 +504,9 @@ function activityAuditResponses(items, answers, sourceText) {
     completionPct: totalPrompts > 0 ? Math.round(answeredCount / totalPrompts * 100) : 0,
     totalWords: totalWords,
     reasoningCount: reasoningCount,
+    nonEffortCount: nonEffortCount,
+    verbatimCopyCount: verbatimCopyCount,
+    verbatimCopyWarning: verbatimCopyCount > 0,
     prompts: enriched
   };
 }
@@ -411,7 +520,7 @@ function activityBuildPortfolioHtml(opts) {
   var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
   var exportedDate = '';
   try {
-    exportedDate = new Date().toLocaleDateString('en-US', {
+    exportedDate = new Date().toLocaleDateString(typeof document !== 'undefined' && document.documentElement && document.documentElement.lang || undefined, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -609,7 +718,37 @@ function activityBuildPortfolioHtml(opts) {
     var badge = p.kind === 'jigsaw' ? 'Jigsaw Accountability Check' : p.depth ? 'Discussion (' + p.depth + ')' : 'Discussion';
     return '<div class="qa-item"><div class="qa-head"><span class="badge">' + esc(badge) + '</span>' + (p.hasReasoning ? '<span class="badge ok">&#10003; Evidence / Reasoning</span>' : '') + '</div>' + '<p class="q"><strong>' + (i + 1) + '.</strong> ' + esc(p.question) + '</p>' + '<div class="a">' + (p.response ? esc(p.response) : '<em>(No response written yet.)</em>') + '</div>' + (includeTeacherKey && p.answerKey ? '<p class="key"><strong>Teacher Reference Key:</strong> ' + esc(p.answerKey) + '</p>' : '') + '</div>';
   }).join('');
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Activity Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0 0 10px;color:' + pal.heading + ';border-left:4px solid ' + pal.accent + ';padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:' + pal.okBg + ';border:2px solid ' + pal.okBorder + ';color:' + pal.okFg + '}.override-card h2{color:' + pal.okFg + ';border-left-color:' + pal.okBorder + '}.qa-item{border-top:1px solid ' + pal.border + ';padding-top:12px;margin-top:12px}.qa-item:first-child{border-top:none;padding-top:0;margin-top:0}.qa-head{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.badge{display:inline-block;background:' + pal.badgeBg + ';color:' + pal.badgeFg + ';border:1px solid ' + pal.badgeBorder + ';font-size:10px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:999px}.badge.ok{background:' + pal.okBg + ';color:' + pal.okFg + ';border-color:' + pal.okBorder + '}.q{margin:4px 0 6px;font-size:13px;color:' + pal.fg + '}.a{white-space:pre-wrap;font-family:Georgia,serif;background:' + pal.subBg + ';border-left:3px solid ' + pal.accent + ';color:' + pal.fg + ';padding:9px 12px;font-size:13px}.key{margin:6px 0 0;font-size:12px;color:' + pal.okFg + ';background:' + pal.okBg + ';border:1px solid ' + pal.okBorder + ';padding:6px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff;color:#0f172a}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}h2{color:#312e81}.card{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a}.override-card,.key{background:#ecfdf5;border-color:#059669;color:#065f46}.badge{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.badge.ok{background:#ecfdf5;color:#065f46;border-color:#059669}.q{color:#0f172a}.a{background:#f8fafc;color:#0f172a;border-left-color:#4f46e5}.meta,footer{color:#475569}}</style>' + '</head><body><header><h1>&#128172; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalPrompts + ' (' + audit.completionPct + '%)</span>' + '<span><strong>Words:</strong> ' + audit.totalWords + '</span>' + '<span><strong>Evidence / Reasoning:</strong> ' + audit.reasoningCount + '/' + audit.totalPrompts + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header><main>' + overrideHtml + '<section class="card"><h2>Student Responses</h2>' + (rowsHtml || '<p>No open-ended activity prompts found.</p>') + '</section>' + '</main><footer>Generated by AlloFlow Interactive Activities &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  var _bsRawLang = String(cfg.lang || cfg.language || typeof document !== 'undefined' && document.documentElement && document.documentElement.lang || 'en').trim();
+  var _bsLangMap = {
+    english: 'en',
+    spanish: 'es',
+    french: 'fr',
+    german: 'de',
+    italian: 'it',
+    portuguese: 'pt',
+    arabic: 'ar',
+    hebrew: 'he',
+    persian: 'fa',
+    farsi: 'fa',
+    urdu: 'ur',
+    pashto: 'ps',
+    chinese: 'zh',
+    'chinese (simplified)': 'zh-Hans',
+    'chinese (traditional)': 'zh-Hant',
+    vietnamese: 'vi',
+    korean: 'ko',
+    japanese: 'ja',
+    russian: 'ru',
+    ukrainian: 'uk',
+    somali: 'so',
+    'haitian creole': 'ht',
+    swahili: 'sw',
+    tagalog: 'tl',
+    hindi: 'hi'
+  };
+  var _bsLang = _bsLangMap[_bsRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_bsRawLang) ? _bsRawLang : 'en');
+  var _bsDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_bsLang) ? 'rtl' : 'ltr';
+  return '<!DOCTYPE html><html lang="' + esc(_bsLang) + '" dir="' + _bsDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Activity Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0 0 10px;color:' + pal.heading + ';border-left:4px solid ' + pal.accent + ';padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:' + pal.okBg + ';border:2px solid ' + pal.okBorder + ';color:' + pal.okFg + '}.override-card h2{color:' + pal.okFg + ';border-left-color:' + pal.okBorder + '}.qa-item{border-top:1px solid ' + pal.border + ';padding-top:12px;margin-top:12px}.qa-item:first-child{border-top:none;padding-top:0;margin-top:0}.qa-head{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.badge{display:inline-block;background:' + pal.badgeBg + ';color:' + pal.badgeFg + ';border:1px solid ' + pal.badgeBorder + ';font-size:10px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:999px}.badge.ok{background:' + pal.okBg + ';color:' + pal.okFg + ';border-color:' + pal.okBorder + '}.q{margin:4px 0 6px;font-size:13px;color:' + pal.fg + '}.a{white-space:pre-wrap;font-family:Georgia,serif;background:' + pal.subBg + ';border-left:3px solid ' + pal.accent + ';color:' + pal.fg + ';padding:9px 12px;font-size:13px}.key{margin:6px 0 0;font-size:12px;color:' + pal.okFg + ';background:' + pal.okBg + ';border:1px solid ' + pal.okBorder + ';padding:6px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff;color:#0f172a}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}h2{color:#312e81}.card{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a}.override-card,.key{background:#ecfdf5;border-color:#059669;color:#065f46}.badge{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.badge.ok{background:#ecfdf5;color:#065f46;border-color:#059669}.q{color:#0f172a}.a{background:#f8fafc;color:#0f172a;border-left-color:#4f46e5}.meta,footer{color:#475569}}</style>' + '</head><body><header><h1>&#128172; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalPrompts + ' (' + audit.completionPct + '%)</span>' + '<span><strong>Words:</strong> ' + audit.totalWords + '</span>' + '<span><strong>Evidence / Reasoning:</strong> ' + audit.reasoningCount + '/' + audit.totalPrompts + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header><main>' + overrideHtml + '<section class="card"><h2>Student Responses</h2>' + (rowsHtml || '<p>No open-ended activity prompts found.</p>') + '</section>' + '</main><footer>Generated by AlloFlow Interactive Activities &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 function _bsOwn(obj, key) {
   return obj && typeof obj === 'object' && key != null && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
@@ -970,7 +1109,7 @@ function DiscussionKitBody(props) {
           stem: stemText
         }),
         title: activityT(t, 'brainstorm.insert_stem_tip', 'Click to insert into your answer'),
-        className: "min-h-11 text-left inline-flex items-center rounded-md border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-800 hover:bg-indigo-50 hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
+        className: "min-h-11 text-start inline-flex items-center rounded-md border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-800 hover:bg-indigo-50 hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
       }, "“", bt(stemText), "”") : /*#__PURE__*/React.createElement(React.Fragment, null, "“", bt(stemText), "”"));
     })));
   }))) : null, isTeacherMode && item.facilitationNotes ? /*#__PURE__*/React.createElement("div", {
@@ -1367,13 +1506,16 @@ function BrainstormView(props) {
     link.href = url;
     link.download = 'activity-portfolio-' + slug + '.html';
     document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () {
-      try {
-        URL.revokeObjectURL(url);
-      } catch (_) {}
-    }, 1000);
+    try {
+      link.click();
+    } finally {
+      link.remove();
+      setTimeout(function () {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1500);
+    }
   };
   return /*#__PURE__*/React.createElement("div", {
     className: "space-y-6",
@@ -1650,6 +1792,9 @@ function BrainstormView(props) {
     className: "text-violet-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none",
     "aria-hidden": "true"
   }, "▾")), /*#__PURE__*/React.createElement("div", {
+    tabIndex: isTeacherMode && isEditingBrainstorm ? undefined : 0,
+    role: isTeacherMode && isEditingBrainstorm ? undefined : 'region',
+    "aria-label": isTeacherMode && isEditingBrainstorm ? undefined : activityDisplayText(idea.rubric.title) || t('brainstorm.activity_rubric_title') || 'Activity Rubric',
     className: "mt-2 overflow-x-auto rounded-lg border border-violet-200",
     "data-help-key": "brainstorm_rubric"
   }, isTeacherMode && isEditingBrainstorm && typeof handleBrainstormChange === 'function' ? /*#__PURE__*/React.createElement("div", {
@@ -1755,7 +1900,7 @@ function BrainstormView(props) {
     }),
     className: "inline-flex min-h-11 items-center gap-1 rounded-lg border border-violet-300 bg-white px-3 py-1 text-xs font-bold text-violet-800 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, label('brainstorm.add_criterion', '+ Add criterion'))) : /*#__PURE__*/React.createElement("table", {
-    className: "min-w-[760px] w-full text-xs text-left text-slate-700"
+    className: "min-w-[760px] w-full text-xs text-start text-slate-700"
   }, /*#__PURE__*/React.createElement("caption", {
     className: "sr-only"
   }, activityDisplayText(idea.rubric.title) || t('brainstorm.rubric_caption') || 'Activity rubric with four performance levels'), /*#__PURE__*/React.createElement("thead", {

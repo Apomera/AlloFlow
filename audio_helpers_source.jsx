@@ -287,7 +287,8 @@ const handleDownloadAudio = async (rawText, filename, contentId, deps) => {
         if (!cleanText) throw new Error('No speakable text remains after removing citations and references');
         const pcmChunks = [];
         if (cleanText.length > DOWNLOAD_AUDIO_MAX_TEXT_CHARS) throw new Error('Text is too long for one audio download');
-        const isSelectedKokoro = /^(af_|am_|bf_|bm_)/i.test(String(selectedVoice || ''));
+        const KOKORO_VOICE_PREFIX_RE = /^(?:af|am|bf|bm|ef|em|ff|hf|hm|if|im|jf|jm|pf|pm|zf|zm)_/i;
+        const isSelectedKokoro = KOKORO_VOICE_PREFIX_RE.test(String(selectedVoice || ''));
         const kokoroCandidates = Array.isArray(deps.KOKORO_VOICES) && deps.KOKORO_VOICES.length
             ? deps.KOKORO_VOICES.map(v => (typeof v === 'string' ? v : v?.id || v?.voice)).filter(Boolean)
             : (Array.isArray(window.AlloModules?.VoiceConfig?.KOKORO_VOICES)
@@ -319,16 +320,23 @@ const handleDownloadAudio = async (rawText, filename, contentId, deps) => {
             return assignedVoice;
         };
         let segments = [];
-        const scriptRegex = /^([A-Za-z0-9\s\.]+):\s*(.*)/;
+        const scriptRegex = /^([^\r\n:]{1,40}):\s*(.*)/;
+        const isValidSpeakerLine = (line) => {
+            const m = line.match(scriptRegex);
+            if (!m) return null;
+            const spk = m[1].trim();
+            if (!spk || /^(?:https?|mailto|ftp|\d{1,2})$/i.test(spk) || /[\/\\<>{}]/.test(spk)) return null;
+            return m;
+        };
         const isScriptFormat = textFormat === 'Dialogue Script' || textFormat === 'Podcast Script';
         const lines = cleanText.split('\n');
-        const scriptLines = lines.filter(l => scriptRegex.test(l)).length;
+        const scriptLines = lines.filter(l => !!isValidSpeakerLine(l)).length;
         const isDetectedScript = scriptLines > 2 && (scriptLines / lines.length > 0.1);
         if (isScriptFormat || isDetectedScript) {
             let currentSpeaker = "Narrator";
             let currentBuffer = "";
             lines.forEach(line => {
-                const match = line.match(scriptRegex);
+                const match = isValidSpeakerLine(line);
                 if (match) {
                     if (currentBuffer.trim()) {
                         segments.push({ speaker: currentSpeaker, text: currentBuffer.trim() });
@@ -372,7 +380,7 @@ const handleDownloadAudio = async (rawText, filename, contentId, deps) => {
             requestedSegmentCount += 1;
             let result;
             const isEnglishDownload = !deps.language || /^(?:english\b|en(?:[-_]|$))/i.test(String(deps.language).trim());
-            const localKokoroVoice = isEnglishDownload && /^(af_|am_|bf_|bm_)/i.test(String(voice || ''));
+            const localKokoroVoice = (isEnglishDownload || /^(?:ef|em|ff|hf|hm|if|im|jf|jm|pf|pm|zf|zm)_/i.test(String(voice || ''))) && KOKORO_VOICE_PREFIX_RE.test(String(voice || ''));
             // Student AI off / secrets locked: never download the Kokoro model for a learner
             // and never send text to cloud Gemini TTS while keys are locked.
             const studentAiOff = window.__alloStudentAiDisabled === true;
@@ -398,9 +406,16 @@ const handleDownloadAudio = async (rawText, filename, contentId, deps) => {
                     throw studentError;
                 }
                 if (!audioUrl) throw new Error(`Local TTS returned no audio for segment ${requestedSegmentCount}`);
-                const response = await fetch(audioUrl, { signal: downloadSignal || undefined });
-                if (!response.ok) throw new Error(`Local TTS clip could not be read for segment ${requestedSegmentCount}`);
-                result = { bytes: _extractMonoPcm16WavBytes(await response.arrayBuffer(), requestedSegmentCount) };
+                if (typeof audioUrl !== 'string' || !/^(?:blob:|data:audio\/)/i.test(audioUrl.trim())) {
+                    throw new Error(`Local TTS returned an unsupported audio URL for segment ${requestedSegmentCount}`);
+                }
+                try {
+                    const response = await fetch(audioUrl, { signal: downloadSignal || undefined });
+                    if (!response.ok) throw new Error(`Local TTS clip could not be read for segment ${requestedSegmentCount}`);
+                    result = { bytes: _extractMonoPcm16WavBytes(await response.arrayBuffer(), requestedSegmentCount) };
+                } finally {
+                    if (audioUrl.trim().startsWith('blob:')) { try { URL.revokeObjectURL(audioUrl); } catch (_) {} }
+                }
             } else {
                 if (studentAiOff || secretsLocked) {
                     const blockedError = new Error('Cloud audio download is disabled in this mode.');
@@ -482,7 +497,14 @@ const handleDownloadAudio = async (rawText, filename, contentId, deps) => {
         const audioUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = audioUrl;
-        link.download = `${filename}.${extension}`;
+        const safeAudioName = String(filename || 'alloflow-audio')
+            .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '')
+            .replace(/[\\/:*?"<>|]+/g, '_')
+            .replace(/^\.+|\.+$/g, '')
+            .trim()
+            .slice(0, 80) || 'alloflow-audio';
+        const finalAudioStem = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i.test(safeAudioName) ? ('_' + safeAudioName) : safeAudioName;
+        link.download = `${finalAudioStem}.${extension}`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -773,7 +795,7 @@ const pcmToMp3 = (pcmData, sampleRate = 24000, kbps = 128) => {
   if (mp3buf.length > 0) {
     mp3Data.push(mp3buf);
   }
-  return new Blob(mp3Data, { type: 'audio/mp3' });
+  return new Blob(mp3Data, { type: 'audio/mpeg' });
 };
 
 // Cooperative variant for background persistence. LAME encoding is CPU-bound;
@@ -802,7 +824,7 @@ const pcmToMp3Async = async (pcmData, sampleRate = 24000, kbps = 128, options = 
   }
   const mp3buf = mp3Encoder.flush();
   if (mp3buf.length > 0) mp3Data.push(mp3buf);
-  return new Blob(mp3Data, { type: 'audio/mp3' });
+  return new Blob(mp3Data, { type: 'audio/mpeg' });
 };
 
 window.AlloModules = window.AlloModules || {};

@@ -345,3 +345,182 @@ body.avatar-page{margin:0;background:radial-gradient(ellipse at top left,#fff9e9
  .avatar-kitchen #avatarHandle:focus-visible,.avatar-kitchen #avatarScene .avatar-scene-choice:focus-visible .avatar-choice-ring{stroke:CanvasText}
 }
 :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}
+
+/* Theme, reading-theme, dark, and high-contrast parity */
+:root[data-theme="light"],
+:root[data-reading-theme="default"] {
+  color-scheme: light;
+}
+
+:root[data-theme="warm"],
+:root[data-reading-theme="warm"] {
+  color-scheme: light;
+  --av-bg: #f7f2e4;
+  --av-surface: #fffdf7;
+  --av-tint: #efe8d5;
+  --av-tint-2: #f4eedc;
+  --av-ink: #241f15;
+  --av-muted: #524530;
+  --av-line: #cbbca0;
+  --av-green: #1f5439;
+  --av-on-green: #ffffff;
+  --av-link: #1f5439;
+  --av-warn-bg: #f6ead0;
+  --av-warn-ink: #3c2e12;
+  --av-warn-border: #8d6b26;
+  --av-focus: #8c4009;
+}
+
+:root[data-theme="sepia"],
+:root[data-reading-theme="sepia"] {
+  color-scheme: light;
+  --av-bg: #f1e6d0;
+  --av-surface: #faf3e3;
+  --av-tint: #e8dabf;
+  --av-tint-2: #eee2ca;
+  --av-ink: #291f14;
+  --av-muted: #574430;
+  --av-line: #bfa984;
+  --av-green: #1e5036;
+  --av-on-green: #ffffff;
+  --av-link: #1e5036;
+  --av-warn-bg: #eedfc0;
+  --av-warn-ink: #382810;
+  --av-warn-border: #846022;
+  --av-focus: #853b08;
+}
+
+:root[data-theme="dim"],
+:root[data-reading-theme="dim"] {
+  color-scheme: dark;
+  --av-bg: #19212c;
+  --av-surface: #222c3b;
+  --av-tint: #283548;
+  --av-tint-2: #243042;
+  --av-ink: #ebf1f8;
+  --av-muted: #bac7d8;
+  --av-line: #44546b;
+  --av-green: #1b6342;
+  --av-on-green: #ffffff;
+  --av-link: #6ee7b7;
+  --av-warn-bg: #362e1c;
+  --av-warn-ink: #fde68a;
+  --av-warn-border: #d97706;
+  --av-focus: #fbbf24;
+}
+
+:root[data-theme="dark"],
+:root[data-reading-theme="dark"],
+html.dark,
+html.theme-dark {
+  color-scheme: dark;
+  --av-bg: #0c121b;
+  --av-surface: #131c29;
+  --av-tint: #1b2738;
+  --av-tint-2: #172231;
+  --av-ink: #f1f5f9;
+  --av-muted: #cbd5e1;
+  --av-line: #37475e;
+  --av-green: #166534;
+  --av-on-green: #ffffff;
+  --av-link: #6ee7b7;
+  --av-warn-bg: #2e2412;
+  --av-warn-ink: #fde68a;
+  --av-warn-border: #f59e0b;
+  --av-focus: #fbbf24;
+}
+
+:root[data-theme="contrast"],
+:root[data-reading-theme="highContrast"],
+html.theme-contrast {
+  color-scheme: dark;
+  --av-bg: #000000;
+  --av-surface: #000000;
+  --av-tint: #000000;
+  --av-tint-2: #000000;
+  --av-ink: #ffffff;
+  --av-muted: #ffffff;
+  --av-line: #ffffff;
+  --av-green: #ffff00;
+  --av-on-green: #000000;
+  --av-link: #ffff00;
+  --av-warn-bg: #000000;
+  --av-warn-ink: #ffff00;
+  --av-warn-border: #ffff00;
+  --av-focus: #ffff00;
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) body.avatar-page {
+  background: var(--av-bg);
+  color: var(--av-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .avatar-kitchen {
+  --avatar-ink: var(--av-ink);
+  --avatar-muted: var(--av-muted);
+  --avatar-line: var(--av-line);
+  --avatar-paper: var(--av-surface);
+  --avatar-green: var(--av-green);
+  color: var(--av-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-nav a, .avatar-page footer a, .avatar-status, .avatar-section-nav a, .avatar-task-focus > strong) {
+  color: var(--av-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-hero > p:last-child, .avatar-page .avatar-eyebrow, .avatar-page footer, .avatar-kitchen .avatar-small, .avatar-task-focus > span:first-child, .avatar-task-focus > span:last-child, .avatar-workflow li, .avatar-check-meta, .avatar-check-art > p, .avatar-check-cues dt, .avatar-check-note, .avatar-between-checks dt, .avatar-sauce-budget dt, .avatar-catalog-results, .avatar-notebook-scroll-help) {
+  color: var(--av-muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-stage, .avatar-control, .avatar-evidence-grid > section, .avatar-records details, .avatar-limits, .avatar-check-card, .avatar-between-checks, .avatar-page .avatar-skip, .avatar-section-nav, .avatar-section-nav a, .avatar-notebook, .avatar-water-transfer, .avatar-kitchen select, .avatar-kitchen textarea, .avatar-kitchen button, .avatar-kitchen :is([id$="Plan"], [id$="Study"], [id$="Evidence"], [id$="Receipt"], [id$="-empty"], .avatar-notebook-empty, .avatar-action-availability, .avatar-plan-actions li, .avatar-current-facts, .avatar-cover-evidence, .avatar-thermal-evidence, .avatar-loading-evidence, .avatar-cutting-evidence, .avatar-tomato-detail, .avatar-mushroom-detail, .avatar-mushroom-evidence, .avatar-mushroom-faces > section, .avatar-spacing-evidence, .avatar-finishing-evidence, .avatar-cut-profile section, .avatar-spacing-comparison > section, .avatar-finishing-checks > section)) {
+  background: var(--av-surface);
+  color: var(--av-ink);
+  border-color: var(--av-line);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-mode-bar, .avatar-scene-caption, .avatar-pending, .avatar-records, .avatar-setup-note, .avatar-task-focus, .avatar-kitchen[data-phase="ready"] .avatar-task-focus, .avatar-vessel-inventory, .avatar-sauce-review, .avatar-review-heading > span, .avatar-compare-replay, .avatar-sauce-budget, .avatar-sauce-decision, .avatar-assist-controls, .avatar-workflow li[aria-current="step"], .avatar-workflow li[data-complete="true"], .avatar-pending li, .avatar-pending li[aria-current="step"], .avatar-history button[aria-current="true"], .avatar-check-card[data-freshness="empty"]) {
+  background: var(--av-tint);
+  color: var(--av-ink);
+  border-color: var(--av-line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-notice, .avatar-coach, .avatar-reading #avatarReadingSummary, .avatar-check-card[data-freshness="stale"], .avatar-sauce-decision[data-freshness="stale"]) {
+  background: var(--av-warn-bg);
+  color: var(--av-warn-ink);
+  border-color: var(--av-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-check-card h5, .avatar-check-label, .avatar-check-cues dd, .avatar-between-checks h5, .avatar-sauce-budget h5, .avatar-between-checks dd, .avatar-sauce-budget dd, .avatar-check-card[data-freshness="stale"] .avatar-check-note) {
+  color: var(--av-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .avatar-kitchen button:hover:not(:disabled) {
+  background: var(--av-tint);
+  border-color: var(--av-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .avatar-kitchen button.avatar-primary {
+  background: var(--av-green);
+  color: var(--av-on-green);
+  border-color: var(--av-green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-kitchen button:disabled, .avatar-assist-controls button[aria-disabled="true"]) {
+  background: var(--av-tint-2);
+  color: var(--av-muted);
+  border-color: var(--av-line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-kitchen fieldset, .avatar-evidence-grid dl > div, .avatar-check-cues > div, .avatar-between-checks dl > div, .avatar-sauce-budget dl > div) {
+  border-color: var(--av-line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :focus-visible {
+  outline: 3px solid var(--av-focus);
+  outline-offset: 3px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-stage, .avatar-control, .avatar-mode-bar, .avatar-records, .avatar-kitchen button, .avatar-kitchen select, .avatar-kitchen textarea, .avatar-notice, .avatar-coach) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.avatar-kitchen button:disabled, .avatar-assist-controls button[aria-disabled="true"]) {
+  opacity: 1;
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  .avatar-stage, .avatar-control, .avatar-mode-bar, .avatar-records, .avatar-kitchen button, .avatar-kitchen select, .avatar-kitchen textarea {
+    border-width: 2px;
+  }
+  .avatar-kitchen button:disabled {
+    opacity: 1;
+    border-style: dashed;
+  }
+}

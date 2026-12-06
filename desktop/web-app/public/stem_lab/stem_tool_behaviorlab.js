@@ -6658,7 +6658,7 @@ dataRef.current = d;
                     //    anyone opening the file.
                     function csvCell(v) {
                       var out = (v === null || v === undefined) ? '' : String(v);
-                      if (/^[=+\-@\t\r]/.test(out)) out = "'" + out;
+                      if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(out)) out = "'" + out;
                       return '"' + out.split('"').join('""') + '"';
                     }
                     function csvTime(ms) {

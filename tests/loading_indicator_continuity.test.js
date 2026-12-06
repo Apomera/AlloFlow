@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 const root = path.resolve(import.meta.dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const source = read('AlloFlowANTI.txt');
-const start = source.indexOf('{isAppReady && (moduleLoadInfo.pending.length');
+const start = source.indexOf('{isAppReady && moduleLoadInfo.failed.length > 0 && (');
 const end = source.indexOf('{showSessionModal &&', start);
 const pill = source.slice(start, end).trim();
 const compiled = transformSync(`window.LoadingPill = function ({isAppReady, moduleLoadInfo, hasSelectedMode = true, isTeacherMode = true}) {
@@ -36,24 +36,13 @@ function mount() {
 }
 
 describe('initial loading indicators', () => {
-  it('keeps the pill and spinner mounted between batches and count changes', () => {
+  it('loads background modules quietly without showing a countdown pill', () => {
     const app = mount();
     try {
       app.render(['active'], Array.from({ length: 99 }, (_, i) => `tool-${i}`));
-      const pillNode = app.host.querySelector('[data-allo-module-loading-pill]');
-      const spinner = app.host.querySelector('.animate-spin');
-      expect(pillNode.textContent).toContain('100 left');
-      for (const [pending, queued, remaining] of [
-        [[], ['queued-a', 'queued-b'], 2],
-        [['queued-a'], ['queued-b'], 2],
-        [['queued-b'], [], 1],
-      ]) {
-        app.render(pending, queued);
-        expect(app.host.querySelector('[data-allo-module-loading-pill]')).toBe(pillNode);
-        expect(app.host.querySelector('.animate-spin')).toBe(spinner);
-        expect(pillNode.textContent).toContain(`${remaining} left`);
-      }
-      app.render([], []);
+      expect(app.host.querySelector('[data-allo-module-loading-pill]')).toBeNull();
+      expect(app.host.childElementCount).toBe(0);
+      app.render([], ['queued-a', 'queued-b']);
       expect(app.host.childElementCount).toBe(0);
     } finally { app.close(); }
   });
@@ -71,14 +60,12 @@ describe('initial loading indicators', () => {
       app.host.querySelector('button').click();
       expect(retries).toBe(1);
       app.render([], ['queued'], ['failed']);
-      expect(app.host.textContent).toContain('1 left');
+      expect(app.host.textContent).not.toContain('left');
       expect(app.host.querySelector('button')).not.toBeNull();
     } finally { app.close(); }
   });
 
-  // 2026-11-23 (owner): the count is not shown before a workspace is open (the queue mostly
-  // waits there) or to students; a failed tool's retry still shows for everyone.
-  it('hides the count on the launch pad and for students, but keeps the failed retry', () => {
+  it('hides background loading for every mode while keeping failed-module retry visible', () => {
     const app = mount();
     try {
       app.render(['active'], ['queued'], [], true, { hasSelectedMode: false });
@@ -90,7 +77,7 @@ describe('initial loading indicators', () => {
       expect(app.host.textContent).not.toContain('left');
       expect(app.host.querySelector('.animate-spin')).toBeNull();
       app.render(['active'], ['queued'], [], true, { hasSelectedMode: true, isTeacherMode: true });
-      expect(app.host.textContent).toContain('2 left');
+      expect(app.host.childElementCount).toBe(0);
     } finally { app.close(); }
   });
 

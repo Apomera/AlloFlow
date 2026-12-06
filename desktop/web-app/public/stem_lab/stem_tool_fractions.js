@@ -9129,8 +9129,8 @@ window.StemLab = window.StemLab || {
 
       var printWorksheet = function() {
         if (!generated || typeof window === 'undefined' || !window.print) return;
-        var html = '<html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>Fraction Worksheet — ' + new Date().toLocaleDateString() + '</title>';
-        html += '<style>body{font-family:sans-serif;margin:40px;}h1{color:#9f1239;}ol{font-size:14pt;line-height:2.5;}li{margin-bottom:8px;}.answer-key{page-break-before:always;color:#16a34a;}svg{vertical-align:middle;}.q{display:inline-block;margin-right:20px;}</style></head><body>';
+        var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Fraction Worksheet — ' + escapeHtml(new Date().toLocaleDateString()) + '</title>';
+        html += '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:sans-serif;margin:40px;background:#ffffff;color:#0f172a;}h1{color:#9f1239;}ol{font-size:14pt;line-height:2.5;}li{margin-bottom:8px;}.answer-key{page-break-before:always;color:#166534;}svg{vertical-align:middle;}.q{display:inline-block;margin-inline-end:20px;}</style></head><body>';
         html += '<h1>Fraction Worksheet</h1>';
         html += '<p>Name: ____________________________  Date: __________  Score: ___ / ' + generated.length + '</p>';
         html += '<p>Topic: ' + escapeHtml(ws.topic) + ' · Grade ' + escapeHtml(ws.grade) + '</p>';
@@ -9170,6 +9170,11 @@ window.StemLab = window.StemLab || {
         }
         html += '</body></html>';
         try {
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var res = window.StemLab.openSafePopup(html, 'fraction-worksheet.html', { autoPrint: true, printDelayMs: 250 });
+            if (res && !res.opened && res.downloaded && addToast) addToast('Pop-up blocked — downloaded printable HTML worksheet instead.', 'info');
+            return;
+          }
           var w = window.open('', '_blank');
           if (w) { w.opener = null; w.document.write(html); w.document.close(); setTimeout(function() { w.print(); }, 250); }
         } catch (e) { addToast('Could not open print window', 'error'); }
@@ -10051,16 +10056,21 @@ window.StemLab = window.StemLab || {
             probs.push({ q: mn1 + '/' + md1 + ' × ' + mn2 + '/' + md2 + ' = ?', answer: msimp[0] + '/' + msimp[1] });
           }
         }
-        var html = '<html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>Exit Ticket</title>';
-        html += '<style>body{font-family:sans-serif;margin:30px;}h2{color:#9f1239;}.q{margin:15px 0;padding:8px;border-bottom:1px solid #ccc;}@media print{}</style></head><body>';
+        var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Exit Ticket</title>';
+        html += '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:sans-serif;margin:30px;background:#ffffff;color:#0f172a;}h2{color:#9f1239;}.q{margin:15px 0;padding:8px;border-bottom:1px solid #ccc;}@media print{}</style></head><body>';
         html += '<h2>Fraction Exit Ticket — ' + escapeHtml(etTopic) + '</h2>';
         html += '<p>Name: ____________________ Date: ________</p><hr>';
         probs.forEach(function(p, i) {
           html += '<div class="q"><b>' + (i + 1) + '.</b> ' + escapeHtml(p.q) + ' &nbsp; Answer: ________________</div>';
         });
-        html += '<hr><p style="font-size:8pt;color:#888;">Answer key: ' + probs.map(function(p) { return escapeHtml(p.answer); }).join(', ') + '</p>';
+        html += '<hr><p style="font-size:8pt;color:#475569;">Answer key: ' + probs.map(function(p) { return escapeHtml(p.answer); }).join(', ') + '</p>';
         html += '</body></html>';
         try {
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var res = window.StemLab.openSafePopup(html, 'fraction-exit-ticket.html', { autoPrint: true, printDelayMs: 250 });
+            if (res && !res.opened && res.downloaded && addToast) addToast('Pop-up blocked — downloaded printable HTML exit ticket instead.', 'info');
+            return;
+          }
           var w = window.open('', '_blank');
           if (w) { w.opener = null; w.document.write(html); w.document.close(); setTimeout(function() { w.print(); }, 250); }
         } catch (e) { addToast('Could not open print window', 'error'); }
@@ -10922,8 +10932,8 @@ window.StemLab = window.StemLab || {
 
       var printFractionStripsTemplate = function() {
         if (typeof window === 'undefined' || !window.print) return;
-        var html = '<html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>Fraction Strips Template</title>';
-        html += '<style>body{font-family:sans-serif;margin:30px;}h1{color:#9f1239;}.strip{display:flex;border:2px solid #0f172a;margin-bottom:10px;height:40px;}.seg{flex:1;border-right:1px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:11pt;}.strip-label{margin-right:10px;font-weight:bold;font-size:14pt;width:60px;display:inline-block;}</style></head><body>';
+        var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Fraction Strips Template</title>';
+        html += '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:sans-serif;margin:30px;background:#ffffff;color:#0f172a;}h1{color:#9f1239;}.strip{display:flex;border:2px solid #0f172a;margin-bottom:10px;height:40px;}.seg{flex:1;border-inline-end:1px solid #0f172a;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-shadow:0 0 2px rgba(15,23,42,.55);}.strip-label{margin-inline-end:10px;font-weight:bold;font-size:14pt;width:60px;display:inline-block;}@media print{.seg{-webkit-print-color-adjust:exact;print-color-adjust:exact;border-inline-end:1px solid #0f172a;}}</style></head><body>';
         html += '<h1>Fraction Strips Template</h1>';
         html += '<p>Cut out each strip. Use them to compare fractions, find equivalences, and add or subtract visually.</p>';
         var rows = [
@@ -10946,6 +10956,11 @@ window.StemLab = window.StemLab || {
         });
         html += '</body></html>';
         try {
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var res = window.StemLab.openSafePopup(html, 'fraction-strips-template.html', { autoPrint: true, printDelayMs: 250 });
+            if (res && !res.opened && res.downloaded && addToast) addToast('Pop-up blocked — downloaded printable HTML fraction strips instead.', 'info');
+            return;
+          }
           var w = window.open('', '_blank');
           if (w) { w.opener = null; w.document.write(html); w.document.close(); setTimeout(function() { w.print(); }, 250); }
         } catch (e) { addToast('Could not open print window', 'error'); }
@@ -11681,10 +11696,10 @@ window.StemLab = window.StemLab || {
       var cardFractions = _f.cardFractions || ['1/2', '1/3', '2/3', '1/4', '3/4', '1/5', '2/5', '3/5', '4/5'];
       var printCard = function() {
         if (typeof window === 'undefined' || !window.print) return;
-        var html = '<html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>Fraction Reference Card</title>';
-        html += '<style>body{font-family:sans-serif;margin:30px;}.card{border:2px solid #9f1239;border-radius:12px;padding:16px;max-width:600px;}h1{color:#9f1239;}.row{display:flex;align-items:center;gap:12px;padding:6px;border-bottom:1px solid #ddd;}.frac{font-family:monospace;font-size:18pt;font-weight:bold;width:60px;}.dec{color:#2563eb;width:80px;}.pct{color:#9333ea;width:80px;}@media print{.no-print{display:none;}}</style></head><body>';
+        var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Fraction Reference Card</title>';
+        html += '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:sans-serif;margin:30px;background:#ffffff;color:#0f172a;}.card{border:2px solid #9f1239;border-radius:12px;padding:16px;max-width:600px;}h1{color:#9f1239;}.row{display:flex;align-items:center;gap:12px;padding:6px;border-bottom:1px solid #ddd;}.frac{font-family:monospace;font-size:18pt;font-weight:bold;width:60px;}.dec{color:#1d4ed8;width:80px;}.pct{color:#7e22ce;width:80px;}@media print{.no-print{display:none;}}</style></head><body>';
         html += '<div class="card"><h1>Fraction Reference Card</h1>';
-        html += '<p style="font-size:11pt;color:#666;">Common fractions with decimal and percent equivalents.</p>';
+        html += '<p style="font-size:11pt;color:#475569;">Common fractions with decimal and percent equivalents.</p>';
         cardFractions.forEach(function(f) {
           var parts = f.split('/');
           var fn = parseInt(parts[0]); var fd = parseInt(parts[1]);
@@ -11694,6 +11709,11 @@ window.StemLab = window.StemLab || {
         });
         html += '</div></body></html>';
         try {
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var res = window.StemLab.openSafePopup(html, 'fraction-reference-card.html', { autoPrint: true, printDelayMs: 250 });
+            if (res && !res.opened && res.downloaded && addToast) addToast('Pop-up blocked — downloaded printable HTML reference card instead.', 'info');
+            return;
+          }
           var w = window.open('', '_blank');
           if (w) { w.opener = null; w.document.write(html); w.document.close(); setTimeout(function() { w.print(); }, 250); }
         } catch (e) { addToast('Could not open print window', 'error'); }
@@ -12603,8 +12623,8 @@ window.StemLab = window.StemLab || {
       var printProbe = function() {
         if (!generatedProbe || typeof window === 'undefined') return;
         var pt = probeTypes.find(function(p) { return p.id === probeType; }) || probeTypes[0];
-        var html = '<html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>Fraction CBM Probe — ' + new Date().toLocaleDateString() + '</title>';
-        html += '<style>body{font-family:sans-serif;margin:30px;line-height:1.6;}h1{color:#9f1239;border-bottom:2px solid #9f1239;padding-bottom:8px;}.probe-item{display:inline-block;margin:5px 15px 5px 0;padding:4px 8px;border:1px solid #ddd;border-radius:4px;font-family:monospace;}@media print{.no-print{display:none;}}</style></head><body>';
+        var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Fraction CBM Probe — ' + escapeHtml(new Date().toLocaleDateString()) + '</title>';
+        html += '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:sans-serif;margin:30px;line-height:1.6;background:#ffffff;color:#0f172a;}h1{color:#9f1239;border-bottom:2px solid #9f1239;padding-bottom:8px;}.probe-item{display:inline-block;margin:5px 15px 5px 0;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px;font-family:monospace;}@media print{.no-print{display:none;}}</style></head><body>';
         html += '<h1>Fraction CBM Probe</h1>';
         html += '<p>Name: ____________________________  Date: __________</p>';
         html += '<p>Probe type: ' + escapeHtml(pt.label) + ' · Items: ' + generatedProbe.length + ' · Time: 2 min</p>';
@@ -12620,6 +12640,11 @@ window.StemLab = window.StemLab || {
         });
         html += '</ol></body></html>';
         try {
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            var res = window.StemLab.openSafePopup(html, 'fraction-cbm-probe.html', { autoPrint: true, printDelayMs: 250 });
+            if (res && !res.opened && res.downloaded && addToast) addToast('Pop-up blocked — downloaded printable HTML CBM probe instead.', 'info');
+            return;
+          }
           var w = window.open('', '_blank');
           if (w) { w.opener = null; w.document.write(html); w.document.close(); setTimeout(function() { w.print(); }, 250); }
         } catch (e) { addToast('Could not open print window', 'error'); }

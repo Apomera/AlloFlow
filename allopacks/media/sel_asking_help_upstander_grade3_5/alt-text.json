@@ -1,0 +1,74 @@
+{
+  "shu-term-self-advocacy": {
+    "file": "shu-term-self-advocacy.webp",
+    "alt": "A smiling student sits at a wooden desk raising a calm hand beside an open blank workbook as a welcoming bespectacled teacher walks over.",
+    "altSource": "vision",
+    "altHash": "img-o07-47ee5fb2"
+  },
+  "shu-term-asking-for-help": {
+    "file": "shu-term-asking-for-help.webp",
+    "alt": "Two classmates sit side by side at a wooden desk over a colorful geometric tangram puzzle: one points to a tricky spot while the other shows a blue triangle piece.",
+    "altSource": "vision",
+    "altHash": "img-y5n-cca293f0"
+  },
+  "shu-term-bystander": {
+    "file": "shu-term-bystander.webp",
+    "alt": "A student in a plaid shirt stands in the foreground with hands in pockets looking uncertainly back toward a downcast classmate sitting alone on a wooden bench.",
+    "altSource": "vision",
+    "altHash": "img-ho7-75a78ef9"
+  },
+  "shu-term-upstander": {
+    "file": "shu-term-upstander.webp",
+    "alt": "A smiling student kneels on a school hallway floor to hand gathered colorful blank notebooks back to a relieved classmate wearing glasses.",
+    "altSource": "vision",
+    "altHash": "img-qc7-ebe44f3b"
+  },
+  "shu-term-ally": {
+    "file": "shu-term-ally.webp",
+    "alt": "Two smiling diverse friends walk side by side carrying colorful lunch trays filled with sandwiches, fruit, and milk cartons.",
+    "altSource": "vision",
+    "altHash": "img-k9v-3df4615f"
+  },
+  "shu-term-boundary": {
+    "file": "shu-term-boundary.webp",
+    "alt": "A calm student wearing glasses and denim overalls stands tall holding up a steady open palm framed by two translucent teal concentric rings.",
+    "altSource": "vision",
+    "altHash": "img-cmf-eb376152"
+  },
+  "shu-term-reporting": {
+    "file": "shu-term-reporting.webp",
+    "alt": "Split scene: left shows a smirking boy pointing at a classmate’s harmless star sketch on paper; right shows a concerned girl guiding an adult toward a child with a scraped knee.",
+    "altSource": "vision",
+    "altHash": "img-raz-635b871e"
+  },
+  "shu-term-belonging": {
+    "file": "shu-term-belonging.webp",
+    "alt": "Five joyful diverse classmates—including a child in glasses and a smiling boy in a blue wheelchair—share sandwiches and fruit around a wooden picnic table.",
+    "altSource": "vision",
+    "altHash": "img-vr7-d9d26140"
+  },
+  "shu-panel-ask-help-steps": {
+    "file": "shu-panel-ask-help-steps.webp",
+    "alt": "Three classroom panels show specific help-seeking: a girl taps a tricky tangram spot with her pencil, raises her hand as her teacher points to a clue, and smiles solving the next piece while her teacher gives a thumbs-up.",
+    "altSource": "vision",
+    "altHash": "img-uq3-02ba762f"
+  },
+  "shu-panel-bystander-to-upstander": {
+    "file": "shu-panel-bystander-to-upstander.webp",
+    "alt": "A split schoolyard diagram contrasts a sad boy sitting alone while two kids whisper and a girl watches from afar on the left against the girl sitting warmly beside him with a basketball on the right.",
+    "altSource": "vision",
+    "altHash": "img-13wr-79f8b4e0"
+  },
+  "shu-panel-four-upstander-moves": {
+    "file": "shu-panel-four-upstander-moves.webp",
+    "alt": "Four school panels illustrate safe upstander strategies: carrying a lunch tray to sit with a lonely classmate, bouncing a basketball to redirect peers, holding a calm palm against teasing, and walking together to a teacher.",
+    "altSource": "vision",
+    "altHash": "img-wq3-a53f336f"
+  },
+  "shu-panel-tattling-vs-reporting": {
+    "file": "shu-panel-tattling-vs-reporting.webp",
+    "alt": "A split playground comparison shows two students calmly working out a minor four-square bounce disagreement on the left versus a student bringing a recess teacher to help a classmate with a scraped knee on the right.",
+    "altSource": "vision",
+    "altHash": "img-146f-c9ff8008"
+  }
+}

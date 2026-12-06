@@ -7009,7 +7009,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
   function _downloadOpticsWaveProfileCsv(tab, state) {
     try {
-      function csvCell(value) { var s = String(value == null ? '' : value); if (typeof value !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+      function csvCell(value) { var s = String(value == null ? '' : value); if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
       var distance = tab === 'interference' ? _opticsWaveSetting(tab, state, 'ScreenL', 1) : _opticsWaveSetting(tab, state, 'ScreenL', 1.5);
       var halfRangeM = tab === 'interference' ? .03 : ((state.diffMode || 'single') === 'single' ? .09 : .5);
       var detectorMm = _opticsDetectorMm(tab, state);
@@ -10747,7 +10747,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
   function _downloadOpticsTrialsCsv(tab, trials) {
     try {
-      function csvCell(value) { var s = String(value == null ? '' : value); if (typeof value !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+      function csvCell(value) { var s = String(value == null ? '' : value); if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
       var rows = [['captured_at', 'topic', 'series', 'x_label', 'x_value', 'x_unit', 'y_label', 'y_value', 'y_unit', 'summary', 'setup_json']];
       (trials || []).forEach(function(trial) {
         rows.push([

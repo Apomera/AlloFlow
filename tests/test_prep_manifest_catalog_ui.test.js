@@ -549,4 +549,185 @@ describe('Test Prep manifest-aware catalog UI', () => {
     const selectorLabels = Array.from(host.querySelectorAll('select option')).map((option) => option.textContent);
     expect(selectorLabels).not.toContain(apEntry.shortTitle);
   }, 30_000);
+
+  it('focuses the exam catalog search bar via the / keyboard shortcut and blurs on Escape when empty', async () => {
+    setFetch(vi.fn(async (url) => {
+      if (String(url).includes('pack_manifest.json')) return response(manifest);
+      return response({}, 404);
+    }));
+    await mount({ includeInternalPacks: true });
+    await waitUntil(
+      () => Boolean(host.querySelector('input[data-test-prep-catalog-search="true"]')),
+      'Expected catalog search input to render when > 3 packs are visible.',
+    );
+    const searchInput = host.querySelector('input[data-test-prep-catalog-search="true"]');
+    expect(searchInput.getAttribute('aria-keyshortcuts')).toBe('/');
+    expect(document.activeElement).not.toBe(searchInput);
+
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+    });
+    expect(document.activeElement).toBe(searchInput);
+
+    await act(async () => {
+      searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    });
+    expect(document.activeElement).not.toBe(searchInput);
+  });
+
+  it('pins favorite exam packs in localStorage and filters Explore to Pinned only', async () => {
+    window.localStorage.removeItem('alloflow_test_prep_starred_packs_v1');
+    setFetch(vi.fn(async (url) => {
+      if (String(url).includes('pack_manifest.json')) return response(manifest);
+      return response({}, 404);
+    }));
+    await mount({ includeInternalPacks: true });
+    await waitUntil(
+      () => Boolean(host.querySelector('[data-test-prep-star-pack="eppp-part-one"]')),
+      'Expected pin button on EPPP exam card.',
+    );
+    const pinBtn = host.querySelector('[data-test-prep-star-pack="eppp-part-one"]');
+    expect(pinBtn.getAttribute('aria-pressed')).toBe('false');
+
+    await act(async () => { pinBtn.click(); });
+    expect(pinBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(window.localStorage.getItem('alloflow_test_prep_starred_packs_v1'))).toContain('eppp-part-one');
+    const strip = host.querySelector('[data-test-prep-pinned-strip="true"]');
+    expect(strip).toBeTruthy();
+    expect(strip.querySelector('[data-test-prep-pinned-item="eppp-part-one"]')).toBeTruthy();
+
+    const pinnedFilter = host.querySelector('[data-test-prep-explore-starred-only="true"]');
+    expect(pinnedFilter).toBeTruthy();
+    await act(async () => { pinnedFilter.click(); });
+    expect(pinnedFilter.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelectorAll('article[data-test-prep-pack-id]').length).toBe(1);
+    expect(packCard('eppp-part-one')).toBeTruthy();
+
+    await act(async () => { host.querySelector('[data-test-prep-star-pack="eppp-part-one"]').click(); });
+    expect(window.localStorage.getItem('alloflow_test_prep_starred_packs_v1')).toBeNull();
+  });
+
+  it('shows the Continue Recently Practiced strip with avg score, saved set badge, and 1-click pin promotion', async () => {
+    window.localStorage.removeItem('alloflow_test_prep_starred_packs_v1');
+    window.localStorage.setItem('alloflow_test_prep_progress_v1', JSON.stringify({
+      attempts: [{ id: 'att-recent-1', packId: 'eppp-part-one', mode: 'standard', correct: 9, total: 10, percent: 90, completedAt: Date.now() }],
+    }));
+    window.localStorage.setItem('alloflow_test_prep_session_v1', JSON.stringify({
+      packId: 'eppp-part-one',
+      itemIds: ['item-1', 'item-2'],
+      answers: { 'item-1': 0 },
+      currentIndex: 1,
+      mode: 'standard',
+      updatedAt: Date.now(),
+    }));
+    setFetch(vi.fn(async (url) => {
+      if (String(url).includes('pack_manifest.json')) return response(manifest);
+      return response({}, 404);
+    }));
+    await mount({ includeInternalPacks: true });
+    await waitUntil(
+      () => Boolean(host.querySelector('[data-test-prep-recent-strip="true"]')),
+      'Expected Continue Recently Practiced strip to render for practiced pack.',
+    );
+    const recentItem = host.querySelector('[data-test-prep-recent-item="eppp-part-one"]');
+    expect(recentItem).toBeTruthy();
+    expect(recentItem.textContent).toContain('90% avg');
+    expect(recentItem.querySelector('[data-test-prep-recent-saved="true"]')).toBeTruthy();
+
+    const pinFromRecent = recentItem.querySelector('[data-test-prep-recent-pin="eppp-part-one"]');
+    expect(pinFromRecent).toBeTruthy();
+    await act(async () => { pinFromRecent.click(); });
+    const pinnedItem = host.querySelector('[data-test-prep-pinned-strip="true"] [data-test-prep-pinned-item="eppp-part-one"]');
+    expect(pinnedItem).toBeTruthy();
+    expect(pinnedItem.querySelector('[data-test-prep-pinned-saved="true"]')).toBeTruthy();
+    expect(pinnedItem.querySelector('[data-test-prep-pinned-avg="true"]').textContent).toContain('90% avg');
+    expect(host.querySelector('[data-test-prep-recent-item="eppp-part-one"]')).toBeNull();
+
+    window.localStorage.removeItem('alloflow_test_prep_starred_packs_v1');
+    window.localStorage.removeItem('alloflow_test_prep_progress_v1');
+    window.localStorage.removeItem('alloflow_test_prep_session_v1');
+  });
+
+  it('displays removable Active Filter Chips and clears individual filters independently', async () => {
+    window.localStorage.removeItem('alloflow_test_prep_starred_packs_v1');
+    setFetch(vi.fn(async (url) => {
+      if (String(url).includes('pack_manifest.json')) return response(manifest);
+      return response({}, 404);
+    }));
+    await mount({ includeInternalPacks: true });
+    await waitUntil(
+      () => Boolean(host.querySelector('input[data-test-prep-catalog-search="true"]')),
+      'Expected catalog search input to render.',
+    );
+    expect(host.querySelector('[data-test-prep-active-filters-bar="true"]')).toBeNull();
+
+    const searchInput = host.querySelector('input[data-test-prep-catalog-search="true"]');
+    const sortSelect = host.querySelector('select[data-test-prep-catalog-sort="true"]');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(searchInput, 'EPPP');
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      sortSelect.value = 'az';
+      sortSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const bar = host.querySelector('[data-test-prep-active-filters-bar="true"]');
+    expect(bar).toBeTruthy();
+    const searchChip = bar.querySelector('[data-test-prep-active-filter-chip="search"]');
+    const sortChip = bar.querySelector('[data-test-prep-active-filter-chip="sort"]');
+    expect(searchChip).toBeTruthy();
+    expect(sortChip).toBeTruthy();
+    expect(searchChip.textContent).toContain('EPPP');
+    expect(sortChip.textContent).toContain('A\u2013Z');
+
+    await act(async () => { searchChip.click(); });
+    expect(host.querySelector('[data-test-prep-active-filter-chip="search"]')).toBeNull();
+    expect(host.querySelector('[data-test-prep-active-filter-chip="sort"]')).toBeTruthy();
+    expect(searchInput.value).toBe('');
+
+    await act(async () => { host.querySelector('[data-test-prep-active-filter-chip="sort"]').click(); });
+    expect(host.querySelector('[data-test-prep-active-filters-bar="true"]')).toBeNull();
+  });
+
+  it('opens the sole matching exam pack directly when pressing Enter in the Explore search bar', async () => {
+    setFetch(vi.fn(async (url) => {
+      if (String(url).includes('pack_manifest.json')) return response(manifest);
+      return response({}, 404);
+    }));
+    await mount({ includeInternalPacks: true });
+    await waitUntil(
+      () => Boolean(host.querySelector('input[data-test-prep-catalog-search="true"]')),
+      'Expected catalog search input to render.',
+    );
+    const searchInput = host.querySelector('input[data-test-prep-catalog-search="true"]');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(searchInput, 'Workplace Safety Foundations');
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.querySelectorAll('article[data-test-prep-pack-id]').length).toBe(1);
+    const singleHint = host.querySelector('[data-test-prep-search-single-hint="true"]');
+    expect(singleHint).toBeTruthy();
+    expect(singleHint.textContent).toContain('Press Enter to practice');
+    await act(async () => {
+      searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    });
+    await waitUntil(
+      () => host.textContent.includes('Question 1 of 5'),
+      'Expected pressing Enter on a single search match to open that pack directly.',
+    );
+    const activePinBtn = host.querySelector('[data-test-prep-active-pack-pin="workplace-safety-foundations-demo"]');
+    expect(activePinBtn).toBeTruthy();
+    expect(activePinBtn.getAttribute('aria-pressed')).toBe('false');
+    await act(async () => { activePinBtn.click(); });
+    expect(activePinBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(window.localStorage.getItem('alloflow_test_prep_starred_packs_v1'))).toContain('workplace-safety-foundations-demo');
+
+    await act(async () => { host.querySelector('[data-test-prep-tab="library"]').click(); });
+    const libPinBtn = host.querySelector('[data-test-prep-library-pack-pin="workplace-safety-foundations-demo"]');
+    expect(libPinBtn).toBeTruthy();
+    expect(libPinBtn.getAttribute('aria-pressed')).toBe('true');
+    await act(async () => { libPinBtn.click(); });
+    expect(libPinBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(window.localStorage.getItem('alloflow_test_prep_starred_packs_v1')).toBeNull();
+  });
 });

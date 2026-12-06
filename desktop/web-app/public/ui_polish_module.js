@@ -40,6 +40,40 @@
   var React = window.React;
   var h = React.createElement;
 
+  function _ensureUiPolishA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-ui-polish-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-ui-polish-a11y-css';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    st.textContent = [
+      '[data-allo-empty-state="true"] button { touch-action: manipulation; min-height: 44px; }',
+      '[data-allo-empty-state="true"] button[style*="rgb(99, 102, 241)"], [data-allo-empty-state="true"] button[style*="#6366f1"] { background: #4338ca !important; background-color: #4338ca !important; }',
+      '[data-allo-empty-state="true"] button:focus-visible { outline: 3px solid #4338ca !important; outline-offset: 2px !important; }',
+      '@media (prefers-reduced-motion: reduce) { [data-allo-empty-state="true"] *, [data-allo-loading-skeleton="true"] * { animation: none !important; transition: none !important; } }',
+      '@media (forced-colors: active) { [data-allo-empty-state="true"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } [data-allo-empty-state="true"] button { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } [data-allo-loading-skeleton="true"] .alloflow-skeleton { border: 1px solid CanvasText !important; } [data-allo-empty-state="true"] button:focus-visible { outline: 3px solid Highlight !important; } }',
+      '@media screen {',
+      RT + ' [data-allo-empty-state="true"] { background: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' [data-allo-empty-state="true"] :where(h3, p, span, div):not(button):not(button *) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      RT + ' [data-allo-empty-state="true"] button { background: #3730a3 !important; color: #ffffff !important; border: 1px solid #312e81 !important; }',
+      RT + ' [data-allo-loading-skeleton="true"] .alloflow-skeleton { background: var(--allo-rt-border, #cbd5e1) !important; }',
+      DARK.map(function (p) { return p + ' [data-allo-empty-state="true"]'; }).join(', ') + ' { background: #0f172a !important; color: #f1f5f9 !important; color-scheme: dark; }',
+      DARK.map(function (p) { return p + ' [data-allo-empty-state="true"] :where(h3, p, span, div):not(button):not(button *)'; }).join(', ') + ' { color: #f1f5f9 !important; }',
+      DARK.map(function (p) { return p + ' [data-allo-empty-state="true"] button'; }).join(', ') + ' { background: #4338ca !important; color: #ffffff !important; border: 1px solid #818cf8 !important; }',
+      DARK.map(function (p) { return p + ' [data-allo-loading-skeleton="true"] .alloflow-skeleton'; }).join(', ') + ' { background: #334155 !important; }',
+      HC.map(function (p) { return p + ' [data-allo-empty-state="true"]'; }).join(', ') + ' { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }',
+      HC.map(function (p) { return p + ' [data-allo-empty-state="true"] :where(h3, p, span, div)'; }).join(', ') + ' { color: #ffffff !important; }',
+      HC.map(function (p) { return p + ' [data-allo-empty-state="true"] button'; }).join(', ') + ' { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      HC.map(function (p) { return p + ' [data-allo-empty-state="true"] button:focus-visible'; }).join(', ') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      HC.map(function (p) { return p + ' [data-allo-loading-skeleton="true"] .alloflow-skeleton'; }).join(', ') + ' { background: #000000 !important; border: 2px solid #ffff00 !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  _ensureUiPolishA11yCss();
+
   var SAFE_COLOR_RE = /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]{1,30}|(?:rgb|rgba|hsl|hsla)\([\d.,%\s]+\))$/i;
   function safeColor(v, fallback) {
     return (typeof v === 'string' && SAFE_COLOR_RE.test(v.trim())) ? v.trim() : fallback;
@@ -57,8 +91,9 @@
     var hint = props.hint || '';
     var ctaLabel = props.ctaLabel || '';
     var onCta = typeof props.onCta === 'function' ? props.onCta : null;
-    var accent = safeColor(props.accentColor, '#6366f1'); // indigo-500
+    var accent = safeColor(props.accentColor, '#6366f1'); // indigo-500 fallback (upgraded to #4338ca via #allo-ui-polish-a11y-css for WCAG 2.1 AA/AAA)
     return h('div', {
+      'data-allo-empty-state': 'true',
       className: 'flex flex-col items-center justify-center py-12 px-6 text-center',
       role: 'status',
     },
@@ -110,6 +145,7 @@
       }));
     }
     return h('div', {
+      'data-allo-loading-skeleton': 'true',
       className: 'py-3',
       role: 'status',
       'aria-busy': 'true',

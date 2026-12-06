@@ -57,7 +57,19 @@
       "canonicalPath": "allopacks/current/argument_evidence_grade6.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "Common Core State Standards: English Language Arts",
+        "url": "https://www.thecorestandards.org/ELA-Literacy/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "Purdue OWL: General Writing & Reading Resources",
+        "url": "https://owl.purdue.edu/owl/general_writing/index.html",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Evaluating Arguments: Claim, Evidence, Reasoning",
   "history": [

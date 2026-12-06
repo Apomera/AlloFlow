@@ -31,3 +31,259 @@
 
 .lab-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:20px}.lab-switch span{font-weight:750;color:#52665d}.lab-switch a{display:inline-block;padding:12px 16px;border:1px solid #a9bba0;border-radius:9px;background:#edf2e6;text-decoration:none;font-weight:750;min-height:44px}
 :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}
+
+/* Theme, reading-theme, dark, and high-contrast parity (covers studio, touch & chemistry panels) */
+:root[data-theme="light"],
+:root[data-reading-theme="default"] {
+  color-scheme: light;
+}
+
+:root[data-theme="warm"],
+:root[data-reading-theme="warm"] {
+  color-scheme: light;
+  --ink: #241f15;
+  --muted: #524530;
+  --line: #cbbca0;
+  --paper: #f7f2e4;
+  --green: #1f5439;
+  --accent: #eec575;
+  --card: #fffdf7;
+  --ks-on-green: #ffffff;
+  --ks-link: #1f5439;
+  --ks-h1-span: #3d5239;
+  --ks-tint: #efe8d5;
+  --ks-tint-2: #f4eedc;
+  --ks-warn-bg: #f6ead0;
+  --ks-warn-ink: #3c2e12;
+  --ks-warn-border: #8d6b26;
+  --ks-recorded-bg: #e3ecd9;
+  --ks-scene-bg: #ece6d3;
+  --ks-lens-bg: rgba(255, 253, 247, 0.96);
+  --ks-focus: #8c4009;
+}
+
+:root[data-theme="sepia"],
+:root[data-reading-theme="sepia"] {
+  color-scheme: light;
+  --ink: #291f14;
+  --muted: #574430;
+  --line: #bfa984;
+  --paper: #f1e6d0;
+  --green: #1e5036;
+  --accent: #dfba68;
+  --card: #faf3e3;
+  --ks-on-green: #ffffff;
+  --ks-link: #1e5036;
+  --ks-h1-span: #3c4d35;
+  --ks-tint: #e8dabf;
+  --ks-tint-2: #eee2ca;
+  --ks-warn-bg: #eedfc0;
+  --ks-warn-ink: #382810;
+  --ks-warn-border: #846022;
+  --ks-recorded-bg: #dce5ce;
+  --ks-scene-bg: #e6d8bd;
+  --ks-lens-bg: rgba(250, 243, 227, 0.96);
+  --ks-focus: #853b08;
+}
+
+:root[data-theme="dim"],
+:root[data-reading-theme="dim"] {
+  color-scheme: dark;
+  --ink: #ebf1f8;
+  --muted: #bac7d8;
+  --line: #44546b;
+  --paper: #19212c;
+  --green: #1b6342;
+  --accent: #facc15;
+  --card: #222c3b;
+  --ks-on-green: #ffffff;
+  --ks-link: #6ee7b7;
+  --ks-h1-span: #86efac;
+  --ks-tint: #283548;
+  --ks-tint-2: #243042;
+  --ks-warn-bg: #362e1c;
+  --ks-warn-ink: #fde68a;
+  --ks-warn-border: #d97706;
+  --ks-recorded-bg: #1e3b30;
+  --ks-scene-bg: #151d28;
+  --ks-lens-bg: rgba(25, 33, 44, 0.96);
+  --ks-focus: #fbbf24;
+}
+
+:root[data-theme="dark"],
+:root[data-reading-theme="dark"],
+html.dark,
+html.theme-dark {
+  color-scheme: dark;
+  --ink: #f1f5f9;
+  --muted: #cbd5e1;
+  --line: #37475e;
+  --paper: #0c121b;
+  --green: #166534;
+  --accent: #facc15;
+  --card: #131c29;
+  --ks-on-green: #ffffff;
+  --ks-link: #6ee7b7;
+  --ks-h1-span: #86efac;
+  --ks-tint: #1b2738;
+  --ks-tint-2: #172231;
+  --ks-warn-bg: #2e2412;
+  --ks-warn-ink: #fde68a;
+  --ks-warn-border: #f59e0b;
+  --ks-recorded-bg: #133427;
+  --ks-scene-bg: #0f1722;
+  --ks-lens-bg: rgba(15, 23, 34, 0.96);
+  --ks-focus: #fbbf24;
+}
+
+:root[data-theme="contrast"],
+:root[data-reading-theme="highContrast"],
+html.theme-contrast {
+  color-scheme: dark;
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --line: #ffffff;
+  --paper: #000000;
+  --green: #ffff00;
+  --accent: #ffff00;
+  --card: #000000;
+  --ks-on-green: #000000;
+  --ks-link: #ffff00;
+  --ks-h1-span: #ffff00;
+  --ks-tint: #000000;
+  --ks-tint-2: #000000;
+  --ks-warn-bg: #000000;
+  --ks-warn-ink: #ffff00;
+  --ks-warn-border: #ffff00;
+  --ks-recorded-bg: #000000;
+  --ks-scene-bg: #000000;
+  --ks-lens-bg: #000000;
+  --ks-focus: #ffff00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]) {
+    color-scheme: dark;
+    --ink: #f1f5f9;
+    --muted: #cbd5e1;
+    --line: #37475e;
+    --paper: #0c121b;
+    --green: #166534;
+    --accent: #facc15;
+    --card: #131c29;
+    --ks-on-green: #ffffff;
+    --ks-link: #6ee7b7;
+    --ks-h1-span: #86efac;
+    --ks-tint: #1b2738;
+    --ks-tint-2: #172231;
+    --ks-warn-bg: #2e2412;
+    --ks-warn-ink: #fde68a;
+    --ks-warn-border: #f59e0b;
+    --ks-recorded-bg: #133427;
+    --ks-scene-bg: #0f1722;
+    --ks-lens-bg: rgba(15, 23, 34, 0.96);
+    --ks-focus: #fbbf24;
+  }
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) {
+  background: var(--paper);
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) h1 span {
+  color: var(--ks-h1-span);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(a, .station-lens strong, .criterion.met, .mastery-count, .chem-launch, .chem-pair output, .chem-sources a, .chem-molecule-flow li:before) {
+  color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.eyebrow, .hero-note p, .scene-toolbar, #progressCount, #storageStatus, .brief, .muted, footer, .station-lens span:first-child, .station-lens span:last-child, .phase-rail li, .criteria-card .row > span, .criterion-state, .plan-card summary span, .service-card summary > span:nth-child(2), .service-steps small, .taskbar p span, .lab-switch span, #studioTouchStatus, .studio-fridge-controls span, .kitchen-chemistry > details > summary small, .chem-note, .chem-intro) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(button, select, textarea, .studio-tool-finder button, .kitchen-chemistry select, .kitchen-chemistry button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) button:hover:not(:disabled) {
+  background: var(--ks-tint);
+  border-color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.primary, .station[aria-pressed="true"], .studio-touch-heading button[aria-pressed="true"], .studio-pour-controls button[aria-pressed="true"], .studio-probe-controls button[aria-pressed="true"], .studio-pan-view > button[aria-expanded="true"], .studio-stir-controls button[aria-pressed="true"], .studio-measure-view > button[aria-expanded="true"], .studio-container-view #studioLidToggle[aria-pressed="true"], .studio-carry-controls button[aria-pressed="true"], .studio-rub-passes span.completed, .studio-dial-scale .selected, .kitchen-chemistry button[data-chem-compare], .kitchen-chemistry .chem-experiment) {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#scene, #fallback) {
+  background: var(--ks-scene-bg);
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.observation, .feedback, .result, .service-card, .work-observation, .lab-switch a, .studio-touch, .studio-pan-view #studioDialHelp, .kitchen-chemistry > details > summary) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.criteria-card, .service-steps li, .next-practice, .replay-panel, .studio-pour-controls, .studio-probe-controls, .studio-pan-view, .studio-stir-controls, .studio-fridge-controls, .studio-measure-view, .studio-wash-controls, .studio-keyboard, .studio-feedback, .chem-pair article, .kitchen-chemistry .chem-molecular, .kitchen-chemistry .chem-sources) {
+  background: var(--ks-tint-2);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-chemistry, .chem-molecule-flow li, .studio-dial-scale span, .studio-rub-guide, .studio-rub-passes span, .studio-carry-notice, .studio-discovery-card, .studio-drop-label, .skip) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-chemistry label {
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.taskbar, .station-lens) {
+  background: var(--ks-lens-bg);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pill, .goal, .hint, .replay-banner, .chem-prediction, .chem-bubble-note, .studio-placement-hint) {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .phase-rail li[aria-current="step"] {
+  background: var(--ks-tint);
+  color: var(--ks-link);
+  border-color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .service-steps li[data-status="Current"] {
+  border-color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .service-steps li[data-status="Recorded"] {
+  background: var(--ks-recorded-bg);
+  border-color: var(--ks-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.hero-note, .phase-rail li, .chem-result) {
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :focus-visible {
+  outline: 3px solid var(--ks-focus);
+  outline-offset: 3px;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(button, select, textarea, .scene-card, .coach, .progress-card, .service-card, .taskbar, .criteria-card, .goal, .feedback, .result, .kitchen-chemistry, .studio-touch) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(button:disabled, .kitchen-chemistry button:disabled) {
+  opacity: 1;
+  border-style: dashed;
+}
+
+@media (prefers-contrast: more) {
+  button, select, textarea, .scene-card, .coach, .progress-card, .service-card, .taskbar, .criteria-card, .goal, .feedback, .result, .kitchen-chemistry {
+    border-width: 2px;
+  }
+  button:disabled, .kitchen-chemistry button:disabled {
+    opacity: 1;
+    border-style: dashed;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}

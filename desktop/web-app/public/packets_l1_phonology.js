@@ -247,6 +247,7 @@
           examplePair: 'ring / ran',
           makerSound: 'ng',
           makerPosition: 'last',
+          analysisPosition: 'last',
           contrastPair: ['ng', 'n'],
           sounds: ['ng'],
           targetTokens: ['ng'],
@@ -378,6 +379,7 @@
           examplePair: 'bus / fish / buzz',
           makerSound: 's',
           makerPosition: 'last',
+          analysisPosition: 'last',
           contrastPair: ['s', 't'],
           sounds: ['s', 'z', 'sh', 'ch', 'f', 'v'],
           targetTokens: ['s', 'z', 'sh', 'ch', 'f', 'v'],
@@ -534,6 +536,7 @@
           examplePair: 'hat / rat',
           makerSound: 'h',
           makerPosition: 'first',
+          analysisPosition: 'first',
           contrastPair: ['h', 'r'],
           sounds: ['h', 'r'],
           targetTokens: ['h', 'r'],
@@ -560,6 +563,7 @@
           examplePair: 'ball / bell / pal',
           makerSound: 'l',
           makerPosition: 'last',
+          analysisPosition: 'last',
           sounds: ['l'],
           targetTokens: ['l'],
           wordRegex: /ll?$/i,
@@ -572,6 +576,7 @@
           examplePair: 'cat / map / dog',
           makerSound: 't',
           makerPosition: 'last',
+          analysisPosition: 'last',
           sounds: ['p', 'b', 't', 'd', 'k', 'g'],
           targetTokens: ['p', 'b', 't', 'd', 'k', 'g'],
           wordRegex: /[pbtdkg]$/i,
@@ -609,6 +614,7 @@
           examplePair: 'hat / at',
           makerSound: 'h',
           makerPosition: 'first',
+          analysisPosition: 'first',
           sounds: ['h'],
           targetTokens: ['h'],
           wordRegex: /^h[aeiou]/i,
@@ -880,6 +886,7 @@
           examplePair: 'ring / ran',
           makerSound: 'ng',
           makerPosition: 'last',
+          analysisPosition: 'last',
           contrastPair: ['ng', 'n'],
           sounds: ['ng'],
           targetTokens: ['ng'],
@@ -1040,7 +1047,9 @@
     var word = cleanOrthography(rawWord);
     var target = normToken(item.target);
     var cleanTarget = target.length > 1 ? cleanOrthography(target) : target;
-    var responses = Array.isArray(item.responses) ? item.responses.map(normToken).filter(Boolean) : [];
+    var responses = Array.isArray(item.responses)
+      ? item.responses.filter(function (v) { return v !== null && v !== undefined; }).map(normToken)
+      : [];
     var singleSound = isSingleSoundItem(item, rawWord, target);
     var phonemes = lookupWordPhonemes(lookupPhonemes, rawWord);
     if (!phonemes && !singleSound && target && target !== rawWord) {
@@ -1050,6 +1059,7 @@
     var matched = false;
     var directSub = false;
     var usedPhonemes = !!(phonemes && phonemes.length);
+    var pos = pattern.analysisPosition || 'any';
 
     if (singleSound) {
       // Single-phoneme task (e.g. Find Sounds / Sound Sort / Sound Check where target is 'k', 'v', 'a', 'th'):
@@ -1061,9 +1071,9 @@
         if (phonemes && phonemes.length) {
           if (pattern.finalSounds && pattern.finalSounds.indexOf(target) >= 0 && (!pattern.sounds || pattern.sounds.indexOf(target) < 0)) {
             matched = phonemes[phonemes.length - 1] === target;
-          } else if (pattern.makerPosition === 'first') {
+          } else if (pos === 'first') {
             matched = phonemes[0] === target;
-          } else if (pattern.makerPosition === 'last') {
+          } else if (pos === 'last') {
             matched = phonemes[phonemes.length - 1] === target;
           } else {
             matched = true;
@@ -1080,9 +1090,9 @@
       if (!matched && pattern.sounds && pattern.sounds.length) {
         for (var s = 0; s < pattern.sounds.length; s++) {
           var p = pattern.sounds[s];
-          if (pattern.makerPosition === 'first') {
+          if (pos === 'first') {
             if (phonemes[0] === p) matched = true;
-          } else if (pattern.makerPosition === 'last') {
+          } else if (pos === 'last') {
             if (phonemes[phonemes.length - 1] === p) matched = true;
           } else {
             if (phonemes.indexOf(p) >= 0) matched = true;
@@ -1116,9 +1126,28 @@
           if (target === exp && resp === sub) {
             matched = true;
             directSub = true;
-          } else if (target && exp && target.indexOf(exp) >= 0 && sub && resp === target.replace(exp, sub)) {
-            matched = true;
-            directSub = true;
+          } else if (target && exp && typeof sub === 'string' && resp) {
+            if (sub) {
+              var subMatched = (target.indexOf(exp) >= 0 && resp === target.replace(exp, sub))
+                || (pos === 'last' && target.length >= exp.length && target.slice(-exp.length) === exp && resp === target.slice(0, -exp.length) + sub);
+              if (subMatched) {
+                matched = true;
+                directSub = true;
+              }
+            } else {
+              // Omission confusion pair (e.g., French initial /h/ ['h', '']: 'hat' -> 'at';
+              // Vietnamese final fricatives ['s', '']: 'bus' -> 'bu').
+              var omittedFirst = (pos !== 'last' && target.indexOf(exp) === 0 && target.length > exp.length)
+                ? target.slice(exp.length) : '';
+              var omittedLast = (pos !== 'first' && target.length > exp.length && target.slice(-exp.length) === exp)
+                ? target.slice(0, -exp.length) : '';
+              var omittedAny = (pos === 'any' && target.indexOf(exp) >= 0 && target.length > exp.length)
+                ? target.replace(exp, '') : '';
+              if ((omittedFirst && resp === omittedFirst) || (omittedLast && resp === omittedLast) || (omittedAny && resp === omittedAny)) {
+                matched = true;
+                directSub = true;
+              }
+            }
           }
         }
       }

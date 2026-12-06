@@ -120,6 +120,18 @@ jobs:
               "$hash  $($_.Name)"
             })
           [IO.File]::WriteAllText((Join-Path (Get-Location) 'dist/SHA256SUMS-windows.txt'), (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding $false))
+      - name: Sign Windows checksums with ML-DSA-65 (optional PQC provenance)
+        env:
+          ALLOFLOW_PQ_RELEASE_PRIVATE_KEY: ${{ secrets.ALLOFLOW_PQ_RELEASE_PRIVATE_KEY }}
+          ALLOFLOW_PQ_RELEASE_PUBLIC_KEY: ${{ secrets.ALLOFLOW_PQ_RELEASE_PUBLIC_KEY }}
+        shell: pwsh
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace($env:ALLOFLOW_PQ_RELEASE_PRIVATE_KEY)) {
+            node dev-tools/pqc_release_sign.cjs sign desktop/dist/SHA256SUMS-windows.txt --key-env=ALLOFLOW_PQ_RELEASE_PRIVATE_KEY
+            if (-not [string]::IsNullOrWhiteSpace($env:ALLOFLOW_PQ_RELEASE_PUBLIC_KEY)) {
+              node dev-tools/pqc_release_sign.cjs verify desktop/dist/SHA256SUMS-windows.txt --pub-env=ALLOFLOW_PQ_RELEASE_PUBLIC_KEY
+            }
+          }
       - name: Verify desktop artifacts
         working-directory: desktop
         run: npm run verify:artifacts:win
@@ -136,6 +148,10 @@ jobs:
               throw "$($installer.Name) is not validly signed: $($signature.Status) $($signature.StatusMessage)"
             }
           }
+      - name: Generate CycloneDX 1.5 dependency SBOM
+        run: |
+          node dev-tools/generate_sbom.cjs --scopes=desktop,desktop/web-app --out=desktop/dist/AlloFlow-Desktop-sbom.cdx.json
+          node dev-tools/generate_sbom.cjs --verify desktop/dist/AlloFlow-Desktop-sbom.cdx.json
       - name: Smoke-test Windows installer on clean runner
         working-directory: desktop
         shell: pwsh
@@ -149,7 +165,8 @@ jobs:
             desktop/dist/AlloFlow-Desktop-*.exe.blockmap
             desktop/dist/*.yml
             !desktop/dist/builder-*.yml
-            desktop/dist/SHA256SUMS-windows.txt
+            desktop/dist/SHA256SUMS-windows.txt*
+            desktop/dist/AlloFlow-Desktop-sbom.cdx.json
             desktop/WINDOWS-INSTALL.md
           if-no-files-found: error
 
@@ -253,6 +270,19 @@ jobs:
           for dmg in "${dmgs[@]}"; do
             xcrun stapler validate "$dmg"
           done
+      - name: Write macOS package checksums and optional ML-DSA-65 signature
+        env:
+          ALLOFLOW_PQ_RELEASE_PRIVATE_KEY: ${{ secrets.ALLOFLOW_PQ_RELEASE_PRIVATE_KEY }}
+          ALLOFLOW_PQ_RELEASE_PUBLIC_KEY: ${{ secrets.ALLOFLOW_PQ_RELEASE_PUBLIC_KEY }}
+        shell: bash
+        run: |
+          (cd desktop/dist && shasum -a 256 AlloFlow-Desktop-*.dmg AlloFlow-Desktop-*.zip > SHA256SUMS-macos.txt)
+          if [ -n "$ALLOFLOW_PQ_RELEASE_PRIVATE_KEY" ]; then
+            node dev-tools/pqc_release_sign.cjs sign desktop/dist/SHA256SUMS-macos.txt --key-env=ALLOFLOW_PQ_RELEASE_PRIVATE_KEY
+            if [ -n "$ALLOFLOW_PQ_RELEASE_PUBLIC_KEY" ]; then
+              node dev-tools/pqc_release_sign.cjs verify desktop/dist/SHA256SUMS-macos.txt --pub-env=ALLOFLOW_PQ_RELEASE_PUBLIC_KEY
+            fi
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: alloflow-desktop-macos
@@ -264,13 +294,54 @@ jobs:
             desktop/dist/AlloFlow-Desktop-*.zip.blockmap
             desktop/dist/*.yml
             !desktop/dist/builder-*.yml
+            desktop/dist/SHA256SUMS-macos.txt*
           if-no-files-found: error
+
+  # Isolated, no-source attestation job: receives OIDC/attestations write ONLY
+  # on tagged desktop-v* releases and never checks out or executes repository code.
+  attest:
+    name: Attest desktop release provenance and SBOM
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: alloflow-desktop-windows
+          path: release-assets/windows
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: alloflow-desktop-macos
+          path: release-assets/macos
+      - name: Attest Windows installer build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-assets/windows/AlloFlow-Desktop-*.exe
+      - name: Attest Windows installer CycloneDX SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-assets/windows/AlloFlow-Desktop-*.exe
+          sbom-path: release-assets/windows/AlloFlow-Desktop-sbom.cdx.json
+      - name: Attest macOS package build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-assets/macos/AlloFlow-Desktop-*.dmg
+      - name: Attest macOS package CycloneDX SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-assets/macos/AlloFlow-Desktop-*.dmg
+          sbom-path: release-assets/windows/AlloFlow-Desktop-sbom.cdx.json
 
   draft-release:
     permissions:
       contents: write
     name: Draft GitHub release
-    needs: [windows, mac]
+    needs: [windows, mac, attest]
     if: startsWith(github.ref, 'refs/tags/desktop-v')
     runs-on: ubuntu-latest
     timeout-minutes: 15

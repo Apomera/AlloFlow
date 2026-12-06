@@ -152,6 +152,42 @@ describe('complete, generated AlloPack library', () => {
     expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThan(0);
     d.getElementById('pack-filters').reset();
     expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBe(links.groupsFor(entries).length);
+    // Kindergarten Wave 2 & High School Wave 1 packs populate Grades K and 9-12 dynamically and filter cleanly
+    d.getElementById('pack-grade').value = 'K'; event();
+    expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(6);
+    d.getElementById('pack-subject').value = 'SEL / Character'; event();
+    expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(2);
+    d.getElementById('pack-grade').value = '5'; event();
+    expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(2);
+    d.getElementById('pack-filters').reset();
+    d.getElementById('pack-grade').value = '9'; event();
+    expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(6);
+    d.getElementById('pack-grade').value = '12'; event();
+    expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(3);
+    d.getElementById('pack-filters').reset();
+    d.getElementById('pack-search').value = 'compound interest'; event();
+    expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(1);
+    d.getElementById('pack-search').value = 'lateral reading'; event();
+    expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(1);
+    // Wave 5 closes all remaining K-12 x 5-subject matrix gaps (65/65 combinations covered),
+    // Wave 6 adds upper-high-school depth (>= 2 packs per core academic subject in Grades 11-12),
+    // and Wave 7 Pack 1 lifts Grades 1-2 Math to >= 2 packs each
+    d.getElementById('pack-filters').reset();
+    for (const subject of ['Math', 'Science', 'English Language Arts', 'Social Studies', 'SEL / Character']) {
+      d.getElementById('pack-subject').value = subject;
+      for (const grade of ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']) {
+        d.getElementById('pack-grade').value = grade; event();
+        const isHsCoreDepth = (grade === '11' || grade === '12') && subject !== 'SEL / Character';
+        const isElemMathDepth = (grade === '1' || grade === '2') && subject === 'Math';
+        const minCount = isHsCoreDepth || isElemMathDepth ? 2 : 1;
+        expect(d.querySelectorAll('.pack-topic:not([hidden])').length, `${subject} grade ${grade}`).toBeGreaterThanOrEqual(minCount);
+      }
+    }
+    d.getElementById('pack-filters').reset();
+    const { gradeFor } = require('../catalog/allopack_entry.js');
+    expect(gradeFor({ allopack: { gradeLevel: 'Kindergarten' } })).toBe('K');
+    expect(gradeFor({ allopack: { gradeLevel: 'Grades K-2' } })).toBe('K-2');
+    expect(gradeFor({ allopack: { gradeLevel: 'Grades 9-10' } })).toBe('9-10');
     dom.window.close();
   });
   it('preserves existing Pages app storage origin while copying canonical links', async () => {

@@ -9,13 +9,35 @@ function _ensureDocBuilderA11yCss() {
   if (document.getElementById('allo-doc-builder-a11y-css')) return;
   const st = document.createElement('style');
   st.id = 'allo-doc-builder-a11y-css';
+  const SCOPES = ['[data-img-placeholder="true"]', '[data-allo-reconstructed]'];
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => SCOPES.map((sc) => `${p} ${sc}${suf}`).join(', ')).join(', ');
+  const rtOn = (suf) => SCOPES.map((sc) => `${RT} ${sc}${suf}`).join(', ');
   st.textContent =
-    '[data-img-placeholder="true"] button,[data-img-placeholder="true"] label,[data-img-placeholder="true"] a{touch-action:manipulation;}' +
-    '[data-img-placeholder="true"] button:focus-visible,[data-img-placeholder="true"] label:focus-within,[data-img-placeholder="true"] a:focus-visible{outline:2px solid #2563eb;outline-offset:2px;}' +
-    '@media (forced-colors: active){[data-img-placeholder="true"] button:focus-visible,[data-img-placeholder="true"] label:focus-within,[data-img-placeholder="true"] a:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
-    '@media (prefers-reduced-motion: reduce){[data-img-placeholder="true"] *,[data-img-placeholder="true"] *::before,[data-img-placeholder="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+    '[data-img-placeholder="true"] button,[data-img-placeholder="true"] label,[data-img-placeholder="true"] a,[data-allo-reconstructed] button,[data-allo-reconstructed] a{touch-action:manipulation;}' +
+    '[data-img-placeholder="true"] button:focus-visible,[data-img-placeholder="true"] label:focus-within,[data-img-placeholder="true"] a:focus-visible,[data-allo-reconstructed] :focus-visible{outline:2px solid #2563eb !important;outline-offset:2px !important;}' +
+    '@media (forced-colors: active){[data-img-placeholder="true"],[data-allo-reconstructed]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}[data-img-placeholder="true"] button,[data-img-placeholder="true"] label,[data-allo-reconstructed] button{background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}[data-img-placeholder="true"] button:focus-visible,[data-img-placeholder="true"] label:focus-within,[data-img-placeholder="true"] a:focus-visible,[data-allo-reconstructed] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}' +
+    '@media (prefers-reduced-motion: reduce){[data-img-placeholder="true"] *,[data-img-placeholder="true"] *::before,[data-img-placeholder="true"] *::after,[data-allo-reconstructed] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' +
+    '@media screen{' +
+    `${rtOn('')},${rtOn(' :where(div,section,figure,figcaption,aside,table,thead,tbody,tr,th,td,blockquote)[style*="background"]')}{background:var(--allo-rt-surface,#faf5eb) !important;background-color:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}` +
+    `${rtOn(' :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,figcaption,div)')}{color:var(--allo-rt-fg,#1f2937) !important;}` +
+    `${rtOn(' :where(button:not([data-allo-placeholder-action="pick"]),label[data-allo-placeholder-action])')}{background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border:1px solid var(--allo-rt-border,#94a3b8) !important;}` +
+    `${rtOn(' button[data-allo-placeholder-action="pick"]')}{background:#6d28d9 !important;background-color:#6d28d9 !important;color:#ffffff !important;border:1px solid #4c1d95 !important;}` +
+    `${on(DARK, '')}{background:#0f172a !important;background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#475569 !important;color-scheme:dark;}` +
+    `${on(DARK, ' :where(div,section,figure,figcaption,aside,table,thead,tbody,tr,th,td,blockquote)[style*="background"]')}{background:#1e293b !important;background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important;}` +
+    `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,figcaption,div)')}{color:#f1f5f9 !important;}` +
+    `${on(DARK, ' :where(button:not([data-allo-placeholder-action="pick"]),label[data-allo-placeholder-action])')}{background:#1e293b !important;color:#f8fafc !important;border:1px solid #64748b !important;}` +
+    `${on(DARK, ' button[data-allo-placeholder-action="pick"]')}{background:#6d28d9 !important;background-color:#6d28d9 !important;color:#ffffff !important;border:1px solid #a78bfa !important;}` +
+    `${on(HC, '')},${on(HC, ' :where(div,section,figure,figcaption,aside,table,thead,tbody,tr,th,td,blockquote)[style*="background"]')}{background:#000000 !important;background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark;}` +
+    `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,figcaption,div)')}{color:#ffffff !important;}` +
+    `${on(HC, ' :where(button,label[data-allo-placeholder-action],label:has([data-allo-placeholder-action]),label[style*="background"])')}{background:#000000 !important;background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}` +
+    `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important;}` +
+    '}';
   document.head.appendChild(st);
 }
+_ensureDocBuilderA11yCss();
 
 function createDocBuilderRenderer(deps) {
   _ensureDocBuilderA11yCss();

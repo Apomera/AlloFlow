@@ -173,6 +173,8 @@
   // Valid JSON that never contains raw '<' (blocks </script> and <!--) or raw JS line separators.
   function escapeJsonForScript(jsonText) {
     return String(jsonText == null ? '' : jsonText)
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
       .replace(/</g, '\\u003c')
       .replace(/\u2028/g, '\\u2028')
       .replace(/\u2029/g, '\\u2029');
@@ -412,6 +414,7 @@
   // shareable Lesson-Only file (Update Dec 2 in spec).
   var _STUDENT_HISTORY_TYPES = {
     'fluency-record': true,
+    'socratic-checkin': true,
     'persona-reflection': true,
     'persona-summary': true,
     'persona-transcript': true,
@@ -433,28 +436,109 @@
       if (_STUDENT_HISTORY_TYPES[type] || /-submission$/.test(type)) continue;
       var data = item.data && typeof item.data === 'object' ? item.data : null;
       if (data && (data.submissionCopy || data.isStudentSubmission)) continue;
-      if (type === 'adventure' && data && (data.kind === 'student-story' || data.kind === 'offline-adventure')) continue;
+      if (type === 'adventure' && data && (data.kind === 'student-story' || data.kind === 'offline-adventure' || data.kind === 'offline-reflection')) continue;
+
+      var cleanItem = item;
+      var itemCloned = false;
+      var ensureItemClone = function () {
+        if (!itemCloned) { cleanItem = Object.assign({}, item); itemCloned = true; }
+      };
+      if (Object.prototype.hasOwnProperty.call(item, 'karaokeStudentAudio')) {
+        ensureItemClone();
+        delete cleanItem.karaokeStudentAudio;
+      }
+      if (item.audio && typeof item.audio === 'object' && item.audio.source === 'human-student') {
+        ensureItemClone();
+        delete cleanItem.audio;
+      }
+
+      if (type === 'persona' && Array.isArray(data)) {
+        var personaArrChanged = false;
+        var cleanPersonaArr = data.map(function (p) {
+          if (!p || typeof p !== 'object' || Array.isArray(p)) return p;
+          if (!Object.prototype.hasOwnProperty.call(p, 'chatHistory') && !Object.prototype.hasOwnProperty.call(p, 'savedDialogue')) return p;
+          personaArrChanged = true;
+          var cp = Object.assign({}, p);
+          delete cp.chatHistory;
+          delete cp.savedDialogue;
+          return cp;
+        });
+        if (personaArrChanged) {
+          ensureItemClone();
+          cleanItem.data = cleanPersonaArr;
+        }
+      }
 
       if (data && !Array.isArray(data)) {
         var needsScrub = (type === 'adventure' && Object.prototype.hasOwnProperty.call(data, 'snapshot'))
+          || (type === 'persona' && (Object.prototype.hasOwnProperty.call(data, 'chatHistory') || Object.prototype.hasOwnProperty.call(data, 'savedDialogue')))
           || (type === 'word-sounds' && (data.audioRecording || data.studentAudio || data.attempts))
+          || (type === 'memory-aid' && (Array.isArray(data.cards) || Object.prototype.hasOwnProperty.call(data, 'practiceAttempts') || Object.prototype.hasOwnProperty.call(data, 'retrievalAttempts')))
+          || ((type === 'note-taking' || type === 'guided-notes') && (Array.isArray(data.blanks) || Object.prototype.hasOwnProperty.call(data, 'notesExtra') || Object.prototype.hasOwnProperty.call(data, 'studentNotes')))
+          || type === 'applied-challenge'
+          || Object.prototype.hasOwnProperty.call(data, 'karaokeStudentAudio')
           || Object.prototype.hasOwnProperty.call(data, 'studentResponses')
           || Object.prototype.hasOwnProperty.call(data, 'learnerResponses');
         if (needsScrub) {
           var cleanData = Object.assign({}, data);
           if (type === 'adventure') delete cleanData.snapshot;
+          if (type === 'persona') {
+            delete cleanData.chatHistory;
+            delete cleanData.savedDialogue;
+          }
           if (type === 'word-sounds') {
             delete cleanData.audioRecording;
             delete cleanData.studentAudio;
             delete cleanData.attempts;
           }
+          if (type === 'memory-aid') {
+            delete cleanData.practiceAttempts;
+            delete cleanData.retrievalAttempts;
+            if (Array.isArray(cleanData.cards)) {
+              cleanData.cards = cleanData.cards.map(function (c) {
+                if (!c || typeof c !== 'object') return c;
+                var cc = Object.assign({}, c);
+                delete cc.studentDraft;
+                delete cc.studentReasoning;
+                delete cc.studentConnections;
+                delete cc.feedback;
+                delete cc.attempts;
+                delete cc.practiceAttempts;
+                delete cc.retrievalAttempts;
+                return cc;
+              });
+            }
+          }
+          if (type === 'note-taking' || type === 'guided-notes') {
+            delete cleanData.notesExtra;
+            delete cleanData.studentNotes;
+            if (Array.isArray(cleanData.blanks)) {
+              cleanData.blanks = cleanData.blanks.map(function (b) {
+                if (!b || typeof b !== 'object') return b;
+                var cb = Object.assign({}, b);
+                delete cb.studentAnswer;
+                return cb;
+              });
+            }
+          }
+          if (type === 'applied-challenge') {
+            delete cleanData.workspace;
+            delete cleanData.evidenceLedger;
+            delete cleanData.selfCheck;
+            delete cleanData.validationCycles;
+            delete cleanData.sourceRecords;
+            delete cleanData.reasoningReferences;
+            delete cleanData.feedback;
+            delete cleanData.teacherComment;
+          }
+          delete cleanData.karaokeStudentAudio;
           delete cleanData.studentResponses;
           delete cleanData.learnerResponses;
-          out.push(Object.assign({}, item, { data: cleanData }));
-          continue;
+          ensureItemClone();
+          cleanItem.data = cleanData;
         }
       }
-      out.push(item);
+      out.push(cleanItem);
     }
     return out;
   }
@@ -518,7 +602,10 @@
     var m = metaInput && typeof metaInput === 'object' ? metaInput : {};
     var kind = m.kind === 'student' || m.kind === 'backup' ? m.kind : 'lesson';
     var title = String(m.title || '').trim() || (kind === 'student' ? 'AlloFlow Student Project' : (kind === 'backup' ? 'AlloFlow Teacher Backup' : 'AlloFlow Lesson'));
-    var appUrl = typeof m.app === 'string' && m.app.trim() ? m.app.trim() : DEFAULT_APP_URL;
+    var rawApp = (typeof m.app === 'string' && m.app.trim())
+      ? m.app.trim()
+      : ((typeof m.appUrl === 'string' && m.appUrl.trim()) ? m.appUrl.trim() : '');
+    var appUrl = rawApp || DEFAULT_APP_URL;
     var launcherUrl = typeof m.launcher === 'string' && m.launcher.trim() ? m.launcher.trim() : DEFAULT_LAUNCHER_URL;
     var meta = {
       format: FORMAT,
@@ -544,6 +631,7 @@
       ? 'This is an AlloFlow student project file. To open it, go to AlloFlow, choose Load Project and pick this file.'
       : 'This is an AlloFlow lesson file. To open it, go to AlloFlow, choose Load Project and pick this file.';
     var titleSuffix = kind === 'student' ? 'AlloFlow student project' : (kind === 'backup' ? 'AlloFlow backup' : 'AlloFlow lesson');
+    var includeAttribution = m.includeAttribution !== false;
 
     var html = [
       '<!doctype html>',
@@ -556,7 +644,7 @@
       '<title>' + escapeHtml(title) + ' \u00b7 ' + titleSuffix + '</title>',
       '<style>',
       '*{box-sizing:border-box}',
-      'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.5}',
+      'body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.5}',
       'main{width:100%;max-width:460px;background:#ffffff;border:1px solid #cbd5e1;border-radius:16px;padding:28px 24px;box-shadow:0 12px 32px rgba(15,23,42,.08);text-align:center}',
       'h1{margin:0 0 8px;font-size:1.35rem;line-height:1.3;color:#1e1b4b;word-break:break-word}',
       'p{margin:8px 0 0;font-size:.92rem;color:#475569}',
@@ -568,7 +656,8 @@
       '.alt-actions{margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;font-size:.82rem}',
       'a{color:#4338ca;font-weight:600;text-decoration:underline}',
       '#download-json{background:transparent;border:0;color:#475569;font-size:.82rem;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 6px}',
-      '@media (prefers-color-scheme:dark){body{background:#0f172a;color:#e2e8f0}main{background:#1e293b;border-color:#334155}h1{color:#e0e7ff}p,#not-worksheet,#download-json{color:#cbd5e1}#status{color:#f8fafc}.alt-actions{border-color:#334155}a{color:#a5b4fc}}',
+      '.af-credit{margin-top:16px;font-size:.8rem;color:#475569;text-align:center}',
+      '@media (prefers-color-scheme:dark){body{background:#0f172a;color:#e2e8f0}main{background:#1e293b;border-color:#334155}h1{color:#e0e7ff}p,#not-worksheet,#download-json,.af-credit{color:#cbd5e1}#status{color:#f8fafc}.alt-actions{border-color:#334155}a{color:#a5b4fc}}',
       '</style>',
       '</head>',
       '<body>',
@@ -583,6 +672,7 @@
       '<button id="download-json" type="button" hidden>Download raw .json</button>',
       '</div>',
       '</main>',
+      includeAttribution ? '<footer class="af-credit" data-af-credit>Made free with AlloFlow &middot; make your own at alloflow.dev</footer>' : '',
       '<script type="application/json" id="alloflow-lesson-meta">' + escapedMeta + '</script>',
       '<script type="application/json" id="alloflow-lesson">' + escapedLesson + '</script>',
       '<script>' + OPENER_SCRIPT + '</script>',
@@ -679,7 +769,7 @@
         error: 'This lesson file was made by a newer AlloFlow. Update AlloFlow, then try again.'
       };
     }
-    var lessonText = extracted.lessonText;
+    var lessonText = String(extracted.lessonText).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
     var actualBytes = utf8ByteLength(lessonText);
     if (actualBytes > MAX_LESSON_BYTES) {
       return {

@@ -552,10 +552,28 @@ const _dsMirrorSet = (key, storedValue) => {
 // workspace verifies their encrypted migration. window.__alloPrefsHydrated +
 // the allo-prefs-hydrated event let the monolith's mount gate hold first
 // paint briefly so boot-time reads (theme, a11y) see restored values.
-const _isPrivateClassroomStorageKey = (key) => key === 'alloflow_classroom_roster_state_v1' || key === 'alloflow_classroom_sync_keys' || key === 'alloflow_reading_places_v1';
+const _isPrivateClassroomStorageKey = (key) => typeof key === 'string' && [
+  'alloflow_classroom_roster_state_v1',
+  'alloflow_classroom_sync_keys',
+  'alloflow_reading_places_v1',
+  'alloflow_teacher_private_labels',
+  'alloflow_offline_grades',
+  'alloflow_inbox_session',
+  'allo_teacher_comments',
+  'allo_teacher_adv_overrides_v1',
+  'allo_cico_cards_v1',
+  'alloflow_ac_imported_students',
+  'alloflow_probe_history',
+  'alloflow_intervention_logs',
+  'alloflow_rti_goals',
+  'alloflow_external_cbm',
+  'alloflow_survey_responses',
+  'alloflow_fidelity_log',
+].includes(key);
 const _isProtectedClinicalStorageKey = (key) => typeof key === 'string' && [
   'behaviorLens_', 'bl_', 'allo_behaviorlens_',
-  'alloflow_dynamic_assessment_', 'alloflow_da_', 'allo_rw_'
+  'alloflow_dynamic_assessment_', 'alloflow_da_', 'allo_rw_',
+  'allo_educator_evaluation_', 'allo_sped_', 'allo_mtss_', 'allo_meetdocs_'
 ].some((prefix) => key.startsWith(prefix));
 if (_dsBridgeWanted && typeof window !== 'undefined') {
   let _prefsHydrationPromise = null;

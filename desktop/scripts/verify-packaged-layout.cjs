@@ -4,6 +4,9 @@
 const fs = require('fs');
 const path = require('path');
 const asar = require('@electron/asar');
+const { getCurrentFuseWire, FuseV1Options } = require('@electron/fuses');
+const FUSE_DISABLE = 48; // '0'
+const FUSE_ENABLE = 49;  // '1'
 
 const desktopRoot = path.resolve(__dirname, '..');
 const distDir = path.resolve(process.env.ALLOFLOW_DESKTOP_DIST_DIR || path.join(desktopRoot, 'dist'));
@@ -96,7 +99,7 @@ function resourceLayouts() {
   throw new Error('Use --platform win or --platform mac on this host.');
 }
 
-function verifyLayout(layout) {
+async function verifyLayout(layout) {
   const appAsar = path.join(layout.resources, 'app.asar');
   const appBuild = path.join(layout.resources, 'app-build');
   const schoolBox = path.join(layout.resources, 'schoolbox');
@@ -163,36 +166,60 @@ function verifyLayout(layout) {
   assert(bridgeSource.includes("action === 'config.apply'") && bridgeSource.includes("action === 'kokoro.test'"),
     layout.arch + ' bundled app bridge is missing its narrow capability handlers.');
 
+  // Verify Electron binary security fuses are flipped in the packaged executable.
+  const fuseTarget = layout.electronFramework
+    ? path.dirname(path.dirname(layout.resources))
+    : layout.launcher;
+  const fuseWire = await getCurrentFuseWire(fuseTarget);
+  const expectedFuses = [
+    [FuseV1Options.RunAsNode, FUSE_DISABLE, 'RunAsNode'],
+    [FuseV1Options.EnableCookieEncryption, FUSE_ENABLE, 'EnableCookieEncryption'],
+    [FuseV1Options.EnableNodeOptionsEnvironmentVariable, FUSE_DISABLE, 'EnableNodeOptionsEnvironmentVariable'],
+    [FuseV1Options.EnableNodeCliInspectArguments, FUSE_DISABLE, 'EnableNodeCliInspectArguments'],
+    [FuseV1Options.EnableEmbeddedAsarIntegrityValidation, FUSE_ENABLE, 'EnableEmbeddedAsarIntegrityValidation'],
+    [FuseV1Options.OnlyLoadAppFromAsar, FUSE_ENABLE, 'OnlyLoadAppFromAsar'],
+    [FuseV1Options.GrantFileProtocolExtraPrivileges, FUSE_DISABLE, 'GrantFileProtocolExtraPrivileges'],
+  ];
+  for (const [opt, expectedState, label] of expectedFuses) {
+    assert(
+      fuseWire[opt] === expectedState,
+      layout.arch + ' Electron fuse ' + label + ' mismatch: expected ' + expectedState + ', got ' + fuseWire[opt]
+    );
+  }
+  console.log('ok: ' + layout.arch + ' Electron binary security fuses verified');
+
 }
 
 console.log('[AlloFlow Desktop] Packaged layout drill');
 console.log('dist: ' + distDir);
 console.log('platform: ' + (platform || 'unknown'));
 
-try {
-  const allLayouts = resourceLayouts();
-  const targetLayouts = (requestedArch && requestedArch !== 'all')
-    ? allLayouts.filter((layout) => layout.arch === requestedArch)
-    : allLayouts;
-  assert(targetLayouts.length > 0, 'Unknown --arch value: ' + requestedArch);
-  for (const layout of targetLayouts) {
-    if (layout.discoveryError) throw new Error(layout.discoveryError);
-    if (fs.existsSync(layout.rootDir) && !fs.existsSync(path.dirname(layout.resources))) {
-      throw new Error(layout.arch + ' packaged directory exists but is missing expected layout: ' + layout.resources);
+(async () => {
+  try {
+    const allLayouts = resourceLayouts();
+    const targetLayouts = (requestedArch && requestedArch !== 'all')
+      ? allLayouts.filter((layout) => layout.arch === requestedArch)
+      : allLayouts;
+    assert(targetLayouts.length > 0, 'Unknown --arch value: ' + requestedArch);
+    for (const layout of targetLayouts) {
+      if (layout.discoveryError) throw new Error(layout.discoveryError);
+      if (fs.existsSync(layout.rootDir) && !fs.existsSync(path.dirname(layout.resources))) {
+        throw new Error(layout.arch + ' packaged directory exists but is missing expected layout: ' + layout.resources);
+      }
     }
+    const present = targetLayouts.filter((layout) => fs.existsSync(path.dirname(layout.resources)));
+    assert(present.length > 0, 'no packaged app found for any architecture under ' + distDir);
+    const missing = targetLayouts.filter((l) => !present.includes(l));
+    if (requestedArch === 'all' || (requestedArch && requestedArch !== 'auto')) {
+      assert(missing.length === 0, 'missing required packaged architecture(s): ' + missing.map((l) => l.arch).join(', '));
+    }
+    for (const layout of missing) {
+      console.log('skip: ' + layout.arch + ' (not built)');
+    }
+    for (const layout of present) await verifyLayout(layout);
+    console.log('[AlloFlow Desktop] Packaged layout drill passed');
+  } catch (error) {
+    console.error('[AlloFlow Desktop] Packaged layout drill failed:', error && error.message ? error.message : error);
+    process.exitCode = 1;
   }
-  const present = targetLayouts.filter((layout) => fs.existsSync(path.dirname(layout.resources)));
-  assert(present.length > 0, 'no packaged app found for any architecture under ' + distDir);
-  const missing = targetLayouts.filter((l) => !present.includes(l));
-  if (requestedArch === 'all' || (requestedArch && requestedArch !== 'auto')) {
-    assert(missing.length === 0, 'missing required packaged architecture(s): ' + missing.map((l) => l.arch).join(', '));
-  }
-  for (const layout of missing) {
-    console.log('skip: ' + layout.arch + ' (not built)');
-  }
-  for (const layout of present) verifyLayout(layout);
-  console.log('[AlloFlow Desktop] Packaged layout drill passed');
-} catch (error) {
-  console.error('[AlloFlow Desktop] Packaged layout drill failed:', error && error.message ? error.message : error);
-  process.exitCode = 1;
-}
+})();

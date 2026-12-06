@@ -1336,6 +1336,58 @@
                 width: 100%;
             }
         }
+
+        /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(header.section, main > section.section, main > .section, .features-filter-bar, .jump-nav) {
+            background: var(--site-bg) !important;
+            background-image: none !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.features-filter-row input[type="search"], .features-clear-btn, .features-empty-state, .jump-pill, main .card, main div[style*="background:#fff"], main div[style*="background: #fff"], main div[style*="background:#f8fafc"], main div[style*="background:#f1f5f9"], main div[style*="background:#f0fdf4"], main div[style*="background:#f0fdfa"], main div[style*="background:#eef2ff"], main div[style*="background:linear-gradient"]) {
+            background: var(--site-surface) !important;
+            background-image: none !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.features-filter-label, .features-empty-state p, main h2, main h3, main h4, main .card h3, main .card strong, main li strong, header.section h1) {
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.features-filter-status, header.section p, main .card p, main .card li, main p[style*="color:"]) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(header.section a:not(.btn-primary):not(.btn-secondary), main a:not(.btn-primary):not(.btn-secondary):not(.jump-pill)) {
+            color: var(--site-link) !important;
+            text-decoration: underline !important;
+            text-underline-offset: 0.16em;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(main .card div[style*="color:"], main .card span[style*="color:"], main span[style*="color:"]:not(.gradient-text)) {
+            color: var(--site-link) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.btn-primary, .sticky-cta a.btn-primary) {
+            background: var(--site-btn-bg) !important;
+            color: var(--site-btn-fg) !important;
+            border-color: var(--site-btn-bg) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .btn-secondary {
+            background: var(--site-btn-sec-bg) !important;
+            color: var(--site-btn-sec-fg) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.features-filter-row input[type="search"], .features-clear-btn, .features-empty-state, .jump-pill, main .card) {
+            border-width: 2px;
+            transition: none;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sticky-cta {
+            background: #000000 !important;
+            color: #ffffff !important;
+            border-top: 2px solid #ffffff !important;
+        }
+        @media (prefers-contrast: more) {
+            .features-filter-row input[type="search"], .features-clear-btn, .features-empty-state, .jump-pill, main .card {
+                border-width: 2px;
+            }
+        }
     </style>
 </body>
 

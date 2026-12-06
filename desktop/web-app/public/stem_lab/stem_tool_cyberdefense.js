@@ -6737,7 +6737,7 @@
                               h.reflection || ''
                             ].map(function(v) {
                               var raw = String(v == null ? '' : v);
-                              var s = /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(raw) ? "'" + raw : raw;
+                              var s = /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(raw) ? "'" + raw : raw;
                               return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
                             }).join(',');
                           });
@@ -7691,9 +7691,6 @@
                       type: 'button',
                       onClick: function() {
                         try {
-                          var w = window.open('', '_blank', 'width=720,height=900');
-                          try { if (w) w.opener = null; } catch (_) {}
-                          if (!w) { if (ctx.addToast) ctx.addToast('Pop-up blocked \u2014 allow pop-ups to print', 'info'); return; }
                           // HTML-escape helper — safeguards against AI-generated content or player names with special chars
                           var esc = function(s) {
                             if (s == null) return '';
@@ -7715,9 +7712,10 @@
                             var s = warRoomHotSeatStats[String(idx)] || { rounds: 0, mitigations: 0, detections: 0 };
                             return '<tr><td>' + esc(name) + '</td><td>' + s.rounds + '</td><td>' + s.mitigations + '</td><td>' + s.detections + '</td></tr>';
                           }).join('') : '';
-                          var html = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>SOC War Room \u2014 Campaign #' + esc(warRoomCampaignId || '') + '</title>' +
+                          var html = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>SOC War Room \u2014 Campaign #' + esc(warRoomCampaignId || '') + '</title>' +
                             '<style>' +
-                            'body{font-family:Georgia,serif;max-width:680px;margin:30px auto;padding:20px;color:#1e293b;}' +
+                            ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}' +
+                            'body{font-family:Georgia,serif;max-width:680px;margin:30px auto;padding:20px;color:#1e293b;background:#ffffff;}' +
                             'h1{margin:0;font-size:22px;}h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#475569;margin-top:22px;border-bottom:1px solid #cbd5e1;padding-bottom:4px;}' +
                             '.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1e293b;padding-bottom:10px;margin-bottom:18px;}' +
                             '.meta{font-size:11px;color:#64748b;}.verdict{font-size:28px;font-weight:900;}' +
@@ -7759,10 +7757,21 @@
                               '<li>What does this campaign teach about the importance of early-stage defense?</li>' +
                             '</ol>' +
                             '<div class="sign"><div>Student signature</div><div>Teacher initial</div><div>Date</div></div>' +
-                            '<div style="margin-top:14px;font-size:10px;color:#94a3b8;text-align:center;">AlloFlow \u2022 Cyber Defense Lab \u2022 SOC War Room</div>' +
-                            '<script>window.onload=function(){setTimeout(function(){window.print();},300);};</script>' +
+                            '<div style="margin-top:14px;font-size:10px;color:#475569;text-align:center;">AlloFlow \u2022 Cyber Defense Lab \u2022 SOC War Room</div>' +
                             '</body></html>';
-                          w.document.open(); w.document.write(html); w.document.close();
+                          var res = (window.StemLab && typeof window.StemLab.openSafePopup === 'function')
+                            ? window.StemLab.openSafePopup(html, 'soc-war-room-campaign-' + String(warRoomCampaignId || 'report').replace(/[^a-z0-9_-]/gi, '') + '.html', { features: 'width=720,height=900', autoPrint: true, printDelayMs: 300 })
+                            : (function () {
+                                var w = window.open('', '_blank', 'width=720,height=900');
+                                if (!w) return { opened: false, downloaded: false };
+                                try { w.opener = null; } catch (_) {}
+                                w.document.open(); w.document.write(html); w.document.close();
+                                setTimeout(function () { try { w.print(); } catch (_) {} }, 300);
+                                return { opened: true, downloaded: false };
+                              })();
+                          if (!res.opened) {
+                            if (ctx.addToast) ctx.addToast(res.downloaded ? 'Pop-ups blocked \u2014 downloaded printable HTML report instead.' : 'Pop-up blocked \u2014 allow pop-ups to print', 'info');
+                          }
                         } catch(e) { if (ctx.addToast) ctx.addToast('Print failed \u2014 ' + (e.message || 'unknown error'), 'info'); }
                       },
                       'aria-label': tr('stem.cyberdefense.print_campaign_report', 'Print campaign report'),

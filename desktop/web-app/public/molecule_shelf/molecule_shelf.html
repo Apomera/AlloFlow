@@ -34,9 +34,12 @@
 <script>
 (function () {
   function applyAlloFlowTheme(value) {
-    var theme = value === 'light' || value === 'contrast' ? value : 'dark';
+    var v = String(value || '').trim();
+    var theme = (v === 'light' || v === 'contrast' || v === 'warm' || v === 'sepia' || v === 'dim') ? v : (v === 'highContrast' ? 'contrast' : 'dark');
     document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+    if (theme === 'warm' || theme === 'sepia' || theme === 'dim') document.documentElement.setAttribute('data-reading-theme', theme);
+    else document.documentElement.removeAttribute('data-reading-theme');
+    document.documentElement.style.colorScheme = (theme === 'light' || theme === 'warm' || theme === 'sepia' || theme === 'dim') ? 'light' : 'dark';
     return theme;
   }
   var params = new URLSearchParams(window.location.search);
@@ -65,6 +68,7 @@
   }
   window.applyAlloFlowTheme = applyAlloFlowTheme;
   applyAlloFlowTheme(params.get('theme'));
+  if (!params.get('theme') && params.get('readingTheme')) applyAlloFlowTheme(params.get('readingTheme'));
   window.addEventListener('message', function (event) {
     if (!event || !window.opener || event.source !== window.opener) return;
     if (!isTrustedThemeOrigin(event.origin)) return;
@@ -75,7 +79,8 @@
 })();
 </script>
 <style>
-  :root {
+  :root,
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
     --bg: #0f172a; --panel: #1e293b; --panel2: #273449; --line: #475569;
     --text: #f1f5f9; --dim: #cbd5e1; --heading: #c7d2fe; --focus: #a5b4fc;
     --accent: #a5b4fc; --accent2: #4f46e5; --btn-fg: #ffffff;
@@ -83,7 +88,7 @@
     --backbar-bg: rgba(15, 23, 42, 0.92); --backbar-fg: #f8fafc;
     --ok: #4ade80; --warn: #fbbf24; --err: #fca5a5;
   }
-  :root[data-theme="light"] {
+  :root[data-theme="light"], :root[data-reading-theme="default"] {
     --bg: #f8fafc; --panel: #ffffff; --panel2: #f1f5f9; --stage: #e2e8f0;
     --line: #64748b; --line2: #475569; --text: #0f172a; --dim: #334155;
     --heading: #312e81; --focus: #1d4ed8; --btn-fg: #ffffff;
@@ -93,7 +98,34 @@
     --teal: #0f766e; --teal2: #115e59; --sky: #0369a1; --amber: #92400e;
     --red: #b91c1c; --green: #047857; --violet: #6d28d9; --ok: #047857; --warn: #92400e; --err: #b91c1c;
   }
-  :root[data-theme="contrast"] {
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    --bg: #fdf6ec; --panel: #fffaf5; --panel2: #f7ebd9; --stage: #f3e3c9;
+    --line: #9a7449; --line2: #7c562c; --text: #432714; --dim: #5c381c;
+    --heading: #7c2d12; --focus: #9a3412; --btn-fg: #ffffff;
+    --tab-active-bg: #7c2d12; --tab-active-fg: #ffffff;
+    --backbar-bg: #fffaf5; --backbar-fg: #432714;
+    --muted: #5c381c; --soft: #432714; --accent: #9a3412; --accent2: #7c2d12;
+    --ok: #14532d; --warn: #7c2d12; --err: #991b1b;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    --bg: #f4ecd8; --panel: #fffaf2; --panel2: #ebe0c6; --stage: #e4d5b4;
+    --line: #8c7350; --line2: #6d5738; --text: #2a1f13; --dim: #523d28;
+    --heading: #5c2d0c; --focus: #7c3f00; --btn-fg: #ffffff;
+    --tab-active-bg: #5c2d0c; --tab-active-fg: #ffffff;
+    --backbar-bg: #fffaf2; --backbar-fg: #2a1f13;
+    --muted: #523d28; --soft: #2a1f13; --accent: #7c3f00; --accent2: #5c2d0c;
+    --ok: #14532d; --warn: #713f12; --err: #991b1b;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    --bg: #cfd5dc; --panel: #d7dbe0; --panel2: #c2c9d1; --stage: #b7c0ca;
+    --line: #475569; --line2: #334155; --text: #000000; --dim: #1e293b;
+    --heading: #1e3a8a; --focus: #1e3a8a; --btn-fg: #ffffff;
+    --tab-active-bg: #1e3a8a; --tab-active-fg: #ffffff;
+    --backbar-bg: #d7dbe0; --backbar-fg: #000000;
+    --muted: #1e293b; --soft: #000000; --accent: #1e3a8a; --accent2: #1e3a8a;
+    --ok: #14532d; --warn: #713f12; --err: #7f1d1d;
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
     --bg: #000000; --panel: #000000; --panel2: #0a0a0a; --stage: #000000;
     --line: #fbbf24; --line2: #ffff00; --text: #ffffff; --dim: #ffffff;
     --heading: #ffff00; --focus: #ffff00; --btn-fg: #000000;
@@ -103,11 +135,20 @@
     --teal: #00ffff; --teal2: #00ffff; --sky: #00ffff; --amber: #ffff00;
     --red: #ff6b6b; --green: #00ff66; --violet: #ffff00; --ok: #00ff66; --warn: #ffff00; --err: #ff6b6b;
   }
-  :root[data-theme="contrast"] * { box-shadow: none !important; text-shadow: none !important; }
-  :root[data-theme="contrast"] button,
-  :root[data-theme="contrast"] input,
-  :root[data-theme="contrast"] select,
-  :root[data-theme="contrast"] textarea { border: 1px solid var(--line) !important; }
+  :root[data-theme="contrast"] *, :root[data-reading-theme="highContrast"] *, html.theme-contrast * { box-shadow: none !important; text-shadow: none !important; }
+  :root[data-theme="contrast"] button, :root[data-reading-theme="highContrast"] button, html.theme-contrast button,
+  :root[data-theme="contrast"] input, :root[data-reading-theme="highContrast"] input, html.theme-contrast input,
+  :root[data-theme="contrast"] select, :root[data-reading-theme="highContrast"] select, html.theme-contrast select,
+  :root[data-theme="contrast"] textarea, :root[data-reading-theme="highContrast"] textarea, html.theme-contrast textarea { border: 1px solid var(--line) !important; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+      --bg: #000000; --panel: #000000; --panel2: #0a0a0a; --stage: #000000;
+      --line: #fbbf24; --line2: #ffff00; --text: #ffffff; --dim: #ffffff;
+      --heading: #ffff00; --focus: #ffff00; --btn-fg: #000000;
+      --tab-active-bg: #fbbf24; --tab-active-fg: #000000; --backbar-bg: #000000; --backbar-fg: #ffffff;
+      --accent: #fbbf24; --accent2: #fbbf24; --ok: #00ff66; --warn: #ffff00; --err: #ff6b6b;
+    }
+  }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (forced-colors: active) {

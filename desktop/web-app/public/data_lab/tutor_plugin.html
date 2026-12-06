@@ -33,14 +33,29 @@
   markers so a value a student types into a cell cannot act as an instruction.
 -->
 <style>
-  :root { color-scheme: light; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 8px 10px; background: #eef2fb; color: #24304f; font-size: 12px; }
+  :root { color-scheme: light; --bg: #eef2fb; --fg: #24304f; --dot: #64748b; --dot-on: #15803d; --focus: #1d4ed8; }
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] { color-scheme: light; --bg: #fdf6ec; --fg: #432714; --dot: #9a7449; --dot-on: #14532d; --focus: #9a3412; }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] { color-scheme: light; --bg: #f4ecd8; --fg: #2a1f13; --dot: #8c7350; --dot-on: #14532d; --focus: #7c3f00; }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] { color-scheme: light; --bg: #cfd5dc; --fg: #000000; --dot: #475569; --dot-on: #14532d; --focus: #1e3a8a; }
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark { color-scheme: dark; --bg: #0f172a; --fg: #f1f5f9; --dot: #94a3b8; --dot-on: #4ade80; --focus: #93c5fd; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]) {
+      color-scheme: dark; --bg: #0f172a; --fg: #f1f5f9; --dot: #94a3b8; --dot-on: #4ade80; --focus: #93c5fd;
+    }
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast { color-scheme: dark; --bg: #000000; --fg: #ffffff; --dot: #fbbf24; --dot-on: #00ff66; --focus: #ffff00; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+      color-scheme: dark; --bg: #000000; --fg: #ffffff; --dot: #fbbf24; --dot-on: #00ff66; --focus: #ffff00;
+    }
+  }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 8px 10px; background: var(--bg); color: var(--fg); font-size: 12px; }
   h1 { display: inline; font-size: inherit; font-weight: 700; margin: 0; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #64748b; margin-right: 6px; vertical-align: baseline; }
-  .dot.on { background: #15803d; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); margin-right: 6px; vertical-align: baseline; }
+  .dot.on { background: var(--dot-on); }
   .skip-link { position: absolute; inset-inline-start: 8px; top: 4px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 9999; min-height: 44px; display: inline-flex; align-items: center; background: #1e3a8a; color: #fff; padding: 8px 12px; border-radius: 6px; font-weight: 700; text-decoration: none; }
   .skip-link:focus { inset-inline-start: 6px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; }
-  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
   @media (forced-colors: active) {
@@ -63,6 +78,16 @@
 <script>
 (function () {
   'use strict';
+  try {
+    var _tp = new URLSearchParams(window.location.search);
+    var _t = (_tp.get('theme') || _tp.get('readingTheme') || '').trim();
+    if (/^(light|dark|contrast|highContrast|warm|sepia|dim)$/.test(_t)) {
+      var _dt = _t === 'highContrast' ? 'contrast' : _t;
+      document.documentElement.setAttribute('data-theme', _dt);
+      if (/^(warm|sepia|dim)$/.test(_dt)) document.documentElement.setAttribute('data-reading-theme', _dt);
+      else if (_t === 'highContrast') document.documentElement.setAttribute('data-reading-theme', 'highContrast');
+    }
+  } catch (_) {}
   var statusEl = document.getElementById('status');
   var titleEl = document.getElementById('pluginTitle');
   var dotEl = document.getElementById('dot');

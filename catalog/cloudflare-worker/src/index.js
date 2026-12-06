@@ -1821,19 +1821,38 @@ function pdBuildSelfPacedCredentialPayload(record, issuerName, issuerId, issuerK
     attestation_note: 'Issuer-signed self-paced record only. It is learner-controlled, NOT institutionally reviewed, proctored, accredited, or contact-hour-bearing, and must not be represented as an institutional credential.',
   };
 }
-async function signPdPayload(payload, privateKeyB64) {
-  const key = await crypto.subtle.importKey('pkcs8', b64ToBuf(privateKeyB64), { name: 'Ed25519' }, false, ['sign']);
-  const sig = await crypto.subtle.sign({ name: 'Ed25519' }, key, new TextEncoder().encode(pdCanonicalize(payload)));
+const PD_SIG_ALG_ED25519 = 'Ed25519';
+const PD_SIG_ALG_MLDSA65 = 'ML-DSA-65';
+const PD_SIG_ALG_HYBRID = 'Ed25519+ML-DSA-65';
+const PD_PQ_SIG_MAX_CHARS = 8000;
+
+async function signPdPayload(payload, privateKeyB64, alg = PD_SIG_ALG_ED25519) {
+  const key = await crypto.subtle.importKey('pkcs8', b64ToBuf(privateKeyB64), { name: alg }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: alg }, key, new TextEncoder().encode(pdCanonicalize(payload)));
   return bufToB64(sig);
 }
-async function verifyPdPayloadSignature(payload, signature, publicKeyB64) {
-  const key = await crypto.subtle.importKey('spki', b64ToBuf(publicKeyB64), { name: 'Ed25519' }, false, ['verify']);
-  return crypto.subtle.verify({ name: 'Ed25519' }, key, b64ToBuf(signature), new TextEncoder().encode(pdCanonicalize(payload)));
+async function verifyPdPayloadSignature(payload, signature, publicKeyB64, alg = PD_SIG_ALG_ED25519) {
+  const key = await crypto.subtle.importKey('spki', b64ToBuf(publicKeyB64), { name: alg }, false, ['verify']);
+  return crypto.subtle.verify({ name: alg }, key, b64ToBuf(signature), new TextEncoder().encode(pdCanonicalize(payload)));
+}
+async function verifyPdCredentialSignatures(cred, publicKey, pqPublicKey) {
+  const classicalOk = await verifyPdPayloadSignature(cred.payload, cred.signature, publicKey, PD_SIG_ALG_ED25519);
+  if (!classicalOk) return false;
+  if (cred.alg === PD_SIG_ALG_HYBRID) {
+    if (!pqPublicKey || !isNonBlank(cred.pq_signature, PD_PQ_SIG_MAX_CHARS)) return false;
+    return verifyPdPayloadSignature(cred.payload, cred.pq_signature, pqPublicKey, PD_SIG_ALG_MLDSA65);
+  }
+  return !pqPublicKey;
 }
 function pdReviewedKeyConfig(env) {
   const currentKeyId = env.PD_ISSUER_KEY_ID || 'alloflow-pd-1';
   if (!isContractId(currentKeyId) || !isNonBlank(env.PD_ISSUER_PUBLIC_KEY, 10000)) return { ok: false, error: 'Reviewed public-key configuration is incomplete.' };
   const keys = new Map([[currentKeyId, env.PD_ISSUER_PUBLIC_KEY]]);
+  const pqKeys = new Map();
+  if (env.PD_ISSUER_PQ_PUBLIC_KEY != null && String(env.PD_ISSUER_PQ_PUBLIC_KEY).trim() !== '') {
+    if (!isNonBlank(env.PD_ISSUER_PQ_PUBLIC_KEY, 10000)) return { ok: false, error: 'Reviewed PQ public-key configuration is invalid.' };
+    pqKeys.set(currentKeyId, env.PD_ISSUER_PQ_PUBLIC_KEY);
+  }
   if (env.PD_ISSUER_PUBLIC_KEYS_JSON != null && String(env.PD_ISSUER_PUBLIC_KEYS_JSON).trim() !== '') {
     let historical;
     try { historical = JSON.parse(String(env.PD_ISSUER_PUBLIC_KEYS_JSON)); }
@@ -1841,20 +1860,30 @@ function pdReviewedKeyConfig(env) {
     if (!Array.isArray(historical) || historical.length > 9) return { ok: false, error: 'PD_ISSUER_PUBLIC_KEYS_JSON must contain at most nine historical keys.' };
     for (let i = 0; i < historical.length; i++) {
       const entry = historical[i];
-      if (!hasExactKeys(entry, ['key_id', 'public_key_spki_b64']) || !isContractId(entry.key_id) || !isNonBlank(entry.public_key_spki_b64, 10000) || keys.has(entry.key_id)) {
+      const hasPq = isObject(entry) && Object.prototype.hasOwnProperty.call(entry, 'pq_public_key_spki_b64');
+      const expectedKeys = hasPq ? ['key_id', 'public_key_spki_b64', 'pq_public_key_spki_b64'] : ['key_id', 'public_key_spki_b64'];
+      if (!hasExactKeys(entry, expectedKeys) || !isContractId(entry.key_id) || !isNonBlank(entry.public_key_spki_b64, 10000) || (hasPq && !isNonBlank(entry.pq_public_key_spki_b64, 10000)) || keys.has(entry.key_id)) {
         return { ok: false, error: 'Reviewed public-key IDs must be unique, stable, and bounded.' };
       }
       keys.set(entry.key_id, entry.public_key_spki_b64);
+      if (hasPq) pqKeys.set(entry.key_id, entry.pq_public_key_spki_b64);
     }
   }
-  return { ok: true, currentKeyId, keys };
+  return { ok: true, currentKeyId, keys, pqKeys };
 }
 
 async function validateReviewedCredential(cred, env, nowMs = Date.now(), suppliedKeyConfig) {
   const invalid = (error) => ({ ok: false, error });
-  if (!hasExactKeys(cred, ['schema_version', 'payload', 'signature', 'alg', 'key_id', 'public_key_spki_b64'])) return invalid('Credential wrapper keys are invalid.');
-  if (cred.schema_version !== PD_REVIEWED_CREDENTIAL_SCHEMA || cred.alg !== 'Ed25519') return invalid('Credential wrapper schema or algorithm is invalid.');
+  const isHybrid = isObject(cred) && cred.alg === PD_SIG_ALG_HYBRID;
+  const expectedWrapperKeys = isHybrid
+    ? ['schema_version', 'payload', 'signature', 'alg', 'key_id', 'public_key_spki_b64', 'pq_alg', 'pq_signature', 'pq_public_key_spki_b64']
+    : ['schema_version', 'payload', 'signature', 'alg', 'key_id', 'public_key_spki_b64'];
+  if (!hasExactKeys(cred, expectedWrapperKeys)) return invalid('Credential wrapper keys are invalid.');
+  if (cred.schema_version !== PD_REVIEWED_CREDENTIAL_SCHEMA || (cred.alg !== PD_SIG_ALG_ED25519 && cred.alg !== PD_SIG_ALG_HYBRID)) return invalid('Credential wrapper schema or algorithm is invalid.');
   if (!isNonBlank(cred.signature, 1000)) return invalid('Credential signature is invalid.');
+  if (isHybrid && (cred.pq_alg !== PD_SIG_ALG_MLDSA65 || !isNonBlank(cred.pq_signature, PD_PQ_SIG_MAX_CHARS) || !isNonBlank(cred.pq_public_key_spki_b64, 10000))) {
+    return invalid('Credential PQ signature metadata is invalid.');
+  }
   const p = cred.payload;
   if (!hasExactKeys(p, ['schema_version', 'type', 'credential_profile', 'issuer', 'issuanceDate', 'id', 'credentialSubject', 'review', 'evidence', 'governance', 'accessibilityVerification', 'attestation_note'])) return invalid('Reviewed credential payload keys are invalid.');
   if (p.schema_version !== PD_REVIEWED_CREDENTIAL_SCHEMA || p.type !== 'PdReviewedCompletionCredential' || p.credential_profile !== 'reviewed-evidence') return invalid('Reviewed credential schema, type, or profile is invalid.');
@@ -1865,6 +1894,15 @@ async function validateReviewedCredential(cred, env, nowMs = Date.now(), supplie
     || p.issuer.keyId !== cred.key_id || !keyConfig.keys.has(cred.key_id)) return invalid('Issuer identity or key binding is invalid.');
   const publicKey = keyConfig.keys.get(cred.key_id);
   if (cred.public_key_spki_b64 !== publicKey) return invalid('Credential public-key metadata does not match the trusted key.');
+  const pqPublicKey = keyConfig.pqKeys ? keyConfig.pqKeys.get(cred.key_id) || null : null;
+  if (pqPublicKey) {
+    // Reject classical downgrade when the trusted key ID carries a PQ public key.
+    if (!isHybrid || cred.pq_public_key_spki_b64 !== pqPublicKey) {
+      return invalid('Credential PQ public-key metadata does not match the trusted key.');
+    }
+  } else if (isHybrid) {
+    return invalid('Credential carries an untrusted PQ signature for a classical-only key.');
+  }
 
   if (!hasExactKeys(p.review, ['decisionId', 'decisionDigest', 'status', 'decidedAt', 'reviewer', 'provenance'])
     || !isContractId(p.review.decisionId) || !PD_DIGEST_RE.test(String(p.review.decisionDigest || ''))
@@ -1950,7 +1988,7 @@ async function validateReviewedCredential(cred, env, nowMs = Date.now(), supplie
   if (validThrough <= verifiedAt || validThrough - verifiedAt > PD_MAX_ACCESSIBILITY_VALIDITY_MS
     || validThrough < Date.parse(p.issuanceDate)) return invalid('Credential accessibility verification window is invalid for its issuance date.');
   if (!isNonBlank(p.attestation_note, 1000)) return invalid('Credential attestation note is invalid.');
-  return { ok: true, keyId: cred.key_id, publicKey, accessibilityCurrent: nowMs <= validThrough };
+  return { ok: true, keyId: cred.key_id, publicKey, pqPublicKey, accessibilityCurrent: nowMs <= validThrough };
 }
 
 
@@ -2004,7 +2042,7 @@ async function pdIssuanceLedgerRecordValid(record, expected, env, keyConfig) {
   try { validation = await validateReviewedCredential(record.credential, env, Date.now(), keyConfig); }
   catch (_) { return false; }
   if (!validation.ok) return false;
-  try { return await verifyPdPayloadSignature(record.credential.payload, record.credential.signature, validation.publicKey); }
+  try { return await verifyPdCredentialSignatures(record.credential, validation.publicKey, validation.pqPublicKey); }
   catch (_) { return false; }
 }
 
@@ -2027,7 +2065,7 @@ async function handlePdIssue(request, env) {
   let p;
   try { p = parseJsonSafe(rawBody); } catch (_) { return adminJsonResponse({ ok: false, error: 'Invalid JSON.' }, 400); }
 
-  let payload, signingPrivateKey, signingPublicKey, keyId, reviewedIssuance = null, selfPacedIntake = null;
+  let payload, signingPrivateKey, signingPublicKey, signingPqPrivateKey = null, signingPqPublicKey = null, keyId, reviewedIssuance = null, selfPacedIntake = null;
   if (isObject(p) && p.decision != null) {
     if (!env.PD_ISSUER_AUTH_TOKEN) return adminJsonResponse({ ok: false, error: 'Reviewed credential issuance is disabled: configure PD_ISSUER_AUTH_TOKEN.' }, 501);
     if (await checkAdminAuthRateLimit(request, env, 'pd_issuer')) return adminJsonResponse({ ok: false, error: 'Too many authentication attempts.' }, 429);
@@ -2038,6 +2076,9 @@ async function handlePdIssue(request, env) {
       return adminJsonResponse({ ok: false, error: 'Unauthorized.' }, 401);
     }
     if (!env.PD_ISSUER_PRIVATE_KEY || !env.PD_ISSUER_PUBLIC_KEY) return adminJsonResponse({ ok: false, error: 'Reviewed credential issuance requires both issuer signing keys.' }, 501);
+    if (Boolean(env.PD_ISSUER_PQ_PRIVATE_KEY) !== Boolean(env.PD_ISSUER_PQ_PUBLIC_KEY)) {
+      return adminJsonResponse({ ok: false, error: 'Reviewed PQ credential issuance requires both PD_ISSUER_PQ_PRIVATE_KEY and PD_ISSUER_PQ_PUBLIC_KEY.' }, 501);
+    }
     if (!isNonBlank(env.PD_ISSUER_ID, 500)) return adminJsonResponse({ ok: false, error: 'Reviewed credential issuance requires PD_ISSUER_ID.' }, 501);
     if (!env.PD_ISSUANCE_LEDGER || typeof env.PD_ISSUANCE_LEDGER.get !== 'function' || typeof env.PD_ISSUANCE_LEDGER.put !== 'function') {
       return adminJsonResponse({ ok: false, error: 'Reviewed credential issuance requires the private PD_ISSUANCE_LEDGER R2 binding.', code: 'issuance_ledger_required' }, 501);
@@ -2065,30 +2106,49 @@ async function handlePdIssue(request, env) {
     );
     signingPrivateKey = env.PD_ISSUER_PRIVATE_KEY;
     signingPublicKey = env.PD_ISSUER_PUBLIC_KEY;
+    if (env.PD_ISSUER_PQ_PRIVATE_KEY && env.PD_ISSUER_PQ_PUBLIC_KEY) {
+      signingPqPrivateKey = env.PD_ISSUER_PQ_PRIVATE_KEY;
+      signingPqPublicKey = env.PD_ISSUER_PQ_PUBLIC_KEY;
+    }
     reviewedIssuance = { binding, expected, keyConfig };
   } else if (isObject(p) && p.record != null) {
     if (String(env.PD_ALLOW_SELF_PACED_ISSUANCE || '').toLowerCase() !== 'true') return jsonResponse({ ok: false, error: 'Legacy self-paced issuance is disabled.', code: 'legacy_self_paced_disabled' }, 403);
     selfPacedIntake = await protectPublicPayload(request, env, p);
     if (selfPacedIntake instanceof Response) return selfPacedIntake;
     if (!env.PD_SELF_PACED_PRIVATE_KEY || !env.PD_SELF_PACED_PUBLIC_KEY) return jsonResponse({ ok: false, error: 'Self-paced signing requires separate PD_SELF_PACED_PRIVATE_KEY and PD_SELF_PACED_PUBLIC_KEY values.' }, 501);
+    if (Boolean(env.PD_SELF_PACED_PQ_PRIVATE_KEY) !== Boolean(env.PD_SELF_PACED_PQ_PUBLIC_KEY)) {
+      return jsonResponse({ ok: false, error: 'Self-paced PQ signing requires both PD_SELF_PACED_PQ_PRIVATE_KEY and PD_SELF_PACED_PQ_PUBLIC_KEY.' }, 501);
+    }
     const err = validateLegacySelfPacedRecord(p.record);
     if (err) return jsonResponse({ ok: false, error: err.message, code: err.code, path: err.path }, err.status);
     keyId = env.PD_SELF_PACED_KEY_ID || 'alloflow-pd-self-paced-1';
     payload = pdBuildSelfPacedCredentialPayload(p.record, env.PD_SELF_PACED_ISSUER_NAME, env.PD_SELF_PACED_ISSUER_ID, keyId, new Date().toISOString());
     signingPrivateKey = env.PD_SELF_PACED_PRIVATE_KEY;
     signingPublicKey = env.PD_SELF_PACED_PUBLIC_KEY;
+    if (env.PD_SELF_PACED_PQ_PRIVATE_KEY && env.PD_SELF_PACED_PQ_PUBLIC_KEY) {
+      signingPqPrivateKey = env.PD_SELF_PACED_PQ_PRIVATE_KEY;
+      signingPqPublicKey = env.PD_SELF_PACED_PQ_PUBLIC_KEY;
+    }
   } else return adminJsonResponse({ ok: false, error: 'decision (reviewed issuance) is required.', code: 'reviewed_decision_required' }, 400);
 
   const issueResp = reviewedIssuance ? adminJsonResponse : jsonResponse;
-  let signature, keyPairValid;
+  let signature, keyPairValid, pqSignature = null, pqKeyPairValid = true;
   try {
-    signature = await signPdPayload(payload, signingPrivateKey);
-    keyPairValid = await verifyPdPayloadSignature(payload, signature, signingPublicKey);
+    signature = await signPdPayload(payload, signingPrivateKey, PD_SIG_ALG_ED25519);
+    keyPairValid = await verifyPdPayloadSignature(payload, signature, signingPublicKey, PD_SIG_ALG_ED25519);
+    if (signingPqPrivateKey && signingPqPublicKey) {
+      pqSignature = await signPdPayload(payload, signingPqPrivateKey, PD_SIG_ALG_MLDSA65);
+      pqKeyPairValid = await verifyPdPayloadSignature(payload, pqSignature, signingPqPublicKey, PD_SIG_ALG_MLDSA65);
+    }
   }
   catch (_) { return issueResp({ ok: false, error: 'Signing failed.' }, 500); }
-  if (!keyPairValid) return issueResp({ ok: false, error: 'Issuer signing/public key configuration mismatch.' }, 500);
-  const credential = {
-    schema_version: payload.schema_version, payload, signature, alg: 'Ed25519',
+  if (!keyPairValid || !pqKeyPairValid) return issueResp({ ok: false, error: 'Issuer signing/public key configuration mismatch.' }, 500);
+  const credential = pqSignature ? {
+    schema_version: payload.schema_version, payload, signature, alg: PD_SIG_ALG_HYBRID,
+    key_id: keyId, public_key_spki_b64: signingPublicKey,
+    pq_alg: PD_SIG_ALG_MLDSA65, pq_signature: pqSignature, pq_public_key_spki_b64: signingPqPublicKey,
+  } : {
+    schema_version: payload.schema_version, payload, signature, alg: PD_SIG_ALG_ED25519,
     key_id: keyId, public_key_spki_b64: signingPublicKey,
   };
   if (!reviewedIssuance) {
@@ -2131,7 +2191,17 @@ async function handlePdIssue(request, env) {
 }
 function handlePdIssuerKey(env) {
   if (!env.PD_ISSUER_PUBLIC_KEY) return jsonResponse({ ok: false, error: 'No issuer public key configured.' }, 501);
-  return jsonResponse({ ok: true, alg: 'Ed25519', key_id: env.PD_ISSUER_KEY_ID || 'alloflow-pd-1', public_key_spki_b64: env.PD_ISSUER_PUBLIC_KEY });
+  if (env.PD_ISSUER_PQ_PUBLIC_KEY) {
+    return jsonResponse({
+      ok: true,
+      alg: PD_SIG_ALG_HYBRID,
+      key_id: env.PD_ISSUER_KEY_ID || 'alloflow-pd-1',
+      public_key_spki_b64: env.PD_ISSUER_PUBLIC_KEY,
+      pq_alg: PD_SIG_ALG_MLDSA65,
+      pq_public_key_spki_b64: env.PD_ISSUER_PQ_PUBLIC_KEY,
+    });
+  }
+  return jsonResponse({ ok: true, alg: PD_SIG_ALG_ED25519, key_id: env.PD_ISSUER_KEY_ID || 'alloflow-pd-1', public_key_spki_b64: env.PD_ISSUER_PUBLIC_KEY });
 }
 
 async function handlePdVerify(request, env) {
@@ -2161,31 +2231,40 @@ async function handlePdVerify(request, env) {
     catch (_) { validation = { ok: false }; }
     if (!validation.ok) return invalid(profile, 'credential_contract_invalid');
     let valid = false;
-    try { valid = await verifyPdPayloadSignature(cred.payload, cred.signature, validation.publicKey); }
+    try { valid = await verifyPdCredentialSignatures(cred, validation.publicKey, validation.pqPublicKey); }
     catch (_) { return invalid(profile, 'signature_verification_error'); }
     if (!valid) return invalid(profile, 'invalid_signature');
     return jsonResponse({
       ok: true, valid: true, credential_profile: profile,
       assurance: { reviewed: true, institutional: true },
       accessibility_current: validation.accessibilityCurrent,
+      ...(validation.pqPublicKey ? { post_quantum_verified: true, pq_alg: PD_SIG_ALG_MLDSA65 } : {}),
     });
   }
 
   if (profile !== 'self-paced-non-institutional') return invalid(profile, 'unsupported_credential_profile', 400, 'Unsupported credential profile.');
   const trustedPublicKey = env.PD_SELF_PACED_PUBLIC_KEY;
+  const trustedPqPublicKey = env.PD_SELF_PACED_PQ_PUBLIC_KEY || null;
   const expectedKeyId = env.PD_SELF_PACED_KEY_ID || 'alloflow-pd-self-paced-1';
   if (!trustedPublicKey) return invalid(profile, 'trusted_key_not_configured', 501, 'No trusted public key is configured for this credential profile.');
   const signedKeyId = isObject(cred.payload.issuer) ? cred.payload.issuer.keyId : null;
-  if (cred.alg !== 'Ed25519' || cred.schema_version !== cred.payload.schema_version
+  const expectedAlg = trustedPqPublicKey ? PD_SIG_ALG_HYBRID : PD_SIG_ALG_ED25519;
+  if (cred.alg !== expectedAlg || cred.schema_version !== cred.payload.schema_version
     || cred.key_id !== expectedKeyId || signedKeyId !== expectedKeyId || cred.key_id !== signedKeyId
     || cred.public_key_spki_b64 !== trustedPublicKey) return invalid(profile, 'credential_contract_invalid');
+  if (trustedPqPublicKey && (cred.pq_alg !== PD_SIG_ALG_MLDSA65 || !isNonBlank(cred.pq_signature, PD_PQ_SIG_MAX_CHARS) || cred.pq_public_key_spki_b64 !== trustedPqPublicKey)) {
+    return invalid(profile, 'credential_contract_invalid');
+  }
   let valid = false;
   try {
-    valid = await verifyPdPayloadSignature(cred.payload, cred.signature, trustedPublicKey);
+    valid = await verifyPdCredentialSignatures(cred, trustedPublicKey, trustedPqPublicKey);
   } catch (_) {
     return invalid(profile, 'signature_verification_error');
   }
-  return jsonResponse({ ok: true, valid, credential_profile: profile, assurance: noAssurance });
+  return jsonResponse({
+    ok: true, valid, credential_profile: profile, assurance: noAssurance,
+    ...(trustedPqPublicKey && valid ? { post_quantum_verified: true, pq_alg: PD_SIG_ALG_MLDSA65 } : {}),
+  });
 }
 
 // ─── Web search proxy (2026-07-27) ───────────────────────────────────────────

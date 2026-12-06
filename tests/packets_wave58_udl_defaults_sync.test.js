@@ -189,9 +189,9 @@ describe('Wave 58: Shared Classroom UDL Defaults Sync (No Per-Maker Saved State)
   });
 
   it('Math Practice seeds Print Font, Page Size, Form (A/B/C), and #bilingual-langs from shared UDL defaults', () => {
-    // Atkinson maps to the Lexend / Atkinson (Easy-read) select option when no dedicated atkinson option exists
+    // Wave 151 added a native Atkinson Hyperlegible option to Math Practice
     const mp = mountPage('packets-math-practice.html', { [UDL_KEY]: SAMPLE_UDL });
-    expect(mp.$('f-ws-font').value).toBe('lexend');
+    expect(mp.$('f-ws-font').value).toBe('atkinson');
     expect(mp.$('f-ws-page-size').value).toBe('a4');
     expect(mp.$('f-ws-form').value).toBe('B');
     expect(checkedBilingualCodes(mp.d)).toEqual(['es']);
@@ -351,14 +351,15 @@ describe('Wave 58: Per-Maker Saved State Wins Over Shared Defaults', () => {
     expect(mp.$('f-ws-page-size').value).toBe('letter');
     expect(mp.$('f-ws-form').value).toBe('A');
 
+    // Wave 149: packets-check/1 does not save print font/page size, so returning Check teachers still inherit shared UDL print defaults
     const chk = mountPage('packets-check.html', {
       [UDL_KEY]: SAMPLE_UDL,
       'alloflow-packets-check/1': { v: 1, check: 'math_computation' },
     });
-    expect(chk.$('f-math-print-font').value).toBe('arial');
-    expect(chk.$('f-docx-page-size').value).toBe('letter');
-    expect(chk.$('f-lit-font').value).toBe('arial');
-    expect(chk.$('f-lit-page-size').value).toBe('letter');
+    expect(chk.$('f-math-print-font').value).toBe('atkinson');
+    expect(chk.$('f-docx-page-size').value).toBe('a4');
+    expect(chk.$('f-lit-font').value).toBe('atkinson');
+    expect(chk.$('f-lit-page-size').value).toBe('a4');
   });
 });
 

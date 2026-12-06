@@ -7,3 +7,72 @@
 @media(max-width:360px){.sample-studio-cards{grid-template-columns:1fr}.sample-studio-card{padding:.65rem .8rem}.sample-studio .sample-studio-cut{max-width:175px}.sample-studio p.sample-studio-empty{min-height:0}.sample-studio-steps{gap:.4rem}.sample-studio .sample-studio-steps button{font-size:.76rem;padding:.55rem .4rem}}
 @media(prefers-reduced-motion:reduce){.sample-studio *{animation:none!important;transition:none!important}}
 @media(forced-colors:active){.sample-studio{--sample-ink:CanvasText;--sample-muted:CanvasText}.sample-studio-stage{border:2px solid CanvasText}.sample-studio-art,.sample-studio-stage #sampleStudioFork,.sample-studio .sample-studio-cut{forced-color-adjust:none}.sample-studio-instruction,.sample-studio-card{background:Canvas;color:CanvasText;border:1px solid CanvasText}.sample-studio .sample-studio-steps button,.sample-studio #sampleStudioRelease:not(:disabled),.sample-studio #sampleStudioCancel{background:ButtonFace;color:ButtonText;border:2px solid ButtonText;box-shadow:none}.sample-studio .sample-studio-steps button:disabled{color:GrayText;border-color:GrayText}.sample-studio .sample-studio-steps button:focus-visible,.sample-studio-stage svg:focus-visible{outline-color:Highlight}.sample-studio p,.sample-studio h4,.sample-studio h5,.sample-studio-eyebrow{color:CanvasText}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio {
+  --sample-forest: var(--green);
+  --sample-ink: var(--ink);
+  --sample-muted: var(--muted);
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio-stage {
+  border-color: var(--line);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sample-studio-card, .sample-studio .sample-studio-steps button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sample-studio-instruction, .sample-studio .sample-studio-steps button:not(:disabled):hover) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio-instruction {
+  border-left-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio[data-sample-phase="retry"] .sample-studio-instruction {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio #sampleStudioRelease:not(:disabled) {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio #sampleStudioCancel {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio .sample-studio-steps button:disabled {
+  background: var(--ks-tint);
+  color: var(--muted);
+  border-color: var(--line);
+  opacity: 1;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sample-studio-eyebrow, .sample-studio p.sample-studio-metrics, .sample-studio p.sample-studio-empty, .sample-studio p.sample-studio-learning) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio-card h5 {
+  color: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio-comparison {
+  border-top-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio p.sample-studio-stale {
+  color: var(--ks-warn-ink);
+  border-top-color: var(--ks-warn-border);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.sample-studio-stage, .sample-studio-instruction, .sample-studio-card, .sample-studio .sample-studio-steps button) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .sample-studio .sample-studio-steps button:disabled {
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  .sample-studio-stage, .sample-studio-instruction, .sample-studio-card, .sample-studio .sample-studio-steps button { border-width: 2px; }
+}

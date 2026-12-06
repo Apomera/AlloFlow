@@ -207,14 +207,75 @@ function spedCsv(cases, today) {
   return lines.join('\r\n');
 }
 
+function spedEscHtml(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function spedHtml(cases, today) {
+  const esc = spedEscHtml;
+  const rollup = spedRollup(cases, today);
+  const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+  const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+  const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+  const rowsHtml = rollup.cases.map((c) => {
+    const type = SPED_TYPES.find((t) => t.id === c.type);
+    const meta = SPED_BAND_META[c.band] || { label: c.band };
+    return '<tr><td><strong>' + esc(c.code) + '</strong></td><td>' + esc(type ? type.label : c.type) + '</td><td>' + esc(c.provider || '—') + '</td><td>' + esc(c.keyDate || '—') + '</td><td>' + esc(c.dueDate || '—') + '</td><td>' + (c.daysUntil == null ? '—' : esc(String(c.daysUntil))) + '</td><td>' + esc(meta.label) + '</td><td>' + esc(c.completedAt || '') + '</td></tr>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>SpEd Timelines — ' + esc(today) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:960px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 8px}.summary{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.pill{border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:12px;background:#f8fafc}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}th{background:#f1f5f9;font-weight:700}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}tr{break-inside:avoid}}</style></head><body><main><h1>Special Education Compliance Timelines</h1><p style="font-size:12px;color:#475569">Exported ' + esc(today) + ' · ' + rollup.cases.length + ' timeline(s)</p><div class="summary"><span class="pill"><strong>Overdue:</strong> ' + (rollup.counts.overdue || 0) + '</span><span class="pill"><strong>Urgent (≤14d):</strong> ' + (rollup.counts.urgent || 0) + '</span><span class="pill"><strong>Due in 30d:</strong> ' + (rollup.counts.soon || 0) + '</span><span class="pill"><strong>On track:</strong> ' + (rollup.counts.ok || 0) + '</span><span class="pill"><strong>No due date:</strong> ' + (rollup.counts.undated || 0) + '</span><span class="pill"><strong>Completed:</strong> ' + (rollup.counts.done || 0) + '</span></div><table><thead><tr><th>Student Code</th><th>Timeline Type</th><th>Provider</th><th>Key Date</th><th>Due Date</th><th>Days</th><th>Status</th><th>Completed</th></tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="8">No timelines recorded.</td></tr>') + '</tbody></table></main><footer>Working prefills (IDEA 60-calendar-day fallback for evaluations; anniversary dates for annual/triennial) — state rules and school calendars govern; verify against your state timeline. Generated locally in AlloFlow.</footer></body></html>';
+}
+
+function spedIcs(cases, today) {
+  const icsEsc = (v) => String(v == null ? '' : v)
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '')
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n')
+    .replace(/\r/g, '');
+  const stamp = String(today || '').replace(/-/g, '') + 'T000000Z';
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AlloFlow//SpEd Timelines//EN', 'CALSCALE:GREGORIAN'];
+  spedRollup(cases, today).cases.forEach((c, idx) => {
+    if (c.completedAt) return;
+    const parsedDue = spedParseDate(c.dueDate);
+    if (!parsedDue) return;
+    const type = SPED_TYPES.find((t) => t.id === c.type);
+    const startFmt = spedFmt(parsedDue);
+    const endFmt = spedFmt(new Date(parsedDue.getTime() + 86400000));
+    if (!startFmt || !endFmt) return;
+    const dtStart = startFmt.replace(/-/g, '');
+    const dtEnd = endFmt.replace(/-/g, '');
+    lines.push(
+      'BEGIN:VEVENT',
+      'UID:' + icsEsc((c.id || ('case-' + idx)) + '@alloflow.local'),
+      'DTSTAMP:' + (/^\d{8}T000000Z$/.test(stamp) ? stamp : '20260101T000000Z'),
+      'DTSTART;VALUE=DATE:' + dtStart,
+      'DTEND;VALUE=DATE:' + dtEnd,
+      'SUMMARY:' + icsEsc((c.code || 'Student') + ' — ' + (type ? type.label : c.type) + ' Due'),
+      'DESCRIPTION:' + icsEsc('Provider: ' + (c.provider || 'Unassigned') + ' | Key date: ' + (c.keyDate || '') + ' | Working prefill — verify against state timeline.'),
+      'END:VEVENT'
+    );
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n') + '\r\n';
+}
+
 function spedDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {
+    const raw = String(filename || 'sped-timelines-export.txt').trim();
+    const dot = raw.lastIndexOf('.');
+    const ext = (dot > 0 && dot >= raw.length - 8) ? raw.slice(dot).replace(/[^a-zA-Z0-9.]/g, '') : '';
+    const stem = (ext ? raw.slice(0, dot) : raw).replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 84) || 'sped-timelines-export';
     const url = URL.createObjectURL(new Blob([content], { type: mime }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
+    a.download = stem + ext;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    }, 1500);
     addToast(okMsg, 'info');
   } catch (e) {
     addToast(failMsg + String(e && e.message), 'error');
@@ -236,16 +297,41 @@ function _ensureSpedTimelinesA11yCss() {
   if (document.getElementById('allo-sped-timelines-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-sped-timelines-a11y-css';
+  const SC = '[data-sped-timelines="true"]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(', ');
   style.textContent =
     '[data-sped-timelines="true"] button,[data-sped-timelines="true"] a,[data-sped-timelines="true"] summary,[data-sped-timelines="true"] [role="tab"],[data-sped-timelines="true"] [role="button"],[data-sped-timelines="true"] input,[data-sped-timelines="true"] select,[data-sped-timelines="true"] textarea,[data-sped-timelines="true"] label{touch-action:manipulation}' +
-    '[data-sped-timelines="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '[data-sped-timelines="true"] :focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' +
     '.theme-contrast [data-sped-timelines="true"] :focus-visible{outline:2px solid #ffff00 !important;outline-offset:2px !important}' +
     '[data-sped-timelines="true"][data-reading-theme]:not([data-reading-theme="default"]){background:var(--allo-rt-bg, #f8fafc) !important;color:var(--allo-rt-fg, #0f172a) !important;font-family:var(--allo-font-family, inherit);line-height:var(--allo-line-height, inherit);letter-spacing:var(--allo-letter-spacing, inherit)}' +
     '[data-sped-timelines="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-sped-timelines="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white{background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
-    '@media (forced-colors: active){[data-sped-timelines="true"][role="dialog"]{border:2px solid CanvasText !important}[data-sped-timelines="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
-    '@media (prefers-reduced-motion: reduce){[data-sped-timelines="true"],[data-sped-timelines="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    '@media (forced-colors: active){[data-sped-timelines="true"][role="dialog"]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important}[data-sped-timelines="true"] :where(button,input,select,textarea){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important}[data-sped-timelines="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-sped-timelines="true"],[data-sped-timelines="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '@media screen{' +
+    `${RT} ${SC},${RT} ${SC} :where(div,section,article,aside,header,footer,table,thead,tbody,tr,th,td,details,li):is([class*="bg-"],[style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-rose-7"]){background:var(--allo-rt-surface,#faf5eb) !important;background-color:var(--allo-rt-surface,#faf5eb) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` +
+    `${RT} ${SC} :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,summary,div):not(.text-white){color:var(--allo-rt-fg,#1f2937) !important}` +
+    `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` +
+    `${RT} ${SC} button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-slate-9"]):not([class*="bg-rose-7"]){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` +
+    `${RT} ${SC} button:is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-slate-9"]){background:#3730a3 !important;color:#ffffff !important;border-color:#312e81 !important}` +
+    `${on(DARK, '')}{background:#0f172a !important;background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important;color-scheme:dark}` +
+    `${on(DARK, ' :where(div,section,article,aside,header,footer,table,thead,tbody,tr,th,td,details,li):is([class*="bg-"],[style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-rose-7"])')}{background:#1e293b !important;background-color:#1e293b !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important}` +
+    `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,summary,div):not(.text-white)')}{color:#f1f5f9 !important}` +
+    `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background:#020617 !important;color:#f8fafc !important;border-color:#64748b !important}` +
+    `${on(DARK, ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-rose-7"])')}{background:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}` +
+    `${on(DARK, ' button:is([class*="bg-indigo-6"],[class*="bg-indigo-7"])')}{background:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}` +
+    `${on(HC, '')},${on(HC, ' :where(div,section,article,aside,header,footer,table,thead,tbody,tr,th,td,details,li):is([class*="bg-"],[style*="background"])')}{background:#000000 !important;background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border-color:#ffff00 !important;color-scheme:dark}` +
+    `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,small,th,td,summary,div)')}{color:#ffffff !important}` +
+    `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important}` +
+    `${on(HC, ' button')}{background:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important}` +
+    `${on(HC, ' button *')}{color:#ffff00 !important}` +
+    `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important}` +
+    '}';
   document.head.appendChild(style);
 }
+_ensureSpedTimelinesA11yCss();
 
 function SpedTimelinesPanel(props) {
   React.useEffect(() => { _ensureSpedTimelinesA11yCss(); }, []);
@@ -464,6 +550,10 @@ function SpedTimelinesPanel(props) {
   };
 
   const setDone = (id, done) => {
+    if (spedVaultBackend().mode === 'locked') {
+      addToast(tt('spedtl.vault_locked', 'Unlock the Sensitive Workspace vault before updating timelines.'), 'warning');
+      return;
+    }
     casesDirtyRef.current = true;
     const nowDay = spedToday();
     setCases((list) => list.map((c) => c.id === id ? { ...c, completedAt: done ? nowDay : null } : c));
@@ -653,6 +743,7 @@ function SpedTimelinesPanel(props) {
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
         u.onend = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
         u.onerror = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
         window.speechSynthesis.speak(u);
@@ -886,6 +977,10 @@ function SpedTimelinesPanel(props) {
                       <label htmlFor="spedtl-evaldays" className="block text-xs font-bold text-slate-600 mb-1">{tt('spedtl.evaldays_label', 'Eval days')}</label>
                       <input id="spedtl-evaldays" type="text" inputMode="numeric" maxLength={4} value={config.evalDays}
                         onChange={(e) => {
+                          if (spedVaultBackend().mode === 'locked') {
+                            addToast(tt('spedtl.vault_locked', 'Unlock the Sensitive Workspace vault before updating evaluation-day settings.'), 'warning');
+                            return;
+                          }
                           const rawDigits = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
                           const nextDays = rawDigits === '' ? '' : String(Math.min(3650, Number(rawDigits)));
                           configDirtyRef.current = true;
@@ -966,6 +1061,10 @@ function SpedTimelinesPanel(props) {
                     </span>
                     <button type="button"
                       onClick={() => {
+                        if (spedVaultBackend().mode === 'locked') {
+                          addToast(tt('spedtl.vault_locked', 'Unlock the Sensitive Workspace vault before deleting timelines.'), 'warning');
+                          return;
+                        }
                         if (armDelete === c.id) { casesDirtyRef.current = true; setCases((list) => list.filter((x) => x.id !== c.id)); setArmDelete(null); addToast(tt('spedtl.deleted', 'Timeline deleted.'), 'info'); }
                         else { setArmDelete(c.id); spedAnnounce(tt('spedtl.delete_arm_announce', 'Activate delete again to permanently remove this timeline.')); }
                       }}
@@ -977,8 +1076,12 @@ function SpedTimelinesPanel(props) {
               </ul>
 
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => { const nowDay = spedToday(); spedDownload('sped-timelines-' + nowDay + '.csv', 'text/csv;charset=utf-8', '\uFEFF' + spedCsv(cases, nowDay), addToast, tt('spedtl.export_toast', 'Export started — check your downloads.'), tt('spedtl.export_failed', 'Export failed: ')); }}
+                <button type="button" onClick={() => { const nowDay = spedToday(); spedDownload('CONFIDENTIAL-sped-timelines-' + nowDay + '.csv', 'text/csv;charset=utf-8', '\uFEFF' + spedCsv(cases, nowDay), addToast, tt('spedtl.export_toast', 'Export started — check your downloads.'), tt('spedtl.export_failed', 'Export failed: ')); }}
                   className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">⬇️</span> {tt('spedtl.export_csv', 'Export CSV')}</button>
+                <button type="button" data-sped-export-html="true" onClick={() => { const nowDay = spedToday(); spedDownload('CONFIDENTIAL-sped-timelines-' + nowDay + '.html', 'text/html;charset=utf-8', spedHtml(cases, nowDay), addToast, tt('spedtl.export_toast', 'Export started — check your downloads.'), tt('spedtl.export_failed', 'Export failed: ')); }}
+                  className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">🖨️</span> {tt('spedtl.export_html', 'Printable HTML')}</button>
+                <button type="button" data-sped-export-ics="true" onClick={() => { const nowDay = spedToday(); const ics = spedIcs(cases, nowDay); if (ics.indexOf('BEGIN:VEVENT') === -1) { addToast(tt('spedtl.export_ics_empty', 'No open timelines with due dates to export to calendar.'), 'info'); return; } spedDownload('CONFIDENTIAL-sped-timelines-' + nowDay + '.ics', 'text/calendar;charset=utf-8', ics, addToast, tt('spedtl.export_toast', 'Export started — check your downloads.'), tt('spedtl.export_failed', 'Export failed: ')); }}
+                  className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">📅</span> {tt('spedtl.export_ics', 'Calendar (.ics)')}</button>
                 <button type="button" onClick={exportJson} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">⬇️</span> {tt('spedtl.export_json', 'Export data (JSON)')}</button>
                 <button type="button" onClick={() => { if (importInputRef.current) importInputRef.current.click(); }} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">⬆️</span> {tt('spedtl.import', 'Import export file')}</button>
                 <input ref={importInputRef} type="file" tabIndex={-1} accept="application/json,.json" className="sr-only" aria-label={tt('spedtl.import_aria', 'Choose a SpEd Timelines export file')}

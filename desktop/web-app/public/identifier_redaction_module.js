@@ -27,6 +27,44 @@
 
   var VERSION = 'identifier-redaction/v2';
 
+  function _ensureIdentifierRedactionA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-identifier-redaction-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-identifier-redaction-a11y-css';
+    var SC = '[data-identifier-redaction-dialog="true"]';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + suf; }).join(', '); };
+    st.textContent = [
+      SC + ' :where(button, input, textarea, label) { touch-action: manipulation; }',
+      SC + ' :where(button, input, textarea, [tabindex]):focus-visible { outline: 3px solid #0284c7 !important; outline-offset: 2px !important; }',
+      '@media (prefers-reduced-motion: reduce) { ' + SC + ', ' + SC + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media (forced-colors: active) { ' + SC + ', ' + SC + ' :where([role="status"], [role="note"]) { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SC + ' :where(button, input, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media screen {',
+      RT + ' ' + SC + ', ' + RT + ' ' + SC + ' :where([role="status"], [role="note"]) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      RT + ' ' + SC + ' :where(h1, h2, h3, p, label, span, div):not(button):not(button *) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      RT + ' ' + SC + ' :where(input:not([type="checkbox"]):not([type="radio"]), textarea) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #64748b) !important; }',
+      RT + ' ' + SC + ' button:not([style*="#075985"]) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #64748b) !important; }',
+      RT + ' ' + SC + ' button[style*="#075985"] { background: #075985 !important; color: #ffffff !important; border-color: #0c4a6e !important; }',
+      on(DARK, '') + ' { background: #0f172a !important; background-color: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #475569 !important; color-scheme: dark; }',
+      on(DARK, ' :where([role="status"], [role="note"])') + ' { background: #1e293b !important; color: #fde68a !important; border-color: #f59e0b !important; }',
+      on(DARK, ' :where(h1, h2, h3, p, label, span, div):not([role="status"]):not([role="note"]):not(button):not(button *)') + ' { color: #f1f5f9 !important; }',
+      on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]), textarea)') + ' { background: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button:not([style*="#075985"])') + ' { background: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button[style*="#075985"]') + ' { background: #0369a1 !important; color: #ffffff !important; border-color: #38bdf8 !important; }',
+      on(HC, '') + ', ' + on(HC, ' :where([role="status"], [role="note"])') + ' { background: #000000 !important; background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }',
+      on(HC, ' :where(h1, h2, h3, p, label, span, div)') + ' { color: #ffffff !important; }',
+      on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]), textarea)') + ' { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button') + ' { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  _ensureIdentifierRedactionA11yCss();
+
   // Redact student-identifying text before it leaves the browser for an AI
   // provider. 18 call sites route prompt text through this.
   //
@@ -470,7 +508,7 @@
               if (shouldCancel) cancel();
           }
       },
-          h('section', { ref: dialogRef, tabIndex: -1, role: 'dialog', 'aria-modal': 'true', 'aria-label': __alloT("identifier_redaction.a11y_review_what_ai_receives", 'Review what AI receives'), onKeyDown: keyDown, style: { width: '100%', maxWidth: 820, maxHeight: '92vh', overflowY: 'auto', background: '#fff', color: '#0f172a', borderRadius: 12, padding: 20, boxSizing: 'border-box', textAlign: 'left' } },
+          h('section', { ref: dialogRef, 'data-identifier-redaction-dialog': 'true', tabIndex: -1, role: 'dialog', 'aria-modal': 'true', 'aria-label': __alloT("identifier_redaction.a11y_review_what_ai_receives", 'Review what AI receives'), onKeyDown: keyDown, style: { width: '100%', maxWidth: 820, maxHeight: '92vh', overflowY: 'auto', background: '#fff', color: '#0f172a', borderRadius: 12, padding: 20, boxSizing: 'border-box', textAlign: 'left' } },
               h('h2', { style: { fontSize: 22, margin: '0 0 12px' } }, __alloT("identifier_redaction.a11y_review_what_ai_receives", 'Review what AI receives')),
               review.label && h('p', null, review.label),
               h('p', null, 'This is the outgoing copy. Your original notes stay unchanged. Common identifiers were removed automatically, but other names, school details, and identifying context may remain. Only send information your organization permits to the configured AI provider.'),

@@ -137,7 +137,10 @@ function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, socia
       const isWriting = !!(portfolio && portfolio.hasRubricData);
       const docTitle = isWriting ? 'Adventure Writing Portfolio' : 'Adventure Decision Portfolio';
       const body = rubricApi.renderAdventurePortfolioHtml(state, { isTeacher: false });
-      const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + docTitle + '</title><style>body{max-width:860px;margin:24px auto;padding:0 16px;background:#f8fafc}</style></head><body>' + body + '</body></html>';
+      const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+      const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+      const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+      const html = '<!doctype html><html lang="' + safeLang + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + docTitle + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{max-width:860px;margin:24px auto;padding:0 16px;background:#ffffff;color:#1e293b}@media print{body{margin:0;padding:0;background:#ffffff}}</style></head><body><main>' + body + '</main></body></html>';
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -372,6 +375,7 @@ function AdventureConsequenceCard({ consequence, t, immersive = false, theme = '
         <span className={`text-xs uppercase tracking-wider font-bold text-[var(--av-accent)]`}>{label('title', 'Decision debrief')}</span>
         <span data-adventure-debrief-rating={rating[0]} className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold bg-[var(--av-wash)] text-[var(--av-ink)] border border-[var(--av-line)]`}><span aria-hidden="true">{rating[2]}</span><span>{label(rating[0], rating[1])}</span></span>
         {rubEval && Number.isFinite(Number(rubEval.weightedScore)) && <span data-adventure-debrief-rubric className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-accent)] border border-[var(--av-accent)] tabular-nums">{Number(rubEval.weightedScore).toFixed(2)}/4 · {rubEval.bandLabel || ''}</span>}
+        {!rubEval && consequence.needsTeacherReview === true && <span data-adventure-needs-teacher-review className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-ink)] border border-[var(--av-accent)]">Needs teacher review · 0 XP</span>}
         {!rubEval && choiceEval && choiceEval.tierLabel && <span data-adventure-debrief-choice-tier={choiceEval.tier || ''} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[var(--av-wash)] text-[var(--av-accent)] border border-[var(--av-accent)]">{choiceEval.tierLabel}{choiceEval.readingAnchor ? ' · ' + choiceEval.readingAnchor : ''}</span>}
       </div>
       {typeof consequence.explanation === 'string' && consequence.explanation && <p className="text-sm leading-relaxed whitespace-pre-wrap">{bt(consequence.explanation.slice(0, 1800))}</p>}
@@ -393,6 +397,7 @@ function AdventureConsequenceCard({ consequence, t, immersive = false, theme = '
             return <li key={idx} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] px-2.5 py-1.5"><strong>{evLabel}{ec.paragraphRef ? ' (' + ec.paragraphRef + ')' : ''}:</strong> {ec.studentClaim}{ec.note ? ' — ' + ec.note : ''}</li>;
           })}
         </ul>}
+        {rubEval.sceneEchoWarning && <p data-adventure-scene-echo-notice className="text-xs rounded-lg border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"><strong>Reading evidence needed:</strong> Repeating or paraphrasing the story scene does not count as textual evidence. Cite a specific fact from the reading and explain why it supports your claim.</p>}
         {rubEval.verbatimCopyWarning && <p className="text-xs rounded-lg border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"><strong>Originality reminder:</strong> Put short source quotes in quotation marks and explain the evidence in your own words to reach Proficient/Exemplary.</p>}
         {rubEval.draftComparison && <p className="text-xs rounded-lg border-l-2 border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1.5"><strong>Revision growth:</strong> {rubEval.draftComparison}</p>}
       </div>}
@@ -1869,6 +1874,9 @@ function AdventureView(props) {
           </div>
           <p className="m-0 text-xs leading-relaxed text-[var(--av-ink)]"><strong>Strength:</strong> {pendingReview.evaluation.strength}</p>
           <p className="m-0 text-xs leading-relaxed text-[var(--av-ink)]"><strong>How to strengthen:</strong> {pendingReview.evaluation.revisionDirective}</p>
+          {(pendingReview.evaluation.band === 'developing' || pendingReview.evaluation.band === 'not_yet') && (
+            <p className="m-0 text-xs font-semibold text-[var(--av-accent)]">Revise to reach Proficient (+50 XP) or Exemplary (+100 XP).</p>
+          )}
           {pendingReview.evaluation.draftComparison && <p className="m-0 text-xs leading-relaxed text-[var(--av-muted)]"><strong>Compared to previous draft:</strong> {pendingReview.evaluation.draftComparison}</p>}
           {Array.isArray(pendingReview.evaluation.criteria) && (
             <div className="flex flex-wrap gap-1.5">

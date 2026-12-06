@@ -51,6 +51,49 @@
   // ═══════════════════════════════════════════════════════════════
 
 let _alloW2DTFn = null;
+function _ensureConceptPictionaryA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function") return;
+  if (document.getElementById("allo-concept-pictionary-a11y-css")) return;
+  try {
+    const st = document.createElement("style");
+    st.id = "allo-concept-pictionary-a11y-css";
+    const SC = "[data-pictionary-surface]";
+    const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    const DARK = ["html.dark body", "html.theme-dark body", 'html[data-reading-theme="dark"] body', "html body.dark", "html body.theme-dark", 'html body[data-reading-theme="dark"]', "html body .dark", "html body .theme-dark", 'html body [data-reading-theme="dark"]'];
+    const HC = ["html.theme-contrast body", 'html[data-reading-theme="highContrast"] body', "html body.theme-contrast", 'html body[data-reading-theme="highContrast"]', "html body .theme-contrast", 'html body [data-reading-theme="highContrast"]'];
+    const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(", ");
+    st.textContent = [
+      `${SC} :where(button:not([data-pictionary-backdrop]), a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }`,
+      `${SC} :where(button:not([data-pictionary-backdrop]), a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }`,
+      `@media (prefers-reduced-motion: reduce) { ${SC}, ${SC} * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }`,
+      `@media (forced-colors: active) { ${SC} > div:not([data-pictionary-backdrop]) { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ${SC} button:not([data-pictionary-backdrop]), ${SC} input, ${SC} select, ${SC} textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ${SC} [data-pictionary-timer-bar], ${SC} [data-pictionary-progress-fill] { background: Highlight !important; forced-color-adjust: none; } ${SC} :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }`,
+      `@media screen {`,
+      `${RT} ${SC} > div:not([data-pictionary-backdrop]) { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
+      `${RT} ${SC} :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]):not([data-pictionary-timer-bar]):not([data-pictionary-progress-fill]):not([data-pictionary-backdrop]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
+      `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, li, strong, summary):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }`,
+      `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`,
+      `${RT} ${SC} canvas { background-color: #ffffff !important; }`,
+      `${on(DARK, " > div:not([data-pictionary-backdrop])")} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; color-scheme: dark; }`,
+      `${on(DARK, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]):not([data-pictionary-timer-bar]):not([data-pictionary-progress-fill]):not([data-pictionary-backdrop])')} { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }`,
+      `${on(DARK, " :where(h1, h2, h3, h4, p, span, label, li, strong, summary):not(.text-white)")} { color: #f1f5f9 !important; }`,
+      `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea)')} { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+      `${on(DARK, ' button:not([data-pictionary-backdrop]):not([aria-label*="Color"]):not([style*="background-color"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-rose-6"]):not([class*="bg-red-6"]):not([class*="bg-amber-6"])')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+      `${on(DARK, " canvas")} { background-color: #ffffff !important; border: 2px solid #64748b !important; }`,
+      `${on(HC, " > div:not([data-pictionary-backdrop])")} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }`,
+      `${on(HC, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]):not([data-pictionary-timer-bar]):not([data-pictionary-progress-fill]):not([data-pictionary-backdrop])')} { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; }`,
+      `${on(HC, " :where(h1, h2, h3, h4, p, span, label, li, strong, summary)")} { color: #ffffff !important; }`,
+      `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea)')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`,
+      `${on(HC, ' button:not([data-pictionary-backdrop]):not([aria-label*="Color"])')} { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
+      `${on(HC, ' button:not([data-pictionary-backdrop]):not([aria-label*="Color"]) *')} { color: #ffff00 !important; }`,
+      `${on(HC, " canvas")} { background-color: #ffffff !important; border: 3px solid #ffff00 !important; }`,
+      `${on(HC, " :focus-visible")} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
+      `}`
+    ].join("\n");
+    document.head.appendChild(st);
+  } catch (_) {
+  }
+}
+_ensureConceptPictionaryA11yCss();
 function _alloW2DT(key, english, params) {
   const fn = typeof _alloW2DTFn === "function" ? _alloW2DTFn : typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null;
   let value = "";
@@ -2207,6 +2250,7 @@ const DrawerToolbox = React.memo((props) => {
 });
 const SketchResponseGallery = React.memo((props) => {
   if (typeof props?.t === "function") _alloW2DTFn = props.t;
+  const projectorMode = Boolean(props.projectorMode);
   const participants = Array.isArray(props.participants) ? props.participants : [];
   const strokesByUid = props.strokesByUid && typeof props.strokesByUid === "object" ? props.strokesByUid : {};
   const statuses = props.statuses && typeof props.statuses === "object" ? props.statuses : {};
@@ -2337,7 +2381,8 @@ const SketchResponseGallery = React.memo((props) => {
     },
     /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("pictionary.ui.choose_a_lesson_resource", "Choose a lesson resource\u2026")),
     resources.map((resource) => /* @__PURE__ */ React.createElement("option", { key: resource.id, value: resource.id }, resource.title || resource.label || resource.type || _alloW2DT("pictionary.ui.resource", "Resource")))
-  )) : null, participants.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "p-3 text-sm text-slate-600 bg-white border border-slate-200 rounded-lg" }, _alloW2DT("pictionary.ui.choose_participants_to_begin_collecting_priv", "Choose participants to begin collecting private sketches.")) : visibleParticipants.length === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "p-4 text-center text-xs text-slate-700 bg-white border border-dashed border-slate-300 rounded-lg" }, /* @__PURE__ */ React.createElement("p", { className: "m-0 font-bold" }, _alloW2DT("pictionary.ui.no_sketches_match_this_filter", "No sketches match this filter.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setGalleryFilter("all"), className: `mt-2 rounded-lg bg-indigo-700 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-800 ${galBtnFocus}` }, _alloW2DT("pictionary.ui.show_all", "Show all ("), participants.length, ")")) : /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3", role: "list", "aria-label": _alloW2DT("pictionary.ui.private_sketch_response_gallery", "Private sketch response gallery") }, visibleParticipants.map((participant) => {
+  )) : null, participants.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "p-3 text-sm text-slate-600 bg-white border border-slate-200 rounded-lg" }, _alloW2DT("pictionary.ui.choose_participants_to_begin_collecting_priv", "Choose participants to begin collecting private sketches.")) : visibleParticipants.length === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "p-4 text-center text-xs text-slate-700 bg-white border border-dashed border-slate-300 rounded-lg" }, /* @__PURE__ */ React.createElement("p", { className: "m-0 font-bold" }, _alloW2DT("pictionary.ui.no_sketches_match_this_filter", "No sketches match this filter.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setGalleryFilter("all"), className: `mt-2 rounded-lg bg-indigo-700 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-800 ${galBtnFocus}` }, _alloW2DT("pictionary.ui.show_all", "Show all ("), participants.length, ")")) : /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3", role: "list", "aria-label": _alloW2DT("pictionary.ui.private_sketch_response_gallery", "Private sketch response gallery") }, visibleParticipants.map((participant, pIdx) => {
+    const displayParticipantName = projectorMode ? `${_alloW2DT("pictionary.ui.student", "Student")} ${pIdx + 1}` : participant.name;
     const strokes = Array.isArray(_cpOwnGet(strokesByUid, participant.uid)) ? _cpOwnGet(strokesByUid, participant.uid) : [];
     const status = _cpOwnGet(statuses, participant.uid) === "submitted" ? "submitted" : "drawing";
     const modVal = _cpOwnGet(moderation, participant.uid);
@@ -2355,20 +2400,20 @@ const SketchResponseGallery = React.memo((props) => {
     const revealable = strokes.length > 0 && status === "submitted" && review === "approved";
     const candidate = candidateByOwnerUid[participant.uid] || null;
     const result = candidate ? resultByCandidateId[candidate.candidateId] : null;
-    return /* @__PURE__ */ React.createElement("div", { key: participant.uid, role: "listitem", className: "p-2 bg-white border border-slate-200 rounded-lg" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-2" }, /* @__PURE__ */ React.createElement("strong", { className: "text-xs text-slate-800" }, participant.name), /* @__PURE__ */ React.createElement("span", { className: "ml-auto text-xs font-bold text-slate-600" }, status === "submitted" ? attempt > 1 ? _alloW2DT("pictionary.ui.revision_submitted", "\u2713 revision submitted") : _alloW2DT("pictionary.ui.submitted_2", "\u2713 submitted") : strokes.length > 0 ? attempt > 1 ? "revising" : "drawing" : "waiting")), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { key: participant.uid, role: "listitem", className: "p-2 bg-white border border-slate-200 rounded-lg" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-2" }, /* @__PURE__ */ React.createElement("strong", { className: "text-xs text-slate-800" }, displayParticipantName), /* @__PURE__ */ React.createElement("span", { className: "ml-auto text-xs font-bold text-slate-600" }, status === "submitted" ? attempt > 1 ? _alloW2DT("pictionary.ui.revision_submitted", "\u2713 revision submitted") : _alloW2DT("pictionary.ui.submitted_2", "\u2713 submitted") : strokes.length > 0 ? attempt > 1 ? "revising" : "drawing" : "waiting")), projectorMode ? /* @__PURE__ */ React.createElement("div", { "data-pictionary-projector-mask": "true", className: "rounded-lg border border-dashed border-indigo-300 bg-indigo-50/70 p-4 text-center text-xs font-semibold text-indigo-950" }, "\u{1F648} ", _alloW2DT("pictionary.ui.private_sketch_hidden_projector", "Private student sketch & notes hidden while Projector Mode is on. Exit Projector Mode to review or reveal anonymously.")) : /* @__PURE__ */ React.createElement(
       PictionaryCanvas,
       {
         strokes,
         drawingEnabled: false,
         showWatchingBadge: false,
-        ariaLabel: "Private sketch response from " + participant.name
+        ariaLabel: "Private sketch response from " + displayParticipantName
       }
     ), result ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded border border-violet-200 bg-violet-50 p-1.5 text-xs font-bold text-violet-900" }, _alloW2DT("pictionary.ui.anonymous_vote", "Anonymous vote:"), " ", result.count, " \xB7 ", result.percent, "%") : null, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-[1fr_auto] gap-2 mt-2" }, /* @__PURE__ */ React.createElement(
       "select",
       {
         value: review,
         onChange: (event) => onModerationChange(participant.uid, event.target.value),
-        "aria-label": _alloW2DT("pictionary.ui.moderation_for", "Moderation for") + " " + participant.name,
+        "aria-label": _alloW2DT("pictionary.ui.moderation_for", "Moderation for") + " " + displayParticipantName,
         className: "min-h-11 text-xs border border-slate-300 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"
       },
       /* @__PURE__ */ React.createElement("option", { value: "hold" }, _alloW2DT("pictionary.ui.hold", "Hold")),
@@ -2383,7 +2428,7 @@ const SketchResponseGallery = React.memo((props) => {
         className: `px-3 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 ${galBtnFocus}`
       },
       _alloW2DT("pictionary.ui.reveal_anonymously", "Reveal anonymously")
-    )), status === "submitted" ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2" }, feedback ? /* @__PURE__ */ React.createElement("div", { className: "mb-2 rounded border border-emerald-200 bg-white p-1.5 text-xs text-emerald-950" }, /* @__PURE__ */ React.createElement("strong", null, _alloW2DT("pictionary.ui.feedback_sent", "Feedback sent:")), " ", feedback.text) : null, /* @__PURE__ */ React.createElement("div", { className: "mb-1 flex items-center justify-between text-[11px] font-semibold text-amber-950" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("pictionary.ui.private_feedback_note", "Private feedback note")), /* @__PURE__ */ React.createElement("span", null, feedbackDraft.length, "/", SKETCH_FEEDBACK_MAX_LENGTH)), /* @__PURE__ */ React.createElement("div", { className: "mb-1.5 flex flex-wrap gap-1", role: "group", "aria-label": _alloW2DT("pictionary.ui.quick_feedback_stems", "Quick feedback stems") }, [
+    )), status === "submitted" && !projectorMode ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2" }, feedback ? /* @__PURE__ */ React.createElement("div", { className: "mb-2 rounded border border-emerald-200 bg-white p-1.5 text-xs text-emerald-950" }, /* @__PURE__ */ React.createElement("strong", null, _alloW2DT("pictionary.ui.feedback_sent", "Feedback sent:")), " ", feedback.text) : null, /* @__PURE__ */ React.createElement("div", { className: "mb-1 flex items-center justify-between text-[11px] font-semibold text-amber-950" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("pictionary.ui.private_feedback_note", "Private feedback note")), /* @__PURE__ */ React.createElement("span", null, feedbackDraft.length, "/", SKETCH_FEEDBACK_MAX_LENGTH)), /* @__PURE__ */ React.createElement("div", { className: "mb-1.5 flex flex-wrap gap-1", role: "group", "aria-label": _alloW2DT("pictionary.ui.quick_feedback_stems", "Quick feedback stems") }, [
       _alloW2DT("pictionary.ui.stem_clear_visual", "Clear visual! Next, add arrows or a key step."),
       _alloW2DT("pictionary.ui.stem_good_start", "Good start \u2014 check how the parts connect to the criterion."),
       _alloW2DT("pictionary.ui.stem_meets_criterion", "Meets the criterion clearly \u2014 ready to explain your reasoning.")
@@ -2405,7 +2450,7 @@ const SketchResponseGallery = React.memo((props) => {
         onChange: (event) => onFeedbackDraftChange(participant.uid, event.target.value),
         maxLength: SKETCH_FEEDBACK_MAX_LENGTH,
         rows: 3,
-        "aria-label": _alloW2DT("pictionary.ui.feedback_draft_for", "Feedback draft for") + " " + participant.name,
+        "aria-label": _alloW2DT("pictionary.ui.feedback_draft_for", "Feedback draft for") + " " + displayParticipantName,
         placeholder: _alloW2DT("pictionary.ui.teacher_observation_or_feedback", "Teacher observation or feedback\u2026"),
         className: "w-full resize-y rounded border border-amber-300 bg-white p-2 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-600"
       }
@@ -2785,13 +2830,46 @@ const PictionaryHostView = React.memo((props) => {
       onGuess: (uid, codename, payload) => {
         if (_cpIsUnsafeKey(uid)) return;
         if (mutedGuessersRef.current[uid]) return;
+        const guessRaw = String(payload && payload.text || "");
+        let quarantined = false;
+        try {
+          let checkedSel = false;
+          if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
+            try {
+              const res = window.SelHub.safeRehearseCheck(guessRaw, { toolId: "concept_pictionary_guess", onSafetyFlag: props.onSafetyFlag });
+              if (res && res.action) {
+                checkedSel = true;
+                if (res.action === "block" || res.action === "crisis") quarantined = true;
+              }
+            } catch (_) {
+            }
+          }
+          if (!checkedSel && typeof window !== "undefined") {
+            const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || null;
+            if (checker && typeof checker.check === "function") {
+              const flags = checker.check(guessRaw);
+              const hit = Array.isArray(flags) ? flags.find((f) => f && (f.severity === "critical" || f.severity === "high")) : flags && (flags.isUnsafe || flags.severity === "critical" || flags.severity === "high") ? flags : null;
+              if (hit) {
+                quarantined = true;
+                if (typeof props.onSafetyFlag === "function") {
+                  try {
+                    props.onSafetyFlag({ source: "concept_pictionary_guess", student: codename, severity: hit.severity || "critical", category: hit.category || "safety", timestamp: Date.now() });
+                  } catch (_) {
+                  }
+                }
+              }
+            }
+          }
+        } catch (_) {
+        }
         setGuessFeed((prev) => prev.concat([{
           id: _pic_genId("guess"),
           uid,
           codename,
-          text: payload.text,
-          ts: payload.timestamp || Date.now(),
-          marked: null
+          text: guessRaw,
+          ts: payload && payload.timestamp || Date.now(),
+          marked: null,
+          quarantined
         }]).slice(-200));
       },
       onRoundAutoResolved: (info) => {
@@ -2915,7 +2993,8 @@ Return ONLY a JSON object: { "concepts": ["concept 1", "concept 2", ...] }`;
     const activityId = _pic_genId("round");
     const effectiveDuration = durationMs > 0 ? durationMs : null;
     const trimmedConcept = concept.trim();
-    const wordBank = activityMode === PICTIONARY_ACTIVITY_MODE && enableWordBank ? Array.from(new Set([trimmedConcept].concat(conceptIdeas).map((x) => String(x || "").trim()).filter(Boolean))).slice(0, 8).sort((a, b) => a.localeCompare(b)) : [];
+    const rawWordBank = activityMode === PICTIONARY_ACTIVITY_MODE && enableWordBank ? Array.from(new Set([trimmedConcept].concat(conceptIdeas).map((x) => String(x || "").trim()).filter(Boolean))).slice(0, 8) : [];
+    const wordBank = rawWordBank.length >= 3 ? rawWordBank.sort((a, b) => a.localeCompare(b)) : [];
     activeActivityRef.current = {
       activityId,
       startedAt,
@@ -3310,6 +3389,7 @@ Return ONLY a JSON object: { "concepts": ["concept 1", "concept 2", ...] }`;
     /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 p-5" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-700" }, activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? _alloW2DT("pictionary.ui.private_response_gallery", "Private response gallery") : _alloW2DT("pictionary.ui.canvas", "Canvas")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 flex-wrap" }, roundActive && activeRoundMeta && activeRoundMeta.durationMs > 0 ? /* @__PURE__ */ React.createElement(RoundCountdown, { startedAt: activeRoundMeta.startedAt, durationMs: activeRoundMeta.durationMs, isPaused: activeRoundMeta.isPaused, pausedAt: activeRoundMeta.pausedAt, pausedTotalMs: activeRoundMeta.pausedTotalMs }) : null, roundActive ? /* @__PURE__ */ React.createElement("span", { role: "status", className: `px-2 py-0.5 text-xs font-bold rounded-full border ${activeRoundMeta && activeRoundMeta.isPaused ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-rose-100 text-rose-800 border-rose-300"}` }, activeRoundMeta && activeRoundMeta.isPaused ? _alloW2DT("pictionary.ui.round_paused", "Round paused") : _alloW2DT("pictionary.ui.round_live", "Round live")) : roundResolved ? /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300" }, _alloW2DT("pictionary.ui.resolved", "Resolved")) : /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-300" }, _alloW2DT("pictionary.ui.idle", "Idle")), roundActive && activeRoundMeta ? /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleTogglePause, "aria-pressed": !!activeRoundMeta.isPaused, className: `min-h-11 px-3 py-2 text-xs font-bold rounded-lg transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 ${activeRoundMeta.isPaused ? "bg-amber-700 hover:bg-amber-800 text-white" : "bg-amber-100 hover:bg-amber-200 text-amber-900"}` }, activeRoundMeta.isPaused ? _alloW2DT("pictionary.ui.resume_timer", "Resume timer") : _alloW2DT("pictionary.ui.pause_timer", "Pause timer")) : null, roundActive ? /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleEndRound, className: "min-h-11 px-3 py-2 text-xs font-bold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, _alloW2DT("pictionary.ui.end_round", "End round")) : null)), activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement(
       SketchResponseGallery,
       {
+        projectorMode,
         participants: sketchParticipants,
         strokesByUid: sketchStrokesByUid,
         statuses: sketchStatuses,
@@ -3345,7 +3425,38 @@ Return ONLY a JSON object: { "concepts": ["concept 1", "concept 2", ...] }`;
         onSendToGroup,
         groups
       }
-    ) : /* @__PURE__ */ React.createElement(PictionaryCanvas, { strokes, drawingEnabled: false, fullscreenMode: isFullscreen }), lastRevealedSketchUid ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "mt-2 text-xs font-bold text-indigo-800" }, _alloW2DT("pictionary.ui.anonymous_reveal_sent_to_connected_students", "Anonymous reveal sent to connected students.")) : null, roundResolved ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-900" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", null, activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? _alloW2DT("pictionary.ui.prompt", "Prompt:") : _alloW2DT("pictionary.ui.concept", "Concept:")), " ", roundResolved.concept || _alloW2DT("pictionary.ui.none", "(none)"), " ", activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("span", { className: "italic" }, _alloW2DT("pictionary.ui.collection_ended_review_or_reveal_the", "\u2014 collection ended; review or reveal the private gallery above")) : roundResolved.winnerUid && roster[roundResolved.winnerUid] ? /* @__PURE__ */ React.createElement("span", null, _alloW2DT("pictionary.ui.first_correct", "\u2014 first correct:"), " ", /* @__PURE__ */ React.createElement("strong", null, projectorMode ? _alloW2DT("pictionary.ui.student", "Student") : roster[roundResolved.winnerUid].name)) : roundResolved.reason === "timeout" ? /* @__PURE__ */ React.createElement("span", { className: "italic" }, _alloW2DT("pictionary.ui.times_up", "\u2014 \u23F1 time's up")) : /* @__PURE__ */ React.createElement("span", { className: "italic" }, _alloW2DT("pictionary.ui.ended_without_a_winner", "\u2014 ended without a winner"))), activityMode === PICTIONARY_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded-lg border border-emerald-200 bg-white p-2.5 text-xs text-slate-800 space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-emerald-900" }, _alloW2DT("pictionary.ui.quick_debrief", "Quick debrief:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-700" }, _alloW2DT("pictionary.ui.debrief_prompt_default", "Ask the drawers which visual feature unlocked the concept \u2014 and what made it hard to depict."))), Array.isArray(roundResolved.nearMisses) && roundResolved.nearMisses.length > 0 ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-amber-900" }, _alloW2DT("pictionary.ui.near_misses_to_contrast", "Near-misses to contrast (anonymous):"), " "), /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap gap-1 mt-1" }, roundResolved.nearMisses.map((nm, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-semibold" }, nm)))) : null) : null, /* @__PURE__ */ React.createElement("div", { className: "mt-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleResetForNextRound, className: "min-h-11 px-3.5 py-2 text-xs font-bold rounded-full bg-emerald-700 text-white hover:bg-emerald-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1" }, _alloW2DT("pictionary.ui.set_up_next_round", "Set up next round \u2192")))) : null), activityMode === PICTIONARY_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-200 rounded-xl p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-700" }, _alloW2DT("pictionary.ui.guesses", "Guesses ("), guessFeed.length, ")"), flaggedNearMisses.length > 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5" }, _alloW2DT("pictionary.ui.near_misses_flagged", "Near-misses flagged: {v1}", { v1: flaggedNearMisses.length })) : null), mutedUids.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "mb-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700" }, _alloW2DT("pictionary.ui.muted_guessers", "Muted ({v1}):", { v1: mutedUids.length })), mutedUids.map((uid) => {
+    ) : /* @__PURE__ */ React.createElement(PictionaryCanvas, { strokes, drawingEnabled: false, fullscreenMode: isFullscreen }), lastRevealedSketchUid ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "mt-2 text-xs font-bold text-indigo-800" }, _alloW2DT("pictionary.ui.anonymous_reveal_sent_to_connected_students", "Anonymous reveal sent to connected students.")) : null, roundResolved ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-900" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", null, activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? _alloW2DT("pictionary.ui.prompt", "Prompt:") : _alloW2DT("pictionary.ui.concept", "Concept:")), " ", roundResolved.concept || _alloW2DT("pictionary.ui.none", "(none)"), " ", activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("span", { className: "italic" }, _alloW2DT("pictionary.ui.collection_ended_review_or_reveal_the", "\u2014 collection ended; review or reveal the private gallery above")) : roundResolved.winnerUid && roster[roundResolved.winnerUid] ? /* @__PURE__ */ React.createElement("span", null, _alloW2DT("pictionary.ui.first_correct", "\u2014 first correct:"), " ", /* @__PURE__ */ React.createElement("strong", null, projectorMode ? _alloW2DT("pictionary.ui.student", "Student") : roster[roundResolved.winnerUid].name)) : roundResolved.reason === "timeout" ? /* @__PURE__ */ React.createElement("span", { className: "italic" }, _alloW2DT("pictionary.ui.times_up", "\u2014 \u23F1 time's up")) : /* @__PURE__ */ React.createElement("span", { className: "italic" }, _alloW2DT("pictionary.ui.ended_without_a_winner", "\u2014 ended without a winner"))), activityMode === PICTIONARY_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded-lg border border-emerald-200 bg-white p-2.5 text-xs text-slate-800 space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-emerald-900" }, _alloW2DT("pictionary.ui.quick_debrief", "Quick debrief:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-700" }, _alloW2DT("pictionary.ui.debrief_prompt_default", "Ask the drawers which visual feature unlocked the concept \u2014 and what made it hard to depict."))), Array.isArray(roundResolved.nearMisses) && roundResolved.nearMisses.length > 0 ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-amber-900" }, _alloW2DT("pictionary.ui.near_misses_to_contrast", "Near-misses to contrast (anonymous):"), " "), /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap gap-1 mt-1" }, roundResolved.nearMisses.map((nm, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-semibold" }, nm)))) : null) : null, /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleResetForNextRound, className: "min-h-11 px-3.5 py-2 text-xs font-bold rounded-full bg-emerald-700 text-white hover:bg-emerald-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1" }, _alloW2DT("pictionary.ui.set_up_next_round", "Set up next round \u2192")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-pictionary-export-debrief": "true", onClick: () => {
+      try {
+        const esc = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        const rawLang = String(typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en").trim();
+        const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : "en";
+        const isRtl = typeof document !== "undefined" && document.documentElement && document.documentElement.dir === "rtl" || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+        const winnerLabel = roundResolved.winnerUid && roster[roundResolved.winnerUid] ? projectorMode ? "Student" : roster[roundResolved.winnerUid].name : roundResolved.reason === "timeout" ? "Time up" : "None";
+        const nmList = (Array.isArray(roundResolved.nearMisses) ? roundResolved.nearMisses : []).map((nm) => "<li>" + esc(nm) + "</li>").join("");
+        const guessesHtml = (guessFeed || []).map((g) => "<tr><td>" + esc(projectorMode ? "Student" : g.codename || "Student") + "</td><td>" + esc(g.text || "") + "</td></tr>").join("");
+        const html = '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Concept Pictionary Round Debrief</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:780px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.5}h1{font-size:1.3rem;border-bottom:2px solid #047857;padding-bottom:6px}h2{font-size:1rem;margin-top:16px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>Concept Pictionary \u2014 Round Debrief</h1><p><strong>` + (activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? "Prompt:" : "Concept:") + "</strong> " + esc(roundResolved.concept || "(none)") + " \xB7 <strong>Outcome:</strong> " + esc(winnerLabel) + "</p>" + (nmList ? "<h2>Near-Misses to Contrast (Anonymous)</h2><ul>" + nmList + "</ul>" : "") + (guessesHtml ? "<h2>Submitted Guesses (" + guessFeed.length + ')</h2><table><thead><tr><th scope="col">Participant</th><th scope="col">Guess</th></tr></thead><tbody>' + guessesHtml + "</tbody></table>" : "") + "</main><footer>Generated locally by AlloFlow Concept Pictionary.</footer></body></html>";
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = (!projectorMode && (guessFeed.length > 0 || roundResolved.winnerUid) ? "CONFIDENTIAL-" : "") + "concept-pictionary-debrief.html";
+        document.body.appendChild(a);
+        try {
+          a.click();
+        } finally {
+          a.remove();
+          setTimeout(() => {
+            try {
+              URL.revokeObjectURL(url);
+            } catch (_) {
+            }
+          }, 1500);
+        }
+        if (typeof addToast === "function") addToast(_alloW2DT("pictionary.ui.round_debrief_downloaded", "Round debrief HTML downloaded."), "success");
+      } catch (_) {
+        if (typeof addToast === "function") addToast(_alloW2DT("pictionary.ui.round_debrief_download_failed", "Could not download the round debrief."), "error");
+      }
+    }, className: "min-h-11 px-3.5 py-2 text-xs font-bold rounded-full border border-emerald-700 bg-white text-emerald-900 hover:bg-emerald-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1" }, _alloW2DT("pictionary.ui.export_round_debrief_html", "Export debrief (HTML)")))) : null), activityMode === PICTIONARY_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-200 rounded-xl p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-700" }, _alloW2DT("pictionary.ui.guesses", "Guesses ("), guessFeed.length, ")"), flaggedNearMisses.length > 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5" }, _alloW2DT("pictionary.ui.near_misses_flagged", "Near-misses flagged: {v1}", { v1: flaggedNearMisses.length })) : null), mutedUids.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "mb-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700" }, _alloW2DT("pictionary.ui.muted_guessers", "Muted ({v1}):", { v1: mutedUids.length })), mutedUids.map((uid) => {
       const label = projectorMode ? _alloW2DT("pictionary.ui.student", "Student") : roster[uid] && roster[uid].name || connectedGuests[uid] || _alloW2DT("pictionary.ui.student", "Student");
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -3362,10 +3473,11 @@ Return ONLY a JSON object: { "concepts": ["concept 1", "concept 2", ...] }`;
         _alloW2DT("pictionary.ui.unmute", "Unmute")
       );
     })) : null, guessFeed.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic" }, _alloW2DT("pictionary.ui.no_guesses_yet", "No guesses yet.")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-1 max-h-48 overflow-y-auto" }, guessFeed.slice().reverse().map((g) => {
-      const looksRight = roundActive && g.marked == null && _pic_guessLooksRight(g.text, concept);
+      const looksRight = !projectorMode && !g.quarantined && roundActive && g.marked == null && _pic_guessLooksRight(g.text, concept);
       const isNearMiss = flaggedNearMisses.includes(String(g.text || "").trim().slice(0, 100));
       const displayCodename = projectorMode ? _alloW2DT("pictionary.ui.student", "Student") : g.codename;
-      return /* @__PURE__ */ React.createElement("li", { key: g.id, className: `flex items-center gap-2 p-2 rounded ${g.marked === "correct" ? "bg-emerald-50 border border-emerald-200" : looksRight ? "bg-amber-50 border border-amber-300" : "hover:bg-slate-50"}` }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700 text-xs flex-shrink-0" }, displayCodename, ":"), /* @__PURE__ */ React.createElement("span", { className: "flex-1 text-sm text-slate-800" }, g.text), looksRight && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded px-1.5 py-0.5 flex-shrink-0", title: _alloW2DT("pictionary.ui.looks_like_the_concept_your_call", "Looks like the concept \u2014 your call") }, _alloW2DT("pictionary.ui.match", "\u2248 match?")), roundActive && g.marked == null ? /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleMarkCorrect(g.id), className: "min-h-11 px-3 py-1.5 text-xs font-bold rounded bg-emerald-700 text-white hover:bg-emerald-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1" }, _alloW2DT("pictionary.ui.correct", "\u2713 correct")) : g.marked === "correct" ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-emerald-700" }, "\u2713") : null, g.marked == null ? /* @__PURE__ */ React.createElement(
+      const displayGuessText = g.quarantined ? "\u26A0\uFE0F Held for private teacher safety review (hidden from class feed)" : g.text;
+      return /* @__PURE__ */ React.createElement("li", { key: g.id, className: `flex items-center gap-2 p-2 rounded ${g.quarantined ? "bg-rose-50 border border-rose-300" : g.marked === "correct" ? "bg-emerald-50 border border-emerald-200" : looksRight ? "bg-amber-50 border border-amber-300" : "hover:bg-slate-50"}` }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700 text-xs flex-shrink-0" }, displayCodename, ":"), /* @__PURE__ */ React.createElement("span", { className: `flex-1 text-sm ${g.quarantined ? "font-bold text-rose-900" : "text-slate-800"}` }, displayGuessText), looksRight && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded px-1.5 py-0.5 flex-shrink-0", title: _alloW2DT("pictionary.ui.looks_like_the_concept_your_call", "Looks like the concept \u2014 your call") }, _alloW2DT("pictionary.ui.match", "\u2248 match?")), roundActive && g.marked == null ? /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleMarkCorrect(g.id), className: "min-h-11 px-3 py-1.5 text-xs font-bold rounded bg-emerald-700 text-white hover:bg-emerald-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1" }, _alloW2DT("pictionary.ui.correct", "\u2713 correct")) : g.marked === "correct" ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-emerald-700" }, "\u2713") : null, g.marked == null ? /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -3436,15 +3548,20 @@ Return ONLY a JSON object: { "concepts": ["concept 1", "concept 2", ...] }`;
         placeholder: _alloW2DT("pictionary.ui.visual_clue_placeholder", "e.g. Show sunlight, leaf, and oxygen arrows"),
         className: "mt-1 w-full min-h-11 text-xs border border-slate-300 rounded px-2.5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-1"
       }
-    )), /* @__PURE__ */ React.createElement("label", { className: "min-h-11 flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        type: "checkbox",
-        checked: enableWordBank,
-        onChange: (e) => setEnableWordBank(e.target.checked),
-        className: "w-4 h-4"
-      }
-    ), /* @__PURE__ */ React.createElement("span", null, _alloW2DT("pictionary.ui.enable_word_bank", "Share lesson word bank with guessers (UDL support)")))) : null, activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("label", { className: "mt-2 block text-xs font-bold text-slate-700" }, _alloW2DT("pictionary.ui.success_criterion_2", "Success criterion"), /* @__PURE__ */ React.createElement(
+    )), (() => {
+      const distractorCount = conceptIdeas.filter((x) => String(x || "").trim() && String(x || "").trim().toLowerCase() !== concept.trim().toLowerCase()).length;
+      const canShareWordBank = distractorCount >= 2;
+      return /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement("label", { className: `min-h-11 flex items-center gap-2 text-xs font-semibold select-none ${canShareWordBank ? "text-slate-700 cursor-pointer" : "text-slate-500 cursor-not-allowed"}` }, /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          type: "checkbox",
+          checked: canShareWordBank && enableWordBank,
+          disabled: !canShareWordBank,
+          onChange: (e) => setEnableWordBank(e.target.checked),
+          className: "w-4 h-4 disabled:opacity-50"
+        }
+      ), /* @__PURE__ */ React.createElement("span", null, _alloW2DT("pictionary.ui.enable_word_bank", "Share lesson word bank with guessers (UDL support)"))), !canShareWordBank && /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-800" }, _alloW2DT("pictionary.ui.word_bank_needs_distractors", "Generate or add at least 2 lesson concepts first so the word bank doesn't expose the answer.")));
+    })()) : null, activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("label", { className: "mt-2 block text-xs font-bold text-slate-700" }, _alloW2DT("pictionary.ui.success_criterion_2", "Success criterion"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: sketchCriterion,
@@ -3979,6 +4096,38 @@ const PictionaryGuestOverlay = React.memo((props) => {
     const raw = typeof overrideText === "string" ? overrideText : guessText;
     const t = String(raw || "").trim();
     if (!t || !guestRef.current) return;
+    try {
+      let blockedSafety = false;
+      let checkedSel = false;
+      if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
+        try {
+          const res = window.SelHub.safeRehearseCheck(t, { toolId: "concept_pictionary_guess", onSafetyFlag: props.onSafetyFlag });
+          if (res && res.action) {
+            checkedSel = true;
+            if (res.action === "block" || res.action === "crisis") blockedSafety = true;
+          }
+        } catch (_) {
+        }
+      }
+      if (!checkedSel && typeof window !== "undefined") {
+        const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || null;
+        if (checker && typeof checker.check === "function") {
+          const flags = checker.check(t);
+          const hit = Array.isArray(flags) ? flags.find((f) => f && f.severity === "critical") : flags && (flags.isUnsafe || flags.severity === "critical" || flags.crisis) ? flags : null;
+          if (hit) blockedSafety = true;
+        }
+      }
+      if (blockedSafety) {
+        setGuessText("");
+        showTimedGuessNotice("Your wellbeing matters more than any game. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741.", 12e3);
+        try {
+          if (window.SelHub && typeof window.SelHub.showCrisisModal === "function") window.SelHub.showCrisisModal({ toolName: "Concept Pictionary", contentSnippet: t });
+        } catch (_) {
+        }
+        return;
+      }
+    } catch (_) {
+    }
     const now = Date.now();
     const waitMs = lastGuessAtRef.current + GUESS_COOLDOWN_MS - now;
     if (waitMs > 0) {

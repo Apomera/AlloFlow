@@ -583,3 +583,12 @@
 .qr-cam-box.is-dup .qr-video {
   outline: 4px solid #e0a800;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-cam-box, .qr-cam-box *, .qr-pub-row, .qr-pub-row *, .qr-results, .qr-results * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { readFullLangPack } = require('./lang_pack_io.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const UI_STRINGS = path.join(ROOT, 'ui_strings.js');
@@ -92,11 +93,11 @@ function getLangSlugs() {
     });
 }
 
-// Load + flatten a pack. Returns null if it doesn't parse (check_lang_json owns that error).
+// Load + flatten a full pack (core lang/<slug>.js + lang/stem/<slug>.p*.js shards).
+// Returns null if it doesn't parse (check_lang_json owns that error).
 function loadPack(slug) {
   try {
-    const raw = fs.readFileSync(path.join(LANG_DIR, slug + '.js'), 'utf8').replace(/^﻿/, '');
-    return flatten(JSON.parse(raw));
+    return flatten(readFullLangPack(slug, { langDir: LANG_DIR }));
   } catch (_) {
     return null;
   }

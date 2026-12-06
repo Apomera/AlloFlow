@@ -530,14 +530,23 @@ function alloTeacherSanitizePortableSeating(value, students) {
 function alloTeacherSanitizeSubmissionKey(value, classId) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   var jwk = value.publicJwk;
-  if (!jwk || typeof jwk !== 'object' || Array.isArray(jwk) || jwk.kty !== 'RSA') return null;
-  var modulus = typeof jwk.n === 'string' && /^[A-Za-z0-9_-]{16,2048}$/.test(jwk.n) ? jwk.n : '';
-  var exponent = typeof jwk.e === 'string' && /^[A-Za-z0-9_-]{1,16}$/.test(jwk.e) ? jwk.e : '';
-  if (!modulus || !exponent) return null;
+  if (!jwk || typeof jwk !== 'object' || Array.isArray(jwk)) return null;
+  var publicJwk = null;
+  if (jwk.kty === 'AKP' && jwk.alg === 'X-Wing') {
+    var pub = typeof jwk.pub === 'string' && /^[A-Za-z0-9_-]{1622}$/.test(jwk.pub) ? jwk.pub : '';
+    if (!pub) return null;
+    publicJwk = { kty: 'AKP', alg: 'X-Wing', pub: pub };
+  } else if (jwk.kty === 'RSA') {
+    var modulus = typeof jwk.n === 'string' && /^[A-Za-z0-9_-]{16,2048}$/.test(jwk.n) ? jwk.n : '';
+    var exponent = typeof jwk.e === 'string' && /^[A-Za-z0-9_-]{1,16}$/.test(jwk.e) ? jwk.e : '';
+    if (!modulus || !exponent) return null;
+    publicJwk = { kty: 'RSA', n: modulus, e: exponent };
+    if (typeof jwk.alg === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(jwk.alg)) publicJwk.alg = jwk.alg;
+  } else {
+    return null;
+  }
   var keyClassId = alloTeacherBoundedRosterText(value.classId, 160);
   if (classId && keyClassId && classId !== keyClassId) return null;
-  var publicJwk = { kty: 'RSA', n: modulus, e: exponent };
-  if (typeof jwk.alg === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(jwk.alg)) publicJwk.alg = jwk.alg;
   if (typeof jwk.ext === 'boolean') publicJwk.ext = jwk.ext;
   if (jwk.use === 'enc') publicJwk.use = 'enc';
   var keyOps = (Array.isArray(jwk.key_ops) ? jwk.key_ops : []).filter(function(op) { return op === 'encrypt'; }).slice(0, 1);
@@ -6887,6 +6896,9 @@ const _tdSummarizePersonaDeliverables = (items) => {
   let revisedCount = 0;
   let evidenceChecked = 0;
   let evidenceGrounded = 0;
+  let verbatimCopyCount = 0;
+  let outOfRangeCitationCount = 0;
+  let cappedCount = 0;
   const questionCraft = { good: 0, neutral: 0, poor: 0, coached: 0, freeform: 0 };
   safeItems.forEach(item => {
     const cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
@@ -6904,6 +6916,16 @@ const _tdSummarizePersonaDeliverables = (items) => {
       if (rub && rub.evidenceCheck && typeof rub.evidenceCheck === 'object') {
         evidenceChecked += 1;
         if (rub.evidenceCheck.hasGroundedEvidence) evidenceGrounded += 1;
+        if (Array.isArray(rub.evidenceCheck.outOfRangeParagraphs) && rub.evidenceCheck.outOfRangeParagraphs.length > 0) {
+          outOfRangeCitationCount += 1;
+        }
+      }
+      const rCaps = Array.isArray(rub?.capsApplied)
+        ? rub.capsApplied.filter(Boolean)
+        : (Array.isArray(cfg.capsApplied) ? cfg.capsApplied.filter(Boolean) : []);
+      if (rCaps.length > 0) cappedCount += 1;
+      if (rub?.verbatimCopyWarning === true || cfg.verbatimCopyWarning === true || rCaps.includes('verbatim_source_copy_cap')) {
+        verbatimCopyCount += 1;
       }
       if (Number(cfg.revisionCount) > 0) revisedCount += 1;
     }
@@ -6923,7 +6945,10 @@ const _tdSummarizePersonaDeliverables = (items) => {
     revisedCount,
     evidenceRatePct: evidenceChecked > 0 ? Math.round((evidenceGrounded / evidenceChecked) * 100) : null,
     questionCraft,
-    strongChoicePct: tiered > 0 ? Math.round((questionCraft.good / tiered) * 100) : null
+    strongChoicePct: tiered > 0 ? Math.round((questionCraft.good / tiered) * 100) : null,
+    verbatimCopyCount,
+    outOfRangeCitationCount,
+    cappedCount
   };
 };
 
@@ -6946,6 +6971,9 @@ const _tdSummarizeSocraticDeliverables = (items, chatMeta) => {
   let evidenceChecked = 0;
   let evidenceGrounded = 0;
   let maxHintStep = 0;
+  let verbatimCopyCount = 0;
+  let outOfRangeCitationCount = 0;
+  let cappedCount = 0;
   safeItems.forEach(item => {
     const cfg = (item.config && typeof item.config === 'object' && !Array.isArray(item.config)) ? item.config : {};
     if (cfg.kind === 'offline-study-note') {
@@ -6959,6 +6987,14 @@ const _tdSummarizeSocraticDeliverables = (items, chatMeta) => {
     if (cfg.evidenceCheck && typeof cfg.evidenceCheck === 'object') {
       evidenceChecked += 1;
       if (cfg.evidenceCheck.hasGroundedEvidence) evidenceGrounded += 1;
+      if (Array.isArray(cfg.evidenceCheck.outOfRangeParagraphs) && cfg.evidenceCheck.outOfRangeParagraphs.length > 0) {
+        outOfRangeCitationCount += 1;
+      }
+    }
+    const caps = Array.isArray(cfg.capsApplied) ? cfg.capsApplied.filter(Boolean) : [];
+    if (caps.length > 0) cappedCount += 1;
+    if (cfg.verbatimCopyWarning === true || caps.includes('verbatim_source_copy_cap')) {
+      verbatimCopyCount += 1;
     }
     const hs = Number(cfg.maxHintStep);
     if (Number.isFinite(hs) && hs > maxHintStep) maxHintStep = Math.min(4, Math.round(hs));
@@ -6976,7 +7012,10 @@ const _tdSummarizeSocraticDeliverables = (items, chatMeta) => {
     revisedCount,
     evidenceRatePct: evidenceChecked > 0 ? Math.round((evidenceGrounded / evidenceChecked) * 100) : null,
     turnCount,
-    maxHintStep
+    maxHintStep,
+    verbatimCopyCount,
+    outOfRangeCitationCount,
+    cappedCount
   };
 };
 
@@ -7029,6 +7068,8 @@ const _tdSummarizeDbqDeliverables = (student) => {
   let accurateEvidenceCount = 0;
   let flaggedEvidenceCount = 0;
   let verifiedQuotesCount = 0;
+  let verbatimCopyCount = 0;
+  let cappedEssaysCount = 0;
 
   dbqItems.forEach(item => {
     const resp = (responses[item.id] && typeof responses[item.id] === 'object') ? responses[item.id] : {};
@@ -7050,6 +7091,9 @@ const _tdSummarizeDbqDeliverables = (student) => {
       scoredCount += 1;
       scoreSum += Number(aiFb.overallScore);
       if (Number(aiFb.revisionCount) > 0) revisedCount += 1;
+      const caps = Array.isArray(aiFb.capsApplied) ? aiFb.capsApplied.filter(Boolean) : [];
+      if (caps.length > 0) cappedEssaysCount += 1;
+      if (aiFb.verbatimCopyWarning === true || caps.includes('verbatim_copy_cap')) verbatimCopyCount += 1;
       if (Array.isArray(aiFb.evidenceChecks)) {
         aiFb.evidenceChecks.forEach(c => {
           if (c && c.status === 'accurate') accurateEvidenceCount += 1;
@@ -7071,7 +7115,9 @@ const _tdSummarizeDbqDeliverables = (student) => {
     selfAssessedCount,
     accurateEvidenceCount,
     flaggedEvidenceCount,
-    verifiedQuotesCount
+    verifiedQuotesCount,
+    verbatimCopyCount,
+    cappedEssaysCount
   };
 };
 
@@ -7202,11 +7248,15 @@ const _tdExtractAdventurePortfolio = (item) => {
   const frozenRubric = snap.activeRubric || snap.rubricSnapshot || null;
   const avgOverall = rated.length > 0 ? Number((overallSum / rated.length).toFixed(2)) : null;
   const verbatimCopyTurns = rated.filter((t) => t.rubricEvaluation && (t.rubricEvaluation.verbatimCopyWarning || (Array.isArray(t.rubricEvaluation.capsApplied) && t.rubricEvaluation.capsApplied.includes('verbatim_copy_cap')))).length;
+  const sceneEchoTurns = rated.filter((t) => t.rubricEvaluation && Array.isArray(t.rubricEvaluation.capsApplied) && t.rubricEvaluation.capsApplied.includes('scene_echo_cap')).length;
+  const invalidCitationCount = rated.reduce((acc, t) => acc + (Array.isArray(t.rubricEvaluation?.invalidCitations) ? t.rubricEvaluation.invalidCitations.length : 0), 0);
   const needsSupport = (rated.length > 0 && (
     (avgOverall !== null && avgOverall < 2.5) ||
     (evidenceFlags.misread || 0) > 0 ||
     (evidenceFlags.not_in_source || 0) > 0 ||
-    verbatimCopyTurns > 0
+    verbatimCopyTurns > 0 ||
+    sceneEchoTurns > 0 ||
+    invalidCitationCount > 0
   )) || (choiceEvaluatedCount >= 2 && choiceMisconceptionCount >= 2);
   return {
     version: 1,
@@ -7233,6 +7283,8 @@ const _tdExtractAdventurePortfolio = (item) => {
     improvedOnRevisionCount,
     evidenceFlags,
     verbatimCopyTurns,
+    sceneEchoTurns,
+    invalidCitationCount,
     choiceEvaluatedCount,
     choiceOptimalCount,
     choiceMisconceptionCount,
@@ -7274,6 +7326,7 @@ const _tdAggregateClassAdventureWriting = (dashboardData) => {
   let misreadStudentCount = 0;
   let needsSupportCount = 0;
   let verbatimCopyStudentCount = 0;
+  let sceneEchoStudentCount = 0;
   const critMap = {};
   const misconceptMap = {};
   list.forEach((student) => {
@@ -7304,6 +7357,7 @@ const _tdAggregateClassAdventureWriting = (dashboardData) => {
       misreadStudentCount++;
     }
     if (portfolio.verbatimCopyTurns > 0) verbatimCopyStudentCount++;
+    if (portfolio.sceneEchoTurns > 0) sceneEchoStudentCount++;
     if (portfolio.needsSupport) needsSupportCount++;
     (portfolio.criterionAverages || []).forEach((c) => {
       if (!critMap[c.id]) critMap[c.id] = { id: c.id, name: c.name, sum: 0, count: 0, coachingOnly: !!c.coachingOnly };
@@ -7335,6 +7389,7 @@ const _tdAggregateClassAdventureWriting = (dashboardData) => {
     revisionImprovementRate: totalRevisions > 0 ? Math.round((totalImproved / totalRevisions) * 100) : null,
     misreadStudentCount,
     verbatimCopyStudentCount,
+    sceneEchoStudentCount,
     needsSupportCount,
     classMisconceptions: Object.values(misconceptMap)
       .filter((row) => row.count >= 2 || (diagDenom > 0 && (row.count / diagDenom) >= 0.2))
@@ -7689,7 +7744,7 @@ const _BUILTIN_METRIC_REGISTRY = [
   },
   {
     id: 'note-taking', label: 'Notebooks', icon: '📓', color: 'violet',
-    count: (s) => (s.history || []).filter(h => h && h.type === 'note-taking').length,
+    count: (s) => (s.history || []).filter(h => h && (h.type === 'note-taking' || h.type === 'guided-notes')).length,
     // Per-template field-completion misconceptions: ≥40% of entries missing
     // a key field (with ≥2 affected) surfaces as an instructional opportunity.
     misconceptions: (dashboardData) => {
@@ -7889,8 +7944,15 @@ const _BUILTIN_METRIC_REGISTRY = [
   { id: 'math',            label: 'STEAM Lab',           icon: '🧪', color: 'emerald', count: (s) => (s.history || []).filter(h => h && h.type === 'math').length },
   { id: 'faq',             label: 'FAQs',               icon: '❓', color: 'slate',   count: (s) => (s.history || []).filter(h => h && h.type === 'faq').length },
   { id: 'image',           label: 'Generated Images',   icon: '🖼️', color: 'pink',    count: (s) => (s.history || []).filter(h => h && h.type === 'image').length },
-  { id: 'brainstorm',      label: 'Brainstorms',        icon: '💡', color: 'amber',   count: (s) => (s.history || []).filter(h => h && h.type === 'brainstorm').length },
-  { id: 'fluency-record',  label: 'Fluency Records',    icon: '🎙️', color: 'green',   count: (s) => (s.history || []).filter(h => h && h.type === 'fluency-record').length },
+  { id: 'brainstorm',            label: 'Brainstorms',          icon: '💡', color: 'amber',   count: (s) => (s.history || []).filter(h => h && h.type === 'brainstorm').length },
+  { id: 'fluency-record',        label: 'Fluency Records',      icon: '🎙️', color: 'green',   count: (s) => (s.history || []).filter(h => h && h.type === 'fluency-record').length },
+  { id: 'applied-challenge',     label: 'Applied Challenges',   icon: '🛠️', color: 'teal',    count: (s) => (s.history || []).filter(h => h && h.type === 'applied-challenge').length },
+  { id: 'memory-aid',            label: 'Memory Aids',          icon: '🧠', color: 'purple',  count: (s) => (s.history || []).filter(h => h && h.type === 'memory-aid').length },
+  { id: 'storyforge-submission', label: 'Story Forge',          icon: '✍️', color: 'amber',   count: (s) => (s.history || []).filter(h => h && h.type === 'storyforge-submission').length },
+  { id: 'socratic-checkin',      label: 'Socratic Check-Ins',   icon: '🦉', color: 'indigo',  count: (s) => (s.history || []).filter(h => h && h.type === 'socratic-checkin').length },
+  { id: 'persona-reflection',    label: 'Persona Reflections',  icon: '🎭', color: 'fuchsia', count: (s) => (s.history || []).filter(h => h && (h.type === 'persona-reflection' || h.type === 'persona-summary')).length },
+  { id: 'directions',            label: 'Directions',           icon: '🧭', color: 'sky',     count: (s) => (s.history || []).filter(h => h && h.type === 'directions').length },
+  { id: 'word-sounds',           label: 'Word Sounds',          icon: '🔤', color: 'blue',    count: (s) => (s.history || []).filter(h => h && (h.type === 'word-sounds' || h.type === 'word_sounds')).length },
 ];
 
 // Publish registry on window.AlloModules so external modules can self-register
@@ -8273,6 +8335,16 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
     { key: 'clarity', label: 'Own-Words Reasoning', data: criteria.clarity }
   ].filter(r => r && r.data && Number.isFinite(Number(r.data.score))) : [];
   const explanationText = String(cfg.explanation || (typeof item.data === 'string' ? item.data : '') || '').trim();
+  const socraticCaps = Array.isArray(cfg.capsApplied) ? cfg.capsApplied.filter(Boolean) : [];
+  const hasSocraticVerbatim = Boolean(cfg.verbatimCopyWarning === true || socraticCaps.includes('verbatim_source_copy_cap'));
+  const socraticOutOfRange = (evCheck && Array.isArray(evCheck.outOfRangeParagraphs)) ? evCheck.outOfRangeParagraphs : [];
+  const _fmtSocraticCap = (code) => ({
+    non_effort_fast_path: 'Non-effort submission (0 pts)',
+    verbatim_source_copy_cap: 'Unquoted verbatim source copy cap (≤ 55)',
+    out_of_range_citation_cap: 'Out-of-range paragraph citation cap',
+    missing_evidence_cap: 'Uncited / ungrounded evidence cap',
+    missing_criteria_fail_closed: 'Incomplete AI rubric response failed closed'
+  }[code] || String(code || '').replace(/_/g, ' '));
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -8354,6 +8426,21 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
                 : 'Needs ¶N / lesson detail'}
             </span>
           )}
+          {hasSocraticVerbatim && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid="teacher-socratic-verbatim-badge">
+              ⚠️ Verbatim copy flagged
+            </span>
+          )}
+          {socraticOutOfRange.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid="teacher-socratic-badcite-badge">
+              ⚠️ Out-of-range {socraticOutOfRange.map(n => '¶' + n).join(', ')}
+            </span>
+          )}
+          {socraticCaps.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" data-testid="teacher-socratic-caps-badge">
+              🔒 {socraticCaps.length} rigor cap{socraticCaps.length === 1 ? '' : 's'}
+            </span>
+          )}
           {cfg.dokLevel && <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">{cfg.dokLevel}</span>}
           {standards.map((s, i) => <span key={i} className="text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200">{s.code || s}</span>)}
         </div>
@@ -8417,6 +8504,21 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
           </div>
         </form>
+      )}
+
+      {(hasSocraticVerbatim || socraticOutOfRange.length > 0 || socraticCaps.length > 0) && (
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1" data-testid="teacher-socratic-integrity-callout">
+          <div className="font-bold uppercase tracking-wider text-amber-900">Deterministic Grading Rigor Flags</div>
+          {hasSocraticVerbatim && (
+            <p><strong>Originality alert:</strong> Heavy unquoted copying from the lesson passage was detected; mastery score was capped to encourage own-words synthesis.</p>
+          )}
+          {socraticOutOfRange.length > 0 && (
+            <p><strong>Citation range alert:</strong> Student cited non-existent paragraph(s) ({socraticOutOfRange.map(n => '¶' + n).join(', ')}); verify textual evidence before accepting mastery.</p>
+          )}
+          {socraticCaps.length > 0 && (
+            <p className="text-amber-900"><strong>Guards applied:</strong> {socraticCaps.map(_fmtSocraticCap).join(' · ')}.</p>
+          )}
+        </div>
       )}
 
       {critRows.length > 0 && (
@@ -8488,6 +8590,16 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
   const verified = _tdVerifyDbqEssayQuotesFallback(essayText, docs);
   const revCount = aiFeedback && Number.isFinite(Number(aiFeedback.revisionCount)) ? Math.max(0, Math.round(Number(aiFeedback.revisionCount))) : 0;
   const revDelta = aiFeedback && Number.isFinite(Number(aiFeedback.revisionDelta)) ? Math.round(Number(aiFeedback.revisionDelta)) : null;
+  const dbqCaps = (aiFeedback && Array.isArray(aiFeedback.capsApplied)) ? aiFeedback.capsApplied.filter(Boolean) : [];
+  const hasDbqVerbatim = Boolean(aiFeedback && (aiFeedback.verbatimCopyWarning === true || dbqCaps.includes('verbatim_copy_cap')));
+  const _fmtDbqCap = (code) => ({
+    non_effort_fast_path: 'Non-effort submission (1/4, 0 XP)',
+    verbatim_copy_cap: 'Unquoted verbatim document copying cap (≤ 2/4)',
+    uncited_essay_cap: 'No document citations detected (≤ 2/4)',
+    single_doc_synthesis_cap: 'Only one document cited (≤ 2/4)',
+    misread_evidence_cap: 'Misread or fabricated document claim (≤ 2/4)',
+    rubric_consistency_cap: 'Overall score locked to rubric criterion average'
+  }[code] || String(code || '').replace(/_/g, ' '));
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -8566,6 +8678,16 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
               Revised ×{revCount}{revDelta !== null ? ` (${revDelta >= 0 ? '+' : ''}${revDelta} level)` : ''}
             </span>
           )}
+          {hasDbqVerbatim && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid="teacher-dbq-verbatim-badge">
+              ⚠️ Verbatim copy flagged
+            </span>
+          )}
+          {dbqCaps.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" data-testid="teacher-dbq-caps-badge">
+              🔒 {dbqCaps.length} rigor cap{dbqCaps.length === 1 ? '' : 's'}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -8627,6 +8749,18 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
           </div>
         </form>
+      )}
+
+      {(hasDbqVerbatim || dbqCaps.length > 0) && (
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1" data-testid="teacher-dbq-integrity-callout">
+          <div className="font-bold uppercase tracking-wider text-amber-900">Deterministic DBQ Rigor Flags</div>
+          {hasDbqVerbatim && (
+            <p><strong>Originality alert:</strong> Heavy unquoted verbatim copying from the source documents was detected. Coach quoting + explaining evidence in own words.</p>
+          )}
+          {dbqCaps.length > 0 && (
+            <p className="text-amber-900"><strong>Guards applied:</strong> {dbqCaps.map(_fmtDbqCap).join(' · ')}.</p>
+          )}
+        </div>
       )}
 
       {dbqData.synthesisPrompt && (
@@ -8717,14 +8851,26 @@ const _tdActivityKeyFallback = (item, part, question) => {
   return 'activity:' + h((item && item.kind) + '|' + title) + ':' + part + ':' + h(question) + (slug ? ':' + slug : '');
 };
 
-const _tdAuditActivityFallback = (items, answers) => {
+const _tdAuditActivityFallback = (items, answers, sourceText) => {
   try {
     const h = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrainstormView && window.AlloModules.BrainstormView.helpers;
-    if (h && typeof h.activityAuditResponses === 'function') return h.activityAuditResponses(items, answers, '');
+    if (h && typeof h.activityAuditResponses === 'function') return h.activityAuditResponses(items, answers, sourceText || '');
   } catch (_) {}
   const list = Array.isArray(items) ? items : [];
   const ans = answers && typeof answers === 'object' ? answers : {};
   const evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
+  const fillerSet = new Set(['idk', 'dunno', 'none', 'nothing', 'na', 'nope', 'yes', 'no', 'ok', 'okay', 'yeah', 'yep', 'sure', 'maybe', 'whatever', 'stuff', 'things', 'blah', 'test', 'testing', 'asdf', 'qwerty', 'um', 'uh', 'hmm', 'lol', 'because', 'since', 'therefore', 'so', 'the', 'a', 'an', 'is', 'are', 'it', 'i', 'dont', 'know', 'think', 'just', 'very', 'really', 'good', 'bad']);
+  const tok = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+  const isNonEffortText = (resp) => {
+    const raw = String(resp || '').trim();
+    if (!raw) return false;
+    if (/(.)\1{5,}/.test(raw)) return true;
+    if (/^(?:i\s+don'?t\s+know|idk|none|nothing|n\/?a|no\s+idea|not\s+sure|because\s+(?:idk|yes|no|why|nothing|stuff|it\s+is)|asdf+|qwerty+|\W)+[.!?]*$/i.test(raw)) return true;
+    const tokens = tok(raw);
+    if (tokens.length < 4) return true;
+    const meaningful = new Set(tokens.map(w => w.replace(/'/g, '')).filter(w => w.length >= 3 && !fillerSet.has(w)));
+    return meaningful.size < 2;
+  };
   const prompts = [];
   list.forEach(item => {
     if (!item || typeof item !== 'object') return;
@@ -8747,14 +8893,37 @@ const _tdAuditActivityFallback = (items, answers) => {
   let answeredCount = 0;
   let totalWords = 0;
   let reasoningCount = 0;
+  let nonEffortCount = 0;
+  let verbatimCopyCount = 0;
   const enriched = prompts.map(p => {
     const response = typeof ans[p.key] === 'string' ? ans[p.key].trim() : '';
-    const words = response ? response.split(/\s+/).filter(Boolean).length : 0;
-    const hasReasoning = !!response && evidenceRe.test(response);
-    if (response) { answeredCount += 1; totalWords += words; if (hasReasoning) reasoningCount += 1; }
-    return { ...p, response, words, hasReasoning };
+    const tokens = response ? tok(response) : [];
+    const words = tokens.length;
+    const isNonEffort = !!response && isNonEffortText(response);
+    const copyOverlap = (response && sourceText && words >= 15) ? _tdShingleCopyOverlap(response, sourceText, 0.7) : { isExcessiveCopy: false };
+    const verbatimCopyWarning = Boolean(copyOverlap.isExcessiveCopy);
+    const meaningful = new Set(tokens.map(w => w.replace(/'/g, '')).filter(w => w.length >= 3 && !fillerSet.has(w)));
+    const hasReasoning = !!response && !isNonEffort && !verbatimCopyWarning && evidenceRe.test(response) && words >= 6 && meaningful.size >= 3;
+    if (response) {
+      answeredCount += 1;
+      totalWords += words;
+      if (isNonEffort) nonEffortCount += 1;
+      if (verbatimCopyWarning) verbatimCopyCount += 1;
+      if (hasReasoning) reasoningCount += 1;
+    }
+    return { ...p, response, words, hasReasoning, isNonEffort, verbatimCopyWarning };
   });
-  return { totalPrompts: enriched.length, answeredCount, completionPct: enriched.length ? Math.round((answeredCount / enriched.length) * 100) : 0, totalWords, reasoningCount, prompts: enriched };
+  return {
+    totalPrompts: enriched.length,
+    answeredCount,
+    completionPct: enriched.length ? Math.round((answeredCount / enriched.length) * 100) : 0,
+    totalWords,
+    reasoningCount,
+    nonEffortCount,
+    verbatimCopyCount,
+    verbatimCopyWarning: verbatimCopyCount > 0,
+    prompts: enriched
+  };
 };
 
 // ── ActivityReviewCard ───────────────────────────────────────────────────
@@ -8773,7 +8942,8 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
 
   if (!item || item.type !== 'brainstorm' || !Array.isArray(item.data)) return null;
   const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
-  const audit = _tdAuditActivityFallback(item.data, resp);
+  const sourceText = item.sourceSnapshot?.text || item.sourceText || item.originalText || '';
+  const audit = _tdAuditActivityFallback(item.data, resp, sourceText);
   if (audit.totalPrompts === 0) return null;
 
   const handleSave = (e) => {
@@ -8837,6 +9007,16 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
           {audit.reasoningCount > 0 && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
               ✓ Reasoning/evidence in {audit.reasoningCount}
+            </span>
+          )}
+          {audit.nonEffortCount > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid="teacher-activity-noneffort-badge">
+              ⚠️ {audit.nonEffortCount} non-effort
+            </span>
+          )}
+          {audit.verbatimCopyWarning && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-activity-verbatim-badge">
+              ⚠️ Verbatim source copy
             </span>
           )}
         </div>
@@ -8912,6 +9092,8 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
                   {p.kind === 'jigsaw' ? 'Jigsaw Check' : (p.depth || 'Discussion')}
                 </span>
                 {p.hasReasoning && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Reasoning</span>}
+                {p.isNonEffort && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300">⚠️ Non-effort</span>}
+                {p.verbatimCopyWarning && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">⚠️ Verbatim copy</span>}
               </div>
             </div>
             <p className="whitespace-pre-wrap text-slate-700 bg-slate-50 border-l-2 border-indigo-400 px-2.5 py-1.5 rounded-r">
@@ -8931,16 +9113,31 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
 });
 
 const _tdScaffoldBlankPattern = /(\[(?!\s*\d+(?:\s*[,;-]\s*\d+)*\s*\])[^\]\n]*\](?!\())/;
-const _tdAuditScaffoldFallback = (data, responses) => {
+const _tdScaffoldNonEffortRe = /^(?:idk|i\s+don'?t\s+know|dunno|none|nothing|n\/?a|no\s+idea|not\s+sure|skip|pass|blank|whatever|stuff|things|yes|no|ok|okay|nope|nah|test(?:ing)?|blah+|(?:asdf)+|(?:qwerty)+|(?:zxcv)+|[?.!\s_-]+)+$/i;
+const _tdScaffoldFillerTokens = new Set(['idk', 'dunno', 'none', 'nothing', 'na', 'yes', 'no', 'ok', 'okay', 'nope', 'nah', 'skip', 'pass', 'blank', 'whatever', 'stuff', 'things', 'blah', 'test', 'testing', 'asdf', 'qwerty', 'zxcv', 'the', 'a', 'an', 'is', 'it', 'to', 'of', 'and', 'or', 'in', 'on', 'for', 'so', 'that', 'this', 'because', 'since', 'therefore']);
+const _tdScaffoldIsNonEffort = (rawText) => {
+  const s = String(rawText == null ? '' : rawText).trim();
+  if (!s) return true;
+  if (/^\d+(?:[.,:/-]\d+)*%?$/.test(s)) return false;
+  if (/[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(s)) return false;
+  if (/(.)\1{5,}/.test(s)) return true;
+  if (_tdScaffoldNonEffortRe.test(s)) return true;
+  const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  if (words.length <= 2 && words.every(w => w.length >= 6 && !/[aeiouy0-9]/.test(w))) return true;
+  return false;
+};
+const _tdAuditScaffoldFallback = (data, responses, sourceText = '') => {
   try {
     const h = typeof window !== 'undefined' && window.AlloModules?.SentenceFramesView?.helpers;
-    if (h && typeof h.scaffoldAuditDraft === 'function') return h.scaffoldAuditDraft(data, responses);
+    if (h && typeof h.scaffoldAuditDraft === 'function') return h.scaffoldAuditDraft(data, responses, sourceText);
   } catch (_) {}
   const safeData = data && typeof data === 'object' ? data : {};
   const resp = responses && typeof responses === 'object' ? responses : {};
   const evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to|in conclusion)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
   let totalCount = 0;
   let answeredCount = 0;
+  let nonEffortCount = 0;
   let assembled = '';
   const entries = [];
   if (safeData.mode === 'paragraph' && typeof safeData.text === 'string') {
@@ -8952,8 +9149,12 @@ const _tdAuditScaffoldFallback = (data, responses) => {
     totalCount = blanks.length;
     blanks.forEach((b, i) => {
       const val = String(resp[b.responseKey] || '').trim();
-      if (val) answeredCount += 1;
-      entries.push({ prompt: `Blank ${i + 1} (${b.text.replace(/[\[\]]/g, '').trim() || 'fill-in'})`, response: val });
+      const isNonEffort = Boolean(val) && _tdScaffoldIsNonEffort(val);
+      if (val) {
+        if (isNonEffort) nonEffortCount += 1;
+        else answeredCount += 1;
+      }
+      entries.push({ prompt: `Blank ${i + 1} (${b.text.replace(/[\[\]]/g, '').trim() || 'fill-in'})`, response: val, isNonEffort });
     });
     assembled = parts.map(p => p.responseKey ? (String(resp[p.responseKey] || '').trim() || '_____') : p.text).join('').trim();
   } else {
@@ -8963,28 +9164,66 @@ const _tdAuditScaffoldFallback = (data, responses) => {
       if (item.isSelected === false || item.selected === false) return;
       totalCount += 1;
       const ans = String(resp[idx] || '').trim();
-      if (ans) answeredCount += 1;
-      entries.push({ prompt: item.text.trim(), response: ans, tier: item.tier || '' });
+      const isNonEffort = Boolean(ans) && _tdScaffoldIsNonEffort(ans);
+      if (ans) {
+        if (isNonEffort) nonEffortCount += 1;
+        else answeredCount += 1;
+      }
+      entries.push({ prompt: item.text.trim(), response: ans, tier: item.tier || '', isNonEffort });
     });
     assembled = entries
-      .filter(e => e.response)
+      .filter(e => e.response && !e.isNonEffort)
       .map(e => (e.prompt.includes('___') ? e.prompt.replace(/_{2,}/, () => e.response) : `${e.prompt} ${e.response}`))
       .join('\n\n');
   }
-  const studentOnlyText = entries.map(e => e.response).filter(Boolean).join(' ');
+  const studentOnlyText = entries.filter(e => e.response && !e.isNonEffort).map(e => e.response).join(' ');
   const wordCount = studentOnlyText ? studentOnlyText.split(/\s+/).filter(Boolean).length : 0;
   const wordBank = (Array.isArray(safeData.wordBank) ? safeData.wordBank : []).filter(w => typeof w === 'string' && w.trim()).map(w => w.trim());
-  const normCombined = (studentOnlyText + ' ' + assembled).toLowerCase();
-  const usedWordBank = wordBank.filter(w => normCombined.includes(w.toLowerCase()));
+  const normStudentOnly = studentOnlyText.toLowerCase();
+  const usedWordBank = wordBank.filter(w => {
+    const needle = w.toLowerCase();
+    if (!normStudentOnly || !needle) return false;
+    if (/^[a-z0-9\s'-]+$/i.test(needle)) {
+      const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i').test(normStudentOnly);
+    }
+    return normStudentOnly.indexOf(needle) !== -1;
+  });
+  let verbatimCopyWarning = false;
+  if (studentOnlyText && String(sourceText || '').trim()) {
+    const unq = studentOnlyText.replace(/"[^"]{4,}"/g, ' ').replace(/\u201C[^\u201D]{4,}\u201D/g, ' ').trim();
+    const tok = (t) => t.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F\s]/g, ' ').split(/\s+/).filter(Boolean);
+    const sw = tok(unq), srcw = tok(String(sourceText));
+    if (sw.length >= 12 && srcw.length >= 12) {
+      const sset = new Set();
+      for (let i = 0; i <= srcw.length - 5; i++) sset.add(srcw.slice(i, i + 5).join(' '));
+      let m = 0, run = 0, maxR = 0;
+      for (let j = 0; j <= sw.length - 5; j++) {
+        if (sset.has(sw.slice(j, j + 5).join(' '))) { m++; run++; if (run > maxR) maxR = run; } else run = 0;
+      }
+      verbatimCopyWarning = (m / Math.max(1, sw.length - 4)) >= 0.65 || (maxR > 0 && maxR + 4 >= 14);
+    }
+  }
+  const meaningfulTokens = new Set(normStudentOnly.replace(/[^a-z0-9\u00C0-\u024F\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !_tdScaffoldFillerTokens.has(w)));
+  const hasNonLatin = /[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(studentOnlyText);
+  const hasReasoningOrEvidence = Boolean(studentOnlyText && !verbatimCopyWarning && evidenceRe.test(studentOnlyText) && (hasNonLatin || (wordCount >= 6 && meaningfulTokens.size >= 3)));
+  const capsApplied = [];
+  if (nonEffortCount > 0) capsApplied.push('non_effort_cap');
+  if (verbatimCopyWarning) capsApplied.push('verbatim_source_copy_cap');
+  const masteryDraft = (resp.__masteryDraft && typeof resp.__masteryDraft === 'object') ? resp.__masteryDraft : null;
   return {
     totalCount,
     answeredCount,
+    nonEffortCount,
     completionPct: totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0,
     wordCount,
     usedWordBank,
     usedWordBankCount: usedWordBank.length,
     totalWordBankCount: wordBank.length,
-    hasReasoningOrEvidence: Boolean(studentOnlyText && evidenceRe.test(studentOnlyText)),
+    hasReasoningOrEvidence,
+    verbatimCopyWarning,
+    capsApplied,
+    masteryDraft,
     assembled,
     entries
   };
@@ -9051,7 +9290,25 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
   const { ans, checks, hints } = _tdResolveMathResourceRecords(item, studentResponses, mathCheckResults, mathHintData, mathAnswers);
   try {
     const h = typeof window !== 'undefined' && window.AlloModules?.MathView?.helpers;
-    if (h && typeof h.mathAuditWork === 'function') return h.mathAuditWork(problems, ans, checks, hints, item?.id);
+    if (h && typeof h.mathAuditWork === 'function') {
+      const delegated = h.mathAuditWork(problems, ans, checks, hints, item?.id);
+      if (delegated && Array.isArray(delegated.rows)) {
+        let formMismatchCount = 0;
+        let nonEffortCount = 0;
+        delegated.rows = delegated.rows.map((r) => {
+          const cr = Object.prototype.hasOwnProperty.call(checks, r.key) ? checks[r.key]
+            : (Object.prototype.hasOwnProperty.call(checks, r.index) ? checks[r.index] : null);
+          const capsApplied = Array.isArray(r.capsApplied) ? r.capsApplied : (Array.isArray(cr && cr.capsApplied) ? cr.capsApplied : []);
+          const nonEffort = r.nonEffort === true || !!(cr && cr.nonEffort === true) || capsApplied.includes('non_effort_fast_path');
+          if (capsApplied.includes('form_mismatch_cap')) formMismatchCount += 1;
+          if (nonEffort) nonEffortCount += 1;
+          return { ...r, capsApplied, nonEffort };
+        });
+        delegated.formMismatchCount = formMismatchCount;
+        delegated.nonEffortCount = nonEffortCount;
+      }
+      return delegated;
+    }
   } catch (_) {}
   let attemptedCount = 0;
   let checkedCount = 0;
@@ -9060,6 +9317,8 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
   let scoreSum = 0;
   let totalHintsUsed = 0;
   let solutionsViewedCount = 0;
+  let formMismatchCount = 0;
+  let nonEffortCount = 0;
   const rows = problems.map((prob, idx) => {
     const key = prob.__viewKey || _tdMathProblemKeyFallback(prob, idx, item?.id);
     const answerVal = Object.prototype.hasOwnProperty.call(ans, key) ? ans[key]
@@ -9085,6 +9344,10 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
     }
     totalHintsUsed += hintsUsed;
     if (solutionViewed) solutionsViewedCount += 1;
+    const capsApplied = Array.isArray(cr && cr.capsApplied) ? cr.capsApplied : [];
+    const nonEffort = !!(cr && cr.nonEffort === true) || capsApplied.includes('non_effort_fast_path');
+    if (capsApplied.includes('form_mismatch_cap')) formMismatchCount += 1;
+    if (nonEffort) nonEffortCount += 1;
     return {
       index: idx,
       key,
@@ -9097,7 +9360,9 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
       score,
       feedback: cr && typeof cr.feedback === 'string' ? cr.feedback : '',
       hintsUsed,
-      solutionViewed
+      solutionViewed,
+      capsApplied,
+      nonEffort
     };
   });
   return {
@@ -9109,8 +9374,49 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
     avgScore: checkedCount > 0 ? Math.round(scoreSum / checkedCount) : null,
     totalHintsUsed,
     solutionsViewedCount,
+    formMismatchCount,
+    nonEffortCount,
     rows
   };
+};
+
+const _tdReasoningIsNonEffort = (text, extraFillerRe) => {
+  const raw = String(text == null ? '' : text).trim();
+  if (!raw) return true;
+  const nonAsciiLetters = (raw.match(/\p{L}/gu) || []).filter(ch => ch.charCodeAt(0) > 0x7f).length;
+  if (nonAsciiLetters >= 3) return false;
+  const cleanedPhrase = raw.replace(/[.!?,\-_;:]+$/g, '').trim();
+  if (!cleanedPhrase) return true;
+  if (/^(?:idk|i\s*don'?t\s*know|i\s*dont\s*know|dunno|no\s*idea|i\s*have\s*no\s*idea|not\s*sure|nothing|none|n\/?a|nope|nah|pass|skip|blank|whatever|idk\s*bro|idk\s*tbh|ok|okay|k|yes|no|yep|hi|hello|test|testing|asdf+|qwerty+|zxcv+|blah+|lol|lmao|bruh|hmm+|[\W_]+)$/i.test(cleanedPhrase)) return true;
+  const nonSpace = raw.replace(/\s+/g, '');
+  if (/(.)\1{5,}/.test(nonSpace) && new Set(nonSpace.toLowerCase()).size <= 2) return true;
+  const tokens = raw.split(/\s+/).filter(Boolean);
+  if (tokens.length > 0 && tokens.length <= 8 && tokens.every(tok => extraFillerRe.test(tok.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '') || tok))) return true;
+  const asciiLetters = (raw.match(/[a-zA-Z]/g) || []).length;
+  const digits = (raw.match(/\d/g) || []).length;
+  if (asciiLetters < 3 && digits < 2) return true;
+  const alphaWords = raw.toLowerCase().match(/[a-z]+/g) || [];
+  if (alphaWords.length > 0 && digits === 0 && alphaWords.every(w => w.length >= 6 && !/[aeiouy]/.test(w))) return true;
+  return false;
+};
+
+const _tdShingleCopyOverlap = (prose, refText, ratioThreshold) => {
+  const unquoted = String(prose || '').replace(/"[^"\n]{3,}"/g, ' ').replace(/\u201c[^\u201d\n]{3,}\u201d/g, ' ');
+  const tok = (s) => (String(s || '').toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) || []);
+  const stuWords = tok(unquoted);
+  const refWords = tok(refText);
+  if (stuWords.length < 10 || refWords.length < 10) return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0 };
+  const K = 5;
+  const refSh = new Set();
+  for (let i = 0; i <= refWords.length - K; i++) refSh.add(refWords.slice(i, i + K).join(' '));
+  const total = Math.max(0, stuWords.length - K + 1);
+  let matched = 0, run = 0, bestRun = 0;
+  for (let i = 0; i <= stuWords.length - K; i++) {
+    if (refSh.has(stuWords.slice(i, i + K).join(' '))) { matched += 1; run += 1; if (run > bestRun) bestRun = run; } else { run = 0; }
+  }
+  const ratio = total > 0 ? matched / total : 0;
+  const maxConsec = bestRun > 0 ? bestRun + K - 1 : 0;
+  return { isExcessiveCopy: ratio >= (ratioThreshold || 0.55) || maxConsec >= 18, overlapRatio: Number(ratio.toFixed(3)), maxConsecutiveCopied: maxConsec };
 };
 
 const _tdAuditConceptSortFallback = (reasoningText, data) => {
@@ -9123,20 +9429,40 @@ const _tdAuditConceptSortFallback = (reasoningText, data) => {
   const words = text ? text.split(/\s+/).filter(Boolean) : [];
   const cats = Array.isArray(data?.categories) ? data.categories.filter(Boolean) : [];
   const items = Array.isArray(data?.items) ? data.items.filter(Boolean) : [];
-  const matchedCategories = cats
+  const isNonEffort = _tdReasoningIsNonEffort(text, /^(?:idk|dunno|nothing|none|n\/?a|nope|nah|pass|skip|blank|whatever|ok|okay|k|yes|no|yep|hi|hello|test|testing|asdf+|qwerty+|zxcv+|blah+|lol|lmao|bruh|hmm+|because|rule|pattern|group|both|and|the|so|[\W_]+)$/i);
+  const refText = [data?.sourceText || '', ...cats.map(c => `${c.label || ''} ${c.description || ''}`), ...items.map(it => `${it.content || ''} ${it.explanation || ''}`)].join(' ');
+  const ov = isNonEffort ? { isExcessiveCopy: false } : _tdShingleCopyOverlap(text, refText, 0.6);
+  let isCardListEcho = false;
+  if (!isNonEffort && !ov.isExcessiveCopy && words.length >= 6) {
+    let residual = lower;
+    const phrases = cats.map(c => String(c.label || '').trim().toLowerCase()).concat(items.map(it => String(it.content || '').trim().toLowerCase())).filter(s => s.length >= 3).sort((a, b) => b.length - a.length);
+    let hits = 0;
+    phrases.forEach(ph => { if (residual.includes(ph)) { hits += 1; residual = residual.split(ph).join(' '); } });
+    const stop = new Set(['and', 'or', 'the', 'a', 'an', 'in', 'is', 'are', 'to', 'of', 'with', 'for', 'into', 'under', 'vs']);
+    const own = (residual.match(/[a-z0-9]+/g) || []).filter(w => !stop.has(w) && w.length >= 2);
+    if (hits >= 3 && own.length < 3) isCardListEcho = true;
+  }
+  const verbatimCopyWarning = !isNonEffort && (ov.isExcessiveCopy || isCardListEcho);
+  const matchedCategories = isNonEffort ? [] : cats
     .filter(c => { const lbl = String(c.label || '').trim().toLowerCase(); return lbl.length >= 3 && lower.includes(lbl); })
     .map(c => String(c.label).trim());
-  const matchedItems = items
+  const matchedItems = isNonEffort ? [] : items
     .filter(it => { const txt = String(it.content || '').trim().toLowerCase(); return txt.length >= 3 && lower.includes(txt); })
     .map(it => String(it.content).trim());
-  const hasRuleOrPattern = /\b(because|rule|pattern|both|all\s+share|belong\s+to|group|categor|unlike|whereas|however|for\s+example|such\s+as|have\s+in\s+common|feature|trait|property)\b/i.test(text);
+  const hasRuleOrPattern = !isNonEffort && !verbatimCopyWarning && /\b(because|rule|pattern|both|all\s+share|belong\s+to|group|categor|unlike|whereas|however|for\s+example|such\s+as|have\s+in\s+common|feature|trait|property)\b/i.test(text);
+  const capsApplied = [];
+  if (isNonEffort && text.length > 0) capsApplied.push('non_effort_cap');
+  if (verbatimCopyWarning) capsApplied.push('verbatim_source_copy_cap');
   return {
     wordCount: words.length,
     matchedCategories,
     totalCategories: cats.length,
     matchedItems,
     totalItems: items.length,
-    hasRuleOrPattern
+    hasRuleOrPattern,
+    isNonEffort,
+    verbatimCopyWarning,
+    capsApplied
   };
 };
 
@@ -9149,25 +9475,37 @@ const _tdAuditTimelineFallback = (reasoningText, items) => {
   const lower = text.toLowerCase();
   const words = text ? text.split(/\s+/).filter(Boolean) : [];
   const list = Array.isArray(items) ? items.filter(it => it && typeof it === 'object') : [];
+  const isNonEffort = _tdReasoningIsNonEffort(text, /^(?:idk|dunno|nothing|none|n\/?a|nope|nah|pass|skip|blank|whatever|ok|okay|k|yes|no|yep|hi|hello|test|testing|asdf+|qwerty+|zxcv+|blah+|lol|lmao|bruh|hmm+|first|next|then|after|before|finally|because|order|sequence|and|the|so|[\W_]+)$/i);
+  const refText = list.map(it => [it.date, it.event, it.details].filter(Boolean).join(' ')).join(' ');
+  const ov = isNonEffort ? { isExcessiveCopy: false } : _tdShingleCopyOverlap(text, refText, 0.55);
+  const verbatimCopyWarning = !isNonEffort && ov.isExcessiveCopy;
   const matchedSteps = [];
-  list.forEach((it, idx) => {
-    const dateStr = String(it.date || '').trim();
-    const eventStr = String(it.event || '').trim();
-    const dateHit = dateStr.length >= 3 && lower.includes(dateStr.toLowerCase());
-    const eventTokens = eventStr.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 5);
-    const uniqueEventTokens = [...new Set(eventTokens)];
-    const eventHit = (eventStr.length >= 5 && lower.includes(eventStr.toLowerCase()))
-      || (uniqueEventTokens.length >= 2 && uniqueEventTokens.filter(w => lower.includes(w)).length >= 2);
-    if (dateHit || eventHit) {
-      matchedSteps.push({ index: idx + 1, label: dateStr || eventStr.slice(0, 40) });
-    }
-  });
-  const hasCausalOrOrderReasoning = /\b(first|next|then|after|before|finally|because|led\s+to|leads\s+to|caused|causes|resulted\s+in|as\s+a\s+result|therefore|triggered|depends\s+on|sequence|order)\b/i.test(text);
+  if (!isNonEffort) {
+    list.forEach((it, idx) => {
+      const dateStr = String(it.date || '').trim();
+      const eventStr = String(it.event || '').trim();
+      const dateHit = dateStr.length >= 3 && lower.includes(dateStr.toLowerCase());
+      const eventTokens = eventStr.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 5);
+      const uniqueEventTokens = [...new Set(eventTokens)];
+      const eventHit = (eventStr.length >= 5 && lower.includes(eventStr.toLowerCase()))
+        || (uniqueEventTokens.length >= 2 && uniqueEventTokens.filter(w => lower.includes(w)).length >= 2);
+      if (dateHit || eventHit) {
+        matchedSteps.push({ index: idx + 1, label: dateStr || eventStr.slice(0, 40) });
+      }
+    });
+  }
+  const hasCausalOrOrderReasoning = !isNonEffort && !verbatimCopyWarning && /\b(first|next|then|after|before|finally|because|led\s+to|leads\s+to|caused|causes|resulted\s+in|as\s+a\s+result|therefore|triggered|depends\s+on|sequence|order)\b/i.test(text);
+  const capsApplied = [];
+  if (isNonEffort && text.length > 0) capsApplied.push('non_effort_cap');
+  if (verbatimCopyWarning) capsApplied.push('verbatim_source_copy_cap');
   return {
     wordCount: words.length,
     matchedSteps,
     totalSteps: list.length,
-    hasCausalOrOrderReasoning
+    hasCausalOrOrderReasoning,
+    isNonEffort,
+    verbatimCopyWarning,
+    capsApplied
   };
 };
 
@@ -9225,7 +9563,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
 
   if (!item || item.type !== 'sentence-frames' || !item.data) return null;
   const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
-  const audit = _tdAuditScaffoldFallback(item.data, resp);
+  const audit = _tdAuditScaffoldFallback(item.data, resp, item.sourceSnapshot?.text || '');
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -9292,6 +9630,21 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
           {audit.hasReasoningOrEvidence && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
               ✓ Evidence / Reasoning
+            </span>
+          )}
+          {audit.nonEffortCount > 0 && (
+            <span data-testid="teacher-scaffold-noneffort-badge" className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-50 text-rose-800 border-rose-300">
+              ⚠ Non-effort ({audit.nonEffortCount})
+            </span>
+          )}
+          {audit.verbatimCopyWarning && (
+            <span data-testid="teacher-scaffold-verbatim-badge" className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-300">
+              ⚠ Verbatim copy
+            </span>
+          )}
+          {audit.masteryDraft && (
+            <span data-testid="teacher-scaffold-mastery-badge" className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300">
+              Mastery Draft #{audit.masteryDraft.draftCount || 1}{typeof audit.masteryDraft.finalScore === 'number' ? ` · ${audit.masteryDraft.finalScore}/100` : ''}
             </span>
           )}
         </div>
@@ -9477,6 +9830,16 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
               Solutions Viewed: {audit.solutionsViewedCount}
             </span>
           )}
+          {(audit.formMismatchCount || 0) > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-math-form-mismatch-badge">
+              ⚠️ Form mismatch: {audit.formMismatchCount}
+            </span>
+          )}
+          {(audit.nonEffortCount || 0) > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid="teacher-math-noneffort-badge">
+              ⚠️ Non-effort: {audit.nonEffortCount}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -9562,6 +9925,16 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
                 {row.solutionViewed && (
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
                     Solution viewed
+                  </span>
+                )}
+                {Array.isArray(row.capsApplied) && row.capsApplied.includes('form_mismatch_cap') && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-math-row-form-mismatch-${row.index}`}>
+                    ⚠️ Form mismatch
+                  </span>
+                )}
+                {row.nonEffort === true && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid={`teacher-math-row-noneffort-${row.index}`}>
+                    ⚠️ Non-effort
                   </span>
                 )}
               </div>
@@ -9685,6 +10058,16 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
               ✓ Sorting rule stated
             </span>
           )}
+          {audit.verbatimCopyWarning && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-concept-sort-verbatim-badge">
+              ⚠️ Verbatim / card echo
+            </span>
+          )}
+          {audit.isNonEffort && reasoningText && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid="teacher-concept-sort-noneffort-badge">
+              ⚠️ Non-effort
+            </span>
+          )}
           {attempts.length > 0 && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
               Sort Attempts: {attempts.length}
@@ -9771,7 +10154,7 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
                   <strong>Attempt {idx + 1}:</strong>{' '}
                   {att.score != null ? `Score ${att.score}` : 'Completed'}
                   {inc.length > 0
-                    ? ` · Misplaced: ${inc.slice(0, 4).map(m => m?.item || m?.content || m?.label || 'card').join(', ')}`
+                    ? ` · Misplaced: ${inc.slice(0, 4).map(m => m?.itemText || m?.item || m?.content || m?.label || 'card').join(', ')}`
                     : ' · All placements accurate'}
                 </li>
               );
@@ -9889,6 +10272,16 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
           {audit.hasCausalOrOrderReasoning && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
               ✓ Cause / order reasoning
+            </span>
+          )}
+          {audit.verbatimCopyWarning && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-timeline-verbatim-badge">
+              ⚠️ Verbatim copy
+            </span>
+          )}
+          {audit.isNonEffort && reasoningText && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid="teacher-timeline-noneffort-badge">
+              ⚠️ Non-effort
             </span>
           )}
         </div>
@@ -10140,6 +10533,78 @@ const _tdAuditOutlineFallback = (data) => {
   };
 };
 
+const _tdExtractOutlineReflection = (item, studentResponses) => {
+  const respObj = (studentResponses && typeof studentResponses === 'object') ? studentResponses : {};
+  const fromResp = item && item.id ? respObj[item.id] : null;
+  const fromData = item && item.data && typeof item.data === 'object'
+    ? (item.data.reflection || (Array.isArray(item.data.reflections) ? item.data.reflections[item.data.reflections.length - 1] : null))
+    : null;
+  const raw = (fromResp && typeof fromResp === 'object') ? fromResp : ((fromData && typeof fromData === 'object') ? fromData : null);
+  if (!raw) return null;
+  let fields = [];
+  if (Array.isArray(raw.fields)) {
+    fields = raw.fields.filter(f => f && String(f.text || '').trim()).map(f => ({
+      id: String(f.id || ''),
+      label: String(f.label || f.id || 'Response').trim(),
+      text: String(f.text || '').trim()
+    }));
+  } else if (raw.values && typeof raw.values === 'object') {
+    fields = Object.entries(raw.values)
+      .filter(([, v]) => String(v || '').trim())
+      .map(([k, v]) => ({ id: k, label: k.replace(/[_-]+/g, ' '), text: String(v).trim() }));
+  } else if (typeof raw.text === 'string' && raw.text.trim()) {
+    fields = [{ id: 'reflection', label: 'Reflection', text: raw.text.trim() }];
+  }
+  if (!fields.length) return null;
+  const combined = fields.map(f => f.text).join(' ');
+  const wordCount = combined.split(/\s+/).filter(Boolean).length;
+  return {
+    fields,
+    wordCount,
+    verbatimCopyWarning: Boolean(raw.verbatimCopyWarning)
+  };
+};
+
+const _tdAuditStoryForgeSubmission = (item) => {
+  const d = (item && item.data && typeof item.data === 'object') ? item.data : {};
+  const paragraphs = Array.isArray(d.paragraphs) ? d.paragraphs.filter(Boolean) : [];
+  const fullText = paragraphs.map(p => String(p.text || '').trim()).filter(Boolean).join('\n\n');
+  const wordCountFromText = fullText ? fullText.split(/\s+/).filter(Boolean).length : 0;
+  const analytics = (d.analytics && typeof d.analytics === 'object') ? d.analytics : {};
+  const totalWords = Number.isFinite(Number(analytics.totalWords)) ? Number(analytics.totalWords) : wordCountFromText;
+  const vocabUsedCount = Number.isFinite(Number(analytics.vocabUsedCount)) ? Number(analytics.vocabUsedCount) : 0;
+  const vocabTotal = Number.isFinite(Number(analytics.vocabTotal)) ? Number(analytics.vocabTotal) : 0;
+  const draftCount = Number.isFinite(Number(analytics.draftCount)) ? Math.max(1, Number(analytics.draftCount)) : 1;
+  const grading = (d.gradingResult && typeof d.gradingResult === 'object') ? d.gradingResult : null;
+  let scorePct = null;
+  const totalScore = grading && typeof grading.totalScore === 'string' ? grading.totalScore.trim() : '';
+  const scoreMatch = totalScore.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (scoreMatch && Number(scoreMatch[2]) > 0) {
+    scorePct = Math.round((Number(scoreMatch[1]) / Number(scoreMatch[2])) * 100);
+  }
+  const capsApplied = grading && Array.isArray(grading.capsApplied) ? grading.capsApplied : [];
+  const verbatimCopyWarning = Boolean(grading && (grading.verbatimCopyWarning === true || capsApplied.includes('verbatim_source_copy_cap')));
+  return {
+    title: String(d.storyTitle || item?.title || 'Story Forge Draft').trim(),
+    artifactType: d.artifactType === 'comic' || d.layoutMode === 'comic' ? 'comic' : 'story',
+    draftCount,
+    paragraphCount: paragraphs.length,
+    totalWords,
+    vocabUsedCount,
+    vocabTotal,
+    totalScore,
+    scorePct,
+    scores: grading && Array.isArray(grading.scores) ? grading.scores : [],
+    vocabScores: grading && Array.isArray(grading.vocabScores) ? grading.vocabScores : [],
+    feedback: grading && grading.feedback && typeof grading.feedback === 'object' ? grading.feedback : null,
+    verbatimCopyWarning,
+    capsApplied,
+    udlMechanicsPolicy: (grading && grading.udlMechanicsPolicy) || '0% spelling/mechanics penalty (content-first)',
+    excerpt: fullText.slice(0, 480),
+    fullText
+  };
+};
+
 const _tdAuditAppliedChallengeFallback = (data) => {
   try {
     const h = typeof window !== 'undefined' && window.AlloModules?.AppliedChallengeView?.helpers;
@@ -10198,15 +10663,49 @@ const _tdBuildCrossToolSupportTriage = (students) => {
     if (dbq.draftedCount > 0 && (dbq.totalDocsCited === 0 || (dbq.avgEssayScore !== null && dbq.avgEssayScore < 2.5))) {
       reasons.push(dbq.totalDocsCited === 0 ? 'DBQ 0 docs cited' : `DBQ ${dbq.avgEssayScore.toFixed(1)}/4`);
     }
+    if (dbq.verbatimCopyCount > 0) {
+      reasons.push('DBQ verbatim copy');
+    }
+    const soc = _tdSummarizeSocraticDeliverables(hist, student.socraticChatMeta || student.socraticChatHistory);
+    if (soc.avgScore !== null && soc.avgScore < 72) {
+      reasons.push(`Socratic ${soc.avgScore}%`);
+    }
+    if (soc.verbatimCopyCount > 0) {
+      reasons.push('Socratic verbatim copy');
+    }
+    if (soc.outOfRangeCitationCount > 0) {
+      reasons.push('Socratic bad ¶');
+    }
+    const per = _tdSummarizePersonaDeliverables(hist);
+    if (per.avgReflectionScore !== null && per.avgReflectionScore < 75) {
+      reasons.push(`Persona ${per.avgReflectionScore}%`);
+    }
+    if (per.verbatimCopyCount > 0) {
+      reasons.push('Persona verbatim copy');
+    }
+    if (per.outOfRangeCitationCount > 0) {
+      reasons.push('Persona bad ¶');
+    }
     const advPortfolio = _tdGetStudentAdventurePortfolio(student);
     if (advPortfolio && advPortfolio.needsSupport) {
       reasons.push('Adventure support');
+    }
+    if (advPortfolio && (advPortfolio.sceneEchoTurns || 0) > 0) {
+      reasons.push('Adventure scene-echo');
+    }
+    if (advPortfolio && (advPortfolio.verbatimCopyTurns || 0) > 0) {
+      reasons.push('Adventure verbatim copy');
+    }
+    if (advPortfolio && (advPortfolio.invalidCitationCount || 0) > 0) {
+      reasons.push('Adventure bad ¶');
     }
     const notebooks = hist.filter(h => h && (h.type === 'note-taking' || h.type === 'guided-notes'));
     const nbReasons = new Set();
     notebooks.forEach(nb => {
       const nbAudit = _tdAuditNotebookFallback(nb);
       if (nbAudit && nbAudit.needsSupport && nbAudit.supportReason) nbReasons.add(nbAudit.supportReason);
+      if (nbAudit && nbAudit.verbatimCopyWarning) nbReasons.add('Notebook verbatim copy');
+      if (nbAudit && Array.isArray(nbAudit.outOfRangeParagraphs) && nbAudit.outOfRangeParagraphs.length > 0) nbReasons.add('Notebook bad ¶');
     });
     nbReasons.forEach(r => reasons.push(r));
     const appliedItems = hist.filter(h => h && h.type === 'applied-challenge' && h.data);
@@ -10216,6 +10715,93 @@ const _tdBuildCrossToolSupportTriage = (students) => {
     })) {
       reasons.push('Applied Challenge incomplete');
     }
+    if (appliedItems.some(ac => ac.data && ac.data.feedback && (ac.data.feedback.verbatimCopyWarning === true || (Array.isArray(ac.data.feedback.capsApplied) && ac.data.feedback.capsApplied.includes('verbatim_source_copy_cap'))))) {
+      reasons.push('Applied Challenge verbatim copy');
+    }
+    if (appliedItems.some(ac => ac.data && ac.data.feedback && ac.data.feedback.status === 'needs-check')) {
+      reasons.push('Applied Challenge needs-check');
+    }
+    const anchorItems = hist.filter(h => h && h.type === 'anchor-chart');
+    if (anchorItems.some(ac => { const a = _tdAuditNotebookFallback(ac); return a && a.verbatimCopyWarning; })) {
+      reasons.push('Anchor Chart verbatim copy');
+    }
+    const memoryAidItems = hist.filter(h => h && h.type === 'memory-aid' && h.data);
+    const memoryAidCards = memoryAidItems.flatMap(ma => Array.isArray(ma.data.cards) ? ma.data.cards : []);
+    if (memoryAidCards.some(c => c && c.feedback && (c.feedback.verbatimCopyWarning === true || (Array.isArray(c.feedback.capsApplied) && c.feedback.capsApplied.includes('verbatim_source_copy_cap'))))) {
+      reasons.push('Memory Aid verbatim copy');
+    }
+    if (memoryAidCards.some(c => c && c.feedback && c.feedback.status === 'needs-check')) {
+      reasons.push('Memory Aid needs-check');
+    }
+    const mathItemsTriage = hist.filter(h => h && h.type === 'math');
+    let triageMathFormMismatch = false;
+    let triageMathNonEffort = false;
+    mathItemsTriage.forEach(mi => {
+      const ma = _tdAuditMathFallback(mi, responses, student.mathCheckResults, student.mathHintData, student.mathStudentAnswers || student.mathAnswers);
+      if (ma && (ma.formMismatchCount || 0) > 0) triageMathFormMismatch = true;
+      if (ma && (ma.nonEffortCount || 0) > 0) triageMathNonEffort = true;
+    });
+    if (triageMathFormMismatch) reasons.push('Math form mismatch');
+    if (triageMathNonEffort) reasons.push('Math non-effort');
+    const csItemsTriage = hist.filter(h => h && h.type === 'concept-sort' && h.data);
+    let csCopyTriage = false;
+    let csNonEffortTriage = false;
+    csItemsTriage.forEach(cs => {
+      const txt = String(responses[cs.id]?.reasoning || '').trim();
+      if (!txt) return;
+      const a = _tdAuditConceptSortFallback(txt, cs.data);
+      if (a.verbatimCopyWarning) csCopyTriage = true;
+      if (a.isNonEffort) csNonEffortTriage = true;
+    });
+    if (csCopyTriage) reasons.push('Concept Sort verbatim copy');
+    if (csNonEffortTriage) reasons.push('Concept Sort non-effort');
+    const tlItemsTriage = hist.filter(h => h && h.type === 'timeline');
+    let tlCopyTriage = false;
+    let tlNonEffortTriage = false;
+    tlItemsTriage.forEach(tl => {
+      const txt = String(responses[tl.id]?.reasoning || '').trim();
+      if (!txt) return;
+      const list = Array.isArray(tl.data) ? tl.data : (Array.isArray(tl.data?.items) ? tl.data.items : []);
+      const a = _tdAuditTimelineFallback(txt, list);
+      if (a.verbatimCopyWarning) tlCopyTriage = true;
+      if (a.isNonEffort) tlNonEffortTriage = true;
+    });
+    if (tlCopyTriage) reasons.push('Timeline verbatim copy');
+    if (tlNonEffortTriage) reasons.push('Timeline non-effort');
+    const sfScaffoldsTriage = hist.filter(h => h && h.type === 'sentence-frames' && h.data);
+    let scafNonEffortTriage = false;
+    let scafCopyTriage = false;
+    sfScaffoldsTriage.forEach(sf => {
+      const a = _tdAuditScaffoldFallback(sf.data, responses[sf.id], sf.sourceSnapshot?.text || '');
+      if (a && (a.nonEffortCount || 0) > 0) scafNonEffortTriage = true;
+      if (a && a.verbatimCopyWarning) scafCopyTriage = true;
+    });
+    if (scafNonEffortTriage) reasons.push('Scaffolds non-effort');
+    if (scafCopyTriage) reasons.push('Scaffolds verbatim copy');
+    const brainstormItemsTriage = hist.filter(h => h && h.type === 'brainstorm' && Array.isArray(h.data));
+    let bsNonEffort = false;
+    let bsCopy = false;
+    brainstormItemsTriage.forEach(bi => {
+      const ba = _tdAuditActivityFallback(bi.data, responses[bi.id], bi.sourceSnapshot?.text || '');
+      if (ba && ba.nonEffortCount > 0) bsNonEffort = true;
+      if (ba && ba.verbatimCopyWarning) bsCopy = true;
+    });
+    if (bsNonEffort) reasons.push('Brainstorm non-effort');
+    if (bsCopy) reasons.push('Brainstorm verbatim copy');
+    const outlineItemsTriage = hist.filter(h => h && h.type === 'outline');
+    if (outlineItemsTriage.some(ol => { const ref = _tdExtractOutlineReflection(ol, responses); return Boolean(ref && ref.verbatimCopyWarning); })) {
+      reasons.push('Outline verbatim copy');
+    }
+    const sfItemsTriage = hist.filter(h => h && h.type === 'storyforge-submission');
+    let sfLowScore = false;
+    let sfCopy = false;
+    sfItemsTriage.forEach(sfi => {
+      const sfa = _tdAuditStoryForgeSubmission(sfi);
+      if (sfa.scorePct !== null && sfa.scorePct < 60) sfLowScore = true;
+      if (sfa.verbatimCopyWarning) sfCopy = true;
+    });
+    if (sfLowScore) reasons.push('Story Forge support');
+    if (sfCopy) reasons.push('Story Forge verbatim copy');
     if (reasons.length > 0) {
       flagged.push({
         studentId: student.id,
@@ -10225,6 +10811,109 @@ const _tdBuildCrossToolSupportTriage = (students) => {
     }
   });
   return { totalChecked: list.length, flagged };
+};
+
+const _tdCollectStudentIntegrityFlags = (student) => {
+  if (!student || typeof student !== 'object') return [];
+  const hist = Array.isArray(student.history) ? student.history : [];
+  const flags = [];
+  const dbq = _tdSummarizeDbqDeliverables(student);
+  if (dbq.verbatimCopyCount > 0) flags.push('DBQ verbatim copy');
+  const soc = _tdSummarizeSocraticDeliverables(hist, student.socraticChatMeta || student.socraticChatHistory);
+  if (soc.verbatimCopyCount > 0) flags.push('Socratic verbatim copy');
+  if (soc.outOfRangeCitationCount > 0) flags.push('Socratic bad ¶');
+  const per = _tdSummarizePersonaDeliverables(hist);
+  if (per.verbatimCopyCount > 0) flags.push('Persona verbatim copy');
+  if (per.outOfRangeCitationCount > 0) flags.push('Persona bad ¶');
+  const adv = _tdGetStudentAdventurePortfolio(student);
+  if (adv && (adv.sceneEchoTurns || 0) > 0) flags.push('Adventure scene-echo');
+  if (adv && (adv.verbatimCopyTurns || 0) > 0) flags.push('Adventure verbatim copy');
+  if (adv && (adv.invalidCitationCount || 0) > 0) flags.push('Adventure bad ¶');
+  const appliedItems = hist.filter(h => h && h.type === 'applied-challenge' && h.data);
+  if (appliedItems.some(ac => ac.data && ac.data.feedback && (ac.data.feedback.verbatimCopyWarning === true || (Array.isArray(ac.data.feedback.capsApplied) && ac.data.feedback.capsApplied.includes('verbatim_source_copy_cap'))))) {
+    flags.push('Applied Challenge verbatim copy');
+  }
+  const notebookItems = hist.filter(h => h && (h.type === 'note-taking' || h.type === 'guided-notes'));
+  if (notebookItems.some(nb => { const a = _tdAuditNotebookFallback(nb); return a && a.verbatimCopyWarning; })) {
+    flags.push('Notebook verbatim copy');
+  }
+  if (notebookItems.some(nb => { const a = _tdAuditNotebookFallback(nb); return a && Array.isArray(a.outOfRangeParagraphs) && a.outOfRangeParagraphs.length > 0; })) {
+    flags.push('Notebook bad ¶');
+  }
+  const mathItems = hist.filter(h => h && h.type === 'math');
+  let hasMathFormMismatch = false;
+  let hasMathNonEffort = false;
+  mathItems.forEach(mi => {
+    const ma = _tdAuditMathFallback(mi, student.responses, student.mathCheckResults, student.mathHintData, student.mathStudentAnswers || student.mathAnswers);
+    if (ma && (ma.formMismatchCount || 0) > 0) hasMathFormMismatch = true;
+    if (ma && (ma.nonEffortCount || 0) > 0) hasMathNonEffort = true;
+  });
+  if (hasMathFormMismatch) flags.push('Math form mismatch');
+  if (hasMathNonEffort) flags.push('Math non-effort');
+  const anchorItems = hist.filter(h => h && h.type === 'anchor-chart');
+  if (anchorItems.some(ac => { const a = _tdAuditNotebookFallback(ac); return a && a.verbatimCopyWarning; })) {
+    flags.push('Anchor Chart verbatim copy');
+  }
+  const memoryAidItems = hist.filter(h => h && h.type === 'memory-aid' && h.data);
+  const memoryAidCards = memoryAidItems.flatMap(ma => Array.isArray(ma.data.cards) ? ma.data.cards : []);
+  if (memoryAidCards.some(c => c && c.feedback && (c.feedback.verbatimCopyWarning === true || (Array.isArray(c.feedback.capsApplied) && c.feedback.capsApplied.includes('verbatim_source_copy_cap'))))) {
+    flags.push('Memory Aid verbatim copy');
+  }
+  const respMap = (student.responses && typeof student.responses === 'object') ? student.responses : {};
+  const csItems = hist.filter(h => h && h.type === 'concept-sort' && h.data);
+  let hasCsCopy = false;
+  let hasCsNonEffort = false;
+  csItems.forEach(cs => {
+    const txt = String(respMap[cs.id]?.reasoning || '').trim();
+    if (!txt) return;
+    const a = _tdAuditConceptSortFallback(txt, cs.data);
+    if (a.verbatimCopyWarning) hasCsCopy = true;
+    if (a.isNonEffort) hasCsNonEffort = true;
+  });
+  if (hasCsCopy) flags.push('Concept Sort verbatim copy');
+  if (hasCsNonEffort) flags.push('Concept Sort non-effort');
+  const tlItems = hist.filter(h => h && h.type === 'timeline');
+  let hasTlCopy = false;
+  let hasTlNonEffort = false;
+  tlItems.forEach(tl => {
+    const txt = String(respMap[tl.id]?.reasoning || '').trim();
+    if (!txt) return;
+    const list = Array.isArray(tl.data) ? tl.data : (Array.isArray(tl.data?.items) ? tl.data.items : []);
+    const a = _tdAuditTimelineFallback(txt, list);
+    if (a.verbatimCopyWarning) hasTlCopy = true;
+    if (a.isNonEffort) hasTlNonEffort = true;
+  });
+  if (hasTlCopy) flags.push('Timeline verbatim copy');
+  if (hasTlNonEffort) flags.push('Timeline non-effort');
+  const scafItems = hist.filter(h => h && h.type === 'sentence-frames' && h.data);
+  let hasScafNonEffort = false;
+  let hasScafCopy = false;
+  scafItems.forEach(sf => {
+    const a = _tdAuditScaffoldFallback(sf.data, respMap[sf.id], sf.sourceSnapshot?.text || '');
+    if (a && (a.nonEffortCount || 0) > 0) hasScafNonEffort = true;
+    if (a && a.verbatimCopyWarning) hasScafCopy = true;
+  });
+  if (hasScafNonEffort) flags.push('Scaffolds non-effort');
+  if (hasScafCopy) flags.push('Scaffolds verbatim copy');
+  const bsItems = hist.filter(h => h && h.type === 'brainstorm' && Array.isArray(h.data));
+  let hasBsNonEffort = false;
+  let hasBsCopy = false;
+  bsItems.forEach(bi => {
+    const ba = _tdAuditActivityFallback(bi.data, respMap[bi.id], bi.sourceSnapshot?.text || '');
+    if (ba && ba.nonEffortCount > 0) hasBsNonEffort = true;
+    if (ba && ba.verbatimCopyWarning) hasBsCopy = true;
+  });
+  if (hasBsNonEffort) flags.push('Brainstorm non-effort');
+  if (hasBsCopy) flags.push('Brainstorm verbatim copy');
+  const olItems = hist.filter(h => h && h.type === 'outline');
+  if (olItems.some(ol => { const ref = _tdExtractOutlineReflection(ol, respMap); return Boolean(ref && ref.verbatimCopyWarning); })) {
+    flags.push('Outline verbatim copy');
+  }
+  const sfItems = hist.filter(h => h && h.type === 'storyforge-submission');
+  if (sfItems.some(sfi => _tdAuditStoryForgeSubmission(sfi).verbatimCopyWarning)) {
+    flags.push('Story Forge verbatim copy');
+  }
+  return flags;
 };
 
 const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
@@ -10237,6 +10926,7 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   const getOverride = typeof cfg.getOverride === 'function' ? cfg.getOverride : () => null;
   const getCommentsFor = typeof cfg.getCommentsFor === 'function' ? cfg.getCommentsFor : () => [];
   const triage = _tdBuildCrossToolSupportTriage([s]).flagged[0] || null;
+  const integrityFlags = _tdCollectStudentIntegrityFlags(s);
   const ms = _tdSummarizeMathAndScaffolds(s);
   const dbq = _tdSummarizeDbqDeliverables(s);
   const adv = _tdGetStudentAdventurePortfolio(s);
@@ -10257,28 +10947,69 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
       return `Answered ${a.answeredCount}/${a.totalQuestions}` + (a.scorePct !== null ? ` · Score ${a.scorePct}%` : '');
     }
     if (item.type === 'math') {
-      return `Math Lab submission`;
+      const m = _tdAuditMathFallback(item, responses, s.mathCheckResults, s.mathHintData, s.mathStudentAnswers || s.mathAnswers);
+      const flags = [m.formMismatchCount > 0 ? 'Form mismatch' : '', m.nonEffortCount > 0 ? 'Non-effort flagged' : ''].filter(Boolean);
+      return `Math Lab · Checked ${m.checkedCount}/${m.totalProblems}` + (m.avgScore !== null ? ` · Avg ${m.avgScore}%` : '') + (flags.length ? ` · ${flags.join(', ')}` : '');
     }
     if (item.type === 'sentence-frames') {
-      return `Sentence Frames writing scaffold`;
+      const resp = (responses[item.id] && typeof responses[item.id] === 'object') ? responses[item.id] : {};
+      const sc = _tdAuditScaffoldFallback(item.data, resp, item.sourceSnapshot?.text || '');
+      const scFlags = [
+        sc.nonEffortCount > 0 ? `${sc.nonEffortCount} non-effort` : '',
+        sc.verbatimCopyWarning ? 'Verbatim copy flagged' : '',
+        sc.masteryDraft && typeof sc.masteryDraft.finalScore === 'number' ? `Mastery draft ${sc.masteryDraft.finalScore}/100` : ''
+      ].filter(Boolean);
+      return `Writing Scaffolds · Completed ${sc.answeredCount}/${sc.totalCount} (${sc.completionPct}%) · ${sc.wordCount || sc.totalWords || 0} words` + (scFlags.length ? ` · ${scFlags.join(', ')}` : '');
     }
-    if (item.type === 'concept-sort' || item.type === 'timeline') {
-      return `${item.type === 'concept-sort' ? 'Concept Sort' : 'Timeline'} activity`;
+    if (item.type === 'concept-sort') {
+      const txt = String(responses[item.id]?.reasoning || '').trim();
+      const cs = txt ? _tdAuditConceptSortFallback(txt, item.data) : null;
+      const csFlags = [cs?.isNonEffort ? 'Non-effort flagged' : '', cs?.verbatimCopyWarning ? 'Verbatim copy flagged' : ''].filter(Boolean);
+      return `Concept Sort` + (cs ? ` · Reasoning ${cs.wordCount || txt.split(/\s+/).length} words` + (csFlags.length ? ` · ${csFlags.join(', ')}` : '') : ' activity');
+    }
+    if (item.type === 'timeline') {
+      const txt = String(responses[item.id]?.reasoning || '').trim();
+      const list = Array.isArray(item.data) ? item.data : (Array.isArray(item.data?.items) ? item.data.items : []);
+      const tl = txt ? _tdAuditTimelineFallback(txt, list) : null;
+      const tlFlags = [tl?.isNonEffort ? 'Non-effort flagged' : '', tl?.verbatimCopyWarning ? 'Verbatim copy flagged' : ''].filter(Boolean);
+      return `Timeline` + (tl ? ` · Reasoning ${tl.wordCount || txt.split(/\s+/).length} words` + (tlFlags.length ? ` · ${tlFlags.join(', ')}` : '') : ' activity');
+    }
+    if (item.type === 'brainstorm') {
+      const b = _tdAuditActivityFallback(item.data, responses[item.id], item.sourceSnapshot?.text || '');
+      const bFlags = [b.nonEffortCount > 0 ? `${b.nonEffortCount} non-effort` : '', b.verbatimCopyWarning ? 'Verbatim copy flagged' : ''].filter(Boolean);
+      return `Discussion / Activity · Answered ${b.answeredCount}/${b.totalPrompts} · ${b.reasoningCount} with reasoning · ${b.totalWords} words` + (bFlags.length ? ` · ${bFlags.join(', ')}` : '');
     }
     if (item.type === 'outline') {
       const a = _tdAuditOutlineFallback(item.data);
-      return `${a.sectionCount} sections · ${a.bulletCount} points` + (a.hasThesis ? ' · Thesis present' : '');
+      const ref = _tdExtractOutlineReflection(item, responses);
+      return `${a.branchCount} sections · ${a.itemCount} key points`
+        + (a.crossLinkCount > 0 ? ` · ${a.crossLinkCount} cross-links` : '')
+        + (ref ? ` · Reflection ${ref.wordCount} words` + (ref.verbatimCopyWarning ? ' · Verbatim copy flagged' : '') : '');
+    }
+    if (item.type === 'storyforge-submission') {
+      const sf = _tdAuditStoryForgeSubmission(item);
+      return `Story Forge (${sf.artifactType === 'comic' ? 'Comic' : 'Story'} · Draft #${sf.draftCount}) · ${sf.totalWords} words`
+        + (sf.vocabTotal > 0 ? ` · Vocab ${sf.vocabUsedCount}/${sf.vocabTotal}` : '')
+        + (sf.totalScore ? ` · Score ${sf.totalScore}${sf.scorePct !== null ? ` (${sf.scorePct}%)` : ''}` : '')
+        + (sf.verbatimCopyWarning ? ' · Verbatim copy flagged' : '');
     }
     if (item.type === 'applied-challenge') {
       const a = _tdAuditAppliedChallengeFallback(item.data);
-      return `Stages ${a.completedStageFields}/${a.totalStageFields} · ${a.evidenceLedgerCount} evidence links · ${a.totalWords} words`;
+      const acStatus = item.data && item.data.feedback && item.data.feedback.status ? ` · AI Status: ${item.data.feedback.status}` : '';
+      const acCopy = item.data && item.data.feedback && item.data.feedback.verbatimCopyWarning ? ' · Verbatim copy flagged' : '';
+      return `Stages ${a.completedStageFields}/${a.totalStageFields} · ${a.evidenceLedgerCount} evidence links · ${a.totalWords} words${acStatus}${acCopy}`;
     }
     if (['note-taking', 'guided-notes', 'anchor-chart'].includes(item.type)) {
       const a = _tdAuditNotebookFallback(item);
       return `${a.templateLabel} · Fields ${a.filledFields}/${a.totalFields} (${a.completionPct}%) · ${a.totalWords} words`;
     }
+    if (item.type === 'memory-aid') {
+      const a = _tdAuditMemoryAidFallback(item);
+      const maFlag = a.verbatimCopyCount > 0 ? ' · Verbatim copy flagged' : (a.needsCheckCount > 0 ? ` · ${a.needsCheckCount} needs-check` : '');
+      return `Memory Aid Studio · Drafted ${a.draftedCount}/${a.cardCount} · ${a.alignedCount} aligned${maFlag}`;
+    }
     if (['glossary', 'flashcards'].includes(item.type)) {
-      const a = _tdAuditGlossaryFallback(item);
+      const a = _tdAuditGlossaryFallback(item, responses);
       return `${a.termCount} terms` + (a.masteredCount > 0 ? ` · ${a.masteredCount} mastered (${a.masteryPct}%)` : '');
     }
     if (item.type === 'simplified') {
@@ -10295,8 +11026,30 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
     if (_tdIsPlayableAdventureItem(item)) {
       return adv && adv.avgOverallScore !== null ? `Adventure Writing · ${adv.avgOverallScore.toFixed(2)}/4 (${adv.ratedTurnCount} tasks)` : 'Adventure session';
     }
-    if (item.type === 'persona-reflection') return 'Persona Inquiry Reflection (private interview transcript excluded)';
-    if (item.type === 'socratic-checkin') return 'Socratic Teach-Back Check-In (private scratchpad chat excluded)';
+    if (item.type === 'adventure') {
+      const ad = (item.data && typeof item.data === 'object') ? item.data : {};
+      const bodyStr = String(ad.storyText || ad.reflection || ad.text || ad.summary || (typeof ad.offlineStory === 'string' ? ad.offlineStory : (ad.offlineStory?.text || ad.offlineStory?.body || '')) || '').trim();
+      const wc = bodyStr ? bodyStr.split(/\s+/).filter(Boolean).length : 0;
+      const kindLabel = ad.kind === 'offline-reflection' ? 'Adventure Offline Reflection' : (ad.kind === 'student-story' ? 'Student-Authored Adventure' : 'Offline Adventure');
+      return `${kindLabel}${wc > 0 ? ` · ${wc} words` : ''}`;
+    }
+    if (item.type === 'persona-summary') {
+      const pName = item.config?.personaName || item.data?.personaName || item.title || 'Persona Interview';
+      const pBody = typeof item.data === 'string' ? item.data.trim() : String(item.data?.summary || item.data?.text || item.data?.reflection || item.config?.summary || '').trim();
+      const pWc = pBody ? pBody.split(/\s+/).filter(Boolean).length : 0;
+      return `Persona Interview Summary (${pName})${pWc > 0 ? ` · ${pWc} words` : ''} (private interview transcript excluded)`;
+    }
+    if (item.type === 'persona-reflection') {
+      const pRub = item.config && item.config.rubric && typeof item.config.rubric === 'object' ? item.config.rubric : null;
+      const pSc = pRub && Number.isFinite(Number(pRub.score)) ? Number(pRub.score) : (Number.isFinite(Number(item.config?.score)) ? Number(item.config.score) : null);
+      const pFlag = (pRub && pRub.verbatimCopyWarning) ? ' · Verbatim copy flagged' : '';
+      return `Persona Inquiry Reflection${pSc !== null ? ' · ' + Math.round(pSc) + '/100' : ''}${pFlag} (private interview transcript excluded)`;
+    }
+    if (item.type === 'socratic-checkin') {
+      const sSc = Number.isFinite(Number(item.config?.score)) ? Math.round(Number(item.config.score)) : null;
+      const sFlag = item.config?.verbatimCopyWarning ? ' · Verbatim copy flagged' : '';
+      return `Socratic Teach-Back Check-In${sSc !== null ? ' · ' + sSc + '/100' : ''}${sFlag} (private scratchpad chat excluded)`;
+    }
     return `${String(item.type || 'activity')} entry`;
   };
 
@@ -10315,13 +11068,14 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`
     + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">`
     + `<title>Student Master Portfolio: ${esc(studentName)}</title>`
-    + `<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:21px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.status-ok{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:8px}.status-flag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 18px}.stat{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:18px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.item{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:10px;page-break-inside:avoid}.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.summary{margin:4px 0;font-size:13px;color:#334155}.grade{margin-top:6px;padding:6px 10px;border-radius:6px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46}.notes{margin-top:6px;padding:6px 10px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.notes ul{margin:4px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:20px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:8px}}</style>`
+    + `<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:21px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.status-ok{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:8px}.status-flag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.integrity-flag{display:block;background:#fff1f2;border:1px solid #fda4af;color:#9f1239;padding:6px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 18px}.stat{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:18px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.item{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:10px;page-break-inside:avoid}.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.summary{margin:4px 0;font-size:13px;color:#334155}.grade{margin-top:6px;padding:6px 10px;border-radius:6px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46}.notes{margin-top:6px;padding:6px 10px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.notes ul{margin:4px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:20px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:8px}}</style>`
     + `</head><body>`
     + `<header><h1>${esc(studentName)} &mdash; Comprehensive Learning Portfolio</h1>`
     + `<div class="meta"><span><strong>Submissions:</strong> ${hist.length}</span>`
     + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : '')
     + `<span><strong>UDL Grading Policy:</strong> 0% spelling/mechanics penalty</span></div>`
     + (triage ? `<div class="status-flag">Support Triage Focus: ${esc(triage.reasons.join(' · '))}</div>` : `<div class="status-ok">Status: On Track across checked tools</div>`)
+    + (integrityFlags.length > 0 ? `<div class="integrity-flag">Grading Integrity &amp; Originality Alerts: ${esc(integrityFlags.join(' · '))}</div>` : '')
     + `</header>`
     + `<div class="stats">`
     + `<div class="stat"><div class="stat-val">${quizAvg !== null ? quizAvg + '%' : '—'}</div><div class="stat-lbl">Quiz Avg</div></div>`
@@ -10341,6 +11095,7 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
   const triage = _tdBuildCrossToolSupportTriage(list);
   const flaggedMap = new Map(triage.flagged.map(f => [f.studentId, f]));
   const onTrackCount = Math.max(0, list.length - triage.flagged.length);
+  const integrityAlertCount = triage.flagged.filter(f => (f.reasons || []).some(r => /verbatim copy|scene-echo|bad ¶|form mismatch|non-effort/i.test(r))).length;
   const exportedDate = (() => { try { return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) { return ''; } })();
 
   const priorityRows = triage.flagged.length > 0
@@ -10372,7 +11127,7 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
     + `</head><body>`
     + `<header><h1>Class Support Triage &amp; Small-Group Plan</h1>`
     + `<div class="meta"><strong>Students Included:</strong> ${list.length}` + (cfg.filterLabel ? ` &bull; <strong>Filter:</strong> ${esc(cfg.filterLabel)}` : '') + (exportedDate ? ` &bull; <strong>Exported:</strong> ${esc(exportedDate)}` : '') + ` &bull; UDL 0% mechanics penalty</div></header>`
-    + `<div class="stats"><div class="stat"><div class="stat-val">${list.length}</div><div class="stat-lbl">Total Students</div></div><div class="stat"><div class="stat-val">${triage.flagged.length}</div><div class="stat-lbl">Priority Follow-Up</div></div><div class="stat"><div class="stat-val">${onTrackCount}</div><div class="stat-lbl">On Track</div></div></div>`
+    + `<div class="stats"><div class="stat"><div class="stat-val">${list.length}</div><div class="stat-lbl">Total Students</div></div><div class="stat"><div class="stat-val">${triage.flagged.length}</div><div class="stat-lbl">Priority Follow-Up</div></div><div class="stat"><div class="stat-val">${onTrackCount}</div><div class="stat-lbl">On Track</div></div>${integrityAlertCount > 0 ? `<div class="stat"><div class="stat-val">${integrityAlertCount}</div><div class="stat-lbl">Integrity Alerts</div></div>` : ''}</div>`
     + `<section class="card"><h2>Priority Follow-Up &amp; Small-Group Notes</h2><table><thead><tr><th>Student</th><th>Cross-Tool Support Signals</th><th>Small-Group / Conference Plan</th></tr></thead><tbody>${priorityRows}</tbody></table></section>`
     + `<section class="card"><h2>Class Snapshot</h2><table><thead><tr><th>Student</th><th>Items</th><th>Quiz Avg</th><th>Math Avg</th><th>Notebooks</th><th>Status</th></tr></thead><tbody>${rosterRows}</tbody></table></section>`
     + `<footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP HTML Triage Export</footer>`
@@ -10556,7 +11311,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
 // ── OutlineReviewCard ────────────────────────────────────────────────────
 // Structured teacher review for Graphic Organizers / Concept Outlines inside
 // Student Detail, with persisted grade override and CSP-hardened HTML export.
-const OutlineReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
+const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
@@ -10568,6 +11323,7 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, teacherOve
 
   if (!item || item.type !== 'outline' || !item.data) return null;
   const audit = _tdAuditOutlineFallback(item.data);
+  const reflection = _tdExtractOutlineReflection(item, studentResponses);
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -10591,11 +11347,15 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, teacherOve
         studentName: studentName || 'Student',
         data: item.data,
         audit,
+        studentNotes: reflection?.text || '',
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Concept Outline: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#7c2d12;border-bottom:2px solid #ea580c;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Sections:</strong> ${audit.branchCount} &bull; <strong>Key Points:</strong> ${audit.itemCount}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.branches.map((b, i) => `<div class="card"><h2>${i + 1}. ${esc(b.title)}</h2><ul>${b.items.map(it => `<li>${esc(it)}</li>`).join('')}</ul></div>`).join('')}</body></html>`;
+      const reflectionHtml = reflection && reflection.text
+        ? `<div class="card"><h2>Student Notes &amp; Reflection (${reflection.wordCount || 0} words)</h2><p style="white-space:pre-wrap">${esc(reflection.text)}</p>${reflection.verbatimCopyWarning ? '<p style="color:#92400e;font-weight:bold;">⚠️ Verbatim / template-echo flagged</p>' : ''}</div>`
+        : '';
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Concept Outline: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#7c2d12;border-bottom:2px solid #ea580c;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Sections:</strong> ${audit.branchCount} &bull; <strong>Key Points:</strong> ${audit.itemCount}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.branches.map((b, i) => `<div class="card"><h2>${i + 1}. ${esc(b.title)}</h2><ul>${b.items.map(it => `<li>${esc(it)}</li>`).join('')}</ul></div>`).join('')}${reflectionHtml}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -10704,6 +11464,27 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, teacherOve
           </div>
         ))}
       </div>
+
+      {reflection && (
+        <div className="p-3 rounded-lg bg-indigo-50/70 border border-indigo-200 space-y-2" data-testid="teacher-outline-student-reflection">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-black uppercase tracking-wider text-indigo-950">Student Organizer Reflection ({reflection.wordCount} words)</span>
+            {reflection.verbatimCopyWarning && (
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid="teacher-outline-copy-flag">
+                ⚠️ Verbatim Diagram Copy Flagged
+              </span>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            {reflection.fields.map((f, fIdx) => (
+              <div key={f.id || fIdx} className="p-2 rounded bg-white border border-indigo-100 text-xs">
+                <div className="font-bold text-indigo-900">{f.label}</div>
+                <p className="text-slate-800 mt-0.5 whitespace-pre-wrap">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 });
@@ -10723,6 +11504,15 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
 
   if (!item || item.type !== 'applied-challenge' || !item.data) return null;
   const audit = _tdAuditAppliedChallengeFallback(item.data);
+  const acFb = (item.data.feedback && typeof item.data.feedback === 'object') ? item.data.feedback : null;
+  const acCaps = (acFb && Array.isArray(acFb.capsApplied)) ? acFb.capsApplied.filter(Boolean) : [];
+  const hasAcVerbatim = Boolean(acFb && (acFb.verbatimCopyWarning === true || acCaps.includes('verbatim_source_copy_cap')));
+  const _fmtAcCap = (code) => ({
+    verbatim_source_copy_cap: 'Unquoted verbatim source copy downgraded status from grounded',
+    unverified_lesson_facts: 'Lesson-fact verification still pending (needs-check)',
+    ledger_needs_check: 'Evidence ledger row still marked needs-check',
+    unreviewed_source_record: 'Outside source record missing student review note'
+  }[code] || String(code || '').replace(/_/g, ' '));
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -10781,6 +11571,21 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
           {audit.validationChecksCount > 0 && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
               Checks: {audit.validationChecksCount}
+            </span>
+          )}
+          {acFb && acFb.status && (
+            <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${acFb.status === 'grounded' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : acFb.status === 'needs-check' ? 'bg-rose-100 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-200'}`} data-testid="teacher-applied-status-badge">
+              AI Status: {acFb.status === 'grounded' ? 'Grounded' : acFb.status === 'needs-check' ? 'Needs Check' : 'Developing'}
+            </span>
+          )}
+          {hasAcVerbatim && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid="teacher-applied-verbatim-badge">
+              ⚠️ Verbatim copy flagged
+            </span>
+          )}
+          {acCaps.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" data-testid="teacher-applied-caps-badge">
+              🔒 {acCaps.length} rigor guard{acCaps.length === 1 ? '' : 's'}
             </span>
           )}
         </div>
@@ -10844,6 +11649,18 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
           </div>
         </form>
+      )}
+
+      {(hasAcVerbatim || acCaps.length > 0) && (
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1" data-testid="teacher-applied-integrity-callout">
+          <div className="font-bold uppercase tracking-wider text-amber-900">Deterministic Applied Challenge Rigor Flags</div>
+          {hasAcVerbatim && (
+            <p><strong>Originality alert:</strong> Heavy unquoted copying from the lesson excerpt or locked facts was detected; AI status was prevented from awarding Grounded.</p>
+          )}
+          {acCaps.length > 0 && (
+            <p className="text-amber-900"><strong>Guards applied:</strong> {acCaps.map(_fmtAcCap).join(' · ')}.</p>
+          )}
+        </div>
       )}
 
       <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2 text-xs">
@@ -10956,6 +11773,16 @@ const _tdAuditNotebookFallback = (item) => {
     : rawType.includes('q-and-a') || Array.isArray(d.pairs) ? 'Q & A Notes'
     : rawType.includes('reading') ? 'Reading Response'
     : 'Study Notebook';
+  const fb = (d.feedback && typeof d.feedback === 'object') ? d.feedback : null;
+  const capsApplied = Array.isArray(fb && fb.capsApplied) ? fb.capsApplied : [];
+  const verbatimCopyWarning = Boolean(
+    (fb && fb.verbatimCopyWarning === true)
+    || (fb && fb.grounding && fb.grounding.verbatimCopyWarning === true)
+    || capsApplied.includes('verbatim_source_copy_cap')
+  );
+  const outOfRangeParagraphs = Array.isArray(fb && fb.grounding && fb.grounding.outOfRangeParagraphs)
+    ? fb.grounding.outOfRangeParagraphs
+    : [];
   const supportReason = totalFields > 0 && filledFields === 0
     ? 'Notebook blank'
     : missingCer ? 'Lab missing CER'
@@ -10972,19 +11799,26 @@ const _tdAuditNotebookFallback = (item) => {
     missingCer,
     needsSupport: !!supportReason,
     supportReason,
-    feedback: (d.feedback && typeof d.feedback === 'object') ? d.feedback : null,
+    feedback: fb,
+    verbatimCopyWarning,
+    outOfRangeParagraphs,
+    capsApplied,
   };
 };
 
-const _tdAuditGlossaryFallback = (item) => {
+const _tdAuditGlossaryFallback = (item, studentResponses) => {
   const raw = item && item.data;
   const list = Array.isArray(raw) ? raw
     : (raw && Array.isArray(raw.terms)) ? raw.terms
     : (raw && Array.isArray(raw.cards)) ? raw.cards
     : (raw && Array.isArray(raw.items)) ? raw.items
     : [];
+  const respObj = (studentResponses && typeof studentResponses === 'object') ? studentResponses : {};
+  const itemResp = (item && item.id && respObj[item.id] && typeof respObj[item.id] === 'object') ? respObj[item.id] : {};
+  const gm = (itemResp.glossaryMastery && typeof itemResp.glossaryMastery === 'object') ? itemResp.glossaryMastery : null;
   const masteredSet = new Set(
     (raw && Array.isArray(raw.masteredTerms) ? raw.masteredTerms : [])
+      .concat(gm && Array.isArray(gm.masteredTerms) ? gm.masteredTerms : [])
       .map(v => String(v || '').trim().toLowerCase())
       .filter(Boolean)
   );
@@ -11049,7 +11883,13 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
     const coachHtml = audit.feedback && (audit.feedback.strength || audit.feedback.growthNudge)
       ? `<div class="coach">${audit.feedback.strength ? `<p><strong>Strength:</strong> ${esc(audit.feedback.strength)}</p>` : ''}${audit.feedback.growthNudge ? `<p><strong>Next Step:</strong> ${esc(audit.feedback.growthNudge)}</p>` : ''}</div>`
       : '';
-    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Notebook: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#3b0764;border-bottom:2px solid #7c3aed;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}.sec{background:#f8fafc;border-left:3px solid #7c3aed;padding:10px 12px;margin-bottom:10px;border-radius:0 8px 8px 0}.sec h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;color:#5b21b6}.sec p{margin:0;white-space:pre-wrap;font-size:14px}.coach{background:#ecfdf5;border:1px solid #6ee7b7;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:12px}.muted{color:#64748b;font-style:italic}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Template:</strong> ${esc(audit.templateLabel)} &bull; <strong>Fields Completed:</strong> ${audit.filledFields}/${audit.totalFields} (${audit.completionPct}%) &bull; <strong>Words:</strong> ${audit.totalWords} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${rowsHtml}${coachHtml}</body></html>`;
+    const nbIntegrityParts = [];
+    if (audit.verbatimCopyWarning) nbIntegrityParts.push('Unquoted verbatim source copy detected (quality score capped)');
+    if (audit.outOfRangeParagraphs.length > 0) nbIntegrityParts.push(`Out-of-range paragraph citation(s): ${audit.outOfRangeParagraphs.map(n => `¶${n}`).join(', ')}`);
+    const nbIntegrityHtml = nbIntegrityParts.length
+      ? `<div class="coach" style="background:#fffbeb;border-color:#f59e0b;color:#78350f"><strong>Originality &amp; Citation Notice:</strong> ${esc(nbIntegrityParts.join(' · '))}</div>`
+      : '';
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Notebook: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#3b0764;border-bottom:2px solid #7c3aed;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}.sec{background:#f8fafc;border-left:3px solid #7c3aed;padding:10px 12px;margin-bottom:10px;border-radius:0 8px 8px 0}.sec h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;color:#5b21b6}.sec p{margin:0;white-space:pre-wrap;font-size:14px}.coach{background:#ecfdf5;border:1px solid #6ee7b7;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:12px}.muted{color:#64748b;font-style:italic}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Template:</strong> ${esc(audit.templateLabel)} &bull; <strong>Fields Completed:</strong> ${audit.filledFields}/${audit.totalFields} (${audit.completionPct}%) &bull; <strong>Words:</strong> ${audit.totalWords} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${nbIntegrityHtml}${rowsHtml}${coachHtml}</body></html>`;
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -11078,6 +11918,21 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
           {audit.needsSupport && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-notebook-support-badge">
               ⚠️ {audit.supportReason}
+            </span>
+          )}
+          {audit.verbatimCopyWarning && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-notebook-verbatim-badge">
+              ⚠️ Verbatim copy
+            </span>
+          )}
+          {audit.outOfRangeParagraphs.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-notebook-badcite-badge">
+              ⚠️ Out-of-range ¶ ({audit.outOfRangeParagraphs.map(n => `¶${n}`).join(', ')})
+            </span>
+          )}
+          {audit.capsApplied.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" data-testid="teacher-notebook-caps-badge">
+              Caps: {audit.capsApplied.length}
             </span>
           )}
         </div>
@@ -11145,6 +12000,21 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
         </form>
       )}
 
+      {(audit.verbatimCopyWarning || audit.outOfRangeParagraphs.length > 0 || audit.capsApplied.length > 0) && (
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1" data-testid="teacher-notebook-integrity-callout">
+          <div className="font-bold uppercase tracking-wider text-amber-900">Deterministic Rigor &amp; Originality Flags</div>
+          {audit.verbatimCopyWarning && (
+            <p>Unquoted verbatim copy-paste from the lesson text was detected in student-authored notebook prose (quality rubric capped &le; 4 and first-time XP bonus withheld).</p>
+          )}
+          {audit.outOfRangeParagraphs.length > 0 && (
+            <p>Out-of-range paragraph citations referenced: {audit.outOfRangeParagraphs.map(n => `¶${n}`).join(', ')} (alignment rubric capped &le; 1).</p>
+          )}
+          {audit.capsApplied.length > 0 && (
+            <p className="text-[11px] font-mono text-amber-900">Caps applied: {audit.capsApplied.join(', ')}</p>
+          )}
+        </div>
+      )}
+
       <div className="space-y-2">
         {audit.sections.length > 0 ? audit.sections.map((sec, idx) => (
           <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
@@ -11159,10 +12029,273 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
   );
 });
 
+const _tdAuditMemoryAidFallback = (item) => {
+  const d = (item && item.data && typeof item.data === 'object') ? item.data : {};
+  const rawCards = Array.isArray(d.cards) ? d.cards.filter(c => c && typeof c === 'object') : [];
+  let draftedCount = 0;
+  let reasoningCount = 0;
+  let alignedCount = 0;
+  let needsCheckCount = 0;
+  let verbatimCopyCount = 0;
+  let totalWords = 0;
+  const cards = rawCards.map((c, idx) => {
+    const target = String(c.target || c.concept || `Memory Target ${idx + 1}`).trim();
+    const type = String(c.type || 'mnemonic').trim();
+    const studentDraft = String(c.studentDraft || '').trim();
+    const studentReasoning = String(c.studentReasoning || '').trim();
+    const hasVisual = Boolean(c.visualImage && String(c.visualImage).trim());
+    const essentialFacts = Array.isArray(c.essentialFacts)
+      ? c.essentialFacts.map(f => String(f || '').trim()).filter(Boolean)
+      : (Array.isArray(c.facts) ? c.facts.map(f => String(f || '').trim()).filter(Boolean) : []);
+    const fb = (c.feedback && typeof c.feedback === 'object') ? c.feedback : null;
+    const status = fb && ['aligned', 'needs-check', 'unclear'].includes(fb.status) ? fb.status : null;
+    const capsApplied = Array.isArray(fb && fb.capsApplied) ? fb.capsApplied : [];
+    const verbatimCopyWarning = Boolean(
+      (fb && fb.verbatimCopyWarning === true)
+      || capsApplied.includes('verbatim_source_copy_cap')
+    );
+    if (studentDraft || hasVisual) draftedCount += 1;
+    if (studentReasoning) reasoningCount += 1;
+    if (status === 'aligned') alignedCount += 1;
+    if (status === 'needs-check') needsCheckCount += 1;
+    if (verbatimCopyWarning) verbatimCopyCount += 1;
+    totalWords += [studentDraft, studentReasoning].filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
+    return {
+      id: String(c.id || `ma-card-${idx}`),
+      target,
+      type,
+      essentialFacts,
+      studentDraft,
+      studentReasoning,
+      hasVisual,
+      status,
+      verbatimCopyWarning,
+      capsApplied,
+      strength: fb && typeof fb.strength === 'string' ? fb.strength.trim() : '',
+      accuracyCheck: fb && typeof fb.accuracyCheck === 'string' ? fb.accuracyCheck.trim() : '',
+      nextStep: fb && typeof fb.nextStep === 'string' ? fb.nextStep.trim() : ''
+    };
+  });
+  return {
+    cardCount: cards.length,
+    draftedCount,
+    reasoningCount,
+    alignedCount,
+    needsCheckCount,
+    verbatimCopyCount,
+    totalWords,
+    cards
+  };
+};
+
+// ── MemoryAidReviewCard ──────────────────────────────────────────────────
+// Structured teacher review for Memory Aid Studio submissions inside Student
+// Detail, surfacing per-target cues, reasoning, AI alignment & originality
+// flags, persisted Teacher Grade Override, and CSP-hardened HTML export.
+const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'memory-aid') return null;
+  const audit = _tdAuditMemoryAidFallback(item);
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+  const handleExportHtml = () => {
+    const esc = _tdEscapeHtml;
+    const title = item.title || item.data?.title || 'Memory Aid Studio';
+    const cardsHtml = audit.cards.length
+      ? audit.cards.map((c, idx) => `<div class="card"><h3>${idx + 1}. ${esc(c.target)} <span class="badge">${esc(c.type)}</span>${c.status ? ` <span class="badge">${esc(c.status)}</span>` : ''}${c.verbatimCopyWarning ? ' <span class="warn-badge">Verbatim copy flagged</span>' : ''}</h3>${c.essentialFacts.length ? `<p class="facts"><strong>Required Facts:</strong> ${esc(c.essentialFacts.join(' · '))}</p>` : ''}<p><strong>Student Cue:</strong> ${esc(c.studentDraft || (c.hasVisual ? '(Visual cue supplied)' : '(Not drafted yet)'))}</p>${c.studentReasoning ? `<p><strong>Student Reasoning:</strong> ${esc(c.studentReasoning)}</p>` : ''}${c.accuracyCheck ? `<p class="coach"><strong>AI Accuracy Check:</strong> ${esc(c.accuracyCheck)}</p>` : ''}</div>`).join('')
+      : '<p class="muted">(No memory targets recorded.)</p>';
+    const integrityHtml = (audit.verbatimCopyCount > 0 || audit.needsCheckCount > 0)
+      ? `<div class="notice"><strong>Originality &amp; Fidelity Notice:</strong> ${audit.verbatimCopyCount > 0 ? `${audit.verbatimCopyCount} card(s) flagged for verbatim source/fact copy-paste. ` : ''}${audit.needsCheckCount > 0 ? `${audit.needsCheckCount} card(s) marked needs-check.` : ''}</div>`
+      : '';
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Memory Aid: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#0f766e;border-bottom:2px solid #0d9488;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}.card{background:#f8fafc;border-left:3px solid #0d9488;padding:10px 12px;margin-bottom:10px;border-radius:0 8px 8px 0}.card h3{margin:0 0 6px;font-size:14px;color:#115e59}.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#e2e8f0;color:#334155;font-weight:700}.warn-badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:700}.facts{font-size:12px;color:#475569}.coach{background:#ecfdf5;border:1px solid #6ee7b7;padding:6px 10px;border-radius:6px;font-size:12px}.notice{background:#fffbeb;border:1px solid #f59e0b;color:#78350f;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}.muted{color:#64748b;font-style:italic}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Drafted:</strong> ${audit.draftedCount}/${audit.cardCount} &bull; <strong>Aligned:</strong> ${audit.alignedCount} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${integrityHtml}${cardsHtml}</body></html>`;
+    const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `memory-aid-review-${slug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (addToast) addToast('Memory Aid HTML exported.', 'success');
+    } catch (_) {}
+  };
+
+  return (
+    <div className="space-y-4" data-testid="teacher-memory-aid-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-teal-100 text-teal-900 border-teal-300">
+            Memory Aid Studio
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300">
+            Drafted: {audit.draftedCount}/{audit.cardCount} · {audit.totalWords} words
+          </span>
+          {audit.alignedCount > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-900 border-emerald-300">
+              ✓ Aligned: {audit.alignedCount}
+            </span>
+          )}
+          {audit.needsCheckCount > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-memory-aid-needscheck-badge">
+              ⚠️ Needs check: {audit.needsCheckCount}
+            </span>
+          )}
+          {audit.verbatimCopyCount > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300" data-testid="teacher-memory-aid-verbatim-badge">
+              ⚠️ Verbatim copy: {audit.verbatimCopyCount}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOverrideForm(v => !v)}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
+            data-testid="teacher-memory-aid-override-toggle"
+          >
+            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportHtml}
+            className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-900 transition-colors motion-reduce:transition-none flex items-center gap-1"
+            data-testid="teacher-memory-aid-export-html"
+          >
+            <FileDown size={13} /> Export Memory Aid HTML
+          </button>
+        </div>
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-memory-aid-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2.5" data-testid="teacher-memory-aid-override-form">
+          <div className="text-xs font-bold text-emerald-900">Teacher Grade Override (saved locally on this device)</div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. Proficient, 4/4"
+              aria-label="Teacher memory aid grade override"
+              className="flex-1 min-w-[140px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
+              data-testid="teacher-memory-aid-override-score"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or UDL note"
+              aria-label="Teacher memory aid grade override note"
+              className="flex-[2] min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
+              data-testid="teacher-memory-aid-override-note"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-memory-aid-override-save">Save Grade</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">Cancel</button>
+            {(teacherOverride?.score || teacherOverride?.note) && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">Clear Override</button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {(audit.verbatimCopyCount > 0 || audit.needsCheckCount > 0) && (
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1" data-testid="teacher-memory-aid-integrity-callout">
+          <div className="font-bold uppercase tracking-wider text-amber-900">Deterministic Rigor &amp; Originality Flags</div>
+          {audit.verbatimCopyCount > 0 && (
+            <p>{audit.verbatimCopyCount} memory target{audit.verbatimCopyCount === 1 ? '' : 's'} flagged for unquoted verbatim copy-paste instead of an own-words retrieval cue (status downgraded to needs-check).</p>
+          )}
+          {audit.needsCheckCount > 0 && (
+            <p>{audit.needsCheckCount} memory target{audit.needsCheckCount === 1 ? '' : 's'} currently marked needs-check for factual alignment review.</p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-2.5">
+        {audit.cards.length > 0 ? audit.cards.map((card, idx) => (
+          <div key={card.id} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-slate-800">{idx + 1}. {card.target}</span>
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">{card.type}</span>
+                {card.status && (
+                  <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                    card.status === 'aligned' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : card.status === 'needs-check' ? 'bg-amber-100 text-amber-900 border-amber-300'
+                      : 'bg-slate-100 text-slate-700 border-slate-200'
+                  }`}>
+                    {card.status}
+                  </span>
+                )}
+                {card.verbatimCopyWarning && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-memory-aid-card-verbatim-${idx}`}>
+                    ⚠️ Verbatim copy
+                  </span>
+                )}
+              </div>
+            </div>
+            {card.essentialFacts.length > 0 && (
+              <p className="text-slate-600"><strong>Required Facts:</strong> {card.essentialFacts.join(' · ')}</p>
+            )}
+            <div className="whitespace-pre-wrap text-slate-800 bg-teal-50/50 border-l-2 border-teal-500 px-2.5 py-1.5 rounded-r">
+              <strong>Student Cue:</strong> {card.studentDraft || (card.hasVisual ? '(Visual cue supplied)' : '(No cue drafted yet.)')}
+            </div>
+            {card.studentReasoning && (
+              <div className="whitespace-pre-wrap text-slate-800 bg-sky-50/50 border-l-2 border-sky-400 px-2.5 py-1.5 rounded-r">
+                <strong>Reasoning:</strong> {card.studentReasoning}
+              </div>
+            )}
+            {card.accuracyCheck && (
+              <p className="text-slate-700 bg-emerald-50/60 border border-emerald-200 rounded px-2.5 py-1.5">
+                <strong>AI Accuracy Check:</strong> {card.accuracyCheck}
+              </p>
+            )}
+          </div>
+        )) : (
+          <p className="text-xs italic text-slate-600">No memory aid targets recorded yet.</p>
+        )}
+      </div>
+    </div>
+  );
+});
+
 // ── GlossaryReviewCard ───────────────────────────────────────────────────
 // Structured teacher review for Vocabulary / Glossary / Flashcard entries
 // inside Student Detail, with mastery stats, Teacher Grade Override, and CSP HTML export.
-const GlossaryReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
+const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
@@ -11173,7 +12306,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, teacherOv
   }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
 
   if (!item || !['glossary', 'flashcards'].includes(item.type)) return null;
-  const audit = _tdAuditGlossaryFallback(item);
+  const audit = _tdAuditGlossaryFallback(item, studentResponses);
   if (audit.termCount === 0) return null;
 
   const handleSave = (e) => {
@@ -11308,26 +12441,65 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, teacherOv
 const _tdAuditAdaptedReadingFallback = (item, studentResponses) => {
   const d = (item && item.data && typeof item.data === 'object') ? item.data : {};
   const cfg = (item && item.config && typeof item.config === 'object') ? item.config : {};
+  const respObj = (studentResponses && typeof studentResponses === 'object') ? studentResponses : {};
+  const itemResp = (item && item.id && respObj[item.id] && typeof respObj[item.id] === 'object') ? respObj[item.id] : {};
   const rawText = typeof item?.data === 'string'
     ? item.data
     : String(d.simplifiedText || d.adaptedText || d.text || d.content || '').trim();
   const plainText = rawText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const wordCount = plainText ? plainText.split(/\s+/).filter(Boolean).length : 0;
-  const readingLevel = String(cfg.gradeLevel || d.gradeLevel || d.readingLevel || '').trim();
-  const language = String(cfg.language || d.language || 'English').trim() || 'English';
+  const readingLevel = String(cfg.grade || cfg.gradeLevel || item?.gradeLevel || d.gradeLevel || d.readingLevel || '').trim();
+  const language = String(cfg.language || item?.language || d.language || 'English').trim() || 'English';
   const highlights = Array.isArray(d.highlights) ? d.highlights.filter(Boolean)
-    : (Array.isArray(d.annotations) ? d.annotations.filter(Boolean) : []);
+    : (Array.isArray(d.annotations) ? d.annotations.filter(Boolean)
+      : (Array.isArray(itemResp.highlights) ? itemResp.highlights.filter(Boolean)
+        : (Array.isArray(itemResp.annotations) ? itemResp.annotations.filter(Boolean)
+          : (Array.isArray(item?.annotations) ? item.annotations.filter(Boolean)
+            : (Array.isArray(item?.highlights) ? item.highlights.filter(Boolean) : [])))));
   const checks = Array.isArray(d.comprehensionChecks) ? d.comprehensionChecks.filter(Boolean)
-    : (Array.isArray(d.checks) ? d.checks.filter(Boolean) : []);
-  const checkRespMap = (d.checkResponses && typeof d.checkResponses === 'object') ? d.checkResponses : {};
-  const respObj = (studentResponses && typeof studentResponses === 'object') ? studentResponses : {};
+    : (Array.isArray(d.checks) ? d.checks.filter(Boolean)
+      : (Array.isArray(item?.comprehensionChecks) ? item.comprehensionChecks.filter(Boolean) : []));
+  const checkRespMap = (d.checkResponses && typeof d.checkResponses === 'object')
+    ? d.checkResponses
+    : ((itemResp.checkResponses && typeof itemResp.checkResponses === 'object') ? itemResp.checkResponses : {});
   let answeredCheckIns = 0;
+  let nonEffortCheckInCount = 0;
   const checkRows = checks.map((c, idx) => {
     const q = String(c.question || c.prompt || `Check-in ${idx + 1}`).trim();
     const key = c.id != null ? String(c.id) : String(idx);
-    const ans = String(c.studentAnswer || checkRespMap[key] || respObj[`${item?.id}:check:${key}`] || '').trim();
-    if (ans) answeredCheckIns += 1;
-    return { question: q, answer: ans };
+    const ans = String(c.studentAnswer || checkRespMap[key] || itemResp[key] || respObj[`${item?.id}:check:${key}`] || '').trim();
+    const isNe = Boolean(ans) && _tdScaffoldIsNonEffort(ans);
+    if (ans) {
+      if (isNe) nonEffortCheckInCount += 1;
+      else answeredCheckIns += 1;
+    }
+    return { question: q, answer: ans, isNonEffort: isNe };
+  });
+  const rawSectionMap = (itemResp.sectionResponses && typeof itemResp.sectionResponses === 'object') ? itemResp.sectionResponses : {};
+  const sectionRows = Object.entries(rawSectionMap).map(([secKey, entry]) => {
+    if (!entry || typeof entry !== 'object') return null;
+    const label = String(entry.label || `Section ${secKey}`).trim();
+    const mainIdea = String(entry.mainIdea || '').trim();
+    const support = String(entry.support || '').trim();
+    const confusing = String(entry.confusing || '').trim();
+    const confusingNote = String(entry.confusingNote || '').trim();
+    const hasMain = Boolean(mainIdea) && !_tdScaffoldIsNonEffort(mainIdea);
+    const hasNote = Boolean(confusingNote) && !_tdScaffoldIsNonEffort(confusingNote);
+    const hasNe = (Boolean(mainIdea) && _tdScaffoldIsNonEffort(mainIdea)) || (Boolean(confusingNote) && _tdScaffoldIsNonEffort(confusingNote));
+    if (hasNe && !hasMain && !support && !confusing) nonEffortCheckInCount += 1;
+    const answered = hasMain || Boolean(support) || Boolean(confusing) || hasNote;
+    if (!answered && !hasNe) return null;
+    const summaryParts = [
+      mainIdea ? `Main idea: ${mainIdea}` : '',
+      support ? `Evidence: "${support}"` : '',
+      confusing ? `Confusing part: "${confusing}"` : '',
+      confusingNote ? `Note: ${confusingNote}` : ''
+    ].filter(Boolean);
+    return { sectionKey: secKey, label, answer: summaryParts.join(' · '), answered, isNonEffort: hasNe && !answered };
+  }).filter(Boolean);
+  sectionRows.forEach(sr => {
+    checkRows.push({ question: `Think about: ${sr.label}`, answer: sr.answer, isNonEffort: sr.isNonEffort });
+    if (sr.answered) answeredCheckIns += 1;
   });
   return {
     readingLevel,
@@ -11338,6 +12510,8 @@ const _tdAuditAdaptedReadingFallback = (item, studentResponses) => {
     highlightCount: highlights.length,
     checkInCount: checkRows.length,
     answeredCheckIns,
+    nonEffortCheckInCount,
+    sectionResponses: sectionRows,
     checkRows,
   };
 };
@@ -11386,7 +12560,7 @@ const _tdBuildBulkMasterPortfoliosHtml = (students, opts) => {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`
     + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">`
     + `<title>Class Master Portfolios (${list.length} students)</title>`
-    + `<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}.packet-cover{border-bottom:3px solid #312e81;padding-bottom:12px;margin-bottom:20px}.packet-cover h1{margin:0 0 4px;font-size:22px;color:#1e1b4b}.packet-cover p{margin:0;font-size:12px;color:#475569}.packet-student{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin-bottom:20px}header{border-bottom:2px solid #4338ca;padding-bottom:10px;margin-bottom:14px}header h1{margin:0 0 6px;font-size:19px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.status-ok{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:8px}.status-flag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0 14px}.stat{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:10.5px;color:#64748b;text-transform:uppercase}.item{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:8px;page-break-inside:avoid}.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.summary{margin:3px 0;font-size:12.5px;color:#334155}.grade{margin-top:5px;padding:5px 8px;border-radius:6px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46}.notes{margin-top:5px;padding:5px 8px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.notes ul{margin:3px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}.packet-student{border:none;padding:0}.page-break{page-break-after:always}}</style>`
+    + `<style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}.packet-cover{border-bottom:3px solid #312e81;padding-bottom:12px;margin-bottom:20px}.packet-cover h1{margin:0 0 4px;font-size:22px;color:#1e1b4b}.packet-cover p{margin:0;font-size:12px;color:#475569}.packet-student{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin-bottom:20px}header{border-bottom:2px solid #4338ca;padding-bottom:10px;margin-bottom:14px}header h1{margin:0 0 6px;font-size:19px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.status-ok{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:8px}.status-flag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.integrity-flag{display:block;background:#fff1f2;border:1px solid #fda4af;color:#9f1239;padding:6px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0 14px}.stat{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:10.5px;color:#64748b;text-transform:uppercase}.item{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:8px;page-break-inside:avoid}.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.summary{margin:3px 0;font-size:12.5px;color:#334155}.grade{margin-top:5px;padding:5px 8px;border-radius:6px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46}.notes{margin-top:5px;padding:5px 8px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.notes ul{margin:3px 0 0;padding-left:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}.packet-student{border:none;padding:0}.page-break{page-break-after:always}}</style>`
     + `</head><body>`
     + `<div class="packet-cover"><h1>Class Comprehensive Learning Portfolios (${list.length} student${list.length === 1 ? '' : 's'})</h1>`
     + `<p>${exportedDate ? esc(exportedDate) + ' &bull; ' : ''}Printable Conference &amp; IEP Packet &bull; UDL 0% mechanics penalty &bull; Private scratchpads excluded</p></div>`
@@ -11700,6 +12874,158 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
   );
 });
 
+// ── StoryForgeReviewCard ─────────────────────────────────────────────────
+// Structured teacher review for Story Forge story/comic submissions inside
+// Student Detail, surfacing UDL 0% mechanics score breakdown, vocabulary usage,
+// verbatim-copy integrity warnings, and persisted Teacher Grade Override.
+const StoryForgeReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride }) => {
+  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const [showOverrideForm, setShowOverrideForm] = React.useState(false);
+
+  React.useEffect(() => {
+    setOverrideScore(teacherOverride?.score || '');
+    setOverrideNote(teacherOverride?.note || '');
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+
+  if (!item || item.type !== 'storyforge-submission') return null;
+  const audit = _tdAuditStoryForgeSubmission(item);
+
+  const handleSave = (e) => {
+    if (e) e.preventDefault();
+    if (!onSaveOverride) return;
+    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    setShowOverrideForm(false);
+  };
+  const handleClearOverride = () => {
+    setOverrideScore('');
+    setOverrideNote('');
+    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    setShowOverrideForm(false);
+  };
+
+  return (
+    <div className="space-y-3" data-testid="teacher-storyforge-review">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300">
+            {audit.artifactType === 'comic' ? 'Comic Book' : 'Story'} · Draft #{audit.draftCount}
+          </span>
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300">
+            {audit.totalWords} words
+          </span>
+          {audit.vocabTotal > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-900 border-indigo-200">
+              Vocab: {audit.vocabUsedCount}/{audit.vocabTotal}
+            </span>
+          )}
+          {audit.totalScore && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-900 border-emerald-200">
+              AI Score: {audit.totalScore}{audit.scorePct !== null ? ` (${audit.scorePct}%)` : ''}
+            </span>
+          )}
+          {audit.verbatimCopyWarning && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid="teacher-storyforge-copy-flag">
+              ⚠️ Verbatim Copy Flagged
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowOverrideForm(v => !v)}
+          className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+          data-testid="teacher-storyforge-override-toggle"
+        >
+          {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+        </button>
+      </div>
+
+      <div className="text-[11px] font-semibold text-slate-600">
+        UDL Policy: {audit.udlMechanicsPolicy}
+      </div>
+
+      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-storyforge-override-banner">
+          <div>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+          </div>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+        </div>
+      )}
+
+      {showOverrideForm && (
+        <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-storyforge-override-form">
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Story Forge Grade Override</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={overrideScore}
+              onChange={(e) => setOverrideScore(e.target.value)}
+              placeholder="e.g. 18/20 or Proficient"
+              aria-label="Teacher story forge grade override"
+              className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800"
+            />
+            <input
+              type="text"
+              value={overrideNote}
+              onChange={(e) => setOverrideNote(e.target.value)}
+              placeholder="Optional teacher rationale or UDL accommodation note"
+              aria-label="Teacher story forge grade note"
+              className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            {teacherOverride && (
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+            )}
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+          </div>
+        </form>
+      )}
+
+      {audit.scores.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {audit.scores.map((sc, idx) => (
+            <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
+              <div className="flex items-center justify-between gap-2 font-bold text-slate-900">
+                <span>{sc.criteria}</span>
+                <span className="text-indigo-800">{sc.score}</span>
+              </div>
+              {sc.comment && <p className="text-slate-700 mt-0.5">{sc.comment}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {audit.feedback && (audit.feedback.glow || audit.feedback.grow) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          {audit.feedback.glow && (
+            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950">
+              <div className="font-bold">Glow</div>
+              <p className="mt-0.5">{audit.feedback.glow}</p>
+            </div>
+          )}
+          {audit.feedback.grow && (
+            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950">
+              <div className="font-bold">Grow</div>
+              <p className="mt-0.5">{audit.feedback.grow}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {audit.excerpt && (
+        <div className="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">
+          {audit.excerpt}{audit.fullText.length > 480 ? '…' : ''}
+        </div>
+      )}
+    </div>
+  );
+});
+
 const _tdAggregateClassCrossToolMastery = (students) => {
   const list = Array.isArray(students) ? students.filter(Boolean) : [];
   let quizSum = 0, quizCount = 0;
@@ -11707,6 +13033,12 @@ const _tdAggregateClassCrossToolMastery = (students) => {
   let scafSum = 0, scafCount = 0;
   let nbSum = 0, nbCount = 0;
   let glSum = 0, glCount = 0;
+  let socSum = 0, socCount = 0;
+  let perSum = 0, perCount = 0;
+  let dbqSum = 0, dbqCount = 0;
+  let verbatimCopyStudentCount = 0;
+  let sceneEchoStudentCount = 0;
+  let outOfRangeCitationStudentCount = 0;
   list.forEach((student) => {
     const hist = Array.isArray(student.history) ? student.history : [];
     const responses = (student.responses && typeof student.responses === 'object') ? student.responses : {};
@@ -11721,25 +13053,75 @@ const _tdAggregateClassCrossToolMastery = (students) => {
     if (ms.mathAvgScore !== null) { mathSum += ms.mathAvgScore; mathCount += 1; }
     if (ms.scaffoldTotal > 0) { scafSum += ms.scaffoldCompletionPct; scafCount += 1; }
     const nbs = hist.filter(h => h && ['note-taking', 'guided-notes', 'anchor-chart'].includes(h.type));
+    let hasNbVerbatim = false;
+    let hasNbBadCite = false;
     if (nbs.length > 0) {
-      const avgNb = Math.round(nbs.reduce((acc, nb) => acc + _tdAuditNotebookFallback(nb).completionPct, 0) / nbs.length);
+      let nbPctSum = 0;
+      nbs.forEach((nb) => {
+        const nba = _tdAuditNotebookFallback(nb);
+        nbPctSum += nba.completionPct;
+        if (nba.verbatimCopyWarning) hasNbVerbatim = true;
+        if (Array.isArray(nba.outOfRangeParagraphs) && nba.outOfRangeParagraphs.length > 0) hasNbBadCite = true;
+      });
+      const avgNb = Math.round(nbPctSum / nbs.length);
       nbSum += avgNb; nbCount += 1;
     }
     const gls = hist.filter(h => h && ['glossary', 'flashcards'].includes(h.type));
-    const scoredGls = gls.map(g => _tdAuditGlossaryFallback(g)).filter(a => a.termCount > 0);
+    const scoredGls = gls.map(g => _tdAuditGlossaryFallback(g, student.responses)).filter(a => a.termCount > 0);
     if (scoredGls.length > 0) {
       const avgGl = Math.round(scoredGls.reduce((acc, a) => acc + a.masteryPct, 0) / scoredGls.length);
       glSum += avgGl; glCount += 1;
+    }
+    const soc = _tdSummarizeSocraticDeliverables(hist, student.socraticChatMeta || student.socraticChatHistory);
+    if (soc.avgScore !== null) { socSum += soc.avgScore; socCount += 1; }
+    const per = _tdSummarizePersonaDeliverables(hist);
+    if (per.avgReflectionScore !== null) { perSum += per.avgReflectionScore; perCount += 1; }
+    const dbq = _tdSummarizeDbqDeliverables(student);
+    if (dbq.avgEssayScore !== null) { dbqSum += dbq.avgEssayScore; dbqCount += 1; }
+    const adv = _tdGetStudentAdventurePortfolio(student);
+    const appliedItems = hist.filter(h => h && h.type === 'applied-challenge' && h.data);
+    const hasAcVerbatim = appliedItems.some(ac => ac.data?.feedback && (ac.data.feedback.verbatimCopyWarning === true || (Array.isArray(ac.data.feedback.capsApplied) && ac.data.feedback.capsApplied.includes('verbatim_source_copy_cap'))));
+    const memoryAidCards = hist.filter(h => h && h.type === 'memory-aid' && h.data).flatMap(ma => Array.isArray(ma.data.cards) ? ma.data.cards : []);
+    const hasMaVerbatim = memoryAidCards.some(c => c && c.feedback && (c.feedback.verbatimCopyWarning === true || (Array.isArray(c.feedback.capsApplied) && c.feedback.capsApplied.includes('verbatim_source_copy_cap'))));
+    const hasCsVerbatim = hist.filter(h => h && h.type === 'concept-sort' && h.data).some(cs => { const txt = String(responses[cs.id]?.reasoning || '').trim(); return txt && _tdAuditConceptSortFallback(txt, cs.data).verbatimCopyWarning; });
+    const hasTlVerbatim = hist.filter(h => h && h.type === 'timeline').some(tl => {
+      const txt = String(responses[tl.id]?.reasoning || '').trim();
+      const tList = Array.isArray(tl.data) ? tl.data : (Array.isArray(tl.data?.items) ? tl.data.items : []);
+      return txt && _tdAuditTimelineFallback(txt, tList).verbatimCopyWarning;
+    });
+    const hasBsVerbatim = hist.filter(h => h && h.type === 'brainstorm' && Array.isArray(h.data)).some(bi => {
+      const ba = _tdAuditActivityFallback(bi.data, responses[bi.id], bi.sourceSnapshot?.text || bi.sourceText || '');
+      return Boolean(ba && ba.verbatimCopyWarning);
+    });
+    const hasOlVerbatim = hist.filter(h => h && h.type === 'outline').some(ol => {
+      const ref = _tdExtractOutlineReflection(ol, responses);
+      return Boolean(ref && ref.verbatimCopyWarning);
+    });
+    const hasSfVerbatim = hist.filter(h => h && h.type === 'storyforge-submission').some(sfi => _tdAuditStoryForgeSubmission(sfi).verbatimCopyWarning);
+    const hasScafVerbatim = hist.filter(h => h && h.type === 'sentence-frames' && h.data).some(sf => {
+      const sc = _tdAuditScaffoldFallback(sf.data, responses[sf.id], sf.sourceSnapshot?.text || '');
+      return Boolean(sc && sc.verbatimCopyWarning);
+    });
+    if (soc.verbatimCopyCount > 0 || per.verbatimCopyCount > 0 || dbq.verbatimCopyCount > 0 || (adv && (adv.verbatimCopyTurns || 0) > 0) || hasAcVerbatim || hasNbVerbatim || hasMaVerbatim || hasCsVerbatim || hasTlVerbatim || hasBsVerbatim || hasOlVerbatim || hasSfVerbatim || hasScafVerbatim) {
+      verbatimCopyStudentCount += 1;
+    }
+    if (adv && (adv.sceneEchoTurns || 0) > 0) {
+      sceneEchoStudentCount += 1;
+    }
+    if (soc.outOfRangeCitationCount > 0 || per.outOfRangeCitationCount > 0 || (adv && (adv.invalidCitationCount || 0) > 0) || hasNbBadCite) {
+      outOfRangeCitationStudentCount += 1;
     }
   });
   const triage = _tdBuildCrossToolSupportTriage(list);
   const reasonCounts = new Map();
   triage.flagged.forEach((f) => {
     (f.reasons || []).forEach((r) => {
-      const bucket = r.startsWith('Quiz ') ? 'Quiz <70%'
-        : r.startsWith('Math ') ? 'Math <70%'
-        : r.startsWith('Scaffolds ') ? 'Scaffolds <50%'
-        : r.startsWith('DBQ ') ? 'DBQ evidence/score'
+      const bucket = /^Quiz \d/.test(r) ? 'Quiz <70%'
+        : /^Math \d/.test(r) ? 'Math <70%'
+        : /^Scaffolds \d/.test(r) ? 'Scaffolds <50%'
+        : r.startsWith('DBQ ') && !r.includes('verbatim') ? 'DBQ evidence/score'
+        : /^Socratic \d/.test(r) ? 'Socratic <72%'
+        : /^Persona \d/.test(r) ? 'Persona <75%'
         : r;
       reasonCounts.set(bucket, (reasonCounts.get(bucket) || 0) + 1);
     });
@@ -11759,6 +13141,15 @@ const _tdAggregateClassCrossToolMastery = (students) => {
     notebookStudentCount: nbCount,
     avgGlossaryMasteryPct: glCount > 0 ? Math.round(glSum / glCount) : null,
     glossaryStudentCount: glCount,
+    avgSocraticPct: socCount > 0 ? Math.round(socSum / socCount) : null,
+    socraticStudentCount: socCount,
+    avgPersonaPct: perCount > 0 ? Math.round(perSum / perCount) : null,
+    personaStudentCount: perCount,
+    avgDbqScore: dbqCount > 0 ? Number((dbqSum / dbqCount).toFixed(1)) : null,
+    dbqStudentCount: dbqCount,
+    verbatimCopyStudentCount,
+    sceneEchoStudentCount,
+    outOfRangeCitationStudentCount,
     flaggedCount: triage.flagged.length,
     onTrackCount: Math.max(0, list.length - triage.flagged.length),
     topReasons,
@@ -11827,6 +13218,26 @@ const ClassCrossToolInsightsSection = React.memo(({ students, onJumpToNeedsSuppo
           ))}
         </div>
       )}
+      {((summary.verbatimCopyStudentCount || 0) > 0 || (summary.sceneEchoStudentCount || 0) > 0 || (summary.outOfRangeCitationStudentCount || 0) > 0) && (
+        <div className="p-3 rounded-xl bg-rose-50/80 border border-rose-200 flex flex-wrap items-center gap-2 text-xs text-rose-950" data-testid="teacher-insights-integrity-signals">
+          <span className="font-black uppercase tracking-wider">Grading Integrity &amp; Originality Signals:</span>
+          {(summary.verbatimCopyStudentCount || 0) > 0 && (
+            <span className="px-2.5 py-0.5 rounded-full bg-white border border-amber-300 font-bold text-amber-950">
+              ⚠️ {summary.verbatimCopyStudentCount} student{summary.verbatimCopyStudentCount === 1 ? '' : 's'} · Verbatim copy
+            </span>
+          )}
+          {(summary.sceneEchoStudentCount || 0) > 0 && (
+            <span className="px-2.5 py-0.5 rounded-full bg-white border border-amber-300 font-bold text-amber-950">
+              ⚠️ {summary.sceneEchoStudentCount} student{summary.sceneEchoStudentCount === 1 ? '' : 's'} · Scene-echo paraphrase
+            </span>
+          )}
+          {(summary.outOfRangeCitationStudentCount || 0) > 0 && (
+            <span className="px-2.5 py-0.5 rounded-full bg-white border border-rose-300 font-bold text-rose-900">
+              ⚠️ {summary.outOfRangeCitationStudentCount} student{summary.outOfRangeCitationStudentCount === 1 ? '' : 's'} · Out-of-range ¶ citation
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 });
@@ -11871,6 +13282,17 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
   const qcTiered = qc ? ((Number(qc.good) || 0) + (Number(qc.neutral) || 0) + (Number(qc.poor) || 0)) : 0;
   const qcFree = qc ? (Number(qc.freeform) || 0) : 0;
   const reflectionText = String(cfg.reflectionText || (!isRoleSwap && typeof item.data === 'string' ? item.data : '') || '').trim();
+  const personaCaps = Array.isArray(rubric?.capsApplied)
+    ? rubric.capsApplied.filter(Boolean)
+    : (Array.isArray(cfg.capsApplied) ? cfg.capsApplied.filter(Boolean) : []);
+  const hasPersonaVerbatim = Boolean(rubric?.verbatimCopyWarning === true || cfg.verbatimCopyWarning === true || personaCaps.includes('verbatim_source_copy_cap'));
+  const personaOutOfRange = (evCheck && Array.isArray(evCheck.outOfRangeParagraphs)) ? evCheck.outOfRangeParagraphs : [];
+  const _fmtPersonaCap = (code) => ({
+    non_effort_fast_path: 'Non-effort submission (0 pts, 0 XP)',
+    verbatim_source_copy_cap: 'Unquoted verbatim source copy cap (≤ 55)',
+    out_of_range_citation_cap: 'Out-of-range paragraph citation cap',
+    ungrounded_length_cap: 'Ungrounded / ultra-brief evidence ceiling'
+  }[code] || String(code || '').replace(/_/g, ' '));
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -11951,6 +13373,21 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
               {evCheck.hasGroundedEvidence
                 ? `✓ Grounded evidence${Array.isArray(evCheck.citedParagraphs) && evCheck.citedParagraphs.length ? ' (' + evCheck.citedParagraphs.map(n => '¶' + n).join(', ') + ')' : ''}`
                 : 'No verified source quotes'}
+            </span>
+          )}
+          {hasPersonaVerbatim && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid="teacher-persona-verbatim-badge">
+              ⚠️ Verbatim copy flagged
+            </span>
+          )}
+          {personaOutOfRange.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid="teacher-persona-badcite-badge">
+              ⚠️ Out-of-range {personaOutOfRange.map(n => '¶' + n).join(', ')}
+            </span>
+          )}
+          {personaCaps.length > 0 && (
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" data-testid="teacher-persona-caps-badge">
+              🔒 {personaCaps.length} rigor cap{personaCaps.length === 1 ? '' : 's'}
             </span>
           )}
           {cfg.dokLevel && (
@@ -12054,6 +13491,20 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
         </div>
       ) : (
         <div className="space-y-3">
+          {(hasPersonaVerbatim || personaOutOfRange.length > 0 || personaCaps.length > 0) && (
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1" data-testid="teacher-persona-integrity-callout">
+              <div className="font-bold uppercase tracking-wider text-amber-900">Deterministic Persona Rigor Flags</div>
+              {hasPersonaVerbatim && (
+                <p><strong>Originality alert:</strong> Heavy unquoted copying from the reading was detected; reflection score was capped to encourage own-words synthesis.</p>
+              )}
+              {personaOutOfRange.length > 0 && (
+                <p><strong>Citation range alert:</strong> Student cited non-existent paragraph(s) ({personaOutOfRange.map(n => '¶' + n).join(', ')}); verify textual evidence before accepting mastery.</p>
+              )}
+              {personaCaps.length > 0 && (
+                <p className="text-amber-900"><strong>Guards applied:</strong> {personaCaps.map(_fmtPersonaCap).join(' · ')}.</p>
+              )}
+            </div>
+          )}
           {critRows.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-testid="teacher-persona-rubric-grid">
               {critRows.map(row => {
@@ -12355,6 +13806,22 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
           </span>
         </div>
       )}
+      {(portfolio.sceneEchoTurns || 0) > 0 && (
+        <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-center gap-2" data-testid="teacher-adv-scene-echo-alert">
+          <AlertCircle size={15} className="text-amber-700 shrink-0" />
+          <span>
+            <strong>Paraphrase / scene-echo note:</strong> {portfolio.sceneEchoTurns} turn{portfolio.sceneEchoTurns === 1 ? '' : 's'} echoed the scene prompt without adding new reading evidence (capped at Developing).
+          </span>
+        </div>
+      )}
+      {(portfolio.invalidCitationCount || 0) > 0 && (
+        <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-300 text-xs text-rose-950 flex items-center gap-2" data-testid="teacher-adv-badcite-alert">
+          <AlertCircle size={15} className="text-rose-700 shrink-0" />
+          <span>
+            <strong>Citation range alert:</strong> {portfolio.invalidCitationCount} out-of-range paragraph reference{portfolio.invalidCitationCount === 1 ? '' : 's'} detected across free-response turns.
+          </span>
+        </div>
+      )}
       {Array.isArray(portfolio.spiraledMastered) && portfolio.spiraledMastered.length > 0 && (
         <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex items-center gap-2" data-testid="teacher-adv-spiraled-mastered">
           <span>
@@ -12396,6 +13863,21 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                     {turn.drafts.length >= 2 && (
                       <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${turn.improvedOnRevision ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                         {turn.drafts.length} drafts{turn.improvedOnRevision ? ' · Improved' : ''}
+                      </span>
+                    )}
+                    {r && (r.verbatimCopyWarning || (Array.isArray(r.capsApplied) && r.capsApplied.includes('verbatim_copy_cap'))) && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-verbatim-${turn.turnNumber}`}>
+                        ⚠️ Verbatim
+                      </span>
+                    )}
+                    {r && Array.isArray(r.capsApplied) && r.capsApplied.includes('scene_echo_cap') && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-scene-echo-${turn.turnNumber}`}>
+                        ⚠️ Scene echo
+                      </span>
+                    )}
+                    {r && Array.isArray(r.invalidCitations) && r.invalidCitations.length > 0 && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid={`teacher-adv-turn-badcite-${turn.turnNumber}`}>
+                        ⚠️ Bad ¶ ({r.invalidCitations.map(n => '¶' + n).join(', ')})
                       </span>
                     )}
                   </div>
@@ -12971,6 +14453,24 @@ const LearnerProgressView = React.memo(({
         const wsHasPracticeOnly = wsTotal > wsGradedTotal;
         const masteredPhonemes = Object.entries(phonemeMastery).filter(([_, v]) => isPhonemeMastered(v));
         const practicingPhonemes = Object.entries(phonemeMastery).filter(([_, v]) => (v.total || 0) > 0 && !isPhonemeMastered(v));
+        const STUDIO_BREAKDOWN_DEFS = [
+            { types: ['note-taking', 'guided-notes', 'anchor-chart'], label: _alloW2DT("teacher.ui.notebooks", "Notebooks"), icon: '📓', color: 'bg-violet-50 text-violet-800' },
+            { types: ['sentence-frames'], label: _alloW2DT("teacher.ui.scaffolds", "Scaffolds"), icon: '✍️', color: 'bg-teal-50 text-teal-800' },
+            { types: ['math'], label: _alloW2DT("teacher.ui.steam_lab", "STEAM Lab"), icon: '🧪', color: 'bg-emerald-50 text-emerald-800' },
+            { types: ['dbq'], label: 'DBQs', icon: '⚖️', color: 'bg-rose-50 text-rose-800' },
+            { types: ['adventure'], label: _alloW2DT("teacher.ui.adventures", "Adventures"), icon: '🗺️', color: 'bg-indigo-50 text-indigo-800' },
+            { types: ['storyforge-submission'], label: 'Story Forge', icon: '📖', color: 'bg-amber-50 text-amber-800' },
+            { types: ['applied-challenge'], label: 'Applied Lab', icon: '🛠️', color: 'bg-cyan-50 text-cyan-800' },
+            { types: ['memory-aid'], label: 'Memory Aids', icon: '🧠', color: 'bg-fuchsia-50 text-fuchsia-800' },
+            { types: ['concept-sort', 'timeline'], label: 'Sorts & Timelines', icon: '🃏', color: 'bg-pink-50 text-pink-800' },
+            { types: ['glossary', 'flashcards'], label: _alloW2DT("teacher.ui.glossaries", "Glossaries"), icon: '📚', color: 'bg-sky-50 text-sky-800' },
+            { types: ['simplified'], label: 'Readings', icon: '📄', color: 'bg-slate-100 text-slate-800' },
+            { types: ['outline', 'brainstorm'], label: 'Organizers', icon: '💡', color: 'bg-amber-50 text-amber-800' },
+            { types: ['socratic-checkin', 'persona-reflection', 'persona-summary'], label: 'Inquiry', icon: '🎭', color: 'bg-teal-50 text-teal-800' },
+        ];
+        const studioBreakdown = STUDIO_BREAKDOWN_DEFS
+            .map(def => ({ ...def, value: history.filter(h => h && def.types.includes(h.type)).length }))
+            .filter(item => item.value > 0);
         const totalActivities = history.length + (wsTotal > 0 ? 1 : 0) + (gameCompletions?.length || 0);
         const recentSessions = studentProgressLog.slice(-5);
         const trend = recentSessions.length >= 2
@@ -12981,6 +14481,7 @@ const LearnerProgressView = React.memo(({
             wsAccuracy, wsCorrect, wsTotal, wsGradedTotal,
             wsFirstTryAccuracy, wsFirstTryCorrect, wsHasPracticeOnly,
             masteredPhonemes, practicingPhonemes,
+            studioBreakdown,
             totalActivities,
             gamesPlayed: gameCompletions?.length || 0,
             fluencyTests: fluencyAssessments?.length || 0,
@@ -13099,7 +14600,7 @@ const LearnerProgressView = React.memo(({
                             </div>
                         </div>
                         <div className="flex-1">
-                            <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('learner.total_xp')}</div>
+                            <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">{progressText('learner.total_xp', 'Total XP')}</div>
                             <div className="text-2xl font-black text-indigo-900">{globalPoints.toLocaleString()}</div>
                         </div>
                         {stats.trend > 0 && (
@@ -13128,7 +14629,7 @@ const LearnerProgressView = React.memo(({
                                     <span className="text-lg">🔥</span>
                                     <div>
                                         <div className="text-sm font-black text-orange-600">{wordSoundsScore.streak} {_alloW2DT("teacher.ui.streak", "Streak")}</div>
-                                        <div className="text-xs text-orange-700 font-bold uppercase">{t('learner.current_run')}</div>
+                                        <div className="text-xs text-orange-700 font-bold uppercase">{progressText('learner.current_run', 'Current Run')}</div>
                                     </div>
                                 </div>
                             )}
@@ -13149,7 +14650,7 @@ const LearnerProgressView = React.memo(({
                                         <span className="text-lg">📅</span>
                                         <div>
                                             <div className="text-sm font-black text-red-600">{dayStreak} {_alloW2DT("teacher.ui.days", "Days")}</div>
-                                            <div className="text-xs text-red-600 font-bold uppercase">{t('learner.daily_streak')}</div>
+                                            <div className="text-xs text-red-600 font-bold uppercase">{progressText('learner.daily_streak', 'Daily Streak')}</div>
                                         </div>
                                     </div>
                                 ) : null;
@@ -13174,12 +14675,13 @@ const LearnerProgressView = React.memo(({
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-1.5">
                         <Activity size={14} /> {_alloW2DT("teacher.ui.activities_completed", "Activities Completed")}</h3>
                     <div className="text-3xl font-black text-slate-800 mb-4">{stats.totalActivities}</div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2" data-testid="learner-progress-activity-breakdown">
                         {[
                             { label: _alloW2DT("teacher.ui.quizzes", "Quizzes"), value: stats.quizCount, icon: '📝', color: 'bg-blue-50 text-blue-800' },
                             { label: _alloW2DT("teacher.ui.words_practiced", "Words Practiced"), value: stats.wsTotal, icon: '🔤', color: 'bg-purple-50 text-purple-800' },
                             { label: _alloW2DT("teacher.ui.games", "Games"), value: stats.gamesPlayed, icon: '🎮', color: 'bg-green-50 text-green-800' },
                             { label: _alloW2DT("teacher.ui.fluency_tests", "Fluency Tests"), value: stats.fluencyTests, icon: '⏱️', color: 'bg-orange-50 text-orange-800' },
+                            ...stats.studioBreakdown.slice(0, 6),
                         ].map(item => (
                             <div key={item.label} className={`${item.color} rounded-lg px-3 py-2 text-center`}>
                                 <div className="text-lg font-black">{item.icon} {item.value}</div>
@@ -13199,7 +14701,7 @@ const LearnerProgressView = React.memo(({
                             {stats.wsGradedTotal > 0 && (
                                 <div>
                                     <div className="flex justify-between items-center mb-1">
-                                        <span className="text-sm font-bold text-slate-600">{t('learner.ws_accuracy')}</span>
+                                        <span className="text-sm font-bold text-slate-600">{progressText('learner.ws_accuracy', 'Word Sounds Accuracy')}</span>
                                         <span className={`text-sm font-black ${stats.wsAccuracy >= 80 ? 'text-green-800' : stats.wsAccuracy >= 60 ? 'text-amber-800' : 'text-orange-800'}`}>
                                             {stats.wsAccuracy}%
                                         </span>
@@ -13214,14 +14716,14 @@ const LearnerProgressView = React.memo(({
                                         replacing it: the gap between the two is the signal about
                                         whether a skill is secure or still propped up by retries. */}
                                     <div className="flex justify-between items-center mt-1.5">
-                                        <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('learner.ws_first_try_accuracy')}</span>
+                                        <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{progressText('learner.ws_first_try_accuracy', 'Right First Try')}</span>
                                         <span className="text-xs font-black text-slate-700">
                                             {stats.wsFirstTryAccuracy}% <span className="font-bold text-slate-600">({stats.wsFirstTryCorrect}/{stats.wsGradedTotal})</span>
                                         </span>
                                     </div>
                                     {stats.wsHasPracticeOnly && (
                                         <div className="text-xs text-slate-600 mt-1 leading-snug">
-                                            {t('learner.ws_practice_only_note')}
+                                            {progressText('learner.ws_practice_only_note', 'Letter tracing practice rows are counted in volume, not graded accuracy.')}
                                         </div>
                                     )}
                                 </div>
@@ -13248,11 +14750,15 @@ const LearnerProgressView = React.memo(({
                                     <div className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1.5">
                                         🔄 {stats.practicingPhonemes.length} {_alloW2DT("teacher.ui.sounds_in_progress", "Sounds In Progress")}</div>
                                     <div className="flex flex-wrap gap-1">
-                                        {stats.practicingPhonemes.slice(0, 8).map(([phoneme, data]) => (
-                                            <span key={phoneme} className="px-2 py-0.5 bg-amber-50 text-amber-700 text-xs font-bold rounded-full border border-amber-200" title={t?.('dashboard.phoneme_accuracy_title', { percent: Math.round(data.accuracy) })}>
-                                                /{phoneme}/ <span className="opacity-60">{Math.round(data.accuracy)}%</span>
-                                            </span>
-                                        ))}
+                                        {stats.practicingPhonemes.slice(0, 8).map(([phoneme, data]) => {
+                                            const accNum = Number(data?.accuracy);
+                                            const safeAcc = Number.isFinite(accNum) ? Math.max(0, Math.min(100, Math.round(accNum))) : 0;
+                                            return (
+                                                <span key={phoneme} className="px-2 py-0.5 bg-amber-50 text-amber-700 text-xs font-bold rounded-full border border-amber-200" title={typeof t === 'function' ? t('dashboard.phoneme_accuracy_title', { percent: safeAcc }) : `${safeAcc}% accuracy`}>
+                                                    /{phoneme}/ <span className="opacity-60">{safeAcc}%</span>
+                                                </span>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
@@ -13292,7 +14798,7 @@ const LearnerProgressView = React.memo(({
                                 )}
                                 {showDiagnostics && locked.length > 0 && (
                                     <div>
-                                        <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">{t('learner.coming_up')}</div>
+                                        <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">{progressText('learner.coming_up', 'Coming Up')}</div>
                                         <div className="flex flex-wrap gap-1.5">
                                             {locked.slice(0, 4).map(m => (
                                                 <div key={m.name} className="bg-slate-50 border border-slate-400 rounded-lg px-2 py-1.5 text-center opacity-50" title={m.desc}>
@@ -13311,7 +14817,8 @@ const LearnerProgressView = React.memo(({
             {(() => {
                 const today = new Date().toDateString();
                 const todayXP = pointHistory.filter(e => e.timestamp && new Date(e.timestamp).toDateString() === today);
-                const todayWords = wordSoundsHistory.filter(h => h.timestamp && new Date(h.timestamp).toDateString() === today);
+                const todayWords = wordSoundsHistory.filter(h => h && h.timestamp && new Date(h.timestamp).toDateString() === today);
+                const todayGradedWords = todayWords.filter(h => h.practiceOnly !== true && h.activity !== 'letter_tracing');
                 if (todayXP.length === 0 && todayWords.length === 0) return null;
                 return (
                     <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 p-5">
@@ -13320,15 +14827,19 @@ const LearnerProgressView = React.memo(({
                         <div className="grid grid-cols-3 gap-3 mb-3">
                             <div className="bg-white rounded-xl p-3 text-center border border-blue-100">
                                 <div className="text-lg font-black text-blue-700">{todayXP.reduce((s,e) => s + (e.points || 0), 0)}</div>
-                                <div className="text-xs font-bold text-blue-700 uppercase">{t('learner.xp_earned')}</div>
+                                <div className="text-xs font-bold text-blue-700 uppercase">{progressText('learner.xp_earned', 'XP Earned')}</div>
                             </div>
                             <div className="bg-white rounded-xl p-3 text-center border border-blue-100">
                                 <div className="text-lg font-black text-blue-700">{todayXP.length}</div>
                                 <div className="text-xs font-bold text-blue-700 uppercase">{_alloW2DT("teacher.ui.activities_2", "Activities")}</div>
                             </div>
-                            <div className="bg-white rounded-xl p-3 text-center border border-blue-100">
-                                <div className="text-lg font-black text-blue-700">{todayWords.filter(w => w.correct).length}/{todayWords.length}</div>
-                                <div className="text-xs font-bold text-blue-700 uppercase">{t('learner.words_today')}</div>
+                            <div className="bg-white rounded-xl p-3 text-center border border-blue-100" data-testid="learner-progress-today-words">
+                                <div className="text-lg font-black text-blue-700">
+                                    {todayGradedWords.length > 0
+                                        ? `${todayGradedWords.filter(w => w.correct).length}/${todayGradedWords.length}`
+                                        : (todayWords.length > 0 ? `${todayWords.length} traced` : '0/0')}
+                                </div>
+                                <div className="text-xs font-bold text-blue-700 uppercase">{progressText('learner.words_today', 'Words Today')}</div>
                             </div>
                         </div>
                         {todayXP.length > 0 && (
@@ -13367,7 +14878,7 @@ const LearnerProgressView = React.memo(({
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                             <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
                                 <div className="text-lg font-black text-emerald-700">{weekTotalXP}</div>
-                                <div className="text-xs font-bold text-emerald-700 uppercase">{t('learner.xp_this_week')}</div>
+                                <div className="text-xs font-bold text-emerald-700 uppercase">{progressText('learner.xp_this_week', 'XP This Week')}</div>
                                 {xpDelta !== 0 && (
                                     <div className={`text-xs font-bold mt-0.5 ${xpDelta > 0 ? 'text-green-500' : 'text-red-400'}`}>
                                         {xpDelta > 0 ? '↑' : '↓'} {Math.abs(xpDelta)} {_alloW2DT("teacher.ui.vs_last_week", "vs last week")}</div>
@@ -13379,7 +14890,7 @@ const LearnerProgressView = React.memo(({
                             </div>
                             <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
                                 <div className="text-lg font-black text-emerald-700">{weekWords.length}</div>
-                                <div className="text-xs font-bold text-emerald-700 uppercase">{t('learner.words_this_week')}</div>
+                                <div className="text-xs font-bold text-emerald-700 uppercase">{progressText('learner.words_this_week', 'Words This Week')}</div>
                             </div>
                             <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
                                 <div className="text-lg font-black text-emerald-700">{weekAccuracy !== null ? weekAccuracy + '%' : '—'}</div>
@@ -13409,11 +14920,11 @@ const LearnerProgressView = React.memo(({
                             {/* Denominator is the graded count, not the practice volume —
                                 wsCorrect can only come from rows that could have been wrong. */}
                             <div className="text-lg font-black text-slate-700">{stats.wsCorrect}/{stats.wsGradedTotal}</div>
-                            <div className="text-xs font-bold text-slate-600 uppercase">{t('learner.words_correct')}</div>
+                            <div className="text-xs font-bold text-slate-600 uppercase">{progressText('learner.words_correct', 'Words Correct')}</div>
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
                             <div className="text-lg font-black text-slate-700">{Object.keys(phonemeMastery).length}</div>
-                            <div className="text-xs font-bold text-slate-600 uppercase">{t('learner.phonemes_touched')}</div>
+                            <div className="text-xs font-bold text-slate-600 uppercase">{progressText('learner.phonemes_touched', 'Phonemes Practiced')}</div>
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
                             <div className="text-lg font-black text-slate-700">{stats.sessionCount}</div>
@@ -13421,12 +14932,12 @@ const LearnerProgressView = React.memo(({
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
                             <div className="text-lg font-black text-slate-700">{stats.labelChallenges}</div>
-                            <div className="text-xs font-bold text-slate-600 uppercase">{t('learner.label_challenges')}</div>
+                            <div className="text-xs font-bold text-slate-600 uppercase">{progressText('learner.label_challenges', 'Label Challenges')}</div>
                         </div>
                     </div>
                     {pointHistory.length > 0 && (
                         <div>
-                            <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">{t('learner.recent_activity')}</h4>
+                            <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">{progressText('learner.recent_activity', 'Recent Activity')}</h4>
                             <div className="space-y-1 max-h-32 overflow-y-auto">
                                 {pointHistory.slice(0, 10).map((entry, i) => (
                                     <div key={entry.id || i} className="flex justify-between items-center text-xs px-2 py-1 rounded hover:bg-white">
@@ -13452,7 +14963,7 @@ const LearnerProgressView = React.memo(({
                         const masteredCount = Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).length;
                         return `<!DOCTYPE html><html lang="${String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')}"${document.documentElement.dir === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="UTF-8">` +
                           `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer">` +
-                          `<title>${escapePrintText(t('learner.progress_report'))}</title>` +
+                          `<title>${escapePrintText(progressText('learner.progress_report', 'Learning Progress Report'))}</title>` +
                           `<style>` +
                           `*{box-sizing:border-box;margin:0;padding:0}` +
                           `body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;background:#f8fafc;padding:32px;line-height:1.5}` +
@@ -13480,16 +14991,17 @@ const LearnerProgressView = React.memo(({
                           `<div style="font-size:12px;color:#92400e;font-weight:600">Level ${escapePrintText(globalLevel)} Learner &bull; ${Math.round(globalProgress)}% to next level</div>` +
                           `</div></div>` +
                           `<div class="section-title">📊 Performance Summary</div>` +
-                          `${metricBar('Word Sounds Accuracy', stats.wsAccuracy, 100, '%', '🔊')}` +
-                          `${metricBar('Right First Try', stats.wsFirstTryAccuracy, 100, '%', '🎯')}` +
-                          `${metricBar('Quizzes Completed', stats.quizCount, 10, '', '📝')}` +
-                          `${metricBar('Words Practiced', stats.wsTotal, 50, '', '🔤')}` +
-                          `${metricBar('Games Played', stats.gamesPlayed, 10, '', '🎮')}` +
-                          `${metricBar('Fluency Tests', stats.fluencyTests, 5, '', '⏱️')}` +
+                          `${stats.wsGradedTotal > 0 ? metricBar('Word Sounds Accuracy', stats.wsAccuracy, 100, '%', '🔊') : ''}` +
+                          `${stats.wsGradedTotal > 0 ? metricBar('Right First Try', stats.wsFirstTryAccuracy, 100, '%', '🎯') : ''}` +
+                          `${stats.quizCount > 0 || stats.studioBreakdown.length === 0 ? metricBar('Quizzes Completed', stats.quizCount, 10, '', '📝') : ''}` +
+                          `${stats.wsTotal > 0 ? metricBar('Words Practiced', stats.wsTotal, 50, '', '🔤') : ''}` +
+                          `${stats.gamesPlayed > 0 ? metricBar('Games Played', stats.gamesPlayed, 10, '', '🎮') : ''}` +
+                          `${stats.fluencyTests > 0 ? metricBar('Fluency Tests', stats.fluencyTests, 5, '', '⏱️') : ''}` +
+                          `${stats.studioBreakdown.map(sb => metricBar(sb.label, sb.value, 10, '', sb.icon)).join('')}` +
                           `${metricBar('Total Activities', stats.totalActivities, 20, '', '📊')}` +
-                          `<div class="section-title">🎯 Skills Mastered</div>` +
+                          `${(stats.wsTotal > 0 || Object.keys(phonemeMastery).length > 0) ? (`<div class="section-title">🎯 Skills Mastered</div>` +
                           `<div style="font-size:13px;color:#475569;margin-bottom:8px"><strong>${masteredCount}</strong> phoneme sounds mastered${masteredCount > 0 ? ':' : ''}</div>` +
-                          `${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + '/</span>').join('') + '</div>' : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}` +
+                          `${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + '/</span>').join('') + '</div>' : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}`) : ''}` +
                           `<div class="section-title">🏅 Achievements Earned</div>` +
                           `<div class="badge-row">` +
                           `${globalPoints >= 10 ? '<div class="badge">👣 First Steps</div>' : ''}` +
@@ -14543,7 +16055,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     ${sProbeWcpm.length > 0 ? `
                     <p style="font-size: 10px; font-weight: bold; color: #555; margin-bottom: 4px;">${t('teacher.research.probe_history_wcpm_label') || 'Probe History (WCPM):'}</p>
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
-                        ${sProbeWcpm.map(p => `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: ${p.wcpm >= 100 ? "#d1fae5" : p.wcpm >= 60 ? "#fef3c7" : "#fee2e2"}; color: ${p.wcpm >= 100 ? "#065f46" : p.wcpm >= 60 ? "#92400e" : "#991b1b"}; font-weight: bold;">${p.wcpm}${p.date ? " (" + new Date(p.date).toLocaleDateString("en", {month: "short", day: "numeric"}) + ")" : ""}</span>`).join("")}
+                        ${sProbeWcpm.map(p => `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: ${Number(p.wcpm) >= 100 ? "#d1fae5" : Number(p.wcpm) >= 60 ? "#fef3c7" : "#fee2e2"}; color: ${Number(p.wcpm) >= 100 ? "#065f46" : Number(p.wcpm) >= 60 ? "#92400e" : "#991b1b"}; font-weight: bold;">${_tdEscapeHtml(p.wcpm)}${p.date ? " (" + _tdEscapeHtml(new Date(p.date).toLocaleDateString("en", {month: "short", day: "numeric"})) + ")" : ""}</span>`).join("")}
                     </div>
                     ` : ""}
                     ${sQuizzes.length > 0 ? `
@@ -14551,9 +16063,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
                         ${sQuizzes.map(q => {
                             const ev = _tdEvaluateQuizForStudent(q, student.responses || {});
-                            const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + '%' : (q.score !== undefined ? q.score : '—');
+                            const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + '%' : (q.score !== undefined ? String(q.score) : '—');
                             const labelTxt = q.title || q.label || '';
-                            return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #ede9fe; color: #5b21b6; font-weight: bold;">${scoreTxt}${labelTxt ? " " + _tdEscapeHtml(labelTxt) : ""}</span>`;
+                            return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #ede9fe; color: #5b21b6; font-weight: bold;">${_tdEscapeHtml(scoreTxt)}${labelTxt ? " " + _tdEscapeHtml(labelTxt) : ""}</span>`;
                         }).join("")}
                     </div>
                     ` : ""}
@@ -14562,7 +16074,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     <div style="display: flex; gap: 4px; flex-wrap: wrap;">
                         ${sSurveys.map(sr => {
                             if (sr.construct && sr.score !== undefined) {
-                                return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #fce7f3; color: #9d174d; font-weight: bold;">${_tdEscapeHtml(sr.construct)}: ${sr.score}/5</span>`;
+                                return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #fce7f3; color: #9d174d; font-weight: bold;">${_tdEscapeHtml(sr.construct)}: ${_tdEscapeHtml(sr.score)}/5</span>`;
                             }
                             const parts = [
                                 ['Usefulness', _tdSurveyConstructScore(sr, 'perceived_usefulness')],
@@ -14743,14 +16255,18 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     // Registry-driven per-tool count columns. Auto-extends when new tools
     // get registered (incl. externally-registered tools via window.AlloModules
     // .TeacherMetricRegistry.push()) — no manual column-list updates needed.
-    const registryHeaders = getTeacherMetricRegistry().map(e => e.label);
-    const headers = [
+    const fixedHeaders = [
         t('dashboard.csv.header_name'),
         t('dashboard.csv.header_date'),
         t('dashboard.csv.header_level'),
         t('dashboard.csv.header_quiz_avg'),
-        t('dashboard.csv.header_total_xp')
-    , 'Adventure Rubric Avg (1-4)', 'Adventure Optimal Choices', 'Adventure Revisions Improved', 'Adventure Teacher Grade', 'Adventure Needs Support', 'Persona Reflections', 'Persona Reflection Avg', 'Persona Role Swaps', 'Persona Teacher Grade', 'Socratic Check-Ins', 'Socratic Avg', 'Socratic Turns', 'DBQ Essay Avg', 'DBQ Docs Cited', 'DBQ Teacher Grade', 'Math Avg Score', 'Math Problems Checked', 'Sentence Frames Completion', 'Cross-Tool Support Flags', 'Probes', 'Avg WCPM', 'Surveys', 'Sessions', 'Cornell Notes', 'Lab Reports', 'Reading Responses', 'Double-Entry Journals', 'Guided Notes', 'Q&A Study Notes', 'Anchor Charts', 'Notebook Feedback Requests', ...registryHeaders];
+        t('dashboard.csv.header_total_xp'),
+        'Adventure Rubric Avg (1-4)', 'Adventure Optimal Choices', 'Adventure Revisions Improved', 'Adventure Teacher Grade', 'Adventure Needs Support', 'Persona Reflections', 'Persona Reflection Avg', 'Persona Role Swaps', 'Persona Teacher Grade', 'Socratic Check-Ins', 'Socratic Avg', 'Socratic Turns', 'DBQ Essay Avg', 'DBQ Docs Cited', 'DBQ Teacher Grade', 'Other Teacher Grade Overrides', 'Math Avg Score', 'Math Problems Checked', 'Sentence Frames Completion', 'Cross-Tool Support Flags', 'Integrity & Originality Flags', 'Probes', 'Avg WCPM', 'Surveys', 'Sessions', 'Cornell Notes', 'Lab Reports', 'Reading Responses', 'Double-Entry Journals', 'Guided Notes', 'Q&A Study Notes', 'Anchor Charts', 'Notebook Feedback Requests'
+    ];
+    const fixedHeaderSet = new Set(fixedHeaders.map(h => String(h || '').trim().toLowerCase()));
+    const dedupedRegistryEntries = getTeacherMetricRegistry().filter(e => e && !fixedHeaderSet.has(String(e.label || '').trim().toLowerCase()));
+    const registryHeaders = dedupedRegistryEntries.map(e => e.label);
+    const headers = [...fixedHeaders, ...registryHeaders];
     const _dashCsvCell = (val) => {
         let raw = val === null || val === undefined ? '' : String(val);
         if (typeof val !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(raw)) raw = "'" + raw;
@@ -14759,6 +16275,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     const rows = dashboardData.map(student => {
         const name = student.studentNickname || "Anonymous";
         const date = new Date(student.timestamp).toLocaleDateString();
+        const sid = _notesStudentId(student);
         const adventureItem = _tdGetStudentLatestAdventure(student);
         const adventureLevel = adventureItem && adventureItem.data ? Number(adventureItem.data.snapshot?.level ?? adventureItem.data.level) : NaN;
         const level = Number.isFinite(adventureLevel) && adventureLevel > 0 ? adventureLevel : "N/A";
@@ -14766,7 +16283,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         const advRubricAvg = advPortfolio && advPortfolio.hasRubricData && advPortfolio.avgOverallScore !== null ? advPortfolio.avgOverallScore.toFixed(2) : "N/A";
         const advOptimalChoices = advPortfolio && advPortfolio.choiceEvaluatedCount > 0 ? `${advPortfolio.choiceOptimalCount}/${advPortfolio.choiceEvaluatedCount} (${Math.round((advPortfolio.choiceOptimalCount / advPortfolio.choiceEvaluatedCount) * 100)}%)` : "N/A";
         const advRevisionsImproved = advPortfolio && advPortfolio.hasRubricData ? `${advPortfolio.improvedOnRevisionCount}/${advPortfolio.revisedCount}` : "N/A";
-        const advOverride = adventureItem ? getAdventureOverride(_notesStudentId(student), adventureItem.id) : null;
+        const advOverride = adventureItem ? getAdventureOverride(sid, adventureItem.id) : null;
         const advTeacherGrade = advOverride && advOverride.score ? advOverride.score : "N/A";
         const advNeedsSupport = advPortfolio && (advPortfolio.hasRubricData || advPortfolio.choiceEvaluatedCount > 0) ? (advPortfolio.needsSupport ? 'Yes' : 'No') : 'N/A';
         const personaSummary = _tdSummarizePersonaDeliverables(student.history || []);
@@ -14774,9 +16291,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         const personaReflectionAvg = personaSummary.avgReflectionScore !== null ? `${personaSummary.avgReflectionScore}/100` : 'N/A';
         const personaRoleSwapCount = personaSummary.roleSwapCount || 0;
         const personaItemsForGrade = (student.history || []).filter(h => h && h.type === 'persona-reflection');
-        const personaGradeEntry = personaItemsForGrade.slice().reverse().map(h => getAdventureOverride(_notesStudentId(student), h.id)).find(ov => ov && ov.score);
+        const personaGradeEntry = personaItemsForGrade.slice().reverse().map(h => getAdventureOverride(sid, h.id)).find(ov => ov && ov.score);
         const personaTeacherGrade = personaGradeEntry?.score || 'N/A';
-        const socraticSummary = _tdSummarizeSocraticDeliverables(student.history || [], student.socraticChatHistory);
+        const socraticSummary = _tdSummarizeSocraticDeliverables(student.history || [], student.socraticChatMeta || student.socraticChatHistory);
         const socraticCheckInCount = socraticSummary.totalDeliverables || 0;
         const socraticAvg = socraticSummary.avgScore !== null ? `${socraticSummary.avgScore}/100` : 'N/A';
         const socraticTurns = socraticSummary.turnCount || 0;
@@ -14784,14 +16301,22 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         const dbqEssayAvg = dbqSummary.avgEssayScore !== null ? `${dbqSummary.avgEssayScore.toFixed(1)}/4` : 'N/A';
         const dbqDocsCited = dbqSummary.draftedCount > 0 ? `${dbqSummary.totalDocsCited}/${dbqSummary.totalDocsPossible}` : 'N/A';
         const dbqItemsForGrade = (student.history || []).filter(h => h && h.type === 'dbq');
-        const dbqGradeEntry = dbqItemsForGrade.slice().reverse().map(h => getAdventureOverride(_notesStudentId(student), h.id)).find(ov => ov && ov.score);
+        const dbqGradeEntry = dbqItemsForGrade.slice().reverse().map(h => getAdventureOverride(sid, h.id)).find(ov => ov && ov.score);
         const dbqTeacherGrade = dbqGradeEntry?.score || 'N/A';
+        const otherOverrideList = (student.history || []).filter(h => h && h.id && !['adventure', 'persona-reflection', 'dbq'].includes(h.type)).map(h => {
+            const ov = getAdventureOverride(sid, h.id);
+            if (!ov || !ov.score) return null;
+            return `${h.title || h.type} (${h.type}): ${ov.score}`;
+        }).filter(Boolean);
+        const otherTeacherGrades = otherOverrideList.length > 0 ? otherOverrideList.join('; ') : 'None';
         const mathScaffoldSummary = _tdSummarizeMathAndScaffolds(student);
         const mathAvgScore = mathScaffoldSummary.mathAvgScore !== null ? `${mathScaffoldSummary.mathAvgScore}%` : 'N/A';
         const mathProblemsChecked = mathScaffoldSummary.mathProblemsChecked || 0;
         const sentenceFramesCompletion = mathScaffoldSummary.scaffoldTotal > 0 ? `${mathScaffoldSummary.scaffoldAnswered}/${mathScaffoldSummary.scaffoldTotal} (${mathScaffoldSummary.scaffoldCompletionPct}%)` : 'N/A';
         const triageEntry = _tdBuildCrossToolSupportTriage([student]).flagged[0];
         const crossToolSupportFlags = triageEntry && triageEntry.reasons.length > 0 ? triageEntry.reasons.join('; ') : 'None';
+        const integrityFlagList = _tdCollectStudentIntegrityFlags(student);
+        const integrityFlagsCsv = integrityFlagList.length > 0 ? integrityFlagList.join('; ') : 'None';
         let totalQuizScore = 0;
         let quizCount = 0;
         const quizzes = student.history.filter(h => h.type === 'quiz');
@@ -14815,14 +16340,13 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         const labCount = noteEntries.filter(e => (e.data && e.data.templateType) === 'lab-report').length;
         const readingCount = noteEntries.filter(e => (e.data && e.data.templateType) === 'reading-response').length;
         const doubleEntryCount = noteEntries.filter(e => (e.data && e.data.templateType) === 'double-entry').length;
-        const guidedCount = noteEntries.filter(e => (e.data && e.data.templateType) === 'guided-notes').length;
+        const guidedCount = noteEntries.filter(e => (e.data && e.data.templateType) === 'guided-notes').length + hist.filter(h => h && h.type === 'guided-notes').length;
         const qAndACount = noteEntries.filter(e => (e.data && e.data.templateType) === 'q-and-a').length;
         const anchorCount = hist.filter(h => h && h.type === 'anchor-chart').length;
         const feedbackCount = noteEntries.reduce((sum, e) => sum + ((e.data && e.data.feedbackCount) || 0), 0);
-        // Registry-driven per-tool counts (extends with each new registry entry,
-        // including externally-registered tools)
-        const registryCounts = getTeacherMetricRegistry().map(entry => entry.count(student));
-        return [name, date, level, quizAvg, xp, advRubricAvg, advOptimalChoices, advRevisionsImproved, advTeacherGrade, advNeedsSupport, personaReflectionCount, personaReflectionAvg, personaRoleSwapCount, personaTeacherGrade, socraticCheckInCount, socraticAvg, socraticTurns, dbqEssayAvg, dbqDocsCited, dbqTeacherGrade, mathAvgScore, mathProblemsChecked, sentenceFramesCompletion, crossToolSupportFlags, probeCount, avgWcpm, surveyCount, sessionCount, cornellCount, labCount, readingCount, doubleEntryCount, guidedCount, qAndACount, anchorCount, feedbackCount, ...registryCounts].map(_dashCsvCell).join(',');
+        // Registry-driven per-tool counts (deduplicated against fixed headers)
+        const registryCounts = dedupedRegistryEntries.map(entry => entry.count(student));
+        return [name, date, level, quizAvg, xp, advRubricAvg, advOptimalChoices, advRevisionsImproved, advTeacherGrade, advNeedsSupport, personaReflectionCount, personaReflectionAvg, personaRoleSwapCount, personaTeacherGrade, socraticCheckInCount, socraticAvg, socraticTurns, dbqEssayAvg, dbqDocsCited, dbqTeacherGrade, otherTeacherGrades, mathAvgScore, mathProblemsChecked, sentenceFramesCompletion, crossToolSupportFlags, integrityFlagsCsv, probeCount, avgWcpm, surveyCount, sessionCount, cornellCount, labCount, readingCount, doubleEntryCount, guidedCount, qAndACount, anchorCount, feedbackCount, ...registryCounts].map(_dashCsvCell).join(',');
     });
     const csvContent = [headers.map(_dashCsvCell).join(","), ...rows].join("\r\n");
     const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -15213,6 +16737,69 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         onExportPortfolio={() => handleExportStudentAdventurePortfolio(selectedStudent, item)}
                                         addToast={addToast}
                                     />
+                                ) : item && item.type === 'adventure' ? (
+                                    (() => {
+                                        const ad = (item.data && typeof item.data === 'object') ? item.data : {};
+                                        const kindLabel = ad.kind === 'offline-reflection' ? 'Adventure Offline Reflection' : (ad.kind === 'student-story' ? 'Student-Authored Adventure' : 'Offline Adventure');
+                                        const bodyText = String(ad.storyText || ad.reflection || ad.text || ad.summary || (typeof ad.offlineStory === 'string' ? ad.offlineStory : (ad.offlineStory?.text || ad.offlineStory?.body || '')) || '').trim();
+                                        const scenes = Array.isArray(ad.scenes) ? ad.scenes : (Array.isArray(ad.offlineStory?.scenes) ? ad.offlineStory.scenes : []);
+                                        const wc = bodyText ? bodyText.split(/\s+/).filter(Boolean).length : scenes.map(sc => String(sc?.text || sc?.prompt || '')).join(' ').split(/\s+/).filter(Boolean).length;
+                                        return (
+                                            <div className="space-y-3" data-testid="teacher-adventure-authored-review">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-purple-100 text-purple-900 border-purple-300">{kindLabel}</span>
+                                                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">{wc} words</span>
+                                                    {scenes.length > 0 && <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">{scenes.length} scene{scenes.length === 1 ? '' : 's'}</span>}
+                                                </div>
+                                                {bodyText && (
+                                                    <div className="p-3 rounded-lg bg-white border border-slate-200 text-sm whitespace-pre-wrap text-slate-800 leading-relaxed">{bodyText}</div>
+                                                )}
+                                                {scenes.length > 0 && (
+                                                    <div className="space-y-2">
+                                                        {scenes.map((sc, sIdx) => (
+                                                            <div key={sIdx} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1">
+                                                                <div className="font-bold text-slate-800">{sc?.title || `Scene ${sIdx + 1}`}</div>
+                                                                {(sc?.text || sc?.prompt) && <p className="whitespace-pre-wrap text-slate-700">{sc.text || sc.prompt}</p>}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                {!bodyText && scenes.length === 0 && (
+                                                    <p className="text-xs italic text-slate-600">(No written story or reflection text recorded yet.)</p>
+                                                )}
+                                            </div>
+                                        );
+                                    })()
+                                ) : item && item.type === 'persona-summary' ? (
+                                    (() => {
+                                        const cfg = (item.config && typeof item.config === 'object') ? item.config : {};
+                                        const pName = cfg.personaName || item.data?.personaName || item.title || 'Persona Interview Summary';
+                                        const summaryText = typeof item.data === 'string'
+                                            ? item.data.trim()
+                                            : String(item.data?.summary || item.data?.text || item.data?.reflection || cfg.summary || '').trim();
+                                        const takeaways = Array.isArray(item.data?.takeaways) ? item.data.takeaways : (Array.isArray(item.data?.keyTakeaways) ? item.data.keyTakeaways : (Array.isArray(cfg.takeaways) ? cfg.takeaways : []));
+                                        const wc = summaryText ? summaryText.split(/\s+/).filter(Boolean).length : 0;
+                                        return (
+                                            <div className="space-y-3" data-testid="teacher-persona-summary-review">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-teal-100 text-teal-900 border-teal-300">🎭 Persona Interview Summary</span>
+                                                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">{pName}</span>
+                                                    {wc > 0 && <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">{wc} words</span>}
+                                                </div>
+                                                {summaryText && (
+                                                    <div className="p-3 rounded-lg bg-white border border-slate-200 text-sm whitespace-pre-wrap text-slate-800 leading-relaxed">{summaryText}</div>
+                                                )}
+                                                {takeaways.length > 0 && (
+                                                    <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3">
+                                                        {takeaways.map((tk, tIdx) => <li key={tIdx}>{typeof tk === 'string' ? tk : (tk?.text || tk?.point || '')}</li>)}
+                                                    </ul>
+                                                )}
+                                                {!summaryText && takeaways.length === 0 && (
+                                                    <p className="text-xs italic text-slate-600">Persona interview summary submitted (private interview transcript excluded).</p>
+                                                )}
+                                            </div>
+                                        );
+                                    })()
                                 ) : item && item.type === 'persona-reflection' ? (
                                     <PersonaReflectionReviewCard
                                         item={item}
@@ -15310,6 +16897,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         item={item}
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
+                                        studentResponses={selectedStudent.responses || {}}
                                         teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
                                         onSaveOverride={saveAdventureOverride}
                                         addToast={addToast}
@@ -15332,11 +16920,21 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         onSaveOverride={saveAdventureOverride}
                                         addToast={addToast}
                                     />
+                                ) : item && item.type === 'memory-aid' ? (
+                                    <MemoryAidReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
+                                        addToast={addToast}
+                                    />
                                 ) : item && ['glossary', 'flashcards'].includes(item.type) ? (
                                     <GlossaryReviewCard
                                         item={item}
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
+                                        studentResponses={selectedStudent.responses || {}}
                                         teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
                                         onSaveOverride={saveAdventureOverride}
                                         addToast={addToast}
@@ -15359,6 +16957,14 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
                                         onSaveOverride={saveAdventureOverride}
                                         addToast={addToast}
+                                    />
+                                ) : item && item.type === 'storyforge-submission' ? (
+                                    <StoryForgeReviewCard
+                                        item={item}
+                                        studentName={selectedStudent.studentNickname}
+                                        studentId={_notesStudentId(selectedStudent)}
+                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        onSaveOverride={saveAdventureOverride}
                                     />
                                 ) : (
                                     <div
@@ -15701,7 +17307,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                              );
                                                          })()}
                                                          {(() => {
-                                                             const sSum = _tdSummarizeSocraticDeliverables(student.history || [], student.socraticChatHistory);
+                                                             const sSum = _tdSummarizeSocraticDeliverables(student.history || [], student.socraticChatMeta || student.socraticChatHistory);
                                                              if (!sSum.totalDeliverables) return null;
                                                              return (
                                                                  <span data-testid="teacher-roster-socratic-badge" className="text-xs px-2 py-1 rounded-full font-bold border bg-sky-50 text-sky-900 border-sky-200 w-fit" title="Submitted Socratic Teach-Back check-ins & offline study notes (private scratchpad chat stays local-only)">
@@ -15874,7 +17480,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                             {/* Class Socratic Tutor Mastery Check-Ins (privacy-safe: submitted Teach-Back checks & aggregate turn counts) */}
                             {(() => {
                                 const allSocraticItems = (dashboardData || []).flatMap(s => Array.isArray(s?.history) ? s.history : []);
-                                const totalSocraticTurns = (dashboardData || []).reduce((sum, s) => sum + (_tdSummarizeSocraticDeliverables([], s?.socraticChatHistory).turnCount || 0), 0);
+                                const totalSocraticTurns = (dashboardData || []).reduce((sum, s) => sum + (_tdSummarizeSocraticDeliverables([], s?.socraticChatMeta || s?.socraticChatHistory).turnCount || 0), 0);
                                 const classSocratic = _tdSummarizeSocraticDeliverables(allSocraticItems, null);
                                 if (!classSocratic.totalDeliverables && !totalSocraticTurns) return null;
                                 return (
@@ -16553,9 +18159,11 @@ window.AlloModules.QuizReviewCard = QuizReviewCard;
 window.AlloModules.OutlineReviewCard = OutlineReviewCard;
 window.AlloModules.AppliedChallengeReviewCard = AppliedChallengeReviewCard;
 window.AlloModules.NotebookReviewCard = NotebookReviewCard;
+window.AlloModules.MemoryAidReviewCard = MemoryAidReviewCard;
 window.AlloModules.GlossaryReviewCard = GlossaryReviewCard;
 window.AlloModules.AdaptedReadingReviewCard = AdaptedReadingReviewCard;
 window.AlloModules.DirectionsReviewCard = DirectionsReviewCard;
+window.AlloModules.StoryForgeReviewCard = StoryForgeReviewCard;
 window.AlloModules.ClassAdventureWritingSection = ClassAdventureWritingSection;
 window.AlloModules.ClassCrossToolInsightsSection = ClassCrossToolInsightsSection;
 window.AlloModules.TeacherAdventureWritingInternals = {
@@ -16565,11 +18173,19 @@ window.AlloModules.TeacherAdventureWritingInternals = {
   calculateAnalyticsMetrics: calculateAnalyticsMetrics,
   renderClassReportHtml: _tdRenderClassAdventureWritingReportHtml,
   summarizeMathAndScaffolds: _tdSummarizeMathAndScaffolds,
+  summarizeSocraticDeliverables: _tdSummarizeSocraticDeliverables,
+  summarizePersonaDeliverables: _tdSummarizePersonaDeliverables,
+  summarizeDbqDeliverables: _tdSummarizeDbqDeliverables,
   buildSupportTriage: _tdBuildCrossToolSupportTriage,
+  collectStudentIntegrityFlags: _tdCollectStudentIntegrityFlags,
   auditNotebook: _tdAuditNotebookFallback,
+  auditMemoryAid: _tdAuditMemoryAidFallback,
   auditGlossary: _tdAuditGlossaryFallback,
   auditAdaptedReading: _tdAuditAdaptedReadingFallback,
   auditDirections: _tdAuditDirectionsFallback,
+  auditActivity: _tdAuditActivityFallback,
+  auditStoryForge: _tdAuditStoryForgeSubmission,
+  extractOutlineReflection: _tdExtractOutlineReflection,
   buildStudentMasterPortfolioHtml: _tdBuildStudentMasterPortfolioHtml,
   buildBulkMasterPortfoliosHtml: _tdBuildBulkMasterPortfoliosHtml,
   buildClassTriageSummaryHtml: _tdBuildClassTriageSummaryHtml

@@ -47300,6 +47300,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // return null and the old code would throw.
             var el = document.getElementById('roadready-certificate');
             if (!el) return;
+            var rrLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+            var rrDir = rrIsRtl() ? 'rtl' : 'ltr';
+            var certHtml = '<!doctype html><html lang="' + rrLang + '" dir="' + rrDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+              + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
+              + '<meta name="referrer" content="no-referrer"><title>RoadReady Certificate</title>'
+              + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif}</style>'
+              + '</head><body><main>' + el.outerHTML + '</main></body></html>';
+            if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+              var res = window.StemLab.openSafePopup(certHtml, 'roadready-certificate.html', { autoPrint: true, printDelayMs: 350 });
+              if (res && !res.opened && res.downloaded) {
+                addToast(tr('stem.roadready.cert_downloaded_fallback', 'Pop-up blocked — downloaded a printable HTML certificate instead. Open it and press Ctrl+P.'));
+                return;
+              }
+              if (res && res.opened) return;
+            }
             var w = window.open('', '_blank');
             try { if (w) w.opener = null; } catch (_) {}
             if (!w || !w.document) {
@@ -47309,9 +47324,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             try {
               var doc = w.document;
               doc.title = 'RoadReady Certificate';
+              doc.documentElement.lang = rrLang;
               if (rrIsRtl()) doc.documentElement.dir = 'rtl'; // the print window does not inherit the page's direction
               var style = doc.createElement('style');
-              style.textContent = 'body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f8fafc;}';
+              style.textContent = ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f8fafc;}';
               doc.head.appendChild(style);
               // Clone the cert node into the popup so the original DOM isn't disturbed.
               doc.body.appendChild(doc.importNode(el, true));

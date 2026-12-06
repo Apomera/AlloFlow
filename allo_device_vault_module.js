@@ -868,14 +868,17 @@ function _alloS2T(key, fallback, params) {
     fail('VAULT_CONFLICT', 'The recovery store changed repeatedly while the workspace was being saved.');
   };
 
-  RecoveryVaultController.prototype.setPinned = async function (id, pinned) {
+  RecoveryVaultController.prototype.setPinned = async function (id, pinned, options) {
     var normalizedId = safeId(id);
     if (!normalizedId || isUnsafeKey(normalizedId)) fail('VAULT_SNAPSHOT_INVALID', 'A workspace identifier is required.');
+    var requireUnlocked = !!(options && options.requireUnlocked === true);
+    var generation = requireUnlocked ? this._beginKeyOperation() : 0;
     for (var attempt = 0; attempt < this.maxCasRetries; attempt += 1) {
       var head = await this._read();
       var next;
       if (isVaultStore(head.store)) {
         var vault = validateVaultStore(head.store);
+        if (requireUnlocked) await this._requireUnlockedKey(vault, generation);
         if (!vault.records.some(function (record) { return record.id === normalizedId; })) {
           return { changed: false, reason: 'missing', store: clone(vault) };
         }
@@ -885,6 +888,7 @@ function _alloS2T(key, fallback, params) {
           })
         });
         if (pinned !== true) next = applyVaultRetention(next, this._nowDate().getTime());
+        if (requireUnlocked && generation !== this._keyGeneration) fail('VAULT_LOCKED', 'The recovery vault was locked before the pin could be updated.');
       } else {
         var plain = normalizePlainStore(head.store);
         if (!plain.snapshots.some(function (item) { return safeId(item && item.id) === normalizedId; })) {
@@ -901,17 +905,20 @@ function _alloS2T(key, fallback, params) {
     fail('VAULT_CONFLICT', 'The recovery store changed repeatedly while the pin was being updated.');
   };
 
-  RecoveryVaultController.prototype.deleteSnapshot = async function (id) {
+  RecoveryVaultController.prototype.deleteSnapshot = async function (id, options) {
     var normalizedId = safeId(id);
     if (!normalizedId || normalizedId === '__proto__' || normalizedId === 'constructor' || normalizedId === 'prototype') {
       fail('VAULT_SNAPSHOT_INVALID', 'A workspace identifier is required.');
     }
+    var requireUnlocked = !!(options && options.requireUnlocked === true);
+    var generation = requireUnlocked ? this._beginKeyOperation() : 0;
     for (var attempt = 0; attempt < this.maxCasRetries; attempt += 1) {
       var head = await this._read();
       var removedAt = this._nowDate().toISOString();
       var next;
       if (isVaultStore(head.store)) {
         var vault = validateVaultStore(head.store);
+        if (requireUnlocked) await this._requireUnlockedKey(vault, generation);
         next = Object.assign({}, vault, {
           legacyMigrationComplete: true,
           removedSnapshotIds: Object.assign({}, sanitizeRemovedIds(vault.removedSnapshotIds), (function () {
@@ -919,6 +926,7 @@ function _alloS2T(key, fallback, params) {
           })()),
           records: vault.records.filter(function (record) { return record.id !== normalizedId; })
         });
+        if (requireUnlocked && generation !== this._keyGeneration) fail('VAULT_LOCKED', 'The recovery vault was locked before the workspace could be deleted.');
       } else {
         var plain = normalizePlainStore(head.store);
         next = Object.assign({}, plain, {
@@ -934,7 +942,7 @@ function _alloS2T(key, fallback, params) {
     fail('VAULT_CONFLICT', 'The recovery store changed repeatedly while the workspace was being deleted.');
   };
 
-  RecoveryVaultController.prototype.setPolicy = async function (policyId, effectivePolicyId) {
+  RecoveryVaultController.prototype.setPolicy = async function (policyId, effectivePolicyId, options) {
     var validPolicies = { standard: true, compact: true, automatic: true };
     var validEffective = { standard: true, compact: true };
     if (typeof policyId !== 'string' || !own(validPolicies, policyId)) {
@@ -943,14 +951,18 @@ function _alloS2T(key, fallback, params) {
     var resolvedEffective = typeof effectivePolicyId === 'string' && own(validEffective, effectivePolicyId)
       ? effectivePolicyId
       : (policyId === 'compact' ? 'compact' : 'standard');
+    var requireUnlocked = !!(options && options.requireUnlocked === true);
+    var generation = requireUnlocked ? this._beginKeyOperation() : 0;
     for (var attempt = 0; attempt < this.maxCasRetries; attempt += 1) {
       var head = await this._read();
       var current = isVaultStore(head.store) ? validateVaultStore(head.store) : normalizePlainStore(head.store);
+      if (requireUnlocked && isVaultStore(current)) await this._requireUnlockedKey(current, generation);
       var next = Object.assign({}, current, {
         retentionPolicy: policyId,
         effectiveRetentionPolicy: resolvedEffective
       });
       if (isVaultStore(next)) next = applyVaultRetention(next, this._nowDate().getTime());
+      if (requireUnlocked && isVaultStore(current) && generation !== this._keyGeneration) fail('VAULT_LOCKED', 'The recovery vault was locked before the retention policy could be updated.');
       if (await this._cas(head.revision, next)) return { changed: true, store: clone(next) };
     }
     fail('VAULT_CONFLICT', 'The recovery store changed repeatedly while the retention policy was being updated.');

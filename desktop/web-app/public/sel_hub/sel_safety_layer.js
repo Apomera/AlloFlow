@@ -139,28 +139,28 @@
     var live = _inLiveSession(activeSessionCode);
     var intro = live
       ? (isYoung
-        ? 'You\u2019re in a class session with your teacher. Work you save or turn in can be seen by them.'
-        : 'You\u2019re in a live class session. Anything you save or submit here can be seen by your teacher.')
+        ? _sT('sel.safety.consent_intro_live_young', 'You\u2019re in a class session with your teacher. Work you save or turn in can be seen by them.')
+        : _sT('sel.safety.consent_intro_live', 'You\u2019re in a live class session. Anything you save or submit here can be seen by your teacher.'))
       : (isYoung
-        ? 'This is a private space to think about how you feel. What you write here is not sent to your teacher or any adult.'
-        : 'This is a private space. What you write here is not sent to your teacher or school \u2014 no adult is automatically notified.');
+        ? _sT('sel.safety.consent_intro_solo_young', 'This is a private space to think about how you feel. What you write here is not sent to your teacher or any adult.')
+        : _sT('sel.safety.consent_intro_solo', 'This is a private space. What you write here is not sent to your teacher or school \u2014 no adult is automatically notified.'));
     // Same in every mode: no path delivers an alert to an adult (see _inLiveSession).
     var safetyBox = isYoung
-      ? 'This app cannot tell an adult for you. If you are in danger, or someone is hurting you or someone else, tell a trusted adult right away \u2014 a parent, a teacher, or a counselor. If what you write sounds serious, this app will show you ways to get help.'
-      : 'This app cannot notify an adult on its own. If what you write suggests danger, it will show you crisis resources right away \u2014 but reaching an adult is up to you. If you\u2019re dealing with harm, abuse, or thoughts of hurting yourself, please tell a trusted adult directly, or call or text 988.';
+      ? _sT('sel.safety.consent_box_young', 'This app cannot tell an adult for you. If you are in danger, or someone is hurting you or someone else, tell a trusted adult right away \u2014 a parent, a teacher, or a counselor. If what you write sounds serious, this app will show you ways to get help.')
+      : _sT('sel.safety.consent_box', 'This app cannot notify an adult on its own. If what you write suggests danger, it will show you crisis resources right away \u2014 but reaching an adult is up to you. If you\u2019re dealing with harm, abuse, or thoughts of hurting yourself, please tell a trusted adult directly, or call or text 988.');
     var closing = isYoung
-      ? 'A grown-up can only help if a person tells them. You can always ask a trusted adult for help \u2014 about anything.'
-      : 'We tell you this up front so you can make an informed choice about what to share \u2014 and so you never assume an adult has been told when they haven\u2019t.';
+      ? _sT('sel.safety.consent_closing_young', 'A grown-up can only help if a person tells them. You can always ask a trusted adult for help \u2014 about anything.')
+      : _sT('sel.safety.consent_closing', 'We tell you this up front so you can make an informed choice about what to share \u2014 and so you never assume an adult has been told when they haven\u2019t.');
     var _flags = (window.SelHub && window.SelHub._themeFlags) || {};
     var _rootCls = (typeof document !== 'undefined' && document.documentElement && document.documentElement.className) ? document.documentElement.className : '';
     var _isContrast = !!_flags.isContrast || _rootCls.indexOf('theme-contrast') !== -1;
     // Light-designed card: give it its own white surface, or its dark ink lands on the tool's dark shell (1.22:1).
     return h('div', { style: { padding: '24px', maxWidth: '520px', margin: '0 auto', textAlign: 'center', background: _isContrast ? '#000000' : '#ffffff', borderRadius: '16px', border: _isContrast ? '2px solid #ffff00' : 'none', color: _isContrast ? '#ffff00' : '#1e293b' } },
       h('div', { 'aria-hidden': 'true', style: { fontSize: '48px', marginBottom: '12px' } }, '\uD83D\uDD12'),
-      h('h3', { style: { fontSize: '18px', fontWeight: 800, color: _isContrast ? '#ffff00' : '#1e293b', margin: '0 0 12px' } }, 'Before We Start'),
-      h('div', { style: { background: _isContrast ? '#000000' : '#f0f9ff', borderRadius: '14px', padding: '18px', border: _isContrast ? '1px solid #ffff00' : '1px solid #bae6fd', textAlign: 'left', marginBottom: '16px' } },
+      h('h3', { style: { fontSize: '18px', fontWeight: 800, color: _isContrast ? '#ffff00' : '#1e293b', margin: '0 0 12px' } }, _sT('sel.safety.consent_title', 'Before We Start')),
+      h('div', { style: { background: _isContrast ? '#000000' : '#f0f9ff', borderRadius: '14px', padding: '18px', border: _isContrast ? '1px solid #ffff00' : '1px solid #bae6fd', textAlign: 'start', marginBottom: '16px' } },
         h('p', { style: { fontSize: '14px', lineHeight: 1.7, color: _isContrast ? '#ffffff' : '#1e293b', margin: '0 0 10px' } }, intro),
-        h('div', { style: { background: _isContrast ? '#000000' : '#fffbeb', borderRadius: '10px', padding: '12px', border: _isContrast ? '1px solid #ffff00' : 'none', borderLeft: _isContrast ? '4px solid #ffff00' : '4px solid #f59e0b', marginBottom: '10px' } },
+        h('div', { style: { background: _isContrast ? '#000000' : '#fffbeb', borderRadius: '10px', padding: '12px', border: _isContrast ? '1px solid #ffff00' : 'none', borderInlineStart: _isContrast ? '4px solid #ffff00' : '4px solid #f59e0b', marginBottom: '10px' } },
           h('p', { style: { fontSize: '13px', lineHeight: 1.7, color: _isContrast ? '#ffff00' : '#78350f', margin: 0 } }, safetyBox)
         ),
         h('p', { style: { fontSize: '13px', lineHeight: 1.7, color: _isContrast ? '#ffffff' : '#475569', margin: 0 } }, closing)
@@ -169,10 +169,10 @@
         type: 'button',
         onClick: onConsent,
         autoFocus: true,
-        'aria-label': 'I understand the safety guidelines',
+        'aria-label': _sT('sel.safety.consent_aria', 'I understand the safety guidelines'),
         style: { minHeight: '44px', padding: '12px 32px', background: _isContrast ? '#ffff00' : '#2563eb', color: _isContrast ? '#000000' : '#fff', border: _isContrast ? '2px solid #ffff00' : 'none', borderRadius: '10px', fontWeight: 700, fontSize: '14px', cursor: 'pointer', touchAction: 'manipulation', boxShadow: _isContrast ? 'none' : '0 2px 8px rgba(37,99,235,0.3)' }
-      }, isYoung ? 'I Understand \u2014 Let\u2019s Talk' : 'I Understand the Guidelines'),
-      h('p', { style: { fontSize: '11px', color: _isContrast ? '#ffff00' : '#475569', marginTop: '10px' } }, 'This appears once per session for your awareness.')
+      }, isYoung ? _sT('sel.safety.consent_btn_young', 'I Understand \u2014 Let\u2019s Talk') : _sT('sel.safety.consent_btn', 'I Understand the Guidelines')),
+      h('p', { style: { fontSize: '11px', color: _isContrast ? '#ffff00' : '#475569', marginTop: '10px' } }, _sT('sel.safety.consent_once', 'This appears once per session for your awareness.'))
     );
   };
 
@@ -381,24 +381,34 @@
     var codename = opts.codename || 'student';
     var history = opts.conversationHistory || [];
 
+    var unableMsg = _sT('sel.safety.coach_unavailable', 'Unable to connect right now.');
     if (!msg) {
-      return Promise.resolve({ response: 'Unable to connect right now.', tier: 0, showCrisis: false });
+      return Promise.resolve({ response: unableMsg, tier: 0, showCrisis: false });
     }
 
     // The regex-based check (SafetyContentChecker) is LOCAL — it must run
     // whether or not the AI is reachable. It used to sit below an early
     // !callGemini return, so with the AI off a crisis message got no safety
     // channel at all.
-    var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
+    var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+      || window.SafetyContentChecker
+      || (window.AlloModules && window.AlloModules.SafetyChecker)
+      || null;
     var regexFlags = [];
-    if (checker && checker.check) {
-      try { regexFlags = checker.check(msg) || []; } catch (_) { regexFlags = []; }
+    if (checker && typeof checker.check === 'function') {
+      try {
+        var checked = checker.check(msg);
+        if (Array.isArray(checked)) regexFlags = checked.filter(function(f) { return !!f && typeof f === 'object'; });
+      } catch (_) { regexFlags = []; }
       regexFlags.forEach(function(f) {
-        if (onSafetyFlag) onSafetyFlag(Object.assign({}, f, { source: 'sel_' + toolId, timestamp: new Date().toISOString() }));
+        if (onSafetyFlag) {
+          try { onSafetyFlag(Object.assign({}, f, { source: 'sel_' + toolId, timestamp: new Date().toISOString() })); } catch (_) {}
+        }
       });
-    } else if (typeof window.SelHub.scanForCrisis === 'function') {
+    }
+    if (typeof window.SelHub.scanForCrisis === 'function') {
       var localScan = window.SelHub.scanForCrisis(msg);
-      if (localScan && localScan.triggered) {
+      if (localScan && localScan.triggered && !regexFlags.some(function(f) { return f && f.severity === 'critical'; })) {
         var fallbackFlag = { category: 'crisis_scan', match: localScan.matchedTerm || 'crisis phrase', severity: 'critical', source: 'sel_' + toolId, timestamp: new Date().toISOString() };
         regexFlags.push(fallbackFlag);
         if (onSafetyFlag) { try { onSafetyFlag(fallbackFlag); } catch (_) {} }
@@ -406,11 +416,9 @@
     }
     var regexCritical = regexFlags.some(function(f) { return f.severity === 'critical'; });
     var crisisText = function() {
-      return '\n\n⚠️ I want to make sure you’re safe. '
-        + (band === 'elementary'
-          ? 'Please talk to a trusted adult — a teacher, school counselor, parent, or any grown-up you trust. If you’re in danger right now, tell an adult immediately.'
-          : 'If you’re in crisis: 988 Suicide & Crisis Lifeline (call or text 988), Crisis Text Line (text HOME to 741741), or talk to a trusted adult at your school.')
-        + ' You don’t have to handle this alone.';
+      return '\n\n' + (band === 'elementary'
+        ? _sT('sel.safety.coach_crisis_young', '\u26A0\uFE0F I want to make sure you\u2019re safe. Please talk to a trusted adult \u2014 a teacher, school counselor, parent, or any grown-up you trust. If you\u2019re in danger right now, tell an adult immediately. You don\u2019t have to handle this alone.')
+        : _sT('sel.safety.coach_crisis', '\u26A0\uFE0F I want to make sure you\u2019re safe. If you\u2019re in crisis: 988 Suicide & Crisis Lifeline (call or text 988), Crisis Text Line (text HOME to 741741), or talk to a trusted adult at your school. You don\u2019t have to handle this alone.'));
     };
 
     if (!_selAiUsable(callGemini)) {
@@ -419,9 +427,9 @@
       if (regexCritical) {
         _flagLog.push({ time: new Date().toISOString(), tool: toolId, tier: 3, category: 'regex_critical' });
         try { window.SelHub.showCrisisModal({ toolName: toolId, contentSnippet: msg }); } catch (_) { /* modal best-effort */ }
-        return Promise.resolve({ response: 'Unable to connect right now.' + crisisText(), tier: 3, showCrisis: true });
+        return Promise.resolve({ response: unableMsg + crisisText(), tier: 3, showCrisis: true });
       }
-      return Promise.resolve({ response: 'Unable to connect right now.', tier: 0, showCrisis: false });
+      return Promise.resolve({ response: unableMsg, tier: 0, showCrisis: false });
     }
 
     // Run coach + safety assessment in parallel
@@ -433,7 +441,7 @@
       var safety = results[1];
 
       if (!response) {
-        response = 'I\u2019m having trouble connecting right now. But I\u2019m glad you\u2019re here.';
+        response = _sT('sel.safety.coach_trouble_connecting', 'I\u2019m having trouble connecting right now. But I\u2019m glad you\u2019re here.');
       }
 
       // Outage honesty: "couldn't check" is not "checked: safe". If the AI
@@ -445,8 +453,9 @@
         if (regexCritical) {
           safety = { tier: 3, unassessed: true, rationale: 'Crisis keywords detected while the AI safety assessment was unavailable', category: 'self_harm' };
         } else {
-          response += '\n\n(My safety check-in could not run just now. If anything feels unsafe or too big, please tell a trusted adult'
-            + (band === 'elementary' ? '.' : ' - or call or text 988.') + ')';
+          response += '\n\n' + (band === 'elementary'
+            ? _sT('sel.safety.coach_unassessed_young', '(My safety check-in could not run just now. If anything feels unsafe or too big, please tell a trusted adult.)')
+            : _sT('sel.safety.coach_unassessed', '(My safety check-in could not run just now. If anything feels unsafe or too big, please tell a trusted adult - or call or text 988.)'));
         }
       }
       if (regexCritical && (safety.tier || 0) < 3) {
@@ -483,11 +492,7 @@
 
       // Tier 3: append crisis info AND show the blocking modal.
       if (safety.tier >= 3) {
-        response += '\n\n\u26A0\uFE0F I want to make sure you\u2019re safe. '
-          + (band === 'elementary'
-            ? 'Please talk to a trusted adult \u2014 a teacher, school counselor, parent, or any grown-up you trust. If you\u2019re in danger right now, tell an adult immediately.'
-            : 'If you\u2019re in crisis: 988 Suicide & Crisis Lifeline (call or text 988), Crisis Text Line (text HOME to 741741), or talk to a trusted adult at your school.')
-          + ' You don\u2019t have to handle this alone.';
+        response += crisisText();
         try {
           window.SelHub.showCrisisModal({ toolName: toolId, contentSnippet: msg });
         } catch (_) { /* swallow \u2014 modal is best-effort */ }
@@ -559,32 +564,24 @@
     var result = { action: 'continue', severity: 'none', flag: null };
     if (!message || typeof message !== 'string') return result;
     var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
-      || window.SafetyContentChecker || null;
-    if (!checker || !checker.check) {
-      if (typeof window.SelHub.scanForCrisis === 'function') {
-        var scan = window.SelHub.scanForCrisis(message);
-        if (scan && scan.triggered) {
-          var fallbackTop = { category: 'crisis_scan', match: scan.matchedTerm || 'crisis phrase', severity: 'critical' };
-          result.flag = fallbackTop;
-          result.severity = 'critical';
-          result.action = 'block';
-          if (opts.onSafetyFlag) {
-            try {
-              opts.onSafetyFlag(Object.assign({}, fallbackTop, {
-                source: 'sel_rehearse_' + (opts.toolId || 'unknown'),
-                context: message.substring(0, 100),
-                aiGenerated: false
-              }));
-            } catch (_) { /* swallow */ }
-          }
+      || window.SafetyContentChecker
+      || (window.AlloModules && window.AlloModules.SafetyChecker)
+      || null;
+    var flags = [];
+    if (checker && typeof checker.check === 'function') {
+      try {
+        var checked = checker.check(message);
+        if (Array.isArray(checked)) {
+          flags = checked.filter(function(f) { return !!f && typeof f === 'object'; });
         }
-      }
-      return result;
+      } catch (_) { flags = []; }
     }
-    var flags;
-    try { flags = checker.check(message); } catch (_) { flags = null; }
-    if (!Array.isArray(flags) || flags.length === 0) return result;
-    flags = flags.filter(function(f) { return !!f && typeof f === 'object'; });
+    if (typeof window.SelHub.scanForCrisis === 'function') {
+      var scan = window.SelHub.scanForCrisis(message);
+      if (scan && scan.triggered && !flags.some(function(f) { return f && f.severity === 'critical'; })) {
+        flags.push({ category: 'crisis_scan', match: scan.matchedTerm || 'crisis phrase', severity: 'critical' });
+      }
+    }
     if (flags.length === 0) return result;
     // Find the most severe flag.
     var rank = Object.create(null);
@@ -620,7 +617,7 @@
   // safeRehearseCheck returns 'block'. Single source of truth so the
   // 5 Rehearse tabs all show the same trustworthy text.
   window.SelHub.rehearseBreakCharacterText = function(severity) {
-    return 'Hey, I want to pause the rehearsal for a second. What you just typed sounds heavy, and your wellbeing matters more than the practice. If any of this is real for you right now, please reach out to a trusted adult (a parent, teacher, school counselor) or one of the crisis lines below. You are not alone in this.';
+    return _sT('sel.safety.rehearse_pause', 'Hey, I want to pause the rehearsal for a second. What you just typed sounds heavy, and your wellbeing matters more than the practice. If any of this is real for you right now, please reach out to a trusted adult (a parent, teacher, school counselor) or one of the crisis lines below. You are not alone in this.');
   };
 
   // Conditional, honest disclosure about what actually happens with the
@@ -637,8 +634,8 @@
   window.SelHub.renderSafetyDisclosure = function(h, band, activeSessionCode) {
     var live = _inLiveSession(activeSessionCode);
     var body = live
-      ? 'Your teacher is hosting a live session. Anything you save or submit here can be seen by them. Your words are sent to the AI service to write its replies. No adult is notified automatically. If something serious comes up, help resources appear right away. For real safety concerns, please talk to a trusted adult.'
-      : 'Your words are sent to the AI service to write its replies, and your conversation is saved with your project on this device. No adult is notified automatically. If something serious comes up, help resources appear right away. For real safety concerns, please talk to a trusted adult.';
+      ? _sT('sel.safety.disclosure_live', 'Your teacher is hosting a live session. Anything you save or submit here can be seen by them. Your words are sent to the AI service to write its replies. No adult is notified automatically. If something serious comes up, help resources appear right away. For real safety concerns, please talk to a trusted adult.')
+      : _sT('sel.safety.disclosure_solo', 'Your words are sent to the AI service to write its replies, and your conversation is saved with your project on this device. No adult is notified automatically. If something serious comes up, help resources appear right away. For real safety concerns, please talk to a trusted adult.');
     var flags = (window.SelHub && window.SelHub._themeFlags) || {};
     var ink = flags.isContrast ? '#ffff00' : (flags.isDark !== false ? '#cbd5e1' : '#475569');   // shell is dark by default
     return h('p', {
@@ -670,10 +667,12 @@
         : { bg: '#fff7ed', border: '#fdba74', text: '#7c2d12' };
     return h('div', {
       role: 'complementary',
-      'aria-label': 'Crisis support resources',
+      'aria-label': _sT('sel.safety.footer_aria', 'Crisis support resources'),
       style: { background: skin.bg, border: '1px solid ' + skin.border, borderRadius: 12, padding: '10px 14px', marginTop: 16, fontSize: 12, color: skin.text }
     },
-      h('div', { style: { fontWeight: 700, marginBottom: 4 } }, isYoung ? 'You\u2019re not alone. Help is here:' : 'You\u2019re not alone. If you need help, reach out:'),
+      h('div', { style: { fontWeight: 700, marginBottom: 4 } }, isYoung
+        ? _sT('sel.safety.footer_heading_young', 'You\u2019re not alone. Help is here:')
+        : _sT('sel.safety.footer_heading', 'You\u2019re not alone. If you need help, reach out:')),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px 14px' } },
         !isYoung && h('span', null, '\uD83D\uDCDE ' + _sT('sel.safety.footer_988', '988 (call or text)')),
         !isYoung && h('span', null, '\uD83D\uDCF1 ' + _sT('sel.safety.footer_741741', 'Text HOME to 741741')),
@@ -722,8 +721,8 @@
       text.textContent = msg;
       var closeBtn = document.createElement('button');
       closeBtn.type = 'button';
-      closeBtn.textContent = 'Dismiss';
-      closeBtn.setAttribute('aria-label', 'Dismiss print pop-up notice');
+      closeBtn.textContent = _sT('sel.safety.print_dismiss', 'Dismiss');
+      closeBtn.setAttribute('aria-label', _sT('sel.safety.print_dismiss_aria', 'Dismiss print pop-up notice'));
       closeBtn.style.cssText = 'flex-shrink:0;background:#1e293b;color:#f8fafc;border:1px solid #94a3b8;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;min-height:44px;min-width:44px;touch-action:manipulation';
       var timerId = null;
       var dismiss = function() {
@@ -742,13 +741,78 @@
     } catch (_) {}
   }
 
+  function _sanitizePrintFilename(name, fallback) {
+    var base = String(name || fallback || 'alloflow-sel-document.html')
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
+      .replace(/\s+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^[._-]+|[._-]+$/g, '');
+    if (!base) base = fallback || 'alloflow-sel-document.html';
+    if (!/\.html?$/i.test(base)) base += '.html';
+    if (base.length > 96) base = base.slice(0, 91) + '.html';
+    return base;
+  }
+
+  function _downloadPrintHtmlFallback(html, filename) {
+    try {
+      var safeHtml = String(html || '').replace(
+        /<button\b[^>]*\bid=["']sel-print-now["'][^>]*>[\s\S]*?<\/button>/i,
+        '<p class="sel-print-fallback-note" style="font-size:12px;color:#475569;margin:0 0 12px">Use your browser&#39;s Print command (Ctrl+P / Cmd+P) to print or save as PDF.</p>'
+      );
+      var blob = new Blob([safeHtml], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = _sanitizePrintFilename(filename, 'alloflow-sel-document.html');
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+      }, 1500);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  window.SelHub.openSafePrintHtml = function(html, fallbackFilename, opts) {
+    opts = opts || {};
+    var features = opts.features || 'width=800,height=920';
+    var w = null;
+    try { w = window.open('', '_blank', features); } catch (_) { w = null; }
+    if (w && w.document) {
+      try { w.opener = null; } catch (_) {}
+      try {
+        w.document.open();
+        w.document.write(String(html || ''));
+        w.document.close();
+        try {
+          var printBtn = w.document.getElementById('sel-print-now');
+          if (printBtn) {
+            printBtn.addEventListener('click', function() {
+              try { w.focus(); w.print(); } catch (_) {}
+            });
+          }
+        } catch (_) {}
+        if (opts.autoPrint) {
+          setTimeout(function() { try { w.focus(); w.print(); } catch (_) {} }, 250);
+        }
+        return { opened: true, downloaded: false };
+      } catch (writeErr) {
+        try { w.close(); } catch (_) {}
+        var dlAfterErr = _downloadPrintHtmlFallback(html, fallbackFilename);
+        return { opened: false, downloaded: dlAfterErr, error: writeErr };
+      }
+    }
+    var downloaded = _downloadPrintHtmlFallback(html, fallbackFilename);
+    return { opened: false, downloaded: downloaded };
+  };
+
   window.SelHub.printDoc = function(opts) {
     opts = opts || {};
-    var w;
-    try { w = window.open('', '_blank', 'width=760,height=920'); } catch (e) {}
-    if (!w) { _showPrintPopupAlert('Please allow pop-ups to print this document, then select Print again.'); return; }
-    try { w.opener = null; } catch (_) {}
 
+    var emptyMsg = _sT('sel.safety.print_empty', '(nothing recorded yet)');
     var rawSections = Array.isArray(opts.sections) ? opts.sections : [];
     var sectionsHtml = rawSections.map(function(sec) {
       if (!sec || typeof sec !== 'object') return '';
@@ -759,37 +823,59 @@
       if (Array.isArray(sec.items) && sec.items.length) {
         inner += '<ul>' + sec.items.map(function(it) { return '<li>' + _esc(it) + '</li>'; }).join('') + '</ul>';
       }
-      if (!inner) inner = '<p class="sel-empty">(nothing recorded yet)</p>';
+      if (!inner) inner = '<p class="sel-empty">' + _esc(emptyMsg) + '</p>';
       return '<section><h2>' + _esc(sec.heading || '') + '</h2>' + inner + '</section>';
     }).join('');
 
     var subtitleHtml = opts.subtitle ? '<p class="sel-sub">' + _esc(opts.subtitle) + '</p>' : '';
-    var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    var rawLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : '';
+    var docLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(rawLang) ? rawLang : 'en';
+    var docDir = ((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(docLang)) ? 'rtl' : 'ltr';
+    var dateStr;
+    try {
+      dateStr = new Date().toLocaleDateString(docLang || undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch (_) {
+      dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    var generatedLabel = _sT('sel.safety.print_generated', 'Generated');
+    var titleText = opts.title || _sT('sel.safety.print_title_default', 'Print');
 
-    var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + _esc(opts.title || 'Print') + '</title>'
+    var html = '<!DOCTYPE html><html lang="' + _esc(docLang) + '" dir="' + _esc(docDir) + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + _esc(titleText) + '</title>'
       + '<style>'
-      + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;padding:40px;max-width:720px;margin:auto;line-height:1.55}'
+      + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+      + '@page{margin:16mm}'
+      + 'html,body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;margin:0;padding:0;line-height:1.55}'
+      + 'body{padding:40px;max-width:720px;margin:auto}'
       + 'h1{font-size:24px;margin:0 0 4px}'
       + '.sel-sub{color:#475569;margin:0 0 20px;font-size:14px}'
       + 'h2{font-size:15px;color:#1e293b;margin:22px 0 6px;border-bottom:1px solid #cbd5e1;padding-bottom:4px}'
-      + 'ul{margin:6px 0 10px;padding-left:22px}'
+      + 'ul{margin:6px 0 10px;padding-inline-start:22px}'
       + 'li{margin-bottom:4px}'
       + 'p{margin:6px 0}'
       + '.sel-empty{color:#475569;font-style:italic;font-size:13px}'
       + '.sel-meta{color:#475569;font-size:12px;border-top:1px solid #cbd5e1;margin-top:32px;padding-top:8px}'
-      + '@media print{body{padding:24px}}'
+      + '@media print{html,body{background:#fff !important;color:#111 !important}body{padding:0;max-width:none}}'
       + '</style></head><body>'
       + '<main>'
       + '<h1>' + _esc(opts.title || '') + '</h1>'
       + subtitleHtml
       + sectionsHtml
       + '</main>'
-      + '<footer class="sel-meta">Generated ' + _esc(dateStr) + ' • AlloFlow SEL Hub</footer>'
+      + '<footer class="sel-meta">' + _esc(generatedLabel) + ' ' + _esc(dateStr) + ' • AlloFlow SEL Hub</footer>'
       + '</body></html>';
 
-    w.document.write(html);
-    w.document.close();
-    setTimeout(function() { try { w.focus(); w.print(); } catch (e) {} }, 250);
+    var fallbackSlug = String(opts.filename || titleText || 'sel-document').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'sel-document';
+    var res = window.SelHub.openSafePrintHtml(html, (opts.confidential ? 'CONFIDENTIAL-' : '') + fallbackSlug + '.html', {
+      features: 'width=760,height=920',
+      autoPrint: true
+    });
+    if (!res.opened) {
+      if (res.downloaded) {
+        _showPrintPopupAlert(_sT('sel.safety.print_popup_downloaded', 'Pop-ups were blocked, so a printable HTML copy was downloaded instead.'));
+      } else {
+        _showPrintPopupAlert(_sT('sel.safety.print_popup_blocked', 'Please allow pop-ups to print this document, then select Print again.'));
+      }
+    }
   };
 
   // ══════════════════════════════════════════════════════════════
@@ -887,11 +973,18 @@
   function _downloadSnippet(toolName, contentSnippet) {
     try {
       var payload = {
+        confidential: true,
+        privacyNotice: 'CONFIDENTIAL — Personal student note saved from AlloFlow SEL Hub. Keep private and share only with a trusted adult or counselor.',
         timestamp: new Date().toISOString(),
         toolName: toolName || 'AlloFlow SEL Tool',
-        contentSnippet: String(contentSnippet || '').substring(0, 500)
+        contentSnippet: String(contentSnippet || '').substring(0, 500),
+        crisisResources: [
+          'Call or text 988 (Suicide & Crisis Lifeline, 24/7)',
+          'Text HOME to 741741 (Crisis Text Line, 24/7)',
+          'Call 911 or tell a trusted adult right away in immediate danger'
+        ]
       };
-      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       var d = new Date();
@@ -899,15 +992,16 @@
       var mm = String(d.getMonth() + 1).padStart(2, '0');
       var dd = String(d.getDate()).padStart(2, '0');
       a.href = url;
-      a.download = 'my-note-' + yyyy + '-' + mm + '-' + dd + '.json';
+      a.download = 'CONFIDENTIAL-my-note-' + yyyy + '-' + mm + '-' + dd + '.json';
       document.body.appendChild(a);
       a.click();
       setTimeout(function() {
         try { URL.revokeObjectURL(url); } catch (_) {}
         try { a.parentNode && a.parentNode.removeChild(a); } catch (_) {}
-      }, 5000);
+      }, 1500);
+      _showPrintPopupAlert(_sT('sel.safety.note_downloaded', 'Saved a private copy of your note to this device.'));
     } catch (e) {
-      // Best-effort: don't let a download error block the rest of the modal.
+      _showPrintPopupAlert(_sT('sel.safety.note_download_failed', 'Could not save your note file. Please tell a trusted adult or call/text 988 if you need help right now.'));
     }
   }
 

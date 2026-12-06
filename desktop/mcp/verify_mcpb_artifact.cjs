@@ -193,7 +193,7 @@ function assertSafeMcpbEntries(bundle) {
     throw new Error('Could not inspect MCPB archive entries before extraction.');
   }
   const entries = String(listed.stdout || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  if (entries.length > 5000) throw new Error('MCPB archive exceeds entry limit.');
+  if (entries.length > 10000) throw new Error('MCPB archive exceeds entry limit.');
   for (const entry of entries) {
     const norm = entry.replace(/\\/g, '/');
     if (norm.startsWith('/') || /^[A-Za-z]:/.test(norm) || norm.includes('\0') || norm.split('/').some(seg => seg === '..')) {

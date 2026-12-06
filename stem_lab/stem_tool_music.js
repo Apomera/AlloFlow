@@ -2114,7 +2114,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       holder.remove();
       var title = count > 1 ? t('stem.music.rg_print_title_many', 'Rhythm Reading') : t('stem.music.rg_print_title_one', 'Rhythm');
       var spec = [opts.levelName, opts.meterText, opts.lengthText].filter(Boolean).join(' · ');
-      var html = '<!doctype html><html lang="' + vsrEsc(opts.lang || 'en') + '"><head><meta charset="utf-8"><title>' + vsrEsc(title + ' · ' + codes[0]) + '</title><style>' +
+      var html = '<!doctype html><html lang="' + vsrEsc(opts.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + vsrEsc(title + ' · ' + codes[0]) + '</title><style>' +
         '@page{margin:0}html,body{margin:0;background:#fff;color:#111}body{font-family:Georgia,"Times New Roman",serif}' +
         '.sheet{padding:0.5in;-webkit-box-decoration-break:clone;box-decoration-break:clone}h1{font-size:20pt;margin:0 0 6pt}' +
         '.name{font-size:12pt;margin:0 0 6pt}.spec{font-size:9.5pt;color:#333;margin:0 0 10pt}.item{break-inside:avoid;page-break-inside:avoid;margin:0 0 4pt}' +

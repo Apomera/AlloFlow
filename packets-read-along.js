@@ -42,16 +42,15 @@
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).slice(0, 60).forEach(function (rawTerm) {
-      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
-      var term = String(rawTerm).replace(/\s+/g, ' ').trim().slice(0, 80);
+      var term = String(rawTerm || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var map = raw[rawTerm];
-      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).slice(0, 12).forEach(function (code) {
-        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
-        var lc = String(code).trim().toLowerCase();
+        var lc = String(code || '').trim().toLowerCase();
         var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
-        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+        if (/^[a-z]{2,8}$/.test(lc) && lc !== '__proto__' && lc !== 'constructor' && lc !== 'prototype' && val) kept[lc] = val;
       });
       if (Object.keys(kept).length) out[term] = kept;
     });
@@ -302,8 +301,8 @@
     show('pos-customizer', on);
     show('pos-custom-colors', on && posScheme() === 'custom');
   }
-  function useDict() { return isEnglish() && !!($('f-dict') && $('f-dict').checked); }
-  function useNarrateGlossary() { return useDict() && !!($('f-narrate-glossary') && $('f-narrate-glossary').checked); }
+  function useDict() { return (isEnglish() || isSpanish()) && !!($('f-dict') && $('f-dict').checked); }
+  function useNarrateGlossary() { return isEnglish() && useDict() && !!($('f-narrate-glossary') && $('f-narrate-glossary').checked); }
   function useDictPics() { return isEnglish() && !!($('f-dict-pics') && $('f-dict-pics').checked); }
   function useSimpleBar() { return !!($('f-simple-bar') && $('f-simple-bar').checked); }
   function useStudentMic() { return !!($('f-student-mic') && $('f-student-mic').checked); }
@@ -696,10 +695,11 @@
   }
   function syncLangUi() {
     var en = isEnglish();
+    var es = isSpanish();
     var rtl = typeof builder.isRtlLang === 'function' && builder.isRtlLang(passageLang());
     if ($('f-text')) $('f-text').setAttribute('dir', rtl ? 'rtl' : 'ltr');
     if ($('f-pos')) $('f-pos').disabled = !en;
-    if ($('f-dict')) $('f-dict').disabled = !en;
+    if ($('f-dict')) $('f-dict').disabled = !(en || es);
     if ($('f-dict-pics')) $('f-dict-pics').disabled = !en;
     var showNarrate = en && !!($('f-dict') && $('f-dict').checked);
     show('f-narrate-glossary-wrap', showNarrate);
@@ -1405,7 +1405,15 @@
         });
       };
       rec.stage = 'recording';
-      recorder.start();
+      try {
+        recorder.start();
+      } catch (_) {
+        releaseMic();
+        if (state.rec === rec) state.rec = null;
+        setText('sup-problem', 'This browser could not start microphone recording.');
+        draw();
+        return;
+      }
       rec.timer = win.setTimeout(function () { if (state.rec === rec && recorder.state === 'recording') { try { recorder.stop(); } catch (_) {} } }, RECORD_MS);
       setText('sup-said', 'Recording support now. Press Stop when done.');
       draw();
@@ -1495,7 +1503,16 @@
         });
       };
       rec.stage = 'recording';
-      recorder.start();
+      try {
+        recorder.start();
+      } catch (_) {
+        releaseMic();
+        if (state.rec === rec) state.rec = null;
+        setText('chk-problem', 'This browser could not start microphone recording.');
+        drawQuestions();
+        draw();
+        return;
+      }
       rec.timer = win.setTimeout(function () { if (state.rec === rec && recorder.state === 'recording') { try { recorder.stop(); } catch (_) {} } }, RECORD_MS);
       setText('chk-said', 'Recording question now. Press Stop when done.');
       drawQuestions();
@@ -1535,7 +1552,8 @@
     if (!list) return;
     list.textContent = '';
     var busyMic = !!state.rec;
-    sups.forEach(function (sup) {
+    sups.forEach(function (sup, supIdx) {
+      var supNum = supIdx + 1;
       var clip = supportClipOf(sup);
       var spKey = 'sup:' + supportSpeechKey(sup);
       var isThisRec = !!(state.rec && state.rec.key === spKey);
@@ -1562,25 +1580,30 @@
         var playBtn = el('button', 'btn btn-small', 'Play');
         playBtn.type = 'button';
         playBtn.setAttribute('data-sup-play', sup.id);
+        playBtn.setAttribute('aria-label', 'Play support ' + supNum);
         playBtn.disabled = busyMic;
         playBtn.addEventListener('click', function () { playAudioUri(clip.uri, 'sup-problem'); });
         li.appendChild(playBtn);
       }
-      var recBtn = el('button', 'btn btn-small', isThisRec && state.rec.stage === 'recording' ? 'Stop' : 'Record');
+      var isRecSupNow = isThisRec && state.rec.stage === 'recording';
+      var recBtn = el('button', 'btn btn-small', isRecSupNow ? 'Stop' : 'Record');
       recBtn.type = 'button';
       recBtn.setAttribute('data-sup-record', sup.id);
-      recBtn.disabled = state.making || (busyMic && !(isThisRec && state.rec.stage === 'recording'));
+      recBtn.setAttribute('aria-label', (isRecSupNow ? 'Stop recording support ' : 'Record support ') + supNum);
+      recBtn.disabled = state.making || (busyMic && !isRecSupNow);
       recBtn.addEventListener('click', function () { recordSupport(sup); });
       li.appendChild(recBtn);
       var mkBtn = el('button', 'btn btn-small', clip ? 'Make again' : 'Make with voice');
       mkBtn.type = 'button';
       mkBtn.setAttribute('data-sup-make', sup.id);
+      mkBtn.setAttribute('aria-label', (clip ? 'Make again with voice for support ' : 'Make with voice for support ') + supNum);
       mkBtn.disabled = !state.ready || state.making || busyMic;
       mkBtn.addEventListener('click', function () { makeSome([], 0, [sup]); });
       li.appendChild(mkBtn);
       var rmBtn = el('button', 'btn btn-small', 'Remove');
       rmBtn.type = 'button';
       rmBtn.setAttribute('data-sup-remove', sup.id);
+      rmBtn.setAttribute('aria-label', 'Remove support ' + supNum);
       rmBtn.disabled = state.making || busyMic;
       rmBtn.addEventListener('click', function () {
         state.customSupports = state.customSupports.filter(function (x) { return x.id !== sup.id; });
@@ -1986,27 +2009,34 @@
         copy.appendChild(el('span', 'ra-sup-body', qClip.source === 'teacher' ? 'Voice: Recorded (your voice)' : 'Voice: Recorded (computer voice)'));
       }
       li.appendChild(copy);
+      var qNum = idx + 1;
       if (qClip && qClip.uri) {
         var qPlayBtn = el('button', 'btn btn-small', 'Play');
         qPlayBtn.type = 'button';
         qPlayBtn.setAttribute('data-chk-play', q.id);
+        qPlayBtn.setAttribute('aria-label', 'Play question ' + qNum);
         qPlayBtn.disabled = !!state.rec;
         qPlayBtn.addEventListener('click', function () { playAudioUri(qClip.uri, 'chk-problem'); });
         li.appendChild(qPlayBtn);
       }
-      var qRecBtn = el('button', 'btn btn-small', qRecHere && state.rec.stage === 'recording' ? 'Stop' : (qRecHere ? 'Wait...' : (qClip && qClip.source === 'teacher' ? 'Record again' : 'Record')));
+      var qRecLabel = qRecHere && state.rec.stage === 'recording' ? 'Stop' : (qRecHere ? 'Wait...' : (qClip && qClip.source === 'teacher' ? 'Record again' : 'Record'));
+      var qRecBtn = el('button', 'btn btn-small', qRecLabel);
       qRecBtn.type = 'button';
       qRecBtn.setAttribute('data-chk-record', q.id);
+      qRecBtn.setAttribute('aria-label', (qRecHere && state.rec.stage === 'recording' ? 'Stop recording question ' : (qClip && qClip.source === 'teacher' ? 'Record again for question ' : 'Record question ')) + qNum);
       qRecBtn.disabled = state.making || (!!state.rec && !(qRecHere && state.rec.stage === 'recording'));
       qRecBtn.addEventListener('click', function () { recordQuestion(q); });
       li.appendChild(qRecBtn);
       var qVoiceBtn = el('button', 'btn btn-small', qClip ? 'Voice again' : 'Make voice');
       qVoiceBtn.type = 'button';
       qVoiceBtn.setAttribute('data-chk-voice', q.id);
+      qVoiceBtn.setAttribute('aria-label', (qClip ? 'Voice again for question ' : 'Make voice for question ') + qNum);
       qVoiceBtn.disabled = !state.ready || state.making || !!state.rec;
       qVoiceBtn.addEventListener('click', function () {
         if (!state.ready || state.making || state.rec || !engine) return;
         var voice = ($('f-voice') && $('f-voice').value) || 'af_heart';
+        state.making = true;
+        drawQuestions();
         setText('chk-problem', '');
         setText('chk-said', 'Making question voice...');
         engine.speak(q.prompt, voice).then(function (wav) {
@@ -2015,17 +2045,21 @@
           if (uri.length > builder.MAX_CLIP_CHARS) throw new Error('too long');
           state.questionClips[q.prompt] = { uri: uri, ms: engine.wavMs(wav), voice: voice, source: 'computer' };
           state.unsaved = true;
+          state.making = false;
           setText('chk-said', 'Recorded voice for question ' + (idx + 1) + '.');
           drawQuestions();
           refreshFile();
         }).catch(function () {
+          state.making = false;
           setText('chk-problem', 'Could not make the voice for that question.');
+          drawQuestions();
         });
       });
       li.appendChild(qVoiceBtn);
       var rmBtn = el('button', 'btn btn-small', 'Remove');
       rmBtn.type = 'button';
       rmBtn.setAttribute('data-chk-remove', q.id);
+      rmBtn.setAttribute('aria-label', 'Remove question ' + qNum);
       rmBtn.addEventListener('click', function () {
         state.questions = (state.questions || []).filter(function (x) { return x.id !== q.id; });
         state.unsaved = true;
@@ -2193,7 +2227,7 @@
     state.unsaved = true;
     syncLangUi();
     syncSupportCards();
-    if (useDict() || usePos()) {
+    if (isEnglish() && (useDict() || usePos())) {
       ensureDictionary().then(function () { if (!$('f-text')) return; draw(); refreshFile(); });
     }
     if (useDictPics()) {
@@ -2539,7 +2573,8 @@
     }
     if (raActionsRow && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderReadinessBar === 'function') {
       var raAudioBadge = made.recorded ? (made.recorded + ' recorded') : 'Reading tools only';
-      var glossObj = cleanGlossaryObj(state.bilingualGlossary);
+      var raCheckNow = isReadAlongCheckMode();
+      var glossObj = raCheckNow ? {} : cleanGlossaryObj(state.bilingualGlossary);
       var glossCount = Object.keys(glossObj).length;
       var effectiveLangs = cleanHomeLanguages(state.homeLanguages);
       Object.keys(glossObj).forEach(function (t) {
@@ -2578,7 +2613,7 @@
           ];
           if (supports.length) lines.push('Reading supports: ' + supports.join(', '));
           lines.push('File: ' + (state.built.name || 'read-along.html'));
-          var glossN = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
+          var glossN = isReadAlongCheckMode() ? 0 : Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
           lines.push('Home languages: ' + langTxt + (glossN ? (' \u00b7 Glossary: ' + count(glossN, 'term')) : '') + ' \u00b7 Station Mode: ' + (state.stationMode ? 'On' : 'Off') + ' \u00b7 Sealed QR: ' + (qrOn ? 'Enabled' : 'Off'));
           lines.push('Runs offline in any browser with no internet connection.');
           return lines.join('\n');
@@ -2759,7 +2794,8 @@
       appendPaperText(currentP, textOut);
     });
     sheet.appendChild(body);
-    var withDict = !!($('print-dict') && $('print-dict').checked && state.made && state.made.dictionary);
+    var paperIsCheck = isReadAlongCheckMode();
+    var withDict = !paperIsCheck && !!($('print-dict') && $('print-dict').checked && state.made && state.made.dictionary);
     if (withDict && state.made.lesson && state.made.lesson.blocks && state.made.lesson.blocks[0]) {
       var merged = Object.create(null);
       (state.made.lesson.blocks[0].items || []).forEach(function (it) {
@@ -2794,7 +2830,7 @@
       }
     }
     var customSupsForPaper = activeCustomSupports();
-    var withSupports = !($('print-supports') && !$('print-supports').checked);
+    var withSupports = !paperIsCheck && !($('print-supports') && !$('print-supports').checked);
     if (withSupports && customSupsForPaper.length) {
       var sBox = el('div', 'paper-gloss');
       sBox.setAttribute('data-paper-supports', '1');
@@ -2830,8 +2866,8 @@
     show('download-bundle', !!(state.built && win.AlloPacketZip && typeof win.AlloPacketZip.create === 'function'));
     show('print-syl-wrap', !!(state.made && state.made.syllables));
     show('print-bold-wrap', true);
-    show('print-dict-wrap', !!(state.made && state.made.dictionary));
-    show('print-supports-wrap', customSupsForPaper.length > 0);
+    show('print-dict-wrap', !paperIsCheck && !!(state.made && state.made.dictionary));
+    show('print-supports-wrap', !paperIsCheck && customSupsForPaper.length > 0);
     syncSupportCards();
   }
 
@@ -2839,7 +2875,7 @@
   // Read-Along Printable Student Worksheet HTML Builder & Classroom Bundle (.zip)
   // ---------------------------------------------------------------------------
   var WS_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'";
-  var WS_IMG_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml)[;,]/i;
+  var WS_IMG_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i;
 
   function wsEsc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
@@ -2848,7 +2884,9 @@
   }
   function wsSafeImg(uri) {
     var s = typeof uri === 'string' ? uri.trim() : '';
-    return s && WS_IMG_RE.test(s) ? s : '';
+    if (!s) return '';
+    if (/^data:image\/svg\+xml/i.test(s)) return normalizeDraftImageUri(s);
+    return WS_IMG_RE.test(s) ? s : '';
   }
   function wsHash(text) {
     var h = 2166136261 >>> 0;
@@ -2921,12 +2959,24 @@
           : []);
     var showSyllables = !!o.showSyllables;
     var showBold = !!o.showBold;
-    var showSupports = o.showSupports !== false;
+    var isRaCheck = isReadAlongCheckMode(o);
+    var showSupports = !isRaCheck && o.showSupports !== false;
     var includeAnswerKey = o.includeAnswerKey !== false;
+    var wsFontEntry = raFontEntry(o.fontFamily || o.font || 'arial');
+    var wsPageSize = raNormalizePageSize(o.pageSize || 'letter');
+    var wsSelfReflection = !!o.selfReflection;
+    var rawRaBi = Array.isArray(o.homeLanguages) && o.homeLanguages.length
+      ? o.homeLanguages
+      : (o.bilingualLang ? [o.bilingualLang] : []);
+    var raBiLangs = rawRaBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === i; });
+    var raBiBannerHtml = (raBiLangs.length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
+      ? win.AlloPacketHandoff.renderBilingualDirectionsHtml(raBiLangs, 'read_along', { mode: isRaCheck ? 'probe' : 'practice' })
+      : '';
 
     var sylFn = typeof o.syllableLookup === 'function' ? o.syllableLookup : (table ? syllablesOf : null);
-    var langIsSpanish = lang === 'es';
-    var langIsEnglish = lang === 'en';
+    var langIsSpanish = /^es(?:-|$)/i.test(lang);
+    var langIsEnglish = /^en(?:-|$)/i.test(lang);
     var formatSentence = function (rawText) {
       var textOut = String(rawText || '');
       if (showSyllables && builder && typeof builder.syllableText === 'function') {
@@ -2968,12 +3018,13 @@
     else if (showBold) readSubtitle = 'Word starts are bolded to guide reading.';
 
     var partsHtml = [];
-    var raGlossObj = cleanGlossaryObj(o.bilingualGlossary);
-    if (Object.keys(raGlossObj).length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+    if (raBiBannerHtml) partsHtml.push(raBiBannerHtml);
+    var raGlossObj = isRaCheck ? {} : cleanGlossaryObj(o.bilingualGlossary);
+    if (!isRaCheck && Object.keys(raGlossObj).length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
       var raGlossHtml = win.AlloPacketHandoff.renderPaperGlossaryHtml(raGlossObj, { homeLanguages: o.homeLanguages, bilingualLang: o.bilingualLang });
       if (raGlossHtml) partsHtml.push(raGlossHtml);
     }
-    if (o.workedExamples !== false) {
+    if (!isRaCheck && o.workedExamples !== false) {
       var raExList = Array.isArray(o.workedExamples) ? o.workedExamples : RA_WORKED_EXAMPLES;
       if (raExList.length) {
         if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
@@ -3033,9 +3084,11 @@
       seenKeyWords[k] = true;
       keyWordItems.push({ word: w, meaning: m });
     };
-    cleanSupports.forEach(function (sup) {
-      if (sup.quote && sup.text) addKeyWord(sup.quote, sup.text);
-    });
+    if (showSupports) {
+      cleanSupports.forEach(function (sup) {
+        if (sup.quote && sup.text) addKeyWord(sup.quote, sup.text);
+      });
+    }
     if (Array.isArray(o.wordMeanings)) {
       o.wordMeanings.forEach(function (entry) {
         if (!entry || typeof entry !== 'object') return;
@@ -3149,10 +3202,26 @@
         + '</section>';
     }
 
+    if (wsSelfReflection) {
+      partsHtml.push('<aside class="ws-self-reflect" data-self-reflection="true" aria-label="Student self-reflection">'
+        + '<p class="ws-self-reflect-head">How did this feel?</p>'
+        + '<div class="ws-self-reflect-checks">'
+        + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Felt confident</span>'
+        + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Needed a little help</span>'
+        + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Want more practice</span>'
+        + '</div>'
+        + '<p class="ws-self-reflect-prompt">One thing I noticed or want to ask:</p>'
+        + '<div class="ws-self-reflect-line" aria-label="writing line"></div>'
+        + '</aside>');
+    }
+
+    var raExtraSpacing = wsFontEntry.id === 'opendyslexic'
+      ? 'letter-spacing:0.03em;word-spacing:0.1em;line-height:1.6;'
+      : 'line-height:1.55;';
     var css = [
-      '@page{margin:12mm}',
+      '@page{size:' + (wsPageSize === 'a4' ? 'A4' : 'letter') + ';margin:12mm}',
       '*{box-sizing:border-box}',
-      'body{margin:0 auto;max-width:780px;padding:16px 20px;background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55}',
+      'body{margin:0 auto;max-width:780px;padding:16px 20px;background:#ffffff;color:#000000;font-family:' + wsFontEntry.css + ';font-size:15px;' + raExtraSpacing + '}',
       '.ws-header{border-bottom:2px solid #000000;padding-bottom:10px;margin-bottom:16px}',
       '.ws-title{margin:0 0 10px;font-size:22px;font-weight:700;color:#000000}',
       '.ws-meta{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:14px;font-weight:700}',
@@ -3162,6 +3231,17 @@
       '.ws-section-head{break-after:avoid;page-break-after:avoid;margin-bottom:8px}',
       '.ws-section-title{margin:0 0 4px;font-size:17px;font-weight:700;color:#000000}',
       '.ws-directions{margin:0;font-size:13px;color:#000000}',
+      '.ws-bilingual-box{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+      '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}',
+      '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:13.5px;color:#000000}',
+      '.ws-bilingual-text{margin:0;font-size:13px;color:#000000}',
+      '.ws-self-reflect{margin:16px 0 12px;padding:10px 12px;border:1.5px solid #000000;border-radius:6px;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
+      '.ws-self-reflect-head{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#000000}',
+      '.ws-self-reflect-checks{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:#000000;margin-bottom:8px}',
+      '.ws-check-item{display:inline-flex;align-items:center;gap:6px}',
+      '.ws-checkbox{display:inline-block;width:15px;height:15px;border:1.5px solid #000000;background:#ffffff}',
+      '.ws-self-reflect-prompt{margin:0 0 4px;font-size:12.5px;font-weight:700;color:#000000}',
+      '.ws-self-reflect-line{height:24px;border-bottom:1.5px solid #000000}',
       '.ws-passage{padding:12px 14px;border:1.5px solid #000000;background:#ffffff;font-size:16px;line-height:1.75}',
       '.ws-subhead{margin:12px 0 6px;font-size:16px;font-weight:700;color:#000000}',
       '.ws-para{margin:0 0 10px}.ws-para:last-child{margin-bottom:0}',
@@ -3215,7 +3295,7 @@
       + '<span class="ws-meta-field"><span>Name:</span><span class="ws-meta-line"></span></span>'
       + '<span class="ws-meta-field"><span>Date:</span><span class="ws-meta-line"></span></span>'
       + '</div></header>\n'
-      + '<main>' + partsHtml.join('\n') + '</main>\n'
+      + '<main data-font="' + wsEsc(wsFontEntry.id) + '" data-page-size="' + wsEsc(wsPageSize) + '"' + (raBiLangs.length ? (' data-bilingual-lang="' + wsEsc(raBiLangs[0]) + '"') : '') + '>' + partsHtml.join('\n') + '</main>\n'
       + keyHtml
       + '\n</body>\n</html>\n';
   }
@@ -3229,17 +3309,24 @@
         Object.keys(it.glossary).forEach(function (k) { if (!mergedGlossary[k]) mergedGlossary[k] = it.glossary[k]; });
       });
     }
+    var activeUdl = activeReadAlongDocxSettings();
+    var raIsCheck = isReadAlongCheckMode();
     return {
       title: titleText,
       sentences: state.sentences,
       lang: passageLang(),
+      mode: raIsCheck ? 'probe' : 'practice',
+      fontFamily: activeUdl.fontFamily,
+      pageSize: activeUdl.pageSize,
+      bilingualLang: activeUdl.bilingualLang,
+      selfReflection: activeUdl.selfReflection,
       showSyllables: !!($('print-syl') && $('print-syl').checked && (isSpanish() || table)),
       showBold: !!($('print-bold') && $('print-bold').checked),
-      showSupports: !($('print-supports') && !$('print-supports').checked),
-      customSupports: activeCustomSupports(),
+      showSupports: !raIsCheck && !($('print-supports') && !$('print-supports').checked),
+      customSupports: raIsCheck ? [] : activeCustomSupports(),
       questions: (state.questions || []).slice(),
       wordMeanings: mergedGlossary,
-      bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
+      bilingualGlossary: raIsCheck ? {} : cleanGlossaryObj(state.bilingualGlossary),
       homeLanguages: cleanHomeLanguages(state.homeLanguages),
       includeAnswerKey: includeAnswerKey !== false,
     };
@@ -3265,8 +3352,16 @@
       try {
         var sc = doc.createElement('script');
         sc.src = 'packets_docx.js';
-        sc.onload = function () { resolve(win.AlloPacketDocx || win.AlloPacketsDocx || null); };
-        sc.onerror = function () { docxWait = null; resolve(null); };
+        sc.onload = function () {
+          var mod = win.AlloPacketDocx || win.AlloPacketsDocx || null;
+          if (!mod) { docxWait = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+          resolve(mod);
+        };
+        sc.onerror = function () {
+          docxWait = null;
+          try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          resolve(null);
+        };
         (doc.head || doc.body).appendChild(sc);
       } catch (_) {
         docxWait = null;
@@ -3370,18 +3465,22 @@
     var wsOpts = currentWorksheetOpts(false);
     var titleText = String(o.title != null ? o.title : (wsOpts.title || 'Read along')).replace(/\s+/g, ' ').trim() || 'Read along';
 
+    var isCheckCn = isReadAlongCheckMode(o);
     var vocabWords = [];
     if (o.vocabWords !== undefined) {
       vocabWords = normalizeCornellVocabList(o.vocabWords);
+      if (isCheckCn) vocabWords = vocabWords.map(function (v) { return { word: v.word, meaning: '' }; });
     } else {
       var collected = [];
-      (wsOpts.customSupports || []).forEach(function (sup) {
-        if (sup && sup.quote) collected.push({ word: sup.quote, meaning: sup.text || '' });
-      });
+      if (!isCheckCn) {
+        (wsOpts.customSupports || []).forEach(function (sup) {
+          if (sup && sup.quote) collected.push({ word: sup.quote, meaning: sup.text || '' });
+        });
+      }
       if (wsOpts.wordMeanings && typeof wsOpts.wordMeanings === 'object') {
         Object.keys(wsOpts.wordMeanings).sort().forEach(function (k) {
           var e = wsOpts.wordMeanings[k];
-          if (e && typeof e === 'object') collected.push({ word: e.w || k, meaning: e.d || e.def || '' });
+          if (e && typeof e === 'object') collected.push({ word: e.w || k, meaning: isCheckCn ? '' : (e.d || e.def || '') });
         });
       }
       vocabWords = normalizeCornellVocabList(collected);
@@ -3397,29 +3496,35 @@
       });
     }
 
+    var cardCust = (win.AlloPacketPrintCards && typeof win.AlloPacketPrintCards.getCustomizerOptions === 'function')
+      ? win.AlloPacketPrintCards.getCustomizerOptions('ra')
+      : null;
     var cardOpts = (win.AlloPacketPrintCards && win.AlloPacketPrintCards.readAlongWorksheetOptions) || null;
     var fontEntry = raFontEntry(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : cfg.fontFamily));
     var pageSize = raNormalizePageSize(o.pageSize !== undefined ? o.pageSize : cfg.pageSize);
-    var bilingualLang = raNormalizeBilingualLang(o.bilingualLang !== undefined ? o.bilingualLang : cfg.bilingualLang);
+    var homeLangs = cleanHomeLanguages(o.homeLanguages !== undefined ? o.homeLanguages : state.homeLanguages);
+    var bilingualLang = raNormalizeBilingualLang(o.bilingualLang !== undefined ? o.bilingualLang : (cfg.bilingualLang || homeLangs[0] || ''));
     var selfReflection = o.selfReflection !== undefined
       ? !!o.selfReflection
-      : !!(cardOpts && cardOpts.selfReflection);
+      : (cardCust ? !!cardCust.selfReflection : !!(cfg.selfReflection || (cardOpts && cardOpts.selfReflection)));
 
     return {
       title: titleText,
+      mode: isCheckCn ? 'probe' : 'practice',
       vocabWords: vocabWords,
       prompts: prompts,
       fontFamily: fontEntry.docx,
       fontId: fontEntry.id,
       pageSize: pageSize,
       bilingualLang: bilingualLang,
-      homeLanguages: cleanHomeLanguages(o.homeLanguages !== undefined ? o.homeLanguages : state.homeLanguages),
-      bilingualGlossary: cleanGlossaryObj(o.bilingualGlossary !== undefined ? o.bilingualGlossary : state.bilingualGlossary),
+      homeLanguages: homeLangs,
+      bilingualGlossary: isCheckCn ? {} : cleanGlossaryObj(o.bilingualGlossary !== undefined ? o.bilingualGlossary : state.bilingualGlossary),
       selfReflection: selfReflection,
     };
   }
   function buildReadAlongCornellHtml(opts) {
     var payload = buildReadAlongCornellPayload(opts);
+    var isCnCheck = !!(opts && (opts.mode === 'probe' || opts.mode === 'check')) || payload.mode === 'probe' || payload.mode === 'check';
     var fontEntry = raFontEntry(payload.fontId || payload.fontFamily);
     var pageSize = raNormalizePageSize(payload.pageSize);
     var biPack = raCornellBilingualPack(payload.bilingualLang);
@@ -3451,14 +3556,16 @@
       '.paper-examples-item { margin: 2px 0; break-inside: avoid; }',
       '.cn-section { margin-top: 14px; }',
       '.cn-section-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #000000; }',
-      '.cn-hint { margin: 0 0 8px; font-size: 12px; color: #808080; }',
+      '.cn-hint { margin: 0 0 8px; font-size: 12px; color: #000000; }',
       '.cn-table { width: 100%; border-collapse: collapse; border: 2px solid #000000; background: #ffffff; }',
       '.cn-table th, .cn-table td { border: 1px solid #000000; padding: 8px 10px; vertical-align: top; text-align: left; background: #ffffff; color: #000000; }',
       '.cn-table th { font-size: 13px; font-weight: 700; border-bottom: 2px solid #000000; }',
       '.cn-col-cue { width: 35%; border-right: 2px solid #000000; }',
       '.cn-col-notes { width: 65%; }',
       '.cn-cue-word { font-weight: 700; font-size: 14px; margin: 0 0 3px; }',
-      '.cn-cue-def { font-size: 12px; color: #808080; margin: 0; }',
+      '.cn-cue-bi { font-size: 12px; font-weight: 400; color: #000000; margin: 0 0 3px; line-height: 1.3; }',
+      '.cn-cue-bi [dir="rtl"] { direction: rtl; unicode-bidi: isolate; }',
+      '.cn-cue-def { font-size: 12px; color: #000000; margin: 0; }',
       '.cn-line { height: 26px; border-bottom: 1px solid #808080; margin-bottom: 4px; }',
       '.cn-line-dark { height: 28px; border-bottom: 1.5px solid #000000; margin-bottom: 6px; }',
       '.cn-frames { border: 1.5px solid #000000; padding: 10px 12px; background: #ffffff; break-inside: avoid; }',
@@ -3472,12 +3579,50 @@
       '@media print { body { margin: 0; max-width: none; padding: 0; } }',
     ].join('\n');
 
+    var cnGlossObj = isCnCheck ? {} : cleanGlossaryObj(payload.bilingualGlossary);
+    var cnPrefLangs = [];
+    if (payload.bilingualLang) cnPrefLangs.push(payload.bilingualLang);
+    (Array.isArray(payload.homeLanguages) ? payload.homeLanguages : []).forEach(function (c) {
+      var lc = String(c || '').trim().toLowerCase();
+      if (lc && cnPrefLangs.indexOf(lc) < 0) cnPrefLangs.push(lc);
+    });
+    var cnGlossByKey = Object.create(null);
+    Object.keys(cnGlossObj).forEach(function (term) {
+      var k = String(term || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!k) return;
+      var map = cnGlossObj[term];
+      var allCodes = Object.keys(map);
+      var ordered = cnPrefLangs.length
+        ? cnPrefLangs.filter(function (c) { return Object.prototype.hasOwnProperty.call(map, c); })
+        : [];
+      if (!ordered.length) ordered = allCodes;
+      var pairs = [];
+      for (var pi = 0; pi < ordered.length && pairs.length < 2; pi++) {
+        var code = ordered[pi];
+        var val = String(map[code] || '').trim();
+        if (!val) continue;
+        pairs.push({ code: code, val: val, dir: (code === 'ar' || code === 'fa' || /[\u0590-\u06FF\u0750-\u077F]/.test(val)) ? 'rtl' : 'ltr' });
+      }
+      if (pairs.length) cnGlossByKey[k] = pairs;
+    });
+
     var rows = [];
     var rowCount = Math.max(5, Math.min(8, payload.vocabWords.length + 2));
     for (var i = 0; i < rowCount; i++) {
       var vw = payload.vocabWords[i] || null;
+      var cueBiHtml = '';
+      if (vw && !isCnCheck) {
+        var cKey = String(vw.word || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        var cPairs = cnGlossByKey[cKey];
+        if (cPairs && cPairs.length) {
+          cueBiHtml = '<p class="cn-cue-bi" data-cornell-cue-bi="1">' + cPairs.map(function (p) {
+            return '<span lang="' + wsEsc(p.code) + '" dir="' + p.dir + '">' + wsEsc(p.val) + '</span>';
+          }).join(' <span aria-hidden="true">\u00b7</span> ') + '</p>';
+        }
+      }
       var cueCell = vw
         ? '<p class="cn-cue-word">' + wsEsc(vw.word) + '</p>'
+          + cueBiHtml
           + (vw.meaning ? '<p class="cn-cue-def">' + wsEsc(vw.meaning) + '</p>' : '<div class="cn-line"></div>')
         : '<div class="cn-line"></div><div class="cn-line"></div>';
       var notesCell = '<div class="cn-line"></div><div class="cn-line"></div><div class="cn-line"></div>';
@@ -3491,12 +3636,11 @@
         + '<p class="cn-bilingual-text">' + wsEsc(biPack.text) + '</p>'
         + '</div>\n';
     }
-    var cnGlossObj = cleanGlossaryObj(payload.bilingualGlossary);
-    if (Object.keys(cnGlossObj).length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+    if (!isCnCheck && Object.keys(cnGlossObj).length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
       var cnGlossHtml = win.AlloPacketHandoff.renderPaperGlossaryHtml(cnGlossObj, { homeLanguages: payload.homeLanguages, bilingualLang: payload.bilingualLang });
       if (cnGlossHtml) biHtml += cnGlossHtml + '\n';
     }
-    if (!(opts && opts.workedExamples === false)) {
+    if (!isCnCheck && !(opts && opts.workedExamples === false)) {
       var cnExList = (opts && Array.isArray(opts.workedExamples)) ? opts.workedExamples : RA_CORNELL_WORKED_EXAMPLES;
       if (cnExList.length) {
         if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
@@ -3576,63 +3720,94 @@
     var restore = function () {
       if (btn) { btn.disabled = false; btn.textContent = prevText || 'Cornell Notes (.docx)'; }
     };
-    var payload = buildReadAlongCornellPayload(overrides);
-    var docxArgs = {
-      title: payload.title,
-      vocabWords: payload.vocabWords,
-      prompts: payload.prompts,
-      fontFamily: payload.fontFamily,
-      pageSize: payload.pageSize,
-      bilingualLang: payload.bilingualLang,
-      homeLanguages: payload.homeLanguages,
-      bilingualGlossary: payload.bilingualGlossary,
-      workedExamples: RA_CORNELL_WORKED_EXAMPLES,
-      selfReflection: payload.selfReflection,
-    };
+    var payload, isCheckCnDocx, docxArgs;
+    try {
+      payload = buildReadAlongCornellPayload(overrides);
+      isCheckCnDocx = payload.mode === 'probe';
+      docxArgs = {
+        title: payload.title,
+        mode: payload.mode,
+        vocabWords: payload.vocabWords,
+        prompts: payload.prompts,
+        fontFamily: payload.fontFamily,
+        pageSize: payload.pageSize,
+        bilingualLang: payload.bilingualLang,
+        homeLanguages: payload.homeLanguages,
+        bilingualGlossary: isCheckCnDocx ? undefined : payload.bilingualGlossary,
+        workedExamples: isCheckCnDocx ? undefined : RA_CORNELL_WORKED_EXAMPLES,
+        selfReflection: payload.selfReflection,
+      };
+    } catch (syncErr) {
+      restore();
+      setText('file-problem', 'The Cornell Notes Word file could not be made (' + said(syncErr) + ').');
+      return Promise.resolve(null);
+    }
     return ensureDocx().then(function (docxMod) {
       if (!docxMod || typeof docxMod.buildCornellNotesDocx !== 'function') {
-        restore();
         setText('file-problem', 'The Cornell Notes Word builder could not load. Load the page again.');
         return null;
       }
-      try {
-        var filename = titleStem() + '-cornell-notes.docx';
-        var res = docxMod.buildCornellNotesDocx(docxArgs, {
-          zip: win.AlloPacketZip,
-          filename: filename,
-          fontFamily: docxArgs.fontFamily,
-          pageSize: docxArgs.pageSize,
-          bilingualLang: docxArgs.bilingualLang,
-          selfReflection: docxArgs.selfReflection,
-        });
-        if (res && typeof docxMod.downloadDocx === 'function') {
-          docxMod.downloadDocx(res, win, doc);
-        } else if (res && res.bytes) {
-          var url = URL.createObjectURL(res.blob || new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-          download(url, res.filename || filename);
-          win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
-        }
-        restore();
-        return res;
-      } catch (error) {
-        restore();
-        setText('file-problem', 'The Cornell Notes Word file could not be made (' + said(error) + ').');
-        return null;
+      var filename = titleStem() + '-cornell-notes.docx';
+      var res = docxMod.buildCornellNotesDocx(docxArgs, {
+        zip: win.AlloPacketZip,
+        filename: filename,
+        fontFamily: docxArgs.fontFamily,
+        pageSize: docxArgs.pageSize,
+        bilingualLang: docxArgs.bilingualLang,
+        selfReflection: docxArgs.selfReflection,
+      });
+      if (res && typeof docxMod.downloadDocx === 'function') {
+        docxMod.downloadDocx(res, win, doc);
+      } else if (res && res.bytes) {
+        var url = URL.createObjectURL(res.blob || new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+        download(url, res.filename || filename);
+        win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
       }
-    }, function () {
-      restore();
-      setText('file-problem', 'The Cornell Notes Word builder could not load.');
+      return res;
+    }).catch(function (error) {
+      setText('file-problem', 'The Cornell Notes Word file could not be made (' + said(error) + ').');
       return null;
+    }).then(function (res) {
+      restore();
+      return res;
     });
   }
+  function isReadAlongCheckMode(overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : null;
+    if (o && o.mode !== undefined) {
+      var om = String(o.mode || '').trim().toLowerCase();
+      return om === 'probe' || om === 'check';
+    }
+    var sm = String((state && state.mode) || '').trim().toLowerCase();
+    if (sm === 'probe' || sm === 'check') return true;
+    var hp = typeof readAlongHelpPlan === 'function' ? readAlongHelpPlan() : null;
+    return !!(hp && hp.mode === 'check');
+  }
   function activeReadAlongDocxSettings() {
+    var cardCust = (win.AlloPacketPrintCards && typeof win.AlloPacketPrintCards.getCustomizerOptions === 'function')
+      ? win.AlloPacketPrintCards.getCustomizerOptions('ra')
+      : null;
     var cardOpts = (win.AlloPacketPrintCards && win.AlloPacketPrintCards.readAlongWorksheetOptions) || null;
+    var sharedUdl = readSharedUdlDefaults();
     var defFontVal = ($('f-def-font') && $('f-def-font').value) || '';
-    var fontFromTool = defFontVal === '1' ? 'Lexend' : (defFontVal === '2' ? 'Atkinson Hyperlegible' : (defFontVal === '6' ? 'OpenDyslexic' : 'Arial'));
-    var fontFamily = (cardOpts && cardOpts.fontFamily) ? String(cardOpts.fontFamily) : fontFromTool;
-    var pageSize = (cardOpts && cardOpts.pageSize) ? String(cardOpts.pageSize) : 'letter';
+    var fontFromTool = defFontVal === '1' ? 'Lexend'
+      : (defFontVal === '2' ? 'Atkinson Hyperlegible'
+        : (defFontVal === '6' ? 'OpenDyslexic'
+          : (defFontVal === '7' ? 'Andika' : '')));
+    var rawFont = (cardCust && cardCust.fontFamily)
+      || (cardOpts && cardOpts.fontFamily)
+      || fontFromTool
+      || sharedUdl.fontFamily
+      || 'Arial';
+    var fontFamily = raFontEntry(rawFont).docx;
+    var pageSize = raNormalizePageSize((cardCust && cardCust.pageSize) || (cardOpts && cardOpts.pageSize) || sharedUdl.pageSize || 'letter');
     var homeLangs = cleanHomeLanguages(state.homeLanguages);
-    var bilingualLang = homeLangs.length ? homeLangs[0] : ((cardOpts && cardOpts.bilingualLang) ? String(cardOpts.bilingualLang) : '');
+    var bilingualLang = (cardCust && cardCust.bilingualLang)
+      || (homeLangs.length ? homeLangs[0] : '')
+      || ((cardOpts && cardOpts.bilingualLang) ? String(cardOpts.bilingualLang) : '')
+      || sharedUdl.bilingualLang
+      || '';
+    var selfReflection = cardCust ? !!cardCust.selfReflection : !!(cardOpts && cardOpts.selfReflection);
     return {
       syllablesOn: !!($('print-syl') && $('print-syl').checked && (isSpanish() || table)),
       boldStart: !!($('print-bold') && $('print-bold').checked),
@@ -3641,15 +3816,18 @@
       fontFamily: fontFamily,
       pageSize: pageSize,
       bilingualLang: bilingualLang,
+      selfReflection: selfReflection,
     };
   }
   function buildReadAlongDocxPayload(settings) {
     var cfg = settings || activeReadAlongDocxSettings();
     var wsOpts = currentWorksheetOpts(true);
+    var isRaCheck = isReadAlongCheckMode();
     var titleText = wsOpts.title || 'Read along';
     var lang = wsOpts.lang || 'en';
     var isRtl = !!(builder && typeof builder.isRtlLang === 'function' && builder.isRtlLang(lang));
-    var customSupports = Array.isArray(wsOpts.customSupports) ? wsOpts.customSupports : [];
+    var showSupportsDocx = !isRaCheck && !!cfg.showSupports;
+    var customSupports = showSupportsDocx && Array.isArray(wsOpts.customSupports) ? wsOpts.customSupports : [];
     var keyWordItems = [];
     var seenKW = Object.create(null);
     var addKW = function (rawW, rawM) {
@@ -3661,7 +3839,7 @@
       seenKW[k] = true;
       keyWordItems.push({ word: w, meaning: m });
     };
-    if (cfg.showSupports) {
+    if (showSupportsDocx) {
       customSupports.forEach(function (sup) {
         if (sup && sup.quote && sup.text) addKW(sup.quote, sup.text);
       });
@@ -3696,13 +3874,14 @@
       : (table ? syllablesOf : null);
     return {
       title: titleText,
+      mode: isRaCheck ? 'probe' : 'practice',
       sentences: state.sentences.slice(),
       lang: lang,
       isRtl: isRtl,
       syllablesOn: cfg.syllablesOn,
       boldStart: cfg.boldStart,
       dictOn: cfg.dictOn,
-      showSupports: cfg.showSupports,
+      showSupports: showSupportsDocx,
       customSupports: customSupports,
       matchWords: matchWords,
       matchDefs: matchDefs,
@@ -3712,8 +3891,9 @@
       pageSize: cfg.pageSize,
       bilingualLang: cfg.bilingualLang,
       homeLanguages: cleanHomeLanguages(state.homeLanguages),
-      bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
-      workedExamples: RA_WORKED_EXAMPLES,
+      bilingualGlossary: isRaCheck ? undefined : cleanGlossaryObj(state.bilingualGlossary),
+      workedExamples: isRaCheck ? undefined : RA_WORKED_EXAMPLES,
+      selfReflection: !!cfg.selfReflection,
       syllableLookup: sylFn,
     };
   }
@@ -3726,11 +3906,17 @@
     var restore = function () {
       if (btn) { btn.disabled = false; btn.textContent = prevText || 'Download editable Word worksheet (.docx)'; }
     };
-    var cfg = activeReadAlongDocxSettings();
-    var model = buildReadAlongDocxPayload(cfg);
+    var cfg, model;
+    try {
+      cfg = activeReadAlongDocxSettings();
+      model = buildReadAlongDocxPayload(cfg);
+    } catch (syncErr) {
+      restore();
+      setText('file-problem', 'The Word worksheet could not be made (' + said(syncErr) + ').');
+      return Promise.resolve(null);
+    }
     return ensureDocx().then(function (docxMod) {
       if (!docxMod || typeof docxMod.buildReadAlongDocx !== 'function') {
-        restore();
         setText('file-problem', 'The Word worksheet builder could not load. Load the page again.');
         return null;
       }
@@ -3738,39 +3924,34 @@
         ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(model, win, doc); }).then(function (p) { return p || model; }, function () { return model; })
         : Promise.resolve(model);
       return prep.then(function (prepared) {
-        try {
-          var filename = titleStem() + '-read-along-worksheet.docx';
-          var res = docxMod.buildReadAlongDocx(prepared, {
-            zip: win.AlloPacketZip,
-            filename: filename,
-            syllablesOn: cfg.syllablesOn,
-            boldStart: cfg.boldStart,
-            dictOn: cfg.dictOn,
-            showSupports: cfg.showSupports,
-            fontFamily: cfg.fontFamily,
-            pageSize: cfg.pageSize,
-            bilingualLang: cfg.bilingualLang,
-            syllableLookup: model.syllableLookup,
-          });
-          if (res && typeof docxMod.downloadDocx === 'function') {
-            docxMod.downloadDocx(res, win, doc);
-          } else if (res && res.bytes) {
-            var url = URL.createObjectURL(res.blob || new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-            download(url, res.filename || filename);
-            win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
-          }
-          restore();
-          return res;
-        } catch (error) {
-          restore();
-          setText('file-problem', 'The Word worksheet could not be made (' + said(error) + ').');
-          return null;
+        var filename = titleStem() + '-read-along-worksheet.docx';
+        var res = docxMod.buildReadAlongDocx(prepared, {
+          zip: win.AlloPacketZip,
+          filename: filename,
+          syllablesOn: cfg.syllablesOn,
+          boldStart: cfg.boldStart,
+          dictOn: cfg.dictOn,
+          showSupports: cfg.showSupports,
+          fontFamily: cfg.fontFamily,
+          pageSize: cfg.pageSize,
+          bilingualLang: cfg.bilingualLang,
+          syllableLookup: model.syllableLookup,
+        });
+        if (res && typeof docxMod.downloadDocx === 'function') {
+          docxMod.downloadDocx(res, win, doc);
+        } else if (res && res.bytes) {
+          var url = URL.createObjectURL(res.blob || new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+          download(url, res.filename || filename);
+          win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
         }
+        return res;
       });
-    }, function () {
-      restore();
-      setText('file-problem', 'The Word worksheet builder could not load.');
+    }).catch(function (error) {
+      setText('file-problem', 'The Word worksheet could not be made (' + said(error) + ').');
       return null;
+    }).then(function (res) {
+      restore();
+      return res;
     });
   }
   var printCardsWait = null;
@@ -3789,8 +3970,16 @@
         }
         var sc = doc.createElement('script');
         sc.src = 'packets-print-cards.js';
-        sc.onload = function () { resolve(win.AlloPacketPrintCards || null); };
-        sc.onerror = function () { printCardsWait = null; resolve(null); };
+        sc.onload = function () {
+          var mod = win.AlloPacketPrintCards || null;
+          if (!mod) { printCardsWait = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+          resolve(mod);
+        };
+        sc.onerror = function () {
+          printCardsWait = null;
+          try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          resolve(null);
+        };
         (doc.head || doc.body).appendChild(sc);
       } catch (_) {
         printCardsWait = null;
@@ -3841,74 +4030,127 @@
       return;
     }
     var finishZip = function (docxLib, cardsLib) {
-      try {
-        var zip = win.AlloPacketZip.create();
-        zip.add('01-Interactive-Read-Along.html', state.built.html);
-        zip.add('02-Student-Worksheet.html', buildReadAlongWorksheetHtml(currentWorksheetOpts(false)));
-        zip.add('03-Teacher-Answer-Key.html', buildReadAlongWorksheetHtml(currentWorksheetOpts(true)));
-        if (docxLib && typeof docxLib.buildReadAlongDocx === 'function') {
-          try {
-            var cfg = activeReadAlongDocxSettings();
-            var model = buildReadAlongDocxPayload(cfg);
-            var docxRes = docxLib.buildReadAlongDocx(model, {
-              zip: win.AlloPacketZip,
-              filename: '04-Editable-Worksheet.docx',
-              syllablesOn: cfg.syllablesOn,
-              boldStart: cfg.boldStart,
-              dictOn: cfg.dictOn,
-              showSupports: cfg.showSupports,
-              fontFamily: cfg.fontFamily,
-              pageSize: cfg.pageSize,
-              bilingualLang: cfg.bilingualLang,
-              syllableLookup: model.syllableLookup,
-            });
-            var docxBytes = docxRes instanceof Uint8Array ? docxRes : (docxRes && docxRes.bytes ? docxRes.bytes : null);
-            if (docxBytes) zip.add('04-Editable-Worksheet.docx', docxBytes);
-          } catch (_) {}
-        }
+      var bundleCfg = activeReadAlongDocxSettings();
+      var docxModelPromise = Promise.resolve(null);
+      if (docxLib && typeof docxLib.buildReadAlongDocx === 'function') {
         try {
-          var cnHtml = buildReadAlongCornellHtml();
-          if (cnHtml) zip.add('05-Cornell-Notes.html', cnHtml);
-        } catch (_) {}
-        if (docxLib && typeof docxLib.buildCornellNotesDocx === 'function') {
-          try {
-            var cnPayload = buildReadAlongCornellPayload();
-            var cnRes = docxLib.buildCornellNotesDocx({
-              title: cnPayload.title,
-              vocabWords: cnPayload.vocabWords,
-              prompts: cnPayload.prompts,
-              fontFamily: cnPayload.fontFamily,
-              pageSize: cnPayload.pageSize,
-              bilingualLang: cnPayload.bilingualLang,
-              homeLanguages: cleanHomeLanguages(state.homeLanguages),
-              bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
-              workedExamples: RA_CORNELL_WORKED_EXAMPLES,
-              selfReflection: cnPayload.selfReflection,
-            }, {
-              zip: win.AlloPacketZip,
-              filename: '06-Cornell-Notes.docx',
-              fontFamily: cnPayload.fontFamily,
-              pageSize: cnPayload.pageSize,
-              bilingualLang: cnPayload.bilingualLang,
-              selfReflection: cnPayload.selfReflection,
-            });
-            var cnBytes = cnRes instanceof Uint8Array ? cnRes : (cnRes && cnRes.bytes ? cnRes.bytes : null);
-            if (cnBytes) zip.add('06-Cornell-Notes.docx', cnBytes);
-          } catch (_) {}
+          var rawModel = buildReadAlongDocxPayload(bundleCfg);
+          docxModelPromise = (typeof docxLib.prepareImagesAsync === 'function'
+            ? Promise.resolve(docxLib.prepareImagesAsync(rawModel, win, doc)).catch(function () { return rawModel; })
+            : Promise.resolve(rawModel));
+        } catch (_) {
+          docxModelPromise = Promise.resolve(null);
         }
-        if (cardsLib && typeof cardsLib.buildReadAlongAudioHtml === 'function') {
-          try {
-            var audioHtml = cardsLib.buildReadAlongAudioHtml(currentReadAlongPreviewPayload());
-            if (audioHtml) zip.add('07-Worksheet-Audio-Player.html', audioHtml);
-          } catch (_) {}
-        }
-        var parts = zip.finish();
-        var url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' }));
-        download(url, titleStem() + '-classroom-bundle.zip');
-        win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
-      } catch (error) {
-        setText('file-problem', 'The classroom bundle .zip could not be made (' + said(error) + ').');
       }
+      docxModelPromise.then(function (preparedModel) {
+        try {
+          var zip = win.AlloPacketZip.create();
+          var bundleIsCheck = isReadAlongCheckMode();
+          var bundleFiles = [
+            { name: '01-Interactive-Read-Along.html', role: 'Student digital', note: 'Offline interactive Read-Along packet (open in any browser)' },
+            { name: '02-Student-Worksheet.html', role: 'Student paper', note: 'Clean black-and-white student worksheet (no answer key)' },
+            { name: '03-Teacher-Answer-Key.html', role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' },
+          ];
+          zip.add('01-Interactive-Read-Along.html', state.built.html);
+          zip.add('02-Student-Worksheet.html', buildReadAlongWorksheetHtml(currentWorksheetOpts(false)));
+          zip.add('03-Teacher-Answer-Key.html', buildReadAlongWorksheetHtml(currentWorksheetOpts(true)));
+          if (docxLib && typeof docxLib.buildReadAlongDocx === 'function' && preparedModel) {
+            try {
+              var cfg = bundleCfg;
+              var docxRes = docxLib.buildReadAlongDocx(preparedModel, {
+                zip: win.AlloPacketZip,
+                filename: '04-Editable-Worksheet.docx',
+                mode: preparedModel.mode,
+                answerKeyOn: false,
+                syllablesOn: cfg.syllablesOn,
+                boldStart: cfg.boldStart,
+                dictOn: cfg.dictOn,
+                showSupports: preparedModel.showSupports,
+                fontFamily: cfg.fontFamily,
+                pageSize: cfg.pageSize,
+                bilingualLang: cfg.bilingualLang,
+                selfReflection: !!cfg.selfReflection,
+                syllableLookup: preparedModel.syllableLookup,
+              });
+              var docxBytes = docxRes instanceof Uint8Array ? docxRes : (docxRes && docxRes.bytes ? docxRes.bytes : null);
+              if (docxBytes) {
+                zip.add('04-Editable-Worksheet.docx', docxBytes);
+                bundleFiles.push({ name: '04-Editable-Worksheet.docx', role: 'Editable Word', note: 'Editable Word Read-Along worksheet (.docx)' });
+              }
+            } catch (_) {}
+          }
+          try {
+            var cnHtml = buildReadAlongCornellHtml();
+            if (cnHtml) {
+              zip.add('05-Cornell-Notes.html', cnHtml);
+              bundleFiles.push({ name: '05-Cornell-Notes.html', role: 'Student paper', note: 'Printable Cornell Notes & Reading Response sheet' });
+            }
+          } catch (_) {}
+          if (docxLib && typeof docxLib.buildCornellNotesDocx === 'function') {
+            try {
+              var cnPayload = buildReadAlongCornellPayload();
+              var isCheckBundleCn = cnPayload.mode === 'probe';
+              var cnRes = docxLib.buildCornellNotesDocx({
+                title: cnPayload.title,
+                mode: cnPayload.mode,
+                vocabWords: cnPayload.vocabWords,
+                prompts: cnPayload.prompts,
+                fontFamily: cnPayload.fontFamily,
+                pageSize: cnPayload.pageSize,
+                bilingualLang: cnPayload.bilingualLang,
+                homeLanguages: cleanHomeLanguages(state.homeLanguages),
+                bilingualGlossary: isCheckBundleCn ? undefined : cleanGlossaryObj(state.bilingualGlossary),
+                workedExamples: isCheckBundleCn ? undefined : RA_CORNELL_WORKED_EXAMPLES,
+                selfReflection: cnPayload.selfReflection,
+              }, {
+                zip: win.AlloPacketZip,
+                filename: '06-Cornell-Notes.docx',
+                mode: cnPayload.mode,
+                fontFamily: cnPayload.fontFamily,
+                pageSize: cnPayload.pageSize,
+                bilingualLang: cnPayload.bilingualLang,
+                selfReflection: cnPayload.selfReflection,
+              });
+              var cnBytes = cnRes instanceof Uint8Array ? cnRes : (cnRes && cnRes.bytes ? cnRes.bytes : null);
+              if (cnBytes) {
+                zip.add('06-Cornell-Notes.docx', cnBytes);
+                bundleFiles.push({ name: '06-Cornell-Notes.docx', role: 'Editable Word', note: 'Editable Word Cornell Notes companion (.docx)' });
+              }
+            } catch (_) {}
+          }
+          if (cardsLib && typeof cardsLib.buildReadAlongAudioCompanionHtml === 'function') {
+            try {
+              var audioHtml = cardsLib.buildReadAlongAudioCompanionHtml(currentReadAlongPreviewPayload(), {
+                fontFamily: bundleCfg.fontFamily,
+                pageSize: bundleCfg.pageSize,
+              });
+              if (audioHtml) {
+                zip.add('07-Worksheet-Audio-Player.html', audioHtml);
+                bundleFiles.push({ name: '07-Worksheet-Audio-Player.html', role: 'Teacher audio tool', note: 'Offline read-aloud companion with live scoring' });
+              }
+            } catch (_) {}
+          }
+          if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.buildBundleReadme === 'function') {
+            zip.add('00-README.txt', win.AlloPacketHandoff.buildBundleReadme({
+              title: String(($('f-title') && $('f-title').value) || '').trim() || 'Read-Along Passage',
+              maker: 'Read-Along Passage Maker',
+              mode: bundleIsCheck ? 'probe' : 'practice',
+              fontFamily: bundleCfg.fontFamily,
+              pageSize: bundleCfg.pageSize,
+              homeLanguages: cleanHomeLanguages(state.homeLanguages).length ? cleanHomeLanguages(state.homeLanguages) : bundleCfg.bilingualLang,
+              selfReflection: !!bundleCfg.selfReflection,
+              stationMode: !!(state && state.stationMode),
+              files: bundleFiles,
+            }));
+          }
+          var parts = zip.finish();
+          var url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' }));
+          download(url, titleStem() + '-classroom-bundle.zip');
+          win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+        } catch (error) {
+          setText('file-problem', 'The classroom bundle .zip could not be made (' + said(error) + ').');
+        }
+      });
     };
     var existingDocx = win.AlloPacketDocx || win.AlloPacketsDocx || null;
     var existingCards = win.AlloPacketPrintCards || null;
@@ -4105,7 +4347,9 @@
       if (clip.voice && voices.indexOf(clip.voice) < 0) voices.push(clip.voice);
     });
     var bankReady = !!(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready());
-    var dictReady = useDict() && bankReady;
+    var esDictReady = isSpanish() && useDict() && typeof builder.esGlossFor === 'function';
+    var dictReady = (isEnglish() && useDict() && bankReady) || esDictReady;
+    var activeDictLookup = esDictReady ? builder.esGlossFor : (dictReady ? dictLookup : null);
     var picsReady = useDictPics() && !!(symbolBank || getPictureMatcher() || Object.keys(myPics).length);
     var customSupportsPayload = activeCustomSupports().map(function (sup) {
       var clip = supportClipOf(sup);
@@ -4135,7 +4379,7 @@
     }
     var made, result;
     try {
-      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: dictReady ? dictLookup : null, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), simpleBar: useSimpleBar() });
+      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), simpleBar: useSimpleBar() });
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var buildOpts = { made: made, loader: activeLoader };
       if (state.stationMode) buildOpts.stationMode = true;
@@ -4169,9 +4413,11 @@
   function saveFile() {
     if (!state.built) return;
     var url = state.fileUrl;
-    if (!url) { try { url = URL.createObjectURL(new Blob([state.built.html], { type: 'text/html' })); } catch (_) { url = ''; } }
+    var tempUrl = false;
+    if (!url) { try { url = URL.createObjectURL(new Blob([state.built.html], { type: 'text/html' })); tempUrl = !!url; } catch (_) { url = ''; } }
     if (!url) { setText('file-problem', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.'); return; }
     download(url, state.built.name);
+    if (tempUrl) win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
     state.unsaved = false;
     show('after-save', true);
     $('after-save').focus();
@@ -4255,7 +4501,10 @@
     if ($('f-def-spacing')) $('f-def-spacing').value = (dt && dt.spacing != null) ? String(dt.spacing) : '';
     if ($('f-def-colors')) $('f-def-colors').value = (dt && dt.colors != null) ? String(dt.colors) : '';
     state.questions = Array.isArray(back.questions) ? back.questions.slice(0, MAX_QUESTIONS) : [];
-    state.nextQSeq = state.questions.length + 1;
+    state.nextQSeq = state.questions.reduce(function (mx, q) {
+      var m = /(\d+)$/.exec(String((q && q.id) || ''));
+      return m ? Math.max(mx, Number(m[1])) : mx;
+    }, state.questions.length) + 1;
     state.questionClips = Object.create(null);
     if (back.questionClips && typeof back.questionClips === 'object') {
       Object.keys(back.questionClips).forEach(function (qp) {
@@ -4332,7 +4581,10 @@
       });
     }
     if ($('f-narrate-glossary')) $('f-narrate-glossary').checked = Boolean(back.dictionary && Object.keys(state.glossaryClips).length > 0);
-    state.nextSupSeq = state.customSupports.length + 1;
+    state.nextSupSeq = state.customSupports.reduce(function (mx, sup) {
+      var m = /(\d+)$/.exec(String((sup && sup.id) || ''));
+      return m ? Math.max(mx, Number(m[1])) : mx;
+    }, state.customSupports.length) + 1;
     if (state.customSupports.length && $('custom-supports-panel')) $('custom-supports-panel').open = true;
     if ($('f-batch-names')) {
       $('f-batch-names').value = back.learner || '';
@@ -4343,7 +4595,7 @@
     syncSupportCards();
     readPassage();
     draw();
-    if ((useDict() || usePos()) && !(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready())) {
+    if (isEnglish() && (useDict() || usePos()) && !(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready())) {
       ensureDictionary().then(function () { if (!$('line-rows')) return; draw(); refreshFile(); });
     }
     if (useDictPics()) {
@@ -4442,7 +4694,7 @@
       state.unsaved = true;
       syncLangUi();
       syncSupportCards();
-      if (useDict()) { ensureDictionary().then(function () { if (!$('line-rows')) return; draw(); refreshFile(); }); }
+      if (isEnglish() && useDict()) { ensureDictionary().then(function () { if (!$('line-rows')) return; draw(); refreshFile(); }); }
       else { setText('dict-said', ''); draw(); refreshFile(); }
     });
     if ($('f-narrate-glossary')) $('f-narrate-glossary').addEventListener('change', function () {
@@ -4682,22 +4934,33 @@
     takeHanded();
   }
 
-  function readSharedUdlBilingualLang() {
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', bilingualLang: '' };
     try {
       var raw = win.localStorage && win.localStorage.getItem(SHARED_UDL_KEY);
-      if (!raw) return '';
+      if (!raw) return empty;
       var parsed = JSON.parse(raw, function (k, v) {
         return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
       });
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return '';
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var ff = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var ps = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
       var rawLang = parsed.bilingualLang != null ? parsed.bilingualLang
         : (Array.isArray(parsed.homeLanguages) && parsed.homeLanguages.length ? parsed.homeLanguages[0] : '');
       var code = String(rawLang || '').trim().toLowerCase().slice(0, 8);
       if (code.indexOf('-') > 0) code = code.split('-')[0];
-      return SHARED_BI_LANGS.indexOf(code) >= 0 ? code : '';
+      return {
+        fontFamily: (ff === 'arial' || ff === 'lexend' || ff === 'atkinson' || ff === 'opendyslexic' || ff === 'andika') ? ff : '',
+        pageSize: (ps === 'a4' || ps === 'letter') ? ps : '',
+        bilingualLang: SHARED_BI_LANGS.indexOf(code) >= 0 ? code : '',
+      };
     } catch (_) {
-      return '';
+      return empty;
     }
+  }
+
+  function readSharedUdlBilingualLang() {
+    return readSharedUdlDefaults().bilingualLang;
   }
 
   function importCbmOrfDraft(draft) {
@@ -4743,10 +5006,12 @@
     }
     var wcpmSummary = typeof draft.wcpmSummary === 'string' ? draft.wcpmSummary.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
     var topMiscue = typeof draft.topMiscuePattern === 'string' ? draft.topMiscuePattern.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    var focusSummary = typeof draft.focusSummary === 'string' ? draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';
     var parts = ['ORF repeated-reading follow-up ready (Practice / Repeated Reading mode).'];
     if (studentCodes.length) parts.push('Students: ' + studentCodes.join(', ') + '.');
     if (wcpmSummary) parts.push('Reading rate: ' + wcpmSummary + (/[.!?]$/.test(wcpmSummary) ? '' : '.'));
     if (topMiscue) parts.push('Top miscue pattern: ' + topMiscue + (/[.!?]$/.test(topMiscue) ? '' : '.'));
+    if (focusSummary) parts.push(focusSummary + (/[.!?]$/.test(focusSummary) ? '' : '.'));
     if (!hasText) parts.push('Paste or load a reading passage in step 1 to build the practice file.');
     show('reopen', true);
     if ($('reopen-line')) $('reopen-line').setAttribute('aria-live', 'polite');

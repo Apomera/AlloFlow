@@ -112,7 +112,7 @@
       "class_name": "RemediationContainer",
       "image": "./runner/Dockerfile",
       "image_build_context": ".",
-      "max_instances": 2,
+      "max_instances": 3,
       "instance_type": "standard-2",
       "rollout_step_percentage": [10, 100],
       "rollout_active_grace_period": 1800
@@ -131,11 +131,11 @@
   ],
   "triggers": {
     "crons": [
-      "0 * * * *"
+      "*/5 * * * *"
     ]
   },
   "limits": {
-    "cpu_ms": 100
+    "cpu_ms": 300
   },
   "observability": {
     "enabled": true,

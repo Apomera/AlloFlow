@@ -73,30 +73,23 @@ describe('one Documents menu, opened from any trigger', () => {
   });
 });
 
-describe('first view and the one disclosure', () => {
-  it('first view: Document Builder, Homework QR with its link length, and shared links', () => {
+describe('pure Documents menu (Document Builder + direct export formats, no Student QR clutter)', () => {
+  it('shows Document Builder, Print & PDF, Digital Formats, and LMS Integration directly without Student QR', () => {
     const openExportPreview = vi.fn();
     mount(TEACHER, { showExportMenu: true, openExportPreview });
     expect(row('export_pdf')).not.toBeNull();
-    expect(row('homework_qr')).not.toBeNull();
-    expect(dialog().querySelector('#homework-qr-expiry')).not.toBeNull();
-    expect(dialog().textContent).toContain('export_menu.shared_links');
-    for (const key of [...FORMAT_ROWS, 'export_qti', 'export_ims']) expect(row(key), key).toBeNull();
-    expect(more().tagName).toBe('BUTTON');
-    expect(more().getAttribute('type')).toBe('button');
-    expect(more().getAttribute('aria-expanded')).toBe('false');
-    expect(more().textContent).toContain('export_preview.additional_export_formats');
+    expect(row('homework_qr')).toBeNull();
+    expect(dialog().querySelector('#homework-qr-expiry')).toBeNull();
+    expect(more()).toBeNull();
+    for (const key of [...FORMAT_ROWS, 'export_ims']) expect(row(key), key).not.toBeNull();
+    expect(row('export_qti'), 'QTI stays quiz-only').toBeNull();
     act(() => row('export_pdf').click());
     expect(openExportPreview).toHaveBeenCalledWith('print');
   });
 
-  it('the disclosure holds Worksheet, HTML, Slides and IMS with their old handlers; QTI only in quiz view', () => {
+  it('wires Worksheet, HTML, Slides, IMS, and quiz-only QTI directly with their handlers', () => {
     const openExportPreview = vi.fn(), handleExportIMS = vi.fn(), handleExportQTI = vi.fn(), setShowExportMenu = vi.fn();
     mount(TEACHER, { showExportMenu: true, openExportPreview, handleExportIMS, handleExportQTI, setShowExportMenu });
-    act(() => more().click());
-    expect(more().getAttribute('aria-expanded')).toBe('true');
-    for (const key of [...FORMAT_ROWS, 'export_ims']) expect(row(key), key).not.toBeNull();
-    expect(row('export_qti'), 'QTI stays quiz-only').toBeNull();
     act(() => row('export_worksheet').click());
     act(() => row('export_html').click());
     act(() => row('export_slides').click());
@@ -104,58 +97,31 @@ describe('first view and the one disclosure', () => {
     act(() => row('export_ims').click());
     expect(handleExportIMS).toHaveBeenCalledTimes(1);
     expect(setShowExportMenu).toHaveBeenCalledWith(false);
-    act(() => more().click());
-    expect(more().getAttribute('aria-expanded')).toBe('false');
-    for (const key of [...FORMAT_ROWS, 'export_ims']) expect(row(key), key).toBeNull();
     act(() => root.unmount()); root = null; host.remove();
     mount(TEACHER, { showExportMenu: true, handleExportQTI }, { activeView: 'quiz' });
-    expect(row('export_qti')).toBeNull();
-    act(() => more().click());
+    expect(row('export_qti')).not.toBeNull();
     act(() => row('export_qti').click());
     expect(handleExportQTI).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the role gates: families get no LMS rows, independent learners no QR and no LMS rows', () => {
-    mount(PARENT, { showExportMenu: true }, { activeView: 'quiz' });
-    expect(row('homework_qr')).not.toBeNull();
-    act(() => more().click());
-    for (const key of FORMAT_ROWS) expect(row(key), key).not.toBeNull();
-    expect(row('export_qti')).toBeNull(); expect(row('export_ims')).toBeNull();
-    act(() => root.unmount()); root = null; host.remove();
-    mount(INDEPENDENT, { showExportMenu: true }, { activeView: 'quiz' });
-    expect(row('homework_qr')).toBeNull();
-    expect(dialog().querySelector('#homework-qr-expiry')).toBeNull();
-    // fix2: only three more rows for an independent learner, so no fold: they show directly.
-    expect(more(), 'no disclosure for independent learners').toBeNull();
-    for (const key of FORMAT_ROWS) expect(row(key), key).not.toBeNull();
-    expect(row('export_qti')).toBeNull(); expect(row('export_ims')).toBeNull();
-  });
-
-  it('independent learners see Worksheet, HTML and Slides directly with their handlers; other roles keep the fold', () => {
-    const openExportPreview = vi.fn();
-    mount(INDEPENDENT, { showExportMenu: true, openExportPreview });
-    expect(more()).toBeNull();
-    const order = Array.from(dialog().querySelectorAll('[data-help-key]')).map(n => n.getAttribute('data-help-key'));
-    expect(order).toEqual(['export_pdf', ...FORMAT_ROWS]);
-    for (const key of FORMAT_ROWS) act(() => row(key).click());
-    expect(openExportPreview.mock.calls.map(c => c[0])).toEqual(['worksheet', 'html', 'slides']);
-    for (const role of [TEACHER, PARENT]) {
+  it('keeps the role gates: families and independent learners get export formats without LMS rows or QR', () => {
+    for (const role of [PARENT, INDEPENDENT]) {
+      mount(role, { showExportMenu: true }, { activeView: 'quiz' });
+      expect(row('homework_qr')).toBeNull();
+      expect(dialog().querySelector('#homework-qr-expiry')).toBeNull();
+      expect(more()).toBeNull();
+      for (const key of FORMAT_ROWS) expect(row(key), key).not.toBeNull();
+      expect(row('export_qti')).toBeNull();
+      expect(row('export_ims')).toBeNull();
       act(() => root.unmount()); root = null; host.remove();
-      mount(role, { showExportMenu: true });
-      expect(more(), 'fold kept').not.toBeNull();
-      for (const key of FORMAT_ROWS) expect(row(key), key).toBeNull();
     }
   });
 
-  it('opens on the short first view again after the menu closes', () => {
-    const rerender = mount(TEACHER, { showExportMenu: true });
-    act(() => more().click());
-    expect(row('export_worksheet')).not.toBeNull();
-    rerender({ showExportMenu: false });
-    expect(dialog()).toBeNull();
-    rerender({ showExportMenu: true });
-    expect(more().getAttribute('aria-expanded')).toBe('false');
-    expect(row('export_worksheet')).toBeNull();
+  it('hugs content height with viewport-bounded max-h instead of stretching full height', () => {
+    mount(TEACHER, { showExportMenu: true });
+    expect(dialog().className).toContain('max-h-[calc(100vh-2rem)]');
+    expect(dialog().className).toContain('w-72');
+    expect(dialog().className).not.toContain('bottom-4');
   });
 
   it('uses a registered key for the disclosure label and keeps the focus trap with Escape on the dialog', () => {

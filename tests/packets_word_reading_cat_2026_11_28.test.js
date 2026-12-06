@@ -435,4 +435,67 @@ describe('Adaptive Word Reading Check (CAT) — Pre-Loaded Mixed-Tier Pools + Of
     expect($s('b-timer-reset').hidden).toBe(true);
     domStu.window.close();
   });
+
+  it('persists 0.75x Slower preference across reloads, resets on #forget, and forwards slowAudio to offline HTML', async () => {
+    const p1 = JSON.parse(read('packets_cat_pools/pool-01.json'));
+    const mkPoolFetch = () => (url) => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve(String(url).includes('index.json')
+        ? { format: 'alloflow-cat-pool-index/1', pools: [{ id: 'pool-01', file: 'pool-01.json', label: 'Pool 1', words: 96 }] }
+        : p1),
+    });
+
+    const dom1 = new JSDOM(read('packets-cat.html'), { runScripts: 'outside-only', url: 'https://packets.test/packets-cat.html' });
+    const w1 = dom1.window;
+    w1.fetch = mkPoolFetch();
+    w1.eval(read('packet_cat_builder.js'));
+    w1.eval(read('packets-cat.js'));
+    expect(w1.document.getElementById('cat-slow').getAttribute('aria-pressed')).toBe('false');
+    w1.document.getElementById('cat-slow').click();
+    expect(w1.document.getElementById('cat-slow').getAttribute('aria-pressed')).toBe('true');
+    const saved = w1.localStorage.getItem('alloflow_cat_prefs_v1');
+    expect(JSON.parse(saved)).toEqual({ slowAudio: true });
+    for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+    w1.close();
+
+    // Reload restores slowAudio: true, and Reset (#forget) clears it cleanly
+    const dom2 = new JSDOM(read('packets-cat.html'), { runScripts: 'outside-only', url: 'https://packets.test/packets-cat.html' });
+    const w2 = dom2.window;
+    w2.localStorage.setItem('alloflow_cat_prefs_v1', saved);
+    w2.fetch = mkPoolFetch();
+    w2.eval(read('packet_cat_builder.js'));
+    w2.eval(read('packets-cat.js'));
+    expect(w2.document.getElementById('cat-slow').getAttribute('aria-pressed')).toBe('true');
+    const forgetBtn = w2.document.getElementById('forget');
+    if (forgetBtn) {
+      forgetBtn.click();
+      expect(w2.document.getElementById('cat-slow').getAttribute('aria-pressed')).toBe('false');
+      expect(w2.localStorage.getItem('alloflow_cat_prefs_v1')).toBeNull();
+    }
+    for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+    w2.close();
+
+    // Offline HTML forwards slowAudio: true to initial #b-slow-audio button and Audio playbackRate
+    const offSlow = cat.buildOfflineHtml({ pool: p1, startTier: 3, mode: 'adult', slowAudio: true, studentCode: 'Calm Otter' });
+    expect(V.verifyPacket(offSlow.html).result).toBe('closed');
+    const audios = [];
+    const domOff = new JSDOM(offSlow.html, {
+      runScripts: 'dangerously',
+      pretendToBeVisual: true,
+      beforeParse(w) {
+        w.Audio = class FakeAudio {
+          constructor() { this.playbackRate = 1; audios.push(this); }
+          play() { return Promise.resolve(); }
+          pause() {}
+        };
+      },
+    });
+    const $o = (id) => domOff.window.document.getElementById(id);
+    $o('b-start').click();
+    expect($o('b-slow-audio').getAttribute('aria-pressed')).toBe('true');
+    $o('b-play').click();
+    expect(audios.length).toBeGreaterThan(0);
+    expect(audios[0].playbackRate).toBe(0.75);
+    domOff.window.close();
+  });
 });

@@ -88,3 +88,34 @@
 .studio-touch :is(button,a,select,input,summary):focus-visible{outline:3px solid #245c42;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.studio-touch,.studio-touch *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.studio-touch :is(button,a,select,input,summary):focus-visible{outline-color:Highlight}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.studio-touch, .studio-pan-view #studioDialHelp) {
+  background: var(--ks-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.studio-tool-finder button, .studio-pour-controls, .studio-probe-controls, .studio-pan-view, .studio-stir-controls, .studio-fridge-controls, .studio-measure-view, .studio-dial-scale span, .studio-wash-controls, .studio-keyboard, .studio-feedback, .studio-rub-guide, .studio-rub-passes span, .studio-carry-notice, .studio-discovery-card, .studio-drop-label, .studio-keyboard-label, .studio-pour-guide span, .studio-cut-guide span, .studio-probe-depth-guide span) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.studio-placement-hint, .studio-placement-hint[data-ready="true"]) {
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-ink);
+  border-color: var(--ks-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(#studioTouchStatus, .studio-fridge-controls span, .studio-discovery-card > span, .studio-discovery-card > small, .studio-drop-label small) {
+  color: var(--muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.studio-touch-heading button[aria-pressed="true"], .studio-pour-controls button[aria-pressed="true"], .studio-probe-controls button[aria-pressed="true"], .studio-pan-view > button[aria-expanded="true"], .studio-stir-controls button[aria-pressed="true"], .studio-measure-view > button[aria-expanded="true"], .studio-dial-scale .selected, .studio-container-view #studioLidToggle[aria-pressed="true"], .studio-carry-controls button[aria-pressed="true"], .studio-rub-passes span.completed) {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--green);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.studio-touch, .studio-pour-controls, .studio-probe-controls, .studio-pan-view, .studio-stir-controls, .studio-fridge-controls, .studio-measure-view, .studio-wash-controls, .studio-keyboard, .studio-feedback) {
+  border-width: 2px;
+}
+@media (prefers-contrast: more) {
+  .studio-touch, .studio-pour-controls, .studio-probe-controls, .studio-pan-view, .studio-keyboard, .studio-feedback { border-width: 2px; }
+}

@@ -40,11 +40,11 @@
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
   var WALL_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
   var WALL_FONTS = {
-    arial: { id: 'arial', label: 'Default Arial', css: 'Arial, Helvetica, sans-serif' },
-    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif' },
-    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif' },
-    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif' },
-    andika: { id: 'andika', label: 'Andika', css: 'Andika, Verdana, sans-serif' },
+    arial: { id: 'arial', label: 'Default Arial', docx: 'Arial', css: 'Arial, Helvetica, sans-serif' },
+    lexend: { id: 'lexend', label: 'Lexend', docx: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', docx: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', docx: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif' },
+    andika: { id: 'andika', label: 'Andika', docx: 'Andika', css: 'Andika, Verdana, sans-serif' },
   };
   var HOMOGRAPH_NOTE = 'This word has more than one meaning \u2014 double-check the picture or draw/upload your own.';
   var HOMOGRAPH_FALLBACK = Object.assign(Object.create(null), {
@@ -250,7 +250,7 @@
       '.ww-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6mm; border: 2px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; text-align: center; }',
       '.ww-pic { width: 58mm; height: 58mm; max-width: 100%; object-fit: contain; background: #ffffff; border: 1px solid #808080; }',
       '.ww-word { margin: 4mm 0 2mm; font-size: 32pt; font-weight: 700; line-height: 1.15; letter-spacing: 0.02em; color: #000000; word-break: break-word; }',
-      '.ww-credit { margin: 0; font-size: 8.5pt; line-height: 1.3; color: #808080; }',
+      '.ww-credit { margin: 0; font-size: 8.5pt; line-height: 1.3; color: #000000; }',
       '@media print { body { padding: 0; } .ww-noprint { display: none; } }',
     ].join('\n');
     var pagesHtml = pages.length
@@ -715,6 +715,9 @@
       show('remove-all', entries.length > 1);
       if (entries.length < 2) show('remove-all-ask', false);
       return entries.length;
+    }).catch(function () {
+      setText('mine-line', 'Could not read saved pictures in this browser.');
+      return 0;
     });
   }
   function removeOne(word) {
@@ -751,14 +754,23 @@
     if (getOfflineMatcher()) return Promise.resolve(getOfflineMatcher());
     if (!offlineLoader) {
       offlineLoader = new Promise(function (resolve) {
-        if (!doc || !doc.head || typeof doc.createElement !== 'function') { resolve(null); return; }
+        if (!doc || !doc.head || typeof doc.createElement !== 'function') { offlineLoader = null; resolve(null); return; }
         var done = false;
-        var finish = function () { if (done) return; done = true; resolve(getOfflineMatcher()); };
-        var timer = root.setTimeout(finish, 4000);
         var script = el('script');
+        var finish = function (failed) {
+          if (done) return;
+          done = true;
+          var m = getOfflineMatcher();
+          if (failed || !m) {
+            offlineLoader = null;
+            try { if (script && script.parentNode) script.parentNode.removeChild(script); } catch (_) {}
+          }
+          resolve(m);
+        };
+        var timer = root.setTimeout(function () { finish(true); }, 4000);
         script.src = 'word_picture_matcher.js';
-        script.onload = function () { root.clearTimeout(timer); finish(); };
-        script.onerror = function () { root.clearTimeout(timer); finish(); };
+        script.onload = function () { root.clearTimeout(timer); finish(false); };
+        script.onerror = function () { root.clearTimeout(timer); finish(true); };
         doc.head.appendChild(script);
       });
     }
@@ -884,6 +896,9 @@
   function closeStudio(restoreFocus) {
     if (!studioModal) return;
     if (studioModal.onKey) doc.removeEventListener('keydown', studioModal.onKey);
+    if (typeof studioModal.cleanup === 'function') {
+      try { studioModal.cleanup(); } catch (_) {}
+    }
     if (studioModal.el && studioModal.el.parentNode) studioModal.el.parentNode.removeChild(studioModal.el);
     var opener = studioModal.opener;
     studioModal = null;
@@ -926,12 +941,14 @@
     var tabDraw = el('button', 'btn btn-small', 'Draw');
     tabDraw.type = 'button';
     tabDraw.id = 'studio-tab-draw';
+    tabDraw.tabIndex = 0;
     tabDraw.setAttribute('role', 'tab');
     tabDraw.setAttribute('aria-selected', 'true');
     tabDraw.setAttribute('aria-controls', 'studio-panel-draw');
     var tabCrop = el('button', 'btn btn-small', 'Crop / Frame');
     tabCrop.type = 'button';
     tabCrop.id = 'studio-tab-crop';
+    tabCrop.tabIndex = -1;
     tabCrop.setAttribute('role', 'tab');
     tabCrop.setAttribute('aria-selected', 'false');
     tabCrop.setAttribute('aria-controls', 'studio-panel-crop');
@@ -947,6 +964,7 @@
     drawCanvas.id = 'studio-draw-canvas';
     drawCanvas.width = 360;
     drawCanvas.height = 360;
+    drawCanvas.style.touchAction = 'none';
     drawCanvas.setAttribute('aria-label', 'Drawing canvas for ' + targetWord);
     var drawCtx = safeCtx2d(drawCanvas);
 
@@ -1000,7 +1018,23 @@
       var cy = ev && typeof ev.clientY === 'number' ? ev.clientY : 0;
       return { x: Math.max(0, Math.min(360, (cx - rect.left) * (360 / w))), y: Math.max(0, Math.min(360, (cy - rect.top) * (360 / h))) };
     }
+    var activeInputKind = '';
+    var lastPointerEventAt = 0;
     function beginStroke(ev) {
+      var isPtr = !!(ev && /^pointer/.test(String(ev.type || '')));
+      var now = Date.now();
+      if (isPtr) {
+        lastPointerEventAt = now;
+        if (drawing) return;
+        activeInputKind = 'pointer';
+        if (typeof drawCanvas.setPointerCapture === 'function' && ev.pointerId != null) {
+          try { drawCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
+        }
+      } else {
+        if (drawing || (now - lastPointerEventAt) < 600) return;
+        activeInputKind = 'mouse';
+      }
+      if (ev && typeof ev.preventDefault === 'function' && isPtr) ev.preventDefault();
       pushUndo();
       drawing = true;
       lastPt = canvasPoint(ev);
@@ -1017,6 +1051,10 @@
     }
     function moveStroke(ev) {
       if (!drawing) return;
+      var isPtr = !!(ev && /^pointer/.test(String(ev.type || '')));
+      if (isPtr && activeInputKind !== 'pointer') return;
+      if (!isPtr && activeInputKind !== 'mouse') return;
+      if (isPtr) lastPointerEventAt = Date.now();
       var pt = canvasPoint(ev);
       var cur = strokes[strokes.length - 1];
       if (cur) cur.pts.push(pt);
@@ -1034,7 +1072,16 @@
       }
       lastPt = pt;
     }
-    function endStroke() { drawing = false; lastPt = null; }
+    function endStroke(ev) {
+      if (!drawing) return;
+      var isPtr = !!(ev && /^pointer/.test(String(ev.type || '')));
+      if (isPtr) lastPointerEventAt = Date.now();
+      if (isPtr && activeInputKind && activeInputKind !== 'pointer') return;
+      if (!isPtr && activeInputKind && activeInputKind !== 'mouse') return;
+      drawing = false;
+      activeInputKind = '';
+      lastPt = null;
+    }
     drawCanvas.addEventListener('pointerdown', beginStroke);
     drawCanvas.addEventListener('pointermove', moveStroke);
     drawCanvas.addEventListener('pointerup', endStroke);
@@ -1042,6 +1089,11 @@
     drawCanvas.addEventListener('mousedown', beginStroke);
     drawCanvas.addEventListener('mousemove', moveStroke);
     drawCanvas.addEventListener('mouseup', endStroke);
+    if (root && typeof root.addEventListener === 'function') {
+      root.addEventListener('pointerup', endStroke);
+      root.addEventListener('pointercancel', endStroke);
+      root.addEventListener('mouseup', endStroke);
+    }
 
     var swatchRow = el('div', 'studio-row');
     swatchRow.setAttribute('role', 'group');
@@ -1129,6 +1181,7 @@
     cropCanvas.id = 'studio-crop-canvas';
     cropCanvas.width = 256;
     cropCanvas.height = 256;
+    cropCanvas.style.touchAction = 'none';
     cropCanvas.setAttribute('aria-label', 'Crop preview for ' + targetWord);
     var cropCtx = safeCtx2d(cropCanvas);
     fillCanvasWhite(cropCtx, 256, 256);
@@ -1202,11 +1255,30 @@
       var isDraw = activeTab === 'draw';
       tabDraw.setAttribute('aria-selected', isDraw ? 'true' : 'false');
       tabCrop.setAttribute('aria-selected', isDraw ? 'false' : 'true');
+      tabDraw.tabIndex = isDraw ? 0 : -1;
+      tabCrop.tabIndex = isDraw ? -1 : 0;
       drawPanel.hidden = !isDraw;
       cropPanel.hidden = isDraw;
     }
     tabDraw.addEventListener('click', function () { switchTab('draw'); });
     tabCrop.addEventListener('click', function () { switchTab('crop'); });
+    tabs.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        var next = activeTab === 'draw' ? 'crop' : 'draw';
+        switchTab(next);
+        (next === 'crop' ? tabCrop : tabDraw).focus();
+      } else if (ev.key === 'Home') {
+        ev.preventDefault();
+        switchTab('draw');
+        tabDraw.focus();
+      } else if (ev.key === 'End') {
+        ev.preventDefault();
+        switchTab('crop');
+        tabCrop.focus();
+      }
+    });
 
     var studioStatus = el('p', 'source-said');
     studioStatus.id = 'studio-status';
@@ -1243,6 +1315,11 @@
     }
 
     saveBtn.addEventListener('click', function () {
+      if (activeTab === 'crop' && !cropImg) {
+        studioStatus.textContent = 'Choose an image first to crop and save.';
+        say('Choose an image first to crop and save.');
+        return;
+      }
       var pngUri = exportStudioPng();
       studioStatus.textContent = 'Saving picture.';
       store.put(targetWord, { picture: { dataUri: pngUri, credit: { own: true } } }).then(function (entry) {
@@ -1258,12 +1335,48 @@
     add(modal, head, tabs, drawPanel, cropPanel, studioStatus, actionsRow);
     doc.body.appendChild(modal);
 
+    function studioFocusables() {
+      var nodes = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      var out = [];
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (!n || n.disabled || n.hidden) continue;
+        if (n.tabIndex < 0) continue;
+        var hiddenParent = false;
+        for (var p = n.parentNode; p && p !== modal; p = p.parentNode) {
+          if (p.hidden) { hiddenParent = true; break; }
+        }
+        if (!hiddenParent) out.push(n);
+      }
+      return out;
+    }
     var onKey = function (ev) {
       if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
-      if (ev.key === 'Escape') { ev.preventDefault(); closeStudio(true); }
+      if (ev.key === 'Escape') { ev.preventDefault(); closeStudio(true); return; }
+      if (ev.key === 'Tab') {
+        var list = studioFocusables();
+        if (!list.length) return;
+        var first = list[0], last = list[list.length - 1], active = doc.activeElement;
+        if (ev.shiftKey) {
+          if (active === first || active === title || !modal.contains(active)) {
+            ev.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !modal.contains(active)) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
     };
     doc.addEventListener('keydown', onKey);
-    studioModal = { el: modal, onKey: onKey, opener: $('open-studio') };
+    var cleanupStudio = function () {
+      if (root && typeof root.removeEventListener === 'function') {
+        root.removeEventListener('pointerup', endStroke);
+        root.removeEventListener('pointercancel', endStroke);
+        root.removeEventListener('mouseup', endStroke);
+      }
+    };
+    studioModal = { el: modal, onKey: onKey, cleanup: cleanupStudio, opener: $('open-studio') };
     title.focus();
   }
 
@@ -1328,7 +1441,144 @@
         say('Downloaded Classroom Word Wall (classroom-word-wall.html).');
         return html;
       });
+    }).catch(function () {
+      say('Could not create the Classroom Word Wall.');
+      return '';
     });
+  }
+
+  var picDocxPromise = null;
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve) {
+      try {
+        var sc = doc.createElement('script');
+        sc.src = src;
+        sc.async = true;
+        sc.onload = function () { resolve(true); };
+        sc.onerror = function () {
+          try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          resolve(false);
+        };
+        (doc.head || doc.body || doc.documentElement).appendChild(sc);
+      } catch (_) {
+        resolve(false);
+      }
+    });
+  }
+  function ensurePicturesDocxTools() {
+    var hasZip = !!(root.AlloPacketZip && typeof root.AlloPacketZip.create === 'function');
+    var docxExisting = root.AlloPacketDocx || root.AlloPacketsDocx || null;
+    var hasDocx = !!(docxExisting && typeof docxExisting.buildWordCardsDocx === 'function');
+    if (hasZip && hasDocx) return Promise.resolve({ zip: root.AlloPacketZip, docx: docxExisting });
+    if (picDocxPromise) return picDocxPromise;
+    var tasks = [];
+    if (!hasZip) tasks.push(loadScriptOnce('packets_zip.js'));
+    if (!hasDocx) tasks.push(loadScriptOnce('packets_docx.js'));
+    picDocxPromise = Promise.all(tasks).then(function () {
+      var z = root.AlloPacketZip || null;
+      var d = root.AlloPacketDocx || root.AlloPacketsDocx || null;
+      if (z && typeof z.create === 'function' && d && typeof d.buildWordCardsDocx === 'function') {
+        return { zip: z, docx: d };
+      }
+      picDocxPromise = null;
+      return null;
+    }, function () {
+      picDocxPromise = null;
+      return null;
+    });
+    return picDocxPromise;
+  }
+
+  function downloadWordWallDocx() {
+    var btn = $('download-word-wall-docx');
+    if (btn) btn.disabled = true;
+    return store.list().then(function (rows) {
+      var words = rows.filter(function (row) { return row.picture; }).map(function (row) { return row.word; });
+      if (!words.length) {
+        say('Save at least one picture first to download a Classroom Word Wall (.docx).');
+        return false;
+      }
+      return store.getMany(words).then(function (entries) {
+        var list = words.filter(function (w) {
+          return entries[w] && entries[w].picture && typeof entries[w].picture.dataUri === 'string' && /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml)[;,]/i.test(entries[w].picture.dataUri);
+        }).map(function (w) { return entries[w]; });
+        if (!list.length) {
+          say('Save at least one picture first to download a Classroom Word Wall (.docx).');
+          return false;
+        }
+        say('Preparing Classroom Word Wall (.docx)...');
+        return ensurePicturesDocxTools().then(function (tools) {
+          if (!tools || !tools.docx || !tools.zip) {
+            say('Could not load the Word Wall builder. Try Download Classroom Word Wall (HTML) instead.');
+            return false;
+          }
+          var fontId = normalizeWallFont($('f-pic-font') ? $('f-pic-font').value : 'arial');
+          var fontEntry = WALL_FONTS[fontId] || WALL_FONTS.arial;
+          var pageVal = normalizePageSize($('f-pic-page-size') ? $('f-pic-page-size').value : 'letter');
+          var cards = list.map(function (e) {
+            return { word: e.word, displayWord: e.word, pictureUri: e.picture.dataUri };
+          });
+          var credits = [];
+          if (typeof store.creditLine === 'function') {
+            var seenCred = Object.create(null);
+            list.forEach(function (e) {
+              var cl = e.picture && e.picture.credit ? String(store.creditLine(e.picture.credit) || '').trim() : '';
+              if (cl && !seenCred[cl]) { seenCred[cl] = true; credits.push(cl); }
+            });
+          }
+          var model = {
+            title: 'Classroom Word Wall',
+            cards: cards,
+            size: 4,
+            shows: 'both',
+            lines: true,
+            pages: 'cards',
+            fontFamily: fontEntry.docx,
+            pageSize: pageVal,
+            credits: credits,
+          };
+          var prep = typeof tools.docx.prepareImagesAsync === 'function'
+            ? Promise.resolve(tools.docx.prepareImagesAsync(model, root, doc)).then(function (p) { return p || model; }, function () { return model; })
+            : Promise.resolve(model);
+          return prep.then(function (prepared) {
+            var res = tools.docx.buildWordCardsDocx(prepared, {
+              zip: tools.zip,
+              filename: 'classroom-word-wall.docx',
+              size: 4,
+              shows: 'both',
+              lines: true,
+              pages: 'cards',
+              fontFamily: fontEntry.docx,
+              pageSize: pageVal,
+            });
+            if (typeof tools.docx.downloadDocx === 'function' && tools.docx.downloadDocx(res, root, doc)) {
+              say('Downloaded Classroom Word Wall (' + res.filename + ').');
+              return true;
+            }
+            say('This browser could not save the Classroom Word Wall (.docx).');
+            return false;
+          });
+        });
+      });
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    }, function () {
+      if (btn) btn.disabled = false;
+      say('Could not create the Classroom Word Wall (.docx).');
+      return false;
+    });
+  }
+
+  function mountWordWallDocxButton() {
+    var htmlBtn = $('download-word-wall');
+    if (!htmlBtn || !htmlBtn.parentNode || $('download-word-wall-docx')) return;
+    var btn = el('button', 'btn', 'Download Word Wall (.docx)');
+    btn.type = 'button';
+    btn.id = 'download-word-wall-docx';
+    btn.setAttribute('data-download-word-wall-docx', '1');
+    btn.addEventListener('click', downloadWordWallDocx);
+    htmlBtn.parentNode.insertBefore(btn, htmlBtn.nextSibling);
   }
 
   function start() {
@@ -1380,6 +1630,7 @@
     $('file').addEventListener('change', fileChosen);
     if ($('open-studio')) $('open-studio').addEventListener('click', openStudio);
     if ($('download-word-wall')) $('download-word-wall').addEventListener('click', downloadWordWall);
+    mountWordWallDocxButton();
 
     // The switch is off unless the teacher asked this device to keep it on. Turning it on sends nothing.
     state.online = kept();

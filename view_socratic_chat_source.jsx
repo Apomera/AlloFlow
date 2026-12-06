@@ -30,6 +30,7 @@ function _ensureSocraticChatA11yCss() {
   style.textContent = [
     '[data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }',
     '[data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 2px !important; }',
     '.theme-contrast [data-socratic-chat="true"] :focus-visible, [data-reading-theme="highContrast"] [data-socratic-chat="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
     '@media screen {',
     '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -62,11 +63,12 @@ function _ensureSocraticChatA11yCss() {
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-role="user"][data-socratic-role="user"] :where(div, p, span, strong, svg) { color: #ffffff !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] span[data-socratic-score-badge="true"][data-socratic-score-badge="true"] { background-color: #115e59 !important; border: 1px solid #5eead4 !important; color: #ffffff !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(button, input, select, textarea, summary) { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; }',
-    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-header="true"] button { background-color: #134e4a !important; border: 1px solid #5eead4 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] [data-socratic-header="true"] button:not(:disabled) { background-color: #134e4a !important; border: 1px solid #5eead4 !important; color: #ffffff !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) { background-color: #115e59 !important; border-color: #5eead4 !important; color: #ffffff !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
-    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled { background-color: #1e293b !important; border-color: #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled { background-color: #0f172a !important; border: 1px dashed #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled :where(span, svg) { color: #94a3b8 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] { color-scheme: dark; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] :where(div, section, form, details, p, span)[class*="bg-"]:not([data-socratic-meter="true"] > div):not([data-socratic-role="user"]):not([data-socratic-score-badge="true"]) { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] div[data-socratic-header="true"][data-socratic-header="true"] { background-color: #000000 !important; border-bottom: 2px solid #ffff00 !important; color: #ffff00 !important; }',
@@ -81,6 +83,7 @@ function _ensureSocraticChatA11yCss() {
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:is([aria-pressed="true"], [data-socratic-source-toggle][aria-expanded="true"], [data-socratic-action="teach-back"][aria-expanded="true"], [type="submit"], [data-socratic-offline-save], [data-socratic-teachback-submit]):not(:disabled) :where(span, svg) { color: #000000 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled :where(span, svg) { color: #cbd5e1 !important; }',
     '}',
     '@media (forced-colors: active) { [data-socratic-chat="true"] { border: 1px solid CanvasText !important; } [data-socratic-chat="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-socratic-chat="true"], [data-socratic-chat="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
@@ -555,7 +558,7 @@ function SocraticChat({
             </div>
             <div className="rounded-xl border border-teal-200 bg-white p-3 text-xs text-slate-800 space-y-2 shadow-sm">
               <div className="font-black uppercase tracking-wider text-teal-900">Zero-AI Self-Check Study Guide</div>
-              <ol className="list-decimal pl-4 space-y-1 text-slate-700 leading-relaxed">
+              <ol style={{ paddingInlineStart: '1rem' }} className="list-decimal space-y-1 text-slate-700 leading-relaxed">
                 {offlinePrompts.map((promptItem, pIdx) => <li key={pIdx}>{bt(promptItem)}</li>)}
               </ol>
               {indexedSource.paragraphs.length > 0 && (
@@ -564,7 +567,7 @@ function SocraticChat({
                   <div className="mt-1.5 max-h-32 overflow-y-auto space-y-1.5 custom-scrollbar">
                     {indexedSource.paragraphs.slice(0, 6).map(para => (
                       <p key={para.index} className="leading-relaxed text-slate-700">
-                        <span className="mr-1 inline-block rounded bg-teal-100 px-1 font-mono text-[10px] font-bold text-teal-900">{para.tag}</span>
+                        <span style={{ marginInlineEnd: '0.25rem' }} className="inline-block rounded bg-teal-100 px-1 font-mono text-xs font-bold text-teal-900">{para.tag}</span>
                         {para.text}
                       </p>
                     ))}
@@ -610,7 +613,7 @@ function SocraticChat({
                   </button>
                 )}
               </div>
-              {offlineNoteStatus && <p role="status" className="text-[11px] font-semibold text-teal-800">{offlineNoteStatus}</p>}
+              {offlineNoteStatus && <p role="status" className="text-xs font-semibold text-teal-800">{offlineNoteStatus}</p>}
             </div>
           </div>
         )}
@@ -632,7 +635,8 @@ function SocraticChat({
                       setSocraticInput(starter);
                       try { socraticInputRef.current?.focus(); } catch (_) {}
                     }}
-                    className={`min-h-11 w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${_modelBubble}`}
+                    style={{ textAlign: 'start' }}
+                    className={`min-h-11 w-full px-2.5 py-2 rounded-lg text-xs font-medium border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${_modelBubble}`}
                   >
                     {bt(starter)}
                   </button>
@@ -645,7 +649,7 @@ function SocraticChat({
           <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
             <div data-socratic-role={msg.role === 'user' ? 'user' : 'model'} className={`max-w-[90%] p-2.5 rounded-xl text-xs shadow-sm leading-relaxed ${msg.role === 'user' ? `${_userBubble} rounded-br-none` : `${_modelBubble} rounded-bl-none`}`}>
               {msg.role !== 'user' && (msg.hintLabel || msg.leakGuarded) && (
-                <div className="mb-1 flex flex-wrap items-center gap-1 text-[10px] font-bold">
+                <div className="mb-1 flex flex-wrap items-center gap-1 text-xs font-bold">
                   {msg.hintLabel && <span data-socratic-hint-badge className="rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-teal-800">{msg.hintLabel}</span>}
                   {msg.leakGuarded && <span data-socratic-guard-badge className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-amber-900">Guided reasoning</span>}
                 </div>
@@ -658,7 +662,8 @@ function SocraticChat({
                       key={sIdx}
                       type="button"
                       onClick={() => { setSocraticInput(st); try { socraticInputRef.current?.focus(); } catch (_) {} }}
-                      className="min-h-9 w-full text-left rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
+                      style={{ textAlign: 'start' }}
+                      className="min-h-9 w-full rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 transition-colors motion-reduce:transition-none"
                     >
                       {st}
                     </button>
@@ -670,7 +675,7 @@ function SocraticChat({
                   <button
                     type="button"
                     onClick={() => _speakSocraticMessage(msg.text)}
-                    className="inline-flex items-center gap-1 min-h-11 px-2.5 py-0.5 rounded border border-teal-200 text-[11px] font-semibold text-teal-800 hover:bg-teal-50 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                    className="inline-flex items-center gap-1 min-h-11 px-2.5 py-0.5 rounded border border-teal-200 text-xs font-semibold text-teal-800 hover:bg-teal-50 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
                     aria-label={socraticLabel('socratic.listen_reply', 'Read tutor reply aloud')}
                     title={socraticLabel('socratic.listen_reply', 'Read tutor reply aloud')}
                   >
@@ -691,7 +696,7 @@ function SocraticChat({
         )}
       </div>
       {socraticAiAvailable && showSourceDrawer && indexedSource.paragraphs.length > 0 && (
-        <section data-socratic-source-drawer aria-label="Lesson source passage" className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-[11px] text-slate-800 space-y-1.5 custom-scrollbar">
+        <section data-socratic-source-drawer aria-label="Lesson source passage" className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-xs text-slate-800 space-y-1.5 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</span>
             <button type="button" onClick={() => setShowSourceDrawer(false)} className="min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
@@ -699,7 +704,7 @@ function SocraticChat({
           {indexedSource.paragraphs.slice(0, 8).map(para => (
             <div key={para.index} className="flex items-start justify-between gap-1.5 rounded bg-white p-1.5 border border-teal-100">
               <p className="min-w-0 flex-1 leading-relaxed">
-                <span className="mr-1 inline-block rounded bg-teal-100 px-1 font-mono font-bold text-teal-900">{para.tag}</span>
+                <span style={{ marginInlineEnd: '0.25rem' }} className="inline-block rounded bg-teal-100 px-1 font-mono font-bold text-teal-900">{para.tag}</span>
                 {para.text}
               </p>
               {typeof setSocraticInput === 'function' && (
@@ -719,7 +724,7 @@ function SocraticChat({
         <section data-socratic-teachback-panel aria-label="Explain it back mastery check" className="shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Explain It Back · Mastery Check</span>
-            <button type="button" onClick={() => setShowTeachBack(false)} className="min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100">Close</button>
+            <button type="button" onClick={() => setShowTeachBack(false)} className="min-h-9 rounded border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100">Close</button>
           </div>
           {teachBackResult ? (
             <div className="space-y-2" data-socratic-teachback-result>
@@ -740,14 +745,29 @@ function SocraticChat({
                 <div className="grid grid-cols-3 gap-1.5">
                   {[['Accuracy', teachBackResult.criteria.accuracy], ['Evidence', teachBackResult.criteria.evidence], ['Clarity', teachBackResult.criteria.clarity]].map(([lbl, cObj]) => cObj ? (
                     <div key={lbl} className="rounded-lg border border-slate-200 bg-white p-1.5">
-                      <div className="flex justify-between text-[11px] font-bold"><span>{lbl}</span><span className="text-teal-800">{cObj.score}/4</span></div>
+                      <div className="flex justify-between text-xs font-bold"><span>{lbl}</span><span className="text-teal-800">{cObj.score}/4</span></div>
                       <div data-socratic-meter="true" className="mt-1 h-1 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-teal-600" style={{ width: `${(cObj.score / 4) * 100}%` }} /></div>
                     </div>
                   ) : null)}
                 </div>
               )}
               <p className="rounded-lg border border-slate-200 bg-white p-2 leading-relaxed">{teachBackResult.feedback}</p>
-              {teachBackResult.nextStep && <p className="text-[11px] text-teal-950"><strong>Next step:</strong> {teachBackResult.nextStep}</p>}
+              {teachBackResult.verbatimCopyWarning && (
+                <p data-socratic-verbatim-warning="true" className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-950">
+                  Originality reminder: Put short direct quotes in quotation marks and explain the idea in your own words to reach Proficient (72+) or Exemplary (88+).
+                </p>
+              )}
+              {teachBackResult.evidenceCheck && Array.isArray(teachBackResult.evidenceCheck.outOfRangeParagraphs) && teachBackResult.evidenceCheck.outOfRangeParagraphs.length > 0 && (
+                <p data-socratic-out-of-range-citation="true" className="rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-900">
+                  Citation check: Paragraph reference(s) {teachBackResult.evidenceCheck.outOfRangeParagraphs.map(n => `[¶${n}]`).join(', ')} are outside this passage. Cite a real paragraph from the reading.
+                </p>
+              )}
+              {Number(teachBackResult.score) < 72 && (
+                <p data-socratic-revise-for-xp="true" className="text-xs font-semibold text-teal-900">
+                  Revise to reach Proficient (72+, +20 XP) or Exemplary (88+, +25 XP).
+                </p>
+              )}
+              {teachBackResult.nextStep && <p className="text-xs text-teal-950"><strong>Next step:</strong> {teachBackResult.nextStep}</p>}
               <div className="flex flex-wrap items-center gap-2">
                 {teachBackResult.canRevise && (
                   <button
@@ -793,7 +813,7 @@ function SocraticChat({
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-[11px] leading-relaxed text-teal-950">
+              <p className="text-xs leading-relaxed text-teal-950">
                 Explain the main idea in your own words and include a lesson detail or <span className="font-mono font-bold">[¶1]</span> clue. Spelling/grammar are never penalized.
               </p>
               <textarea
@@ -806,7 +826,7 @@ function SocraticChat({
                 placeholder="In my own words, this works because..."
                 className="w-full rounded-lg border border-teal-300 bg-white p-2 text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
               />
-              {teachBackError && <p role="alert" className="text-[11px] font-semibold text-rose-800">{teachBackError}</p>}
+              {teachBackError && <p role="alert" className="text-xs font-semibold text-rose-800">{teachBackError}</p>}
               <button
                 type="button"
                 data-socratic-teachback-submit
@@ -827,7 +847,7 @@ function SocraticChat({
             data-socratic-action="hint"
             disabled={isSocraticThinking}
             onClick={handleRequestHintStep}
-            className="min-h-8 rounded-full border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+            className="min-h-8 rounded-full border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
           >
             Smaller hint ({hintStepState}/4)
           </button>
@@ -836,7 +856,7 @@ function SocraticChat({
             data-socratic-action="source-clue"
             disabled={isSocraticThinking}
             onClick={handleRequestSourceClue}
-            className="min-h-8 rounded-full border border-sky-300 bg-white px-2.5 py-1 text-[11px] font-bold text-sky-900 hover:bg-sky-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
+            className="min-h-8 rounded-full border border-sky-300 bg-white px-2.5 py-1 text-xs font-bold text-sky-900 hover:bg-sky-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
           >
             Passage clue
           </button>
@@ -846,7 +866,7 @@ function SocraticChat({
               data-socratic-source-toggle
               aria-expanded={showSourceDrawer}
               onClick={() => setShowSourceDrawer(v => !v)}
-              className={`min-h-8 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors motion-reduce:transition-none ${showSourceDrawer ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
+              className={`min-h-8 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showSourceDrawer ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
             >
               ¶1–¶{indexedSource.paragraphs.length}
             </button>
@@ -857,7 +877,7 @@ function SocraticChat({
               data-socratic-action="teach-back"
               aria-expanded={showTeachBack}
               onClick={() => setShowTeachBack(v => !v)}
-              className={`min-h-8 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors motion-reduce:transition-none ${showTeachBack ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}
+              className={`min-h-8 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${showTeachBack ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}
             >
               Explain it back
             </button>

@@ -1,0 +1,74 @@
+{
+  "ke-term-beginning-sound": {
+    "file": "ke-term-beginning-sound.webp",
+    "alt": "A smiling golden sun, a colorful striped knitted sock, and a happy spotted gray seal balancing a beach ball sit side by side on white.",
+    "altSource": "vision",
+    "altHash": "img-a3n-71398a3f"
+  },
+  "ke-term-ending-sound": {
+    "file": "ke-term-ending-sound.webp",
+    "alt": "A friendly orange tabby cat sits beside a cozy blue knitted winter hat with a pom-pom against a soft pale-yellow glow on white.",
+    "altSource": "vision",
+    "altHash": "img-fjb-c353cda6"
+  },
+  "ke-term-rhyme": {
+    "file": "ke-term-rhyme.webp",
+    "alt": "A smiling bright green frog sits perched on a mossy brown wooden log with two cheerful eighth-note music symbols floating above.",
+    "altSource": "vision",
+    "altHash": "img-gz7-183a835d"
+  },
+  "ke-term-word-family": {
+    "file": "ke-term-word-family.webp",
+    "alt": "Inside a pastel-blue house frame sit a spotted yellow bug, a steaming terracotta ceramic mug, and a bright oval woven rainbow rug.",
+    "altSource": "vision",
+    "altHash": "img-fuv-aa938ffc"
+  },
+  "ke-term-syllable": {
+    "file": "ke-term-syllable.webp",
+    "alt": "Two clapping child hands in the lower center send three golden curved arcs upward toward three fluttering butterflies in blue, coral, and yellow.",
+    "altSource": "vision",
+    "altHash": "img-czz-f97f3767"
+  },
+  "ke-term-blend": {
+    "file": "ke-term-blend.webp",
+    "alt": "Three translucent pastel spheres in blue, mint, and coral drift along a swirling rainbow breeze from left to right into a smiling golden sun.",
+    "altSource": "vision",
+    "altHash": "img-6zf-564718bc"
+  },
+  "ke-term-vowel": {
+    "file": "ke-term-vowel.webp",
+    "alt": "A smiling child in side profile looks up at an arc of five picture objects: a red apple, a white egg, an icy igloo, a purple octopus, and a red umbrella.",
+    "altSource": "vision",
+    "altHash": "img-ajr-1eee1ace"
+  },
+  "ke-term-consonant": {
+    "file": "ke-term-consonant.webp",
+    "alt": "Four rounded cream picture tiles in a two-by-two grid show a red-and-white beach ball, a spotted puppy, an orange fish, and a smiling brown monkey.",
+    "altSource": "vision",
+    "altHash": "img-j0n-deacf6f4"
+  },
+  "ke-panel-beginning-sounds": {
+    "file": "ke-panel-beginning-sounds.webp",
+    "alt": "A divided cream sorting mat displays a red ball, yellow banana, and blue sailboat on a pale-blue left cloud opposite a crescent moon, waving monkey, and red winter mitten on a warm-peach right cloud.",
+    "altSource": "vision",
+    "altHash": "img-kf3-fb27d5a8"
+  },
+  "ke-panel-rhyming-meadow": {
+    "file": "ke-panel-rhyming-meadow.webp",
+    "alt": "A sunlit green meadow shows three pairings across the grass: an orange tabby cat wearing a blue knit hat on the left, a smiling green frog on a mossy log in the center, and a bumblebee beside a leafy apple tree on the right.",
+    "altSource": "vision",
+    "altHash": "img-13fv-552296ad"
+  },
+  "ke-panel-clap-syllables": {
+    "file": "ke-panel-clap-syllables.webp",
+    "alt": "Three columns on cream pair cute animals with rows of clapping hands below them: a brown puppy over one pair of clapping hands, an orange tiger cub over two pairs, and a gray baby elephant over three pairs.",
+    "altSource": "vision",
+    "altHash": "img-l3v-0c55993c"
+  },
+  "ke-panel-sound-train": {
+    "file": "ke-panel-sound-train.webp",
+    "alt": "A three-car wooden toy train—blue locomotive, yellow middle car, and red caboose—carries one smooth blank sphere atop each car beside a glowing golden thought bubble picturing a smiling orange tabby cat.",
+    "altSource": "vision",
+    "altHash": "img-m2f-78e91a88"
+  }
+}

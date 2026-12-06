@@ -1,0 +1,2453 @@
+'use strict';
+
+// 150 Original Google Cloud Associate Cloud Engineer (ACE) Items — Domains 1 & 2 (75 each = 150)
+// D1: Setting Up a Cloud Solution Environment (Topics 1.1-1.5 x 15 = 75)
+// D2: Planning & Configuring Compute, Storage & Data Solutions (Topics 2.1-2.5 x 15 = 75)
+
+const {
+  gkeNodePodBlockMask,
+  gkeMaxNodesFromPodRange,
+  gcsEarlyDeletionDays,
+  discountedMonthlyCost,
+  bigQueryOnDemandCostUsd,
+} = require('./gcp_ace_cloud_engineer_blueprint.cjs');
+
+const ACE_ITEMS_D1_D2 = [
+  // ==================== DOMAIN 1: TOPIC 1.1 — GCP Resource Hierarchy (15 items) ====================
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'A cloud architect is explaining Google Cloud structural containment from top to bottom during an onboarding workshop. Which ordered hierarchy accurately maps all four layers?',
+    answer: 'Organization, Folders, Projects, and Resources',
+    distractors: [
+      'Billing Account, Regions, Folders, and Resources',
+      'Organization, Projects, VPC Subnets, and Folders',
+      'Cloud Identity, Workspaces, Regions, and Projects',
+    ],
+    rationale: 'Google Cloud organizes all infrastructure inside a four-level hierarchy starting at the Organization root node, branching into nested Folders, containing Projects, and finally hosting individual Resources.',
+    wrongReasons: [
+      'Billing Accounts link orthogonally to Projects to pay for consumption rather than serving as the root structural node above Regions and Folders.',
+      'Folders sit above Projects to group departments or environments, whereas VPC Subnets live inside a Project as network resources rather than hierarchy containers.',
+      'Cloud Identity provisions the Organization node, and Google Cloud uses Projects and Folders rather than Workspaces and Regions as its administrative hierarchy.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'An engineer created a new GCP container last week and wants to update its labeling to match a rebranding initiative. Which attribute can still be changed after creation?',
+    answer: 'The human-readable Project Name display label',
+    distractors: [
+      'The globally unique Project ID string identifier',
+      'The Google-generated numeric Project Number value',
+      'The immutable Organization numeric root identifier',
+    ],
+    rationale: 'Project Name is a mutable display string that administrators can edit at any time in Cloud Console or gcloud, whereas both Project ID and Project Number are permanently immutable once assigned.',
+    wrongReasons: [
+      'Project IDs are globally unique across all Google Cloud customers and remain locked forever after creation because API endpoints and URIs depend on them.',
+      'Project Numbers are generated automatically by Google Cloud for internal service accounts and IAM bindings and cannot be altered by users.',
+      'Organization numeric identifiers are generated when linking Google Workspace or Cloud Identity and remain fixed for the lifetime of the domain.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'A security team granted roles/viewer on a parent Folder containing five production environments, and a local team lead now tries to strip that read permission inside one child environment via its local IAM allow bindings. What is the effective permission outcome?',
+    answer: 'The principal retains viewer access because allow policies inherit additively',
+    distractors: [
+      'The child allow binding overrides and removes the inherited viewer grant',
+      'Both bindings cancel out and lock the principal out of every child service',
+      'Google Cloud automatically migrates the child environment out of that Folder',
+    ],
+    rationale: 'Google Cloud IAM allow policies flow downward through the resource hierarchy by strict union; a child Project allow policy can add new permissions but can never subtract an allow role inherited from a parent Folder or Organization.',
+    wrongReasons: [
+      'Lower-level IAM allow policies do not override or subtract grants inherited from parent Folders or the Organization node in Google Cloud.',
+      'Conflicting or overlapping allow policies merge cumulatively rather than canceling each other out or locking accounts out of child services.',
+      'Editing local IAM bindings inside a child environment never triggers automatic relocation or detachment from its parent Folder container.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A multinational retail firm has three divisions—Logistics, Storefronts, and Finance—each operating isolated development, staging, and production environments with separate division administrators. How should the resource tree be organized?',
+    answer: 'Create division Folders containing lifecycle sub-Folders and dedicated Projects',
+    distractors: [
+      'Place all three divisions inside one shared Project separated by VM naming prefixes',
+      'Create separate Cloud Identity Organizations for every staging and test workload',
+      'Attach division resources directly under the Organization node without any Projects',
+    ],
+    rationale: 'Nesting lifecycle sub-Folders (Dev, Staging, Prod) beneath division Folders (Logistics, Storefronts, Finance) lets each division delegate IAM and Organization Policies cleanly while keeping per-workload Projects isolated.',
+    wrongReasons: [
+      'Packing all divisions and lifecycles into one shared Project blurs IAM boundaries, mixes API quotas, and prevents clean departmental delegation or blast-radius containment.',
+      'Provisioning separate Organizations for every staging workload fragments central governance, breaks Shared VPC visibility, and complicates unified Cloud Identity billing.',
+      'Every billable Google Cloud resource must reside inside a Project; resources cannot be deployed directly underneath an Organization or Folder node.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'Which foundational prerequisite automatically provisions the root Organization node for a company onboarding to GCP?',
+    answer: 'Associating a Google Workspace or Cloud Identity domain',
+    distractors: [
+      'Enabling the Compute Engine API inside an individual developer account',
+      'Linking a personal credit card to a self-serve Billing Account',
+      'Creating a Custom mode VPC with three regional subnets',
+    ],
+    rationale: 'The Organization node is tied directly to a verified corporate domain managed in Google Workspace or Cloud Identity and is created automatically when a user from that domain first accesses Google Cloud.',
+    wrongReasons: [
+      'Enabling Compute Engine APIs on a standalone personal Gmail account creates an unorganized project without provisioning an enterprise Organization resource.',
+      'Attaching a payment card creates a Cloud Billing Account for invoicing purposes rather than establishing a domain-backed Organization hierarchy root.',
+      'VPC networks are created inside existing Projects and have no mechanism to instantiate a top-level Organization node for an enterprise domain.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'remember',
+    prompt: 'An enterprise platform architect is planning deep departmental nesting for regional subsidiaries and project teams. Up to how many levels of nested Folders does Google Cloud support beneath the Organization node?',
+    answer: 'Up to 10 nested Folder levels maximum',
+    distractors: [
+      'Up to 3 nested Folder levels maximum',
+      'Up to 25 nested Folder levels maximum',
+      'Flat single-level Folders with no nesting supported',
+    ],
+    rationale: 'Google Cloud Resource Manager permits nesting Folders up to 10 levels deep beneath the Organization node, giving large enterprises ample hierarchy depth for business units, regions, and lifecycle tiers.',
+    wrongReasons: [
+      'Resource Manager supports deeper enterprise trees than 3 levels so multinational companies can segment regions, divisions, teams, and environments cleanly.',
+      'Nesting 25 levels exceeds the documented 10-level Resource Manager hierarchy limit designed to keep IAM and Organization Policy evaluation fast.',
+      'Folders explicitly support parent-child nesting rather than forcing administrators into a single flat tier beneath the Organization node.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'Which structural container in Google Cloud acts as the required trust, API enablement, quota, and billing linkage boundary for every Compute Engine VM and Cloud Storage bucket?',
+    answer: 'A Google Cloud Project',
+    distractors: [
+      'A Google Cloud Folder',
+      'A Cloud Identity Group',
+      'A Compute Engine Region',
+    ],
+    rationale: 'Every billable Google Cloud resource belongs to exactly one Project, which scopes enabled service APIs, regional allocation quotas, billing account linkage, and default trust isolation.',
+    wrongReasons: [
+      'Folders group multiple Projects for IAM and Organization Policy inheritance, yet you cannot enable service APIs or deploy VMs directly inside a Folder.',
+      'Cloud Identity Groups organize human users for streamlined IAM role assignment rather than acting as resource containers or quota boundaries.',
+      'Regions denote physical geographic locations where zonal or regional resources run rather than administrative billing or API enablement boundaries.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A lead administrator needs to relocate an existing analytics Project from the Sandbox Folder into the Production-Data Folder. Which combined IAM permissions are required to complete this transfer?',
+    answer: 'resourcemanager.projects.move on the Project and update/move rights on both Folders',
+    distractors: [
+      'roles/viewer on the Organization root and roles/compute.viewer on the Project',
+      'roles/billing.viewer on the Billing Account and roles/storage.admin on buckets',
+      'roles/logging.viewer on the source Folder and roles/monitoring.viewer on target',
+    ],
+    rationale: 'Moving a Project across Folders requires Project Mover permissions on the Project itself plus move/update permissions on both the source parent Folder and the destination parent Folder.',
+    wrongReasons: [
+      'Read-only viewer roles on the Organization or Compute Engine cannot mutate Resource Manager parent relationships across Folders.',
+      'Billing viewing and Cloud Storage bucket administration control financial visibility and object data rather than Resource Manager hierarchy placement.',
+      'Cloud Logging and Cloud Monitoring viewer roles provide read-only observability without permission to reparent projects in Resource Manager.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'An organization granted a broad read role at the Organization root, yet security now requires explicitly blocking one compromised contractor account from reading any Cloud Storage buckets inside a single regulated Project without removing the org-level role for everyone else. Which IAM capability enforces an explicit override?',
+    answer: 'An IAM Deny policy attached to the target Project',
+    distractors: [
+      'Removing the contractor from the Project local allow policy list',
+      'Creating a Custom IAM allow role with zero storage permissions',
+      'Renaming the Project Name to detach inherited parent bindings',
+    ],
+    rationale: 'Because IAM allow policies are strictly additive downward, an IAM Deny policy (which is evaluated before allow policies and takes precedence over inherited allow grants) is required to explicitly block specific permissions.',
+    wrongReasons: [
+      'Deleting a local allow binding on the Project has no effect on an allow role inherited from the parent Organization node.',
+      'Assigning an empty Custom allow role adds zero permissions without subtracting any permissions already granted at the Organization root.',
+      'Editing the mutable Project Name display label does not alter Resource Manager hierarchy ancestry or inherited IAM allow evaluations.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'An auditor asks why Google Cloud recommends using Google Groups as IAM principals on Folders and Projects instead of binding individual user email addresses directly. What is the key operational advantage?',
+    answer: 'Centralized role lifecycle management and reduced IAM policy clutter',
+    distractors: [
+      'Automatic encryption of every Cloud Storage object owned by group members',
+      'Bypassing the 10-level Folder nesting limit inside Resource Manager',
+      'Eliminating the requirement to authenticate through Cloud Identity',
+    ],
+    rationale: 'Binding roles to Google Groups lets identity admins onboard, transfer, or offboard engineers by changing group membership once rather than hunting down dozens of scattered IAM policies across Projects.',
+    wrongReasons: [
+      'Object encryption at rest is controlled by Google-managed keys or Cloud KMS CMEK configurations rather than whether IAM principals are Groups or users.',
+      'Using Google Groups simplifies identity administration without modifying Resource Manager architectural limits on Folder nesting depth.',
+      'Every member of a Google Group still authenticates via Google Workspace or Cloud Identity credentials before accessing Google Cloud resources.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'An engineer accidentally deleted a non-critical staging Project ten minutes ago and wants to recover its resources and configuration. How long does Google Cloud keep a shut-down Project recoverable before irreversible cleanup?',
+    answer: '30 days in a pending-deletion grace period',
+    distractors: [
+      '7 days before permanent removal of metadata',
+      '90 days with live compute VMs still serving traffic',
+      '24 hours with zero ability to restore via gcloud',
+    ],
+    rationale: 'Deleted Google Cloud Projects enter a 30-day pending-deletion window during which an authorized principal can restore the Project via gcloud projects undelete or Cloud Console before permanent removal.',
+    wrongReasons: [
+      'Google Cloud provides a full 30-day recovery window rather than purging deleted projects permanently after just 7 days.',
+      'Pending-deletion retention lasts 30 days rather than 90 days, and shut-down projects stop serving live compute traffic immediately upon deletion.',
+      'Authorized principals can restore a deleted project within 30 days using gcloud projects undelete rather than facing an irreversible 24-hour cutoff.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A company acquired a smaller startup whose workloads live under a separate Google Cloud Organization. Which high-level prerequisite is required before migrating the startup Projects into the parent enterprise Organization?',
+    answer: 'Granting Project Mover on source and Project Creator on destination',
+    distractors: [
+      'Converting every VPC inside the startup into Auto mode first',
+      'Deleting all startup Cloud Storage buckets and recreating them manually',
+      'Changing every startup Project ID to include the acquiring company prefix',
+    ],
+    rationale: 'Cross-organization project migration requires IAM permissions (`roles/resourcemanager.projectMover` on the source and `roles/resourcemanager.projectCreator` on the destination) plus explicit migration Organization Policy constraints allowing import/export.',
+    wrongReasons: [
+      'Production VPCs should remain in Custom mode, and converting Custom VPCs back to Auto mode is not supported by Google Cloud.',
+      'Migrating a Project preserves its existing Cloud Storage buckets and internal resources without requiring destructive manual recreation.',
+      'Project IDs are globally unique and permanently immutable after creation, so they cannot be renamed to match an acquiring company prefix.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'Where in standard GCP naming conventions does the immutable numeric Project Number visibly appear for administrators inspecting IAM policies?',
+    answer: 'Inside default Compute Engine and Google-managed service agent emails',
+    distractors: [
+      'Inside public Cloud Storage global bucket DNS subdomains',
+      'As the default primary subnet CIDR prefix inside Auto VPCs',
+      'As the required SSH username for all Debian Linux virtual machines',
+    ],
+    rationale: 'Google Cloud embeds the immutable numeric Project Number inside default Compute Engine service accounts (`<PROJECT_NUMBER>-compute@developer.gserviceaccount.com`) and Google-managed service agent identities.',
+    wrongReasons: [
+      'Cloud Storage bucket names are chosen by users in a global namespace and do not automatically incorporate the numeric Project Number.',
+      'Auto mode VPC subnets are assigned fixed `/20` ranges from `10.128.0.0/9` mapped by region rather than derived from the Project Number.',
+      'OS Login and SSH usernames derive from the user Cloud Identity email or POSIX profile rather than the numeric Project Number.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'A startup currently hosts its production website, staging tests, and developer experiments inside a single Google Cloud Project. Which operational risk makes splitting these into separate Projects an urgent priority?',
+    answer: 'Shared API quotas, broad IAM blast radius, and tangled cost tracking',
+    distractors: [
+      'Inability to deploy more than one Compute Engine zone inside a single Project',
+      'Requirement to use identical machine types across all VMs in one Project',
+      'Automatic suspension of Cloud Audit Logs whenever staging VMs restart',
+    ],
+    rationale: 'Combining production and development in one Project causes dev load tests to exhaust production API/CPU quotas, risks accidental deletion via broad project roles, and complicates clean billing separation.',
+    wrongReasons: [
+      'A single Google Cloud Project can span every available region and availability zone globally without any one-zone restriction.',
+      'Projects freely support mixing diverse Compute Engine machine families such as E2, N2, C2, and M2 concurrently.',
+      'Cloud Audit Logs Admin Activity streams stay active continuously regardless of how frequently staging virtual machines reboot.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.1', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'evaluate',
+    prompt: 'A regulated bank needs a Cloud Identity super admin to delegate day-to-day Google Cloud setup without retaining daily super-admin logins. Which dedicated IAM role should be assigned to the cloud platform engineering group at the top-level root node?',
+    answer: 'Organization Administrator (roles/resourcemanager.organizationAdmin)',
+    distractors: [
+      'Project Editor (roles/editor) bound on every individual developer project',
+      'Billing Account Viewer (roles/billing.viewer) on the corporate payment profile',
+      'Compute Instance Admin (roles/compute.instanceAdmin.v1) on the default Folder',
+    ],
+    rationale: 'Assigning `roles/resourcemanager.organizationAdmin` to a dedicated platform group lets cloud engineers configure IAM structure, Folders, and governance while keeping Google Workspace Super Admin credentials locked away for break-glass use.',
+    wrongReasons: [
+      'Basic Project Editor grants excessive data-plane write access inside projects while lacking Organization-level IAM administration privileges.',
+      'Billing Account Viewer provides read-only visibility into invoices and spend without permissions to configure Organization IAM or Folder structures.',
+      'Compute Instance Admin scopes permissions strictly to Compute Engine VMs rather than top-level Organization IAM and hierarchy administration.',
+    ],
+  },
+
+  // ==================== DOMAIN 1: TOPIC 1.2 — IAM Roles, Service Accounts, Impersonation & WIF (15 items) ====================
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'A data analyst needs to read files from one GCS bucket without uploading, deleting, or modifying bucket IAM policies. Following GCP least-privilege guidance, which role category should you assign first?',
+    answer: 'A Google-managed Predefined role such as roles/storage.objectViewer',
+    distractors: [
+      'The Basic Project Viewer role across the entire parent Folder',
+      'A newly authored Custom role duplicating standard object read rights',
+      'The Basic Project Editor role scoped to the analytics Project',
+    ],
+    rationale: 'Google Cloud best practice recommends selecting a narrow Predefined role (`roles/storage.objectViewer`) before building Custom roles because Google curates and maintains Predefined permissions automatically.',
+    wrongReasons: [
+      'Basic Project Viewer grants read access across nearly all services in the entire Folder, violating least privilege for a single bucket task.',
+      'Authoring a Custom role when an exact Predefined role already exists creates unnecessary customer maintenance overhead with no security benefit.',
+      'Basic Project Editor confers broad write and delete authority across hundreds of services far beyond read-only object retrieval.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'A security team created a Custom IAM role for database operators two years ago, and today engineers report failing API calls after Google Cloud introduced a new managed backup endpoint. Why did this gap occur?',
+    answer: 'Custom roles require customer-managed permission updates as APIs evolve',
+    distractors: [
+      'Custom roles automatically expire after 365 days unless recreated',
+      'Google Cloud blocks Custom roles from invoking any regional database API',
+      'Custom roles cannot be bound to user-managed service accounts or Groups',
+    ],
+    rationale: 'Unlike Google-managed Predefined roles—which Google updates transparently when services introduce new capabilities—Custom roles remain frozen at the exact permissions list the administrator configured until manually updated.',
+    wrongReasons: [
+      'Custom IAM roles do not have a 365-day expiration timer; they stay active indefinitely until disabled or deleted by an administrator.',
+      'Custom roles work across supported regional and global service permissions, provided each underlying permission supports custom role inclusion.',
+      'Custom roles can be granted to Google Groups, users, and user-managed service accounts just like Predefined roles.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A software engineering team runs CI/CD deployments from GitHub Actions into Google Cloud and wants to eliminate downloadable JSON service account key files completely. Which authentication pattern should they implement?',
+    answer: 'Workload Identity Federation exchanging short-lived external OIDC tokens',
+    distractors: [
+      'Generating rotating 90-day static JSON keys stored in repository variables',
+      'Embedding personal developer gcloud OAuth refresh tokens into workflows',
+      'Granting allUsers write access on the deployment Artifact Registry',
+    ],
+    rationale: 'Workload Identity Federation lets GitHub Actions present signed short-lived OIDC JWT tokens to Google Cloud STS and receive ephemeral credentials for a target service account with zero static JSON keys.',
+    wrongReasons: [
+      'Even 90-day static JSON keys remain long-lived bearer secrets vulnerable to exfiltration and fail the requirement to eliminate key files entirely.',
+      'Storing personal employee OAuth tokens in CI pipelines couples production releases to one individual account and violates non-human auditability.',
+      'Opening Artifact Registry to unauthenticated allUsers exposes production container images to supply-chain tampering by anyone on the internet.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A production SRE normally holds read-only monitoring access but occasionally needs elevated deployment permissions for 30 minutes using a dedicated release service account, with full audit attribution and no JSON key file. Which IAM role enables this short-lived workflow?',
+    answer: 'roles/iam.serviceAccountTokenCreator on the release service account',
+    distractors: [
+      'roles/iam.serviceAccountKeyAdmin to download temporary JSON files',
+      'roles/owner bound permanently at the parent Folder container',
+      'roles/viewer bound directly on the release service account resource',
+    ],
+    rationale: 'Granting `roles/iam.serviceAccountTokenCreator` allows the SRE to use `--impersonate-service-account`, generating audited 1-hour short-lived OAuth tokens without creating or storing static JSON keys.',
+    wrongReasons: [
+      'Service Account Key Admin permits creating downloadable long-lived JSON keys, reintroducing static credential leakage risk across pipelines.',
+      'Granting permanent Folder Owner rights violates least privilege and grants continuous destructive authority across unrelated environments.',
+      'Service Account Viewer permits inspecting metadata about the service account without permission to mint impersonated access tokens.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'Why does Google Cloud security guidance advise detaching or replacing the default Compute Engine service account on production virtual machines?',
+    answer: 'Default accounts historically carry broad Project Editor permissions',
+    distractors: [
+      'Default accounts cannot authenticate to Cloud Storage or Pub/Sub APIs',
+      'Default accounts incur hourly surcharges per API token refresh call',
+      'Default accounts disconnect automatically whenever a VM live-migrates',
+    ],
+    rationale: 'Unless restricted by Organization Policy, the default Compute Engine service account receives the broad `roles/editor` role, giving any compromised VM excessive write access across the entire project.',
+    wrongReasons: [
+      'Default Compute Engine service accounts can call Cloud Storage and Pub/Sub APIs when scopes allow, which is precisely why broad Editor rights are dangerous.',
+      'Google Cloud IAM service account token minting via the instance metadata server does not incur per-refresh hourly surcharges.',
+      'Compute Engine live migration preserves VM identity and metadata server token availability transparently without dropping service accounts.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineer configures a Compute Engine VM with a user-managed service account holding `roles/storage.objectAdmin`, yet writes to a Cloud Storage bucket still fail with HTTP 403 insufficient authentication scopes. What is the most likely cause?',
+    answer: 'Legacy VM OAuth access scopes restrict storage to read-only',
+    distractors: [
+      'Attached service accounts ignore IAM roles unless a JSON key overrides VM scopes',
+      'Cloud Storage requires Basic Project Owner for all object writes',
+      'VPC Firewall Rules are blocking outbound DNS queries to Cloud IAM',
+    ],
+    rationale: 'Legacy Compute Engine OAuth access scopes act as an additional filter on top of IAM; best practice sets `--scopes=cloud-platform` on the VM and governs exact permissions strictly through IAM roles on the attached service account.',
+    wrongReasons: [
+      'Attached service accounts authenticate cleanly via the VM metadata server without requiring any downloaded JSON key file on disk.',
+      'Writing objects to Cloud Storage requires narrow predefined roles such as `roles/storage.objectCreator` or `objectAdmin`, not Basic Owner.',
+      'HTTP 403 insufficient authentication scopes is an OAuth token scope rejection from the API rather than a VPC firewall DNS timeout.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A contractor needs temporary read access to objects inside `gs://acme-reports` whose names start with `q4-audit/` and must lose that access automatically next Friday at 18:00 UTC. Which IAM capability meets both constraints natively?',
+    answer: 'IAM Conditions combining resource name prefix and timestamp expiry',
+    distractors: [
+      'A Custom IAM role configured with a manual calendar reminder',
+      'A VPC Firewall Rule filtering HTTPS URL paths by timestamp',
+      'Basic Project Viewer paired with a weekly Cloud Scheduler script',
+    ],
+    rationale: 'IAM Conditions evaluate CEL expressions directly on role bindings, supporting both attribute-based resource prefix matching (`resource.name.startsWith(...)`) and automatic time-based expiration (`request.time < timestamp(...)`).',
+    wrongReasons: [
+      'Custom roles define static sets of API permissions and cannot enforce object-prefix filters or automatic clock-based expiration without IAM Conditions.',
+      'VPC Firewall Rules inspect Layer 3/4 IP and port headers rather than decrypting Cloud Storage HTTPS object path prefixes or checking dates.',
+      'Granting broad Basic Project Viewer exposes unrelated services and relies on fragile external scripts rather than native IAM enforcement.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'A developer holds `roles/compute.instanceAdmin.v1` and attempts to launch a new Compute Engine VM attached to a high-privilege user-managed service account `prod-etl@acme.iam.gserviceaccount.com`, but the API rejects the launch. Which missing role prevents privilege escalation?',
+    answer: 'roles/iam.serviceAccountUser on the target service account',
+    distractors: [
+      'roles/compute.networkAdmin on the Shared VPC Host Project',
+      'roles/iam.securityReviewer on the target service account',
+      'roles/billing.user on the corporate Cloud Billing Account',
+    ],
+    rationale: 'Attaching a service account to a Compute Engine VM, Cloud Run service, or Cloud Function requires `roles/iam.serviceAccountUser` (`iam.serviceAccounts.actAs`) on that service account to prevent unauthorized privilege escalation.',
+    wrongReasons: [
+      'Compute Network Admin governs VPC subnets and routes rather than authorizing a principal to attach a specific service account identity to a VM.',
+      'Security Reviewer grants read-only inspection of IAM policies and cannot satisfy the required `iam.serviceAccounts.actAs` authorization check.',
+      'Billing Account User permits linking Projects to a Billing Account rather than delegating service account attachment rights on compute workloads.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which built-in Google Cloud diagnostic tool analyzes historical Cloud Audit Logs over the past 90 days to identify unused IAM permissions and propose tighter least-privilege replacements?',
+    answer: 'IAM Recommender',
+    distractors: [
+      'Cloud Profiler',
+      'Network Intelligence Center',
+      'Cloud Build Trigger History',
+    ],
+    rationale: 'IAM Recommender inspects recent permission usage across projects and folders to flag excess grants and suggest narrower predefined or custom role replacements.',
+    wrongReasons: [
+      'Cloud Profiler continuously samples application CPU and heap memory allocations rather than auditing IAM role usage.',
+      'Network Intelligence Center visualizes VPC topology, latency, and packet connectivity tests rather than evaluating excess IAM permissions.',
+      'Cloud Build Trigger History tracks CI/CD pipeline executions and container build logs rather than recommending IAM permission reductions.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'An AWS EC2 application running outside Google Cloud needs to upload daily parquet datasets into a Google Cloud Storage bucket without provisioning static Google credentials. Which trust setup should the engineer configure in GCP?',
+    answer: 'An AWS Workload Identity Pool and Provider linked to a GCP service account',
+    distractors: [
+      'A VPC Network Peering link between the AWS VPC and GCP VPC',
+      'An App Engine default service account exported as a P12 file',
+      'A Cloud Armor security policy allowing the AWS NAT Gateway IP',
+    ],
+    rationale: 'Workload Identity Federation natively supports AWS IAM role credentials via an AWS Workload Identity Pool and Provider, exchanging signed AWS STS assertions for short-lived GCP service account tokens.',
+    wrongReasons: [
+      'VPC Network Peering connects two Google Cloud VPCs directly and cannot peer directly with an external AWS VPC or exchange IAM credentials.',
+      'Exporting legacy P12 or JSON service account key files reintroduces static long-lived secrets that violate keyless multi-cloud security practices.',
+      'Cloud Armor filters inbound HTTP(S) traffic on an External Application Load Balancer and does not perform AWS-to-GCP IAM authentication.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'When creating a Custom IAM role for a multi-team enterprise department, at which two Resource Manager hierarchy levels can Custom roles be defined?',
+    answer: 'Organization level or individual Project level',
+    distractors: [
+      'Folder level or individual Compute Zone level',
+      'Billing Account level or VPC Network level',
+      'Cloud Identity Group level or Subnet level',
+    ],
+    rationale: 'Custom IAM roles can be authored either at the Organization level (making them reusable across all Folders and Projects in the Organization) or at an individual Project level; Folders cannot directly host Custom role definitions.',
+    wrongReasons: [
+      'Google Cloud IAM does not allow defining Custom roles directly at the Folder level or scoping role definitions to a Compute Engine Zone.',
+      'Billing Accounts and VPC Networks are financial and networking resources rather than IAM Custom role definition containers.',
+      'Cloud Identity Groups are identity principals and Subnets are regional network ranges rather than valid scopes for defining Custom roles.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineer wants to verify whether a specific user account effectively holds `storage.objects.create` on a target bucket after complex Group and Folder inheritance without making a live upload. Which tool provides an instant answer?',
+    answer: 'Policy Troubleshooter in Cloud IAM',
+    distractors: [
+      'Cloud Trace distributed span explorer',
+      'Compute Engine serial console logs',
+      'Cloud Billing Pricing Calculator',
+    ],
+    rationale: 'IAM Policy Troubleshooter evaluates all applicable Organization, Folder, Project, and resource policies—including Groups and IAM Conditions—to explain exactly why a principal has or lacks a given permission.',
+    wrongReasons: [
+      'Cloud Trace inspects distributed microservice RPC latency waterfalls rather than evaluating effective Cloud IAM permission inheritance.',
+      'Compute Engine serial console logs capture guest OS kernel boot messages rather than simulating IAM API authorization checks.',
+      'Cloud Billing Pricing Calculator estimates projected monthly infrastructure spend across GCP SKUs rather than troubleshooting effective IAM role bindings or inheritance.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'An enterprise operates an application in Project A whose service account needs read-only access to a BigQuery dataset stored inside Project B. How should the engineer grant this cross-project permission cleanly?',
+    answer: 'Assign roles/bigquery.dataViewer on the Project B dataset to Project A\'s service account',
+    distractors: [
+      'Export a Project B service account JSON key for BigQuery dataset access on Project A VMs',
+      'Grant roles/editor on the Project B dataset to all authenticated users globally',
+      'Configure VPC Network Peering between Project A and Project B for BigQuery queries',
+    ],
+    rationale: 'Google Cloud service accounts are first-class global IAM principals; granting `roles/bigquery.dataViewer` directly to the Project A service account email on the Project B dataset provides keyless cross-project least privilege.',
+    wrongReasons: [
+      'Exporting a JSON key from Project B introduces unnecessary static secret risk when Project A workloads already carry an authenticated GCP identity.',
+      'Granting Project Editor to all authenticated users exposes Project B globally and severely violates least-privilege access boundaries.',
+      'BigQuery is a managed Google API accessed over IAM-authenticated HTTPS endpoints and does not require VPC Peering for cross-project queries.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'Which principal identifier in a Cloud IAM policy represents any user who has signed in with a valid Google account, including external consumer Gmail users?',
+    answer: 'allAuthenticatedUsers',
+    distractors: [
+      'domain:example.com',
+      'allUsers',
+      'serviceAccount:default',
+    ],
+    rationale: 'The `allAuthenticatedUsers` special identifier matches every account authenticated with Google worldwide (not just your corporate domain), so production resources should restrict access to `domain:<your-domain>` or specific Groups instead.',
+    wrongReasons: [
+      'The `domain:example.com` identifier restricts access strictly to Google Workspace or Cloud Identity accounts belonging to that verified corporate domain.',
+      'The `allUsers` identifier matches anyone anywhere on the public internet, including completely anonymous unauthenticated callers without a Google account.',
+      'A `serviceAccount:` prefix targets one specific non-human service account email rather than all signed-in Google accounts.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.2', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'evaluate',
+    prompt: 'An organization wants a rapid way to test how modifying IAM role bindings on a critical Folder will affect existing engineers before applying the change in production. Which Cloud IAM tool simulates historical impact safely?',
+    answer: 'IAM Policy Simulator',
+    distractors: [
+      'Cloud Monitoring Uptime Checks',
+      'Artifact Registry Vulnerability Scanning',
+      'Cloud DNS Response Policies',
+    ],
+    rationale: 'IAM Policy Simulator replays the past 90 days of access logs against a proposed IAM change to highlight any principals who would lose active permissions before the update is committed.',
+    wrongReasons: [
+      'Cloud Monitoring Uptime Checks send synthetic HTTP or TCP health probes to endpoints rather than simulating proposed IAM binding changes.',
+      'Artifact Registry Vulnerability Scanning inspects container image OS packages for CVEs rather than validating IAM policy edits.',
+      'Cloud DNS Response Policies override DNS name resolution behavior rather than testing Resource Manager IAM access impacts.',
+    ],
+  },
+
+  // ==================== DOMAIN 1: TOPIC 1.3 — Cloud Billing, Budgets, Labels & BigQuery Exports (15 items) ====================
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'A team lead sets a $1,000 monthly Cloud Billing Budget on a developer sandbox Project and notices spend later reaches $1,450 over the weekend. Why did workloads keep running past $1,000?',
+    answer: 'Budgets generate threshold notifications without halting resource consumption',
+    distractors: [
+      'Budgets evaluate monthly spend on the final business day of each quarter',
+      'Compute Engine VMs ignore Cloud Billing Budgets unless labeled budget-cap',
+      'Self-serve Billing Accounts ignore budgets below $5,000 by default',
+    ],
+    rationale: 'Cloud Billing Budgets are monitoring and alerting tools that send emails or Pub/Sub notifications at configured thresholds; they never automatically shut down VMs or disable APIs unless wired to programmatic automation.',
+    wrongReasons: [
+      'Billing budgets evaluate actual and forecasted usage continuously throughout the billing period rather than waiting until quarter-end.',
+      'Resource labels aid cost breakdown in exports rather than acting as an enforcement toggle for automatic budget cutoffs.',
+      'Both self-serve and invoiced Billing Accounts support budgets at any dollar amount, yet neither enforces hard stops automatically.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineering manager wants a training sandbox Project to disable paid APIs automatically the moment actual monthly spend hits 100% of its $300 budget. Which event-driven GCP architecture implements this safely?',
+    answer: 'Send alert events to Cloud Pub/Sub to trigger a Cloud Function unlinking billing',
+    distractors: [
+      'Attach a Project Lien with a $300 ceiling parameter in gcloud',
+      'Configure a VPC Firewall Rule blocking project egress whenever spend reaches $300',
+      'Enable Cloud Billing Export to Cloud Storage in CSV archive format',
+    ],
+    rationale: 'Connecting a Cloud Billing Budget to a Cloud Pub/Sub topic allows a subscribed Cloud Function (or Cloud Run service) to inspect `costAmount >= budgetAmount` and programmatically disable billing on the sandbox Project.',
+    wrongReasons: [
+      'Project Liens protect critical projects from accidental deletion and have no billing threshold or spend-capping functionality.',
+      'VPC Firewall Rules filter network packets based on IP, port, and protocol without visibility into Cloud Billing account totals.',
+      'Legacy CSV exports to Cloud Storage are deprecated and passive; they provide no real-time event trigger to unlink billing.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'A FinOps analyst needs daily SQL visibility into Google Cloud spend broken down to individual GKE namespaces and Compute Engine VM resource IDs. Which billing reporting pipeline should be enabled?',
+    answer: 'Detailed usage cost export to BigQuery',
+    distractors: [
+      'Standard monthly PDF invoice download from Cloud Console',
+      'Admin Activity Audit Logs routed to Cloud Logging',
+      'VPC Flow Logs exported to a Cloud Storage bucket',
+    ],
+    rationale: 'Cloud Billing Detailed usage cost export streams resource-level (VM, disk, GKE cluster/namespace) cost rows directly into a BigQuery dataset for automated SQL analysis and Looker Studio dashboards.',
+    wrongReasons: [
+      'Monthly PDF invoices aggregate high-level line items per SKU and cannot support automated daily SQL queries at individual VM or GKE resource granularity.',
+      'Admin Activity Audit Logs capture control-plane API writes and IAM edits rather than SKU usage quantities and dollar charges.',
+      'VPC Flow Logs record sampled network packet metadata for connectivity diagnostics rather than itemized Cloud Billing cost rows.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'An engineer attached `web-tier` as a Compute Engine Network Tag on 40 VMs expecting to group costs by `web-tier` inside the BigQuery Billing Export, but the tag never appears in billing rows. What went wrong?',
+    answer: 'Billing exports propagate key-value Labels rather than VPC Network Tags',
+    distractors: [
+      'Network Tags appear in BigQuery billing tables after a 90-day lag',
+      'Compute Engine costs never include user-defined metadata in billing exports',
+      'Network Tags must use uppercase letters to sync into Cloud Billing',
+    ],
+    rationale: 'Google Cloud uses lowercase `key:value` **Labels** for FinOps cost allocation inside BigQuery Billing Exports, whereas **Network Tags** are simple strings scoped strictly to VPC firewall rules and custom routes.',
+    wrongReasons: [
+      'Network Tags are never exported into Cloud Billing tables regardless of elapsed time; only resource Labels appear in billing cost rows.',
+      'Compute Engine VMs, persistent disks, and snapshots fully propagate key-value Labels into BigQuery billing tables for granular chargeback.',
+      'Labels actually require lowercase letters, numbers, hyphens, or underscores—Network Tags are simply the wrong metadata mechanism for billing.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'A corporate finance team wants project leads to link their newly created Projects to the company Billing Account without being able to view or edit credit cards, bank wires, or invoicing contacts. Which IAM role enforces this separation of duties?',
+    answer: 'Billing Account User (roles/billing.user)',
+    distractors: [
+      'Billing Account Administrator (roles/billing.admin)',
+      'Billing Account Viewer (roles/billing.viewer)',
+      'Organization Administrator (roles/resourcemanager.organizationAdmin)',
+    ],
+    rationale: 'Combining `roles/billing.user` on the Billing Account with `roles/resourcemanager.projectCreator` lets engineers link their Projects to pay for resources without gaining payment-instrument or administrative billing powers.',
+    wrongReasons: [
+      'Billing Account Administrator grants full authority to edit payment methods, manage invoices, and alter billing IAM, violating separation of duties.',
+      'Billing Account Viewer allows read-only inspection of spend reports but lacks permission to link new Projects to the Billing Account.',
+      'Organization Administrator manages Resource Manager IAM structure without directly granting permission to attach Projects to a Billing Account.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'What is the cardinality relationship between Google Cloud Projects and Cloud Billing Accounts?',
+    answer: 'One Billing Account can fund many Projects; each Project links to at most one Billing Account',
+    distractors: [
+      'Each Project can split charges across up to five Billing Accounts simultaneously',
+      'Each Billing Account can fund exactly one production Project at a time',
+      'Every Folder automatically receives its own mandatory Billing Account for its Projects',
+    ],
+    rationale: 'A single Cloud Billing Account can pay for dozens or thousands of Projects across an organization, while any given Project can link to zero or one active Billing Account at a time.',
+    wrongReasons: [
+      'Google Cloud does not split a single Project across multiple concurrent Billing Accounts; multi-team splits inside one Project rely on Labels.',
+      'Enterprises routinely link hundreds of Projects to one central invoiced Billing Account rather than creating a separate Billing Account per Project.',
+      'Folders organize IAM and Organization Policies and do not link directly to Billing Accounts; billing linkage occurs strictly at the Project level.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A finance analyst wants to estimate the monthly cost of migrating 18 Compute Engine N2 VMs, 10 TB of Cloud Storage Nearline, and two Cloud SQL HA instances before submitting an executive budget proposal. Which GCP cost-planning tool should they use?',
+    answer: 'Google Cloud Pricing Calculator',
+    distractors: [
+      'Cloud Monitoring SLO Burn-Rate Dashboard',
+      'IAM Policy Recommender Console',
+      'Cloud Logging Log Router Metrics',
+    ],
+    rationale: 'The Google Cloud Pricing Calculator models projected monthly and annual spend across Compute Engine, CUDs, Cloud Storage classes, databases, and egress prior to provisioning any live resources.',
+    wrongReasons: [
+      'Cloud Monitoring tracks live operational telemetry and reliability SLOs for running workloads rather than forecasting pre-deployment pricing.',
+      'IAM Policy Recommender audits historical access logs to rightsize IAM permissions rather than estimating cloud infrastructure budgets.',
+      'Cloud Logging Log Router manages telemetry sinks and log-based metrics rather than calculating SKU pricing estimates.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'A cloud engineering team enables BigQuery Billing Export today and wants to run SQL queries covering the past six months of historical charges. What data will appear in the newly created BigQuery billing table?',
+    answer: 'Usage data starting from the enablement date forward, without automatic backfill',
+    distractors: [
+      'Complete retroactive billing history spanning the previous five calendar years',
+      'Retroactive cost data for the previous 365 days automatically populated overnight',
+      'Zero records until the next calendar year billing cycle begins',
+    ],
+    rationale: 'Cloud Billing Export to BigQuery populates cost data strictly from the time export is configured onward (no automatic historical backfill), so teams should enable it on Day 1 when establishing a Billing Account.',
+    wrongReasons: [
+      'BigQuery Billing Export does not retroactively import multi-year historical invoices into the new dataset upon activation.',
+      'No 365-day automatic backfill occurs when enabling billing export; historical spend before enablement must be viewed in Console reports.',
+      'Billing rows begin streaming within hours of configuring export rather than waiting until the start of a new calendar year.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A SaaS company runs 12 microservices inside one shared GKE cluster and wants granular SQL spend visibility showing exact CPU and memory costs per Kubernetes namespace and Pod label. Which GKE feature must be enabled?',
+    answer: 'GKE Cost Allocation feeding into the Detailed BigQuery Billing Export',
+    distractors: [
+      'VPC Flow Logs sampling on the GKE node primary subnet',
+      'Cloud Storage Autoclass on the cluster etcd backup bucket',
+      'App Engine traffic splitting across cluster Ingress backends',
+    ],
+    rationale: 'Enabling GKE Cost Allocation exports namespace-level and Kubernetes-label-level resource usage into the Detailed Cloud Billing Export table in BigQuery for accurate multi-tenant showback.',
+    wrongReasons: [
+      'VPC Flow Logs record network traffic flows rather than attributing GKE CPU and RAM SKU charges to Kubernetes namespaces.',
+      'Cloud Storage Autoclass optimizes object storage tiering and has no integration with GKE container cost attribution.',
+      'App Engine traffic splitting routes HTTP percentages between App Engine versions rather than tracking GKE cluster billing.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which two Cloud Billing Account payment models does Google Cloud offer organizations?',
+    answer: 'Self-serve (online autopay) and Invoiced (offline enterprise)',
+    distractors: [
+      'Prepaid Token Vault and Spot Auction Bidding accounts',
+      'Zonal Metered Account and Global Flat-Rate Pass plans',
+      'Organization Free Tier and Folder Credit Line options',
+    ],
+    rationale: 'Google Cloud provides Self-serve Billing Accounts (charged automatically via credit/debit card or bank account) and Invoiced Billing Accounts (monthly invoice paid by wire or check for qualifying enterprises).',
+    wrongReasons: [
+      'Spot pricing applies to preemptible Compute Engine VM SKUs rather than representing a top-level Cloud Billing Account payment model.',
+      'Google Cloud bills consumption across global and regional SKUs under Self-serve or Invoiced accounts rather than Zonal Metered or Flat-Rate passes.',
+      'Google Cloud Free Tier credits apply within a standard Billing Account rather than existing as separate Organization or Folder billing account types.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'An organization splits its exported billing dataset into a dedicated `finops-billing` Project and wants finance analysts to build SQL-backed Looker Studio dashboards without modifying production workloads. Which IAM grant follows least privilege?',
+    answer: 'Grant roles/bigquery.dataViewer and roles/bigquery.jobUser on the finops-billing Project',
+    distractors: [
+      'Grant roles/billing.admin across the entire corporate Organization',
+      'Grant roles/editor across all production application Projects',
+      'Grant roles/owner on the finops-billing Project and all production VPCs',
+    ],
+    rationale: 'Isolating billing exports into a dedicated FinOps Project lets analysts run SQL queries (`bigquery.dataViewer` + `bigquery.jobUser`) cleanly without touching payment settings or production infrastructure.',
+    wrongReasons: [
+      'Billing Account Administrator exposes sensitive payment methods, invoicing contacts, and billing-link modifications far beyond read-only dashboard creation.',
+      'Project Editor across production Projects grants dangerous write/delete control over live workloads unrelated to billing queries.',
+      'Project Owner across FinOps and VPC networks violates least privilege and allows destructive IAM and networking changes.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'A FinOps lead reviews a monthly BigQuery billing query and notices gross `cost` appears higher than the final invoice total. Which column must be summed alongside `cost` to compute true net spend after CUDs, SUDs, and promotional discounts?',
+    answer: 'The nested credits.amount column values',
+    distractors: [
+      'The resource.global_name string column',
+      'The project.ancestry_numbers array column',
+      'The location.zone region code column',
+    ],
+    rationale: 'In BigQuery Billing Export tables, `cost` records list usage charges before discounts; net invoice spend equals `SUM(cost) + SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c), 0))` because credits are stored as negative amounts.',
+    wrongReasons: [
+      'The `resource.global_name` field identifies the underlying GCP resource URI rather than containing discount or credit adjustments.',
+      'The `project.ancestry_numbers` array tracks Folder and Organization hierarchy lineage in Resource Manager rather than financial discount or credit offsets.',
+      'The `location.zone` column identifies where the resource ran geographically rather than holding CUD or promotional discount values.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'Which Cloud Billing Budget alert rule warns a team BEFORE actual monthly charges exceed their target ceiling?',
+    answer: 'Forecasted spend threshold alert',
+    distractors: [
+      'Retroactive quarter-close reconciliation alert',
+      'Post-invoice delinquency notice',
+      'Hard allocation quota exhaustion error',
+    ],
+    rationale: 'Cloud Billing Budgets support both **Actual** spend and **Forecasted** spend rules; forecasted alerts warn teams early in the month if current run-rate trends toward breaching the budget.',
+    wrongReasons: [
+      'Quarter-close reconciliation occurs months after budget overspending has already happened rather than providing proactive early warnings.',
+      'Delinquency notices fire after an unpaid invoice is overdue rather than forecasting active monthly usage trends.',
+      'Allocation quota exhaustion errors block new resource launches abruptly at capacity limits rather than projecting monthly financial spend ahead of time.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A developer writes a script applying chargeback Labels to Compute Engine instances via `gcloud compute instances update`. Which label key-value pair is valid under Google Cloud naming rules?',
+    answer: 'cost_center=fin-ops-01',
+    distractors: [
+      'CostCenter=FinOps/01',
+      '123team=prod@us',
+      'TEAM_NAME=Production!Env',
+    ],
+    rationale: 'Google Cloud Label keys must start with a lowercase letter and keys/values may contain only lowercase letters, digits, underscores, and hyphens (`cost_center=fin-ops-01` complies fully).',
+    wrongReasons: [
+      'Uppercase characters and forward slashes are rejected by Google Cloud Label validation rules across all services.',
+      'Label keys cannot begin with a numeric digit, and `@` symbols are illegal inside Google Cloud Label values.',
+      'Uppercase letters and exclamation marks violate Google Cloud rules requiring lowercase letters, digits, hyphens, and underscores in Label keys and values.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.3', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'evaluate',
+    prompt: 'An organization notices $4,000/month in idle dev Compute Engine VMs running overnight and wants Google Cloud built-in optimization insights to highlight idle VMs and orphaned disks automatically. Where do engineers review these automated findings?',
+    answer: 'Active Assist Cost Recommender hub in Cloud Console',
+    distractors: [
+      'Cloud DNS Managed Zone authoritative records',
+      'VPC Firewall Rule Hit Counter telemetry logs',
+      'Cloud KMS Key Version Rotation policy schedule',
+    ],
+    rationale: 'Active Assist (Google Cloud Recommender) automatically detects idle VMs, underutilized machine types, unattached persistent disks, and idle static IPs with estimated monthly dollar savings.',
+    wrongReasons: [
+      'Cloud DNS Managed Zones store authoritative domain name records rather than analyzing Compute Engine utilization or cost waste.',
+      'VPC Firewall logs track allowed and denied network connections rather than recommending VM rightsizing or idle disk cleanup.',
+      'Cloud KMS manages cryptographic key lifecycle, access policies, and scheduled rotation rather than identifying idle or underutilized compute resources.',
+    ],
+  },
+
+  // ==================== DOMAIN 1: TOPIC 1.4 — Cloud SDK gcloud, Cloud Shell, APIs & Quotas (15 items) ====================
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'An engineer switches hourly between `dev-app-101` (`us-central1`) and `prod-app-909` (`us-east4`) from one workstation and wants to stop retyping `--project` and `--region` flags or running `gcloud init` repeatedly. Which CLI feature solves this cleanly?',
+    answer: 'Named gcloud configurations switched via gcloud config configurations activate',
+    distractors: [
+      'Installing two separate copies of the Cloud SDK inside different directories',
+      'Editing ~/.bashrc to delete ~/.config/gcloud before every command',
+      'Running gcloud auth revoke each time the target project changes',
+    ],
+    rationale: 'Named configurations (`gcloud config configurations create prod` + `gcloud config configurations activate prod`) store independent project, account, region, and zone properties for one-command profile switching.',
+    wrongReasons: [
+      'Installing duplicate Cloud SDK binaries wastes disk space and still shares the same default `~/.config/gcloud` profile directory unless explicitly isolated.',
+      'Deleting `~/.config/gcloud` repeatedly wipes stored user credentials, active tokens, and CLI defaults rather than cleanly persisting reusable named project profiles.',
+      'Revoking authentication logs the engineer completely out of Google Cloud instead of switching the active project and region context.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'A cloud engineer opens Cloud Shell to write deployment automation scripts and wants those scripts to remain available next week after the session times out. Where must the files be saved?',
+    answer: 'Inside the 5 GB persistent $HOME directory',
+    distractors: [
+      'Inside /tmp/scripts on the ephemeral VM root disk',
+      'Inside /usr/local/bin alongside preinstalled Linux tools',
+      'Inside /var/log/cloudshell on the temporary container volume',
+    ],
+    rationale: 'Cloud Shell mounts a persistent 5 GB disk at `$HOME`; all files outside `$HOME` (including `/tmp`, `/usr/local/bin`, and `/var`) live on an ephemeral VM that resets after roughly 20 minutes of inactivity.',
+    wrongReasons: [
+      'The `/tmp` directory lives on the ephemeral Cloud Shell root volume and is wiped whenever the inactive session recycles.',
+      'Installing files into `/usr/local/bin` modifies the non-persistent container filesystem, so those binaries disappear after session recycling.',
+      'System log directories under `/var/log` reside outside `$HOME` and are not preserved across Cloud Shell restarts.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A developer authenticated the `gcloud` CLI successfully on a laptop, yet a local Python script using Google Cloud client libraries fails with `DefaultCredentialsError: Could not automatically determine credentials`. Which command resolves local library authentication?',
+    answer: 'gcloud auth application-default login',
+    distractors: [
+      'gcloud config set auth/disable_credentials true',
+      'gcloud components install python-adc',
+      'gcloud services enable iamcredentials.googleapis.com',
+    ],
+    rationale: '`gcloud auth login` authenticates the `gcloud` CLI itself, whereas local SDK libraries and Terraform read Application Default Credentials (ADC) generated by `gcloud auth application-default login`.',
+    wrongReasons: [
+      'Setting `disable_credentials true` turns off authentication for CLI commands rather than supplying credentials to local SDK libraries.',
+      'There is no `python-adc` gcloud component; Application Default Credentials are provisioned via the built-in `auth application-default login` subcommand.',
+      'Enabling the IAM Credentials API on a project does not populate the local workstation ADC token file read by client libraries.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'Before provisioning a GKE cluster inside a newly created Google Cloud Project via Terraform or gcloud, which CLI command activates the Kubernetes Engine API?',
+    answer: 'gcloud services enable container.googleapis.com',
+    distractors: [
+      'gcloud container clusters activate-api',
+      'gcloud projects set-service kubernetes',
+      'gcloud compute api start gke',
+    ],
+    rationale: 'Google Cloud activates service APIs per Project using `gcloud services enable <SERVICE_NAME>`—for GKE, the exact service endpoint is `container.googleapis.com`.',
+    wrongReasons: [
+      'There is no `activate-api` subcommand under `gcloud container clusters`; API enablement is centralized under `gcloud services`.',
+      'Project-level API activation is performed by `gcloud services enable` rather than a `gcloud projects set-service` command.',
+      'Compute Engine CLI groups manage VMs and networks and cannot activate the separate Kubernetes Engine `container.googleapis.com` API.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An automation script needs a clean newline-separated list of ONLY the names of currently running Compute Engine VMs in `us-central1-a` with zero table headers or borders. Which flags should be appended to `gcloud compute instances list`?',
+    answer: '--filter="status=RUNNING AND zone:us-central1-a" --format="value(name)"',
+    distractors: [
+      '--where="status=RUNNING AND zone:us-central1-a" --output="csv-headers(name)"',
+      '--grep="status=RUNNING,us-central1-a" --format="table(name,status)"',
+      '--select="name" --status="RUNNING" --zone-only="us-central1-a"',
+    ],
+    rationale: 'The global `--filter` flag narrows resources server/client-side and `--format="value(name)"` emits raw unformatted values without table headers or borders, making output immediately pipeable in shell scripts.',
+    wrongReasons: [
+      'The gcloud CLI uses `--filter` and `--format` rather than `--where` or `--output`, and headered CSV still includes column titles.',
+      'The `--format="table(...)"` projection prints ASCII column headers, and `--grep` is not a valid gcloud global flag.',
+      'Global gcloud projections do not use `--select` or `--zone-only` flags to filter and format list commands.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'During a multi-zone scale-out event, launching the 25th `n2-standard-8` VM fails with `QUOTA_EXCEEDED: Quota CPUS exceeded. Limit: 192.0 in region us-east1`. How should the engineer categorize and resolve this error?',
+    answer: 'It is a regional Allocation Quota that can be raised via a Quota Increase Request',
+    distractors: [
+      'It is an immutable hard platform Limit requiring a new Google Cloud Organization',
+      'It is an API Rate Quota solved by waiting 60 seconds and retrying the launch',
+      'It is a Cloud Billing Budget cap solved by deleting the project budget rule',
+    ],
+    rationale: 'Regional vCPU ceilings are **Allocation Quotas** (adjustable caps on concurrent resources) that engineers can increase through IAM & Admin -> Quotas or the Cloud Quotas API.',
+    wrongReasons: [
+      'Hard platform Limits cannot be changed, whereas regional CPU caps are adjustable Allocation Quotas raised routinely without creating new Organizations.',
+      'Rate Quotas throttle API requests per minute (HTTP 429) and reset quickly, whereas Allocation Quotas cap concurrent deployed vCPUs until raised or freed.',
+      'Cloud Billing Budgets never block VM launches or return `QUOTA_EXCEEDED` errors from the Compute Engine API.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which gcloud command prints a diagnostic summary of the active user account, current Project ID, default compute region/zone, installed SDK components, and configuration directory paths?',
+    answer: 'gcloud info',
+    distractors: [
+      'gcloud projects describe-all',
+      'gcloud auth list-components',
+      'gcloud compute metadata show',
+    ],
+    rationale: '`gcloud info` outputs complete local Cloud SDK diagnostics including active configuration properties, authenticated account, active project, SDK version, and log file paths.',
+    wrongReasons: [
+      'There is no `describe-all` subcommand under `gcloud projects`, and project metadata alone omits local SDK version and active CLI paths.',
+      'The `gcloud auth list` command displays credentialed accounts only without reporting active project, zone, or installed CLI components.',
+      'Compute Engine metadata commands inspect VM instance metadata inside GCP rather than local workstation Cloud SDK settings.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineer wants to execute a single `gcloud compute instances list` query against `audit-prod-02` without modifying the currently active default project configuration. Which flag achieves this safely?',
+    answer: '--project=audit-prod-02 on that individual command',
+    distractors: [
+      'gcloud config set project audit-prod-02 permanently',
+      '--zone=audit-prod-02 appended after list',
+      '--impersonate-project=audit-prod-02 before compute',
+    ],
+    rationale: 'Passing the global `--project=<PROJECT_ID>` flag overrides the configured project strictly for that single command execution while leaving the active named configuration untouched.',
+    wrongReasons: [
+      'Running `gcloud config set project` mutates the persistent active configuration, risking accidental commands against `audit-prod-02` later.',
+      'The `--zone` flag expects a Compute Engine zone such as `us-central1-a`, not a Google Cloud Project ID.',
+      'There is no `--impersonate-project` global flag in gcloud; impersonation applies strictly to service accounts via `--impersonate-service-account`, not individual projects.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'Which distinction accurately separates Google Cloud **Quotas** from Google Cloud **System Limits**?',
+    answer: 'Quotas can usually be adjusted upward by request; System Limits are fixed architectural boundaries',
+    distractors: [
+      'Quotas apply to Cloud Storage only; System Limits apply to Compute Engine only',
+      'System Limits can be doubled via Cloud Console; Quotas are permanently immutable',
+      'Quotas bill extra surcharges when raised; System Limits reset every midnight UTC',
+    ],
+    rationale: 'Allocation and Rate Quotas are protective defaults that customers can request to increase (or lower via Consumer Quota Overrides), whereas System Limits reflect fixed architectural ceilings that cannot be raised.',
+    wrongReasons: [
+      'Both Quotas and System Limits exist across nearly every Google Cloud service including Compute Engine, VPC, BigQuery, and Cloud Storage.',
+      'This reverses the actual definitions: Quotas are adjustable upon review, whereas System Limits are fixed design boundaries.',
+      'Increasing a Google Cloud quota itself carries no surcharge (you still pay strictly for resources you actually consume), and System Limits do not reset daily.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which modern unified command group inside the Google Cloud CLI replaces legacy `gsutil` for high-throughput parallel Cloud Storage transfers and bucket operations?',
+    answer: 'gcloud storage',
+    distractors: [
+      'gcloud buckets-v2',
+      'gcloud object-sync',
+      'bq storage-cp',
+    ],
+    rationale: '`gcloud storage` (`cp`, `rsync`, `buckets create`, `sign-url`) is the modern, high-performance Cloud Storage CLI natively integrated into `gcloud`, superseding standalone `gsutil`.',
+    wrongReasons: [
+      'Google Cloud CLI does not expose a `buckets-v2` top-level command group for Cloud Storage object operations.',
+      'There is no `gcloud object-sync` command group in the Google Cloud CLI; directory synchronization is performed using `gcloud storage rsync` instead.',
+      'The `bq` CLI targets BigQuery datasets, tables, and jobs rather than serving as the general Cloud Storage transfer utility.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A CI pipeline executes an automated `gcloud` command that normally prompts `[Y/n]` before deleting an ephemeral test instance, causing the headless build job to hang. Which global flag suppresses interactive prompts?',
+    answer: '--quiet (or -q)',
+    distractors: [
+      '--no-interactive-wait',
+      '--force-delete-all',
+      '--silent-skip-errors',
+    ],
+    rationale: 'Passing `--quiet` (`-q`) disables interactive prompts across all `gcloud` commands and accepts default responses automatically, preventing headless CI/CD pipelines from blocking on stdin.',
+    wrongReasons: [
+      'The Google Cloud CLI does not recognize a `--no-interactive-wait` global flag for suppressing interactive confirmation prompts.',
+      'There is no global `--force-delete-all` flag in the Google Cloud CLI; non-interactive prompt suppression across all commands is standardized via `--quiet`.',
+      'The CLI does not provide `--silent-skip-errors`, and blindly suppressing command errors would hide genuine deployment failures.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineer wants to inspect the exact underlying REST API URL, HTTP method, and JSON payload that `gcloud compute networks list` sends to Google Cloud for debugging. Which global flag reveals the raw HTTP exchange?',
+    answer: '--log-http',
+    distractors: [
+      '--trace-vpc-packets',
+      '--dump-cloud-shell',
+      '--format=http-raw',
+    ],
+    rationale: 'Appending `--log-http` to any `gcloud` invocation prints full REST request URLs, headers, and response bodies, helping engineers troubleshoot API errors and IAM permission issues.',
+    wrongReasons: [
+      'There is no `--trace-vpc-packets` gcloud flag; VPC packet simulation uses Network Intelligence Center Connectivity Tests instead.',
+      'Cloud Shell diagnostics do not use a `--dump-cloud-shell` flag to reveal REST API calls made by gcloud.',
+      'The `--format` flag controls structured output rendering (`json`, `yaml`, `table`, `value`) rather than logging wire-level HTTP traffic.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'A security team wants to prevent a developer sandbox Project from ever launching more than 16 vCPUs in `us-central1`—even though the default Google limit is 72 vCPUs. Which Cloud Quotas control enforces this lower cap?',
+    answer: 'A Consumer Quota Override capping the project allocation at 16 vCPUs',
+    distractors: [
+      'A Billing Budget configured with a 16-vCPU email notification rule',
+      'Disabling the Compute Engine API after launching 16 vCPUs manually',
+      'Adding a Project Lien restricting Compute Engine instance creation',
+    ],
+    rationale: 'Consumer Quota Overrides (via Cloud Quotas / Service Usage) allow administrators to reduce a Project quota strictly below Google default limits, enforcing hard resource ceilings in sandboxes.',
+    wrongReasons: [
+      'Billing Budgets monitor dollar spend rather than vCPU counts and never enforce hard resource launch caps on their own.',
+      'Disabling the Compute Engine API cannot succeed while running instances exist and would break all existing VM management.',
+      'Project Liens guard critical projects against accidental `projects.delete` calls rather than capping regional Compute Engine vCPU capacity counts.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which gcloud release track prefix gives access to preview features that are not yet Generally Available (GA) while remaining distinct from early-preview alpha commands?',
+    answer: 'gcloud beta',
+    distractors: [
+      'gcloud canary',
+      'gcloud staging',
+      'gcloud experimental',
+    ],
+    rationale: 'Google Cloud CLI organizes pre-GA commands under `gcloud alpha` (early preview, subject to breaking changes) and `gcloud beta` (pre-GA preview), while GA commands omit a release track prefix.',
+    wrongReasons: [
+      'Canary refers to staged application deployment rollouts rather than a Google Cloud CLI command release track.',
+      'Staging is an environment naming convention rather than a release track prefix in the `gcloud` CLI grammar.',
+      'Google Cloud CLI uses `alpha` and `beta` release tracks rather than an `experimental` top-level command prefix.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.4', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineer testing a web app running on port 8080 inside Cloud Shell wants to inspect the rendered page securely in their local browser without opening VPC firewalls or configuring public IPs. Which built-in Cloud Shell feature provides this?',
+    answer: 'Cloud Shell Web Preview over an authenticated HTTPS proxy',
+    distractors: [
+      'Assigning a static external IP directly to the ephemeral Cloud Shell VM',
+      'Deploying a Global External Application Load Balancer in front of Cloud Shell',
+      'Enabling Private Google Access on the Cloud Shell home disk',
+    ],
+    rationale: 'Cloud Shell Web Preview proxies local ports (such as 8080) over an authenticated Google HTTPS URL visible strictly to the signed-in engineer without exposing public firewall rules.',
+    wrongReasons: [
+      'Cloud Shell runs on a Google-managed ephemeral container environment where users do not attach static Compute Engine external IP addresses.',
+      'External Application Load Balancers route traffic to VPC backends like MIGs or Cloud Run NEGs rather than a developer Cloud Shell session.',
+      'Private Google Access is a VPC subnet flag enabling private VMs to call Google APIs and does not expose local Cloud Shell HTTP ports.',
+    ],
+  },
+
+  // ==================== DOMAIN 1: TOPIC 1.5 — Org Policies, Project Liens & Audit Logging (15 items) ====================
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'How does the Google Cloud Organization Policy Service differ fundamentally from Cloud IAM?',
+    answer: 'IAM controls who can act; Organization Policies restrict how resources may be configured',
+    distractors: [
+      'IAM applies strictly to VMs; Organization Policies apply strictly to Billing Accounts',
+      'Organization Policies grant extra permissions; IAM subtracts parent Folder rules',
+      'Project Owners can freely disable Organization Policies inside their own Projects',
+    ],
+    rationale: 'IAM answers *who* has permission on a resource, whereas Organization Policy constraints define *what* configurations (regions, external IPs, key creation) are permitted across the hierarchy—even restricting Project Owners.',
+    wrongReasons: [
+      'Both Cloud IAM and Organization Policies span across the entire Google Cloud resource hierarchy rather than splitting between VMs and Billing Accounts.',
+      'IAM allow policies grant additive access while Organization Policies enforce configuration guardrails rather than granting new permissions.',
+      'Only an Organization Policy Administrator (`roles/orgpolicy.policyAdmin`) can alter Organization Policies; ordinary Project Owners cannot bypass them.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A European healthcare company must guarantee that no engineer—not even a Project Owner—can create Cloud Storage buckets, BigQuery datasets, or Compute Engine VMs outside EU regions. Which guardrail enforces this automatically?',
+    answer: 'List constraint constraints/gcp.resourceLocations set to in:eu-locations',
+    distractors: [
+      'Removing roles/compute.admin from every developer outside Europe',
+      'Enabling Data Access Audit Logs on the Organization root node',
+      'Attaching a Project Lien blocking europe-west1 project deletion',
+    ],
+    rationale: 'Configuring the `constraints/gcp.resourceLocations` List Organization Policy constraint with allowed value group `in:eu-locations` blocks creation of supported resources outside the EU across all child Folders and Projects.',
+    wrongReasons: [
+      'Standard IAM roles such as `roles/compute.admin` do not restrict which geographic region an authorized administrator selects when provisioning resources.',
+      'Data Access Audit Logs record read and write activity after the fact rather than proactively preventing out-of-region resource deployment.',
+      'Project Liens block accidental deletion of a Project itself rather than restricting where regional resources can be deployed.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A Chief Information Security Officer wants to prohibit engineers across the entire company from generating downloadable JSON service account key files. Which Boolean Organization Policy constraint should be enforced?',
+    answer: 'constraints/iam.disableServiceAccountKeyCreation',
+    distractors: [
+      'constraints/compute.vmExternalIpAccess',
+      'constraints/storage.uniformBucketLevelAccess',
+      'constraints/sql.restrictPublicIp',
+    ],
+    rationale: 'Enforcing `constraints/iam.disableServiceAccountKeyCreation` at the Organization or Folder level blocks creation of new user-managed service account JSON/P12 keys, steering teams toward Workload Identity Federation and impersonation.',
+    wrongReasons: [
+      'The `compute.vmExternalIpAccess` constraint controls which Compute Engine VMs may receive public IP addresses rather than blocking IAM key exports.',
+      'The `storage.uniformBucketLevelAccess` constraint disables legacy per-object Cloud Storage ACLs rather than restricting service account key creation.',
+      'The `sql.restrictPublicIp` constraint prevents Cloud SQL instances from receiving public IP addresses rather than governing IAM service account keys.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A company wants to guarantee that its Shared VPC Host Project—which carries live network routing for 40 production service environments—cannot be deleted accidentally by any administrator. Which mechanism provides this hard lock?',
+    answer: 'Attach a Project Lien restricting resourcemanager.projects.delete',
+    distractors: [
+      'Assign roles/viewer to every administrator on the Host Project',
+      'Enable Standard Snapshots on every VM inside the Host Project',
+      'Set a Cloud Billing Budget alert at 100% on the Host Project',
+    ],
+    rationale: 'A Project Lien (`gcloud alpha resource-manager liens create --restrictions=resourcemanager.projects.delete`) blocks Project deletion completely—even by Project Owners—until a principal holding `resourcemanager.liens.delete` removes the lien.',
+    wrongReasons: [
+      'Adding read-only Viewer bindings does not revoke existing Owner or Folder-inherited deletion rights on the Shared VPC Host Project.',
+      'Disk snapshots protect VM block data but cannot prevent an administrator from deleting the Host Project and breaking shared routing.',
+      'Billing Budgets monitor financial spend thresholds and send notifications, providing zero protection against control-plane Project deletion calls.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which two Cloud Audit Logs streams are enabled by default at zero ingestion cost with a 400-day non-configurable retention inside the `_Required` log bucket?',
+    answer: 'Admin Activity logs and System Event logs',
+    distractors: [
+      'Data Access logs and VPC Flow network logs',
+      'Cloud Firewall diagnostic logs and Load Balancer HTTP logs',
+      'Application stdout logs and Data Access read logs',
+    ],
+    rationale: 'Admin Activity logs (IAM and resource write calls) and System Event logs (Google-initiated maintenance actions) are always enabled, cannot be disabled, incur zero Cloud Logging fees, and retain for 400 days.',
+    wrongReasons: [
+      'Data Access logs (outside BigQuery) and VPC Flow Logs are opt-in streams that incur Cloud Logging ingestion charges and do not enter `_Required`.',
+      'Firewall rule logs and Load Balancer access logs must be explicitly enabled per rule or backend and are billed as standard Cloud Logging entries.',
+      'Application stdout logs and Data Access read streams route to `_Default` (30-day default retention, billable) rather than the free 400-day `_Required` bucket.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'A compliance auditor investigates who downloaded a confidential CSV file from a Cloud Storage bucket yesterday, yet Cloud Audit Logs show bucket creation events and zero object download records. Why are the reads missing?',
+    answer: 'Data Access Audit Logs (DATA_READ) are disabled by default for Cloud Storage',
+    distractors: [
+      'Admin Activity logs purge object read entries after 24 hours by default',
+      'Cloud Storage omits support for logging object read operations in Audit Logs',
+      'Bucket-level Uniform Access turns off Cloud Audit Logs across the bucket',
+    ],
+    rationale: 'Because Data Access logs (`ADMIN_READ`, `DATA_READ`, `DATA_WRITE`) can generate massive volume and billable ingestion charges, Google Cloud disables them by default on Cloud Storage and most services (BigQuery is the notable default-on exception).',
+    wrongReasons: [
+      'Admin Activity logs retain entries for 400 days and never record object reads (`DATA_READ`); they capture configuration and metadata writes only.',
+      'Cloud Storage fully supports `DATA_READ` and `DATA_WRITE` audit logging once explicitly enabled in IAM & Admin -> Audit Logs.',
+      'Uniform Bucket-Level Access standardizes IAM access control on buckets and does not disable or interfere with Cloud Audit Logs.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'remember',
+    prompt: 'Which major Google Cloud analytics service has Data Access Audit Logs enabled by default without requiring manual opt-in?',
+    answer: 'BigQuery',
+    distractors: [
+      'Cloud Storage',
+      'Cloud SQL',
+      'Memorystore for Redis',
+    ],
+    rationale: 'BigQuery is the key exception in Cloud Audit Logs: its Data Access logs are enabled by default and cannot be disabled, ensuring complete query and dataset access traceability.',
+    wrongReasons: [
+      'Cloud Storage Data Access logs (`DATA_READ`/`DATA_WRITE`) are turned off by default and must be explicitly enabled per project or organization.',
+      'Cloud SQL requires opting into Data Access logs (or enabling database audit flags) rather than logging all data reads automatically.',
+      'Memorystore for Redis does not stream in-memory key read operations into Cloud Audit Logs by default.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A security architect wants to block Compute Engine VMs across the entire Production Folder from receiving public external IP addresses, while allowing two explicitly approved NAT/bastion VMs in one Project to retain external IPs. Which Organization Policy configuration achieves this?',
+    answer: 'Deny all via constraints/compute.vmExternalIpAccess except two designated VMs',
+    distractors: [
+      'Delete the default internet gateway route 0.0.0.0/0 from the Production VPC',
+      'Attach a Project Lien blocking Compute Engine VM startup in Production',
+      'Enable Private Google Access on every subnet inside the Production Folder',
+    ],
+    rationale: 'The List constraint `constraints/compute.vmExternalIpAccess` can deny external IPs broadly across a Folder while explicitly allow-listing specific VM resource URIs as narrow exceptions.',
+    wrongReasons: [
+      'Deleting the default `0.0.0.0/0` internet route breaks outbound Cloud NAT and also cuts off public reachability for the two approved external-IP VMs.',
+      'Project Liens prevent accidental Project deletion and cannot control whether individual Compute Engine instances receive external IP addresses.',
+      'Private Google Access allows private VMs to call Google APIs internally without blocking engineers from assigning external IPs to new VMs.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which specialized IAM role is required to create, update, or exempt Organization Policy constraints at the Organization or Folder level?',
+    answer: 'Organization Policy Administrator (roles/orgpolicy.policyAdmin)',
+    distractors: [
+      'Project Owner (roles/owner) inside a child Organization Project',
+      'Security Reviewer (roles/iam.securityReviewer) for policy audits',
+      'Logs Viewer (roles/logging.viewer) scoped to the Organization',
+    ],
+    rationale: 'Only principals holding `roles/orgpolicy.policyAdmin` can author or modify Organization Policy constraints, intentionally separating governance guardrails from day-to-day Project Owners.',
+    wrongReasons: [
+      'Project Owners cannot override or edit Organization Policies inherited from parent Folders or the Organization node.',
+      'Security Reviewer grants read-only inspection of IAM policies and cannot create or modify Organization Policy constraints.',
+      'Logs Viewer allows read-only inspection of Cloud Logging entries without granting any permissions to create or modify Organization Policy constraints.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'When an organization enforces a new Organization Policy constraint such as `constraints/compute.requireShieldedVm` at the Folder level, what happens to existing VMs already running in child Projects?',
+    answer: 'Existing non-compliant VMs remain unaffected; the policy applies to newly created VMs',
+    distractors: [
+      'Google Cloud terminates all non-compliant VMs across child Projects upon activation',
+      'Compute Engine live-migrates and converts existing VMs into Shielded VMs in place',
+      'The policy fails to save until every legacy VM is manually deleted first',
+    ],
+    rationale: 'Organization Policy constraints are NOT retroactive on existing running resources; they block future non-compliant creation or update calls so existing production workloads do not suffer sudden outages.',
+    wrongReasons: [
+      'Google Cloud never abruptly destroys running production VMs when a new Organization Policy constraint is activated.',
+      'Shielded VM enablement requires vTPM and Secure Boot firmware configuration at instance creation and is not applied retroactively via live migration.',
+      'Administrators can enforce constraints immediately to block new non-compliant deployments while remediating existing legacy resources separately.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'Which Cloud Audit Logs stream records requests rejected because of a VPC Service Controls perimeter violation or an IAM authorization failure?',
+    answer: 'Policy Denied audit logs',
+    distractors: [
+      'System Event audit logs',
+      'Admin Activity audit logs',
+      'Compute Serial Output logs',
+    ],
+    rationale: 'Policy Denied audit logs (enabled by default, stored in `_Default` unless excluded) capture security policy rejections including VPC Service Controls blocks and IAM permission denials.',
+    wrongReasons: [
+      'System Event logs capture Google-initiated infrastructure actions such as VM live migrations rather than user security policy rejections.',
+      'Admin Activity logs record administrative resource creates, updates, and deletions rather than VPC Service Controls access denials.',
+      'Compute Serial Output logs capture guest OS console messages rather than Google Cloud API authorization rejections.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'A large enterprise wants to restrict IAM role grants across all Projects so administrators can add principals solely from the corporate Cloud Identity tenant (`example.com`) and never accidentally add external personal Gmail accounts. Which Organization Policy constraint enforces this?',
+    answer: 'Domain Restricted Sharing (constraints/iam.allowedPolicyMemberDomains)',
+    distractors: [
+      'Disable Service Account Creation (constraints/iam.disableServiceAccountCreation)',
+      'Uniform Bucket-Level Access (constraints/storage.uniformBucketLevelAccess)',
+      'Skip Default Network Creation (constraints/compute.skipDefaultNetworkCreation)',
+    ],
+    rationale: 'Configuring `constraints/iam.allowedPolicyMemberDomains` with the corporate Cloud Identity Customer ID rejects any IAM policy binding containing principals outside the approved domain (such as `@gmail.com` or `allUsers`).',
+    wrongReasons: [
+      'Disabling service account creation blocks non-human workloads rather than restricting which external human email domains may join IAM bindings.',
+      'Uniform Bucket-Level Access removes legacy object ACLs on Cloud Storage without restricting which external email domains can be granted IAM roles.',
+      'Skip Default Network Creation prevents the insecure `default` VPC from being created in new Projects rather than governing IAM principal domains.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A security engineer wants every newly created Google Cloud Project to start WITHOUT the insecure pre-built `default` Auto mode VPC and its permissive default firewall rules. Which Organization Policy constraint automates this clean baseline?',
+    answer: 'constraints/compute.skipDefaultNetworkCreation',
+    distractors: [
+      'constraints/compute.disableNestedVirtualization',
+      'constraints/gcp.restrictServiceUsage',
+      'constraints/iam.disableCrossProjectServiceAccountUsage',
+    ],
+    rationale: 'Enforcing `constraints/compute.skipDefaultNetworkCreation` ensures new Projects contain zero default Auto VPCs or legacy permissive ingress rules, steering teams straight into Shared VPC or hardened Custom VPCs.',
+    wrongReasons: [
+      'The `disableNestedVirtualization` constraint controls KVM nesting inside guest VMs rather than preventing default VPC network provisioning.',
+      'The `restrictServiceUsage` constraint limits which Google Cloud APIs can be enabled rather than skipping default VPC creation when Compute Engine is enabled.',
+      'The `disableCrossProjectServiceAccountUsage` constraint restricts attaching service accounts across separate Projects rather than preventing default VPC network creation.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'When an administrator enables Cloud Storage Data Access Audit Logs on a Project, what is the default retention period for those logs inside the `_Default` Cloud Logging bucket?',
+    answer: '30 days (configurable up to 3,650 days)',
+    distractors: [
+      '400 days non-configurable inside _Required',
+      '7 days non-configurable with zero archival options',
+      '90 days free of all Cloud Logging ingestion charges',
+    ],
+    rationale: 'Data Access Audit Logs route into the `_Default` log bucket where default retention is 30 days (adjustable between 1 and 3,650 days, or routed via a Log Sink to Cloud Storage for low-cost multi-year retention).',
+    wrongReasons: [
+      'Only Admin Activity and System Event logs enter the free 400-day non-configurable `_Required` bucket; Data Access logs go to `_Default`.',
+      'Cloud Logging `_Default` retains entries for 30 days by default and supports custom retention and Log Router sinks to Cloud Storage or BigQuery.',
+      'Data Access logs incur standard Cloud Logging ingestion charges rather than being stored free for 90 days.',
+    ],
+  },
+  {
+    unit: 1, topicId: '1.5', practiceId: 'ace-p1-environment-iam-billing', difficulty: 'hard', cognitiveProcess: 'evaluate',
+    prompt: 'A company enabled `constraints/iam.allowedPolicyMemberDomains` at the Organization root, yet a dedicated public marketing website Project must serve unauthenticated static images via `allUsers` on one Cloud Storage bucket. What is the safest way to handle this narrow exception?',
+    answer: 'Override the constraint strictly on that marketing Project while keeping the org rule',
+    distractors: [
+      'Delete the Domain Restricted Sharing constraint across the entire Organization',
+      'Move the marketing Project out of the Organization into a personal Gmail account',
+      'Disable Cloud Audit Logs on the marketing Project so allUsers bindings pass',
+    ],
+    rationale: 'Organization Policies support granular hierarchical overrides; scoping an exception strictly to the isolated public-assets Project preserves domain-restricted IAM protection across every other Folder and Project.',
+    wrongReasons: [
+      'Deleting the Organization-wide constraint removes accidental-public-sharing protection from every sensitive internal production Project in the company.',
+      'Detaching a corporate website into a personal Gmail account destroys central billing, enterprise ownership, and security auditing.',
+      'Cloud Audit Logs passively record API calls and have zero control over enforcing or bypassing Organization Policy constraints.',
+    ],
+  },
+  // ==================== DOMAIN 2: TOPIC 2.1 — Compute Engine Machine Families, Spot VMs, CUDs & Disks (15 items) ====================
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A manufacturing enterprise is migrating a RAM-resident SAP HANA production database requiring 6 TB of RAM on a single Compute Engine virtual machine. Which machine family is engineered specifically for this workload?',
+    answer: 'Memory-optimized M2 or M3 machine family',
+    distractors: [
+      'Cost-optimized E2 general-purpose machine family',
+      'Compute-optimized C2 high-frequency machine family',
+      'Accelerator-optimized G2 GPU machine family',
+    ],
+    rationale: 'Compute Engine Memory-optimized families (`M2` and `M3`, scaling up to 12 TB RAM) provide the highest memory-to-vCPU ratios and are SAP-certified for large in-memory HANA databases.',
+    wrongReasons: [
+      'The E2 general-purpose family tops out at modest RAM capacities (up to 128 GB) and lacks the multi-terabyte memory footprints needed for SAP HANA.',
+      'The C2 family prioritizes ultra-high single-core CPU clock speeds for HPC and gaming rather than multi-terabyte RAM ratios.',
+      'The G2 family pairs NVIDIA L4 GPUs for graphics and inference workloads rather than massive multi-terabyte in-memory database RAM.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A SaaS company spends $4,000 per month on steady-state 24/7 `N2` Compute Engine vCPUs and RAM in `us-central1` and commits to a 3-year Resource-Based Committed Use Discount (55% discount). What is the resulting monthly compute cost?',
+    answer: '$1,800 per month',
+    distractors: [
+      '$2,520 per month',
+      '$2,200 per month',
+      '$1,200 per month',
+    ],
+    rationale: 'Applying a 55% 3-year Committed Use Discount to a $4,000 monthly on-demand bill reduces cost to `$4,000 * (1 - 0.55) = $1,800` per month, saving `$2,200` every month.',
+    wrongReasons: [
+      '$2,520 per month reflects a 1-year 37% discount (`$4,000 * 0.63`) rather than a 3-year 55% commitment discount.',
+      '$2,200 represents the monthly *savings* amount (`55%` of `$4,000`), not the remaining payable monthly compute charge.',
+      '$1,200 corresponds to a 70% discount applicable to memory-optimized M-series 3-year commitments rather than standard N2 55% pricing.',
+    ],
+    mathCheck: () => { if (discountedMonthlyCost(4000, 55) !== 1800) throw new Error('CUD 3yr 55% on $4000 mismatch'); },
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'A data science team runs stateless, checkpointed genomic alignment jobs that tolerate sudden interruptions and wants to cut Compute Engine VM bills by 70%–85%. Which VM provisioning model fits best?',
+    answer: 'Spot VMs with a 30-second shutdown script for checkpointing',
+    distractors: [
+      'Sole-Tenant Nodes reserved exclusively for single-customer hardware',
+      'On-Demand M2 Memory-Optimized VMs with zero commitment',
+      'Shielded N2 VMs configured with 3-year Resource CUDs',
+    ],
+    rationale: 'Spot VMs deliver 60%–91% discounts on excess Google Cloud capacity with no 24-hour maximum runtime limit, issuing a 30-second ACPI shutdown notice before preemption so checkpointed batch jobs resume cleanly.',
+    wrongReasons: [
+      'Sole-Tenant Nodes dedicate entire physical hypervisor hosts for compliance or BYOL licensing at a premium rather than providing 70%–85% batch discounts.',
+      'On-Demand M2 instances are among the highest-priced VM shapes on GCP and defeat the cost-reduction objective for fault-tolerant batch compute.',
+      'A 3-year CUD locks in continuous 24/7 payment (~55% discount), which is less cost-effective for intermittent, fault-tolerant batch pipelines.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'A video rendering workload costs $2,000/month on-demand and moves to Compute Engine Spot VMs averaging a 75% discount. What is the estimated monthly compute spend, and how long can a single Spot VM run if Google Cloud does not reclaim capacity?',
+    answer: '$500 per month with no 24-hour maximum runtime cap',
+    distractors: [
+      '$1,500 per month capped strictly at 24 hours per instance',
+      '$500 per month capped strictly at 24 hours per instance',
+      '$800 per month backed by a 99.95% non-preemption SLA',
+    ],
+    rationale: 'A 75% Spot VM discount drops `$2,000` to `$2,000 * 0.25 = $500/month`; unlike legacy Preemptible VMs (which always terminated at 24 hours), modern Spot VMs have **no 24-hour runtime limit**.',
+    wrongReasons: [
+      '$1,500 reflects a 25% discount rather than 75% off, and the 24-hour cap belonged strictly to legacy Preemptible VMs.',
+      'While $500/month is mathematically correct, Spot VMs removed the legacy 24-hour hard termination ceiling of Preemptible VMs.',
+      '$800 reflects a 60% discount, and Spot VMs explicitly carry no uptime SLA because Compute Engine may preempt them with 30 seconds notice.',
+    ],
+    mathCheck: () => { if (discountedMonthlyCost(2000, 75) !== 500) throw new Error('Spot VM 75% on $2000 mismatch'); },
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'A Spark cluster requires ultra-low latency, high-IOPS temporary shuffle scratch space on each Compute Engine worker node, and intermediate shuffle files can be recomputed safely if a VM stops. Which disk option maximizes speed?',
+    answer: 'Local SSD (physically attached NVMe ephemeral storage)',
+    distractors: [
+      'Standard Persistent Disk (pd-standard HDD)',
+      'Cloud Storage Coldline bucket mounted via FUSE',
+      'Regional Balanced Persistent Disk (pd-balanced)',
+    ],
+    rationale: 'Local SSDs attach directly to the physical server hosting the VM over NVMe, delivering sub-millisecond latency and massive IOPS for transient caches and shuffle scratch space where data loss on VM stop is acceptable.',
+    wrongReasons: [
+      'Standard Persistent Disks (`pd-standard`) are spinning HDD network block volumes designed for low-cost sequential throughput rather than ultra-low-latency NVMe IOPS.',
+      'Mounting Cloud Storage Coldline via FUSE incurs network object latency, retrieval fees, and 90-day minimum storage charges unsuitable for temporary shuffle files.',
+      'Regional Persistent Disks synchronously replicate over the network across two zones for durability, adding write latency unnecessary for disposable scratch data.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'An engineer stops a Compute Engine VM attached to both a `pd-balanced` boot disk and a 375 GB Local SSD to save money over the weekend, then starts the VM Monday morning. What happens to the files stored on each volume?',
+    answer: 'The pd-balanced boot disk preserves all data, whereas Local SSD data is permanently wiped',
+    distractors: [
+      'Both the pd-balanced boot disk and Local SSD preserve all files across stops',
+      'Local SSD contents are snapshotted to Cloud Storage during VM stop',
+      'Both volumes are erased unless a Regional Persistent Disk is attached',
+    ],
+    rationale: 'Persistent Disks (`pd-balanced`, `pd-ssd`, `pd-standard`) are durable network-attached volumes that survive VM stop/start cycles, whereas Local SSDs are strictly ephemeral and lose all data when a VM stops or terminates.',
+    wrongReasons: [
+      'Stopping a Compute Engine instance releases its physical host server and permanently discards ephemeral Local SSD data.',
+      'Compute Engine never automatically snapshots ephemeral Local SSD volumes into Cloud Storage buckets when a virtual machine stops or shuts down.',
+      'Zonal Persistent Disks persist cleanly across VM stop and start cycles without requiring a Regional Persistent Disk.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which Compute Engine general-purpose machine family provides the lowest baseline day-to-day price using dynamic resource scheduling and is therefore excluded from automatic Sustained Use Discounts?',
+    answer: 'E2 machine family',
+    distractors: [
+      'N1 machine family',
+      'N2 machine family',
+      'C2 machine family',
+    ],
+    rationale: 'The `E2` general-purpose family delivers low everyday pricing by scheduling dynamically across Intel and AMD platforms; because its list rates are already discounted, `E2` does not accrue automatic Sustained Use Discounts (though CUDs still apply).',
+    wrongReasons: [
+      'The legacy `N1` machine family accrues automatic Sustained Use Discounts up to 30% when instances run throughout a billing month.',
+      'The `N2` machine family offers predictable Intel CPUs and earns automatic Sustained Use Discounts up to 20% on monthly usage.',
+      'The `C2` compute-optimized family targets high single-core clock speeds and accrues automatic Sustained Use Discounts up to 20%.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A software team has a legacy licensing contract (Windows/Oracle BYOL) requiring dedicated physical servers isolated from all other Google Cloud customers, with visibility into physical core counts. Which Compute Engine feature satisfies this requirement?',
+    answer: 'Sole-Tenant Nodes',
+    distractors: [
+      'Shielded VMs on standard multi-tenant hosts',
+      'Spot VMs inside a Custom mode VPC',
+      'Regional Managed Instance Groups using E2',
+    ],
+    rationale: 'Sole-Tenant Nodes allocate dedicated physical Compute Engine servers exclusively to a single customer project/group, supporting hardware-isolation compliance and physical-core Bring-Your-Own-License (BYOL) tracking.',
+    wrongReasons: [
+      'Shielded VMs verify boot firmware integrity via vTPM and Secure Boot, yet still run on standard shared multi-tenant hypervisor hosts.',
+      'Spot VMs run on shared excess multi-tenant capacity and cannot guarantee physical host isolation or stable BYOL core pinning.',
+      'Standard E2 Regional MIGs run across shared multi-tenant hosts rather than providing isolated dedicated physical hardware.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'During planned Google Cloud host hardware maintenance, how does Compute Engine keep a standard `N2` VM running with zero application reboot or manual intervention by default?',
+    answer: 'Live Migration moves the active VM transparently to a healthy physical server',
+    distractors: [
+      'Compute Engine terminates the VM and restores from yesterday snapshot',
+      'The VM pauses for 15 minutes until physical server maintenance finishes',
+      'Compute Engine converts the VM automatically into a Cloud Run container',
+    ],
+    rationale: 'By default (`--maintenance-policy=MIGRATE`), Compute Engine uses **Live Migration** to move running VMs (memory state, CPU state, and network connections) seamlessly onto another host during infrastructure maintenance.',
+    wrongReasons: [
+      'Terminate-and-restore occurs only when maintenance policy is set to `TERMINATE` (required for GPU VMs or certain specialized shapes), not default `N2` VMs.',
+      'Live Migration keeps the VM active throughout host transition rather than pausing execution for 15 minutes.',
+      'Compute Engine never converts virtual machines into Cloud Run serverless containers during scheduled hypervisor maintenance events or hardware updates.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A database administrator attaches a 2 TB Persistent Disk to an `n2-standard-8` VM and discovers that IOPS and throughput scale dynamically with disk size. Which next-generation Compute Engine block storage lets teams provision capacity, IOPS, and throughput independently?',
+    answer: 'Google Cloud Hyperdisk (Balanced or Extreme)',
+    distractors: [
+      'Standard HDD Persistent Disk (pd-standard)',
+      'Cloud Filestore Basic HDD network file share',
+      'Ephemeral 375 GB NVMe Local SSD partitions',
+    ],
+    rationale: 'Google Cloud **Hyperdisk** decouples storage capacity (GiB) from provisioned IOPS and throughput (MB/s), allowing engineers to adjust performance dynamically without over-provisioning empty disk gigabytes.',
+    wrongReasons: [
+      'Standard HDD Persistent Disk (`pd-standard`) ties performance strictly to provisioned disk capacity and cannot tune IOPS independently.',
+      'Cloud Filestore provides managed NFS shared file storage rather than decoupled-IOPS block storage for a single VM database.',
+      'Local SSDs come in fixed 375 GB NVMe partitions whose capacity and IOPS scale strictly by attaching additional 375 GB drives.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An application requires exactly 6 vCPUs and 40 GB of RAM—a ratio that does not match any standard predefined `n2-standard` or `n2-highmem` shape. How can the engineer avoid paying for unused vCPUs or RAM?',
+    answer: 'Configure a Custom Machine Type (e.g., n2-custom-6-40960)',
+    distractors: [
+      'Launch an n2-standard-16 VM and disable 10 vCPUs inside Linux GRUB',
+      'Attach two separate n2-standard-4 VMs to one shared boot disk',
+      'Switch to App Engine Standard to customize physical hypervisor RAM',
+    ],
+    rationale: 'Compute Engine **Custom Machine Types** (`--machine-type=n2-custom-6-40960` or `--custom-cpu=6 --custom-memory=40GB`) let engineers tailor vCPUs and memory independently so teams pay strictly for needed compute resources.',
+    wrongReasons: [
+      'Disabling vCPUs inside the guest Linux kernel still bills the full 16-vCPU `n2-standard-16` hourly rate in Google Cloud.',
+      'Two separate VMs cannot pool CPU and RAM into one single OS kernel, and standard boot disks cannot be mounted read-write simultaneously.',
+      'App Engine Standard runs fixed predefined instance classes (`F1`–`F4_1G`) rather than allowing arbitrary custom VM vCPU/RAM shapes.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which GCE machine family delivers the highest sustained single-thread clock speed for CPU-bound workloads such as competitive game servers, EDA simulations, and high-performance computing (HPC)?',
+    answer: 'Compute-optimized C2, C2D, or C3 family',
+    distractors: [
+      'Memory-optimized M2 or M3 family',
+      'General-purpose E2 cost-optimized family',
+      'Storage-optimized Z3 bare-metal family',
+    ],
+    rationale: 'Compute-optimized families (`C2`, `C2D`, `C3`) maximize sustained CPU frequency and deterministic compute throughput per core for HPC, gaming, and latency-sensitive ad serving.',
+    wrongReasons: [
+      'M2 and M3 prioritize ultra-high memory-to-vCPU ratios for SAP HANA rather than maximum single-core HPC compute clock speeds.',
+      'E2 optimizes cost across variable underlying CPUs and is not engineered for ultra-high deterministic single-thread HPC clocks.',
+      'Z3 is storage-optimized for high-density local NVMe scale-out databases rather than compute-intensive HPC single-thread clock speeds.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'An organization plans to shift workloads across GCE VMs (`N2`, `C3`), GKE Autopilot, and Cloud Run over the next 12 months and wants multi-service contract savings without locking into one fixed region or VM machine family. Which pricing model fits?',
+    answer: 'Compute Flexible Committed Use Discount (Spend-Based CUD)',
+    distractors: [
+      'Resource-Based CUD pinned to N2 vCPUs in us-central1',
+      'Spot VM provisioning across production databases',
+      'Automatic Sustained Use Discounts on Cloud Run',
+    ],
+    rationale: 'A **Compute Flexible (Spend-Based) CUD** commits to an hourly dollar spend that automatically applies across multiple Compute Engine families, regions, GKE Autopilot, and Cloud Run (trading slightly lower discount % for broad flexibility).',
+    wrongReasons: [
+      'Resource-Based CUDs lock vCPU/RAM commitments to one specific machine family inside one specific region and do not cover Cloud Run.',
+      'Spot VMs risk sudden 30-second preemption and are unsuitable for uncheckpointed production databases or steady multi-service commitments.',
+      'Cloud Run and GKE Autopilot workloads do not accrue automatic Compute Engine Sustained Use Discounts on their monthly bills.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A cloud engineer needs to bootstrap nginx and pull a configuration artifact automatically every time a new Compute Engine VM boots from a standard Debian image. Where should the initialization bootstrap commands be configured?',
+    answer: 'VM instance metadata key startup-script or startup-script-url',
+    distractors: [
+      'The VPC default internet route description metadata field',
+      'A Cloud Billing Budget JSON notification webhook payload',
+      'The Cloud KMS KeyRing automatic key rotation schedule',
+    ],
+    rationale: 'Setting `startup-script` (inline) or `startup-script-url` (pointing to a Cloud Storage object) in instance or project metadata runs the script automatically as root during every VM boot.',
+    wrongReasons: [
+      'VPC route descriptions are passive text annotations and have zero execution mechanism inside Compute Engine guest operating systems.',
+      'Cloud Billing Budget webhooks fire on spend thresholds rather than executing guest OS configuration commands during VM startup.',
+      'Cloud KMS KeyRing parameters govern cryptographic encryption key rotation schedules rather than bootstrapping VM software packages.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.1', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An operations team wants to prevent rootkits and unauthorized kernel bootloaders from tampering with production Linux VMs on Compute Engine. Which security feature verifies firmware authenticity using UEFI Secure Boot and a virtual TPM?',
+    answer: 'Shielded VMs (Secure Boot, vTPM, and Integrity Monitoring)',
+    distractors: [
+      'Confidential VMs memory encryption only without Secure Boot',
+      'Cloud Armor edge WAF security policies',
+      'VPC Flow Logs packet sampling',
+    ],
+    rationale: 'Compute Engine **Shielded VMs** combine UEFI Secure Boot, a virtual Trusted Platform Module (vTPM), and Measured Boot Integrity Monitoring to detect and prevent rootkits or boot-level tampering.',
+    wrongReasons: [
+      'Confidential VMs encrypt data in RAM in-use using AMD SEV/Intel TDX, whereas verifying bootloader and kernel signatures against rootkits is the role of Shielded VM Secure Boot and vTPM.',
+      'Cloud Armor filters external HTTP(S) web traffic at Load Balancer edges rather than checking VM bootloader integrity.',
+      'VPC Flow Logs record sampled network packet headers and cannot inspect UEFI firmware or Linux kernel signatures.',
+    ],
+  },
+
+  // ==================== DOMAIN 2: TOPIC 2.2 — GKE Autopilot vs Standard, Node Pools & Workload Identity (15 items) ====================
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A VPC-native GKE cluster uses a `/21` secondary subnet range for Pods with default `maxPodsPerNode = 110`. What per-node Pod CIDR mask does GKE reserve, and what is the maximum number of nodes that `/21` range can support?',
+    answer: '/24 per node, supporting at most 8 nodes',
+    distractors: [
+      '/25 per node, supporting at most 16 nodes',
+      '/26 per node, supporting at most 32 nodes',
+      '/24 per node, supporting at most 16 nodes',
+    ],
+    rationale: 'GKE reserves a power-of-two IP block of at least `2 * maxPodsPerNode` per node: `2 * 110 = 220` rounds up to `256` IPs (`/24`), and a `/21` holds `2^(24 - 21) = 8` distinct `/24` blocks (8 nodes max).',
+    wrongReasons: [
+      'A `/25` block provides only 128 IPs, which is less than `2 * 110 = 220` and supports at most 64 pods per node.',
+      'A `/26` block provides 64 IPs (supporting up to 32 pods per node), not the default 110 pods per node.',
+      'A `/21` range splits into `2^(24 - 21) = 8` blocks of `/24`, not 16 blocks (16 nodes at `/24` requires a `/20` Pod range).',
+    ],
+    mathCheck: () => {
+      if (gkeNodePodBlockMask(110) !== 24 || gkeMaxNodesFromPodRange(21, 110) !== 8) throw new Error('GKE /21 at 110 pods mismatch');
+    },
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'hard', cognitiveProcess: 'apply',
+    prompt: 'An enterprise network team can allocate only a `/21` secondary CIDR for Pods in a new GKE Standard cluster, yet the cluster must scale up to 32 nodes. What maximum `maxPodsPerNode` setting allows all 32 nodes to fit inside `/21`?',
+    answer: '32 pods per node (/26 per node)',
+    distractors: [
+      '64 pods per node (/25 per node)',
+      '110 pods per node (/24 per node)',
+      '16 pods per node (/27 per node, wasting half the range)',
+    ],
+    rationale: 'To fit `32 = 2^5` nodes inside a `/21`, each node can occupy at most `/(21 + 5) = /26` (`64` IPs); dividing `64` by GKE 2x Pod-IP factor yields a maximum of **`32` pods per node**.',
+    wrongReasons: [
+      'At 64 pods per node, GKE allocates a `/25` (`128` IPs) per node, capping a `/21` Pod range at only `2^(25 - 21) = 16` nodes.',
+      'At 110 pods per node, GKE allocates a `/24` CIDR per node, capping a `/21` Pod range at just 8 nodes.',
+      'Although 16 pods per node (`/27`) fits 64 nodes, the question asks for the *maximum* `maxPodsPerNode` fitting 32 nodes, which is 32.',
+    ],
+    mathCheck: () => {
+      if (gkeNodePodBlockMask(32) !== 26 || gkeMaxNodesFromPodRange(21, 32) !== 32) throw new Error('GKE /21 at 32 pods mismatch');
+    },
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'A small product team wants to deploy Kubernetes microservices on Google Cloud with zero node-pool sizing, automatic CIS security hardening, and billing strictly for Pod CPU and memory requests rather than idle VM capacity. Which GKE mode should they choose?',
+    answer: 'GKE Autopilot',
+    distractors: [
+      'GKE Standard with manual zonal node pools',
+      'Self-managed kubeadm deployed on Compute Engine VMs',
+      'App Engine Flexible custom VM fleet',
+    ],
+    rationale: 'GKE Autopilot fully manages node provisioning, scaling, upgrades, and hardened security posture while billing strictly for running Pod resource requests (`vCPU`, `RAM`, ephemeral storage).',
+    wrongReasons: [
+      'GKE Standard bills for the entire underlying Compute Engine node VMs (including idle unused capacity) and shifts node-pool sizing onto the team.',
+      'Self-managed kubeadm on VMs creates heavy operational burden for control-plane HA, etcd backups, and OS patching.',
+      'App Engine Flexible is a PaaS container host rather than a Kubernetes cluster and bills per underlying VM instance.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A GKE microservice Pod needs read access to a Cloud Storage bucket without mounting exported JSON service account key files or granting broad permissions to the underlying GKE node VM. Which native GKE mechanism implements least-privilege Pod authentication?',
+    answer: 'Workload Identity Federation for GKE binding KSA to GSA',
+    distractors: [
+      'Attaching roles/storage.admin to the default Compute Engine node account',
+      'Mounting a base64 JSON key inside a Kubernetes ConfigMap',
+      'Opening a VPC Firewall Rule from the Pod CIDR to storage.googleapis.com',
+    ],
+    rationale: 'Workload Identity Federation for GKE links a Kubernetes ServiceAccount (`KSA`) to a dedicated Google IAM ServiceAccount (`GSA`) via `roles/iam.workloadIdentityUser`, minting short-lived tokens strictly for Pods using that KSA.',
+    wrongReasons: [
+      'Granting storage rights to the node VM account exposes the bucket to every unrelated Pod scheduled onto that node, violating Pod-level least privilege.',
+      'ConfigMaps store unencrypted configuration text inside etcd, and mounting exported static JSON service account keys creates severe credential-leak risks.',
+      'VPC Firewall Rules govern Layer 3/4 packet flow and cannot supply IAM OAuth authentication tokens to Cloud Storage APIs.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A platform team runs a GKE Standard cluster hosting latency-sensitive web APIs alongside fault-tolerant batch ML jobs that need NVIDIA L4 GPUs and 70% compute cost savings. How should they organize cluster compute?',
+    answer: 'Create a dedicated tainted Spot GPU Node Pool separate from the on-demand API Node Pool',
+    distractors: [
+      'Attach GPUs and Spot preemption to every node in the default API pool',
+      'Deploy two completely separate Google Cloud Organizations for APIs and ML',
+      'Run the GPU batch jobs inside App Engine Standard F4 sandboxes',
+    ],
+    rationale: 'GKE Standard **Node Pools** isolate heterogeneous hardware and pricing models inside one cluster: keeping web APIs on on-demand nodes while placing GPU batch jobs on a tainted `--spot` GPU node pool with matching Pod tolerations.',
+    wrongReasons: [
+      'Adding GPUs and Spot preemption to the core API node pool wastes GPU money on web Pods and risks 30-second API outages on preemption.',
+      'Splitting workloads across separate Organizations adds massive governance overhead when separate Node Pools inside one cluster solve isolation cleanly.',
+      'App Engine Standard sandboxes do not support attached NVIDIA GPUs or arbitrary custom CUDA container binaries.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'A production GKE cluster experiences brief `kubectl` API server downtime whenever Kubernetes control-plane upgrades occur. What cluster topology prevents control-plane API interruptions during upgrades and single-zone outages?',
+    answer: 'A Regional GKE cluster replicating control plane and nodes across three zones',
+    distractors: [
+      'A Single-Zone GKE cluster with Horizontal Pod Autoscaler enabled',
+      'A Multi-Zonal GKE cluster with a single-zone control plane',
+      'Disabling automatic GKE release channel upgrades permanently',
+    ],
+    rationale: 'A **Regional GKE cluster** deploys a highly available multi-zone control plane across three zones in the region, keeping the Kubernetes API server online continuously through upgrades and zonal failures.',
+    wrongReasons: [
+      'Single-Zone clusters run only one control plane replica, causing API downtime during control-plane upgrades or zone faults regardless of HPA.',
+      'Multi-Zonal clusters spread worker nodes across zones while still running only ONE control plane in a single zone, leaving the API server as a single point of failure.',
+      'Freezing upgrades exposes the cluster to unpatched CVEs and end-of-life support expirations without solving zonal control-plane outages.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'During a traffic surge, a GKE Standard Deployment Horizontal Pod Autoscaler (HPA) adds 12 new Pods, yet those Pods remain stuck in `Pending` state reporting `Insufficient cpu`. Which complementary GKE autoscaler provisions additional worker VMs automatically?',
+    answer: 'Cluster Autoscaler (or Node Auto-Provisioning)',
+    distractors: [
+      'Vertical Pod Autoscaler (VPA) set to Off mode',
+      'Cloud Armor Adaptive Protection edge policy',
+      'GKE Ingress BackendConfig HTTP health check',
+    ],
+    rationale: 'HPA scales Pod replica count only; **Cluster Autoscaler** watches for unschedulable `Pending` Pods and automatically scales up the underlying Compute Engine node pool (up to `--max-nodes`), while NAP can even create right-sized node pools.',
+    wrongReasons: [
+      'Vertical Pod Autoscaler adjusts per-Pod CPU/memory requests (and `Off` mode emits recommendations only) rather than adding new Compute Engine worker nodes.',
+      'Cloud Armor blocks malicious edge HTTP requests and has no authority to scale GKE worker node pools.',
+      'Ingress BackendConfig tunes Cloud Load Balancer timeouts and CDN settings rather than provisioning Kubernetes cluster nodes.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'Which `gcloud` command populates the local `~/.kube/config` context so `kubectl` can authenticate immediately to a GKE cluster named `prod-gke` in `us-central1`?',
+    answer: 'gcloud container clusters get-credentials prod-gke --region=us-central1',
+    distractors: [
+      'gcloud compute ssh prod-gke --zone=us-central1-a --tunnel-through-iap',
+      'gcloud auth kubernetes-login prod-gke --region=us-central1',
+      'gcloud iam service-accounts keys create kubeconfig.json --iam-account=gke',
+    ],
+    rationale: 'Running `gcloud container clusters get-credentials <CLUSTER> --region=<REGION>` (or `--zone` for zonal clusters) writes cluster endpoint, CA cert, and GKE auth plugin config directly into `~/.kube/config`.',
+    wrongReasons: [
+      'GKE clusters are managed via the Kubernetes API using `kubectl`, not by SSHing directly into worker VMs.',
+      'There is no `gcloud auth kubernetes-login` subcommand; GKE credential setup lives under `gcloud container clusters get-credentials`.',
+      'Creating static IAM service account JSON keys does not populate `~/.kube/config` and violates keyless GKE best practices.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'A security architect deploys a GKE cluster whose worker nodes hold zero external IP addresses. How do nodes pull container images from Artifact Registry and how can administrators safely reach the control plane?',
+    answer: 'Use Private Google Access for Google APIs and Master Authorized Networks for control-plane access',
+    distractors: [
+      'Assign public external IPs to all worker nodes and disable Workload Identity federation',
+      'Open TCP/443 on the Kubernetes control plane to 0.0.0.0/0 with no CIDR restrictions',
+      'Route all Kubernetes API server calls and image pulls through a Cloud Storage Signed URL',
+    ],
+    rationale: 'Private GKE nodes reach Artifact Registry via **Private Google Access** (and external Docker Hub via Cloud NAT), while **Master Authorized Networks** restricts who can connect to the control-plane endpoint.',
+    wrongReasons: [
+      'Assigning external IPs to every node defeats the entire purpose of running a Private GKE cluster.',
+      'Exposing the Kubernetes API server to `0.0.0.0/0` without authorized network restrictions needlessly expands the cluster attack surface.',
+      'Cloud Storage Signed URLs serve temporary object downloads and have no connection to Kubernetes API server authentication.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineering team wants GKE cluster nodes to remain patched with predictable stability—receiving newly validated Kubernetes minor versions after they have been battle-tested in Rapid, without waiting for legacy extended support. Which GKE Release Channel fits standard production?',
+    answer: 'Regular release channel',
+    distractors: [
+      'Rapid release channel',
+      'No release channel (manual static version pinning)',
+      'Alpha cluster non-upgradable mode',
+    ],
+    rationale: 'GKE offers Rapid (earliest features), **Regular** (default recommended balance of feature velocity and production stability), and Stable (maximum soak time); Alpha clusters expire after 30 days and cannot be upgraded.',
+    wrongReasons: [
+      'The Rapid channel delivers brand-new Kubernetes minor versions first for early testing rather than waiting for initial soak validation.',
+      'Pinning static cluster versions outside GKE release channels sacrifices automatic security patching and forces teams into manual upgrade tracking.',
+      'GKE Alpha clusters are strictly for short-lived 30-day experiments and are deleted automatically after 30 days.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A GKE web workload requires an External Application Load Balancer that routes directly to Pod IP addresses (`direct Pod-level load balancing`) rather than making an extra kube-proxy network hop through worker node IPs. Which GKE feature enables direct Pod targeting?',
+    answer: 'VPC-native cluster using Network Endpoint Groups (NEGs)',
+    distractors: [
+      'Routes-based legacy cluster using NodePort iptables forwarding',
+      'External Passthrough Network LB targeting cluster master IP',
+      'HostPort bindings on every worker VM external IP',
+    ],
+    rationale: 'Container-native load balancing on VPC-native GKE clusters uses **Zonal Network Endpoint Groups (NEGs)** so Cloud Load Balancing sends traffic straight to each Pod alias IP, cutting network hops and improving health-check accuracy.',
+    wrongReasons: [
+      'Routes-based clusters with NodePort force an extra kube-proxy SNAT hop across worker nodes and do not support container-native NEGs.',
+      'The GKE control plane master IP serves Kubernetes API calls and never fronts application HTTP backend traffic.',
+      'Binding HostPorts on external node IPs exposes individual VMs directly and breaks scalable container-native load balancing.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'A GKE Standard team enables **Node Auto-Provisioning (NAP)** alongside Cluster Autoscaler. A newly deployed StatefulSet requests an `n2-highmem-16` node with an NVIDIA T4 GPU, yet no existing node pool matches that shape. What does NAP do?',
+    answer: 'Dynamically provisions a right-sized node pool matching the machine tier and GPU limits',
+    distractors: [
+      'Modifies the existing default e2-medium node pool in-place to attach GPUs',
+      'Evicts all existing API Pods to free memory on e2-medium nodes',
+      'Rejects the Pod permanently until an admin runs gcloud container node-pools create',
+    ],
+    rationale: 'Node Auto-Provisioning extends Cluster Autoscaler by automatically creating (and deleting when empty) new right-sized node pools matching pending Pod CPU, RAM, taint, or GPU requirements within admin-defined resource limits.',
+    wrongReasons: [
+      'Existing GKE node pool machine types and attached GPUs are immutable; NAP creates a brand-new pool rather than mutating an existing pool.',
+      'Evicting API Pods onto `e2-medium` nodes still cannot satisfy a GPU requirement on nodes lacking physical GPUs.',
+      'Requiring administrators to run manual `node-pools create` commands describes plain Cluster Autoscaler operating without Node Auto-Provisioning enabled.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineer needs to expose an internal GKE HTTP service exclusively to other private VPC clients inside `us-east1` using a standard Kubernetes LoadBalancer `Service` manifest with zero public IP address. Which annotation configures internal-only provisioning?',
+    answer: 'networking.gke.io/load-balancer-type: "Internal"',
+    distractors: [
+      'cloud.google.com/external-ip: "disabled-public"',
+      'iam.gke.io/gcp-service-account: "internal-lb"',
+      'kubernetes.io/ingress.class: "gce-external"',
+    ],
+    rationale: 'Adding `networking.gke.io/load-balancer-type: "Internal"` on a `type: LoadBalancer` Service instructs GKE to provision a regional **Internal Passthrough Network Load Balancer** with a private RFC 1918 IP.',
+    wrongReasons: [
+      'There is no `cloud.google.com/external-ip: "disabled-public"` manifest annotation recognized by the Google Kubernetes Engine Service controller API.',
+      'The `iam.gke.io/gcp-service-account` annotation binds Kubernetes ServiceAccounts for Workload Identity rather than configuring internal Load Balancer visibility.',
+      'The `gce-external` Ingress class provisions a public external HTTP(S) Load Balancer rather than a private internal Service.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which Kubernetes API object on GKE provisions a persistent Google Compute Engine Persistent Disk dynamically for a stateful Pod using the `pd.csi.storage.gke.io` CSI driver?',
+    answer: 'PersistentVolumeClaim (PVC) referencing a StorageClass',
+    distractors: [
+      'ConfigMap mounted as read-only environment variables',
+      'EmptyDir volume backed by ephemeral node memory',
+      'HorizontalPodAutoscaler target utilization spec',
+    ],
+    rationale: 'A **PersistentVolumeClaim (PVC)** paired with a GKE `StorageClass` (`standard-rwo`, `premium-rwo`, or `balanced-rwo`) dynamically provisions and attaches a durable Compute Engine Persistent Disk via the GCE PD CSI driver.',
+    wrongReasons: [
+      'ConfigMaps store small non-sensitive configuration key-value pairs in etcd rather than provisioning durable block Persistent Disks.',
+      'EmptyDir volumes are ephemeral scratch directories tied to Pod lifetime and are wiped when the Pod leaves the node.',
+      'HorizontalPodAutoscaler dynamically adjusts Pod replica counts based on CPU or custom metrics rather than provisioning persistent block storage volumes.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.2', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'evaluate',
+    prompt: 'A security team wants to enforce network segmentation inside a GKE cluster so frontend Pods in the `web` namespace can talk ONLY to `payments` Pods on TCP/8443 and are blocked from reaching the `admin` namespace. Which GKE networking capability enforces Pod-to-Pod firewalling?',
+    answer: 'Kubernetes NetworkPolicy enforced by GKE Dataplane V2 (Cilium/eBPF)',
+    distractors: [
+      'Cloud Armor edge policies on the External Application Load Balancer',
+      'IAM Conditions attached to the GKE cluster Project',
+      'VPC implied egress rule 65535',
+    ],
+    rationale: 'GKE **Dataplane V2** (powered by eBPF/Cilium, built into Autopilot and recommended on Standard) natively enforces Kubernetes **NetworkPolicy** rules controlling Layer 3/4 Pod-to-Pod communication across namespaces.',
+    wrongReasons: [
+      'Cloud Armor filters inbound public HTTP requests at Google edges and cannot inspect internal east-west Pod traffic inside GKE.',
+      'Cloud IAM governs Google Cloud API authentication and authorization rather than TCP port filtering between Kubernetes Pods.',
+      'VPC implied egress `65535` permits all outbound VM traffic broadly and provides zero Pod-level namespace isolation.',
+    ],
+  },
+
+  // ==================== DOMAIN 2: TOPIC 2.3 — Serverless Compute & Pub/Sub Triggers (15 items) ====================
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A backend team built a stateless Go microservice packaged as a Docker container with custom C libraries. Traffic drops to zero overnight and spikes to 400 concurrent requests during business hours. Which serverless platform minimizes cost and operational work?',
+    answer: 'Cloud Run',
+    distractors: [
+      'App Engine Flexible with minimum 1 always-on VM',
+      'App Engine Standard Python sandbox',
+      'Compute Engine Zonal MIG with 4 static VMs',
+    ],
+    rationale: 'Cloud Run deploys any custom stateless container image directly from Artifact Registry, handles high per-instance request concurrency, and scales seamlessly down to zero instances overnight so idle spend is $0.',
+    wrongReasons: [
+      'App Engine Flexible always keeps at least one Compute Engine VM running and cannot scale to zero overnight.',
+      'App Engine Standard restricts workloads to supported runtime sandboxes and cannot run arbitrary custom Docker images with C libraries.',
+      'A static 4-VM Compute Engine MIG incurs continuous 24/7 VM billing and requires OS patching and template maintenance.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'A customer-facing Cloud Run API experiences occasional 900-millisecond latency spikes on the very first request after an idle period. Which configuration setting eliminates these cold-start delays without abandoning Cloud Run?',
+    answer: 'Configure --min-instances=1 (or higher) on the Cloud Run service',
+    distractors: [
+      'Set --max-instances=1 to force serial request handling',
+      'Disable request concurrency by setting --concurrency=1',
+      'Move the container onto Cloud Storage Archive tier',
+    ],
+    rationale: 'Setting `--min-instances=1` keeps at least one warm container instance resident in memory at all times, eliminating cold-start initialization latency on the first incoming request after idle periods.',
+    wrongReasons: [
+      'Capping `--max-instances=1` limits peak horizontal scaling and still allows Cloud Run to scale down to zero when idle.',
+      'Lowering `--concurrency=1` spawns more new container instances under load, actually *increasing* the frequency of cold starts.',
+      'Cloud Storage Archive is a cold object storage tier designed for long-term archival and cannot execute containerized HTTP microservices.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'An operations team wants a lightweight serverless Python handler to resize every JPEG uploaded into `gs://raw-uploads` and write the thumbnail into `gs://thumbnails` automatically with zero container management. Which GCP service is ideal?',
+    answer: 'Cloud Run Functions (Cloud Functions 2nd Gen) triggered by Eventarc/Cloud Storage',
+    distractors: [
+      'Compute Engine Sole-Tenant Node running cron polling every minute',
+      'Cloud Spanner multi-region database trigger',
+      'Cloud DNS Forwarding Zone webhook',
+    ],
+    rationale: 'Cloud Run Functions (Cloud Functions 2nd Gen) responds directly to Cloud Storage object-finalized events via Eventarc, scaling automatically on upload bursts and scaling to zero when idle without managing servers.',
+    wrongReasons: [
+      'Polling a bucket from a dedicated Sole-Tenant Node wastes massive hardware cost and adds polling delay.',
+      'Cloud Spanner is a global relational database and does not execute serverless image-resizing triggers on Cloud Storage uploads.',
+      'Cloud DNS manages authoritative domain name resolution and forwarding zones rather than providing an event-driven serverless image-processing runtime.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'Which key architectural difference separates **App Engine Standard** from **App Engine Flexible** when estimating idle cost and runtime flexibility?',
+    answer: 'Standard scales to zero in language sandboxes; Flexible runs custom Docker VMs with at least 1 instance',
+    distractors: [
+      'Flexible scales to zero in milliseconds; Standard requires at least 2 always-on VMs',
+      'Standard supports SSH debugging and arbitrary OS binaries; Flexible bans custom Dockerfiles',
+      'Both environments are identical except Flexible deploys strictly to Cloud Storage',
+    ],
+    rationale: 'App Engine Standard runs supported language runtimes in lightweight sandboxes that boot in seconds and scale to zero, whereas App Engine Flexible runs custom Docker containers on managed Compute Engine VMs requiring >= 1 active instance.',
+    wrongReasons: [
+      'This reverses the two environments: Standard scales down to zero instances, whereas Flexible always keeps at least one VM running.',
+      'App Engine Flexible supports SSH debugging and custom Dockerfiles, whereas Standard runs restricted managed sandboxes with no SSH.',
+      'Both Standard and Flexible serve web applications over HTTP(S), and neither executes application code inside Cloud Storage.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A release engineer deploys revision `v2` of a Cloud Run service and wants to route 10% of live production requests to `v2` as a canary test while keeping 90% on `v1`, then roll back instantly if error rates rise. Which command configures this safely?',
+    answer: 'Deploy v2 with --no-traffic, then run update-traffic --to-revisions=v2=10,v1=90',
+    distractors: [
+      'Delete revision v1 immediately and cap v2 --max-instances to 10% of baseline',
+      'Create a second GCP Project for v2 and swap DNS A records manually across hosts',
+      'Configure a Cloud Armor security policy to drop 90% of incoming requests to v2',
+    ],
+    rationale: 'Deploying with `--no-traffic` stages an immutable Cloud Run revision without disturbing live users, and `update-traffic --to-revisions=v2=10,v1=90` enables instant, zero-downtime percentage canary splitting and rollback.',
+    wrongReasons: [
+      'Deleting `v1` removes the safe rollback target, and `--max-instances` caps capacity rather than splitting traffic percentage cleanly.',
+      'Swapping DNS records across separate Projects suffers from client DNS TTL caching and cannot achieve accurate 90/10 canary splits.',
+      'Dropping 90% of requests via Cloud Armor causes HTTP 403/502 failures for real users rather than routing them to `v1`.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A finance batch script packaged as a Docker container runs nightly at 02:00 UTC for 25 minutes to reconcile ledger files and then exits—it does not listen on any HTTP port. Which serverless Cloud Run capability fits best?',
+    answer: 'Cloud Run Jobs triggered on a schedule by Cloud Scheduler',
+    distractors: [
+      'Cloud Run Service configured with --min-instances=2',
+      'App Engine Standard frontend instance with 60-second request limit',
+      'Cloud Armor scheduled WAF execution rule',
+    ],
+    rationale: '**Cloud Run Jobs** are purpose-built for non-HTTP, run-to-completion containerized batch tasks (running up to 24 hours per task with parallel task arrays), triggered cleanly on a cron cadence by Cloud Scheduler.',
+    wrongReasons: [
+      'A Cloud Run Service expects a container listening on an HTTP/gRPC port to serve incoming requests rather than exiting after a batch job.',
+      'App Engine Standard HTTP requests time out far earlier than 25 minutes and do not execute arbitrary batch Docker images.',
+      'Cloud Armor filters inbound edge HTTP Load Balancer traffic rather than executing scheduled batch reconciliation containers.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'An e-commerce checkout service needs to decouple order confirmation from downstream inventory, email, and analytics microservices so spikes in order volume never overwhelm slow subscribers. Which global messaging service should sit between producer and consumers?',
+    answer: 'Cloud Pub/Sub',
+    distractors: [
+      'Cloud DNS',
+      'Cloud Interconnect',
+      'Memorystore for Memcached',
+    ],
+    rationale: 'Cloud Pub/Sub provides global, serverless, at-least-once asynchronous messaging where one Topic fans out events reliably to independent Push (Cloud Run/Functions) or Pull (GKE/Dataflow) Subscriptions.',
+    wrongReasons: [
+      'Cloud DNS resolves hostnames to IP addresses rather than buffering and fanning out asynchronous application event messages.',
+      'Cloud Interconnect provides physical Layer 2/3 hybrid network fiber rather than an application pub-sub message broker.',
+      'Memorystore for Memcached is a volatile ephemeral cache with no durable message acknowledgment or topic fan-out.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'A Cloud Pub/Sub subscriber processing order events occasionally receives the same order message twice during a transient network retry. Why does this happen, and how should the consumer be engineered?',
+    answer: 'Pub/Sub guarantees at-least-once delivery by default, so consumers must be idempotent',
+    distractors: [
+      'Pub/Sub drops messages silently unless Memorystore locks the topic',
+      'Pub/Sub delivers messages randomly out of topic unless VPC Peering is enabled',
+      'The producer accidentally enabled Cloud CDN caching on the Pub/Sub topic',
+    ],
+    rationale: 'Standard Cloud Pub/Sub delivers **at-least-once** (so rare duplicates can occur if an acknowledgment times out); engineers design **idempotent** consumers (deduplicating via order ID) or enable Exactly-Once Delivery on Pull subscriptions where supported.',
+    wrongReasons: [
+      'Memorystore is an external cache unrelated to Pub/Sub delivery guarantees, and Pub/Sub retains unacknowledged messages rather than silently dropping them.',
+      'VPC Peering connects private networks and does not control Pub/Sub message delivery semantics or duplicate suppression.',
+      'Cloud CDN caches external HTTP responses on Load Balancers and never attaches to internal Pub/Sub topics.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A Cloud Run microservice must connect privately to a Cloud SQL PostgreSQL instance (private IP only) and an internal Memorystore Redis instance inside a VPC without traversing the public internet. Which networking feature connects Cloud Run to the VPC?',
+    answer: 'Direct VPC Egress (or Serverless VPC Access connector)',
+    distractors: [
+      'Assigning a public external IP address to the Memorystore instance',
+      'Enabling Cloud CDN on the Cloud Run Serverless NEG',
+      'Attaching a Compute Engine Local SSD to the Cloud Run revision',
+    ],
+    rationale: '**Direct VPC Egress** (modern preferred method) or a **Serverless VPC Access connector** routes outbound traffic from Cloud Run or Cloud Functions directly into private RFC 1918 VPC subnets to reach Cloud SQL and Memorystore.',
+    wrongReasons: [
+      'Memorystore for Redis is private-VPC-only and does not support exposing a public external internet IP address.',
+      'Cloud CDN caches inbound edge HTTP responses and cannot bridge outbound serverless requests into private RFC 1918 VPC subnets.',
+      'Cloud Run is a stateless serverless platform and does not support attaching Compute Engine Local SSD block volumes.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'What major capabilities did **Cloud Functions 2nd Gen** gain from its modern Cloud Run architecture compared with legacy 1st Gen Cloud Functions?',
+    answer: 'Request concurrency, revision traffic splits, 60-min HTTP timeout, and Eventarc events',
+    distractors: [
+      'Direct SSH root login onto underlying Compute Engine hosts and attached Local SSDs',
+      'Elimination of Cloud IAM authentication requirements across all public HTTP triggers',
+      'Built-in ACID relational SQL database storage inside every function container image',
+    ],
+    rationale: 'Because Cloud Functions 2nd Gen runs on Cloud Run and Eventarc, functions gain multi-request concurrency per instance, revision traffic splitting, 60-minute HTTP timeouts, larger memory/vCPU tiers, and 90+ Cloud Audit Log event triggers.',
+    wrongReasons: [
+      'Cloud Functions 2nd Gen remains fully serverless without SSH host access or attached Local SSD volumes.',
+      'Cloud Functions 2nd Gen retains full Cloud IAM invocation security (`roles/run.invoker`) rather than removing caller authentication.',
+      'Serverless functions remain stateless compute units and still connect externally to Cloud SQL, Firestore, or Spanner for durable data.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'hard', cognitiveProcess: 'apply',
+    prompt: 'A Cloud Pub/Sub subscription repeatedly fails to process one malformed poison-pill JSON event, causing endless retries that consume consumer CPU. Which native Pub/Sub feature isolates unprocessable messages cleanly after 5 failed retries?',
+    answer: 'Attach a Dead-Letter Topic with max-delivery-attempts set to 5',
+    distractors: [
+      'Set message retention duration on the main topic to 1 second',
+      'Switch the subscription from Pull to Push without error handling',
+      'Delete and recreate the entire Pub/Sub topic whenever a bad message arrives',
+    ],
+    rationale: 'Configuring a **Dead-Letter Topic** (`--dead-letter-topic` + `--max-delivery-attempts=5`) automatically diverts repeatedly failing messages off the main queue for offline inspection without blocking healthy traffic.',
+    wrongReasons: [
+      'Shrinking topic message retention to 1 second risks dropping legitimate healthy messages during brief downstream maintenance windows or outages.',
+      'Switching to Push delivery still retries poison-pill messages repeatedly unless a Dead-Letter Topic catches repeated failures.',
+      'Deleting the production topic destroys all queued healthy customer events and breaks active publishers and subscribers.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A private internal Cloud Run service must accept HTTP invocations ONLY from an authorized Cloud Pub/Sub push subscription and reject all anonymous public internet traffic. Which two settings enforce this securely?',
+    answer: 'Require IAM auth (no allUsers) and grant roles/run.invoker to the Pub/Sub identity',
+    distractors: [
+      'Grant allUsers roles/run.invoker and keep the Cloud Run URL secret inside Git',
+      'Set ingress to allow all traffic and rely on random query-string API passwords',
+      'Disable HTTPS on the Cloud Run endpoint and permit plaintext TCP/80 internally',
+    ],
+    rationale: 'Omitting `allUsers` from `roles/run.invoker` forces valid Google OIDC JWT tokens on every request; configuring the Pub/Sub push subscription to authenticate as a dedicated service account holding `roles/run.invoker` enforces strict Zero-Trust invocation.',
+    wrongReasons: [
+      'Granting `allUsers` invoker rights leaves the endpoint wide open to anyone discovering the URL—security by obscurity is never valid.',
+      'Static query-string secrets leak into proxy logs and cannot replace cryptographically signed Google OIDC IAM authentication.',
+      'Cloud Run endpoints serve encrypted HTTPS exclusively and cannot be downgraded to unencrypted plaintext HTTP port 80.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A company wants an automated workflow that runs a 4-step serverless orchestration—calling Cloud Run API A, waiting on an external webhook, branching conditionally on JSON output, and invoking BigQuery—without writing custom retry loops. Which serverless orchestrator fits?',
+    answer: 'Cloud Workflows',
+    distractors: [
+      'Cloud Build',
+      'Cloud NAT',
+      'Cloud Trace',
+    ],
+    rationale: '**Cloud Workflows** orchestrates multi-step HTTP/GCP API state machines defined in YAML/JSON with built-in retries, conditional branching, error handling, and long-running callbacks.',
+    wrongReasons: [
+      'Cloud Build executes CI/CD source compilation and container image builds rather than runtime business-process API orchestration.',
+      'Cloud NAT provides outbound network address translation for private VPC VMs rather than orchestrating serverless workflows.',
+      'Cloud Trace collects distributed microservice latency spans for performance profiling rather than executing conditional multi-step API orchestrations.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which event-routing capability lets a Cloud Run service or Cloud Function react automatically whenever any administrator creates a new Compute Engine VM or modifies a BigQuery table across a Project?',
+    answer: 'Eventarc triggers backed by Cloud Audit Logs',
+    distractors: [
+      'Compute Engine metadata startup scripts',
+      'VPC Firewall Rules Logging exclusions',
+      'Cloud DNS Managed Zone SOA records',
+    ],
+    rationale: 'Eventarc natively routes Cloud Audit Logs events from 90+ Google Cloud services into Cloud Run, Cloud Functions 2nd Gen, or Cloud Workflows for event-driven governance and automation.',
+    wrongReasons: [
+      'VM startup scripts run only inside a single booting VM and cannot trigger serverless handlers on arbitrary BigQuery or project API events.',
+      'Logging exclusion filters drop matching log entries before ingestion rather than dispatching automated serverless event triggers to Cloud Run.',
+      'Cloud DNS SOA records manage DNS zone refresh timers rather than streaming GCP resource creation events.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.3', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'understand',
+    prompt: 'An App Engine Standard service has version `v1` serving 100% of traffic, and an engineer deploys `v2` using `gcloud app deploy --no-promote`. How can the team verify `v2` safely before shifting live customer percentages?',
+    answer: 'Smoke-test the v2 versioned appspot.com URL, then shift traffic via set-traffic',
+    distractors: [
+      'Restart the entire App Engine application to flush production traffic onto v2',
+      'Delete version v1 immediately because App Engine allows only one version',
+      'SSH directly into the App Engine Standard sandbox container to run curl',
+    ],
+    rationale: 'Deploying with `--no-promote` keeps live users on `v1` while automatically assigning `v2` a dedicated versioned URL for smoke testing prior to gradual traffic splitting (`gcloud app services set-traffic`).',
+    wrongReasons: [
+      'App Engine serves multiple concurrent versions cleanly without requiring an application restart or immediate full cutover.',
+      'App Engine supports many simultaneous versions per service specifically to enable canary splits and instant rollbacks.',
+      'App Engine Standard runs isolated managed sandboxes that do not permit SSH login (unlike App Engine Flexible).',
+    ],
+  },
+
+  // ==================== DOMAIN 2: TOPIC 2.4 — Cloud Storage Classes, Autoclass, Lifecycle & Signed URLs (15 items) ====================
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A media team uploads a 500 GB video archive into a Cloud Storage **Archive** bucket (`365-day` minimum storage duration) and accidentally deletes it 65 days later. How many days of early-deletion charges are billed?',
+    answer: '300 days of early-deletion charges',
+    distractors: [
+      '65 days of early-deletion charges',
+      '25 days of early-deletion charges',
+      '365 days of early-deletion charges',
+    ],
+    rationale: 'Cloud Storage Archive enforces a 365-day minimum storage duration; deleting or overwriting after 65 days incurs early-deletion billing for the remaining `365 - 65 = 300` days.',
+    wrongReasons: [
+      '65 days is the time already held and billed normally, whereas early deletion charges for the *unfulfilled remainder* (`365 - 65 = 300` days).',
+      '25 days (`90 - 65`) applies to **Coldline** storage (`90-day` minimum duration), rather than **Archive** storage (`365-day` minimum duration).',
+      'Google Cloud does not double-bill the 65 days already paid; only the remaining 300 days of the 365-day minimum are charged.',
+    ],
+    mathCheck: () => { if (gcsEarlyDeletionDays('archive', 65) !== 300) throw new Error('GCS Archive 65d early delete mismatch'); },
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An ETL pipeline writes temporary staging objects into a **Nearline** bucket (`30-day` minimum storage duration) and deletes them after 10 days. How many days of early-deletion penalty are billed per object?',
+    answer: '20 days of early-deletion charges',
+    distractors: [
+      '0 days because Nearline charges retrieval fees only',
+      '80 days of early-deletion charges',
+      '10 days of early-deletion charges',
+    ],
+    rationale: 'Nearline enforces a 30-day minimum storage duration; deleting an object after 10 days bills `30 - 10 = 20` remaining days—making **Standard** (`0-day` minimum) far cheaper for short-lived 10-day staging files.',
+    wrongReasons: [
+      'Nearline charges *both* a small per-GB data retrieval fee AND early-deletion fees whenever objects are deleted before 30 days.',
+      '80 days (`90 - 10`) reflects Coldline 90-day minimum duration rather than Nearline 30-day minimum duration.',
+      '10 days represents the days actually held rather than the 20 remaining unfulfilled days of the 30-day minimum.',
+    ],
+    mathCheck: () => { if (gcsEarlyDeletionDays('nearline', 10) !== 20) throw new Error('GCS Nearline 10d early delete mismatch'); },
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'A compliance officer asks how many hours it takes to restore a 5-year-old audit file stored in Cloud Storage **Archive** class during an urgent regulator request. What is the accurate answer?',
+    answer: 'Immediate millisecond access—all four Cloud Storage classes serve reads immediately',
+    distractors: [
+      '3 to 5 hours for standard offline tape rehydration',
+      '12 to 48 hours unless expedited restore tier is purchased',
+      '24 hours while Cloud Storage copies the object back to Standard first',
+    ],
+    rationale: 'Unlike offline archival tiers in other clouds, every Cloud Storage class (Standard, Nearline, Coldline, and Archive) delivers **immediate millisecond time-to-first-byte** through the exact same API—differing in storage price, retrieval fee, and minimum duration.',
+    wrongReasons: [
+      'Multi-hour offline tape rehydration delays apply to AWS S3 Glacier/Deep Archive, whereas Google Cloud Archive serves objects online in milliseconds.',
+      'Google Cloud Storage Archive requires no expedited restore job or multi-hour wait before reading an object.',
+      'Objects in Archive can be downloaded immediately without first executing an asynchronous 24-hour copy back into Standard class.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A research lab stores 40 TB of scientific datasets with completely unpredictable access patterns—some old files suddenly get read heavily for a week, while others go untouched for months. Which GCS bucket feature optimizes storage tier automatically without retrieval or early-deletion fees?',
+    answer: 'Cloud Storage Autoclass',
+    distractors: [
+      'Static Object Lifecycle Management downgrading all files at 30 days',
+      'Manual daily gcloud storage objects update storage-class scripts',
+      'Placing every file permanently into Archive storage class',
+    ],
+    rationale: '**Cloud Storage Autoclass** monitors per-object access patterns continuously, automatically transitioning cold objects down to Nearline/Coldline/Archive and promoting accessed objects back to Standard with **zero retrieval or early-deletion fees**.',
+    wrongReasons: [
+      'Static age-based Lifecycle rules only downgrade objects unilaterally and incur high retrieval charges if old files suddenly become hot again.',
+      'Manual scripts trigger early-deletion fees and per-operation transition charges without tracking individual object access telemetry cleanly.',
+      'Keeping unpredictably hot files in Archive storage triggers heavy per-GB retrieval fees whenever researchers re-read datasets.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'An insurance portal needs to allow an external customer (who has no Google account) to download a single private policy PDF from a private Cloud Storage bucket for 30 minutes only. Which mechanism provides secure temporary access?',
+    answer: 'Generate a short-lived V4 Signed URL scoped to that object',
+    distractors: [
+      'Grant allUsers roles/storage.objectViewer on the entire bucket',
+      'Create a Google Workspace account for every external customer',
+      'Disable Uniform Bucket-Level Access and share the service account JSON key',
+    ],
+    rationale: 'A **V4 Signed URL** (valid up to 7 days maximum) embeds a cryptographic signature granting temporary read or write access to one exact object without requiring a Google account or exposing other bucket files.',
+    wrongReasons: [
+      'Granting `allUsers` on the bucket exposes every private customer insurance policy publicly on the open internet.',
+      'Provisioning corporate Google Workspace identities for transient external PDF downloads adds unnecessary licensing cost and friction.',
+      'Distributing a service account JSON key to external customers causes an immediate and severe credential compromise.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'What is the maximum validity duration permitted for a Cloud Storage **V4 Signed URL**?',
+    answer: '7 days (604,800 seconds)',
+    distractors: [
+      '30 days (2,592,000 seconds)',
+      '24 hours (86,400 seconds)',
+      '365 days (31,536,000 seconds)',
+    ],
+    rationale: 'Cloud Storage V4 Signed URLs enforce a hard maximum expiration window of **7 days (604,800 seconds)** to limit the exposure window of bearer links.',
+    wrongReasons: [
+      'A 30-day expiration exceeds the hard 7-day cryptographic signing ceiling enforced by Cloud Storage V4 Signed URLs.',
+      'Cloud Storage V4 Signed URLs support expiration windows up to 7 days rather than capping strictly at just 24 hours.',
+      'Year-long unauthenticated bearer links are disallowed to limit exposure; Cloud Storage V4 Signed URLs cap expiration strictly at 7 days.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A financial institution must store trade confirmations in Cloud Storage for 7 years under SEC Rule 17a-4 Write-Once-Read-Many (WORM) compliance so that NOT EVEN a Project Owner can delete or overwrite objects early. Which feature enforces immutable retention?',
+    answer: 'Locked Bucket Retention Policy (Bucket Lock) or Object Retention Lock',
+    distractors: [
+      'Object Versioning enabled without a Retention Policy',
+      'Soft Delete enabled with the default 7-day window',
+      'An Object Lifecycle rule transitioning objects to Archive',
+    ],
+    rationale: 'Enabling a **Retention Policy** (e.g., 7 years) and permanently **locking** it (**Bucket Lock**) creates an irreversible WORM compliance guardrail that blocks deletion or shortening even by Project Owners.',
+    wrongReasons: [
+      'Object Versioning retains prior versions on overwrite, yet a Project Owner or Storage Admin can still explicitly delete noncurrent versions anytime.',
+      'Soft Delete guards against accidental deletion for only 7 to 90 days rather than enforcing irreversible 7-year regulatory WORM immutability.',
+      'Lifecycle rules transition storage classes for cost savings and never prevent authorized users from deleting objects.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'understand',
+    prompt: 'Why does Google Cloud strongly recommend enabling **Uniform Bucket-Level Access** on all new Cloud Storage buckets?',
+    answer: 'It disables legacy per-object ACLs so permissions evaluate consistently through IAM alone',
+    distractors: [
+      'It forces every object inside the bucket to use the identical storage class',
+      'It encrypts objects automatically with Customer-Supplied Encryption Keys',
+      'It enables global Multi-Region replication at Regional pricing',
+    ],
+    rationale: 'Uniform Bucket-Level Access turns off legacy XML/JSON per-object ACLs, ensuring all permissions evaluate cleanly and predictably through Cloud IAM (and unlocking IAM Conditions and Domain Restricted Sharing).',
+    wrongReasons: [
+      'Buckets with Uniform Bucket-Level Access still allow mixing Standard, Nearline, Coldline, and Archive objects inside the same bucket.',
+      'Uniform Bucket-Level Access governs authorization (IAM vs. ACLs) rather than switching encryption from GMEK to CSEK.',
+      'Bucket geographic location type (Regional, Dual-Region, or Multi-Region) is configured independently and unaffected by enabling Uniform Bucket-Level Access.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A data platform operates compute clusters inside `us-central1` and `us-east1` and needs Cloud Storage objects copied asynchronously across BOTH specific regions with a 15-minute RPO SLA. Which bucket location configuration should be chosen?',
+    answer: 'Dual-Region bucket with Turbo Replication enabled across the pair',
+    distractors: [
+      'Regional bucket located strictly inside us-central1',
+      'Multi-Region US bucket without explicit region pairing',
+      'Zonal Persistent Disk mounted across Cloud Filestore',
+    ],
+    rationale: 'A **Dual-Region** bucket stores data redundantly across two explicitly selected regions in the same continent, and enabling **Turbo Replication** guarantees a 15-minute RPO SLA for newly written objects.',
+    wrongReasons: [
+      'A Regional bucket replicates across multiple zones inside `us-central1` only and provides zero cross-region replication to `us-east1`.',
+      'Multi-Region buckets replicate across broad geographic zones managed by Google rather than allowing explicit two-region pairing with Turbo Replication RPO SLA.',
+      'Zonal Persistent Disks attach block storage within a single zone and cannot provide cross-region Cloud Storage object replication.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineering team must migrate 80 TB of existing data from an Amazon S3 bucket into Google Cloud Storage with scheduled incremental syncs and zero local bandwidth traversal. Which managed transfer service fits best?',
+    answer: 'Storage Transfer Service',
+    distractors: [
+      'Transfer Appliance physical hardware shipment',
+      'Running gcloud storage cp from a developer laptop',
+      'BigQuery Data Transfer Service for Cloud SQL',
+    ],
+    rationale: '**Storage Transfer Service** natively transfers large cloud-to-cloud datasets directly from AWS S3, Azure Blob Storage, HTTP lists, or on-premises agents into Cloud Storage with scheduled incremental sync and checksum verification.',
+    wrongReasons: [
+      'Transfer Appliance is a physical rackable hardware appliance shipped for offline petabyte-scale *on-premises* migrations over slow WANs, not cloud-to-cloud AWS S3 transfers.',
+      'Streaming 80 TB through a developer laptop wastes local ISP bandwidth, risks dropouts, and takes weeks compared with cloud-to-cloud transfer.',
+      'BigQuery Data Transfer Service loads SaaS/marketing data into BigQuery tables rather than performing raw S3-to-Cloud Storage bucket syncs.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A medical imaging facility in a rural town has 200 TB of DICOM archives on-premises and only a 100 Mbps internet link—making online upload take over 6 months. Which Google Cloud solution migrates the archive fastest?',
+    answer: 'Transfer Appliance (encrypted physical hardware)',
+    distractors: [
+      'Cloud Storage Autoclass with Turbo Replication',
+      'HA Cloud VPN over the 100 Mbps internet link',
+      'Cloud CDN Origin Fill caching',
+    ],
+    rationale: 'When migrating tens or hundreds of terabytes from on-premises over a bandwidth-constrained WAN (where online upload would exceed ~1 week), Google ships an encrypted **Transfer Appliance** for local loading and secure physical ingestion.',
+    wrongReasons: [
+      'Autoclass optimizes tiering *after* objects are already inside Cloud Storage and cannot accelerate an external 100 Mbps WAN link.',
+      'HA Cloud VPN runs over the exact same 100 Mbps circuit (and adds IPSec overhead), still taking more than half a year.',
+      'Cloud CDN caches outbound web assets for edge viewers rather than ingesting 200 TB of on-premises archives.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A software team enables **Object Versioning** on `gs://config-store` to guard against bad overwrites, yet storage bills climb steadily because hundreds of old overwritten versions accumulate forever. Which Lifecycle rule cleans up older versions while keeping the 3 newest backups?',
+    answer: 'Action Delete when numNewerVersions >= 3 (with isLive = false)',
+    distractors: [
+      'Action Delete when age >= 3 on all live objects',
+      'Action SetStorageClass Standard when isLive = true',
+      'Disable Uniform Bucket-Level Access and delete bucket ACLs',
+    ],
+    rationale: 'An Object Lifecycle Management rule combining `action: Delete` with `condition: { numNewerVersions: 3, isLive: false }` automatically prunes stale noncurrent versions once 3 newer generations exist while protecting active live objects.',
+    wrongReasons: [
+      'Deleting objects with `age >= 3` on live objects wipes active production configuration files after three days.',
+      'Setting live objects to Standard class never deletes accumulated noncurrent versions or lowers version storage sprawl.',
+      'Modifying bucket ACL mode has zero effect on pruning accumulated noncurrent object versions in Cloud Storage.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'A data engineering team wants to share a 20 TB public genomic reference bucket where external researchers pay the network egress and retrieval charges whenever they download files, rather than the bucket owner paying. Which Cloud Storage feature enables this?',
+    answer: 'Requester Pays enabled on the bucket',
+    distractors: [
+      'Cloud Billing Budget split across allUsers',
+      'V4 Signed URLs with billing-redirect flag',
+      'Bucket Lock Retention Policy set to 365 days',
+    ],
+    rationale: 'Enabling **Requester Pays** requires callers to authenticate and supply a `--billing-project` (`x-goog-user-project` header) so data access, operations, and egress fees bill to the requester Billing Account while the owner pays storage only.',
+    wrongReasons: [
+      'Cloud Billing Budgets monitor internal project spend and cannot rebill anonymous `allUsers` downloads onto external researchers Google Cloud accounts.',
+      'V4 Signed URLs cannot shift egress billing onto external unauthenticated callers because Requester Pays requires an authenticated billing project.',
+      'Bucket Lock enforces WORM object retention immutability and does not alter who pays for network egress.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'An engineer accidentally deleted a critical live object from a non-versioned Cloud Storage bucket three days ago. Which default Cloud Storage data-protection feature allows restoring the deleted object within 7 days?',
+    answer: 'Cloud Storage Soft Delete',
+    distractors: [
+      'Cloud Storage Autoclass promotion',
+      'Cloud CDN edge cache rollback',
+      'VPC Flow Logs packet replay',
+    ],
+    rationale: 'Cloud Storage **Soft Delete** (enabled by default with a 7-day retention window, configurable up to 90 days) preserves deleted or overwritten objects in a soft-deleted state so authorized admins can restore them via `gcloud storage restore`.',
+    wrongReasons: [
+      'Cloud Storage Autoclass automatically transitions live object storage classes based on read activity and cannot recover previously deleted objects.',
+      'Cloud CDN caches edge HTTP responses temporarily and is not a durable deleted object recovery mechanism.',
+      'VPC Flow Logs record sampled network packet headers rather than storing deleted Cloud Storage file payloads.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.4', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'remember',
+    prompt: 'Which Cloud Storage feature guarantees globally unique bucket naming rules across all Google Cloud customers and blocks anonymous internet exposure across an entire bucket?',
+    answer: 'Global bucket namespace with Public Access Prevention',
+    distractors: [
+      'Regional bucket namespace with Network Tags',
+      'Project-scoped bucket names with Cloud NAT',
+      'Zonal bucket aliases with Private Google Access',
+    ],
+    rationale: 'Cloud Storage bucket names live in a single **global namespace** across all GCP users, and enabling **Public Access Prevention (`enforced`)** blocks any IAM or ACL grant to `allUsers` or `allAuthenticatedUsers`.',
+    wrongReasons: [
+      'Bucket names are globally unique across all customers (never regional or project-scoped), and Network Tags apply to VMs only.',
+      'Two projects cannot share the same bucket name, and Cloud NAT handles VM outbound SNAT rather than bucket public-access prevention.',
+      'Buckets are Regional, Dual-Region, or Multi-Region—never Zonal—and Private Google Access does not block public `allUsers` IAM grants.',
+    ],
+  },
+
+  // ==================== DOMAIN 2: TOPIC 2.5 — Managed Databases & BigQuery Partitioning/Clustering (15 items) ====================
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A global fintech bank is designing an international payments ledger requiring relational SQL schemas, external ACID strong consistency, horizontal write scaling across continents, and a 99.999% multi-region SLA. Which GCP database matches every requirement?',
+    answer: 'Cloud Spanner',
+    distractors: [
+      'Cloud SQL for PostgreSQL',
+      'Cloud Bigtable',
+      'Memorystore for Redis',
+    ],
+    rationale: '**Cloud Spanner** uniquely combines full relational SQL, TrueTime-backed external ACID consistency, seamless horizontal scaling, and 99.999% multi-region active availability.',
+    wrongReasons: [
+      'Cloud SQL scales vertically within a single region (with async read replicas) and cannot deliver active-active global horizontal write scale or a 99.999% multi-region SLA.',
+      'Cloud Bigtable is a non-relational wide-column NoSQL store lacking multi-row ACID transactions and standard relational SQL joins.',
+      'Memorystore for Redis is an in-memory key-value cache unsuitable as a globally consistent multi-region relational ledger.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'An industrial IoT company ingests 2 million telemetry sensor readings per second totaling 400 TB of time-series data and requires sub-10 millisecond single-key lookups with HBase API compatibility. Which managed database fits?',
+    answer: 'Cloud Bigtable',
+    distractors: [
+      'Cloud SQL for MySQL',
+      'Firestore in Native mode',
+      'BigQuery on-demand warehouse',
+    ],
+    rationale: '**Cloud Bigtable** is Google wide-column NoSQL database engineered for massive low-latency (< 10 ms) throughput at petabyte scale across IoT time-series, financial tick data, and AdTech—offering native Apache HBase API compatibility.',
+    wrongReasons: [
+      'Cloud SQL caps around ~64 TB and cannot sustain 2 million single-key IoT writes per second with sub-10ms latency.',
+      'Firestore targets serverless mobile and web document synchronization rather than sustained 2M writes/sec petabyte-scale HBase time-series telemetry.',
+      'BigQuery excels at petabyte-scale analytical OLAP SQL scans rather than sub-10 millisecond transactional single-key lookups over streaming telemetry.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'An analytics team runs a daily BigQuery on-demand query that scans 100 TiB because the table is unpartitioned, costing $625.00 per run (`$6.25/TiB`). After partitioning the table by `event_date` and filtering to the last 7 days, the query scans only 4 TiB. How much does each run now cost (assuming the 1 TiB monthly free tier is already used)?',
+    answer: '$25.00 per run (saving $600.00 per query)',
+    distractors: [
+      '$62.50 per run (saving $562.50 per query)',
+      '$18.75 per run (saving $606.25 per query)',
+      '$125.00 per run (saving $500.00 per query)',
+    ],
+    rationale: 'At BigQuery on-demand rate of `$6.25/TiB` (with the 1 TiB monthly free tier already consumed), scanning `4 TiB` costs `4 * $6.25 = $25.00`, saving `$625.00 - $25.00 = $600.00` per query.',
+    wrongReasons: [
+      '$62.50 corresponds to scanning 10 TiB (`10 * $6.25`) rather than the partition-pruned 4 TiB scan.',
+      '$18.75 (`3 * $6.25`) wrongly subtracts the 1 TiB free tier even though the prompt specifies the monthly free tier is already consumed.',
+      '$125.00 corresponds to scanning 20 TiB (`20 * $6.25`) rather than the pruned 4 TiB query scan billed at $25.00.',
+    ],
+    mathCheck: () => {
+      if (bigQueryOnDemandCostUsd(4, 0) !== 25 || (bigQueryOnDemandCostUsd(100, 0) - bigQueryOnDemandCostUsd(4, 0)) !== 600) {
+        throw new Error('BigQuery partition cost savings mismatch');
+      }
+    },
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'A junior analyst runs `SELECT * FROM sales.transactions LIMIT 10` on a 12 TiB unpartitioned BigQuery table expecting to pay pennies since only 10 rows return, yet the job bills for the entire 12 TiB. Why?',
+    answer: 'Row truncation applies after BigQuery reads every column requested by the wildcard projection',
+    distractors: [
+      'BigQuery bills by the number of returned rows multiplied by column count',
+      'Unpartitioned BigQuery tables charge a mandatory 12 TiB flat minimum per query',
+      'On-demand BigQuery ignores WHERE clauses unless Cloud Spanner indexes the table',
+    ],
+    rationale: 'BigQuery is a columnar warehouse billed by bytes read across selected columns and unpruned partitions; `LIMIT` never reduces scanned bytes—use explicit column lists, table preview (free), `--dry_run`, partitioning, and clustering instead.',
+    wrongReasons: [
+      'On-demand BigQuery pricing measures total bytes scanned from storage columns, not the number of rows emitted to the client.',
+      'BigQuery minimum billable query scan is only 10 MB per referenced table rather than a flat 12 TiB charge.',
+      'BigQuery natively prunes data using `WHERE` clauses on partitioned and clustered columns without any Cloud Spanner dependency.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'analyze',
+    prompt: 'An IoT team designs a Cloud Bigtable table using raw monotonically increasing Unix timestamps (`1733490001`, `1733490002`, ...) as the row key, and Cloud Monitoring alerts that a single Bigtable node hits 100% CPU while 9 other nodes sit idle. What caused this and how is it fixed?',
+    answer: 'Monotonic keys hotspot one tablet—prefix with device_id#reverse_timestamp',
+    distractors: [
+      'Bigtable supports writes on node 1 only—switch to Cloud SQL read replicas',
+      'Enable BigQuery Partitioning on the Bigtable instance to balance tablets',
+      'Attach Local SSDs to Bigtable nodes via gcloud compute instances update',
+    ],
+    rationale: 'Bigtable stores rows lexicographically across tablets; monotonically increasing timestamps route ALL new writes onto the exact same tablet server (**hotspotting**). Prefixing with a high-cardinality field (`device_id#reverse_timestamp`) spreads writes evenly across all nodes.',
+    wrongReasons: [
+      'Cloud Bigtable is horizontally distributed across all cluster nodes when row keys distribute lexicographically rather than being restricted to one node.',
+      'BigQuery Partitioning applies strictly to BigQuery warehouse tables and cannot be enabled on a Cloud Bigtable cluster.',
+      'Cloud Bigtable is a fully managed service whose internal storage nodes cannot be modified with Compute Engine Local SSD commands.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A mobile fitness app needs a serverless NoSQL document database featuring real-time client listeners, offline mobile synchronization when users jog without cell service, and zero cluster capacity management. Which GCP database fits?',
+    answer: 'Firestore (Native mode)',
+    distractors: [
+      'Cloud Bigtable',
+      'Cloud SQL for SQL Server',
+      'BigQuery BI Engine',
+    ],
+    rationale: '**Firestore in Native mode** is a serverless, strongly consistent document database built specifically for mobile and web apps with real-time snapshot listeners and automatic offline client sync.',
+    wrongReasons: [
+      'Cloud Bigtable requires managing node clusters and lacks native mobile SDK offline sync or real-time document listeners.',
+      'Cloud SQL is a regional relational server rather than a serverless mobile document store with offline synchronization.',
+      'BigQuery BI Engine accelerates in-memory analytical SQL dashboards rather than storing operational mobile user documents offline.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A regional e-commerce site running on GKE needs a managed PostgreSQL 16 database (800 GB) with automatic synchronous standby failover across two zones, automated daily backups, and point-in-time recovery. Which GCP database should be provisioned?',
+    answer: 'Cloud SQL configured in High Availability mode',
+    distractors: [
+      'Cloud Spanner multi-region global SQL instance',
+      'Memorystore for Valkey Standard in-memory tier',
+      'Cloud Bigtable 3-node wide-column NoSQL cluster',
+    ],
+    rationale: '**Cloud SQL for PostgreSQL** with Regional High Availability provides synchronous standby replication across two zones, automated backups, PITR binary/WAL logs, and easy vertical scaling—far more cost-effective than Spanner for an 800 GB regional app.',
+    wrongReasons: [
+      'Cloud Spanner is over-engineered and far costlier when a regional 800 GB PostgreSQL database fits comfortably inside Cloud SQL.',
+      'Memorystore is an in-memory key-value cache without PostgreSQL relational tables, SQL joins, or transactional PITR durability.',
+      'Cloud Bigtable is a wide-column NoSQL store that does not support PostgreSQL wire protocol or relational schemas.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'easy', cognitiveProcess: 'apply',
+    prompt: 'A high-traffic news portal needs sub-millisecond in-memory caching for user session tokens and breaking-news leaderboards to relieve read load on its Cloud SQL database. Which managed service should be deployed?',
+    answer: 'Memorystore for Redis (or Valkey)',
+    distractors: [
+      'Cloud Storage Nearline',
+      'BigQuery Partitioned Table',
+      'Cloud Spanner Read-Only Replica',
+    ],
+    rationale: '**Memorystore** provides fully managed, in-memory Redis/Valkey and Memcached instances delivering sub-millisecond latency and high-availability replication for session caching and leaderboards.',
+    wrongReasons: [
+      'Cloud Storage Nearline is object storage with millisecond-to-tens-of-milliseconds HTTP latency and 30-day minimum storage charges unsuitable for transient session caching.',
+      'BigQuery is a columnar analytical warehouse optimized for multi-second OLAP queries rather than sub-millisecond session lookups.',
+      'Cloud Spanner adds high cost and multi-millisecond transactional disk persistence unnecessary for ephemeral in-memory session caching.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A backend microservice on GKE needs an encrypted, IAM-authenticated connection to a Cloud SQL instance without manually rotating SSL client certificates or whitelisting changing Pod IP addresses. Which Google Cloud tool automates secure Cloud SQL connectivity?',
+    answer: 'Cloud SQL Auth Proxy (or Cloud SQL Language Connectors)',
+    distractors: [
+      'Opening 0.0.0.0/0 on Cloud SQL Authorized Networks',
+      'Using Cloud Armor to terminate PostgreSQL wire protocol',
+      'Mounting Cloud SQL data files over Cloud Filestore NFS',
+    ],
+    rationale: 'The **Cloud SQL Auth Proxy** (run as a sidecar or via native Language Connectors) uses IAM credentials to establish automatic mutual-TLS encrypted tunnels to Cloud SQL without static SSL certs or Authorized Network IP allow-lists.',
+    wrongReasons: [
+      'Allowing `0.0.0.0/0` exposes the database port to the entire public internet and fails basic defense-in-depth security.',
+      'Cloud Armor inspects HTTP(S) web traffic on External Application Load Balancers and does not proxy PostgreSQL/MySQL connections.',
+      'Cloud SQL is a fully managed database service whose internal storage files are never exposed over NFS mounts.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'remember',
+    prompt: 'When a BigQuery table or individual date partition remains completely unmodified for **90 consecutive days**, what cost optimization happens automatically?',
+    answer: 'BigQuery Long-Term Storage drops storage pricing by 50% with zero performance change',
+    distractors: [
+      'BigQuery archives the partition to tape and blocks SQL queries until restored',
+      'BigQuery deletes the partition permanently unless Bucket Lock is enabled',
+      'BigQuery halves the on-demand query scan fee from $6.25/TiB to $3.125/TiB',
+    ],
+    rationale: 'BigQuery **Long-Term Storage** automatically reduces storage charges by **50%** for any table or partition unmodified for 90 consecutive days—with zero degradation in query speed, availability, or durability (and querying does NOT reset the 90-day timer!).',
+    wrongReasons: [
+      'BigQuery Long-Term Storage remains immediately queryable at full analytical performance with zero offline restore delay or rehydration fees.',
+      'BigQuery never deletes tables automatically at 90 days unless an administrator explicitly configures a table/partition expiration policy.',
+      'The 50% discount applies strictly to *storage* pricing (matching Cloud Storage Nearline rates), not to `$6.25/TiB` query compute pricing.',
+    ],
+    mathCheck: () => { if (discountedMonthlyCost(20, 50) !== 10) throw new Error('BigQuery 50% long-term storage mismatch'); },
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A BigQuery table is partitioned by `order_date` and analysts frequently filter inside each day by `customer_region` and `product_category`. Which secondary BigQuery table feature sorts rows inside each partition to cut scanned bytes further?',
+    answer: 'Table Clustering on those two dimension columns (up to 4)',
+    distractors: [
+      'Adding a second DATE partition column on the same table',
+      'Enabling Cloud Storage Autoclass on the BigQuery dataset',
+      'Switching the table from Columnar Capacitor format to CSV',
+    ],
+    rationale: 'BigQuery **Clustering** (supporting up to 4 clustering columns per table) co-locates rows with matching values inside each partition so block pruning skips irrelevant blocks automatically when filtering or aggregating on those columns.',
+    wrongReasons: [
+      'BigQuery permits only a single partition column per table; multi-column filtering optimization is achieved by combining 1 partition column with up to 4 clustering columns.',
+      'Cloud Storage Autoclass applies strictly to Cloud Storage object buckets rather than sorting blocks inside native BigQuery warehouse tables.',
+      'Converting native BigQuery Capacitor columnar tables into external CSV files actually *increases* bytes scanned and slows down queries.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'Before executing an expensive ad-hoc BigQuery SQL query over a multi-terabyte dataset, how can an engineer check the exact bytes that will be scanned—at zero query cost—using the `bq` CLI?',
+    answer: 'Run bq query --dry_run to preview the estimated scan volume',
+    distractors: [
+      'Append LIMIT 1 to the SQL query and execute it live',
+      'Run bq ls --show-cost on the dataset metadata',
+      'Execute SELECT COUNT(*) before running the real query',
+    ],
+    rationale: 'Passing `--dry_run` (`bq query --use_legacy_sql=false --dry_run "..."`) validates SQL syntax and returns exact bytes to be processed at **$0 cost**, letting engineers verify partition pruning before paying.',
+    wrongReasons: [
+      'Executing a live query with `LIMIT 1` still scans and bills for the full columns and partitions referenced in the query.',
+      'Listing dataset metadata with `bq ls` displays table names and sizes rather than estimating the scan footprint of a specific SQL query.',
+      'Running `SELECT COUNT(*)` executes a live query job (and only reads metadata for simple full-table counts, failing to estimate a complex filtered query).',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'hard', cognitiveProcess: 'analyze',
+    prompt: 'A data analyst runs a single BigQuery on-demand query that scans 5 TiB of data in a brand-new Project during the first day of the month (with the full 1 TiB monthly free tier still available). What is the exact billable query charge at `$6.25/TiB`?',
+    answer: '$25.00 (4 billable TiB after the 1 TiB free tier)',
+    distractors: [
+      '$31.25 (5 billable TiB with zero free tier)',
+      '$6.25 (1 billable TiB flat per day)',
+      '$0.00 (first 10 TiB per month are free)',
+    ],
+    rationale: 'BigQuery includes 1 TiB of free on-demand query processing per month; scanning `5 TiB` leaves `5 - 1 = 4` billable TiB, which at `$6.25/TiB` costs exactly **`$25.00`**.',
+    wrongReasons: [
+      '$31.25 (`5 * $6.25`) forgets to deduct the 1 TiB/month free on-demand tier available in the fresh Project.',
+      'BigQuery does not cap billing at 1 TiB per day; all billable TiB above the 1 TiB monthly allowance are billed at `$6.25/TiB`.',
+      'The BigQuery monthly free tier covers 1 TiB of query processing (plus 10 GiB of storage), not 10 TiB of query scans.',
+    ],
+    mathCheck: () => { if (bigQueryOnDemandCostUsd(5, 1) !== 25) throw new Error('BigQuery 5 TiB minus 1 TiB free mismatch'); },
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A reporting team runs heavy BI queries against a production Cloud SQL MySQL primary instance, slowing down customer checkout writes. How can the engineer offload analytical read traffic cleanly with minimal code changes?',
+    answer: 'Create a Cloud SQL Read Replica and point BI dashboards to the replica endpoint',
+    distractors: [
+      'Enable a Cloud SQL High Availability standby and route read queries directly to the standby VM',
+      'Increase the boot disk size of the primary instance without adding replicas',
+      'Move checkout tables into Memorystore for Memcached',
+    ],
+    rationale: 'Cloud SQL **Read Replicas** asynchronously replicate changes from the primary instance and expose independent read endpoints so reporting queries never contend with primary transactional write locks.',
+    wrongReasons: [
+      'A Cloud SQL High Availability standby instance is passive and cannot serve read queries directly; offloading reads requires a dedicated Read Replica.',
+      'Growing disk capacity adds IOPS ceiling without isolating heavy CPU/memory reporting queries from primary transactional connections.',
+      'Memcached is an ephemeral volatile cache unsuitable as the durable relational source of truth for customer checkouts.',
+    ],
+  },
+  {
+    unit: 2, topicId: '2.5', practiceId: 'ace-p2-planning-compute-data', difficulty: 'medium', cognitiveProcess: 'apply',
+    prompt: 'A data team wants to prevent runaway ad-hoc BigQuery queries from generating surprise bills during an analyst training workshop. Which BigQuery control caps maximum bytes scanned per query or per user per day?',
+    answer: 'Enforce maximumBytesBilled limits and BigQuery Custom Cost Controls (daily quotas)',
+    distractors: [
+      'Set a Cloud Billing Budget alert at $50 without automated Pub/Sub actions',
+      'Switch BigQuery tables from Partitioned to Unpartitioned',
+      'Enable Data Access Audit Logs on the BigQuery API',
+    ],
+    rationale: 'Setting `maximumBytesBilled` rejects any individual query whose estimated scan exceeds the limit at $0 charge, while **Custom Cost Controls** cap daily bytes scanned per Project or per User.',
+    wrongReasons: [
+      'Billing Budget alerts notify admins only after spend occurs and never proactively reject runaway SQL queries before execution.',
+      'Removing table partitioning forces full-table scans, which dramatically *increases* scanned bytes and worsens runaway ad-hoc BigQuery query charges.',
+      'BigQuery Data Access Audit Logs are already enabled by default and passively record queries without blocking expensive scans.',
+    ],
+  },
+];
+
+module.exports = { ACE_ITEMS_D1_D2 };

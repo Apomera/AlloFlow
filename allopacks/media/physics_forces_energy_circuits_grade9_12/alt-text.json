@@ -1,0 +1,74 @@
+{
+  "phy-term-net-force": {
+    "file": "phy-term-net-force.webp",
+    "alt": "A blue wooden lab cart on silver wheels resting on a track with a long green arrow pulling strongly right from its front hook and a tiny red arrow pointing left at the rear.",
+    "altSource": "vision",
+    "altHash": "img-38j-0f7f9e1c"
+  },
+  "phy-term-inertia": {
+    "file": "phy-term-inertia.webp",
+    "alt": "A brass coin resting on a blank white card across a clear glass tumbler, with a bright teal arrow flicking the card right and a dotted gold arrow dropping straight into the glass.",
+    "altSource": "vision",
+    "altHash": "img-7m7-8ee63278"
+  },
+  "phy-term-kinetic-energy": {
+    "file": "phy-term-kinetic-energy.webp",
+    "alt": "A blue bowling ball rolling swiftly right with bright gold and teal motion streaks trailing behind it as it nears three standing wooden pins.",
+    "altSource": "vision",
+    "altHash": "img-7rr-2ae33596"
+  },
+  "phy-term-potential-energy": {
+    "file": "phy-term-potential-energy.webp",
+    "alt": "A small red-and-silver coaster car paused at the highest crest of a steep blue arch track, surrounded by a warm glowing golden halo above the drop.",
+    "altSource": "vision",
+    "altHash": "img-acb-b70c227a"
+  },
+  "phy-term-conservation-energy": {
+    "file": "phy-term-conservation-energy.webp",
+    "alt": "A blue U-shaped half-pipe track showing a silver sphere glowing warm gold at equal left and right rim heights and blazing green with speed streaks through the bottom trough.",
+    "altSource": "vision",
+    "altHash": "img-5qb-7283a548"
+  },
+  "phy-term-voltage": {
+    "file": "phy-term-voltage.webp",
+    "alt": "A blank vertical silver-and-blue cylindrical battery cell with a gold cap pushing glowing golden and cyan spark beads up through a curved glass conduit.",
+    "altSource": "vision",
+    "altHash": "img-53b-5b3fdc86"
+  },
+  "phy-term-resistance": {
+    "file": "phy-term-resistance.webp",
+    "alt": "A glowing cyan conducting tube narrowing sharply through a hot coiled copper-orange wire section as tiny blue beads squeeze single-file through the tight throat.",
+    "altSource": "vision",
+    "altHash": "img-51j-97afe55e"
+  },
+  "phy-term-parallel-circuit": {
+    "file": "phy-term-parallel-circuit.webp",
+    "alt": "A blank silver-and-blue battery connected to two separate side-by-side wire rungs: a cracked dark bulb sits on the upper rung while a bright golden bulb shines on the lower rung.",
+    "altSource": "vision",
+    "altHash": "img-4wf-cf7591b6"
+  },
+  "phy-panel-newtons-second-law": {
+    "file": "phy-panel-newtons-second-law.webp",
+    "alt": "Split comparison: identical green arrows push an empty blue cart rapidly right with long gold speed trails on the left versus a heavy four-block cart barely moving on the right.",
+    "altSource": "vision",
+    "altHash": "img-75f-8f1681f9"
+  },
+  "phy-panel-roller-coaster-energy": {
+    "file": "phy-panel-roller-coaster-energy.webp",
+    "alt": "Roller-coaster track showing a red car at a tall peak (full gold, empty green bar), bottom trough (empty gold, full green bar), and medium hill (half gold, half green bars).",
+    "altSource": "vision",
+    "altHash": "img-aj3-c00be7ba"
+  },
+  "phy-panel-ohms-law-analogy": {
+    "file": "phy-panel-ohms-law-analogy.webp",
+    "alt": "Closed wire loop: a blank silver-and-gold battery on the left pushes glowing cyan charge dots clockwise through a glowing copper resistor coil at top to light a gold bulb on the right.",
+    "altSource": "vision",
+    "altHash": "img-cxf-077493ba"
+  },
+  "phy-panel-series-vs-parallel": {
+    "file": "phy-panel-series-vs-parallel.webp",
+    "alt": "Split circuits: on the left single loop, one cracked bulb turns both bulbs dark; on the right two-branch ladder, the lower bulb shines brightly beneath the cracked upper bulb.",
+    "altSource": "vision",
+    "altHash": "img-alb-fd57933a"
+  }
+}

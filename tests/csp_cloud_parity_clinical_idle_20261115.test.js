@@ -88,15 +88,34 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-describe('CSP Report-Only parity across Cloudflare Pages and Firebase Hosting', () => {
-  it('defines matching Content-Security-Policy-Report-Only directives on /app/* and hosting **', () => {
+describe('CSP enforced & Report-Only parity across Cloudflare Pages and Firebase Hosting', () => {
+  it('defines matching enforced Content-Security-Policy and Report-Only directives on /app/* and hosting **', () => {
     const edgeHeaders = parseHeadersBlock(readFileSync(resolve(ROOT, '_headers'), 'utf8'), '/app/*');
     const firebaseCfg = JSON.parse(readFileSync(resolve(ROOT, 'desktop/web-app/firebase.json'), 'utf8'));
     const catchAll = firebaseCfg.hosting.headers.find((h) => h.source === '**');
     const fbHeaders = Object.fromEntries(catchAll.headers.map((h) => [h.key, h.value]));
 
-    expect(edgeHeaders['Content-Security-Policy']).toBe("frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
-    expect(fbHeaders['Content-Security-Policy']).toBe("frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
+    const edgeEnforced = edgeHeaders['Content-Security-Policy'];
+    const fbEnforced = fbHeaders['Content-Security-Policy'];
+    expect(edgeEnforced).toBeTruthy();
+    expect(fbEnforced).toBe(edgeEnforced);
+    for (const directive of [
+      "default-src 'self'",
+      "frame-ancestors 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "form-action 'self'",
+      'script-src ',
+      'style-src ',
+      'font-src ',
+      'img-src ',
+      'media-src ',
+      "worker-src 'self' blob:",
+      'frame-src ',
+      'connect-src ',
+    ]) {
+      expect(edgeEnforced).toContain(directive);
+    }
 
     const edgeRo = edgeHeaders['Content-Security-Policy-Report-Only'];
     const fbRo = fbHeaders['Content-Security-Policy-Report-Only'];
@@ -122,8 +141,8 @@ describe('CSP Report-Only parity across Cloudflare Pages and Firebase Hosting', 
       expect(edgeRo).toContain(directive);
     }
 
-    const directives = Object.fromEntries(
-      edgeRo
+    const parseDirs = (policy) => Object.fromEntries(
+      policy
         .split(';')
         .map((part) => part.trim())
         .filter(Boolean)
@@ -132,8 +151,10 @@ describe('CSP Report-Only parity across Cloudflare Pages and Firebase Hosting', 
           return spaceIdx > 0 ? [part.slice(0, spaceIdx), part.slice(spaceIdx + 1)] : [part, ''];
         })
     );
-    expect(directives['script-src'].split(/\s+/)).not.toContain('*');
-    expect(directives['worker-src'].split(/\s+/)).not.toContain('*');
+    for (const parsed of [parseDirs(edgeEnforced), parseDirs(edgeRo)]) {
+      expect(parsed['script-src'].split(/\s+/)).not.toContain('*');
+      expect(parsed['worker-src'].split(/\s+/)).not.toContain('*');
+    }
   });
 });
 

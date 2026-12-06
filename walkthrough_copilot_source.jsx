@@ -571,24 +571,50 @@ function _ensureWcopA11yCss() {
   if (document.getElementById('allo-wcop-a11y-css')) return;
   const st = document.createElement('style');
   st.id = 'allo-wcop-a11y-css';
+  const SC = '[data-walkthrough-copilot="true"]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(', ');
   st.textContent = [
     '[data-walkthrough-copilot="true"] :where(button, a, input, select, textarea, summary, label) { touch-action: manipulation; }',
-    '[data-walkthrough-copilot="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }',
+    '[data-walkthrough-copilot="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid #0f766e !important; outline-offset: 2px !important; }',
     '.theme-contrast [data-walkthrough-copilot="true"] :focus-visible, [data-walkthrough-copilot="true"][data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
     '[data-walkthrough-copilot="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #fafaf9) !important; color: var(--allo-rt-fg, #0f172a) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }',
     '[data-walkthrough-copilot="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.sticky, .bg-white, .bg-stone-50, .bg-slate-50, .bg-teal-50, .bg-amber-50, .bg-emerald-50, .bg-rose-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '[data-walkthrough-copilot="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2, h3, h4, p, span, label, summary, strong, li, pre):not(.bg-teal-700):not(.bg-teal-700 *):not(.bg-emerald-700):not(.bg-emerald-700 *) { color: var(--allo-rt-fg, #0f172a) !important; }',
     '[data-walkthrough-copilot="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input, select, textarea) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
     '@media (forced-colors: active) {',
-    '  [data-walkthrough-copilot="true"] { border: 2px solid CanvasText !important; }',
+    '  [data-walkthrough-copilot="true"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }',
+    '  [data-walkthrough-copilot="true"] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }',
     '  [data-walkthrough-copilot="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
     '}',
     '@media (prefers-reduced-motion: reduce) {',
     '  [data-walkthrough-copilot="true"], [data-walkthrough-copilot="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     '}',
+    '@media screen {',
+    `${RT} ${SC}, ${RT} ${SC} :where(div, section, article, aside, header, footer, details, li):is(.sticky, [class*="bg-"], [style*="background"]):not([class*="bg-teal-7"]):not([class*="bg-emerald-7"]) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
+    `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, summary, strong, li, pre, small, div):not(.text-white):not(.bg-teal-700 *):not(.bg-emerald-700 *) { color: var(--allo-rt-fg, #1f2937) !important; }`,
+    `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`,
+    `${RT} ${SC} button:not([class*="bg-teal-7"]):not([class*="bg-emerald-7"]):not([class*="bg-slate-9"]) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`,
+    `${RT} ${SC} button:is([class*="bg-teal-7"], [class*="bg-emerald-7"], [class*="bg-slate-9"]) { background: #0f766e !important; color: #ffffff !important; border-color: #115e59 !important; }`,
+    `${on(DARK, '')} { background: #0f172a !important; background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }`,
+    `${on(DARK, ' :where(div, section, article, aside, header, footer, details, li):is(.sticky, [class*="bg-"], [style*="background"]):not([class*="bg-teal-7"]):not([class*="bg-emerald-7"])')} { background: #1e293b !important; background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }`,
+    `${on(DARK, ' :where(h1, h2, h3, h4, p, span, label, summary, strong, li, pre, small, div):not(.text-white)')} { color: #f1f5f9 !important; }`,
+    `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+    `${on(DARK, ' button:not([class*="bg-teal-7"]):not([class*="bg-emerald-7"])')} { background: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+    `${on(DARK, ' button:is([class*="bg-teal-7"], [class*="bg-emerald-7"])')} { background: #0f766e !important; color: #ffffff !important; border-color: #2dd4bf !important; }`,
+    `${on(HC, '')}, ${on(HC, ' :where(div, section, article, aside, header, footer, details, li):is(.sticky, [class*="bg-"], [style*="background"])')} { background: #000000 !important; background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }`,
+    `${on(HC, ' :where(h1, h2, h3, h4, p, span, label, summary, strong, li, pre, small, div)')} { color: #ffffff !important; }`,
+    `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`,
+    `${on(HC, ' button')} { background: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
+    `${on(HC, ' button *')} { color: #ffff00 !important; }`,
+    `${on(HC, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
+    '}',
   ].join('\n');
   document.head.appendChild(st);
 }
+_ensureWcopA11yCss();
 
 function WalkthroughCopilotPanel(props) { if (typeof props?.t === "function") _alloF2TFn = props.t;
   const t = _wcopWrapT(props && props.t);

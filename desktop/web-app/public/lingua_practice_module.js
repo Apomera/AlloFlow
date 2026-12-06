@@ -2251,7 +2251,7 @@
   var CSV_HEADERS = ['Language','Term','Meaning','Pronunciation','Example','Example pronunciation','Translation','Related forms','Word features JSON','Related forms JSON','Personal note','Tags'];
   function csvCell(value) {
     var s = String(value == null ? '' : value);
-    if (typeof value !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+    if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function wordBankCsv(items) {
@@ -2960,7 +2960,7 @@
     '.lingua-audio-spinner,.lingua-request-spinner{animation:lingua-spin .8s linear infinite}',
     '.lingua-scene{background:radial-gradient(130% 90% at 50% -10%,#ecfdf5 0%,#ffffff 46%)}',
     '.lingua-header{background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%)}',
-    '.lingua-badge{background:linear-gradient(135deg,#047857 0%,#0f766e 100%);box-shadow:0 4px 12px -3px rgba(4,120,87,.5)}',
+    '.lingua-badge{background-color:#047857;background-image:linear-gradient(135deg,#047857 0%,#0f766e 100%);box-shadow:0 4px 12px -3px rgba(4,120,87,.5)}',
     '.lingua-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:box-shadow .18s ease,transform .18s ease,border-color .18s ease}',
     '.lingua-card:hover{box-shadow:0 10px 26px -10px rgba(15,23,42,.20);border-color:#a7f3d0;transform:translateY(-2px)}',
     '.lingua-tile{background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%);border:1px solid #e2e8f0;border-radius:12px}',
@@ -2974,7 +2974,7 @@
     '.lingua-nav-active{box-shadow:0 8px 18px -8px rgba(4,120,87,.6)}',
     '.lingua-chatlog{background:linear-gradient(180deg,#f8fafc 0%,#f1f5f9 100%)}',
     '.lingua-bubble-coach{box-shadow:0 3px 10px -4px rgba(15,23,42,.14)}',
-    '.lingua-bubble-you{background:linear-gradient(135deg,#047857 0%,#0f766e 100%);box-shadow:0 5px 14px -5px rgba(4,120,87,.5)}',
+    '.lingua-bubble-you{background-color:#047857;background-image:linear-gradient(135deg,#047857 0%,#0f766e 100%);box-shadow:0 5px 14px -5px rgba(4,120,87,.5)}',
     '.lingua-emptyicon{background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);color:#047857}',
     '.allo-docsuite button:focus-visible,.allo-docsuite input:focus-visible,.allo-docsuite select:focus-visible,.allo-docsuite textarea:focus-visible{outline:3px solid #047857 !important;outline-offset:2px}',
     '.lingua-review-scope{box-shadow:0 2px 12px -8px rgba(4,120,87,.35)}',
@@ -3028,6 +3028,29 @@
     '@media (min-width:768px){.lingua-nav{overflow-x:hidden;overflow-y:auto}.lingua-nav-track{scroll-snap-type:y proximity}.lingua-root[dir="rtl"] .lingua-nav{border-right-width:0;border-left-width:1px}}',
     '.lingua-root :where(button,input,select,textarea,a,[role="button"],[role="tab"]){touch-action:manipulation}',
     '.lingua-root :where(button,input,select,textarea,a,[tabindex]):focus-visible{outline:2px solid #047857;outline-offset:2px}',
+    '@media (prefers-reduced-motion: reduce){.lingua-root,.lingua-root *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}',
+    '@media screen{' +
+      'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body .lingua-root{background:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}' +
+      'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body .lingua-root :where(.lingua-scene,.lingua-header,.lingua-card,.lingua-tile,.lingua-panel,.lingua-chatlog,.lingua-review-scope,section,aside,div[class*="bg-white"],div[class*="bg-slate-50"],div[class*="bg-emerald-50"]){background:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}' +
+      'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body .lingua-root :where(h1,h2,h3,h4,p,span,label,li,strong,small,dt,dd):not(.text-white):not(.lingua-badge):not(.lingua-badge *):not(.lingua-bubble-you):not(.lingua-bubble-you *):not(.lingua-primary):not(.lingua-primary *):not(.lingua-nav-active):not(.lingua-nav-active *){color:var(--allo-rt-fg,#1f2937) !important}' +
+      'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body .lingua-root :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}' +
+      'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body .lingua-root :where(button:not(.lingua-primary):not(.lingua-nav-active):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"])){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}' +
+      'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body .lingua-root :where(.lingua-badge,.lingua-bubble-you,.lingua-primary,.lingua-nav-active,button[class*="bg-emerald-7"],button[class*="bg-teal-7"]){background:#047857 !important;background-color:#047857 !important;color:#ffffff !important;border-color:#065f46 !important}' +
+      'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body .lingua-root :where(.lingua-badge,.lingua-bubble-you,.lingua-primary,.lingua-nav-active,button[class*="bg-emerald-7"],button[class*="bg-teal-7"]) *{color:#ffffff !important}' +
+      ':is(html.dark body,html.theme-dark body,html[data-reading-theme="dark"] body,html body.dark,html body.theme-dark,html body[data-reading-theme="dark"],html body .dark,html body .theme-dark,html body [data-reading-theme="dark"]) .lingua-root{background:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important;color-scheme:dark}' +
+      ':is(html.dark body,html.theme-dark body,html[data-reading-theme="dark"] body,html body.dark,html body.theme-dark,html body[data-reading-theme="dark"],html body .dark,html body .theme-dark,html body [data-reading-theme="dark"]) .lingua-root :where(.lingua-scene,.lingua-header,.lingua-card,.lingua-tile,.lingua-panel,.lingua-chatlog,.lingua-review-scope,div[class*="bg-white"],div[class*="bg-slate-50"],div[class*="bg-emerald-50"]){background:#1e293b !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important}' +
+      ':is(html.dark body,html.theme-dark body,html[data-reading-theme="dark"] body,html body.dark,html body.theme-dark,html body[data-reading-theme="dark"],html body .dark,html body .theme-dark,html body [data-reading-theme="dark"]) .lingua-root :where(h1,h2,h3,h4,p,span,label,li,strong,small,dt,dd):not(.text-white){color:#f1f5f9 !important}' +
+      ':is(html.dark body,html.theme-dark body,html[data-reading-theme="dark"] body,html body.dark,html body.theme-dark,html body[data-reading-theme="dark"],html body .dark,html body .theme-dark,html body [data-reading-theme="dark"]) .lingua-root :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){background:#020617 !important;color:#f8fafc !important;border-color:#64748b !important}' +
+      ':is(html.dark body,html.theme-dark body,html[data-reading-theme="dark"] body,html body.dark,html body.theme-dark,html body[data-reading-theme="dark"],html body .dark,html body .theme-dark,html body [data-reading-theme="dark"]) .lingua-root button:not(.lingua-primary):not(.lingua-nav-active):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"]){background:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}' +
+      ':is(html.dark body,html.theme-dark body,html[data-reading-theme="dark"] body,html body.dark,html body.theme-dark,html body[data-reading-theme="dark"],html body .dark,html body .theme-dark,html body [data-reading-theme="dark"]) .lingua-root :where(.lingua-badge,.lingua-bubble-you,.lingua-primary,.lingua-nav-active,button[class*="bg-emerald-7"],button[class*="bg-teal-7"]){background:#047857 !important;background-color:#047857 !important;color:#ffffff !important;border-color:#34d399 !important}' +
+      ':is(html.dark body,html.theme-dark body,html[data-reading-theme="dark"] body,html body.dark,html body.theme-dark,html body[data-reading-theme="dark"],html body .dark,html body .theme-dark,html body [data-reading-theme="dark"]) .lingua-root :where(.lingua-badge,.lingua-bubble-you,.lingua-primary,.lingua-nav-active,button[class*="bg-emerald-7"],button[class*="bg-teal-7"]) *{color:#ffffff !important}' +
+      ':is(html.theme-contrast body,html[data-reading-theme="highContrast"] body,html body.theme-contrast,html body[data-reading-theme="highContrast"],html body .theme-contrast,html body [data-reading-theme="highContrast"]) .lingua-root,:is(html.theme-contrast body,html[data-reading-theme="highContrast"] body,html body.theme-contrast,html body[data-reading-theme="highContrast"],html body .theme-contrast,html body [data-reading-theme="highContrast"]) .lingua-root :where(.lingua-scene,.lingua-header,.lingua-card,.lingua-tile,.lingua-panel,.lingua-chatlog,.lingua-review-scope,.lingua-badge,.lingua-bubble-you,.lingua-bubble-coach,.lingua-emptyicon,.lingua-tag-chip,.lingua-status-badge,.lingua-status-chip,div[class*="bg-"],section[class*="bg-"],aside[class*="bg-"]){background:#000000 !important;background-image:none !important;color:#ffffff !important;border-color:#ffff00 !important;color-scheme:dark}' +
+      ':is(html.theme-contrast body,html[data-reading-theme="highContrast"] body,html body.theme-contrast,html body[data-reading-theme="highContrast"],html body .theme-contrast,html body [data-reading-theme="highContrast"]) .lingua-root :where(h1,h2,h3,h4,p,span,label,li,strong,small,dt,dd){color:#ffffff !important}' +
+      ':is(html.theme-contrast body,html[data-reading-theme="highContrast"] body,html body.theme-contrast,html body[data-reading-theme="highContrast"],html body .theme-contrast,html body [data-reading-theme="highContrast"]) .lingua-root :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){background:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important}' +
+      ':is(html.theme-contrast body,html[data-reading-theme="highContrast"] body,html body.theme-contrast,html body[data-reading-theme="highContrast"],html body .theme-contrast,html body [data-reading-theme="highContrast"]) .lingua-root button{background:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important}' +
+      ':is(html.theme-contrast body,html[data-reading-theme="highContrast"] body,html body.theme-contrast,html body[data-reading-theme="highContrast"],html body .theme-contrast,html body [data-reading-theme="highContrast"]) .lingua-root button *{color:#ffff00 !important}' +
+      ':is(html.theme-contrast body,html[data-reading-theme="highContrast"] body,html body.theme-contrast,html body[data-reading-theme="highContrast"],html body .theme-contrast,html body [data-reading-theme="highContrast"]) .lingua-root :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' +
+    '}',
     '@media (forced-colors: active){.lingua-root :where(button,input,select,textarea,a,[tabindex]):focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}',
     '@media (prefers-reduced-motion: reduce){.lingua-root,.lingua-root *,.lingua-root *::before,.lingua-root *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}.lingua-card:hover{transform:none}.lingua-primary:active:not(:disabled){transform:none}}'
   ].join('');
@@ -4957,6 +4980,27 @@ useEffect(function(){
         notify(props,tr('export_done'),'success');
       }catch(_){notify(props,tr('export_failed'),'error');}
     }
+    function exportStudySheetHtml(){
+      try{
+        var esc=function(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');};
+        var items=Array.isArray(progress.saved)?progress.saved.filter(function(w){return w&&typeof w==='object';}):[];
+        var rawLang=String((typeof document!=='undefined'&&document.documentElement&&document.documentElement.lang)||'en').trim();
+        var safeLang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang)?rawLang:'en';
+        var isRtl=(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dir==='rtl')||/^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+        var rowsHtml=items.map(function(w){
+          var forms=wordFormsText(w.forms);
+          var tags=normalizeWordTags(w.tags).join(', ');
+          return '<tr><td><strong dir="auto">'+esc(w.term)+'</strong>'+(w.pronunciation?'<div class="sub" dir="auto">'+esc(w.pronunciation)+'</div>':'')+'</td><td dir="auto">'+esc(w.meaning)+'</td><td dir="auto">'+(w.example?'<div>'+esc(w.example)+'</div>':'')+(w.translation?'<div class="sub">'+esc(w.translation)+'</div>':'')+'</td><td dir="auto">'+esc(forms||'')+(w.note?'<div class="sub">'+esc(w.note)+'</div>':'')+(tags?'<div class="sub">['+esc(tags)+']</div>':'')+'</td></tr>';
+        }).join('');
+        var html='<!DOCTYPE html><html lang="'+esc(safeLang)+'"'+(isRtl?' dir="rtl"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>Lingua Study Sheet — '+esc(profile.target||'')+'</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:900px;margin:20px auto;padding:0 16px;color:#0f172a;background:#ffffff;line-height:1.5}h1{font-size:1.35rem;border-bottom:2px solid #047857;padding-bottom:6px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9}.sub{font-size:11px;color:#475569;margin-top:2px}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}tr{break-inside:avoid}}</style></head><body><main><h1>Lingua Study Sheet ('+esc(profile.target||'')+')</h1><p class="sub">'+items.length+' saved item(s)</p><table><thead><tr><th>Term</th><th>Meaning</th><th>Example</th><th>Forms &amp; Notes</th></tr></thead><tbody>'+(rowsHtml||'<tr><td colspan="4">No saved words yet.</td></tr>')+'</tbody></table></main><footer>Generated locally by AlloFlow Lingua Practice.</footer></body></html>';
+        var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url;a.download='lingua-study-sheet.html';
+        try{document.body.appendChild(a);a.click();}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},1000);}
+        notify(props,tr('export_done'),'success');
+      }catch(_){notify(props,tr('export_failed'),'error');}
+    }
     function currentLearningRecord(){
       return createLearningRecord(profile,progress,lesson,currentSetId,{learnerCodename:props.studentCodename,assignment:assignmentIsActive?activeAssignment:null,includeReflections:!assignmentIsActive},Date.now());
     }
@@ -5865,7 +5909,7 @@ useEffect(function(){
               e('p',{className:'text-xs font-bold uppercase text-emerald-700 mb-2'},tr('word_bank')),sectionTitle(tr('saved_words')),
               e('div',{className:'flex flex-wrap items-center justify-between gap-3 mt-2 mb-5'},
                 e('p',{className:'text-sm text-slate-600'},tr('saved_intro')),
-                e('div',{className:'flex flex-wrap gap-2'},e('button',{type:'button',onClick:function(x){openWordEditor(null,x);},className:'h-9 px-3 rounded-lg bg-emerald-700 text-white text-xs font-bold'+focusClass},tr('saved_add_word')),!previewMode&&(progress.saved||[]).length?e('button',{type:'button',onClick:exportWordBank,className:'h-9 px-3 shrink-0 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:border-emerald-600 hover:text-emerald-800'+focusClass},tr('export_csv')):null)
+                e('div',{className:'flex flex-wrap gap-2'},e('button',{type:'button',onClick:function(x){openWordEditor(null,x);},className:'h-9 px-3 rounded-lg bg-emerald-700 text-white text-xs font-bold'+focusClass},tr('saved_add_word')),!previewMode&&(progress.saved||[]).length?e('button',{type:'button',onClick:exportWordBank,className:'h-9 px-3 shrink-0 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:border-emerald-600 hover:text-emerald-800'+focusClass},tr('export_csv')):null,!previewMode&&(progress.saved||[]).length?e('button',{type:'button','data-lingua-export-html':'true',onClick:exportStudySheetHtml,className:'h-9 px-3 shrink-0 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:border-emerald-600 hover:text-emerald-800'+focusClass},'Printable study sheet (HTML)'):null)
               ),
               renderWordEditor(),
               !(progress.saved||[]).length?e(EmptyState,{icon:'\u2606',title:tr('no_saved_title'),sub:tr('no_saved_sub')}):e(React.Fragment,null,

@@ -9880,10 +9880,9 @@ function EcoPairMeasurement(props) {
         if (!data || data.length < 2) { if (addToast) addToast('Run the graph before printing a report.', 'warn'); return; }
         var report = buildTeacherReport();
         var summary = report.currentSummary;
-        var popup = window.open('', '_blank', 'noopener,noreferrer');
-        try { if (popup) popup.opener = null; } catch (_) {}
-        if (!popup) { if (addToast) addToast('Allow pop-ups to print the teacher report.', 'warn'); return; }
-        popup.document.write('<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>Ecosystem teacher report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;color:#172033}h1{color:#0f766e}h2{margin-top:24px;border-bottom:1px solid #cbd5e1;padding-bottom:5px}li{margin:5px 0}.key{font:12px monospace;background:#f1f5f9;padding:8px;word-break:break-all}</style></head><body>' +
+        var docLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+        var docDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(docLang) ? 'rtl' : 'ltr';
+        var reportHtml = '<!doctype html><html lang="' + docLang + '" dir="' + docDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Ecosystem teacher report</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;background:#ffffff;color:#172033}h1{color:#0f766e}h2{margin-top:24px;border-bottom:1px solid #cbd5e1;padding-bottom:5px}li{margin:5px 0}.key{font:12px monospace;background:#f1f5f9;padding:8px;word-break:break-all}</style></head><body><main>' +
           '<h1>Ecosystem experiment report</h1>' +
           '<p><strong>Question:</strong> ' + escapeHtml(report.prompt || 'No guiding question entered.') + '</p>' +
           '<h2>Outcome</h2><p>' + escapeHtml(summary ? summary.label + '. ' + summary.detail : 'No completed analytical run yet.') + '</p>' +
@@ -9892,7 +9891,21 @@ function EcoPairMeasurement(props) {
           '<p><strong>Reflection:</strong> ' + escapeHtml(report.workflow.reflection || 'Not recorded') + '</p>' +
           '<h2>Reproduce this run</h2><div class="key">' + escapeHtml(report.reproducibilityKey) + '</div>' +
           '<h2>Model settings</h2><pre>' + escapeHtml(JSON.stringify(report.model, null, 2)) + '</pre>' +
-          '</body></html>');
+          '</main></body></html>';
+        if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+          var res = window.StemLab.openSafePopup(reportHtml, 'ecosystem-teacher-report.html', { autoPrint: true, printDelayMs: 150 });
+          if (res && !res.opened && res.downloaded) {
+            if (addToast) addToast('Pop-up blocked — downloaded printable HTML report instead.', 'info');
+          } else if (!res || (!res.opened && !res.downloaded)) {
+            if (addToast) addToast('Allow pop-ups to print the teacher report.', 'warn');
+          }
+          return;
+        }
+        var popup = window.open('', '_blank');
+        try { if (popup) popup.opener = null; } catch (_) {}
+        if (!popup) { if (addToast) addToast('Allow pop-ups to print the teacher report.', 'warn'); return; }
+        popup.document.open();
+        popup.document.write(reportHtml);
         popup.document.close();
         popup.focus();
         setTimeout(function() { try { popup.print(); } catch (e) {} }, 150);

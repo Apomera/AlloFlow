@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "packId": "bacb-rbt-foundation-pilot",
+  "libraryId": "bacb-rbt-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "summary": {
+    "itemCount": 300,
+    "unitCount": 4,
+    "unitCounts": {
+      "rbt-d1-measurement-data": 75,
+      "rbt-d2-assessment-skill-acquisition": 75,
+      "rbt-d3-behavior-reduction-reinforcement": 75,
+      "rbt-d4-documentation-ethics-supervision": 75
+    },
+    "officialTopicCount": 20,
+    "coveredTopicCount": 20,
+    "bankCount": 60,
+    "chapterCount": 4,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "kcAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "kcTiedOrLongerCount": 0,
+    "kcTiedOrLongerRate": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "verifiedQuantitativeRoutineCount": 215,
+    "crossPackOverlapCount": 0,
+    "checkedPeers": [
+      "SPED Behavior/Emotional 5372(500):0",
+      "SPED Core 5355(500):0",
+      "School Psychologist 5403(500):0",
+      "EPPP Part 1(1500):0",
+      "CNA Nursing Assistant(300):0",
+      "ParaPro(500):0"
+    ],
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "hardFindingCount": 0,
+    "totalFindingCount": 0
+  },
+  "assets": {
+    "packSha256": "4f0164e2905ed47d0c4f8984f6d7078554abbd9a9ab0bc7ed190108ee9a7f4b7",
+    "librarySha256": "088cabae57e0171f4323a28d26f461889174edf66602c426fdd0596a115548e1"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "4f0164e2905ed47d0c4f8984f6d7078554abbd9a9ab0bc7ed190108ee9a7f4b7",
+      "deploySha256": "4f0164e2905ed47d0c4f8984f6d7078554abbd9a9ab0bc7ed190108ee9a7f4b7"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "088cabae57e0171f4323a28d26f461889174edf66602c426fdd0596a115548e1",
+      "deploySha256": "088cabae57e0171f4323a28d26f461889174edf66602c426fdd0596a115548e1"
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 4 BACB RBT domains (75 each; 300 items), 60 banks, 20 topics, and 4 practices are covered.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes on items & KCs, and < 1.25x choice-length parity.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and practice.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (4 ch, 20 sec, 20 KCs, 20 cards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and 4 unscored BACB RBT clinical workshops meet structural, accessibility, and uniqueness invariants.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (www.bacb.com, www.cdc.gov, sites.ed.gov, www.hhs.gov, www.nimh.nih.gov, iris.peabody.vanderbilt.edu) and native-original provenance markers are complete.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Non-official BACB RBT disclaimer, zero official exam items, and release gates remain closed pending review.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, handsFreeContentCompatible=true, and essentialVisual=false gates are declared.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "Programmatic Node verification of >= 150 BACB RBT measurement, IOA, preference, schedule, and supervision quantitative routines passes 100%.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within BACB RBT AND zero overlaps with SPED 5372, SPED 5355, School Psych 5403, EPPP Part 1, CNA, and ParaPro sibling packs.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass",
+      "findingCount": 0
+    }
+  ],
+  "findings": []
+}

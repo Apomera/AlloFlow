@@ -3040,8 +3040,35 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
       if (e.key === 'Enter') addConcept();
   };
   const handleDownloadImage = () => {
-    if (generatedContent?.type !== 'image' || !generatedContent?.data?.imageUrl) return;
-    const downloadWithLabels = (imgUrl, labels, filename) => {
+    const _imgData = generatedContent?.type === 'image' ? generatedContent?.data : null;
+    const _vpPanels = Array.isArray(_imgData?.visualPlan?.panels) ? _imgData.visualPlan.panels : [];
+    if (!_imgData || (!_imgData.imageUrl && !_vpPanels.length)) return;
+    const _annos = _imgData.annotations || {};
+    const _posMap = {
+        'top-left': { x: 12, y: 10 }, 'top-center': { x: 50, y: 10 }, 'top-right': { x: 88, y: 10 },
+        'center-left': { x: 12, y: 50 }, 'center': { x: 50, y: 50 }, 'center-right': { x: 88, y: 50 },
+        'bottom-left': { x: 12, y: 88 }, 'bottom-center': { x: 50, y: 88 }, 'bottom-right': { x: 88, y: 88 }
+    };
+    const _resolvePanelLabels = (panel, panelIdx) => {
+        const out = [];
+        const aiPositions = _annos.aiLabelPositions || {};
+        (Array.isArray(panel?.labels) ? panel.labels : []).forEach((label, li) => {
+            const text = typeof label === 'string' ? label : (label && label.text) || '';
+            if (!text) return;
+            const ov = aiPositions[panelIdx + '-' + li];
+            const posKey = (label && typeof label === 'object' && label.position) || 'bottom-center';
+            const def = _posMap[posKey] || _posMap['bottom-center'];
+            const x = ov && ov.left !== undefined ? Number(ov.left) : (Number.isFinite(Number(label?.x)) ? Number(label.x) : def.x);
+            const y = ov && ov.top !== undefined ? Number(ov.top) : (Number.isFinite(Number(label?.y)) ? Number(label.y) : def.y);
+            out.push({ text, x, y, isUser: false });
+        });
+        const uLabels = Array.isArray(_annos.userLabels?.[panelIdx]) ? _annos.userLabels[panelIdx] : [];
+        uLabels.forEach((l) => {
+            if (l && l.text) out.push({ text: l.text, x: Number(l.x) || 50, y: Number(l.y) || 50, isUser: true });
+        });
+        return out;
+    };
+    const downloadWithLabels = (imgUrl, labels, panelDrawings, filename) => {
         if (typeof imgUrl !== 'string' || !/^(?:data:image\/(?:png|jpeg|jpg|webp|gif);base64,|blob:|https?:\/\/)/i.test(imgUrl.trim())) return;
         const safeImgUrl = imgUrl.trim();
         const img = new Image();
@@ -3054,25 +3081,58 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
             ctx.drawImage(img, 0, 0);
+            if (Array.isArray(panelDrawings) && panelDrawings.length > 0) {
+                panelDrawings.forEach((d) => {
+                    if (!d || typeof d !== 'object') return;
+                    ctx.save();
+                    ctx.strokeStyle = d.color || '#ef4444';
+                    ctx.fillStyle = d.color || '#ef4444';
+                    if ((d.type === 'freehand' || d.type === 'highlight') && Array.isArray(d.points) && d.points.length > 1) {
+                        ctx.globalAlpha = d.type === 'highlight' ? 0.35 : 1;
+                        ctx.lineWidth = Math.max(2, (d.type === 'highlight' ? 0.03 : 0.005) * canvas.width);
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        d.points.forEach((pt, i) => {
+                            const px = (Number(pt.x) / 100) * canvas.width, py = (Number(pt.y) / 100) * canvas.height;
+                            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        });
+                        ctx.stroke();
+                    } else if (d.type === 'arrow' && d.start && d.end) {
+                        const sx = (Number(d.start.x) / 100) * canvas.width, sy = (Number(d.start.y) / 100) * canvas.height;
+                        const ex = (Number(d.end.x) / 100) * canvas.width, ey = (Number(d.end.y) / 100) * canvas.height;
+                        ctx.lineWidth = Math.max(2, 0.004 * canvas.width);
+                        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+                    } else if (d.type === 'circle' && d.start && d.end) {
+                        const sx = (Number(d.start.x) / 100) * canvas.width, sy = (Number(d.start.y) / 100) * canvas.height;
+                        const ex = (Number(d.end.x) / 100) * canvas.width, ey = (Number(d.end.y) / 100) * canvas.height;
+                        ctx.lineWidth = Math.max(2, 0.004 * canvas.width);
+                        ctx.beginPath();
+                        ctx.ellipse((sx + ex) / 2, (sy + ey) / 2, Math.abs(ex - sx) / 2, Math.abs(ey - sy) / 2, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+            }
             if (labels && labels.length > 0) {
-                ctx.font = 'bold 14px Inter, Segoe UI, system-ui, sans-serif';
+                const fontSize = Math.max(14, Math.round(canvas.width * 0.02));
+                ctx.font = `bold ${fontSize}px Inter, Segoe UI, system-ui, sans-serif`;
                 ctx.textAlign = 'center';
                 labels.forEach(label => {
-                    const x = (label.x / 100) * canvas.width;
-                    const y = (label.y / 100) * canvas.height;
+                    const x = Math.max(24, Math.min(canvas.width - 24, (label.x / 100) * canvas.width));
+                    const y = Math.max(20, Math.min(canvas.height - 20, (label.y / 100) * canvas.height));
                     const text = label.text || '';
                     const metrics = ctx.measureText(text);
-                    const pad = 6;
-                    ctx.fillStyle = 'rgba(30, 27, 75, 0.85)';
-                    const rx = x - metrics.width / 2 - pad;
-                    const ry = y - 10;
+                    const pad = Math.round(fontSize * 0.45);
+                    ctx.fillStyle = label.isUser ? 'rgba(6, 95, 70, 0.9)' : 'rgba(30, 27, 75, 0.88)';
                     const rw = metrics.width + pad * 2;
-                    const rh = 20;
+                    const rh = fontSize + pad * 1.2;
+                    const rx = Math.max(4, Math.min(canvas.width - rw - 4, x - rw / 2));
+                    const ry = y - rh / 2;
                     ctx.beginPath();
                     ctx.roundRect(rx, ry, rw, rh, 4);
                     ctx.fill();
                     ctx.fillStyle = '#ffffff';
-                    ctx.fillText(text, x, y + 4);
+                    ctx.fillText(text, rx + rw / 2, ry + rh * 0.7);
                 });
             }
             canvas.toBlob(blob => {
@@ -3097,18 +3157,25 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
         };
         img.src = safeImgUrl;
     };
-    if (generatedContent?.data.visualPlan && generatedContent?.data.visualPlan.panels.length > 1) {
-        const labelsHidden = document.querySelector('[data-labels-hidden]');
-        generatedContent?.data.visualPlan.panels.forEach((panel, idx) => {
-            if (!panel.imageUrl) return;
-            const labels = !labelsHidden ? (panel.labels || []) : [];
+    if (_vpPanels.length > 0) {
+        const labelsHidden = Boolean(document.querySelector('[data-labels-hidden]')) || (_annos.challengeActive === true && !isTeacherMode);
+        const order = (Array.isArray(_annos.panelOrder) && _annos.panelOrder.length === _vpPanels.length)
+            ? _annos.panelOrder
+            : _vpPanels.map((_, i) => i);
+        const imgOv = _annos.imageOverrides || {};
+        order.forEach((panelIdx, seqIdx) => {
+            const panel = _vpPanels[panelIdx];
+            const srcUrl = imgOv[panelIdx] || (panel && (panel.imageUrl || (Array.isArray(panel.frames) && panel.frames[0]))) || '';
+            if (!srcUrl) return;
+            const labels = !labelsHidden ? _resolvePanelLabels(panel, panelIdx) : [];
+            const panelDrawings = Array.isArray(_annos.drawings?.[panelIdx]) ? _annos.drawings[panelIdx] : [];
             setTimeout(() => {
-                downloadWithLabels(panel.imageUrl, labels, `udl-visual-panel-${idx + 1}-${Date.now()}.png`);
-            }, idx * 500);
+                downloadWithLabels(srcUrl, labels, panelDrawings, `udl-visual-panel-${seqIdx + 1}-${Date.now()}.png`);
+            }, seqIdx * 400);
         });
-        addToast(t('visual_director.panels_downloaded') || `${generatedContent?.data.visualPlan.panels.length} panels downloaded!`, "success");
+        addToast(t('visual_director.panels_downloaded') || `${_vpPanels.length} panel(s) downloaded!`, "success");
     } else {
-        downloadWithLabels(generatedContent?.data.imageUrl, [], `udl-visual-support-${Date.now()}.png`);
+        downloadWithLabels(_imgData.imageUrl, [], [], `udl-visual-support-${Date.now()}.png`);
         addToast(t('toasts.image_saved'), "success");
     }
   };

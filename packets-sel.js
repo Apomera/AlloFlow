@@ -213,11 +213,12 @@
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
       return {
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -227,6 +228,7 @@
     var udl = readSharedUdlDefaults();
     if (udl.fontFamily) base.wsFont = normalizePrintFont(udl.fontFamily);
     if (udl.pageSize) base.wsPageSize = normalizePageSize(udl.pageSize);
+    if (udl.bilingualLang && (!Array.isArray(base.homeLanguages) || !base.homeLanguages.length)) base.homeLanguages = [udl.bilingualLang];
     return base;
   }
 
@@ -382,6 +384,10 @@
         remember();
         updateSupportsSummary();
         if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
+        if (built && builtCfg) {
+          builtCfg.homeLanguages = state.homeLanguages.slice();
+          drawPaperSheet(builtCfg, built);
+        }
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', pack.name + ' (' + pack.nativeName + ')'));
@@ -668,12 +674,27 @@
 
   function parseBodyCuesForCfg(cfg) {
     var qb = findQuickBoard(cfg && (cfg.quickBoardId || cfg.starterId));
-    if (!qb || qb.id !== 'sel_qb_body_check') return [];
-    var reflectBlk = null;
-    var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
+    var blocks = cfg && cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
       ? cfg.blocks
-      : [{ activity: cfg.activity, items: Array.isArray(cfg.items) ? cfg.items : [] }];
-    blocks.forEach(function (b) { if (b && b.activity === 'sel_udl_reflect') reflectBlk = b; });
+      : [{ activity: cfg && cfg.activity, items: Array.isArray(cfg && cfg.items) ? cfg.items : [] }];
+    var calmBlk = null;
+    var reflectBlk = null;
+    blocks.forEach(function (b) {
+      if (b && b.activity === 'sel_calm_toolkit') calmBlk = b;
+      if (b && b.activity === 'sel_udl_reflect') reflectBlk = b;
+    });
+    var calmCues = calmBlk && calmBlk.items && calmBlk.items[0] && Array.isArray(calmBlk.items[0].bodyCues)
+      ? calmBlk.items[0].bodyCues
+      : [];
+    if (!qb || qb.id !== 'sel_qb_body_check') {
+      if (!calmCues.length) return [];
+      return calmCues.map(function (c) {
+        if (c && typeof c === 'object') return { cue: String(c.cue || c.label || c.signal || '').trim(), choice: String(c.choice || c.tool || c.action || '').trim() };
+        var s = String(c || '').trim();
+        var ix = s.indexOf(':');
+        return ix > 0 ? { cue: s.slice(0, ix).trim(), choice: s.slice(ix + 1).trim() } : { cue: s, choice: '' };
+      }).filter(function (row) { return !!row.cue; });
+    }
     var opts = reflectBlk && reflectBlk.items && reflectBlk.items[0] && Array.isArray(reflectBlk.items[0].supportOptions)
       ? reflectBlk.items[0].supportOptions
       : [];
@@ -686,6 +707,12 @@
     return parsed.length ? parsed : qb.bodyCues.slice();
   }
 
+  function selStepText(st) {
+    if (typeof st === 'string') return st;
+    if (st && typeof st === 'object') return String(st.text || st.label || st.title || '');
+    return st == null ? '' : String(st);
+  }
+
   function calmingMenuChoicesForCfg(cfg) {
     var qb = findQuickBoard(cfg && (cfg.quickBoardId || cfg.starterId));
     if (!qb || qb.id !== 'sel_qb_calming_corner') return [];
@@ -694,10 +721,45 @@
       : [{ activity: cfg.activity, items: Array.isArray(cfg.items) ? cfg.items : [] }];
     for (var i = 0; i < blocks.length; i++) {
       if (blocks[i] && blocks[i].activity === 'sel_first_then' && blocks[i].items && blocks[i].items[0] && Array.isArray(blocks[i].items[0].steps)) {
-        return blocks[i].items[0].steps.slice();
+        return blocks[i].items[0].steps.map(selStepText).filter(Boolean);
       }
     }
     return qb.calmingChoices.slice();
+  }
+
+  var SEL_BILINGUAL_FALLBACK = {
+    es: { dir: 'ltr', heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue cada secci\u00f3n a tu propio ritmo, marca cada paso completado y elige un descanso tranquilo cuando lo necesites. Tus notas son privadas.' },
+    pt: { dir: 'ltr', heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Siga cada se\u00e7\u00e3o no seu ritmo, marque cada passo conclu\u00eddo e escolha uma pausa calma quando precisar. Suas anota\u00e7\u00f5es s\u00e3o privadas.' },
+    fr: { dir: 'ltr', heading: 'Consignes (Fran\u00e7ais)', text: 'Suis chaque section \u00e0 ton rythme, coche chaque \u00e9tape termin\u00e9e et prends une pause calme au besoin. Tes notes restent priv\u00e9es.' },
+    ar: { dir: 'rtl', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u062a\u0651\u0628\u0639 \u0643\u0644 \u0642\u0633\u0645 \u0628\u0627\u0644\u0633\u0631\u0639\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0643\u060c \u0648\u0636\u0639 \u0639\u0644\u0627\u0645\u0629 \u0639\u0646\u062f \u0643\u0644 \u062e\u0637\u0648\u0629 \u062a\u0646\u0647\u064a\u0647\u0627\u060c \u0648\u0627\u062e\u062a\u0631 \u0627\u0633\u062a\u0631\u0627\u062d\u0629 \u0647\u0627\u062f\u0626\u0629 \u0639\u0646\u062f \u0627\u0644\u062d\u0627\u062c\u0629. \u0645\u0644\u0627\u062d\u0638\u0627\u062a\u0643 \u062e\u0627\u0635\u0629 \u0628\u0643.' },
+    vi: { dir: 'ltr', heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'Th\u1ef1c hi\u1ec7n t\u1eebng ph\u1ea7n theo nh\u1ecbp \u0111\u1ed9 c\u1ee7a em, \u0111\u00e1nh d\u1ea5u m\u1ed7i b\u01b0\u1edbc \u0111\u00e3 xong v\u00e0 ngh\u1ec9 ng\u1eafn y\u00ean t\u0129nh khi c\u1ea7n. Ghi ch\u00fa c\u1ee7a em l\u00e0 ri\u00eang t\u01b0.' },
+    zh: { dir: 'ltr', heading: '\u4f7f\u7528\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u6309\u81ea\u5df1\u7684\u8282\u594f\u5b8c\u6210\u6bcf\u4e2a\u90e8\u5206\uff0c\u5b8c\u6210\u4e00\u6b65\u52fe\u9009\u4e00\u6b65\uff0c\u9700\u8981\u65f6\u53ef\u9009\u62e9\u5b89\u9759\u4f11\u606f\u3002\u4f60\u7684\u8bb0\u5f55\u4ec5\u9650\u4e2a\u4eba\u67e5\u770b\u3002' },
+    so: { dir: 'ltr', heading: 'Tilmaamaha (Soomaali)', text: 'Qayb kasta u raac xawaarahaaga, sax tallaabo kasta oo aad dhammayso, oo qaado nasasho deggan marka aad u baahato. Qoraalladaadu waa kuwo kuu gaar ah.' },
+    ht: { dir: 'ltr', heading: 'Enstriksyon (Krey\u00f2l Ayisyen)', text: 'Swiv chak seksyon nan pw\u00f2p ritm ou, tcheke chak etap ou fini, epi pran yon ti poz kalm l\u00e8 ou bezwen. N\u00f2t ou yo rete prive.' },
+    sw: { dir: 'ltr', heading: 'Maelekezo (Kiswahili)', text: 'Fuata kila sehemu kwa kasi yako, weka alama kwa kila hatua iliyokamilika, na chagua mapumziko ya utulivu unapohitaji. Maelezo yako ni ya faragha.' },
+    fa: { dir: 'rtl', heading: '\u0631\u0627\u0647\u0646\u0645\u0627 (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', text: '\u0647\u0631 \u0628\u062e\u0634 \u0631\u0627 \u0628\u0627 \u0633\u0631\u0639\u062a \u0645\u0646\u0627\u0633\u0628 \u062e\u0648\u062f \u0627\u0646\u062c\u0627\u0645 \u062f\u0647\u06cc\u062f\u060c \u0647\u0631 \u06af\u0627\u0645 \u062a\u06a9\u0645\u06cc\u0644\u200c\u0634\u062f\u0647 \u0631\u0627 \u062a\u06cc\u06a9 \u0628\u0632\u0646\u06cc\u062f \u0648 \u062f\u0631 \u0635\u0648\u0631\u062a \u0646\u06cc\u0627\u0632 \u0627\u0633\u062a\u0631\u0627\u062d\u062a \u0622\u0631\u0627\u0645 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u062f. \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627\u06cc \u0634\u0645\u0627 \u062e\u0635\u0648\u0635\u06cc \u0627\u0633\u062a.' },
+  };
+
+  function selBilingualDirectionPacks(langs) {
+    var list = Array.isArray(langs) ? langs : (langs ? [langs] : []);
+    var seen = Object.create(null);
+    var out = [];
+    var modPacks = (bilingualMod && bilingualMod.LANGUAGES) || (window.AlloPacketStationBilingual && window.AlloPacketStationBilingual.LANGUAGES) || {};
+    for (var i = 0; i < list.length && out.length < 2; i++) {
+      var code = String(list[i] || '').trim().toLowerCase().split(/[-_]/)[0];
+      if (!code || seen[code] || !Object.prototype.hasOwnProperty.call(SEL_BILINGUAL_FALLBACK, code)) continue;
+      seen[code] = true;
+      var fb = SEL_BILINGUAL_FALLBACK[code];
+      var mp = modPacks[code] || null;
+      var str = mp && mp.strings ? mp.strings : null;
+      out.push({
+        code: code,
+        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa') ? 'rtl' : 'ltr'),
+        directionsHeading: (str && str.directions_heading) || fb.heading,
+        directionsText: fb.text || (str && str.intro) || '',
+      });
+    }
+    return out;
   }
 
   function drawPaperSheet(cfg, result) {
@@ -720,6 +782,9 @@
     var opts = getPrintOpts();
     sheet.setAttribute('data-font', opts.fontId);
     sheet.setAttribute('data-page-size', opts.pageSize);
+    var liveBiPacks = selBilingualDirectionPacks((cfg && cfg.homeLanguages) || (state && state.homeLanguages));
+    if (liveBiPacks.length) sheet.setAttribute('data-bilingual-lang', liveBiPacks[0].code);
+    else sheet.removeAttribute('data-bilingual-lang');
 
     var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
       ? cfg.blocks
@@ -729,6 +794,16 @@
     header.appendChild(el('h4', 'paper-sel-title', cfg.title || 'Focus & UDL Toolkit'));
     header.appendChild(el('p', 'paper-sel-fields', 'Name: ________________________   Date: ______________'));
     sheet.appendChild(header);
+
+    liveBiPacks.forEach(function (pack) {
+      var biBox = el('div', 'ws-bilingual-box');
+      biBox.setAttribute('lang', pack.code);
+      biBox.setAttribute('dir', pack.dir);
+      biBox.setAttribute('data-bilingual-lang', pack.code);
+      biBox.appendChild(el('p', 'ws-bilingual-head', pack.directionsHeading));
+      biBox.appendChild(el('p', 'ws-bilingual-text', pack.directionsText));
+      sheet.appendChild(biBox);
+    });
 
     var selLiveGloss = (cfg && cfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
     if (selLiveGloss && Object.keys(selLiveGloss).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
@@ -809,11 +884,13 @@
 
         var ul = el('ul', 'paper-sel-checklist');
         (Array.isArray(item.steps) ? item.steps : []).forEach(function (stepText) {
+          var cleanStep = selStepText(stepText);
+          if (!cleanStep) return;
           var li = el('li');
           var bx = el('span', 'paper-sel-box');
           bx.setAttribute('aria-hidden', 'true');
           li.appendChild(bx);
-          li.appendChild(el('span', '', stepText));
+          li.appendChild(el('span', '', cleanStep));
           ul.appendChild(li);
         });
         for (var extra = 0; extra < 2; extra++) {
@@ -943,7 +1020,7 @@
       '.ws-card { border: 1.5px solid #000000; padding: 10px 12px; margin-bottom: 12px; background: #ffffff; color: #000000; break-inside: avoid; }',
       '.ws-card-cut { border-style: dashed; }',
       '.ws-card h2 { margin: 0 0 6px; font-size: 1.08em; color: #000000; }',
-      '.ws-note { margin: 0 0 6px; font-size: 0.85em; color: #808080; }',
+      '.ws-note { margin: 0 0 6px; font-size: 0.85em; color: #000000; }',
       '.ws-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }',
       '.ws-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }',
       '.ws-box { border: 1.5px solid #000000; padding: 8px; background: #ffffff; color: #000000; }',
@@ -951,6 +1028,10 @@
       '.ws-list li { display: flex; align-items: flex-start; gap: 8px; }',
       '.ws-chk { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #000000; flex: none; margin-top: 2px; }',
       '.ws-line { border-bottom: 1.5px solid #000000; height: 22px; margin: 6px 0; }',
+      '.ws-bilingual-box { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
       '.paper-glossary { margin: 0 0 12px; padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
       '.paper-glossary-head { margin: 0 0 6px; font-size: 0.96em; font-weight: 700; color: #000000; }',
       '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 0.9em; }',
@@ -962,9 +1043,21 @@
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
+    var ov = overrides && typeof overrides === 'object' ? overrides : {};
+    var rawBiLangs = Array.isArray(ov.homeLanguages)
+      ? ov.homeLanguages
+      : (ov.bilingualLang ? [ov.bilingualLang] : ((activeCfg && Array.isArray(activeCfg.homeLanguages) && activeCfg.homeLanguages.length) ? activeCfg.homeLanguages : (state && state.homeLanguages)));
+    var selBiPacks = selBilingualDirectionPacks(rawBiLangs);
+
     var body = [];
-    body.push('<main class="ws-sheet" data-font="' + htmlEsc(opts.fontId) + '" data-page-size="' + htmlEsc(opts.pageSize) + '">');
+    body.push('<main class="ws-sheet" data-font="' + htmlEsc(opts.fontId) + '" data-page-size="' + htmlEsc(opts.pageSize) + '"' + (selBiPacks.length ? (' data-bilingual-lang="' + htmlEsc(selBiPacks[0].code) + '"') : '') + '>');
     body.push('<header class="ws-head"><h1 class="ws-title">' + htmlEsc(title) + '</h1><p class="ws-fields">Name / Code: ___________________ &nbsp; Date: ____________</p></header>');
+    selBiPacks.forEach(function (pack) {
+      body.push('<div class="ws-bilingual-box" lang="' + htmlEsc(pack.code) + '" dir="' + htmlEsc(pack.dir) + '" data-bilingual-lang="' + htmlEsc(pack.code) + '">');
+      body.push('<p class="ws-bilingual-head">' + htmlEsc(pack.directionsHeading) + '</p>');
+      body.push('<p class="ws-bilingual-text">' + htmlEsc(pack.directionsText) + '</p>');
+      body.push('</div>');
+    });
     var selPaperGloss = (activeCfg && activeCfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
     if (selPaperGloss && Object.keys(selPaperGloss).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
       var selGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(selPaperGloss, { homeLanguages: (activeCfg && activeCfg.homeLanguages) || (state && state.homeLanguages) });
@@ -1003,7 +1096,9 @@
         body.push('<div class="ws-box"><strong>THEN</strong><br>' + htmlEsc(item.thenLabel || 'Preferred choice or break') + '</div>');
         body.push('</div><ul class="ws-list">');
         (Array.isArray(item.steps) ? item.steps : []).forEach(function (st) {
-          body.push('<li><span class="ws-chk" aria-hidden="true"></span><span>' + htmlEsc(st) + '</span></li>');
+          var cleanStep = selStepText(st);
+          if (!cleanStep) return;
+          body.push('<li><span class="ws-chk" aria-hidden="true"></span><span>' + htmlEsc(cleanStep) + '</span></li>');
         });
         body.push('</ul></section>');
       } else if (blk.activity === 'sel_task_chunks') {
@@ -1055,22 +1150,27 @@
     if (!document || typeof document.createElement !== 'function') return Promise.resolve(false);
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyScriptPromises[file];
+        if (!ok) {
+          delete lazyScriptPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = document.querySelector && document.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
           return;
         }
-        var sc = document.createElement('script');
+        sc = document.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -1112,10 +1212,17 @@
     var sections = [{
       heading: 'How to Use / Model Example',
       directions: 'Sample visual routine and private calm reset model.',
-      type: 'bullets',
+      type: 'boxes',
+      columns: 1,
       items: [
-        'First-Then Step Model: FIRST "Read 2 paragraphs and underline 1 fact" -> THEN "2-minute quiet stretch break". Check off each small step as you finish it.',
-        'Private Calm Reset Check-In: Notice one body cue ("shoulders tight"), pick one reset tool ("4-4-4-4 box breath"), then return to step 1. Notes stay private unless you choose to share them.',
+        {
+          title: 'First-Then Step Model',
+          detail: 'FIRST "Read 2 paragraphs and underline 1 fact" -> THEN "2-minute quiet stretch break". Check off each small step as you finish it.',
+        },
+        {
+          title: 'Private Calm Reset Check-In',
+          detail: 'Notice one body cue ("shoulders tight"), pick one reset tool ("4-4-4-4 box breath"), then return to step 1. Notes stay private unless you choose to share them.',
+        },
       ],
     }];
 
@@ -1158,7 +1265,7 @@
           heading: 'Task Steps Checklist',
           directions: 'Check each step as you finish it.',
           type: 'checklist',
-          items: Array.isArray(item.steps) ? item.steps.slice() : [],
+          items: Array.isArray(item.steps) ? item.steps.map(selStepText).filter(Boolean) : [],
           writeLines: 2,
         });
       } else if (blk.activity === 'sel_task_chunks') {
@@ -1231,10 +1338,15 @@
     });
 
     if (!sections.length) return null;
+    var ovDocx = overrides && typeof overrides === 'object' ? overrides : {};
     var selDocxGloss = (activeCfg && activeCfg.bilingualGlossary) || parseGlossaryText(state && state.glossaryText);
-    var selDocxLangs = (activeCfg && Array.isArray(activeCfg.homeLanguages) && activeCfg.homeLanguages.length)
-      ? activeCfg.homeLanguages.slice()
-      : (state && Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : []);
+    var selDocxLangs = Array.isArray(ovDocx.homeLanguages)
+      ? ovDocx.homeLanguages.slice()
+      : (ovDocx.bilingualLang
+        ? [ovDocx.bilingualLang]
+        : ((activeCfg && Array.isArray(activeCfg.homeLanguages) && activeCfg.homeLanguages.length)
+          ? activeCfg.homeLanguages.slice()
+          : (state && Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [])));
     return {
       title: activeCfg.title || 'Focus & UDL Toolkit',
       subtitle: 'Private, non-scored executive function and self-monitoring handout',
@@ -1242,6 +1354,7 @@
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
       homeLanguages: selDocxLangs,
+      bilingualLang: selDocxLangs[0] || undefined,
       bilingualGlossary: selDocxGloss && Object.keys(selDocxGloss).length ? selDocxGloss : undefined,
       sections: sections,
       answerKeyOn: false,
@@ -1275,7 +1388,7 @@
       }
       announce('This browser could not save the Word file.');
       return false;
-    }, function () {
+    }).catch(function () {
       announce('Could not create the Word toolkit handout.');
       return false;
     }).then(function (ok) {
@@ -1304,10 +1417,28 @@
       try {
         var zip = window.AlloPacketZip.create();
         var enc = new TextEncoder();
+        var bundleFiles = [
+          { name: '01-Interactive-SEL-Packet.html', role: 'Student digital', note: 'Offline interactive Focus & UDL Toolkit (open in any browser)' },
+          { name: '02-SEL-Handout-Printable.html', role: 'Student paper', note: 'Clean black-and-white printable toolkit handout' },
+        ];
         zip.add('01-Interactive-SEL-Packet.html', enc.encode(built.html));
         zip.add('02-SEL-Handout-Printable.html', enc.encode(printableHtml));
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
+          bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word toolkit handout (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+          zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+            title: (builtCfg && builtCfg.title) || (state && state.title) || 'Focus & UDL Toolkit',
+            maker: 'Focus, Calm & UDL Toolkit Maker',
+            mode: 'practice',
+            modeLabel: 'Self-Regulation & Executive Function Toolkit (unscored, private)',
+            fontFamily: opts.font.docx,
+            pageSize: opts.pageSize,
+            homeLanguages: (builtCfg && builtCfg.homeLanguages) || (state && state.homeLanguages),
+            stationMode: !!(state && state.stationMode),
+            files: bundleFiles,
+          })));
         }
         var parts = zip.finish();
         var stem = String((builtCfg && builtCfg.title) || 'sel-toolkit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'sel-toolkit';
@@ -1329,7 +1460,7 @@
         pageSize: opts.pageSize,
       });
       return finishBundle(res && res.bytes ? { name: '03-SEL-Handout-Editable.docx', bytes: res.bytes } : null);
-    }, function () {
+    }).catch(function () {
       return finishBundle(null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
@@ -1578,7 +1709,7 @@
   }
 
   function applyReopened(res) {
-    state.starterId = '';
+    state.starterId = (res && typeof res.quickBoardId === 'string') ? res.quickBoardId : '';
     state.activity = res.activity;
     state.title = res.title || state.title;
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
@@ -1592,7 +1723,7 @@
       var it = b.items && b.items[0];
       if (!it) return;
       if (b.activity === 'sel_first_then') {
-        state.firstThen = { firstLabel: it.firstLabel || '', thenLabel: it.thenLabel || '', stepsText: (it.steps || []).join('\n') };
+        state.firstThen = { firstLabel: it.firstLabel || '', thenLabel: it.thenLabel || '', stepsText: (it.steps || []).map(selStepText).filter(Boolean).join('\n') };
       } else if (b.activity === 'sel_task_chunks') {
         state.chunks = {
           taskTitle: it.taskTitle || 'Independent Assignment Plan',
@@ -1665,15 +1796,48 @@
     reader.readAsArrayBuffer(file);
   }
 
+  function applySelDraft(draft) {
+    if (!draft || typeof draft !== 'object') return false;
+    var st = (draft.starterId && typeof builder.findStarter === 'function' ? builder.findStarter(draft.starterId) : null) || null;
+    if (draft.activity) state.activity = draft.activity;
+    else if (st && st.activity) state.activity = st.activity;
+    if (st) state.starterId = st.id;
+    if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.trim().slice(0, 80);
+    else if (st && st.title) state.title = st.title;
+    if (Array.isArray(draft.homeLanguages)) {
+      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c); });
+    }
+    if (draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object' && !Array.isArray(draft.bilingualGlossary)) {
+      state.glossaryText = formatGlossaryText(draft.bilingualGlossary);
+    }
+    if (typeof draft.stationMode === 'boolean') state.stationMode = draft.stationMode;
+    if (typeof draft.qrPublicKey === 'string') state.qrPublicKey = draft.qrPublicKey.trim();
+    if (typeof draft.fontFamily === 'string' && draft.fontFamily) state.wsFont = normalizePrintFont(draft.fontFamily);
+    if (typeof draft.pageSize === 'string' && draft.pageSize) state.wsPageSize = normalizePageSize(draft.pageSize);
+    if ($('f-batch-names') && Array.isArray(draft.studentCodes) && draft.studentCodes.length) {
+      $('f-batch-names').value = draft.studentCodes.filter(Boolean).join('\n');
+    }
+    remember();
+    gotoStep(2, false);
+    showReopenNote('Loaded Focus & UDL toolkit draft "' + state.title + '".', [], null);
+    return true;
+  }
+
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
-    if (!handoff || typeof handoff.take !== 'function') return;
+    if (!handoff) return;
     var h = window.location ? window.location.hash : '';
-    if (h !== (handoff.HASH || '#open-file')) return;
-    try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
-    handoff.take().then(function (file) {
-      if (file && file.bytes) handleReopenBytes(file.bytes, file.name);
-    }, function () {});
+    if (h === (handoff.HASH || '#open-file') && typeof handoff.take === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.take().then(function (file) {
+        if (file && file.bytes) handleReopenBytes(file.bytes, file.name);
+      }, function () {});
+    } else if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.takeDraft().then(function (draft) {
+        if (draft && (draft.kind === 'sel' || draft.kind === 'sel_toolkit')) applySelDraft(draft);
+      }, function () {});
+    }
   }
 
   function wireEvents() {
@@ -1868,6 +2032,7 @@
     if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
     if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
     wireEvents();
+    window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);
     checkHandoff();
   }

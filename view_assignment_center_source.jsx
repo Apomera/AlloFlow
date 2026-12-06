@@ -34,9 +34,6 @@ function _ensureAssignmentCenterA11yCss() {
   style.textContent = [
     '[data-assignment-center="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
-    '.theme-contrast [data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #ffff00 !important; outline-offset: 2px !important; }',
-    '[data-assignment-center="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; font-family: var(--allo-font-family, inherit); line-height: var(--allo-line-height, inherit); letter-spacing: var(--allo-letter-spacing, inherit); }',
-    '[data-assignment-center="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme="default"]) :is(.bg-white, .bg-slate-50, .bg-sky-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '@media (forced-colors: active) {',
     '  [data-assignment-center="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
     '  [data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
@@ -44,9 +41,43 @@ function _ensureAssignmentCenterA11yCss() {
     '@media (prefers-reduced-motion: reduce) {',
     '  [data-assignment-center="true"], [data-assignment-center="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     '}',
+    '@media screen {',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-assignment-center="true"] [role="dialog"], [data-assignment-center="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-assignment-center="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([data-allo-qr-preserve="true"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-sky-700"]):not([class~="bg-rose-700"]):not([class~="bg-emerald-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-assignment-center="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div,code) { color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-assignment-center="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-sky-700"]):not([class~="bg-rose-700"]):not([class~="bg-emerald-700"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-assignment-center="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-sky-700"],[class~="bg-rose-700"],[class~="bg-emerald-700"]), :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-assignment-center="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-sky-700"],[class~="bg-rose-700"],[class~="bg-emerald-700"]) * { color: #ffffff !important; }',
+    '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-assignment-center="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] [role="dialog"], [data-assignment-center="true"] [role="dialog"][data-reading-theme="dark"] { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; color-scheme: dark; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([data-allo-qr-preserve="true"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-sky-700"]):not([class~="bg-rose-700"]):not([class~="bg-emerald-700"]) { background-color: #0f172a !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div,code) { color: #f1f5f9 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"]) { background-color: #4338ca !important; border-color: #818cf8 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] [class~="bg-sky-700"] { background-color: #0369a1 !important; border-color: #38bdf8 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] [class~="bg-rose-700"] { background-color: #be123c !important; border-color: #fb7185 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-sky-700"],[class~="bg-rose-700"],[class~="bg-emerald-700"]) * { color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-sky-700"]):not([class~="bg-rose-700"]):not([class~="bg-emerald-700"]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-sky-700"]):not([class~="bg-rose-700"]):not([class~="bg-emerald-700"]) * { color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] :is(input,textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-assignment-center="true"] :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] [role="dialog"], [data-assignment-center="true"] [role="dialog"][data-reading-theme="highContrast"] { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; color-scheme: dark; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([data-allo-qr-preserve="true"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-sky-700"]):not([class~="bg-rose-700"]):not([class~="bg-emerald-700"]) { background-color: #000000 !important; background-image: none !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div,code) { color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] :where(h1,h2,h3,h4,legend,summary) { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-sky-700"],[class~="bg-rose-700"],[class~="bg-emerald-700"]) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-sky-700"],[class~="bg-rose-700"],[class~="bg-emerald-700"]) * { color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-sky-700"]):not([class~="bg-rose-700"]):not([class~="bg-emerald-700"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-sky-700"]):not([class~="bg-rose-700"]):not([class~="bg-emerald-700"]) * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] :is(input,textarea)::placeholder { color: #ffff00 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+    '  [data-assignment-center="true"] [data-allo-qr-preserve="true"] { background-color: #ffffff !important; color: #0f172a !important; }',
+    '  [data-assignment-center="true"] [data-allo-qr-preserve="true"] * { color: #0f172a !important; }',
+    '}'
   ].join('\n');
   document.head.appendChild(style);
 }
+_ensureAssignmentCenterA11yCss();
 
 function useFocusTrap(dialogRef, isOpen, onEscape) {
   const onEscapeRef = React.useRef(onEscape);
@@ -213,6 +244,7 @@ function AssignmentCenterModal({
   onRefresh = assignmentCenterNoop,
   onExportCsv = assignmentCenterNoop,
   onOpenSubmissionInbox = null,
+  ttsDisabled = false,
 }) {
   const dialogRef = React.useRef(null);
   const backdropPressRef = React.useRef(false);
@@ -220,6 +252,7 @@ function AssignmentCenterModal({
     ? React.useState(initial)
     : [typeof initial === 'function' ? initial() : initial, assignmentCenterNoop]);
   const [confirmRemoveKey, setConfirmRemoveKey] = useSafeState('');
+  const [confirmRevokeKey, setConfirmRevokeKey] = useSafeState('');
   const [copiedRowKey, setCopiedRowKey] = useSafeState('');
   const [rowQuery, setRowQuery] = useSafeState('');
   const [readingTheme, setReadingTheme] = useSafeState(() => {
@@ -246,6 +279,18 @@ function AssignmentCenterModal({
     if (typeof window === 'undefined') return false;
     if (typeof window.__alloIsGlobalMuted === 'function') { try { if (window.__alloIsGlobalMuted()) return true; } catch (_) {} }
     return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
+  };
+  const isAcTtsDisabled = () => {
+    if (ttsDisabled) return true;
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__alloIsTtsDisabled === 'function') { try { if (window.__alloIsTtsDisabled()) return true; } catch (_) {} }
+    try {
+      if (typeof window.__alloReadAloudProfileRevision === 'string') {
+        const rev = JSON.parse(window.__alloReadAloudProfileRevision);
+        if (Array.isArray(rev) && String(rev[0] || '').trim().toLowerCase() === 'off') return true;
+      }
+    } catch (_) {}
+    return false;
   };
   const stopAcSpeech = () => {
     speakingRef.current = false;
@@ -295,6 +340,7 @@ function AssignmentCenterModal({
   React.useEffect(() => {
     if (!isOpen) {
       setConfirmRemoveKey('');
+      setConfirmRevokeKey('');
       setCopiedRowKey('');
       setRowQuery('');
       if (speakingRef.current) stopAcSpeech();
@@ -367,7 +413,7 @@ function AssignmentCenterModal({
   const tx = (key, fallback, params) => assignmentCenterText(t, key, fallback, params);
   const toggleAcSpeech = () => {
     if (speakingRef.current) { stopAcSpeech(); return; }
-    if (isAcGlobalMuted()) return;
+    if (isAcGlobalMuted() || isAcTtsDisabled()) return;
     // Strictly static FERPA-safe guidance: never speaks prompts, survey questions, search terms, or row titles/counts.
     const text = [
       tx('assignment_center.listen_title', 'Share and Collect.') + ' ',
@@ -387,6 +433,13 @@ function AssignmentCenterModal({
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+        if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) {
+          u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+        }
+        if (typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) {
+          u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+        }
         u.onend = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
         u.onerror = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
         window.speechSynthesis.speak(u);
@@ -870,7 +923,7 @@ function AssignmentCenterModal({
           </div>
           <div className="rounded-xl bg-sky-50 p-3 text-center">
             <div className="text-lg font-black text-sky-900">{responseCount}</div>
-            <div className="text-xs font-black uppercase text-sky-700">{tx('share_collect.stat_anon_responses', 'Anonymous responses')}</div>
+            <div className="text-xs font-black uppercase text-sky-700">{tx('share_collect.stat_responses', 'Responses')}</div>
           </div>
           <div className="rounded-xl bg-slate-100 p-3 text-center">
             <div className="text-lg font-black text-slate-800">{closedCount}</div>
@@ -1123,11 +1176,38 @@ function AssignmentCenterModal({
                       {view.actionKind === 'duplicating' ? tx('share_collect.action_duplicating', 'Creating copy…') : tx('share_collect.action_create_copy', 'Create fresh copy')}
                     </button>
                   )}
-                  {view.canRevoke && (
-                    <button type="button" disabled={actionBusy || typeof view.onRevoke !== 'function'} onClick={() => invoke(view.onRevoke)} className={`min-h-11 rounded-lg border border-rose-300 bg-rose-50 px-2 text-xs font-bold text-rose-800 hover:bg-rose-100 disabled:opacity-50 ${focusBtn}`}>
+                  {view.canRevoke && (confirmRevokeKey === rowKey ? (
+                    <>
+                      <button
+                        type="button"
+                        data-assignment-confirm-revoke="true"
+                        disabled={actionBusy || typeof view.onRevoke !== 'function'}
+                        onClick={() => {
+                          setConfirmRevokeKey('');
+                          invoke(view.onRevoke);
+                        }}
+                        className={`min-h-11 rounded-lg border border-rose-700 bg-rose-700 px-2 text-xs font-bold text-white hover:bg-rose-800 disabled:opacity-50 ${focusBtn}`}
+                      >
+                        {view.actionKind === 'revoking' ? tx('share_collect.action_revoking', 'Revoking…') : tx('share_collect.action_confirm_revoke', 'Confirm revoke')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmRevokeKey('')}
+                        className={`min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-100 ${focusBtn}`}
+                      >
+                        {tx('common.cancel', 'Cancel')}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={actionBusy || typeof view.onRevoke !== 'function'}
+                      onClick={() => setConfirmRevokeKey(rowKey)}
+                      className={`min-h-11 rounded-lg border border-rose-300 bg-rose-50 px-2 text-xs font-bold text-rose-800 hover:bg-rose-100 disabled:opacity-50 ${focusBtn}`}
+                    >
                       {view.actionKind === 'revoking' ? tx('share_collect.action_revoking', 'Revoking…') : tx('share_collect.action_revoke', 'Revoke now')}
                     </button>
-                  )}
+                  ))}
                   {(() => {
                     const needsConfirm = !closed && confirmRemoveKey !== rowKey;
                     const confirming = !closed && confirmRemoveKey === rowKey;

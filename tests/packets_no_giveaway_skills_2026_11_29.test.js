@@ -484,13 +484,24 @@ describe('Concept sort: cards are mixed, and in a check a card does not wear its
     t.win.close();
   });
 
-  it('a check: mixed cards, no group marker on a card, no detail line that restates a group, in sight or read aloud; the sort still scores', async () => {
-    const { tpl, html } = choicePacket('sci_states_matter_sort', CHECK);
+  it('a check: mixed cards, opaque card IDs, no group marker on a card, no detail line that restates a group, in sight or read aloud; the sort still scores', async () => {
+    const { tpl, html } = choicePacket('sci_states_matter_sort', Object.assign({ allowReadAloudInCheck: true }, CHECK));
     const t = boot(html);
     t.start();
     const order = trayIds(t);
     expect(order).not.toEqual(tpl.item.cards.map((c) => c.id));
-    expect(runs(order, tpl.item.cards)).toBeLessThanOrEqual(1);
+    order.forEach((id) => expect(id).toMatch(/^k[a-z0-9]{3,6}$/));
+    const catByText = {};
+    tpl.item.cards.forEach((c) => { catByText[c.text] = c.category; });
+    const trayEls = t.qa('[data-cs-tray] [data-cs-card]');
+    const idByText = {};
+    const catsInOrder = trayEls.map((n) => {
+      const txt = n.querySelector('.cs-card-text').textContent.trim();
+      idByText[txt] = n.getAttribute('data-cs-card');
+      return catByText[txt];
+    });
+    const adjacentSame = catsInOrder.filter((cat, i) => i > 0 && cat === catsInOrder[i - 1]).length;
+    expect(adjacentSame).toBeLessThanOrEqual(1);
     // The groups keep their marker and description: they say what the group is.
     expect(t.qa('[data-cs-bin] .cs-bin-head .cs-icon-img')).toHaveLength(3);
     expect(t.qa('.cs-bin-desc')).toHaveLength(3);
@@ -502,7 +513,7 @@ describe('Concept sort: cards are mixed, and in a check a card does not wear its
     // Nor in the file: a check keeps no card detail or group marker that the sealed answer could be read from.
     expect(html).not.toMatch(/Hard frozen water|Pours into a cup|Fills the whole balloon/);
     expect(html).not.toMatch(/"detail":/);
-    tpl.item.cards.forEach((c) => t.pick('[data-cs-select="' + c.id + '"]', c.category));
+    tpl.item.cards.forEach((c) => t.pick('[data-cs-select="' + idByText[c.text] + '"]', c.category));
     expect(t.qa('[data-cs-bin] [data-cs-card] .cs-icon-img')).toHaveLength(0);
     t.q('[data-cs-check]').click();
     const res = await t.result();
@@ -548,7 +559,7 @@ describe('Sequence: a step does not print its own place (High 6)', () => {
   const names = (t) => t.qa('[data-sq-list] [aria-label]').map((n) => n.getAttribute('aria-label'));
 
   it('ss_bill_to_law_seq: no "Step 1:" on a card, in a control name or read aloud, in practice and in a check; the order still scores', async () => {
-    for (const extra of [null, CHECK]) {
+    for (const extra of [null, Object.assign({ allowReadAloudInCheck: true }, CHECK)]) {
       const { tpl, html } = choicePacket('ss_bill_to_law_seq', extra);
       tpl.item.steps.forEach((s) => expect(s.label + ' ' + s.text).not.toMatch(ORDINAL));
       const t = boot(html);
@@ -561,7 +572,10 @@ describe('Sequence: a step does not print its own place (High 6)', () => {
       names(t).forEach((name) => expect(name).not.toMatch(/step\s*\d\s*:|first chamber|second chamber/i));
       expect(t.read()).not.toMatch(/Step \d:|First Chamber|Second Chamber/);
       if (extra) {
-        ['s1', 's2', 's3', 's4', 's5'].forEach((id, i) => t.pick('[data-sq-slot="' + id + '"]', String(i)));
+        shown.forEach((id) => expect(id).toMatch(/^k[a-z0-9]{3,6}$/));
+        const idByText = {};
+        t.qa('[data-sq-step]').forEach((row) => { idByText[row.querySelector('.sq-text').textContent.trim()] = row.getAttribute('data-sq-step'); });
+        tpl.item.steps.forEach((s, i) => t.pick('[data-sq-slot="' + idByText[s.text.trim()] + '"]', String(i)));
         t.q('[data-sq-check]').click();
         const res = await t.result();
         expect(res.score.itemsCorrect).toBe(1);
@@ -574,16 +588,30 @@ describe('Sequence: a step does not print its own place (High 6)', () => {
     const item = { id: 'sq-cake', word: 'Bake a cake', prompt: 'Put the steps in order.',
       steps: [{ id: 's1', label: 'Step 1: Mix', text: '1. Stir 2 cups of flour into the bowl.' }, { id: 's2', label: 'Step 2 - Pour', text: 'Step 2: Pour the batter into the pan.' },
         { id: 's3', label: 'Third', text: '350 degrees is the oven heat for baking.' }, { id: 's4', label: '4.', text: '4) Cool the cake for 10 minutes.' }] };
-    for (const extra of [null, CHECK]) {
+    const expectedByText = {
+      'Stir 2 cups of flour into the bowl.': 'Mix',
+      'Pour the batter into the pan.': 'Pour',
+      '350 degrees is the oven heat for baking.': '',
+      'Cool the cake for 10 minutes.': '',
+    };
+    for (const extra of [null, Object.assign({ allowReadAloudInCheck: true }, CHECK)]) {
       const t = boot(choicePacket('sci_water_cycle_seq', extra, item).html);
       t.start();
-      const byId = {};
-      t.qa('[data-sq-step]').forEach((row) => { byId[row.getAttribute('data-sq-step')] = [row.querySelector('.sq-label') ? row.querySelector('.sq-label').textContent : '', row.querySelector('.sq-text').textContent]; });
-      expect(byId).toEqual({ s1: ['Mix', 'Stir 2 cups of flour into the bowl.'], s2: ['Pour', 'Pour the batter into the pan.'], s3: ['', '350 degrees is the oven heat for baking.'], s4: ['', 'Cool the cake for 10 minutes.'] });
+      const byText = {};
+      const idByText = {};
+      t.qa('[data-sq-step]').forEach((row) => {
+        const sid = row.getAttribute('data-sq-step');
+        const lbl = row.querySelector('.sq-label') ? row.querySelector('.sq-label').textContent : '';
+        const txt = row.querySelector('.sq-text').textContent;
+        if (extra) expect(sid).toMatch(/^k[a-z0-9]{3,6}$/);
+        byText[txt] = lbl;
+        idByText[txt] = sid;
+      });
+      expect(byText).toEqual(expectedByText);
       names(t).forEach((name) => expect(name).not.toMatch(/Step \d|Third|\b4\.|\b1\. Stir/));
       expect(t.read()).not.toMatch(/Step \d|Third\./);
       if (extra) {
-        ['s1', 's2', 's3', 's4'].forEach((id, i) => t.pick('[data-sq-slot="' + id + '"]', String(i)));
+        Object.keys(expectedByText).forEach((txt, i) => t.pick('[data-sq-slot="' + idByText[txt] + '"]', String(i)));
         t.q('[data-sq-check]').click();
         expect((await t.result()).score.itemsCorrect).toBe(1);
       }

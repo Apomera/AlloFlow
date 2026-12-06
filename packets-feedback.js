@@ -22,7 +22,7 @@
     'Chrome Chromebook Chromebooks Safari Edge Firefox Windows Mac MacBook iPad iPads iPhone Android Google Classroom Drive Microsoft Teams Canvas Schoology Seesaw ' +
     'PDF CSV HTML JSON URL USB Wi-Fi WiFi Bluetooth AI English Spanish French Arabic Somali Portuguese Chinese Vietnamese ESL ELL K Kindergarten Pre-K PreK ' +
     'Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December ' +
-    'Grade Grades Tier MTSS RTI CBM SLP OT PT UDL ELA CVC CVCe Phonics').split(' ');
+    'Grade Grades Tier MTSS RTI CBM SLP OT PT UDL ELA CVC CVCe Phonics CAT LNF PSF NWF WRF ORF RAN CER SEL AAC STEM Maze Playlist Playlists Manipulatives Frayer Cornell').split(' ');
   var KEEP_SET = Object.create(null);
   KEEP.forEach(function (w) { KEEP_SET[w.toLowerCase()] = true; });
   // Words that point at a person's condition or plan: replaced, and the inbox refuses them too.
@@ -125,7 +125,10 @@
     var sending = false, current = { text: '', counts: {} };
     // Opened from a page's footer: that page is chosen (packets-feedback.html#from-packets-make).
     var from = /^#from-([a-z-]+)$/.exec(String(root.location && root.location.hash || ''));
-    if (from && PAGES.indexOf(from[1]) >= 0) pageSel.value = from[1];
+    if (from) {
+      if (PAGES.indexOf(from[1]) >= 0) pageSel.value = from[1];
+      else if (from[1] === 'packets-cat' || from[1] === 'packets-literacy-cbm') pageSel.value = 'other';
+    }
     var kind = function () { var on = doc.querySelector('input[name="fb-kind"]:checked'); return on ? on.value : ''; };
     var draw = function () {
       current = clean(msg.value);
@@ -146,7 +149,7 @@
       'titled name': 'a name', 'diagnostic acronym': 'a diagnosis or plan' };
     send.addEventListener('click', function () {
       if (sending) return;
-      if (!kind()) { said.textContent = 'Choose what kind of feedback it is.'; return; }
+      if (!kind()) { said.textContent = 'Choose what kind of feedback it is.'; var firstKind = doc.querySelector('input[name="fb-kind"]'); if (firstKind) firstKind.focus(); return; }
       if (!current.text) { said.textContent = 'Write your message first.'; msg.focus(); return; }
       if (current.text.length > MAX) { said.textContent = 'The message is too long. Shorten it to ' + MAX + ' characters.'; msg.focus(); return; }
       if (!read.checked) { said.textContent = 'Read what will be sent, then check the box above Send.'; read.focus(); return; }
@@ -166,7 +169,7 @@
         if (r.status === 201 && r.data && r.data.ok) {
           msg.value = '';
           draw();
-          done('Sent. Thank you. The message will be deleted from the inbox after 30 days.');
+          done('Sent. Thank you. The message will be deleted from the inbox after 14 days.');
           return;
         }
         if (r.status === 422 && r.data && r.data.error === 'personal_info') {

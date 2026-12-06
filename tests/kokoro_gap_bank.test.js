@@ -59,12 +59,19 @@ describe('the gap bank', () => {
     expect(collisions, 'Kokoro re-recorded keys Gemini already owns').toEqual([]);
   });
 
-  it('fills exactly the gaps the player looks up', () => {
-    expect(Object.keys(kokoro.instructions).sort()).toEqual(
-      ['as_in', 'inst_syllable_blending', 'inst_syllable_counting']);
-    expect(Object.keys(kokoro.isolation).sort()).toEqual(['11th', '12th', 'last', 'middle']);
-    // schwa was promoted to a recorded Gemini clip in audio_bank.json; Kokoro holds no phoneme gaps now.
+  it('fills exactly the gaps the player looks up (all 7 instruction/isolation clips promoted to Gemini)', () => {
+    // All 7 Kokoro gap clips (as_in, inst_syllable_blending, inst_syllable_counting,
+    // middle, last, 11th, 12th) plus schwa have been promoted to ear-verified Gemini
+    // Aoede recordings in audio_bank.json; audio_bank_kokoro.json remains an empty overlay.
+    expect(Object.keys(kokoro.instructions)).toEqual([]);
+    expect(Object.keys(kokoro.isolation)).toEqual([]);
     expect(Object.keys(kokoro.phonemes)).toEqual([]);
+    for (const key of ['as_in', 'inst_syllable_blending', 'inst_syllable_counting']) {
+      expect(gemini.instructions[key], 'instructions/' + key).toMatch(/^data:audio\/webm;base64,/);
+    }
+    for (const key of ['11th', '12th', 'last', 'middle']) {
+      expect(gemini.isolation[key], 'isolation/' + key).toMatch(/^data:audio\/webm;base64,/);
+    }
     expect(gemini.phonemes.schwa).toMatch(/^data:audio\/webm;base64,/);
   });
 });

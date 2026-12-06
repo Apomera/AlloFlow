@@ -1,6 +1,6 @@
 # Privacy — AlloFlow PDF Remediation connector
 
-_Last updated: 2026-09-04._
+_Last updated: 2026-12-06._
 
 This connector runs **entirely on your machine**. There is no AlloFlow server, account,
 telemetry, or analytics of any kind.
@@ -13,7 +13,7 @@ telemetry, or analytics of any kind.
 | Document-derived prompts and rendered page images processed with `pdf_remediate_agent_start` | **Your MCP client's conversation and its model provider** (for example, Anthropic when Claude is the client) | In agent-bridge mode the client's model answers the pipeline instead of Gemini; no Gemini key is used, but this moves the model-processing boundary rather than removing it |
 | Background-job records (arguments, paths, status, capped logs, result/error metadata) | **Your local disk only**, under `~/.alloflow-mcp/jobs` by default | Lets status and results survive a client/server restart |
 | Nothing | AlloFlow / the connector author | The connector has no backend |
-| Core validation and pipeline libraries | **Your local machine** | The preferred veraPDF Java CLI and core browser libraries are packaged locally; optional Office export may fetch public libraries, without sending the source document |
+| Core validation, pipeline, and Office/alt-format export libraries | **Your local machine** | The veraPDF Java CLI, EPUBCheck, DAISY Ace, core browser libraries, and Office/EPUB/DAISY/BRF exporters run locally offline with zero document egress |
 | Output files (accessible HTML, tagged PDF, report JSON) | **Your local disk only**, at paths you choose | The deliverables |
 | EPUB validation reports (raw EPUBCheck and Ace JSON) | **Your local disk only**, beside the EPUB | Independent evidence; these raw reports can quote short document snippets |
 
@@ -40,9 +40,12 @@ agreements cover the provider and account used for the selected path — or scru
   (never overwrites) to the folder you choose.
 - Background-job records persist as local JSON under `~/.alloflow-mcp/jobs` (override with
   `ALLOFLOW_MCP_STATE_DIR`) so a restarted connector can still report status and results.
-  They contain tool arguments (including local paths and options), timestamps, status, capped
-  log lines, and result/error metadata. They do **not** contain source-document bytes or the
-  Gemini API key.
+  Job metadata JSON contains tool arguments (including local paths and options), timestamps,
+  status, capped log lines, and result/error metadata — never the Gemini API key. While a
+  resumable remediation job is in flight (or paused on throttling), compressed checkpoints
+  (`<jobId>.checkpoint.json.gz`, up to 16 MB) persist extracted/OCR'd document text and
+  intermediate HTML locally on your disk so restart recovery can resume cleanly; checkpoints
+  are removed when the job finishes or when you delete the state directory.
 - Background-job records older than 30 days are deleted when the connector next starts.
   Keyless run records expire for resumption after 30 days and remain on disk until removed. Finished records may
   be evicted sooner when the bounded job store fills. To remove them immediately, stop the
@@ -84,7 +87,7 @@ the precautions (fresh token, `ALLOFLOW_MCP_ALLOWED_ROOTS`, stop the tunnel afte
 
 ## Optional local narration
 
-Kokoro and Piper narration use local inference. Public JavaScript libraries and model weights may be downloaded from jsDelivr, unpkg, cdnjs (ONNX Runtime), Hugging Face and its CDN. Document text is not intentionally included in those dependency requests. A private Chromium profile caches model assets under the MCP state directory. Generated section audio, which contains document content, is cached under narration-cache to support resume and remains until the owner removes it. Keyless run records under agent-runs contain local paths, settings, progress and results; no pending model prompts or replies are persisted. Completed narration is also written to the requested output directory. Both accessible and natural narration use the same boundary. Voice discovery reads the bundled catalog and returns model-card links without downloading anything. Saved-run discovery reads local run metadata only.
+Kokoro and Piper narration use local inference. Public JavaScript libraries and model weights may be downloaded from jsDelivr, unpkg, cdnjs (ONNX Runtime), Hugging Face and its CDN. Document text is not intentionally included in those dependency requests. A private Chromium profile caches model assets under the MCP state directory. Generated section audio, which contains document content, is cached under narration-cache to support resume and remains until the owner removes it. Keyless run records under `agent-runs` store local paths, settings, progress, and results; while a keyless run is in flight or paused for resumption, an accompanying `<runId>.answers.jsonl` answer journal (up to 64 MB) caches client model replies locally so resumed runs can replay identical prompts without re-asking. That journal contains document-derived text/HTML, is removed automatically once the run completes without failures, and is swept at boot after expiry (or immediately if you delete the state directory). Completed narration is also written to the requested output directory. Both accessible and natural narration use the same boundary. Voice discovery reads the bundled catalog and returns model-card links without downloading anything. Saved-run discovery reads local run metadata only.
 
 
 Narration preflight uses a temporary Chromium context with all network requests blocked.

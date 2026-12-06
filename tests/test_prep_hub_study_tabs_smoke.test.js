@@ -2258,19 +2258,19 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(host.querySelector('[data-test-prep-workforce-track="cybersecurity-it"]'));
     const cyberIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(cyberIds.length).toBeGreaterThanOrEqual(2);
-    expect(cyberIds.every((id) => /^(?:comptia-|cisco-)/i.test(id))).toBe(true);
+    expect(cyberIds.every((id) => /^(?:comptia-|cisco-|isc2-|isaca-)/i.test(id))).toBe(true);
     await click(host.querySelector('[data-test-prep-workforce-track="cloud-computing"]'));
     const cloudIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(cloudIds.length).toBeGreaterThanOrEqual(2);
-    expect(cloudIds.every((id) => /^(?:aws-|azure-|gcp-)/i.test(id))).toBe(true);
+    expect(cloudIds.every((id) => /^(?:aws-|azure-|gcp-|comptia-cloud-plus|cncf-|hashicorp-)/i.test(id))).toBe(true);
     await click(host.querySelector('[data-test-prep-workforce-track="project-business"]'));
     const pmIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(pmIds.length).toBeGreaterThanOrEqual(1);
-    expect(pmIds.every((id) => /^(?:pmi-|shrm-|cpa-|real-estate-|finra-|osha-|cdl-|servsafe-|asvab-|workplace-)/i.test(id))).toBe(true);
+    expect(pmIds.every((id) => /^(?:comptia-project-plus|pmi-|asq-|shrm-|cfa-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/i.test(id))).toBe(true);
     await click(host.querySelector('[data-test-prep-workforce-track="healthcare-clinical"]'));
     const healthIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(healthIds.length).toBeGreaterThanOrEqual(2);
-    expect(healthIds.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(id))).toBe(true);
+    expect(healthIds.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(id))).toBe(true);
     await click(host.querySelector('[data-test-prep-workforce-track="all"]'));
     expect(host.querySelectorAll('[data-test-prep-pack-id]').length).toBe(wfIds.length);
     await click(host.querySelector('[data-test-prep-catalog-category="all"]'));
@@ -2372,7 +2372,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       expect(host.querySelector('[data-test-prep-explore-grouped-view="true"]')).toBeFalsy();
       const healthCards = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
       expect(healthCards.length).toBeGreaterThanOrEqual(3);
-      expect(healthCards.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(id))).toBe(true);
+      expect(healthCards.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(id))).toBe(true);
 
       // Wave-46 Pin as default persists to localStorage and opens directly into pinned audience on fresh mount
       const pinBtn = host.querySelector('[data-test-prep-audience-pin="true"]');
@@ -4139,7 +4139,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       await click(host.querySelector('[data-test-prep-audience-pathway="healthcare-clinical"]'));
       const healthCards = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
       expect(healthCards.length).toBe(6);
-      expect(healthCards.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-)/i.test(id))).toBe(true);
+      expect(healthCards.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(id))).toBe(true);
       const trackPill = host.querySelector('[data-test-prep-workforce-track="healthcare-clinical"]');
       expect(trackPill).toBeTruthy();
       expect(trackPill.textContent).toContain('(6)');

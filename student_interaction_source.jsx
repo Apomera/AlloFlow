@@ -1281,6 +1281,11 @@ const DraftFeedbackInterface = React.memo(({
                  <button type="button" onClick={() => { stopSpeech(); safeCancel(); }} className={cx('min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none', styles.secondary, focusRing)} aria-label={say('common.close', 'Close')}><X size={20} aria-hidden="true" /></button>
              </div>
         </div>
+        {gradingDetails?.verbatimCopyWarning && (
+          <div data-draft-verbatim-copy-warning="true" role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
+            {say('mastery.verbatim_copy_notice', 'Originality reminder: Put short direct quotes in quotation marks and explain the ideas in your own words to reach Mastery.')}
+          </div>
+        )}
         {renderRubric()}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="flex flex-col gap-2">

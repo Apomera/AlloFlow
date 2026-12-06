@@ -605,10 +605,47 @@ var require_stdin = __commonJS({
         icon
       );
     }
-    function NoteBubble({ a, onChange, onDelete, draggable, onMove }) {
+    function _annoCheckCrisisSafety(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return null;
+      try {
+        const checker = typeof window !== "undefined" && (window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker);
+        if (checker && typeof checker.check === "function") {
+          const res = checker.check(s);
+          if (Array.isArray(res)) {
+            const hit = res.find(function(f) {
+              return f && (f.severity === "critical" || f.severity === "high" || f.category === "self_harm" || f.category === "suicide" || f.category === "violence");
+            });
+            if (hit) return { flagged: true, category: hit.category || "safety", severity: hit.severity || "critical" };
+          } else if (res && (res.isUnsafe || res.flagged || res.hasCritical || res.severity === "critical")) {
+            return { flagged: true, category: res.category || "safety", severity: res.severity || "critical" };
+          }
+        }
+      } catch (_) {
+      }
+      return null;
+    }
+    function serializeForStudentPersistence(annotations) {
+      if (!Array.isArray(annotations) || annotations.length === 0) return [];
+      const out = [];
+      for (let i = 0; i < annotations.length && out.length < 60; i++) {
+        const a = annotations[i];
+        if (!a || typeof a !== "object") continue;
+        if (a.author !== "student") continue;
+        const copy = Object.assign({}, a);
+        if (typeof copy.audioBase64 === "string" && copy.audioBase64.length > 15e4) {
+          delete copy.audioBase64;
+          copy.audioOmittedForSize = true;
+        }
+        out.push(copy);
+      }
+      return out;
+    }
+    function NoteBubble({ a, onChange, onDelete, draggable, onMove, isTeacher, onSafetyFlag }) {
       const [expanded, setExpanded] = React.useState(!(a && a.content));
       const [draft, setDraft] = React.useState(a && a.content || "");
       const [clampedLeft, setClampedLeft] = React.useState(null);
+      const flaggedKeyRef = React.useRef("");
       const noteContent = a ? a.content : "";
       React.useEffect(function() {
         setDraft(noteContent || "");
@@ -617,6 +654,22 @@ var require_stdin = __commonJS({
       const boxRef = React.useRef(null);
       const collapsedRef = React.useRef(null);
       const prevExpandedRef = React.useRef(expanded);
+      const isStudentNote = isTeacher !== true && (!a || a.author !== "teacher");
+      const safetyHit = React.useMemo(function() {
+        return isStudentNote ? _annoCheckCrisisSafety(draft) : null;
+      }, [draft, isStudentNote]);
+      React.useEffect(function() {
+        if (!safetyHit) return;
+        const key = String(a && a.id || "") + ":" + safetyHit.category + ":" + String(draft || "").trim().slice(0, 60);
+        if (flaggedKeyRef.current === key) return;
+        flaggedKeyRef.current = key;
+        try {
+          if (typeof onSafetyFlag === "function") {
+            onSafetyFlag({ surface: "annotation-sticky-note", category: safetyHit.category, severity: safetyHit.severity, snippet: String(draft || "").trim().slice(0, 160) });
+          }
+        } catch (_) {
+        }
+      }, [safetyHit, a && a.id, draft, onSafetyFlag]);
       const wasDraggedRef = React.useRef(false);
       React.useEffect(function() {
         if (expanded) {
@@ -642,6 +695,19 @@ var require_stdin = __commonJS({
       const isEditable = typeof onChange === "function";
       const title = buildStickerTitle(a) || "Note";
       const commit = function() {
+        if (isStudentNote) {
+          const hit = _annoCheckCrisisSafety(draft);
+          if (hit && typeof onSafetyFlag === "function") {
+            const key = String(a && a.id || "") + ":" + hit.category + ":" + String(draft || "").trim().slice(0, 60);
+            if (flaggedKeyRef.current !== key) {
+              flaggedKeyRef.current = key;
+              try {
+                onSafetyFlag({ surface: "annotation-sticky-note", category: hit.category, severity: hit.severity, snippet: String(draft || "").trim().slice(0, 160) });
+              } catch (_) {
+              }
+            }
+          }
+        }
         setExpanded(false);
         if (draft !== a.content && typeof onChange === "function") {
           onChange(a.id, { content: draft });
@@ -778,6 +844,17 @@ var require_stdin = __commonJS({
             style: { color: palette.text, minHeight: 60 },
             "aria-label": t("a11y.note_content")
           }
+        ),
+        safetyHit && /* @__PURE__ */ React.createElement(
+          "div",
+          {
+            role: "alert",
+            "data-allo-note-safety-notice": "true",
+            className: "mx-2 mb-1.5 rounded border border-amber-500 bg-amber-50 px-2 py-1 text-[11px] leading-snug text-amber-950"
+          },
+          /* @__PURE__ */ React.createElement("strong", null, tr("annotation.safety_title", "Support is available.")),
+          " ",
+          tr("annotation.safety_body", "If you feel unsafe or overwhelmed, talk with a trusted adult, teacher, or school counselor. In the US & Canada call or text 988 anytime.")
         ),
         isEditable && /* @__PURE__ */ React.createElement(
           "div",
@@ -1495,7 +1572,7 @@ var require_stdin = __commonJS({
         ) : null
       );
     }
-    function Overlay({ annotations, mode, isTeacher, onNoteChange, onNoteDelete, onHighlightDelete, onVoiceDelete, onDrawDelete, onMove, t: hostT }) {
+    function Overlay({ annotations, mode, isTeacher, onNoteChange, onNoteDelete, onHighlightDelete, onVoiceDelete, onDrawDelete, onMove, onSafetyFlag, t: hostT }) {
       if (typeof hostT === "function") _alloW2PropT = hostT;
       if (typeof hostT === "function") _captureHostT({ t: hostT });
       if (!Array.isArray(annotations) || annotations.length === 0) return null;
@@ -1513,7 +1590,7 @@ var require_stdin = __commonJS({
         if (!a) return null;
         const allowed = canModify(a);
         if (a.kind === "note") {
-          return /* @__PURE__ */ React.createElement(NoteBubble, { key: a.id, a, onChange: allowed ? onNoteChange : void 0, onDelete: allowed ? onNoteDelete : void 0, draggable: canDrag(a), onMove });
+          return /* @__PURE__ */ React.createElement(NoteBubble, { key: a.id, a, isTeacher, onSafetyFlag, onChange: allowed ? onNoteChange : void 0, onDelete: allowed ? onNoteDelete : void 0, draggable: canDrag(a), onMove });
         }
         if (a.kind === "highlight") {
           return /* @__PURE__ */ React.createElement(HighlightOverlay, { key: a.id, a, onDelete: allowed ? onHighlightDelete : void 0 });
@@ -2482,8 +2559,13 @@ var require_stdin = __commonJS({
             var copied = false;
             try {
               if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
-                copied = !!await window.alloCopyText(studyMarkdown);
-              } else {
+                try {
+                  copied = !!await window.alloCopyText(studyMarkdown);
+                } catch (_) {
+                  copied = false;
+                }
+              }
+              if (!copied) {
                 try {
                   if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
                     await navigator.clipboard.writeText(studyMarkdown);
@@ -2491,15 +2573,19 @@ var require_stdin = __commonJS({
                   }
                 } catch (_) {
                 }
-                if (!copied && typeof document !== "undefined" && document.body) {
-                  var ta = document.createElement("textarea");
-                  ta.value = studyMarkdown;
-                  ta.setAttribute("readonly", "");
-                  ta.style.cssText = "position:fixed;left:-9999px;top:0";
-                  document.body.appendChild(ta);
+              }
+              if (!copied && typeof document !== "undefined" && document.body) {
+                var ta = document.createElement("textarea");
+                ta.value = studyMarkdown;
+                ta.setAttribute("readonly", "");
+                ta.setAttribute("aria-hidden", "true");
+                ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none";
+                document.body.appendChild(ta);
+                try {
                   ta.select();
                   copied = !!(typeof document.execCommand === "function" && document.execCommand("copy"));
-                  document.body.removeChild(ta);
+                } finally {
+                  ta.remove();
                 }
               }
             } catch (_) {
@@ -3333,14 +3419,23 @@ var require_stdin = __commonJS({
             props.onExport(payload);
             return;
           }
-          url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+          const slug = String(props.title || props.documentKey || "card").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "card";
+          url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
           const link = document.createElement("a");
           link.href = url;
-          link.download = "card-annotations.json";
-          link.click();
-          setTimeout(function() {
-            URL.revokeObjectURL(url);
-          }, 1e3);
+          link.download = slug + "-annotations.json";
+          document.body.appendChild(link);
+          try {
+            link.click();
+          } finally {
+            link.remove();
+            setTimeout(function() {
+              try {
+                URL.revokeObjectURL(url);
+              } catch (_) {
+              }
+            }, 1500);
+          }
         } catch (_) {
           if (url) URL.revokeObjectURL(url);
           toast(tr("toasts.could_not_save_annotations", "Could not save annotations. Try a different browser."), "error");
@@ -3528,6 +3623,7 @@ var require_stdin = __commonJS({
             annotations: displayAnnotations,
             mode,
             isTeacher,
+            onSafetyFlag: props.onSafetyFlag,
             t: tt,
             onMove: function(id, x, y) {
               if (canEdit(latest.current.find(function(a) {
@@ -3683,7 +3779,8 @@ var require_stdin = __commonJS({
       migrateLegacyShape,
       focusAnnotation,
       countByAuthor,
-      annotationPreview
+      annotationPreview,
+      serializeForStudentPersistence
     };
   }
 });

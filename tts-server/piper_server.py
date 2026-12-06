@@ -97,7 +97,7 @@ VOICES_DIR = os.environ.get("PIPER_VOICES_DIR") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "piper-voices"
 )
 
-# Voice mappings: OpenAI voice name → Piper model
+# Voice mappings: OpenAI voice name or language tag → verified Piper model ID
 VOICE_MAP = {
     "alloy":   "en_US-amy-medium",
     "echo":    "en_US-ryan-medium",
@@ -106,15 +106,45 @@ VOICE_MAP = {
     "nova":    "en_US-amy-medium",
     "shimmer": "en_US-amy-low",
     "puck":    "en_US-ryan-medium",
-    # Language-specific voices
-    "es":      "es_ES-davefx-medium",
-    "fr":      "fr_FR-upmc-medium",
+    # Language-specific voices (verified against Piper voice catalog)
+    "ar":      "ar_JO-kareem-medium",
+    "ca":      "ca_ES-upc_ona-medium",
+    "cs":      "cs_CZ-jirka-medium",
+    "da":      "da_DK-talesyntese-medium",
     "de":      "de_DE-thorsten-medium",
-    "pt":      "pt_BR-faber-medium",
+    "el":      "el_GR-rapunzelina-low",
+    "es":      "es_ES-davefx-medium",
+    "es-419":  "es_MX-ald-medium",
+    "es-mx":   "es_MX-ald-medium",
+    "fa":      "fa_IR-amir-medium",
+    "fi":      "fi_FI-harri-medium",
+    "fr":      "fr_FR-upmc-medium",
+    "hu":      "hu_HU-anna-medium",
+    "is":      "is_IS-bui-medium",
     "it":      "it_IT-riccardo-x_low",
-    "zh":      "zh_CN-huayan-medium",
     "ja":      "ja_JP-takumi-medium",
+    "ka":      "ka_GE-natia-medium",
+    "kk":      "kk_KZ-iseke-x_low",
     "ko":      "ko_KR-kagamine_rin-medium",
+    "ne":      "ne_NP-google-medium",
+    "nl":      "nl_NL-mls-medium",
+    "no":      "no_NO-talesyntese-medium",
+    "pl":      "pl_PL-gosia-medium",
+    "prs":     "fa_IR-amir-medium",
+    "pt":      "pt_BR-faber-medium",
+    "pt-br":   "pt_BR-faber-medium",
+    "ro":      "ro_RO-mihai-medium",
+    "ru":      "ru_RU-irina-medium",
+    "sk":      "sk_SK-lili-medium",
+    "sl":      "sl_SI-artur-medium",
+    "sr":      "sr_RS-serbski_institut-medium",
+    "sv":      "sv_SE-nst-medium",
+    "sw":      "sw_CD-lanfrica-medium",
+    "tr":      "tr_TR-dfki-medium",
+    "uk":      "uk_UA-ukrainian_tts-medium",
+    "vi":      "vi_VN-vais1000-medium",
+    "zh":      "zh_CN-huayan-medium",
+    "zh-cn":   "zh_CN-huayan-medium",
 }
 
 DEFAULT_VOICE = "en_US-amy-medium"
@@ -162,6 +192,10 @@ def resolve_voice(value):
     alias = value.lower()
     if alias in VOICE_MAP:
         return VOICE_MAP[alias]
+    # Also accept underscore BCP-47 tags like es_MX or zh_CN via VOICE_MAP
+    hyphen_alias = alias.replace("_", "-")
+    if hyphen_alias in VOICE_MAP:
+        return VOICE_MAP[hyphen_alias]
     # Preserve the existing fallback for unknown friendly voice names.
     if re.fullmatch(r"[a-zA-Z0-9_]{0,80}", value):
         return DEFAULT_VOICE

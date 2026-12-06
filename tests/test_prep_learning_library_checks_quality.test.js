@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 const { warningCodes, canonical } = require(resolve(process.cwd(), 'dev-tools/non_eppp_warning_checks.cjs'));
 
-describe('All 102 Test Prep learning libraries knowledge-check quality gate', () => {
-  it('keeps all 3,079 four-choice knowledge checks across all 102 libraries free of warnings and severe length cues', () => {
+describe('All 135 Test Prep learning libraries knowledge-check quality gate', () => {
+  it('keeps all 3,739 four-choice knowledge checks across all 135 libraries free of warnings and severe length cues', () => {
     const testPrepDir = resolve(process.cwd(), 'test_prep');
     const files = fs.readdirSync(testPrepDir).filter((n) => n.endsWith('_learning_library.json')).sort();
-    expect(files).toHaveLength(102);
+    expect(files).toHaveLength(135);
 
     let total = 0;
     let tied = 0;
@@ -56,6 +56,39 @@ describe('All 102 Test Prep learning libraries knowledge-check quality gate', ()
       cdl_general_foundation_pilot: [5, 5, 5, 5],
       servsafe_manager_foundation_pilot: [5, 5, 5, 5],
       comptia_linux_plus_foundation_pilot: [5, 5, 5, 5],
+      epa_608_hvac_foundation_pilot: [5, 5, 5, 5],
+      isc2_cissp_foundation_pilot: [5, 5, 5, 5],
+      irs_ea_see_foundation_pilot: [5, 5, 5, 5],
+      comptia_cloud_plus_foundation_pilot: [5, 5, 5, 5],
+      cna_nursing_assistant_foundation_pilot: [5, 5, 5, 5],
+      nec_journeyman_electrician_foundation_pilot: [5, 5, 5, 5],
+      finra_series_7_foundation_pilot: [5, 5, 5, 5],
+      nremt_paramedic_foundation_pilot: [5, 5, 5, 5],
+      comptia_pentest_plus_foundation_pilot: [5, 5, 5, 5],
+      state_insurance_producer_foundation_pilot: [5, 5, 5, 5],
+      nha_cet_ekg_foundation_pilot: [5, 5, 5, 5],
+      comptia_project_plus_foundation_pilot: [5, 5, 5, 5],
+      nasm_cpt_foundation_pilot: [5, 5, 5, 5],
+      aws_dva_c02_foundation_pilot: [5, 5, 5, 5],
+      ase_automotive_master_foundation_pilot: [5, 5, 5, 5],
+      nmls_safe_mlo_foundation_pilot: [5, 5, 5, 5],
+      azure_az_104_foundation_pilot: [5, 5, 5, 5],
+      nha_cbcs_foundation_pilot: [5, 5, 5, 5],
+      faa_part_107_uas_foundation_pilot: [5, 5, 5, 5],
+      cncf_cka_kubernetes_foundation_pilot: [5, 5, 5, 5],
+      bacb_rbt_foundation_pilot: [5, 5, 5, 5],
+      hashicorp_terraform_foundation_pilot: [5, 5, 5, 5],
+      asq_six_sigma_green_belt_foundation_pilot: [5, 5, 5, 5],
+      danb_dental_assistant_foundation_pilot: [5, 5, 5, 5],
+      gcp_ace_cloud_engineer_foundation_pilot: [5, 5, 5, 5],
+      isaca_cism_foundation_pilot: [5, 5, 5, 5],
+      ascp_mlt_mls_foundation_pilot: [5, 5, 5, 5],
+      cfa_level_1_foundation_pilot: [5, 5, 5, 5],
+      isc2_ccsp_foundation_pilot: [5, 5, 5, 5],
+      ardms_spi_ultrasound_foundation_pilot: [5, 5, 5, 5],
+      ncees_fe_engineering_foundation_pilot: [5, 5, 5, 5],
+      isaca_cisa_foundation_pilot: [5, 5, 5, 5],
+      arrt_radiography_foundation_pilot: [5, 5, 5, 5],
     };
 
     for (const name of files) {
@@ -100,16 +133,16 @@ describe('All 102 Test Prep learning libraries knowledge-check quality gate', ()
       }
     }
 
-    expect(total).toBe(3079);
+    expect(total).toBe(3739);
     expect(warnings).toEqual({});
     expect(severe).toBe(0);
     expect(tied / total).toBeLessThan(0.20);
   });
 
-  it('keeps all 3,760 flashcards unique per library and keeps all 102 libraries, all 103 packs, and reference_catalog free of corrupted ? apostrophes', () => {
+  it('keeps all 4,420 flashcards unique per library and keeps all 135 libraries, all 136 packs, and reference_catalog free of corrupted ? apostrophes', () => {
     const testPrepDir = resolve(process.cwd(), 'test_prep');
     const libFiles = fs.readdirSync(testPrepDir).filter((n) => n.endsWith('_learning_library.json')).sort();
-    expect(libFiles).toHaveLength(102);
+    expect(libFiles).toHaveLength(135);
 
     let totalCards = 0;
     const dupFronts = [];
@@ -165,7 +198,7 @@ describe('All 102 Test Prep learning libraries knowledge-check quality gate', ()
       }
     }
 
-    expect(totalCards).toBe(3760);
+    expect(totalCards).toBe(4420);
     expect(dupFronts).toEqual([]);
     expect(dupBacks).toEqual([]);
     expect(shortBacks).toEqual([]);
@@ -259,11 +292,11 @@ describe('All 102 Test Prep learning libraries knowledge-check quality gate', ()
         expect(new Set(present.map((w) => JSON.stringify(w[field]))).size, `${file} workshop ${field} uniqueness`).toBe(present.length);
       }
     }
-    expect(workshopLibs).toBe(102);
-    expect(totalWorkshops).toBe(532);
+    expect(workshopLibs).toBe(135);
+    expect(totalWorkshops).toBe(664);
   });
 
-  it('catalogs 100% of cited reference URLs across all 103 packs and 102 learning libraries', () => {
+  it('catalogs 100% of cited reference URLs across all 136 packs and 135 learning libraries', () => {
     const testPrepDir = resolve(process.cwd(), 'test_prep');
     const catalog = JSON.parse(fs.readFileSync(resolve(testPrepDir, 'reference_catalog.json'), 'utf8'));
     const urls = new Set();
@@ -306,7 +339,7 @@ describe('All 102 Test Prep learning libraries knowledge-check quality gate', ()
     }
   });
 
-  it('keeps all editable items across all 103 exam packs free of duplicate rationales, repeated choice-rationale boilerplate, and AP/SL prose length cues', () => {
+  it('keeps all editable items across all 136 exam packs free of duplicate rationales, repeated choice-rationale boilerplate, and AP/SL prose length cues', () => {
     const testPrepDir = resolve(process.cwd(), 'test_prep');
     const digests = JSON.parse(fs.readFileSync(resolve(testPrepDir, 'reviewed_source_item_digests.json'), 'utf8'));
     const frozenIds = new Set();
@@ -318,7 +351,7 @@ describe('All 102 Test Prep learning libraries knowledge-check quality gate', ()
     const packFiles = fs.readdirSync(testPrepDir)
       .filter((n) => n.endsWith('_pack.json') || n.endsWith('_pilot.json'))
       .sort();
-    expect(packFiles).toHaveLength(103);
+    expect(packFiles).toHaveLength(136);
 
     const editableDupRats = [];
     const editableDupCrs = [];

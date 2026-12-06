@@ -424,9 +424,11 @@
       domNode.setAttribute('data-stage-badge', domainLabel);
       head.appendChild(domNode);
 
+      var stageNameForAria = 'stage ' + (idx + 1) + (st.label ? (': ' + st.label) : '');
       var upBtn = el('button', 'btn btn-small', 'Move up');
       upBtn.type = 'button';
       upBtn.setAttribute('data-stage-up', String(idx));
+      upBtn.setAttribute('aria-label', 'Move ' + stageNameForAria + ' up');
       upBtn.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp');
       upBtn.title = 'Move up (Alt+Up)';
       upBtn.disabled = idx === 0;
@@ -444,6 +446,7 @@
       var downBtn = el('button', 'btn btn-small', 'Move down');
       downBtn.type = 'button';
       downBtn.setAttribute('data-stage-down', String(idx));
+      downBtn.setAttribute('aria-label', 'Move ' + stageNameForAria + ' down');
       downBtn.setAttribute('aria-keyshortcuts', 'Alt+ArrowDown');
       downBtn.title = 'Move down (Alt+Down)';
       downBtn.disabled = idx >= count - 1;
@@ -472,6 +475,7 @@
       var remBtn = el('button', 'btn btn-small', 'Remove');
       remBtn.type = 'button';
       remBtn.setAttribute('data-stage-remove', String(idx));
+      remBtn.setAttribute('aria-label', 'Remove ' + stageNameForAria);
       remBtn.disabled = count <= builder.MIN_STAGES;
       remBtn.addEventListener('click', function () {
         if (state.stages.length <= builder.MIN_STAGES) return;
@@ -683,29 +687,32 @@
   }
 
   function syncPassportPrintStyle(opts) {
-    if (!document || !document.head) return;
-    var st = $('pl-print-page-style');
-    if (!st) {
-      st = document.createElement('style');
-      st.id = 'pl-print-page-style';
-      document.head.appendChild(st);
+    if (!document || !document.documentElement) return;
+    var legacy = $('pl-print-page-style');
+    if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
+    var ps = opts && opts.pageSize === 'a4' ? 'a4' : 'letter';
+    var fid = (opts && opts.fontId) ? String(opts.fontId) : 'arial';
+    document.documentElement.setAttribute('data-print-page-size', ps);
+    document.documentElement.setAttribute('data-print-font', fid);
+    var sheet = $('paper-pl-sheet');
+    if (sheet) {
+      sheet.setAttribute('data-print-page-size', ps);
+      sheet.setAttribute('data-print-font', fid);
     }
-    var extra = opts.fontId === 'opendyslexic' ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;' : '';
-    st.textContent = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }\n'
-      + '.paper-pl-sheet { font-family: ' + opts.font.css + '; ' + extra + ' }';
   }
+
+  var CHECK_ONLY_ACTS = {
+    maze_reading: true,
+    math_computation: true,
+    missing_number: true,
+    quantity_discrimination: true,
+    sound_check: true,
+    word_reading_cat: true,
+  };
 
   function collectPlaylistWorkedExamples(resultArg) {
     var res = resultArg || built;
     if (!res || !res.lesson || !Array.isArray(res.lesson.blocks)) return [];
-    var CHECK_ONLY_ACTS = {
-      maze_reading: true,
-      math_computation: true,
-      missing_number: true,
-      quantity_discrimination: true,
-      sound_check: true,
-      word_reading_cat: true,
-    };
     var stateStages = Array.isArray(state && state.stages) ? state.stages : [];
     var metaStages = Array.isArray(res.stages) ? res.stages : [];
     var out = [];
@@ -760,6 +767,10 @@
       '.ws-title { margin: 0; font-size: 1.35em; font-weight: 700; color: #000000; }',
       '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
       '.ws-intro { margin: 8px 0 12px; padding: 8px 10px; border-left: 3px solid #000000; background: #ffffff; color: #000000; }',
+      '.ws-bilingual-box { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
       '.paper-glossary { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
       '.paper-glossary-head { margin: 0 0 4px; font-weight: 700; font-size: 0.92em; }',
       '.paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 0.9em; }',
@@ -772,20 +783,23 @@
       '.ws-stage { padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
       '.ws-stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }',
       '.ws-stage-name { margin: 0; font-weight: 700; font-size: 1.02em; color: #000000; }',
-      '.ws-stage-meta { font-size: 0.86em; font-weight: 600; color: #808080; }',
+      '.ws-stage-meta { font-size: 0.86em; font-weight: 600; color: #595959; }',
       '.ws-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 600; font-size: 0.92em; margin-bottom: 6px; }',
       '.ws-check { display: inline-flex; align-items: center; gap: 6px; }',
       '.ws-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #000000; background: #ffffff; }',
-      '.ws-note { margin: 4px 0 0; font-size: 0.88em; color: #808080; }',
+      '.ws-note { margin: 4px 0 0; font-size: 0.88em; color: #595959; }',
       '.ws-foot { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed #000000; color: #000000; break-inside: avoid; }',
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
     var supportsLine = 'Complete each stage in order and check off your progress as you go.';
     var allCheck = stages.length > 0 && stages.every(function (st) {
-      return st && (st.mode === 'probe' || st.mode === 'check');
+      return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
     });
-    if (state && state.homeLanguages && state.homeLanguages.length) {
+    var anyCheck = stages.some(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
+    });
+    if (!allCheck && state && state.homeLanguages && state.homeLanguages.length) {
       supportsLine += ' Home-language directions available in file: ' + state.homeLanguages.join(', ') + '.';
     }
     if (allCheck) {
@@ -794,28 +808,46 @@
       supportsLine += ' Step-by-step hints and stretch challenges are turned on.';
     }
 
+    var ov = overrides && typeof overrides === 'object' ? overrides : {};
+    var rawPlLangs = allCheck
+      ? []
+      : (Array.isArray(ov.homeLanguages) && ov.homeLanguages.length
+        ? ov.homeLanguages
+        : (ov.bilingualLang ? [ov.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : [])));
+    var plBiLangs = rawPlLangs.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === i; });
+    var plBiBannerHtml = (!allCheck && plBiLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
+      ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(plBiLangs, 'playlist', { allCheck: allCheck })
+      : '';
+
     var body = [];
-    body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '">');
+    body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '"' + (plBiLangs.length ? (' data-bilingual-lang="' + wsEsc(plBiLangs[0]) + '"') : '') + '>');
     body.push('<header class="ws-head"><h1 class="ws-title">' + wsEsc(titleText + ' \u2014 Unit Passport') + '</h1><p class="ws-fields">Name: ________________________ &nbsp; Date: ______________</p></header>');
     body.push('<p class="ws-intro">' + wsEsc(supportsLine) + '</p>');
-    var plGlossObj = allCheck ? {} : parseGlossaryText(state && state.glossaryText);
-    if (!allCheck && Object.keys(plGlossObj).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+    if (plBiBannerHtml) body.push(plBiBannerHtml);
+    var plGlossObj = anyCheck ? {} : parseGlossaryText(state && state.glossaryText);
+    if (!anyCheck && Object.keys(plGlossObj).length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
       var plGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(plGlossObj, { homeLanguages: state && state.homeLanguages });
       if (plGlossHtml) body.push(plGlossHtml);
     }
-    var plExList = allCheck ? [] : collectPlaylistWorkedExamples(res);
-    if (!allCheck && plExList.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+    var plExList = anyCheck ? [] : collectPlaylistWorkedExamples(res);
+    if (!anyCheck && plExList.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
       var plExHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(plExList, { mode: 'practice' });
       if (plExHtml) body.push(plExHtml);
     }
     body.push('<ol class="ws-stages">');
     stages.forEach(function (st, idx) {
+      var stIsCheck = allCheck || (st && (st.mode === 'probe' || st.mode === 'check')) || !!(st && CHECK_ONLY_ACTS[st.activity]);
       var countTxt = st.itemCount ? (st.itemCount + (st.itemCount === 1 ? ' item' : ' items')) : '';
-      var metaBits = [st.domain || '', countTxt].filter(Boolean);
-      body.push('<li class="ws-stage"><div class="ws-stage-head"><p class="ws-stage-name">Stage ' + (idx + 1) + ': ' + wsEsc(st.label || st.activity || 'Activity') + '</p>');
+      var metaBits = [st.domain || '', stIsCheck ? 'Check' : '', countTxt].filter(Boolean);
+      body.push('<li class="ws-stage"' + (stIsCheck ? ' data-stage-mode="check"' : ' data-stage-mode="practice"') + '><div class="ws-stage-head"><p class="ws-stage-name">Stage ' + (idx + 1) + ': ' + wsEsc(st.label || st.activity || 'Activity') + '</p>');
       if (metaBits.length) body.push('<span class="ws-stage-meta">' + wsEsc(metaBits.join(' \u00b7 ')) + '</span>');
-      body.push('</div><div class="ws-checks">');
-      ['Started', 'Finished stage', 'Checked feedback'].forEach(function (lbl) {
+      body.push('</div>');
+      if (stIsCheck) {
+        body.push('<p class="ws-note">Check stage: hints, worked examples, and bilingual glossary are omitted.</p>');
+      }
+      body.push('<div class="ws-checks">');
+      (stIsCheck ? ['Started', 'Finished check', 'Saved / scanned result'] : ['Started', 'Finished stage', 'Checked feedback']).forEach(function (lbl) {
         body.push('<span class="ws-check"><span class="ws-box" aria-hidden="true"></span><span>' + wsEsc(lbl) + '</span></span>');
       });
       body.push('</div><p class="ws-note">My quick note or question: ________________________________________________</p></li>');
@@ -859,10 +891,13 @@
     sheet.appendChild(header);
 
     var sheetAllCheck = result.stages.length > 0 && result.stages.every(function (st) {
-      return st && (st.mode === 'probe' || st.mode === 'check');
+      return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
+    });
+    var sheetAnyCheck = result.stages.some(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
     });
     var supportsLine = 'Complete each stage in order and check off your progress as you go.';
-    if (state.homeLanguages && state.homeLanguages.length) {
+    if (!sheetAllCheck && state.homeLanguages && state.homeLanguages.length) {
       supportsLine += ' Home-language directions available in file: ' + state.homeLanguages.join(', ') + '.';
     }
     if (sheetAllCheck) {
@@ -871,27 +906,32 @@
       supportsLine += ' Step-by-step hints and stretch challenges are turned on.';
     }
     sheet.appendChild(el('p', 'paper-pl-intro', supportsLine));
-    if (!sheetAllCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
+    if (!sheetAnyCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
       var plGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(document, parseGlossaryText(state.glossaryText), { homeLanguages: state.homeLanguages });
       if (plGlossCard) sheet.appendChild(plGlossCard);
     }
-    if (!sheetAllCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesCard === 'function') {
+    if (!sheetAnyCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesCard === 'function') {
       var plExCard = window.AlloPacketHandoff.renderPaperWorkedExamplesCard(document, collectPlaylistWorkedExamples(result), { mode: 'practice' });
       if (plExCard) sheet.appendChild(plExCard);
     }
 
     var list = el('ol', 'paper-pl-stages');
     result.stages.forEach(function (st, idx) {
+      var stIsCheck = sheetAllCheck || (st && (st.mode === 'probe' || st.mode === 'check')) || !!(st && CHECK_ONLY_ACTS[st.activity]);
       var li = el('li', 'paper-pl-stage');
+      li.setAttribute('data-stage-mode', stIsCheck ? 'check' : 'practice');
       var head = el('div', 'paper-pl-stage-head');
       head.appendChild(el('p', 'paper-pl-stage-name', 'Stage ' + (idx + 1) + ': ' + (st.label || st.activity || 'Activity')));
       var countTxt = st.itemCount ? (st.itemCount + (st.itemCount === 1 ? ' item' : ' items')) : '';
-      var metaBits = [st.domain || '', countTxt].filter(Boolean);
+      var metaBits = [st.domain || '', stIsCheck ? 'Check' : '', countTxt].filter(Boolean);
       if (metaBits.length) head.appendChild(el('span', 'paper-pl-stage-meta', metaBits.join(' \u00b7 ')));
       li.appendChild(head);
+      if (stIsCheck) {
+        li.appendChild(el('p', 'paper-pl-note', 'Check stage: hints, worked examples, and bilingual glossary are omitted.'));
+      }
 
       var checks = el('div', 'paper-pl-checks');
-      ['Started', 'Finished stage', 'Checked feedback'].forEach(function (lbl) {
+      (stIsCheck ? ['Started', 'Finished check', 'Saved / scanned result'] : ['Started', 'Finished stage', 'Checked feedback']).forEach(function (lbl) {
         var c = el('span', 'paper-pl-check');
         var bx = el('span', 'paper-pl-box');
         bx.setAttribute('aria-hidden', 'true');
@@ -926,22 +966,27 @@
     if (!document || typeof document.createElement !== 'function') return Promise.resolve(false);
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
+      var sc = null;
       var finish = function () {
         if (settled) return;
         settled = true;
         var ok = !!isReady();
-        if (!ok) delete lazyScriptPromises[file];
+        if (!ok) {
+          delete lazyScriptPromises[file];
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
         resolve(ok);
       };
       try {
         var existing = document.querySelector && document.querySelector('script[' + attr + '="1"]');
         if (existing) {
+          sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
           if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
           return;
         }
-        var sc = document.createElement('script');
+        sc = document.createElement('script');
         sc.setAttribute('src', file);
         sc.async = true;
         sc.setAttribute(attr, '1');
@@ -978,25 +1023,31 @@
     var opts = getPrintOpts(overrides);
     var titleText = String(state.title || '').trim() || 'Unit Learning Playlist';
     var allCheckStages = built.stages.length > 0 && built.stages.every(function (st) {
-      return st && (st.mode === 'probe' || st.mode === 'check');
+      return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
+    });
+    var anyCheckStages = built.stages.some(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
     });
     return {
       title: titleText,
       mode: allCheckStages ? 'probe' : 'practice',
       stages: built.stages.map(function (st, idx) {
         var srcSt = (state.stages && state.stages[idx]) || {};
+        var act = st.activity || srcSt.activity || '';
+        var stMode = (st.mode === 'probe' || st.mode === 'check' || srcSt.mode === 'probe' || srcSt.mode === 'check' || CHECK_ONLY_ACTS[act]) ? 'probe' : 'practice';
         return {
-          label: st.label || srcSt.label || st.activity || ('Stage ' + (idx + 1)),
-          activity: st.activity || srcSt.activity || '',
+          label: st.label || srcSt.label || act || ('Stage ' + (idx + 1)),
+          activity: act,
           domain: st.domain || srcSt.domain || '',
+          mode: stMode,
           itemCount: st.itemCount || 0,
           summary: st.summary || srcSt.summary || '',
         };
       }),
       adaptiveScaffold: !!state.adaptiveScaffold && !allCheckStages,
       homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
-      bilingualGlossary: !allCheckStages && Object.keys(parseGlossaryText(state.glossaryText)).length ? parseGlossaryText(state.glossaryText) : undefined,
-      workedExamples: allCheckStages ? undefined : collectPlaylistWorkedExamples(built),
+      bilingualGlossary: !anyCheckStages && Object.keys(parseGlossaryText(state.glossaryText)).length ? parseGlossaryText(state.glossaryText) : undefined,
+      workedExamples: anyCheckStages ? undefined : collectPlaylistWorkedExamples(built),
       stationMode: !!state.stationMode,
       fontFamily: opts.font.docx,
       pageSize: opts.pageSize,
@@ -1072,9 +1123,32 @@
       }
       var zip = window.AlloPacketZip.create();
       var enc = new TextEncoder();
+      var bundleFiles = [
+        { name: '01-Unit-Playlist.html', role: 'Student digital', note: 'Offline multi-stage Unit Learning Playlist (open in any browser)' },
+        { name: '02-Student-Passport-Printable.html', role: 'Student paper', note: 'Printable monochrome Student Unit Passport' },
+      ];
       zip.add('01-Unit-Playlist.html', enc.encode(built.html));
       zip.add('02-Student-Passport-Printable.html', enc.encode(passportHtml));
-      if (docxBytes) zip.add('03-Student-Passport-Editable.docx', docxBytes);
+      if (docxBytes) {
+        zip.add('03-Student-Passport-Editable.docx', docxBytes);
+        bundleFiles.push({ name: '03-Student-Passport-Editable.docx', role: 'Editable Word', note: 'Editable Word Student Unit Passport (.docx)' });
+      }
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+        var plStages = (built && Array.isArray(built.stages) && built.stages.length) ? built.stages : (state && state.stages) || [];
+        var plAllCheck = plStages.length > 0 && plStages.every(function (st) {
+          return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
+        });
+        zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
+          title: (state && state.title) || 'Unit Learning Playlist',
+          maker: 'Unit Learning Playlist Builder',
+          mode: plAllCheck ? 'probe' : 'practice',
+          fontFamily: opts.font.docx,
+          pageSize: opts.pageSize,
+          homeLanguages: plAllCheck ? [] : (state && state.homeLanguages),
+          stationMode: !!(state && state.stationMode),
+          files: bundleFiles,
+        })));
+      }
       var parts = zip.finish();
       var stem = String(built.plain || built.name || 'unit-playlist').replace(/\.html$/i, '') || 'unit-playlist';
       var zname = stem + '-classroom-bundle.zip';
@@ -1114,9 +1188,9 @@
       blks.forEach(function (b) {
         var act = b && b.activity;
         var actSrc = builder && typeof builder.describeActivity === 'function' && builder.describeActivity(act) ? builder.describeActivity(act).source : '';
-        if ((src === 'wordSounds' || actSrc === 'wordSounds') && !seen['word_sounds_core.js'] && !window.WS_CORE) {
+        if ((src === 'wordSounds' || actSrc === 'wordSounds') && !seen['word_sounds_core.js'] && !window.WS_CORE && typeof window.createWordSoundsCore !== 'function') {
           seen['word_sounds_core.js'] = true;
-          tasks.push(loadLocalScript('word_sounds_core.js', 'data-allo-wscore', function () { return !!window.WS_CORE; }));
+          tasks.push(loadLocalScript('word_sounds_core.js', 'data-allo-wscore', function () { return !!(window.WS_CORE || typeof window.createWordSoundsCore === 'function'); }));
         }
         if ((src === 'aac' || act === 'aac_board') && !seen['packet_aac_builder.js'] && !window.AlloPacketAac) {
           seen['packet_aac_builder.js'] = true;
@@ -1147,12 +1221,12 @@
     lines.push('');
     var langs = state && Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.join(', ').toUpperCase() : 'English only';
     var allCheckOutline = result.stages.length > 0 && result.stages.every(function (s) {
-      return s && (s.mode === 'probe' || s.mode === 'check');
+      return s && (s.mode === 'probe' || s.mode === 'check' || CHECK_ONLY_ACTS[s.activity]);
     });
     var glossN = allCheckOutline ? 0 : Object.keys(parseGlossaryText(state && state.glossaryText)).length;
     lines.push('Home languages: ' + langs + (glossN ? (' \u00b7 Glossary: ' + glossN + (glossN === 1 ? ' term' : ' terms')) : '') + ' \u00b7 Mastery branching: ' + (allCheckOutline ? 'Off (Check mode)' : (state && state.adaptiveScaffold ? 'On' : 'Off')) + (state && state.stationMode ? ' \u00b7 Station Mode on' : ''));
     var hasCheckStage = result.stages.some(function (s) {
-      return s && (s.mode === 'probe' || s.mode === 'check');
+      return s && (s.mode === 'probe' || s.mode === 'check' || CHECK_ONLY_ACTS[s.activity]);
     });
     if (allCheckOutline) {
       lines.push('Check integrity: hints, worked examples, and bilingual glossary omitted in scored Check stages.');
@@ -1240,17 +1314,21 @@
       var singleCode = list.names.length === 1 ? list.names[0] : '';
       var qrKey = String(state.qrPublicKey || '').trim() || undefined;
       var allCheckBuild = Array.isArray(state.stages) && state.stages.length > 0 && state.stages.every(function (st) {
-        return st && (st.mode === 'probe' || st.mode === 'check');
+        return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
       });
+      var anyCheckBuild = Array.isArray(state.stages) && state.stages.some(function (st) {
+        return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
+      });
+      var wsCore = window.WS_CORE || (typeof window.createWordSoundsCore === 'function' ? (window.WS_CORE = window.createWordSoundsCore()) : undefined);
       var result = builder.buildPlaylistPacket({
         loader: loader,
-        core: window.WS_CORE || undefined,
+        core: wsCore,
         arcId: state.arcId || undefined,
         title: String(state.title || '').trim() || 'Unit Learning Playlist',
         stages: state.stages,
         adaptiveScaffold: !!state.adaptiveScaffold && !allCheckBuild,
         homeLanguages: state.homeLanguages.slice(),
-        bilingualGlossary: allCheckBuild ? undefined : parseGlossaryText(state.glossaryText),
+        bilingualGlossary: anyCheckBuild ? undefined : parseGlossaryText(state.glossaryText),
         stationMode: !!state.stationMode,
         qrPublicKey: qrKey,
         qrCrypto: window.AlloPacketQrCrypto,
@@ -1303,7 +1381,7 @@
       });
       if (subjList.length) addRow('Subjects', subjList.join(', '));
       addRow('Total items', String(result.itemCount));
-      addRow('Mastery branching', state.adaptiveScaffold ? 'On (deterministic hints & stretch items)' : 'Off');
+      addRow('Mastery branching', allCheckBuild ? 'Off (Check mode)' : (state.adaptiveScaffold ? 'On (deterministic hints & stretch items)' : 'Off'));
       addRow('File size', fileSize(result.bytes));
       addRow('Home languages', state.homeLanguages.length ? state.homeLanguages.join(', ') : 'English only');
       addRow('Station Mode', state.stationMode ? 'On (shared-device reset)' : 'Off');
@@ -1490,10 +1568,18 @@
     } else {
       state.homeLanguages = [];
     }
-    state.glossaryText = '';
-    state.stationMode = false;
-    state.qrPublicKey = '';
-    if ($('f-batch-names')) $('f-batch-names').value = '';
+    if (draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object' && !Array.isArray(draft.bilingualGlossary)) {
+      state.glossaryText = formatGlossaryText(draft.bilingualGlossary);
+    } else if (typeof draft.glossaryText === 'string') {
+      state.glossaryText = draft.glossaryText;
+    } else {
+      state.glossaryText = '';
+    }
+    state.stationMode = draft.stationMode === true;
+    state.qrPublicKey = typeof draft.qrPublicKey === 'string' ? draft.qrPublicKey.trim() : '';
+    if ($('f-batch-names')) {
+      $('f-batch-names').value = Array.isArray(draft.studentCodes) ? draft.studentCodes.filter(Boolean).join('\n') : '';
+    }
     remember();
     gotoStep(2, false);
     showReopenNote('Loaded starter playlist "' + state.title + '" from the Starter Pack Library.', [], null);
@@ -1759,6 +1845,7 @@
     if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
     drawBilingualPills();
     wireEvents();
+    window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);
     checkHandoff();
   }

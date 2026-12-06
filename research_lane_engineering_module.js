@@ -518,10 +518,11 @@ function _alloE2T(key, fallback, params) {
       return c.kind === "physical-safety";
     });
     var safetyAck = (((journal.stageNotes || {}).define_problem || {}).safetyExemptionJustification || "").trim();
-    if (safetyCrits.length === 0 && safetyAck.length < 60) {
+    var safetyAckCheck = safetyCrits.length === 0 ? isPlausibleProse(safetyAck, 60, { minTokens: 8 }) : { ok: true };
+    if (safetyCrits.length === 0 && !safetyAckCheck.ok) {
       return {
         ok: false,
-        reason: "Either add a physical-safety criterion OR justify why no safety constraints apply here (\u226560 chars).",
+        reason: "Either add a physical-safety criterion OR justify why no safety constraints apply here (\u226560 chars of real prose).",
         bypass_signals: ["safety_unsurfaced"]
       };
     }
@@ -1032,7 +1033,7 @@ function _alloE2T(key, fallback, params) {
         return { __rejected: true, rejectReason: "missing_" + needed[i], attemptedShapeKeys: Object.keys(out || {}) };
       }
     }
-    var IMP = /\b(try|use|add|change|replace|swap|switch|increase|decrease|reduce|raise|lower|consider|make|do)\b/i;
+    var IMP = /(?:^|[.!?;:]\s*)(?:try|use|add|change|replace|swap|switch|increase|decrease|reduce|raise|lower|consider|make)\b|\byou\s+(?:should|must|need\s+to)\b/i;
     var all = [].concat(out.adjacent_failure_mode_questions, out.confound_questions, out.retest_validity_questions, out.edge_case_questions, out.stakeholder_realism_questions);
     for (var k = 0; k < all.length; k++) {
       if (typeof all[k] === "string" && IMP.test(all[k])) {
@@ -1077,11 +1078,12 @@ function _alloE2T(key, fallback, params) {
     }
     var planNote = (journal.stageNotes || {}).plan_test || {};
     var decl = (planNote.tradeOffDeclaration || "").trim();
-    if (decl.length < floors.tradeOffDecl) {
+    var declCheck = isPlausibleProse(decl, floors.tradeOffDecl, { minTokens: 6 });
+    if (!declCheck.ok) {
       return {
         ok: false,
-        reason: "Trade-off declaration needs \u2265" + floors.tradeOffDecl + " chars before AI can invert.",
-        bypass_signals: ["decl_short"]
+        reason: "Trade-off declaration needs \u2265" + floors.tradeOffDecl + " chars of real prose before AI can invert.",
+        bypass_signals: ["decl_short", "decl_" + declCheck.reason]
       };
     }
     var declNorm = normalizeForCompare(decl);
@@ -1105,12 +1107,12 @@ function _alloE2T(key, fallback, params) {
       };
     }
     var hasWhose = ledger.some(function(r) {
-      return (r.whoseInterestThisServes || "").trim().length >= 10;
+      return isPlausibleProse(r && r.whoseInterestThisServes || "", 10, { minTokens: 2 }).ok;
     });
     if (!hasWhose) {
       return {
         ok: false,
-        reason: "At least one trade-off must name whose interest it serves (\u226510 chars).",
+        reason: "At least one trade-off must name whose interest it serves (\u226510 chars of real prose).",
         bypass_signals: ["no_whose_interest"]
       };
     }
@@ -1119,11 +1121,12 @@ function _alloE2T(key, fallback, params) {
     });
     if (priorCalls.length > 0) {
       var syn = (planNote.tradeoffSynthesis || "").trim();
-      if (syn.length < 80) {
+      var synCheck = isPlausibleProse(syn, 80, { minTokens: 10 });
+      if (!synCheck.ok) {
         return {
           ok: false,
-          reason: "After a prior trade-off inversion you must author a \u226580-char tradeoffSynthesis before AI can fire again.",
-          bypass_signals: ["no_post_ai_synthesis"]
+          reason: "After a prior trade-off inversion you must author a \u226580-char tradeoffSynthesis of real prose before AI can fire again.",
+          bypass_signals: ["no_post_ai_synthesis", "syn_" + synCheck.reason]
         };
       }
     }

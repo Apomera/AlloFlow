@@ -354,6 +354,7 @@ describe('Wave 64 — Life Skills: Calendar, Schedule & Appointment Planning (li
     const bundleEntries = zipLib.readZip(bundleBytes);
     expect(bundleEntries.every((e) => e.crcOk)).toBe(true);
     expect(bundleEntries.map((e) => e.name).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
@@ -454,8 +455,10 @@ describe('Wave 64 — AAC Interactive Token Strip (aac_token_strip) wired to qb_
     // qb_token_economy folder 0 has 8 tiles on 4x4 grid = 2 grid rows (rows 0..1), row 2 = Sentence strip, row 3 = Token strip, row 4 = Folders
     app.q('[data-aac-scan-toggle]').click();
     for (let i = 0; i < 3; i++) app.q('[data-aac-scan-next]').click();
+    // Wave 157 a11y: while earned === 0, Reset stars is disabled and skipped by switch scan rows until >= 1 star is earned.
     expect(slots[0].classList.contains('is-scan-row')).toBe(true);
-    expect(app.q('[data-aac-token-reset]').classList.contains('is-scan-row')).toBe(true);
+    expect(app.q('[data-aac-token-reset]').disabled).toBe(true);
+    expect(app.q('[data-aac-token-reset]').classList.contains('is-scan-row')).toBe(false);
 
     // Select Token strip row -> Star 1 is cell 0 -> Select earns Star 1!
     app.q('[data-aac-scan-select]').click();

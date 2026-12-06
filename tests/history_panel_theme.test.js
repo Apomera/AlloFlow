@@ -130,6 +130,11 @@ describe('HistoryPanel Resource Pack theme contract', () => {
     expect(source).toContain('@media (forced-colors: active)');
     expect(source).toContain('[aria-current="page"] { border-left: 4px solid Highlight');
     expect(source).toContain('outline: 3px solid var(--rp-focus) !important;');
+    expect(source).toContain('#tour-history-panel :where(button, a, input, select, [role="menuitem"], [role="button"]):focus-visible');
+    expect(source).toContain('--rp-warning: #92400e;');
+    expect(source).toContain('--rp-violet-border: var(--allo-rt-border, #a85b2f);');
+    expect(source).toContain('border: 2px dashed #94a3b8 !important;');
+    expect(source).not.toContain('text-[11px]');
     expect(source).not.toContain('colorOverlay ===');
   });
 

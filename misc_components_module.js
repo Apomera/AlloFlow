@@ -314,6 +314,8 @@ const WordSoundsReviewPanel = ({
   onClose,
   onBackToSetup,
   onPlayAudio,
+  onTeachSound,
+  isTeachingSound,
   onRegenerateWord,
   // The focused phoneme checker (Gemini + eSpeak + dictionary in parallel,
   // with agreement metadata). The host has always passed it; this panel never
@@ -1634,6 +1636,9 @@ const WordSoundsReviewPanel = ({
         const _bankKey = idx + ":" + p;
         const _isExp = expandedBankKey === _bankKey;
         const _hasSpellings = Array.isArray(_disp.graphemes) && _disp.graphemes.length > 1;
+        const _teachEntry = typeof window !== "undefined" && window.__alloAnchor && typeof window.__alloAnchor.resolveTeachSoundEntry === "function" ? window.__alloAnchor.resolveTeachSoundEntry(p) : null;
+        const _canTeach = typeof onTeachSound === "function" && !!_teachEntry;
+        const _hasDetails = _hasSpellings || !!_teachEntry;
         const _addTitle = typeof PHONEME_GUIDE !== "undefined" && PHONEME_GUIDE[p] ? `${PHONEME_GUIDE[p].label}: ${PHONEME_GUIDE[p].tip}${PHONEME_GUIDE[p].confusesWith?.length ? "\n\u26A0\uFE0F Often confused with: " + PHONEME_GUIDE[p].confusesWith.join(", ") : ""}` : `Click or drag to add the ${_ipaLabel} sound (${_graph})`;
         return /* @__PURE__ */ React.createElement("div", { key: p, className: "inline-flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex rounded overflow-hidden border border-slate-400 hover:border-pink-400 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement(
           "button",
@@ -1659,7 +1664,7 @@ const WordSoundsReviewPanel = ({
           },
           /* @__PURE__ */ React.createElement("span", { className: bankLabelMode === "ipa" ? "text-sm font-bold text-slate-800" : "text-sm font-mono text-slate-800" }, _lead),
           /* @__PURE__ */ React.createElement("span", { className: bankLabelMode === "ipa" ? "text-[10px] font-mono text-slate-600 mt-0.5" : "text-[10px] text-slate-600 mt-0.5" }, _caption)
-        ), _hasSpellings && /* @__PURE__ */ React.createElement(
+        ), _hasDetails && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -1670,7 +1675,20 @@ const WordSoundsReviewPanel = ({
             title: t("word_sounds.bank_show_spellings") || "Show the letters that spell this sound"
           },
           /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, _isExp ? "\u25B4" : "\u22EF")
-        )), _isExp && /* @__PURE__ */ React.createElement("div", { className: "mt-1 mb-1 px-2 py-1 bg-white border border-pink-200 rounded-lg text-[11px] text-slate-700 max-w-[220px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-pink-800" }, _ipaLabel), _disp.keyWord ? /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, " \xB7 as in ", _disp.keyWord) : null, /* @__PURE__ */ React.createElement("div", { className: "mt-0.5 flex flex-wrap gap-1" }, _disp.graphemes.map((g, gi) => /* @__PURE__ */ React.createElement("span", { key: gi, className: "px-1.5 py-0.5 bg-slate-100 rounded font-mono text-slate-700" }, g)))));
+        )), _isExp && /* @__PURE__ */ React.createElement("div", { className: "mt-1 mb-1 px-2.5 py-2 bg-white border border-pink-200 rounded-lg text-[11px] text-slate-700 max-w-[240px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-pink-800" }, _ipaLabel), _disp.keyWord || _teachEntry && _teachEntry.key ? /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, " \xB7 as in ", _disp.keyWord || _teachEntry.key) : null, Array.isArray(_disp.graphemes) && _disp.graphemes.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-0.5 flex flex-wrap gap-1" }, _disp.graphemes.map((g, gi) => /* @__PURE__ */ React.createElement("span", { key: gi, className: "px-1.5 py-0.5 bg-slate-100 rounded font-mono text-slate-700" }, g))), _teachEntry && _teachEntry.say && /* @__PURE__ */ React.createElement("p", { "data-ws-bank-teach-tip": p, className: "mt-1.5 text-xs text-slate-700 leading-snug" }, _teachEntry.say), _canTeach && /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            "data-ws-bank-teach": p,
+            disabled: !!isTeachingSound,
+            "aria-busy": !!isTeachingSound || void 0,
+            "aria-label": _ipaLabel + " \u2014 " + (t("word_sounds.say_sound") || "Say the sound"),
+            onClick: () => onTeachSound(p),
+            className: "mt-1.5 min-h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-pink-300 bg-pink-50 px-2.5 py-1.5 text-xs font-bold text-pink-900 hover:bg-pink-100 disabled:opacity-60 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700"
+          },
+          /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5E3}\uFE0F"),
+          /* @__PURE__ */ React.createElement("span", null, t("word_sounds.say_sound") || "Say the sound")
+        )));
       })))))), /* @__PURE__ */ React.createElement("div", { hidden: !reviewsActivity("rhyming"), "data-ws-review-part": "rhyming" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-orange-700 uppercase tracking-wider mb-2 block" }, t("word_sounds.rhyme_options") || "Rhyme Options"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
         "input",
         {

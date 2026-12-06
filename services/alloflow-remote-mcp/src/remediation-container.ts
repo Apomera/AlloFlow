@@ -79,7 +79,7 @@ export function boundedPassThroughStream(
   return { readable: limiter.readable, done };
 }
 
-function resolvedFallbackModel(env: PilotEnv): string {
+export function resolvedFallbackModel(env: PilotEnv): string {
   const candidate = typeof env.GEMINI_FALLBACK_MODEL === "string"
     ? env.GEMINI_FALLBACK_MODEL.trim()
     : "";
@@ -653,6 +653,98 @@ async function storageOutbound(
       );
     }
 
+    if (
+      request.method === "PUT" &&
+      url.pathname === "/output/accessible.html" &&
+      !url.search
+    ) {
+      const contentTypeBase = request.headers.get("Content-Type")?.split(";", 1)[0]?.trim().toLowerCase();
+      if (
+        !job.html_key ||
+        contentTypeBase !== "text/html" ||
+        !request.body
+      ) {
+        throw new PilotError("runner_output_invalid", 400);
+      }
+      const requestJobId = request.headers.get("X-AlloFlow-Job-Id");
+      const sha256 = request.headers.get("X-AlloFlow-SHA256");
+      if (
+        requestJobId !== jobId ||
+        !sha256 ||
+        !/^[A-Fa-f0-9]{64}$/u.test(sha256)
+      ) {
+        throw new PilotError("runner_output_invalid", 400);
+      }
+      const size = contentLength(request, 32 * 1024 * 1024);
+      const declaredSha256 = sha256.toLowerCase();
+      const boundedHtmlBody = exactLengthBodyStream(
+        request.body,
+        size,
+        new PilotError("runner_output_invalid", 413),
+        new PilotError("runner_output_invalid", 400),
+      );
+      const stored = await env.DOCUMENTS.put(job.html_key, boundedHtmlBody, {
+        onlyIf: { etagDoesNotMatch: "*" },
+        httpMetadata: {
+          contentType: "text/html; charset=utf-8",
+          cacheControl: "no-store",
+        },
+        sha256: declaredSha256,
+        customMetadata: {
+          jobId,
+          attemptId,
+          artifact: "accessible_html",
+        },
+      });
+      if (!stored) {
+        const existing = await env.DOCUMENTS.head(job.html_key);
+        const matchesExisting = Boolean(
+          existing &&
+          existing.size === size &&
+          existing.httpMetadata?.contentType === "text/html; charset=utf-8" &&
+          checksumHex(existing.checksums.sha256) === declaredSha256 &&
+          existing.customMetadata?.jobId === jobId &&
+          existing.customMetadata?.attemptId === attemptId &&
+          existing.customMetadata?.artifact === "accessible_html",
+        );
+        if (!matchesExisting) {
+          throw new PilotError("runner_output_conflict", 409);
+        }
+        const current = await getInternalJob(env, jobId);
+        if (
+          (current.status !== "running" && current.status !== "completed") ||
+          current.attempt_id !== attemptId
+        ) {
+          throw new PilotError("runner_storage_denied", 403);
+        }
+        return Response.json(
+          { ok: true, size },
+          { status: 200, headers: noStoreHeaders() },
+        );
+      }
+      if (
+        stored.size !== size ||
+        checksumHex(stored.checksums.sha256) !== declaredSha256
+      ) {
+        await env.DOCUMENTS.delete(job.html_key);
+        throw new PilotError("runner_output_invalid", 400);
+      }
+      const current = await getInternalJob(env, jobId);
+      if (
+        current.status !== "running" ||
+        current.attempt_id !== attemptId
+      ) {
+        if (!(current.status === "completed" && current.attempt_id === attemptId)) {
+          await env.DOCUMENTS.delete(job.html_key);
+        }
+        throw new PilotError("runner_storage_denied", 403);
+      }
+      return Response.json(
+        { ok: true, size },
+        { status: 201, headers: noStoreHeaders() },
+      );
+    }
+
     throw new PilotError("runner_storage_denied", 403);
   } catch (error) {
     return jsonError(error);
@@ -730,10 +822,21 @@ async function geminiOutbound(
           }
         },
       );
-    const timeoutSignal = AbortSignal.timeout(90_000);
+    const GEMINI_OUTBOUND_TIMEOUT_MS = 180_000;
+    let fallbackTimeoutId: ReturnType<typeof setTimeout> | null = null;
     const signal = typeof AbortSignal.any === "function"
-      ? AbortSignal.any([timeoutSignal, upstreamAbort.signal])
-      : upstreamAbort.signal;
+      ? AbortSignal.any([
+          AbortSignal.timeout(GEMINI_OUTBOUND_TIMEOUT_MS),
+          upstreamAbort.signal,
+        ])
+      : (() => {
+          fallbackTimeoutId = setTimeout(() => {
+            if (!upstreamAbort.signal.aborted) {
+              upstreamAbort.abort(new PilotError("model_request_timeout", 504));
+            }
+          }, GEMINI_OUTBOUND_TIMEOUT_MS);
+          return upstreamAbort.signal;
+        })();
 
     const fetchInit: RequestInit & { duplex?: "half" } = {
       method: "POST",
@@ -760,6 +863,10 @@ async function geminiOutbound(
         throw tooLargeError;
       }
       throw error;
+    } finally {
+      if (fallbackTimeoutId !== null) {
+        clearTimeout(fallbackTimeoutId);
+      }
     }
     if (limitExceeded) {
       await bodyPipeDone;
@@ -854,24 +961,32 @@ export class RemediationContainer extends Container<PilotDeploymentEnv> {
     // egress. Clear any runtime overrides before starting it.
     await this.setOutboundByHosts({});
     await this.setAllowedHosts([]);
-    const response = await this.containerFetch(
-      new Request("http://container.internal/healthz", {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(60_000),
-      }),
-    );
-    const body = await readBoundedText(
-      response,
-      64 * 1024,
-      new PilotError("runner_not_ready", 503),
-    );
-    if (!response.ok) {
-      throw new PilotError("runner_not_ready", 503);
-    }
     try {
-      return JSON.parse(body) as unknown;
-    } catch {
-      throw new PilotError("runner_health_invalid", 503);
+      const response = await this.containerFetch(
+        new Request("http://container.internal/healthz", {
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(60_000),
+        }),
+      );
+      const body = await readBoundedText(
+        response,
+        64 * 1024,
+        new PilotError("runner_not_ready", 503),
+      );
+      if (!response.ok) {
+        throw new PilotError("runner_not_ready", 503);
+      }
+      try {
+        return JSON.parse(body) as unknown;
+      } catch {
+        throw new PilotError("runner_health_invalid", 503);
+      }
+    } finally {
+      try {
+        await this.destroy();
+      } catch {
+        // Best-effort teardown so the canary slot does not starve active remediation jobs.
+      }
     }
   }
 }

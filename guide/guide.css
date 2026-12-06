@@ -1389,3 +1389,52 @@ html:root[data-allo-theme="highContrast"] a:visited { color: #00ffff; }
 .tool-reference-card__launch {
   font-weight: 700;
 }
+
+.chapter-lang-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface-subtle);
+}
+.chapter-lang-switcher__label {
+  font-size: 0.85rem;
+  font-weight: 750;
+  color: var(--muted);
+}
+.chapter-lang-switcher__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chapter-lang-switcher__btn {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.chapter-lang-switcher__btn[aria-pressed="true"] {
+  background: var(--accent, #124e78);
+  border-color: var(--accent, #124e78);
+  color: #ffffff;
+}
+.chapter-translated-body[hidden] {
+  display: none;
+}
+.guide-article[dir="rtl"] {
+  text-align: right;
+}
+.guide-article[dir="rtl"] ul {
+  padding-left: 0;
+  padding-inline-start: 1.5rem;
+}

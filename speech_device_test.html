@@ -73,6 +73,53 @@ textarea { width: 100%; min-height: 180px; padding: 10px; font: .85rem/1.4 var(-
 .note { color: var(--muted); font-size: .92rem; margin-top: 10px; }
 .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 999; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 6px; font-weight: 700; text-decoration: none; }
 .skip-link:focus { inset-inline-start: 12px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; outline: 3px solid var(--ink); outline-offset: 2px; }
+:root[data-theme="light"], :root[data-reading-theme="default"] {
+  color-scheme: light;
+  --bg: #f3f5f7; --panel: #ffffff; --ink: #18222d; --muted: #4d5b69; --line: #cbd3db;
+  --accent: #0b5f7a; --accent-ink: #ffffff; --good: #0d6b3f; --good-bg: #dff3e7;
+  --warn: #7a4e00; --warn-bg: #fbeecf; --bad: #a11d1d; --bad-bg: #fbe3e1; --none: #4d5b69; --none-bg: #e7ebef;
+}
+:root[data-theme="warm"], :root[data-reading-theme="warm"] {
+  color-scheme: light;
+  --bg: #f6f0e2; --panel: #fcf8ee; --ink: #221d14; --muted: #524530; --line: #d8ccb3;
+  --accent: #0c5870; --accent-ink: #ffffff; --good: #155330; --good-bg: #e5efe4;
+  --warn: #6b4308; --warn-bg: #f5ebd0; --bad: #8a1c1c; --bad-bg: #f6e0de; --none: #524530; --none-bg: #efe6d2;
+}
+:root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+  color-scheme: light;
+  --bg: #efe3c8; --panel: #f7eed9; --ink: #241b0e; --muted: #524026; --line: #cbb996;
+  --accent: #0a4e64; --accent-ink: #ffffff; --good: #134a2b; --good-bg: #dde8da;
+  --warn: #613c06; --warn-bg: #ebdcb8; --bad: #7d1818; --bad-bg: #efd7d4; --none: #524026; --none-bg: #e6d7b6;
+}
+:root[data-theme="dim"], :root[data-reading-theme="dim"] {
+  color-scheme: dark;
+  --bg: #171e2b; --panel: #212a3b; --ink: #edf2f7; --muted: #bcc8da; --line: #3a4861;
+  --accent: #7dd3fc; --accent-ink: #082030; --good: #86efac; --good-bg: #152d22;
+  --warn: #fde68a; --warn-bg: #2e2615; --bad: #fca5a5; --bad-bg: #311c1c; --none: #cbd5e1; --none-bg: #283347;
+}
+:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+  color-scheme: dark;
+  --bg: #0b1120; --panel: #111827; --ink: #f8fafc; --muted: #cbd5e1; --line: #334155;
+  --accent: #7dd3fc; --accent-ink: #051824; --good: #86efac; --good-bg: #0f291e;
+  --warn: #fde68a; --warn-bg: #29200e; --bad: #fca5a5; --bad-bg: #2f1717; --none: #cbd5e1; --none-bg: #1e293b;
+}
+:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+  color-scheme: dark;
+  --bg: #000000; --panel: #000000; --ink: #ffffff; --muted: #f8fafc; --line: #ffffff;
+  --accent: #ffff00; --accent-ink: #000000; --good: #86efac; --good-bg: #000000;
+  --warn: #ffff00; --warn-bg: #000000; --bad: #ff8080; --bad-bg: #000000; --none: #ffffff; --none-bg: #000000;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(section, button, .table-box, .alert, .pill, input[type="text"], textarea) {
+  border-width: 2px;
+  border-color: var(--line);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) button:disabled {
+  opacity: 1;
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  section, button, .table-box, .alert, input[type="text"], textarea { border-width: 2px; }
+}
 </style>
 </head>
 <body>

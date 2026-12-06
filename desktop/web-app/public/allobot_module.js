@@ -1416,8 +1416,8 @@ const buildEducatorEventTip = (latest, topic, t) => {
     return /\b(?:analyz|evaluat|compar|contrast|justif|predict|infer|synthes|explain\s+why|explain\s+how|support\s+your|evidence|conclud|defend|critique)/i.test(prompt);
   }).length;
   const complexTermCount = terms.filter((term) => {
-    const label = alloBotTipText(term?.term || term?.word || term, 100);
-    return label.length > 8 || label.includes(" ");
+    const label = alloBotTipText(term?.term || term?.word || term, 100).trim();
+    return /\s+/.test(label);
   }).length;
   const concepts = alloBotTipList(data?.keyConcepts || data?.concepts);
   const vocabulary = alloBotTipList(data?.vocabulary || data?.tier2Words);
@@ -1875,7 +1875,7 @@ const ALLOBOT_HELD_ITEM_SUPPORT_GRIP = Object.freeze({
   clipboard: { x: 79, y: 69 },
   book: { x: 77, y: 70 }
 });
-const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, holdingPointer = false, onReadMore, onClick, onVoiceSettingsClick, onMicClick, onToggleMute, onHide, isListening, isIdleDisabled = false, disableAnimations = false, stemLabTool = null, showStemLab = false, soundEnabled = false, selectedVoice, voiceSpeed = 1, voiceVolume = 1, onGenerateAudio, theme = "light", colorOverlay = "none", onSpeechEnd, onSpeechStart, activeView, generationType = null, generationProgress = null, generationError = null, generationStep = "", generationStage: generationStageSignal = null, generationBatchType = null, isFlying = false, isSystemAudioActive = false, history = ALLOBOT_EMPTY_HISTORY, isParentMode = false, isStudentMode = false, isEducatorMode = false, hasSeenBotIntro = true, onBotIntroSeen, topic, canPlayIntro = true, aimAt = null, idleSleepMs = 18e4 }, ref) => {
+const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, holdingPointer = false, onReadMore, onClick, onVoiceSettingsClick, onMicClick, onToggleMute, onHide, isListening, isIdleDisabled = false, disableAnimations = false, stemLabTool = null, showStemLab = false, soundEnabled = false, selectedVoice, voiceSpeed = 1, voiceVolume = 1, onGenerateAudio, theme = "light", colorOverlay = "none", onSpeechEnd, onSpeechStart, activeView, generationType = null, generationProgress = null, generationError = null, generationStep = "", generationStage: generationStageSignal = null, generationBatchType = null, isFlying = false, isSystemAudioActive = false, history = ALLOBOT_EMPTY_HISTORY, generatedContent = null, isParentMode = false, isStudentMode = false, isIndependentMode = false, isEducatorMode = false, hasSeenBotIntro = true, onBotIntroSeen, topic, canPlayIntro = true, suppressProactiveTips = false, aimAt = null, idleSleepMs = 18e4 }, ref) => {
   const motionDisabled = useAlloMotionDisabled(disableAnimations);
   const coarsePointer = useAlloCoarsePointer();
   const [touchControlsOpen, setTouchControlsOpen] = useState(false);
@@ -1914,8 +1914,31 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
       return 1024;
     }
   });
+  const [bottomChromeClearance, setBottomChromeClearance] = useState(0);
   useEffect(() => {
     if (typeof window === "undefined") return void 0;
+    const measureBottomChromeClearance = () => {
+      if (typeof document === "undefined") return 0;
+      const vh = window.innerHeight || 768;
+      let clearance = 0;
+      try {
+        const bars = document.querySelectorAll('[data-builder-status-bar="true"], [data-resource-clarity-footer]');
+        for (let i = 0; i < bars.length; i++) {
+          const rect = bars[i].getBoundingClientRect();
+          if (!rect || rect.height <= 0 || rect.width <= 0) continue;
+          if (rect.top < vh && rect.bottom >= vh - 32) {
+            const needed = Math.min(140, Math.max(0, Math.ceil(vh - rect.top)));
+            if (needed > clearance) clearance = needed;
+          }
+        }
+      } catch (_) {
+      }
+      return clearance;
+    };
+    const syncBottomChrome = () => {
+      const next = measureBottomChromeClearance();
+      setBottomChromeClearance((prev) => prev === next ? prev : next);
+    };
     const syncViewport = () => {
       const width = window.innerWidth || 1024;
       const height = window.innerHeight || 768;
@@ -1924,11 +1947,18 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
         const next = clampAlloBotPosition(current, width, height);
         return next.x === current.x && next.y === current.y ? current : next;
       });
+      syncBottomChrome();
     };
     syncViewport();
+    const rafId = typeof window.requestAnimationFrame === "function" ? window.requestAnimationFrame(syncBottomChrome) : 0;
     window.addEventListener("resize", syncViewport);
-    return () => window.removeEventListener("resize", syncViewport);
-  }, []);
+    window.addEventListener("alloflow-bottom-chrome-change", syncBottomChrome);
+    return () => {
+      if (rafId && typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", syncViewport);
+      window.removeEventListener("alloflow-bottom-chrome-change", syncBottomChrome);
+    };
+  }, [showStemLab, mood]);
   const [keyboardMoveStatus, setKeyboardMoveStatus] = useState("");
   const [isHovered, setIsHovered] = useState(false);
   const [isControlFocused, setIsControlFocused] = useState(false);
@@ -3460,6 +3490,10 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
     if (!Array.isArray(history) || history.length === 0) return;
     const latest = history[history.length - 1];
     if (!latest || typeof latest !== "object") return;
+    if (suppressProactiveTips) {
+      if (latest.id) spokenEventIds.add(latest.id);
+      return;
+    }
     if (latest.id && !spokenEventIds.has(latest.id)) {
       if (pendingSpeechTimerRef.current) {
         clearTimeout(pendingSpeechTimerRef.current);
@@ -3479,7 +3513,9 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
         const topicStr = topic ? ` about ${topic}` : "";
         if (isStudentMode) {
           message = buildStudentEventTip(latest, topic, t);
-        } else if (isEducatorMode) {
+        } else if (isIndependentMode) {
+          message = buildStudentEventTip(latest, topic, t);
+        } else if (isEducatorMode && !isParentMode) {
           message = buildEducatorEventTip(latest, topic, t);
         } else if (type === "quiz") {
           const questions = alloBotTipList(latest.data?.questions).filter((q) => q && typeof q === "object");
@@ -3593,7 +3629,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
         }
       };
     }
-  }, [history, speak, t, isTalking, isStudentMode, isEducatorMode, isSystemAudioActive, topic]);
+  }, [history, speak, t, isTalking, isStudentMode, isIndependentMode, isParentMode, isEducatorMode, isSystemAudioActive, topic]);
   const inactivityEnvRef = useRef(null);
   inactivityEnvRef.current = {
     speak,
@@ -3608,6 +3644,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
     history,
     isParentMode,
     isStudentMode,
+    isIndependentMode,
     isEducatorMode,
     topic,
     t,
@@ -3615,7 +3652,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
     isListening,
     isFlightActive,
     effectiveMood,
-    generatedContent: typeof generatedContent !== "undefined" ? generatedContent : void 0
+    generatedContent: generatedContent || void 0
   };
   useEffect(() => {
     let ambientTimer;
@@ -3626,7 +3663,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
     const spokenTips = /* @__PURE__ */ new Set();
     const getRandomTip = () => {
       const env = inactivityEnvRef.current;
-      const { history: envHistory, topic: envTopic, isStudentMode: envStudent, isEducatorMode: envEducator, isParentMode: envParent, activeView: envView, t: envT, generatedContent: envGenerated } = env;
+      const { history: envHistory, topic: envTopic, isStudentMode: envStudent, isIndependentMode: envIndependent, isEducatorMode: envEducator, isParentMode: envParent, activeView: envView, t: envT, generatedContent: envGenerated } = env;
       const has = (type) => envHistory && Array.isArray(envHistory) && envHistory.some((h) => h && h.type === type);
       const tips = [];
       const latestText = envHistory && Array.isArray(envHistory) && envHistory.find((h) => h && h.type === "simplified");
@@ -3643,7 +3680,9 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
       const term2 = alloBotTipText(glossaryTerms[1]?.term || glossaryTerms[1]?.word || glossaryTerms[1]);
       if (envStudent) {
         tips.push(...buildStudentIdleTips({ activeView: envView, history: envHistory, topic: tipTopic, t: envT }));
-      } else if (envEducator) {
+      } else if (envIndependent) {
+        tips.push(...buildStudentIdleTips({ activeView: envView, history: envHistory, topic: tipTopic, t: envT }));
+      } else if (envEducator && !envParent) {
         tips.push(...buildEducatorIdleTips({ activeView: envView, history: envHistory, topic: tipTopic, t: envT }));
       } else if (envView === "simplified") {
         if (randomWord) {
@@ -3680,13 +3719,13 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
           }
         }
       }
-      if (!envStudent && envParent) {
+      if (!envStudent && !envIndependent && envParent) {
         tips.push(envT("tips.parent_bedtime"));
         tips.push(envT("tips.parent_adventure"));
         tips.push(envT("tips.parent_read_along"));
       }
       if (!envStudent && resourceCount >= 3 && !has("lesson-plan")) {
-        tips.push(envT("tips.fallback_lesson_plan"));
+        if (!envIndependent && !envParent) tips.push(envT("tips.fallback_lesson_plan"));
       }
       if (tips.length === 0) {
         tips.push(envT("tips.fallback_brainstorm"));
@@ -4296,7 +4335,9 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
   const baseRight = position.x;
   const safeViewportH = typeof window !== "undefined" && Number.isFinite(window.innerHeight) && window.innerHeight > 120 ? window.innerHeight : 768;
   const safeViewportW = Number.isFinite(viewportWidth) && viewportWidth > 120 ? viewportWidth : 1024;
-  const renderedTop = touchControlsVisible ? Math.min(Math.max(26, baseTop), Math.max(26, safeViewportH - 94)) : baseTop;
+  const bottomSafeMaxTop = !isDragging && bottomChromeClearance > 0 ? Math.max(26, safeViewportH - bottomChromeClearance - ALLOBOT_POSITION_EXTENT) : Infinity;
+  const clearedBaseTop = Math.min(baseTop, bottomSafeMaxTop);
+  const renderedTop = touchControlsVisible ? Math.min(Math.max(26, clearedBaseTop), Math.max(26, Math.min(safeViewportH - 94, bottomSafeMaxTop))) : clearedBaseTop;
   const renderedRight = touchControlsVisible ? Math.min(Math.max(26, baseRight), Math.max(26, safeViewportW - 94)) : baseRight;
   return /* @__PURE__ */ React.createElement("aside", { "aria-label": t("bot.assistant_landmark") || "AlloBot assistant" }, /* @__PURE__ */ React.createElement("p", { id: moveInstructionsId, className: "sr-only" }, t("bot.move_instructions") || "Use the arrow keys to move AlloBot. Hold Shift with an arrow key for a larger step."), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, keyboardMoveStatus), /* @__PURE__ */ React.createElement("style", null, `
         /* Orbit controls own their essential geometry and state colors so the
@@ -4904,6 +4945,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
       tabIndex: isSleeping ? void 0 : 0,
       "data-help-key": "bot_avatar",
       "data-allobot-hud-lift": hudHeadroomLift > 0 ? String(hudHeadroomLift) : void 0,
+      "data-allobot-bottom-clearance": bottomChromeClearance > 0 ? String(bottomChromeClearance) : void 0,
       "aria-keyshortcuts": isSleeping ? void 0 : "ArrowLeft ArrowRight ArrowUp ArrowDown",
       "aria-describedby": isSleeping ? void 0 : moveInstructionsId,
       "aria-label": isSleeping ? void 0 : t("bot.aria_active"),

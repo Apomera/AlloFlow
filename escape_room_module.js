@@ -13,11 +13,38 @@
   if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById("escape-room-module-a11y")) {
     var _s = document.createElement("style");
     _s.id = "escape-room-module-a11y";
+    var _erSc = "[data-escape-room-surface]";
+    var _erRt = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var _erDark = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var _erHc = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var _erOn = function (ps, suf) { return ps.map(function (p) { return p + ' ' + _erSc + suf; }).join(', '); };
     _s.textContent = [
       "@media (prefers-reduced-motion: reduce) { [data-escape-room-surface], [data-escape-room-surface] *, [data-escape-room-surface] *::before, [data-escape-room-surface] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }",
       "[data-escape-room-surface] button, [data-escape-room-surface] input, [data-escape-room-surface] select, [data-escape-room-surface] textarea, [data-escape-room-surface] summary, [data-escape-room-surface] [role=\"button\"] { touch-action: manipulation; }",
-      "[data-escape-room-surface] button:focus-visible, [data-escape-room-surface] input:focus-visible, [data-escape-room-surface] select:focus-visible, [data-escape-room-surface] textarea:focus-visible, [data-escape-room-surface] summary:focus-visible, [data-escape-room-surface] [tabindex]:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }",
-      "@media (forced-colors: active) { [data-escape-room-surface] button:focus-visible, [data-escape-room-surface] input:focus-visible, [data-escape-room-surface] select:focus-visible, [data-escape-room-surface] textarea:focus-visible, [data-escape-room-surface] summary:focus-visible, [data-escape-room-surface] [tabindex]:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }"
+      "[data-escape-room-surface] button:focus-visible, [data-escape-room-surface] input:focus-visible, [data-escape-room-surface] select:focus-visible, [data-escape-room-surface] textarea:focus-visible, [data-escape-room-surface] summary:focus-visible, [data-escape-room-surface] [tabindex]:focus-visible { outline: 2px solid #f59e0b !important; outline-offset: 2px !important; }",
+      "@media (forced-colors: active) { [data-escape-room-surface] button:focus-visible, [data-escape-room-surface] input:focus-visible, [data-escape-room-surface] select:focus-visible, [data-escape-room-surface] textarea:focus-visible, [data-escape-room-surface] summary:focus-visible, [data-escape-room-surface] [tabindex]:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } [data-escape-room-surface] button, [data-escape-room-surface] input, [data-escape-room-surface] select, [data-escape-room-surface] textarea { border: 2px solid ButtonText !important; } }",
+      "@media screen {",
+      _erRt + " " + _erSc + " { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }",
+      _erRt + " " + _erSc + " :where(div, section, article, aside, header, footer, li, ul, details):is([class*=\"bg-\"], [style*=\"background\"]):not([class*=\"bg-indigo-6\"]):not([class*=\"bg-indigo-7\"]):not([class*=\"bg-emerald-6\"]):not([class*=\"bg-emerald-7\"]):not([class*=\"bg-amber-6\"]):not([class*=\"bg-amber-7\"]):not([class*=\"bg-red-6\"]):not([class*=\"bg-red-7\"]):not([class*=\"bg-slate-8\"]):not([class*=\"bg-slate-9\"]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }",
+      _erRt + " " + _erSc + " :where(h1, h2, h3, h4, p, span, label, li, strong, summary):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }",
+      _erRt + " " + _erSc + " :where(input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"range\"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }",
+      _erRt + " " + _erSc + " :where(button:not([class*=\"bg-indigo-6\"]):not([class*=\"bg-indigo-7\"]):not([class*=\"bg-emerald-6\"]):not([class*=\"bg-emerald-7\"]):not([class*=\"bg-amber-6\"]):not([class*=\"bg-amber-7\"]):not([class*=\"bg-red-6\"]):not([class*=\"bg-red-7\"]):not([class*=\"bg-slate-8\"]):not([class*=\"bg-slate-9\"])) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }",
+      _erOn(_erDark, "") + " { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }",
+      _erOn(_erDark, " :where(div, section, article, aside, header, footer, li, ul, details):is([class*=\"bg-\"], [style*=\"background\"]):not([class*=\"bg-indigo-6\"]):not([class*=\"bg-indigo-7\"]):not([class*=\"bg-emerald-6\"]):not([class*=\"bg-emerald-7\"]):not([class*=\"bg-amber-6\"]):not([class*=\"bg-amber-7\"]):not([class*=\"bg-red-6\"]):not([class*=\"bg-red-7\"])") + " { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }",
+      _erOn(_erDark, " :where(h1, h2, h3, h4, p, span, label, li, strong, summary):not(.text-white)") + " { color: #f1f5f9 !important; }",
+      _erOn(_erDark, " :where(input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"range\"]), select, textarea)") + " { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }",
+      _erOn(_erDark, " :where(button:not([class*=\"bg-indigo-6\"]):not([class*=\"bg-indigo-7\"]):not([class*=\"bg-emerald-6\"]):not([class*=\"bg-emerald-7\"]):not([class*=\"bg-amber-6\"]):not([class*=\"bg-amber-7\"]):not([class*=\"bg-red-6\"]):not([class*=\"bg-red-7\"]))") + " { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }",
+      _erOn(_erDark, " :is(button[class*=\"bg-indigo-6\"], button[class*=\"bg-indigo-7\"])") + " { background-color: #4338ca !important; color: #ffffff !important; border-color: #818cf8 !important; }",
+      _erOn(_erDark, " :is(button[class*=\"bg-emerald-6\"], button[class*=\"bg-emerald-7\"])") + " { background-color: #047857 !important; color: #ffffff !important; border-color: #34d399 !important; }",
+      _erOn(_erDark, " :is(button[class*=\"bg-amber-6\"], button[class*=\"bg-amber-7\"])") + " { background-color: #b45309 !important; color: #ffffff !important; border-color: #fbbf24 !important; }",
+      _erOn(_erHc, "") + " { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }",
+      _erOn(_erHc, " :where(div, section, article, aside, header, footer, li, ul, details):is([class*=\"bg-\"], [style*=\"background\"])") + " { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; }",
+      _erOn(_erHc, " :where(h1, h2, h3, h4, p, span, label, li, strong, summary)") + " { color: #ffffff !important; }",
+      _erOn(_erHc, " :where(input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"range\"]), select, textarea)") + " { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }",
+      _erOn(_erHc, " button") + " { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }",
+      _erOn(_erHc, " button *") + " { color: #ffff00 !important; }",
+      _erOn(_erHc, " :focus-visible") + " { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }",
+      "}"
     ].join("\n");
     document.head.appendChild(_s);
   }
@@ -1292,8 +1319,19 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         var publicQuest = typeof questEngine.publicQuestState === 'function' ? questEngine.publicQuestState(quest) : quest;
         if (doc && db && updateDoc) {
           var sessionRef = doc(db, 'artifacts', activeSessionAppId, 'public', 'data', 'sessions', activeSessionCode);
+          var isMailboxRef = !!(sessionRef && sessionRef.__alloMbRef);
+          var isLanRef = !!(sessionRef && sessionRef.__alloLanRef);
           var hostQuestWritten = false;
-          if (typeof setDoc === 'function' && sessionRef && !sessionRef.__alloMbRef && !sessionRef.__alloLanRef) {
+          var cacheLocalHostQuest = function(fullQuest) {
+            try {
+              if (typeof window === 'undefined' || !fullQuest || !fullQuest.sessionId) return;
+              var hostCacheKey = 'allo-cq-host:' + activeSessionAppId + ':' + activeSessionCode + ':' + fullQuest.sessionId;
+              window.__alloConceptQuestHostCache = window.__alloConceptQuestHostCache || {};
+              window.__alloConceptQuestHostCache[hostCacheKey] = fullQuest;
+              try { window.sessionStorage && window.sessionStorage.setItem(hostCacheKey, JSON.stringify(fullQuest)); } catch (_) {}
+            } catch (_) {}
+          };
+          if (typeof setDoc === 'function' && sessionRef && !isMailboxRef && !isLanRef) {
             try {
               var hostQuestRef = doc(db, 'artifacts', activeSessionAppId, 'public', 'data', 'sessions', activeSessionCode, 'boardHost', 'concept-quest');
               await setDoc(hostQuestRef, { quest: quest, sessionId: quest.sessionId, updatedAt: Date.now(), expiresAt: new Date(Date.now() + 2 * 86400000) });
@@ -1301,13 +1339,16 @@ ESCAPE_TYPE_CONTRACT + '\n' +
             } catch (hostErr) {
               var isPermissionDenied = !!(hostErr && (hostErr.code === 'permission-denied' || /permission/i.test(String(hostErr.message || ''))));
               if (isPermissionDenied) {
-                warnLog('Concept Quest private host sync skipped:', hostErr);
+                warnLog('Concept Quest private host sync denied; keeping authoritative state locally and publishing redacted student state:', hostErr);
+                cacheLocalHostQuest(quest);
               } else {
                 warnLog('Concept Quest private host sync failed:', hostErr);
                 addToast(translateQuest('launch_failed', 'Concept Quest could not launch. Please check your connection and try again.'), 'error');
                 return;
               }
             }
+          } else if (!isLanRef) {
+            cacheLocalHostQuest(quest);
           }
           await updateDoc(sessionRef, {
             'escapeRoomState': {
@@ -1321,7 +1362,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
               objects: [],
               teams: {},
               teamProgress: { All: allProgress },
-              conceptQuest: hostQuestWritten ? publicQuest : quest,
+              conceptQuest: (hostQuestWritten || !isLanRef) ? publicQuest : quest,
               timeRemaining: 0,
               startedAt: Date.now(),
               hostId: user && user.uid || null

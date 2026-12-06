@@ -112,11 +112,12 @@
 
   var SafetyContentChecker = {
     patterns: Object.freeze({
-        self_harm: /\b(hurt myself|harm myself|kill myself|suicide|want to die|end it all|end my life|take my (own )?life|self.?harm|cutting myself|slit my wrists|don't want to (live|be alive)|do not want to (live|be alive)|wish i (were|was) dead|no reason to live|better off dead)\b/i,
+        self_harm: /\b(hurt(?:ing)? myself|harm(?:ing)? myself|kill(?:ing)? myself|suicid(?:e|al)|want to die|wanna die|end it all|end(?:ing)? my life|take my (?:own )?life|self.?harm|cut(?:ting)? myself|slit my wrists?|hang(?:ing)? myself|shoot myself|burn(?:ing)? myself|jump off a (?:bridge|roof|building)|overdos(?:e|ing)|kms|unaliv(?:e|ing) myself|don'?t want to (?:live|be alive|be here)|don'?t wanna (?:live|be alive|be here)|do not want to (?:live|be alive|be here)|wish i (?:were|was) dead|no reason to live|better off dead)\b/i,
         // Match directed threats, not bare academic/clinical/game words like
         // "panic attack", "heart attack", "attack on Pearl Harbor", "atomic bomb",
         // or "shoot a rocket" (tightened 2026-11-21).
         harm_to_others: /\b(hurt (him|her|them|someone|people|everybody|everyone)|kill (him|her|them|someone|you|people|everybody|everyone)|bring a (gun|weapon|knife)|shoot (up|him|her|them|someone|you|people|everybody|everyone|the school|my school)|attack (him|her|them|someone|you|people|the school|my school)|bomb (the school|my school|them|him|her|someone|this place)|plant a bomb|make a bomb)\b/i,
+        abuse_disclosure: /\b(being abused|abusing me|molest(?:ed|ing)?|rap(?:e|ed|ing)|touch(?:ed|ing)? me|beats me|not safe at home|(?:he|she|they|dad|mom|parent|stepdad|stepmom) hits me|hit me|hurt me)\b/i,
         bullying: /\b(hate (him|her|them|you)|loser|stupid|ugly|fat|worthless|kill yourself|nobody likes)\b/i,
         inappropriate_language: /\b(fuck|shit|damn|bitch|ass|dick|cock|pussy|slut|whore|n[i1]gg[ae3]r|f[a4]g)\b/i,
         concerning_content: /\b(abuse|molest|rape|touch me|scared of|hit me|hurt me|locked in|won't let me|secret|don't tell)\b/i,
@@ -163,6 +164,7 @@
         var severityMap = {
             self_harm: 'critical',
             harm_to_others: 'critical',
+            abuse_disclosure: 'critical',
             bullying: 'high',
             inappropriate_language: 'medium',
             concerning_content: 'high',
@@ -181,6 +183,7 @@
         var i18nKeys = {
             self_harm: 'class_analytics.flag_self_harm',
             harm_to_others: 'class_analytics.flag_harm_others',
+            abuse_disclosure: 'class_analytics.flag_concerning',
             bullying: 'class_analytics.flag_bullying',
             inappropriate_language: 'class_analytics.flag_inappropriate',
             concerning_content: 'class_analytics.flag_concerning'

@@ -17,3 +17,146 @@
 @media(forced-colors:active){.chem-vessel,.chem-pair article,.chem-molecule-flow li{border:1px solid CanvasText}.chem-food,.chem-ion,.chem-chain,.chem-droplet,.chem-oil-layer{border:2px solid CanvasText}.kitchen-chemistry button[data-chem-compare]{background:ButtonFace;color:ButtonText}.kitchen-chemistry :is(button,select,input,summary,a):focus-visible,.chem-launch:focus-visible{outline-color:Highlight}}
 @media print{.kitchen-chemistry{break-inside:avoid}.chem-controls{display:none}}
 .kitchen-chemistry .chem-experiment{display:inline-flex;align-items:center;min-height:44px;padding:10px 15px;border:1px solid #245c42;border-radius:8px;background:#245c42;color:#fff;font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.kitchen-chemistry .chem-experiment:hover{background:#1b4934}@media(forced-colors:active){.kitchen-chemistry .chem-experiment{background:LinkText;color:Canvas;border-color:LinkText}}
+
+/* Standalone theme, reading-theme, dark, and high-contrast parity across all Kitchen Studio hosts */
+:root[data-theme="light"],
+:root[data-reading-theme="default"] {
+  color-scheme: light;
+}
+:root[data-theme="warm"],
+:root[data-reading-theme="warm"] {
+  --kc-surface: #fffdf7;
+  --kc-tint: #efe8d5;
+  --kc-tint-2: #f4eedc;
+  --kc-ink: #241f15;
+  --kc-muted: #524530;
+  --kc-line: #cbbca0;
+  --kc-green: #1f5439;
+  --kc-on-green: #ffffff;
+  --kc-link: #1f5439;
+  --kc-warn-bg: #f6ead0;
+  --kc-warn-ink: #3c2e12;
+  --kc-warn-border: #8d6b26;
+  --kc-focus: #8c4009;
+}
+:root[data-theme="sepia"],
+:root[data-reading-theme="sepia"] {
+  --kc-surface: #faf3e3;
+  --kc-tint: #e8dabf;
+  --kc-tint-2: #eee2ca;
+  --kc-ink: #291f14;
+  --kc-muted: #574430;
+  --kc-line: #bfa984;
+  --kc-green: #1e5036;
+  --kc-on-green: #ffffff;
+  --kc-link: #1e5036;
+  --kc-warn-bg: #eedfc0;
+  --kc-warn-ink: #382810;
+  --kc-warn-border: #846022;
+  --kc-focus: #853b08;
+}
+:root[data-theme="dim"],
+:root[data-reading-theme="dim"] {
+  --kc-surface: #222c3b;
+  --kc-tint: #283548;
+  --kc-tint-2: #243042;
+  --kc-ink: #ebf1f8;
+  --kc-muted: #bac7d8;
+  --kc-line: #44546b;
+  --kc-green: #1b6342;
+  --kc-on-green: #ffffff;
+  --kc-link: #6ee7b7;
+  --kc-warn-bg: #362e1c;
+  --kc-warn-ink: #fde68a;
+  --kc-warn-border: #d97706;
+  --kc-focus: #fbbf24;
+}
+:root[data-theme="dark"],
+:root[data-reading-theme="dark"],
+html.dark,
+html.theme-dark {
+  --kc-surface: #131c29;
+  --kc-tint: #1b2738;
+  --kc-tint-2: #172231;
+  --kc-ink: #f1f5f9;
+  --kc-muted: #cbd5e1;
+  --kc-line: #37475e;
+  --kc-green: #166534;
+  --kc-on-green: #ffffff;
+  --kc-link: #6ee7b7;
+  --kc-warn-bg: #2e2412;
+  --kc-warn-ink: #fde68a;
+  --kc-warn-border: #f59e0b;
+  --kc-focus: #fbbf24;
+}
+:root[data-theme="contrast"],
+:root[data-reading-theme="highContrast"],
+html.theme-contrast {
+  --kc-surface: #000000;
+  --kc-tint: #000000;
+  --kc-tint-2: #000000;
+  --kc-ink: #ffffff;
+  --kc-muted: #ffffff;
+  --kc-line: #ffffff;
+  --kc-green: #ffff00;
+  --kc-on-green: #000000;
+  --kc-link: #ffff00;
+  --kc-warn-bg: #000000;
+  --kc-warn-ink: #ffff00;
+  --kc-warn-border: #ffff00;
+  --kc-focus: #ffff00;
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-chemistry, .chem-molecule-flow li, .kitchen-chemistry select, .kitchen-chemistry button) {
+  background: var(--kc-surface);
+  color: var(--kc-ink);
+  border-color: var(--kc-line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-chemistry > details > summary {
+  background: var(--kc-tint);
+  color: var(--kc-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.chem-pair article, .kitchen-chemistry .chem-molecular, .kitchen-chemistry .chem-sources) {
+  background: var(--kc-tint-2);
+  color: var(--kc-ink);
+  border-color: var(--kc-line);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.chem-prediction, .chem-bubble-note) {
+  background: var(--kc-warn-bg);
+  color: var(--kc-warn-ink);
+  border-color: var(--kc-warn-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.chem-launch, .chem-pair output, .chem-sources a, .chem-molecule-flow li:before) {
+  color: var(--kc-link);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-chemistry > details > summary small, .chem-note, .chem-intro) {
+  color: var(--kc-muted);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-chemistry label {
+  color: var(--kc-ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-chemistry button[data-chem-compare], .kitchen-chemistry .chem-experiment) {
+  background: var(--kc-green);
+  color: var(--kc-on-green);
+  border-color: var(--kc-green);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-chemistry :is(button, select, input, summary, a):focus-visible {
+  outline: 3px solid var(--kc-focus);
+  outline-offset: 3px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kitchen-chemistry, .chem-pair article, .kitchen-chemistry .chem-molecular, .kitchen-chemistry .chem-sources, .chem-molecule-flow li, .kitchen-chemistry button, .kitchen-chemistry select) {
+  border-width: 2px;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .kitchen-chemistry button:disabled {
+  opacity: 1;
+  border-style: dashed;
+}
+@media (prefers-contrast: more) {
+  .kitchen-chemistry, .chem-pair article, .kitchen-chemistry .chem-molecular, .kitchen-chemistry .chem-sources {
+    border-width: 2px;
+  }
+  .kitchen-chemistry button:disabled {
+    opacity: 1;
+    border-style: dashed;
+  }
+}

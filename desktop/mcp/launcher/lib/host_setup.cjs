@@ -28,10 +28,15 @@ function buildServerEnv(bundle, { allowedRoots = null } = {}) {
   return env;
 }
 
-function buildStandardMcpEntry(bundle, { allowedRoots = null, timeoutMs = null, includeType = false } = {}) {
+function defaultNodeCommand(explicit) {
+  if (explicit && String(explicit).trim()) return String(explicit).trim();
+  return process.execPath || 'node';
+}
+
+function buildStandardMcpEntry(bundle, { allowedRoots = null, timeoutMs = null, includeType = false, nodeCommand = null } = {}) {
   const entry = {};
   if (includeType) entry.type = 'stdio';
-  entry.command = 'node';
+  entry.command = defaultNodeCommand(nodeCommand);
   entry.args = [bundle.serverEntry];
   entry.env = buildServerEnv(bundle, { allowedRoots });
   if (timeoutMs !== null) entry.timeout = timeoutMs;
@@ -42,11 +47,11 @@ function tomlString(value) {
   return JSON.stringify(String(value));
 }
 
-function renderCodexTomlBlock(bundle, { allowedRoots = null } = {}) {
+function renderCodexTomlBlock(bundle, { allowedRoots = null, nodeCommand = null } = {}) {
   const env = buildServerEnv(bundle, { allowedRoots });
   const lines = [
     `[mcp_servers.${SERVER_NAME}]`,
-    `command = "node"`,
+    `command = ${tomlString(defaultNodeCommand(nodeCommand))}`,
     `args = [${tomlString(bundle.serverEntry)}]`,
     `startup_timeout_sec = 60`,
     `tool_timeout_sec = 1800`,
@@ -65,10 +70,11 @@ function stripTomlTable(content, tableNames) {
   const kept = [];
   let skipping = false;
   for (const line of lines) {
-    const headerMatch = /^\s*\[([^\[\]]+)\]\s*(?:#.*)?$/.exec(line);
-    if (headerMatch) {
-      const header = headerMatch[1].trim();
-      skipping = targetSet.has(header);
+    const headerMatch = /^\s*\[(\[?)([^\[\]#]+?)\](\]?)\s*(?:#.*)?$/.exec(line);
+    if (headerMatch && (headerMatch[1] === '') === (headerMatch[3] === '')) {
+      const isArrayTable = headerMatch[1] === '[';
+      const header = headerMatch[2].trim();
+      skipping = !isArrayTable && targetSet.has(header);
       if (skipping) continue;
     }
     if (!skipping) kept.push(line);
@@ -97,7 +103,8 @@ function removeFromCodexConfigToml(existingContent) {
 function backupFileIfExists(filePath) {
   if (!fs.existsSync(filePath)) return null;
   const backupPath = filePath + '.alloflow.bak';
-  fs.copyFileSync(filePath, backupPath);
+  // Preserve the user's pre-AlloFlow backup on reruns instead of clobbering it.
+  if (!fs.existsSync(backupPath)) fs.copyFileSync(filePath, backupPath);
   return backupPath;
 }
 
@@ -362,9 +369,38 @@ function formatHostConfigSnippet(host, bundle, { allowedRoots = null } = {}) {
   throw new Error(`Unsupported host "${host}". Supported: ${SUPPORTED_HOSTS.join(', ')}`);
 }
 
+function inspectConfiguredHosts(homeDir = os.homedir(), workspaceDir = null) {
+  const hasJsonEntry = (filePath, sectionKey) => {
+    try {
+      if (!fs.existsSync(filePath)) return false;
+      const cfg = readJsonObjectOrEmpty(filePath);
+      return !!(cfg[sectionKey] && typeof cfg[sectionKey] === 'object' && SERVER_NAME in cfg[sectionKey]);
+    } catch (_) {
+      return false;
+    }
+  };
+  const claudeDesktopPaths = process.platform === 'win32'
+    ? [path.join(process.env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Claude', 'claude_desktop_config.json')]
+    : process.platform === 'darwin'
+      ? [path.join(homeDir, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')]
+      : [path.join(homeDir, '.config', 'Claude', 'claude_desktop_config.json')];
+  return {
+    antigravity: fs.existsSync(path.join(homeDir, '.gemini', 'config', 'plugins', SERVER_NAME, 'mcp_config.json')),
+    codex: fs.existsSync(path.join(homeDir, '.codex', 'config.toml'))
+      && fs.readFileSync(path.join(homeDir, '.codex', 'config.toml'), 'utf8').includes(`[mcp_servers.${SERVER_NAME}]`),
+    'gemini-cli': hasJsonEntry(path.join(homeDir, '.gemini', 'settings.json'), 'mcpServers'),
+    cursor: hasJsonEntry(path.join(homeDir, '.cursor', 'mcp.json'), 'mcpServers'),
+    'claude-code': fs.existsSync(path.join(homeDir, '.claude', 'skills', SKILL_NAME, 'SKILL.md'))
+      || (workspaceDir ? hasJsonEntry(path.join(path.resolve(workspaceDir), '.mcp.json'), 'mcpServers') : false),
+    vscode: workspaceDir ? hasJsonEntry(path.join(path.resolve(workspaceDir), '.vscode', 'mcp.json'), 'servers') : false,
+    'claude-desktop': claudeDesktopPaths.some((p) => hasJsonEntry(p, 'mcpServers')),
+  };
+}
+
 module.exports = {
   SERVER_NAME,
   SUPPORTED_HOSTS,
+  defaultNodeCommand,
   buildServerEnv,
   buildStandardMcpEntry,
   buildAntigravityPluginJson,
@@ -372,6 +408,7 @@ module.exports = {
   upsertCodexConfigToml,
   removeFromCodexConfigToml,
   detectInstalledHosts,
+  inspectConfiguredHosts,
   configureHost,
   uninstallHost,
   formatHostConfigSnippet,

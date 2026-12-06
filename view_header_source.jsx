@@ -1900,6 +1900,27 @@ function HeaderBar(props) {
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang button { color: #facc15 !important; }
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang input[type="text"]::placeholder { color: rgba(250,204,21,.75) !important; }
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang select option { background-color: #000000; color: #facc15; }
+          @media screen {
+            /* Wave 31A: Reading-Theme High Contrast parity on header & theme parity on Settings popover */
+            [data-reading-theme="highContrast"] .allo-premium-header { background: #000000 !important; background-image: none !important; border-bottom: 4px solid #ffff00 !important; color: #ffffff !important; }
+            [data-reading-theme="highContrast"] .allo-premium-header::before, [data-reading-theme="highContrast"] .allo-premium-header::after { display: none !important; }
+            [data-reading-theme="highContrast"] .allo-premium-header :where(.allo-expanded-utility-strip,.allo-expanded-actions,.allo-expanded-subbar,.allo-expanded-xp-pill,.allo-expanded-soft-btn,.allo-expanded-live-idle,.allo-expanded-live-active,.allo-expanded-rights-chip,.allo-expanded-pii-chip) { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
+            [data-reading-theme="highContrast"] .allo-premium-header button { border-color: #ffff00 !important; color: #ffff00 !important; }
+            [data-reading-theme="highContrast"] .allo-premium-header button[aria-pressed="true"] { background-color: #ffff00 !important; color: #000000 !important; }
+            [data-reading-theme="highContrast"] .allo-premium-header :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+            :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .allo-header-settings-dialog { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }
+            :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .allo-header-settings-dialog :where(h2,h3,p,span,label,strong) { color: var(--allo-rt-fg, #432714) !important; }
+            :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"])) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog { background-color: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog :where(h2,h3,p,span,label,strong) { color: #f1f5f9 !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"])) { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :where(h2,h3,p,span,label,strong) { color: #ffffff !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :where(h2,h3) { color: #ffff00 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"])) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:not(.allo-reading-theme-swatch)[aria-pressed="true"] { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+          }
           @media (min-width: 1024px) {
             .allo-expanded-utility-strip { justify-content: space-between !important; }
             .allo-expanded-actions { width: 100% !important; margin-left: 0 !important; justify-content: space-between !important; }
@@ -2068,58 +2089,21 @@ function HeaderBar(props) {
             {/* One Documents menu for every trigger: this header, the resource bar and the command palette. */}
             {isTeacherMode && showExportMenu && _headerPortal(
                                 <>
-                                <div ref={_exportDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-documents-dialog-title" style={popoverPos.docs} className={`fixed top-4 right-4 bottom-4 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-2 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}`}>
-                                    <div className="flex items-center justify-between gap-2 px-2 py-1">
-                                      <h2 id="header-documents-dialog-title" className={`text-xs font-black flex items-center gap-1.5 ${_skin.label}`}>{"\ud83d\udcc4"} {t('export_menu.section_documents') || 'Documents'}</h2>
+                                <div ref={_exportDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-documents-dialog-title" style={popoverPos.docs} className={`fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}`}>
+                                    <div className="flex items-center justify-between gap-2 px-1 pb-1">
+                                      <h2 id="header-documents-dialog-title" className={`text-sm font-black flex items-center gap-1.5 ${_skin.label}`}>{"\ud83d\udcc4"} {t('export_menu.section_documents') || 'Documents'}</h2>
                                       <button type="button" onClick={handleSetShowExportMenuToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
                                     </div>
                                     <button type="button"
                                         aria-label={t('header.open_doc_builder_pdf_aria') || 'Open Document Builder for PDF'}
                                         onClick={() => openExportPreview('print')}
                                         data-help-key="export_pdf"
-                                        className={`w-full px-3 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none shadow-md hover:shadow-lg flex flex-col items-center justify-center gap-0.5 mb-1 ${theme === 'contrast' ? 'bg-yellow-400 text-black border-2 border-yellow-400 hover:bg-yellow-300' : 'bg-indigo-600 bg-gradient-to-r from-indigo-700 to-violet-700 hover:from-indigo-800 hover:to-violet-800 text-white'}`}
+                                        className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none shadow-md hover:shadow-lg flex flex-col items-center justify-center gap-0.5 mb-1 ${theme === 'contrast' ? 'bg-yellow-400 text-black border-2 border-yellow-400 hover:bg-yellow-300' : 'bg-indigo-600 bg-gradient-to-r from-indigo-700 to-violet-700 hover:from-indigo-800 hover:to-violet-800 text-white'}`}
                                     >
-                                        <span className="flex items-center gap-1.5">{"\ud83d\udee0\ufe0f"} {t('export_menu.document_builder') || 'Document Builder'}</span>
+                                        <span className="flex items-center gap-1.5 text-sm">{"\ud83d\udee0\ufe0f"} {t('export_menu.document_builder') || 'Document Builder'}</span>
                                         <span className={`text-xs font-medium ${theme === 'contrast' ? 'text-black' : 'text-indigo-100'}`}>{t('export_menu.pdf_slash_print', { print: t('export_menu.print') }) || `PDF / ${t('export_menu.print')}`} · {t('export_menu.document_builder_subtitle') || 'Edit, style & preview all formats'}</span>
                                     </button>
                                     {customExportCSS && <div className={`text-xs font-medium px-2 mb-1 ${theme === 'dark' ? 'text-emerald-300' : theme === 'contrast' ? 'text-yellow-400' : 'text-green-700'}`}>✓ {t('export_menu.custom_style_active') || 'Custom style active'}</div>}
-                                    {/* Sharing to a class is not part of learning on your own. */}
-                                    {!isIndependentMode && (<>
-                                    <div className={`text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}`}>{t('export_menu.section_student_qr') || 'Student QR'}</div>
-                                    <button type="button"
-                                        onClick={() => { if (typeof createHomeworkAssignmentLink === 'function') createHomeworkAssignmentLink(); setShowExportMenu(false); }}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
-                                        data-help-key="homework_qr"
-                                    >
-                                        <Share2 size={14} aria-hidden="true" /> {t('export_menu.homework_qr') || 'Homework QR'}
-                                    </button>
-                                    <div className="px-3 pb-2">
-                                      <label className={`block text-xs font-bold ${_skin.label}`} htmlFor="homework-qr-expiry">{t('export_menu.homework_link_length') || 'Homework link length'}</label>
-                                      <select id="homework-qr-expiry" value={homeworkExpiryDays || 14} onChange={event => setHomeworkExpiryDays(Number(event.target.value) || 14)} className={`mt-1 w-full rounded-md border px-2 py-1.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-500 ${_skin.field}`}>
-                                        <option value={1}>{t('export_menu.expiry_1_day') || '1 day'}</option>
-                                        <option value={7}>{t('export_menu.expiry_1_week') || '1 week'}</option>
-                                        <option value={14}>{t('export_menu.expiry_2_weeks') || '2 weeks'}</option>
-                                        <option value={30}>{t('export_menu.expiry_30_days') || '30 days'}</option>
-                                        <option value={90}>{t('export_menu.expiry_90_days') || '90 days (quarter)'}</option>
-                                        <option value={180}>{t('export_menu.expiry_180_days') || '180 days (semester)'}</option>
-                                        <option value={365}>{t('export_menu.expiry_365_days') || '365 days (school year)'}</option>
-                                      </select>
-                                      {/* Activity setup and shared-link history live together in the
-                                          Assignment Control Center — keep one clear launch action here. */}
-                                      <button type="button" onClick={() => { if (typeof openRecentQrShares === 'function') openRecentQrShares(); setShowExportMenu(false); }} title={t('export_menu.setup_activity') || 'Set up a poll, sign-up sheet or class activity'} className={`mt-2 flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${theme === 'light' ? 'border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100' : _skin.surface}`}>
-                                        <History size={14} aria-hidden="true" /> {t('export_menu.shared_links') || 'Polls, sign-ups & shared links'}{recentQrShareCount ? ` (${recentQrShareCount})` : ''}
-                                      </button>
-                                    </div>
-                                    <p className={`px-3 pb-2 text-xs leading-snug ${theme === 'light' ? 'text-slate-600' : _skin.muted}`}>{studentAiPolicyForShare === 'student-byok' ? (t('export_menu.share_policy_byok') || 'Teacher-prepared resources open with optional personal AI. Students supply and test their own provider.') : (t('export_menu.share_policy_ai_off') || 'Teacher-prepared resources open for students with AI generation off.')}</p>
-                                    </>)}
-                                    {/* Independent learners have only three more rows, so they show without the fold. */}
-                                    {!isIndependentMode && <div className={`border-t mt-1 pt-1 ${_skin.divider}`}>
-                                    <button type="button" data-documents-more-formats="" aria-expanded={showMoreDocFormats} onClick={() => setShowMoreDocFormats(open => !open)} className={`flex items-center justify-between gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-slate-50 text-slate-700' : _skin.ghost}`}>
-                                        <span>{t('export_preview.additional_export_formats') || 'Additional export formats'}</span>
-                                        {showMoreDocFormats ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
-                                    </button>
-                                    </div>}
-                                    {(showMoreDocFormats || isIndependentMode) && (<>
                                     <div className={`text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}`}>{"\ud83d\udcc4"} {t('export_menu.section_print') || 'Print & PDF'}</div>
                                     <button type="button"
                                         onClick={() => openExportPreview('worksheet')}
@@ -2146,8 +2130,7 @@ function HeaderBar(props) {
                                         {t('export_menu.slides')}
                                     </button>
                                     {/* Section label shares the buttons' gate \u2014 an excluded mode
-                                        must not see an empty "LMS Integration" heading (independent
-                                        mode did, before parent exclusions were added). */}
+                                        must not see an empty "LMS Integration" heading. */}
                                     {!isIndependentMode && !isParentMode && (
                                     <div className={`text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}`}>{"\ud83c\udfeb"} {t('export_menu.section_lms') || 'LMS Integration'}</div>
                                     )}
@@ -2169,7 +2152,6 @@ function HeaderBar(props) {
                                         <FolderDown size={14} aria-hidden="true" /> {t('export_menu.ims')}
                                     </button>
                                     )}
-                                    </>)}
                                 </div>
                                 <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}></div>
                                 </>

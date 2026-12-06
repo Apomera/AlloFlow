@@ -48,7 +48,7 @@
         // and short-answer to broaden assessment beyond recognition. Sequencing /
         // matching available as opt-in.
         allowedItemTypes: ['mcq', 'multi-select', 'fill-blank', 'short-answer', 'self-explanation', 'sequence-sense', 'relation-mismatch', 'answer-evidence', 'numeric-response'],
-        defaultItemTypeMix: { mcq: 3, 'fill-blank': 1, 'short-answer': 1 },
+        defaultItemTypeMix: { mcq: 2, 'answer-evidence': 1, 'fill-blank': 1, 'short-answer': 1 },
       },
       render: {
         intro: '',  // No intro banner — exit-ticket is the familiar default UX.
@@ -165,6 +165,35 @@
       },
       aggregation: 'retention-curve',
     },
+    'summative': {
+      key: 'summative',
+      label: 'Summative Quiz (Graded)',
+      description: 'End-of-lesson or unit mastery check with closed-ended evidence items and teacher-reviewed writing.',
+      icon: '🎓',
+      generation: {
+        promptFrame: 'Create a standards-aligned "Summative Assessment" checking end-of-lesson mastery across recall, textual evidence, and grade-level reasoning.',
+        questionTargets: 'mastery of the lesson\'s core standards and text-grounded reasoning',
+        defaultItemCount: 7,
+        defaultReflectionCount: 0,
+        allowedItemTypes: ['mcq', 'multi-select', 'fill-blank', 'short-answer', 'self-explanation', 'sequence-sense', 'relation-mismatch', 'answer-evidence', 'numeric-response'],
+        defaultItemTypeMix: { mcq: 3, 'multi-select': 1, 'answer-evidence': 1, 'fill-blank': 1, 'short-answer': 1 },
+      },
+      render: {
+        intro: 'Show what you know. Written answers will be sent to your teacher for review.',
+        completionMessage: 'Assessment submitted. Your teacher will review any written responses.',
+        aiExplainerOnFail: false,
+        allowIDontKnow: false,
+        allowConfidenceRating: false,
+      },
+      defaultScoringPolicy: {
+        accuracy: true,
+        confidence: false,
+        partialCredit: true,
+        writtenResponseMode: 'teacher-review',
+        conventionsPolicy: 'coaching_0',
+      },
+      aggregation: 'gradebook',
+    },
   };
 
   var hasOwn = Object.prototype.hasOwnProperty;
@@ -201,6 +230,29 @@
       var s = STRATEGIES[k];
       return { key: k, label: s.label, icon: s.icon };
     });
+  }
+
+  function getDefaultScoringPolicy(modeKey) {
+    var strat = getStrategy(modeKey);
+    var p = (strat && strat.defaultScoringPolicy && typeof strat.defaultScoringPolicy === 'object') ? strat.defaultScoringPolicy : {};
+    return {
+      accuracy: p.accuracy !== false,
+      confidence: p.confidence === true,
+      partialCredit: p.partialCredit !== false,
+      writtenResponseMode: p.writtenResponseMode === 'teacher-review' ? 'teacher-review' : 'ai-provisional',
+      conventionsPolicy: (p.conventionsPolicy === 'balanced_15' || p.conventionsPolicy === 'strict_35' || p.conventionsPolicy === 'language_50') ? p.conventionsPolicy : 'coaching_0'
+    };
+  }
+
+  function resolveMixForContext(modeKey, opts) {
+    var strat = getStrategy(modeKey);
+    var mix = Object.assign({}, (strat && strat.generation && strat.generation.defaultItemTypeMix) || { mcq: 3 });
+    if (opts && opts.hasSourceText === false && mix['answer-evidence']) {
+      var swapped = Number(mix['answer-evidence']) || 0;
+      delete mix['answer-evidence'];
+      if (swapped > 0) mix.mcq = (Number(mix.mcq) || 0) + swapped;
+    }
+    return mix;
   }
 
   // Shared, deterministic authoring contracts. The panel and generator use the
@@ -325,6 +377,8 @@
       STRATEGIES: STRATEGIES,
       getStrategy: getStrategy,
       listModes: listModes,
+      getDefaultScoringPolicy: getDefaultScoringPolicy,
+      resolveMixForContext: resolveMixForContext,
       durationRecipe: durationRecipe,
       normalizeAssessmentOptions: normalizeAssessmentOptions,
       reviewSources: reviewSources,
@@ -335,7 +389,7 @@
       localContentReview: localContentReview,
     });
     if (typeof console !== 'undefined' && console && typeof console.log === 'function') {
-      console.log('[CDN] QuizModeStrategies loaded (5 modes: exit-ticket, pre-check, formative, review, poll)');
+      console.log('[CDN] QuizModeStrategies loaded (6 modes: exit-ticket, pre-check, formative, review, summative, poll)');
     }
   } catch (_) {}
 })();

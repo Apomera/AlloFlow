@@ -23,3 +23,35 @@
 .hands-shortcuts summary{min-height:44px;padding:10px 0;box-sizing:border-box}.pan-surface-panel select,.pan-surface-panel button,.scene-direct-tools select,.scene-direct-tools button{min-height:44px}.hands-shortcuts summary:focus-visible,.pan-placement-tools summary:focus-visible,.water-handling-tools summary:focus-visible,.pasta-stir-tools summary:focus-visible,.tomato-crush-tools summary:focus-visible,.garlic-prep-tools summary:focus-visible,.serving-tools summary:focus-visible{outline:3px solid #19372b;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.hands-workbench,.hands-workbench *,.pan-surface-panel *,.water-handling-tools *,.drying-panel *,.pasta-stir-tools *,.tomato-crush-tools *,.garlic-prep-tools *,.serving-tools *,.weighing-tools *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.hands-shortcuts summary:focus-visible,.pan-placement-tools summary:focus-visible,.water-handling-tools summary:focus-visible,.pasta-stir-tools summary:focus-visible,.tomato-crush-tools summary:focus-visible,.garlic-prep-tools summary:focus-visible,.serving-tools summary:focus-visible{outline-color:Highlight}}
+
+/* Theme, reading-theme, dark, and high-contrast parity (inherits tokens from kitchen_studio.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.hands-workbench, .hands-pour, .scene-direct-tools, .hands-item[aria-pressed="true"], .hands-target.hands-over) {
+  background: var(--ks-tint) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.hands-badge, .hands-item, .hands-target, .hands-dial-card, .hands-jug, .pan-surface-panel, .pan-map-container, .pan-placement-tools, #panPlacementReading, .water-handling-tools, #ladleReading, #drainReading, .drying-panel, #dryingReading, .pasta-stir-tools, #pastaStirReading, .tomato-crush-tools, #tomatoCrushReading, .garlic-prep-tools, #garlicPrepReading, .serving-tools, #servingReading, .weighing-tools) {
+  background: var(--card) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.hands-item-tag, .hands-item-state, .hands-target-state, .hands-note, .pan-placement-tools summary span) {
+  color: var(--muted) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.hands-jug span, #knifeGestureStatus, .scene-direct-tools #sceneActionStatus) {
+  color: var(--ink) !important;
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .hands-dial text {
+  fill: var(--ink);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .hands-drag-ghost {
+  background: var(--green);
+  color: var(--ks-on-green);
+  border-color: var(--line);
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.hands-workbench, .hands-item, .hands-target, .pan-surface-panel, .water-handling-tools, .drying-panel, .pasta-stir-tools, .tomato-crush-tools, .garlic-prep-tools, .serving-tools, .weighing-tools) {
+  border-width: 2px !important;
+}
+@media (prefers-contrast: more) {
+  .hands-workbench, .pan-surface-panel, .water-handling-tools, .drying-panel, .serving-tools { border-width: 2px; }
+}

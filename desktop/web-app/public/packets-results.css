@@ -392,9 +392,143 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 #view-group[data-group-tab="supports"] #group-followup { display: none; }
 .followup-extra-practice { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
 
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+html[data-theme="warm"] .drop,
+html[data-reading-theme="warm"] .drop,
+html[data-theme="sepia"] .drop,
+html[data-reading-theme="sepia"] .drop,
+html[data-theme="dim"] .drop,
+html[data-reading-theme="dim"] .drop,
+html[data-theme="dark"] .drop,
+html[data-reading-theme="dark"] .drop,
+html[class~="theme-dark"] .drop,
+html[data-theme="warm"] .followup-card,
+html[data-reading-theme="warm"] .followup-card,
+html[data-theme="sepia"] .followup-card,
+html[data-reading-theme="sepia"] .followup-card,
+html[data-theme="dim"] .followup-card,
+html[data-reading-theme="dim"] .followup-card,
+html[data-theme="dark"] .followup-card,
+html[data-reading-theme="dark"] .followup-card,
+html[class~="theme-dark"] .followup-card,
+html[data-theme="warm"] .udl-group-card,
+html[data-reading-theme="warm"] .udl-group-card,
+html[data-theme="sepia"] .udl-group-card,
+html[data-reading-theme="sepia"] .udl-group-card,
+html[data-theme="dim"] .udl-group-card,
+html[data-reading-theme="dim"] .udl-group-card,
+html[data-theme="dark"] .udl-group-card,
+html[data-reading-theme="dark"] .udl-group-card,
+html[class~="theme-dark"] .udl-group-card,
+html[data-theme="warm"] .mtss-huddle-card,
+html[data-reading-theme="warm"] .mtss-huddle-card,
+html[data-theme="sepia"] .mtss-huddle-card,
+html[data-reading-theme="sepia"] .mtss-huddle-card,
+html[data-theme="dim"] .mtss-huddle-card,
+html[data-reading-theme="dim"] .mtss-huddle-card,
+html[data-theme="dark"] .mtss-huddle-card,
+html[data-reading-theme="dark"] .mtss-huddle-card,
+html[class~="theme-dark"] .mtss-huddle-card,
+html[data-theme="warm"] .help-needed-section,
+html[data-reading-theme="warm"] .help-needed-section,
+html[data-theme="sepia"] .help-needed-section,
+html[data-reading-theme="sepia"] .help-needed-section,
+html[data-theme="dim"] .help-needed-section,
+html[data-reading-theme="dim"] .help-needed-section,
+html[data-theme="dark"] .help-needed-section,
+html[data-reading-theme="dark"] .help-needed-section,
+html[class~="theme-dark"] .help-needed-section {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="contrast"] .drop,
+html[data-reading-theme="highContrast"] .drop,
+html[class~="theme-contrast"] .drop,
+html[data-theme="contrast"] .followup-card,
+html[data-reading-theme="highContrast"] .followup-card,
+html[class~="theme-contrast"] .followup-card,
+html[data-theme="contrast"] .udl-group-card,
+html[data-reading-theme="highContrast"] .udl-group-card,
+html[class~="theme-contrast"] .udl-group-card,
+html[data-theme="contrast"] .udl-group-block,
+html[data-reading-theme="highContrast"] .udl-group-block,
+html[class~="theme-contrast"] .udl-group-block,
+html[data-theme="contrast"] .mtss-huddle-card,
+html[data-reading-theme="highContrast"] .mtss-huddle-card,
+html[class~="theme-contrast"] .mtss-huddle-card,
+html[data-theme="contrast"] .mtss-tier-block,
+html[data-reading-theme="highContrast"] .mtss-tier-block,
+html[class~="theme-contrast"] .mtss-tier-block,
+html[data-theme="contrast"] .mtss-suggested,
+html[data-reading-theme="highContrast"] .mtss-suggested,
+html[class~="theme-contrast"] .mtss-suggested,
+html[data-theme="contrast"] .progress-sheet,
+html[data-reading-theme="highContrast"] .progress-sheet,
+html[class~="theme-contrast"] .progress-sheet,
+html[data-theme="contrast"] .progress-block,
+html[data-reading-theme="highContrast"] .progress-block,
+html[class~="theme-contrast"] .progress-block,
+html[data-theme="contrast"] .help-needed-section,
+html[data-reading-theme="highContrast"] .help-needed-section,
+html[class~="theme-contrast"] .help-needed-section,
+html[data-theme="contrast"] .help-chart-wrap,
+html[data-reading-theme="highContrast"] .help-chart-wrap,
+html[class~="theme-contrast"] .help-chart-wrap,
+html[data-theme="contrast"] .honest,
+html[data-reading-theme="highContrast"] .honest,
+html[class~="theme-contrast"] .honest,
+html[data-theme="contrast"] .middle,
+html[data-reading-theme="highContrast"] .middle,
+html[class~="theme-contrast"] .middle,
+html[data-theme="contrast"] .measure,
+html[data-reading-theme="highContrast"] .measure,
+html[class~="theme-contrast"] .measure {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+}
+
+html[data-theme="contrast"] .drop.is-over,
+html[data-reading-theme="highContrast"] .drop.is-over,
+html[class~="theme-contrast"] .drop.is-over {
+  border-width: 3px;
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+html[data-theme="contrast"] .results-subtabs .btn[aria-selected="true"],
+html[data-reading-theme="highContrast"] .results-subtabs .btn[aria-selected="true"],
+html[class~="theme-contrast"] .results-subtabs .btn[aria-selected="true"],
+html[data-theme="contrast"] .open-mark-group .btn.is-on,
+html[data-reading-theme="highContrast"] .open-mark-group .btn.is-on,
+html[class~="theme-contrast"] .open-mark-group .btn.is-on {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop, .results-subtabs .btn, .open-mark-group .btn { transition: none; }
+}
+
+@media (prefers-contrast: more) {
+  .drop, .followup-card, .udl-group-card, .udl-group-block, .mtss-huddle-card, .mtss-tier-block, .mtss-suggested, .progress-sheet, .progress-block, .help-needed-section, .help-chart-wrap, .table-scroll {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+  .results-subtabs .btn[aria-selected="true"],
+  .open-mark-group .btn.is-on {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+}
+
 /* Print: black on white, a line at the top that says what this is and when it was printed, no controls */
 @media print {
-  #view-group[data-group-tab] > div:not([hidden]) { display: block; }
+  #view-group[data-group-tab] > div:not([hidden]) { display: block !important; }
   @page { margin: 14mm; }
   html, body { background: #ffffff; color: #000000; font-size: 11pt; }
   .top, .proof, .skip, .foot, .no-print, .drop-over, #state-empty, #state-check, .results-lead, .btn:not(.name-link):not(.mtss-student-chip), .sort-name::after, .scroll-cue { display: none !important; }

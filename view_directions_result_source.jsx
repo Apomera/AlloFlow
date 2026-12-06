@@ -203,7 +203,7 @@ function directionsBuildChecklistHtml(opts) {
   const cfg = (opts && typeof opts === 'object') ? opts : {};
   const esc = directionsEscapeHtml;
   const studentName = String(cfg.studentName || '').trim();
-  const exportedDate = (() => { try { return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) { return ''; } })();
+  const exportedDate = (() => { try { return new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) { return ''; } })();
   const goalsHtml = audit.goals.length
     ? '<section class="card"><h2>Goals &amp; Checklist (' + audit.doneGoals + '/' + audit.totalGoals + ' · ' + audit.completionPct + '%)</h2><ul class="goals">'
       + audit.goals.map(g => '<li class="' + (g.done ? 'done' : 'open') + '"><span class="box">' + (g.done ? '&#9745;' : '&#9744;') + '</span><span>' + esc(g.label || '') + (g.progressText && !g.done ? ' <em>(' + esc(g.progressText) + ')</em>' : '') + '</span></li>').join('')
@@ -219,8 +219,32 @@ function directionsBuildChecklistHtml(opts) {
       + audit.stations.map(s => '<li>' + (s.visited ? '&#10003; ' : '&#9675; ') + '<strong>' + esc(s.title || s.typeLabel || 'Station') + '</strong>' + (s.typeLabel ? ' &middot; ' + esc(s.typeLabel) : '') + '</li>').join('')
       + '</ul></section>'
     : '';
+  const _dirInlineMd = (s) => esc(s)
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  const _dirFormatBody = (raw) => {
+    const lines = String(raw || '').split(/\r?\n/);
+    const out = [];
+    let listTag = '';
+    const closeList = () => { if (listTag) { out.push('</' + listTag + '>'); listTag = ''; } };
+    lines.forEach((line) => {
+      const tr = line.trim();
+      if (!tr) { closeList(); return; }
+      const h = tr.match(/^(#{1,4})\s+(.+)$/);
+      if (h) { closeList(); out.push('<h3 style="margin:10px 0 4px;font-size:15px;">' + _dirInlineMd(h[2]) + '</h3>'); return; }
+      const ul = tr.match(/^[-*•]\s+(.+)$/);
+      if (ul) { if (listTag !== 'ul') { closeList(); out.push('<ul style="margin:6px 0;padding-left:20px;">'); listTag = 'ul'; } out.push('<li>' + _dirInlineMd(ul[1]) + '</li>'); return; }
+      const ol = tr.match(/^\d+[.)]\s+(.+)$/);
+      if (ol) { if (listTag !== 'ol') { closeList(); out.push('<ol style="margin:6px 0;padding-left:20px;">'); listTag = 'ol'; } out.push('<li>' + _dirInlineMd(ol[1]) + '</li>'); return; }
+      closeList();
+      out.push('<p class="body" style="margin:0 0 8px;">' + _dirInlineMd(tr) + '</p>');
+    });
+    closeList();
+    return out.join('');
+  };
   const bodyHtml = audit.bodyText
-    ? '<section class="card"><h2>Directions</h2><p class="body">' + esc(audit.bodyText).replace(/\r?\n/g, '<br>') + '</p></section>'
+    ? '<section class="card"><h2>Directions</h2>' + _dirFormatBody(audit.bodyText) + '</section>'
     : '';
   const readingTheme = String(cfg.readingTheme || 'default');
   const palettes = {
@@ -236,8 +260,12 @@ function directionsBuildChecklistHtml(opts) {
   };
   const pal = palettes[readingTheme] || { bg: '#f8fafc', fg: '#0f172a', cardBg: '#ffffff', border: '#cbd5e1', accent: '#d97706', title: '#78350f', heading: '#92400e', muted: '#475569', doneFg: '#047857', scheme: 'light' };
   const bw = readingTheme === 'highContrast' ? '2px' : '1px';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">'
+  const _dirRawLang = String(cfg.lang || cfg.language || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+  const _dirLangMap = { english: 'en', spanish: 'es', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt', arabic: 'ar', hebrew: 'he', persian: 'fa', farsi: 'fa', urdu: 'ur', pashto: 'ps', chinese: 'zh', 'chinese (simplified)': 'zh-Hans', 'chinese (traditional)': 'zh-Hant', vietnamese: 'vi', korean: 'ko', japanese: 'ja', russian: 'ru', ukrainian: 'uk', somali: 'so', 'haitian creole': 'ht', swahili: 'sw', tagalog: 'tl', hindi: 'hi' };
+  const _dirLang = _dirLangMap[_dirRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dirRawLang) ? _dirRawLang : (_dirRawLang.split(/[\s(]/)[0] || 'en'));
+  const _dirDir = /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_dirLang) ? 'rtl' : 'ltr';
+  return '<!DOCTYPE html><html lang="' + esc(_dirLang) + '" dir="' + _dirDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">'
     + '<title>' + esc(audit.title) + '</title>'
     + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:0 auto;padding:22px 16px;color:' + pal.fg + ';line-height:1.55;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}.body{margin:0;white-space:pre-wrap;font-size:14px}.goals{list-style:none;padding:0;margin:0}.goals li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.goals li.done{color:' + pal.doneFg + ';text-decoration:line-through}.box{font-size:16px;line-height:1.2}.prompt{font-size:13px;color:' + pal.muted + ';margin:0 0 8px}footer{margin-top:18px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#d97706}h1{color:#78350f}h2{color:#92400e}.card{background:#fff;border:1px solid #cbd5e1}.goals li.done{color:#047857}.meta,.prompt,footer{color:#475569}}</style>'
     + '</head><body>'
@@ -529,9 +557,7 @@ function DirectionsResultView({
       const slug = String(resolvedTitle || 'directions').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 48) || 'directions';
       a.download = `${slug}_checklist.html`;
       document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      Promise.resolve().then(() => { try { URL.revokeObjectURL(url); } catch (_) {} });
+      try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
     } catch (_) {}
   };
 

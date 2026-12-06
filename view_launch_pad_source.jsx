@@ -1075,13 +1075,39 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               .lp-utility-btn { animation: none !important; transition: none !important; transform: none !important; }
             }
             .lp-root button, .lp-root input, .lp-root summary { touch-action: manipulation; }
-            .theme-contrast .lp-root { background: #000000 !important; color: #ffffff !important; }
-            .theme-contrast .lp-root h1 { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-            .theme-contrast .lp-card, .theme-contrast .lp-lang-trigger, .theme-contrast .lp-ai-settings, .theme-contrast .lp-download-button, .theme-contrast .lp-voice-disclosure > summary, .theme-contrast .lp-code-input { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
-            .theme-contrast .lp-utility-btn, .theme-contrast .lp-resume, .theme-contrast .lp-extra-link, .theme-contrast .lp-setup-panel, .theme-contrast .lp-mic-panel, .theme-contrast .lp-voice-option, .theme-contrast #launch-pad-language-list { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
-            .theme-contrast .lp-role-link, .theme-contrast .lp-report-problem { color: #ffff00 !important; }
-            .theme-contrast .lp-utility-btn[aria-pressed="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }
-            .theme-contrast .lp-root :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 3px !important; }
+            @media screen {
+              /* Wave 31A: Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim) */
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root { background: var(--allo-rt-bg, #fff1e6) !important; color: var(--allo-rt-fg, #432714) !important; color-scheme: light !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root h1 { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: var(--allo-rt-fg, #432714) !important; -webkit-text-fill-color: var(--allo-rt-fg, #432714) !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root :where(h2,h3,h4,.lp-section-title,.lp-section-copy,.lp-voice-summary-meta,p,span,div,label,strong,button) { color: var(--allo-rt-fg, #432714) !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root :where(.lp-eyebrow,.lp-role-link,.lp-report-problem) { color: var(--allo-rt-link, #1d4ed8) !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root :where(.lp-card,.lp-lang-trigger,.lp-ai-settings,.lp-voice-disclosure > summary,.lp-code-input,.lp-utility-btn,.lp-resume,.lp-extra-link,.lp-setup-panel,.lp-mic-panel,.lp-voice-option,#launch-pad-language-list) { background: var(--allo-rt-surface-raised, #fffaf5) !important; color: var(--allo-rt-fg, #432714) !important; border: 1.5px solid var(--allo-rt-border, #a85b2f) !important; box-shadow: none !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root .lp-card[data-emphasis="recommended"] { background: var(--allo-rt-surface-muted, #f6dcc9) !important; border: 2px solid var(--allo-rt-border, #a85b2f) !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root .lp-card::after { color: var(--allo-rt-fg, #432714) !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root .lp-card-icon { background: var(--allo-rt-surface-muted, #f6dcc9) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root :is(.lp-download-button,.lp-utility-btn[aria-pressed="true"]) { background: #1d4ed8 !important; border-color: #1e3a8a !important; color: #ffffff !important; }
+              :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .lp-root :is(.lp-download-button,.lp-utility-btn[aria-pressed="true"]) * { color: #ffffff !important; }
+              /* Wave 31A: Dark Mode & Dark Reading Theme */
+              :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .lp-root { background: #0f172a !important; color: #f8fafc !important; color-scheme: dark !important; }
+              :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .lp-root h1 { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #fde68a !important; -webkit-text-fill-color: #fde68a !important; }
+              :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .lp-root :where(.lp-card,.lp-lang-trigger,.lp-ai-settings,.lp-voice-disclosure > summary,.lp-code-input,.lp-utility-btn,.lp-resume,.lp-extra-link,.lp-setup-panel,.lp-mic-panel,.lp-voice-option,#launch-pad-language-list) { background: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
+              :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .lp-root .lp-card[data-emphasis="recommended"] { background: #312e81 !important; border-color: #818cf8 !important; color: #ffffff !important; }
+              :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .lp-root :where(.lp-section-copy,.lp-voice-summary-meta,.lp-report-problem) { color: #cbd5e1 !important; }
+              :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .lp-root .lp-eyebrow { color: #c7d2fe !important; }
+              :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .lp-root :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 3px !important; }
+              /* Wave 31A: High Contrast Mode & High Contrast Reading Theme */
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-root { background: #000000 !important; color: #ffffff !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-root h1 { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #ffff00 !important; -webkit-text-fill-color: #ffff00 !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-root :where(h2,h3,h4,.lp-section-title,.lp-eyebrow) { color: #ffff00 !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-root :where(.lp-section-copy,.lp-voice-summary-meta,p,span,div,button) { color: #ffffff !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-card, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-lang-trigger, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-ai-settings, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-download-button, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-voice-disclosure > summary, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-code-input { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-utility-btn, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-resume, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-extra-link, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-setup-panel, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-mic-panel, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-voice-option, :is(.theme-contrast,[data-reading-theme="highContrast"]) #launch-pad-language-list { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-card[data-emphasis="recommended"] { border: 2px solid #ffff00 !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-role-link, :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-report-problem { color: #ffff00 !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-utility-btn[aria-pressed="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-utility-btn[aria-pressed="true"] * { color: #000000 !important; }
+              :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-root :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 3px !important; }
+            }
             @media (forced-colors: active) {
               .lp-root h1 { background: none !important; color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }
               .lp-root :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px !important; }
@@ -1116,6 +1142,31 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             >
               {isSpeakingLp ? <span aria-hidden="true">{'\u25A0'}</span> : <LaunchPadIcon name="Volume2" size={15} strokeWidth={2} />}
               <span className="lp-utility-label">{isSpeakingLp ? copy('common.stop', 'Stop') : copy('common.listen', 'Listen')}</span>
+            </button>
+          )}
+          {(typeof enableVoiceAccess === 'function' || typeof requestMicPermission === 'function') && (
+            <button
+              type="button"
+              data-launch-pad-voice-access="true"
+              className="lp-utility-btn"
+              aria-pressed={voiceAccessActive}
+              disabled={voiceAccessActive || voiceAccessStarting}
+              aria-disabled={voiceAccessActive || voiceAccessStarting}
+              aria-busy={voiceAccessStarting}
+              aria-label={voiceAccessButtonText}
+              title={voiceAccessButtonText}
+              onClick={handleEnableVoiceAccess}
+            >
+              <LaunchPadIcon name={voiceAccessStarting ? 'Loader2' : voiceAccessActive ? 'CheckCircle2' : 'Mic'} size={15} strokeWidth={2} />
+              <span className="lp-utility-label">
+                {voiceAccessActive
+                  ? copy('launch_pad.voice_access_active_short', 'Voice active')
+                  : voiceAccessStarting
+                    ? copy('launch_pad.voice_access_starting_short', 'Starting…')
+                    : voiceAccessDenied
+                      ? copy('launch_pad.voice_access_retry', 'Retry Voice Access')
+                      : copy('launch_pad.voice_access_short', 'Voice Access')}
+              </span>
             </button>
           )}
           {!_isCanvasEnv && (

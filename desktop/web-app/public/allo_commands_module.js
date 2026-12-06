@@ -149,6 +149,14 @@ function _isPrivateRecognitionText(value) {
     return true;
   }
 }
+function _isSensitiveVoiceText(value) {
+  if (_isPrivateRecognitionText(value)) return true;
+  const s = String(value || "");
+  if (!s) return false;
+  if (/\b(?:AIza[0-9A-Za-z_-]{16,}|sk-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})\b/.test(s)) return true;
+  if (/\b(?:my\s+)?(?:api[\s-]*key|secret[\s-]*key|access[\s-]*token|bearer\s+token|password|passcode|pin\s+code|contrase[nñ]a)\s*(?:is|es|:|=)\s*\S+/i.test(s)) return true;
+  return false;
+}
 function _isCommandStoreSetupGuideRequest(value) {
   if (typeof value !== "string") return false;
   if (/^__allo_store_guide_/i.test(value.normalize("NFKC").replace(/[\p{Cf}\u034f\u180b-\u180d\ufe00-\ufe0f\u0000-\u001f\u007f-\u009f]/gu, "").trim())) return true;
@@ -622,6 +630,8 @@ const PLAN_CONTRACTS = Object.freeze({
   create_activity_rubric: { demoSafe: false, interaction: "guided", reason: "Runs rubric generation for the current activity." },
   open_command_blueprints: { demoSafe: false, interaction: "interactive", terminal: true, reason: "Opens the teacher-owned saved workflow library; selection and approval remain user-controlled." },
   open_lesson_revision: { demoSafe: false, interaction: "interactive", terminal: true, reason: "Opens resource selection and a reviewed native revision; applying changes remains user-controlled." },
+  open_lesson_map: { demoSafe: true, interaction: "automatic" },
+  start_lesson_walkthrough: { demoSafe: false, interaction: "interactive", terminal: true, reason: "Opens private spoken preview walkthrough over built resources." },
   share_assignment: { demoSafe: false, interaction: "external", reason: "Creates a student-facing assignment link after confirmation." },
   preview_assignment_as_student: { demoSafe: false, interaction: "external", reason: "Opens an already-shared student assignment in a new tab." },
   launch_flashcards: { requires: ["glossary"] },
@@ -1063,21 +1073,21 @@ function buildAlloCommands(ctx, opts = {}) {
       c.chooseOnboardingPath("educator");
       return t("cmd.onboarding_educator_tools_done", "Educator Tools selected.");
     } },
-    { id: "onboarding_student_role", chatSkip: true, icon: "\u{1F393}", roles: "all", when: (c) => c.onboardingStage === "role" && typeof c.chooseOnboardingRole === "function", label: t("cmd.onboarding_student_role", "Choose Student"), aliases: ["student", "i am a student", "student role", "choose student"], hint: t("cmd.onboarding_student_role_hint", "Continue as a student"), run: (c) => {
+    { id: "onboarding_student_role", chatSkip: true, icon: "\u{1F393}", roles: "all", when: (c) => (c.onboardingStage === "path" || c.onboardingStage === "role") && typeof c.chooseOnboardingRole === "function", label: t("cmd.onboarding_student_role", "Choose Student"), aliases: ["student", "i am a student", "student role", "choose student", "explore and learn", "soy estudiante"], hint: t("cmd.onboarding_student_role_hint", "Continue as a student"), run: (c) => {
       c.chooseOnboardingRole("student");
       return t("cmd.onboarding_student_role_done", "Student selected.");
     } },
-    { id: "onboarding_teacher_role", chatSkip: true, icon: "\u{1F3EB}", roles: "all", when: (c) => c.onboardingStage === "role" && typeof c.chooseOnboardingRole === "function", label: t("cmd.onboarding_teacher_role", "Choose Teacher"), aliases: ["teacher", "i am a teacher", "teacher role", "choose teacher"], hint: t("cmd.onboarding_teacher_role_hint", "Continue as a teacher"), run: (c) => {
+    { id: "onboarding_teacher_role", chatSkip: true, icon: "\u{1F3EB}", roles: "all", when: (c) => (c.onboardingStage === "path" || c.onboardingStage === "role") && typeof c.chooseOnboardingRole === "function", label: t("cmd.onboarding_teacher_role", "Choose Teacher"), aliases: ["teacher", "i am a teacher", "teacher role", "choose teacher", "teach a class", "teach", "classroom teacher", "soy maestro", "soy maestra", "ensenar una clase"], hint: t("cmd.onboarding_teacher_role_hint", "Continue as a teacher"), run: (c) => {
       c.chooseOnboardingRole("teacher");
-      return t("cmd.onboarding_teacher_role_done", "Teacher selected.");
+      return t("cmd.onboarding_teacher_role_done", "Teacher workspace opened on Lesson Map.");
     } },
-    { id: "onboarding_parent_role", chatSkip: true, icon: "\u{1F46A}", roles: "all", when: (c) => c.onboardingStage === "role" && typeof c.chooseOnboardingRole === "function", label: t("cmd.onboarding_parent_role", "Choose Parent"), aliases: ["parent", "caregiver", "i am a parent", "parent role", "choose parent"], hint: t("cmd.onboarding_parent_role_hint", "Continue as a parent or caregiver"), run: (c) => {
+    { id: "onboarding_parent_role", chatSkip: true, icon: "\u{1F46A}", roles: "all", when: (c) => (c.onboardingStage === "path" || c.onboardingStage === "role") && typeof c.chooseOnboardingRole === "function", label: t("cmd.onboarding_parent_role", "Choose Parent"), aliases: ["parent", "caregiver", "i am a parent", "parent role", "choose parent", "help my child", "family", "family member", "ayudar a mi hijo", "soy padre", "soy madre"], hint: t("cmd.onboarding_parent_role_hint", "Continue as a parent or caregiver"), run: (c) => {
       c.chooseOnboardingRole("parent");
-      return t("cmd.onboarding_parent_role_done", "Parent selected.");
+      return t("cmd.onboarding_parent_role_done", "Family workspace opened on Lesson Map.");
     } },
-    { id: "onboarding_independent_role", chatSkip: true, icon: "\u{1F331}", roles: "all", when: (c) => c.onboardingStage === "role" && typeof c.chooseOnboardingRole === "function", label: t("cmd.onboarding_independent_role", "Choose Independent"), aliases: ["independent", "independent learner", "i am learning independently", "choose independent"], hint: t("cmd.onboarding_independent_role_hint", "Continue as an independent learner"), run: (c) => {
+    { id: "onboarding_independent_role", chatSkip: true, icon: "\u{1F331}", roles: "all", when: (c) => (c.onboardingStage === "path" || c.onboardingStage === "role") && typeof c.chooseOnboardingRole === "function", label: t("cmd.onboarding_independent_role", "Choose Independent"), aliases: ["independent", "independent learner", "i am learning independently", "choose independent", "learn independently", "adult learner", "self study", "aprender por mi cuenta"], hint: t("cmd.onboarding_independent_role_hint", "Continue as an independent learner"), run: (c) => {
       c.chooseOnboardingRole("independent");
-      return t("cmd.onboarding_independent_role_done", "Independent learner selected.");
+      return t("cmd.onboarding_independent_role_done", "Independent learner workspace opened on Lesson Map.");
     } },
     // ── Navigate ──
     // Universal semantic orientation actions. Hosts opt in by exposing a
@@ -1086,7 +1096,7 @@ function buildAlloCommands(ctx, opts = {}) {
       const value = c.describeCurrentScreen();
       return typeof value === "string" && value.trim() ? value : t("cmd.describe_current_screen_done", "Current screen described.");
     } },
-    { id: "list_current_actions", icon: "\u{1F4CB}", roles: "all", when: (c) => typeof c.listCurrentActions === "function", label: t("cmd.list_current_actions", "List available actions"), aliases: ["what can i do here", "list actions", "available actions", "list my choices", "what are my choices"], hint: t("cmd.list_current_actions_hint", "Hear the actions available on the current surface"), run: (c) => {
+    { id: "list_current_actions", icon: "\u{1F4CB}", roles: "all", when: (c) => typeof c.listCurrentActions === "function", label: t("cmd.list_current_actions", "List available actions"), aliases: ["what can i do here", "what can i say", "voice help", "voice commands", "list actions", "available actions", "list my choices", "what are my choices", "que puedo decir", "ayuda de voz"], hint: t("cmd.list_current_actions_hint", "Hear the actions available on the current surface"), run: (c) => {
       const value = c.listCurrentActions();
       return Array.isArray(value) ? t("cmd.list_current_actions_prefix", "Available actions: ") + value.join(", ") + "." : typeof value === "string" && value.trim() ? value : t("cmd.list_current_actions_done", "Available actions listed.");
     } },
@@ -1303,6 +1313,16 @@ function buildAlloCommands(ctx, opts = {}) {
       c.goToDashboard();
       return t("cmd.go_dashboard_done", "Dashboard.");
     } },
+    { id: "open_lesson_map", icon: "\u{1F5FA}\uFE0F", roles: ["teacher", "parent", "independent"], when: (c) => typeof c.openLessonMap === "function", label: t("cmd.open_lesson_map", "Open Lesson Map"), aliases: ["lesson map", "open lesson map", "back to lesson map", "go to lesson map", "simple flow"], hint: t("cmd.open_lesson_map_hint", "Return to the calm step-by-step Lesson Map"), run: (c) => {
+      c.openLessonMap();
+      return t("cmd.open_lesson_map_done", "Lesson Map opened.");
+    } },
+    { id: "start_lesson_walkthrough", icon: "\u{1F3A7}", roles: ["teacher", "parent", "independent"], when: (c) => typeof c.startLessonWalkthrough === "function" && (Number(c.commandResourceCount) || 0) > 0, label: t("cmd.start_lesson_walkthrough", "Preview walkthrough of this lesson"), aliases: ["preview lesson", "preview my lesson", "preview walkthrough", "walk me through it", "walk me through my lesson", "walk me through the lesson", "rehearse lesson", "spoken walkthrough", "auto preview", "play walkthrough", "vista previa de la leccion", "recorrer la leccion"], hint: t("cmd.start_lesson_walkthrough_hint", "Step through built resources privately with spoken transitions"), run: (c, p) => {
+      const autoPlay = !!(p && p.autoPlay);
+      const res = c.startLessonWalkthrough({ source: "command", autoPlay });
+      if (res && typeof res === "object" && res.narration) return res;
+      return typeof res === "string" && res.trim() ? res : t("cmd.start_lesson_walkthrough_done", "Starting private lesson preview walkthrough.");
+    } },
     { id: "return_to_start", icon: "\u21A9\uFE0F", roles: "all", when: (c) => typeof c.returnToStart === "function", label: t("cmd.return_to_start", "Return to Start"), aliases: ["return to start", "back to start", "start screen", "launch screen", "choose another mode"], hint: t("cmd.return_to_start_hint", "Return to the AlloFlow launch choices without reloading"), run: (c) => {
       c.returnToStart();
       return t("cmd.return_to_start_done", "Returned to Start.");
@@ -1348,7 +1368,7 @@ function buildAlloCommands(ctx, opts = {}) {
     {
       id: "run_lesson_blueprint",
       icon: "\u25B6",
-      roles: "teacher",
+      roles: ["teacher", "parent", "independent"],
       when: (c) => !!c.hasActiveBlueprint && !!c.runBlueprint,
       label: t("cmd.run_lesson_blueprint", "Generate the lesson plan"),
       aliases: ["generate the plan", "run the blueprint", "build the lesson", "generate the lesson pack", "execute the plan", "make the resources"],
@@ -1378,7 +1398,7 @@ function buildAlloCommands(ctx, opts = {}) {
     {
       id: "start_lesson_blueprint",
       icon: "\u{1F9ED}",
-      roles: "teacher",
+      roles: ["teacher", "parent", "independent"],
       when: (c) => typeof c.startLessonFlow === "function",
       label: t("cmd.start_blueprint_mode", "Blueprint Mode \u2014 build a lesson"),
       aliases: ["blueprint mode", "build a lesson", "start auto fill", "start autofill", "auto fill mode", "autofill mode", "start blueprint mode", "make a lesson blueprint", "create a lesson blueprint", "plan with allobot"],
@@ -1391,7 +1411,7 @@ function buildAlloCommands(ctx, opts = {}) {
     {
       id: "plan_full_pack",
       icon: "\u{1F4CB}",
-      roles: "teacher",
+      roles: ["teacher", "parent", "independent"],
       when: (c) => !!c.hasSourceOrAnalysis && typeof c.planFullPack === "function",
       label: t("cmd.plan_full_pack", "Plan a Full Pack"),
       aliases: ["plan full pack", "prepare full pack", "review full pack", "full pack plan", "build pack plan"],
@@ -1406,7 +1426,7 @@ function buildAlloCommands(ctx, opts = {}) {
     {
       id: "generate_full_pack",
       icon: "\u{1F4E6}",
-      roles: "teacher",
+      roles: ["teacher", "parent", "independent"],
       when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateFullPack === "function",
       label: t("cmd.generate_full_pack", "Generate the Full Pack"),
       aliases: ["generate full pack", "generate the full pack", "create full pack", "build full pack", "make full pack", "run full pack"],
@@ -1422,7 +1442,7 @@ function buildAlloCommands(ctx, opts = {}) {
     {
       id: "rebuild_lesson_step",
       icon: "\u{1F501}",
-      roles: "teacher",
+      roles: ["teacher", "parent", "independent"],
       when: (c) => !!c.hasActiveBlueprint && !!c.rebuildBlueprintStep,
       label: t("cmd.rebuild_lesson_step", "Rebuild one step of the plan"),
       aliases: ["rebuild step", "regenerate step", "redo step", "rebuild that resource", "try that step again"],
@@ -1661,13 +1681,151 @@ function buildAlloCommands(ctx, opts = {}) {
       if (on === "off" && live && typeof lp.setStandby === "function") lp.setStandby(false);
       return on === "on" ? t("cmd.toggle_wake_word_on", "\u201CHey Allo\u201D standby on \u2014 voice control idles until it hears the wake phrase (applies now if listening, and on every future start).") : t("cmd.toggle_wake_word_off", "Wake-word standby off \u2014 listening handles every utterance again.");
     } },
-    { id: "voice_speed_down", icon: "\u23EA", roles: "all", when: (c) => typeof c.adjustVoiceSpeed === "function", label: t("cmd.voice_speed_down", "Speak slower"), aliases: ["slower voice", "slow down voice", "read slower"], hint: t("cmd.voice_speed_down_hint", "Lowers the read-aloud speed"), run: (c) => {
+    { id: "voice_speed_down", icon: "\u23EA", roles: "all", when: (c) => typeof c.adjustVoiceSpeed === "function", label: t("cmd.voice_speed_down", "Speak slower"), aliases: ["slower voice", "slow down voice", "read slower", "habla mas despacio", "mas lento", "leer mas lento"], hint: t("cmd.voice_speed_down_hint", "Lowers the read-aloud speed"), run: (c) => {
       const next = c.adjustVoiceSpeed(-0.25);
-      return t("cmd.voice_speed_done", "Read-aloud speed is now ") + next + "x.";
+      return _isSpanishUi(c) ? "Velocidad de lectura ahora en " + next + "x." : t("cmd.voice_speed_done", "Read-aloud speed is now ") + next + "x.";
     } },
-    { id: "voice_speed_up", icon: "\u23E9", roles: "all", when: (c) => typeof c.adjustVoiceSpeed === "function", label: t("cmd.voice_speed_up", "Speak faster"), aliases: ["faster voice", "speed up voice", "read faster"], hint: t("cmd.voice_speed_up_hint", "Raises the read-aloud speed"), run: (c) => {
+    { id: "voice_speed_up", icon: "\u23E9", roles: "all", when: (c) => typeof c.adjustVoiceSpeed === "function", label: t("cmd.voice_speed_up", "Speak faster"), aliases: ["faster voice", "speed up voice", "read faster", "habla mas rapido", "mas rapido", "leer mas rapido"], hint: t("cmd.voice_speed_up_hint", "Raises the read-aloud speed"), run: (c) => {
       const next = c.adjustVoiceSpeed(0.25);
-      return t("cmd.voice_speed_done", "Read-aloud speed is now ") + next + "x.";
+      return _isSpanishUi(c) ? "Velocidad de lectura ahora en " + next + "x." : t("cmd.voice_speed_done", "Read-aloud speed is now ") + next + "x.";
+    } },
+    { id: "voice_speed_reset", icon: "\u23EF\uFE0F", roles: "all", when: (c) => typeof c.adjustVoiceSpeed === "function", label: t("cmd.voice_speed_reset", "Normal voice speed"), aliases: ["reset voice speed", "default voice speed", "normal speaking speed", "velocidad normal", "restablecer velocidad de voz"], hint: t("cmd.voice_speed_reset_hint", "Resets read-aloud speed to 1x"), run: (c) => {
+      const cur = Number.isFinite(Number(c && c.voiceSpeed)) ? Number(c.voiceSpeed) : 1;
+      const next = c.adjustVoiceSpeed(1 - cur);
+      return _isSpanishUi(c) ? "Velocidad de lectura restablecida a " + next + "x." : t("cmd.voice_speed_done", "Read-aloud speed is now ") + next + "x.";
+    } },
+    { id: "voice_volume_down", icon: "\u{1F509}", roles: "all", when: (c) => typeof c.adjustVoiceVolume === "function", label: t("cmd.voice_volume_down", "Speak quieter"), aliases: ["quieter", "softer", "speak softer", "volume down", "turn down volume", "lower volume", "bajar volumen", "mas bajo"], hint: t("cmd.voice_volume_down_hint", "Lowers the spoken reply volume"), run: (c) => {
+      const next = c.adjustVoiceVolume(-0.2);
+      const pct = Math.round(Math.max(0, Math.min(1, Number(next))) * 100);
+      return _isSpanishUi(c) ? "Volumen de voz al " + pct + "%." : t("cmd.voice_volume_done", "Voice volume is now ") + pct + "%.";
+    } },
+    { id: "voice_volume_up", icon: "\u{1F50A}", roles: "all", when: (c) => typeof c.adjustVoiceVolume === "function", label: t("cmd.voice_volume_up", "Speak louder"), aliases: ["louder", "volume up", "turn up volume", "raise volume", "subir volumen", "mas fuerte"], hint: t("cmd.voice_volume_up_hint", "Raises the spoken reply volume"), run: (c) => {
+      const next = c.adjustVoiceVolume(0.2);
+      const pct = Math.round(Math.max(0, Math.min(1, Number(next))) * 100);
+      return _isSpanishUi(c) ? "Volumen de voz al " + pct + "%." : t("cmd.voice_volume_done", "Voice volume is now ") + pct + "%.";
+    } },
+    { id: "toggle_patient_listening", icon: "\u23F3", roles: "all", label: t("cmd.toggle_patient_listening", "Patient listening mode"), aliases: ["patient mode", "give me more time", "longer pauses", "more pause time", "normal listening speed", "turn off patient listening", "modo escucha paciente", "dame mas tiempo"], hint: t("cmd.toggle_patient_listening_hint", "Waits longer during spoken pauses and doubles confirmation windows"), run: (c, p) => {
+      let on = "on";
+      try {
+        const cur = localStorage.getItem(PATIENT_LISTENING_KEY) === "on";
+        const desired = p && typeof p.enabled === "boolean" ? p.enabled : !cur;
+        on = desired ? "on" : "off";
+        localStorage.setItem(PATIENT_LISTENING_KEY, on);
+      } catch (_) {
+      }
+      const lp = typeof window !== "undefined" ? window.__alloVoiceLoop : null;
+      if (lp && typeof lp.setPatientMode === "function") lp.setPatientMode(on === "on");
+      const es = _isSpanishUi(c);
+      if (on === "on") {
+        return es ? "Modo de escucha paciente activado: AlloFlow esperar\xE1 m\xE1s en las pausas y dar\xE1 90 segundos para confirmar." : t("cmd.toggle_patient_listening_on", "Patient listening mode on \u2014 AlloFlow will wait longer during pauses (1.8 seconds) and give 90 seconds to confirm actions.");
+      }
+      return es ? "Modo de escucha paciente desactivado: ritmo de escucha normal restaurado." : t("cmd.toggle_patient_listening_off", "Patient listening mode off \u2014 standard listening pace restored.");
+    } },
+    { id: "voice_status_summary", icon: "\u{1F399}\uFE0F", roles: "all", label: t("cmd.voice_status_summary", "Voice status"), aliases: ["what is my voice status", "voice diagnostics", "check voice status", "which voice engine", "estado de voz"], hint: t("cmd.voice_status_summary_hint", "Hear the active voice engine, listening language, patient mode, speed, and volume"), run: (c) => {
+      const lp = typeof window !== "undefined" ? window.__alloVoiceLoop : null;
+      const st = lp && typeof lp.getState === "function" ? lp.getState() : null;
+      const engineLabel = st && st.engineLabel || c && c.voiceSessionStatus && c.voiceSessionStatus.engineLabel || _voiceEnginePref() || "auto";
+      const lang = st && st.lang || c && c.voiceLang || "en-US";
+      const patientOn = st && typeof st.patientMode === "boolean" ? st.patientMode : _voicePatientModePref();
+      const standbyOn = st && typeof st.standby === "boolean" ? st.standby : _voiceStandbyPref();
+      const speedVal = Number.isFinite(Number(c && c.voiceSpeed)) ? Number(c.voiceSpeed) : 1;
+      const volPct = Math.round((Number.isFinite(Number(c && c.voiceVolume)) ? Math.max(0, Math.min(1, Number(c.voiceVolume))) : 1) * 100);
+      if (_isSpanishUi(c)) {
+        return `Estado de voz: motor ${engineLabel}, idioma ${lang}, escucha paciente ${patientOn ? "activada" : "desactivada"}, espera Hey Allo ${standbyOn ? "activada" : "desactivada"}, velocidad ${speedVal}x, volumen ${volPct}%.`;
+      }
+      return `Voice status: engine ${engineLabel}, language ${lang}, patient listening ${patientOn ? "on" : "off"}, Hey Allo standby ${standbyOn ? "on" : "off"}, speed ${speedVal}x, volume ${volPct}%.`;
+    } },
+    { id: "voice_engine_whisper", icon: "\u{1F512}", roles: "all", label: t("cmd.voice_engine_whisper", "Use on-device Whisper voice"), aliases: ["use whisper", "use on device whisper", "switch to whisper", "local voice engine", "usar whisper"], hint: t("cmd.voice_engine_whisper_hint", "Switch voice input to on-device Whisper (audio stays on this device)"), run: (c) => {
+      const shared = typeof window !== "undefined" ? window.AlloFlowVoice : null;
+      if (!shared || typeof shared.setVoiceEngine !== "function") return _isSpanishUi(c) ? "El selector de motor de voz a\xFAn se est\xE1 cargando." : "Voice engine settings are still loading.";
+      shared.setVoiceEngine("whisper");
+      return _isSpanishUi(c) ? "Motor de voz cambiado a Whisper en este dispositivo. El audio nunca sale de tu equipo." : "Voice input engine set to On-device Whisper. Audio stays on this device.";
+    } },
+    { id: "voice_engine_webspeech", icon: "\u{1F310}", roles: "all", label: t("cmd.voice_engine_webspeech", "Use browser speech voice"), aliases: ["use browser speech", "switch to browser speech", "web speech engine", "usar voz del navegador"], hint: t("cmd.voice_engine_webspeech_hint", "Switch voice input to the browser's built-in speech service"), run: (c) => {
+      const shared = typeof window !== "undefined" ? window.AlloFlowVoice : null;
+      if (!shared || typeof shared.setVoiceEngine !== "function") return _isSpanishUi(c) ? "El selector de motor de voz a\xFAn se est\xE1 cargando." : "Voice engine settings are still loading.";
+      shared.setVoiceEngine("webspeech");
+      return _isSpanishUi(c) ? "Motor de voz cambiado al servicio de voz del navegador." : "Voice input engine set to Browser speech.";
+    } },
+    { id: "voice_engine_auto", icon: "\u2728", roles: "all", label: t("cmd.voice_engine_auto", "Use automatic voice engine"), aliases: ["use auto voice", "automatic voice engine", "switch to auto voice", "usar voz automatica"], hint: t("cmd.voice_engine_auto_hint", "Automatically pick the best private voice engine (never uploads to Gemini)"), run: (c) => {
+      const shared = typeof window !== "undefined" ? window.AlloFlowVoice : null;
+      if (!shared || typeof shared.setVoiceEngine !== "function") return _isSpanishUi(c) ? "El selector de motor de voz a\xFAn se est\xE1 cargando." : "Voice engine settings are still loading.";
+      shared.setVoiceEngine("auto");
+      return _isSpanishUi(c) ? "Motor de voz cambiado a Autom\xE1tico. Nunca env\xEDa audio a Gemini." : "Voice input engine set to Auto. Auto never uploads microphone audio to Gemini.";
+    } },
+    { id: "open_voice_help", icon: "\u{1F4D6}", roles: "all", label: t("cmd.open_voice_help", "Open Voice Commands guide"), aliases: ["show voice commands", "open voice commands", "voice cheat sheet", "voice guide", "open voice guide", "voice reference", "comandos de voz", "guia de voz", "mostrar comandos de voz"], hint: t("cmd.open_voice_help_hint", "Open the quick-reference list of spoken commands for this screen and universal controls"), run: (c) => {
+      try {
+        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+          window.dispatchEvent(new CustomEvent("alloflow:voice-help", { detail: { open: true } }));
+        }
+      } catch (_) {
+      }
+      return _isSpanishUi(c) ? "Gu\xEDa de comandos de voz abierta. Di leer comandos, bajar pantalla o cerrar." : "Opened Voice Commands guide. Say read commands, scroll down, or close.";
+    } },
+    { id: "voice_last_heard", chatSkip: true, icon: "\u{1F442}", roles: "all", label: t("cmd.voice_last_heard", "What did you hear?"), aliases: ["what did you hear", "last heard", "what did i just say", "last thing you heard", "que escuchaste", "qu\xE9 escuchaste", "que dije", "qu\xE9 dije"], hint: t("cmd.voice_last_heard_hint", "Repeat the last non-private spoken phrase recognized in this voice session"), run: (c) => {
+      const es = _isSpanishUi(c);
+      const lp = typeof window !== "undefined" ? window.__alloVoiceLoop : null;
+      const info = lp && typeof lp.getLastHeard === "function" ? lp.getLastHeard() : null;
+      if (info && info.redacted) {
+        return es ? "La \xFAltima frase parec\xEDa privada, as\xED que no la guard\xE9." : "The last phrase looked private, so I did not keep it.";
+      }
+      const heard = info && typeof info.text === "string" ? info.text.replace(/\s+/g, " ").trim() : "";
+      if (heard && _isSensitiveVoiceText(heard)) {
+        return es ? "La \xFAltima frase parec\xEDa privada, as\xED que no la guard\xE9." : "The last phrase looked private, so I did not keep it.";
+      }
+      if (!heard) {
+        return es ? "Todav\xEDa no he escuchado ninguna frase en esta sesi\xF3n de voz." : "I have not heard a spoken phrase yet in this session.";
+      }
+      return es ? `Lo \xFAltimo que escuch\xE9 fue: \u201C${heard}\u201D.` : `I last heard: \u201C${heard}\u201D.`;
+    } },
+    { id: "open_hints_messages", icon: "\u{1F514}", roles: "all", label: t("cmd.open_hints_messages", "Open Hints and Recent Messages"), aliases: ["open recent messages", "recent messages", "recent notifications", "open hints", "show hints", "mensajes recientes", "abrir pistas"], hint: t("cmd.open_hints_messages_hint", "Open recent app messages and study hints"), run: (c) => {
+      try {
+        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+          window.dispatchEvent(new CustomEvent("alloflow:voice-open-modal", { detail: { modal: "hints" } }));
+        }
+      } catch (_) {
+      }
+      return _isSpanishUi(c) ? "Pistas y mensajes recientes abiertos. Di leer mensajes, leer pistas o cerrar." : "Opened Hints and Messages. Say read messages, read hints, or close.";
+    } },
+    { id: "open_xp_progress", icon: "\u{1F3C6}", roles: "all", label: t("cmd.open_xp_progress", "Open My XP and Level Progress"), aliases: ["open my xp", "my xp", "my level and points", "open points", "show my level", "mi nivel", "mis puntos"], hint: t("cmd.open_xp_progress_hint", "Open your level, XP points, and recent activity history"), run: (c) => {
+      try {
+        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+          window.dispatchEvent(new CustomEvent("alloflow:voice-open-modal", { detail: { modal: "xp" } }));
+        }
+      } catch (_) {
+      }
+      return _isSpanishUi(c) ? "Progreso de nivel y XP abierto. Di leer progreso, leer historial o cerrar." : "Opened XP and Level Progress. Say read progress, read history, or close.";
+    } },
+    { id: "open_app_info", icon: "\u2139\uFE0F", roles: "all", label: t("cmd.open_app_info", "Open About AlloFlow and Privacy Info"), aliases: ["open app info", "about alloflow", "app info", "privacy info", "acerca de alloflow"], hint: t("cmd.open_app_info_hint", "Open About, Features, Privacy, Atlas, and Open Source info"), run: (c) => {
+      try {
+        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+          window.dispatchEvent(new CustomEvent("alloflow:voice-open-modal", { detail: { modal: "info" } }));
+        }
+      } catch (_) {
+      }
+      return _isSpanishUi(c) ? "Informaci\xF3n de AlloFlow abierta. Di acerca de, funciones, privacidad o cerrar." : "Opened AlloFlow Info. Say about, features, privacy, open source, or close.";
+    } },
+    { id: "scroll_page_down", chatSkip: true, icon: "\u2B07\uFE0F", roles: "all", label: t("cmd.scroll_page_down", "Scroll down"), aliases: ["scroll down", "page down", "move down", "bajar pantalla", "desplazar abajo"], hint: t("cmd.scroll_page_down_hint", "Scroll the active view or dialog downward"), run: (c) => {
+      const res = _scrollActiveSurface("down");
+      const es = _isSpanishUi(c);
+      if (!res.moved && res.atEdge === "bottom") return es ? "Ya est\xE1s al final de la pantalla." : "Already at the bottom.";
+      return es ? "Desplazado hacia abajo." : "Scrolled down.";
+    } },
+    { id: "scroll_page_up", chatSkip: true, icon: "\u2B06\uFE0F", roles: "all", label: t("cmd.scroll_page_up", "Scroll up"), aliases: ["scroll up", "page up", "move up", "subir pantalla", "desplazar arriba"], hint: t("cmd.scroll_page_up_hint", "Scroll the active view or dialog upward"), run: (c) => {
+      const res = _scrollActiveSurface("up");
+      const es = _isSpanishUi(c);
+      if (!res.moved && res.atEdge === "top") return es ? "Ya est\xE1s al principio de la pantalla." : "Already at the top.";
+      return es ? "Desplazado hacia arriba." : "Scrolled up.";
+    } },
+    { id: "scroll_page_top", chatSkip: true, icon: "\u23EB", roles: "all", label: t("cmd.scroll_page_top", "Scroll to top"), aliases: ["scroll to top", "scroll top", "back to top", "go to top", "ir arriba"], hint: t("cmd.scroll_page_top_hint", "Jump to the top of the active view or dialog"), run: (c) => {
+      const res = _scrollActiveSurface("top");
+      const es = _isSpanishUi(c);
+      return res.moved ? es ? "Desplazado al principio." : "Scrolled to the top." : es ? "Ya est\xE1s al principio." : "Already at the top.";
+    } },
+    { id: "scroll_page_bottom", chatSkip: true, icon: "\u23EC", roles: "all", label: t("cmd.scroll_page_bottom", "Scroll to bottom"), aliases: ["scroll to bottom", "scroll bottom", "go to bottom", "jump to bottom", "ir abajo"], hint: t("cmd.scroll_page_bottom_hint", "Jump to the bottom of the active view or dialog"), run: (c) => {
+      const res = _scrollActiveSurface("bottom");
+      const es = _isSpanishUi(c);
+      return res.moved ? es ? "Desplazado al final." : "Scrolled to the bottom." : es ? "Ya est\xE1s al final." : "Already at the bottom.";
     } },
     { id: "open_community_catalog", opensPanel: "communityCatalog", icon: "\u{1F5C2}\uFE0F", roles: ["teacher", "parent", "independent"], label: t("cmd.open_community_catalog", "Open the Community Catalog"), aliases: ["community catalog", "catalog", "shared lessons", "browse lessons", "community"], hint: t("cmd.open_community_catalog_hint", "Browse shared community lessons"), run: (c) => {
       c.openCommunityCatalog();
@@ -1717,7 +1875,7 @@ function buildAlloCommands(ctx, opts = {}) {
       c.openLearningWebExplorer();
       return t("cmd.open_learning_web_explorer_done", "Learning Web: Explore opened.");
     } },
-    { id: "open_mind_map", opensPanel: "mindMap", icon: "\u{1F5FA}\uFE0F", roles: "teacher", label: t("cmd.open_mind_map", "Open Learning Web: Unit Path"), aliases: ["learning web", "unit path", "throughline", "mind map", "unit map", "lesson map", "concept map", "visual map"], hint: t("cmd.open_mind_map_hint", "Map lessons and explore linked standards, evidence, and unit connections"), run: (c) => {
+    { id: "open_mind_map", opensPanel: "mindMap", icon: "\u{1F5FA}\uFE0F", roles: "teacher", label: t("cmd.open_mind_map", "Open Learning Web: Unit Path"), aliases: ["learning web", "unit path", "throughline", "mind map", "unit map", "concept map", "visual map"], hint: t("cmd.open_mind_map_hint", "Map lessons and explore linked standards, evidence, and unit connections"), run: (c) => {
       c.openMindMap();
       return t("cmd.open_mind_map_done", "Learning Web: Unit Path opened.");
     } },
@@ -1811,7 +1969,7 @@ function buildAlloCommands(ctx, opts = {}) {
       c.setShowTextSettings(true);
       return t("cmd.open_text_settings_done", "Text settings opened.");
     } },
-    { id: "open_voice_settings", icon: "\u{1F5E3}\uFE0F", roles: "all", label: t("cmd.open_voice_settings", "Open voice settings"), aliases: ["voice settings", "speech settings", "tts settings", "speaking voice", "volume", "louder", "quieter"], hint: t("cmd.open_voice_settings_hint", "Voice, speed, and volume"), run: (c) => {
+    { id: "open_voice_settings", icon: "\u{1F5E3}\uFE0F", roles: "all", label: t("cmd.open_voice_settings", "Open voice settings"), aliases: ["voice settings", "speech settings", "tts settings", "speaking voice", "volume"], hint: t("cmd.open_voice_settings_hint", "Voice, speed, and volume"), run: (c) => {
       c.setShowVoiceSettings(true);
       return t("cmd.open_voice_settings_done", "Voice settings opened.");
     } },
@@ -3153,6 +3311,4093 @@ function createGeneratedResourceCommandAdapter(options = {}) {
     }
   });
 }
+function createLessonWalkthroughCommandAdapter(options = {}) {
+  const spec = options || {};
+  const stateFor = (ctx) => {
+    try {
+      const value = typeof spec.getState === "function" ? spec.getState(ctx || {}) : ctx && typeof ctx.getWalkthroughVoiceState === "function" ? ctx.getWalkthroughVoiceState() : {};
+      return value && typeof value === "object" ? value : {};
+    } catch (_) {
+      return {};
+    }
+  };
+  const invoke = (ctx, action, params) => {
+    if (typeof spec.invoke === "function") return spec.invoke(action, params || {}, ctx || {});
+    if (ctx && typeof ctx.invokeWalkthroughVoiceAction === "function") return ctx.invokeWalkthroughVoiceAction(action, params || {});
+    return false;
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "lesson-walkthrough",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 65,
+    isActive: (ctx) => {
+      const s = stateFor(ctx);
+      return !!s.active;
+    },
+    getCapabilities: (ctx) => {
+      const s = stateFor(ctx);
+      const total = Number(s.total) || 0;
+      const index = Number.isInteger(s.index) ? s.index : 0;
+      return {
+        describe: total > 0,
+        list: total > 0,
+        next: index + 1 < total,
+        previous: index > 0,
+        jump: total > 1,
+        read: total > 0,
+        autoplay: total > 1,
+        stopBuild: !!s.backgroundBuildRunning,
+        setCue: s.audience === "teacher" && total > 0,
+        tweak: total > 0 && s.audience !== "student",
+        regenerate: total > 0 && s.audience !== "student",
+        deliver: total > 0 && s.audience !== "student",
+        exit: true
+      };
+    },
+    getState: (ctx) => {
+      const s = stateFor(ctx);
+      return {
+        active: !!s.active,
+        index: Number.isInteger(s.index) ? s.index : 0,
+        total: Number(s.total) || 0,
+        currentTitle: String(s.currentTitle || "").slice(0, 180),
+        currentType: String(s.currentType || "").slice(0, 80),
+        audience: String(s.audience || "teacher"),
+        autoPlay: !!s.autoPlay,
+        backgroundBuildRunning: !!s.backgroundBuildRunning
+      };
+    },
+    getCommands: (ctx) => {
+      const s = stateFor(ctx);
+      const list = [
+        { id: "walkthrough_describe", label: tx(ctx, "walkthrough.cmd_describe", "Describe current walkthrough step"), risk: "none", confirmation: "never" },
+        { id: "walkthrough_list_steps", label: tx(ctx, "walkthrough.cmd_list", "List all steps in this walkthrough"), risk: "none", confirmation: "never" },
+        { id: "walkthrough_next", label: tx(ctx, "walkthrough.cmd_next", "Move to the next walkthrough step"), risk: "state-change", confirmation: "never" },
+        { id: "walkthrough_previous", label: tx(ctx, "walkthrough.cmd_previous", "Move to the previous walkthrough step"), risk: "state-change", confirmation: "never" },
+        { id: "walkthrough_jump", label: tx(ctx, "walkthrough.cmd_jump", "Jump to a specific walkthrough step"), params: ["position", "query"], risk: "state-change", confirmation: "never" },
+        { id: "walkthrough_read", label: tx(ctx, "walkthrough.cmd_read", "Read the current step aloud"), risk: "none", confirmation: "never" },
+        { id: "walkthrough_autoplay", label: tx(ctx, "walkthrough.cmd_autoplay", "Play or pause continuous auto-preview walkthrough"), params: ["mode", "pace"], risk: "state-change", confirmation: "never" }
+      ];
+      if (s.backgroundBuildRunning) {
+        list.push({ id: "walkthrough_stop_build", label: tx(ctx, "walkthrough.cmd_stop_build", "Stop remaining background pack build"), risk: "state-change", confirmation: "never" });
+      }
+      if (s.audience === "teacher") {
+        list.push(
+          { id: "walkthrough_set_cue", label: tx(ctx, "walkthrough.cmd_set_cue", "Add a private presenter transition cue"), params: ["field", "text"], risk: "state-change", confirmation: "never" },
+          { id: "walkthrough_clear_cue", label: tx(ctx, "walkthrough.cmd_clear_cue", "Clear private presenter cue on this step"), risk: "state-change", confirmation: "never" },
+          { id: "walkthrough_list_cues", label: tx(ctx, "walkthrough.cmd_list_cues", "Review all private presenter cues"), risk: "none", confirmation: "never" },
+          { id: "walkthrough_student_filter", label: tx(ctx, "walkthrough.cmd_student_filter", "Toggle student-facing view or full teacher deck"), params: ["studentOnly"], risk: "state-change", confirmation: "never" }
+        );
+      }
+      if (s.audience !== "student") {
+        list.push(
+          { id: "walkthrough_readiness_check", label: tx(ctx, "walkthrough.cmd_readiness", "Run a spoken lesson readiness check"), risk: "none", confirmation: "never" },
+          { id: "walkthrough_move_step", label: tx(ctx, "walkthrough.cmd_move_step", "Reorder the current step in this lesson"), params: ["direction"], risk: "state-change", confirmation: "never" },
+          { id: "walkthrough_tweak_current", label: tx(ctx, "walkthrough.cmd_tweak", "Adjust grade or language for this step"), params: ["grade", "language"], risk: "state-change", confirmation: "never" },
+          { id: "walkthrough_regenerate_current", label: tx(ctx, "walkthrough.cmd_regenerate", "Regenerate the current resource"), risk: "destructive", confirmation: "always", confirmMessage: tx(ctx, "walkthrough.confirm_regenerate", "Regenerate this resource using current settings? Say yes to confirm, or no to cancel.") },
+          { id: "walkthrough_remove_current", label: tx(ctx, "walkthrough.cmd_remove", "Remove the current step from this lesson"), risk: "destructive", confirmation: "always", confirmMessage: tx(ctx, "walkthrough.confirm_remove", "Remove this resource from your lesson? Say yes to confirm, or no to cancel.") },
+          { id: "walkthrough_deliver", label: tx(ctx, "walkthrough.cmd_deliver", "Save, export, share, or prepare live delivery"), params: ["destination"], risk: "state-change", confirmation: "never" }
+        );
+      }
+      list.push({ id: "walkthrough_exit", label: tx(ctx, "walkthrough.cmd_exit", "Exit preview walkthrough"), risk: "state-change", confirmation: "never" });
+      return list;
+    },
+    help: () => ["next step", "previous step", "read this", "readiness check", "move this step down", "save lesson file", "print or export", "exit preview"],
+    parse: (raw) => {
+      const original = String(raw || "").trim();
+      const folded = original.normalize ? original.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : original;
+      const text = _learnerSurfaceText(folded);
+      if (!text) return null;
+      if (/^(?:pause\s+reading|resume\s+reading|stop\s+reading|stop\s+talking|be\s+quiet|silence|close\s+page\s+reader|next\s+item|previous\s+item|repeat\s+item)$/.test(text)) {
+        return null;
+      }
+      if (/^(?:read\s+(?:the\s+)?whole\s+lesson|auto\s*read(?:\s+(?:walkthrough|lesson|preview))?|read\s+every\s+step|leer\s+toda\s+la\s+leccion)$/.test(text)) {
+        return { commandId: "walkthrough_autoplay", params: { mode: "auto-read" } };
+      }
+      if (/^(?:slower\s+preview|more\s+time\s+between\s+steps|slow\s+down\s+preview|vista\s+previa\s+mas\s+lenta)$/.test(text)) {
+        return { commandId: "walkthrough_autoplay", params: { mode: "pace", pace: "slower" } };
+      }
+      if (/^(?:faster\s+preview|less\s+time\s+between\s+steps|speed\s+up\s+preview|vista\s+previa\s+mas\s+rapida)$/.test(text)) {
+        return { commandId: "walkthrough_autoplay", params: { mode: "pace", pace: "faster" } };
+      }
+      if (/^(?:normal\s+preview(?:\s+speed)?|default\s+preview(?:\s+speed)?)$/.test(text)) {
+        return { commandId: "walkthrough_autoplay", params: { mode: "pace", pace: "normal" } };
+      }
+      if (/^(?:play\s+(?:the\s+)?(?:walkthrough|preview)|auto\s*preview|start\s+auto\s*preview|walk\s+me\s+through\s+automatically|resume\s+(?:walkthrough|auto\s*preview)|reproducir\s+(?:la\s+)?vista\s+previa|recorrido\s+automatico)$/.test(text)) {
+        return { commandId: "walkthrough_autoplay", params: { mode: "start" } };
+      }
+      if (/^(?:pause\s+(?:the\s+)?(?:walkthrough|preview|auto\s*preview)|stop\s+auto\s*preview|pausar\s+(?:la\s+)?vista\s+previa)$/.test(text)) {
+        return { commandId: "walkthrough_autoplay", params: { mode: "pause" } };
+      }
+      if (/^(?:stop\s+building|cancel\s+(?:remaining\s+steps|pack\s+build|building)|detener\s+(?:la\s+)?construccion)$/.test(text)) {
+        return { commandId: "walkthrough_stop_build", params: {} };
+      }
+      if (/^(?:next|next\s+step|next\s+resource|move\s+on|go\s+next|continue\s+walkthrough|siguiente|siguiente\s+paso|paso\s+siguiente|siguiente\s+recurso)$/.test(text)) {
+        return { commandId: "walkthrough_next", params: {} };
+      }
+      if (/^(?:previous|prev|previous\s+step|prior\s+step|previous\s+resource|go\s+back\s+a\s+step|back\s+one\s+step|anterior|paso\s+anterior|recurso\s+anterior)$/.test(text)) {
+        return { commandId: "walkthrough_previous", params: {} };
+      }
+      if (/^(?:exit\s+preview|exit\s+walkthrough|finish\s+preview|finish\s+walkthrough|stop\s+preview|stop\s+walkthrough|close\s+preview|back\s+to\s+lesson\s+map|return\s+to\s+lesson\s+map|salir\s+(?:de\s+la\s+)?vista\s+previa|cerrar\s+vista\s+previa|volver\s+al\s+mapa\s+de\s+leccion)$/.test(text)) {
+        return { commandId: "walkthrough_exit", params: {} };
+      }
+      if (/^(?:read\s+this|read\s+aloud|read\s+step|read\s+current\s+step|preview\s+content|read\s+resource|read\s+full\s+page|leer\s+esto|leer\s+en\s+voz\s+alta|leer\s+paso)$/.test(text)) {
+        return { commandId: "walkthrough_read", params: {} };
+      }
+      if (/^(?:describe\s+step|what\s+step\s+is\s+this|where\s+am\s+i|read\s+(?:the\s+)?(?:transition\s+)?cue|repeat\s+transition|donde\s+estoy|que\s+paso\s+es\s+este|describir\s+paso)$/.test(text)) {
+        return { commandId: "walkthrough_describe", params: {} };
+      }
+      if (/^(?:list\s+steps|list\s+walkthrough\s+steps|what\s+is\s+in\s+this\s+lesson|show\s+steps|listar\s+pasos|mostrar\s+pasos)$/.test(text)) {
+        return { commandId: "walkthrough_list_steps", params: {} };
+      }
+      if (/^(?:readiness\s+check|check\s+(?:my\s+|this\s+)?lesson|am\s+i\s+ready(?:\s+to\s+teach)?|lesson\s+readiness|revisar\s+preparacion|verificar\s+leccion)$/.test(text)) {
+        return { commandId: "walkthrough_readiness_check", params: {} };
+      }
+      if (/^(?:read\s+all\s+cues|review\s+(?:my\s+|all\s+)?cues|list\s+(?:my\s+|all\s+)?cues|leer\s+(?:todas\s+las\s+)?notas)$/.test(text)) {
+        return { commandId: "walkthrough_list_cues", params: {} };
+      }
+      if (/^(?:clear\s+(?:presenter\s+|transition\s+)?cue|remove\s+(?:presenter\s+|transition\s+)?cue|delete\s+(?:presenter\s+|transition\s+)?cue|borrar\s+nota)$/.test(text)) {
+        return { commandId: "walkthrough_clear_cue", params: {} };
+      }
+      if (/^(?:student\s+view(?:\s+only)?|student\s+facing\s+only|hide\s+teacher\s+(?:notes|resources|only)|show\s+student\s+view|vista\s+de\s+estudiantes|solo\s+estudiantes)$/.test(text)) {
+        return { commandId: "walkthrough_student_filter", params: { studentOnly: true } };
+      }
+      if (/^(?:include\s+teacher\s+(?:notes|resources)|show\s+(?:full\s+deck|all\s+steps|teacher\s+notes)|full\s+teacher\s+deck|incluir\s+notas\s+del\s+maestro|mostrar\s+todo)$/.test(text)) {
+        return { commandId: "walkthrough_student_filter", params: { studentOnly: false } };
+      }
+      if (/^(?:first\s+step|go\s+to\s+first\s+step|start\s+over|restart\s+walkthrough|primer\s+paso|volver\s+al\s+inicio)$/.test(text)) {
+        return { commandId: "walkthrough_jump", params: { position: 1 } };
+      }
+      if (/^(?:last\s+step|go\s+to\s+last\s+step|final\s+step|ultimo\s+paso|ir\s+al\s+ultimo\s+paso)$/.test(text)) {
+        return { commandId: "walkthrough_jump", params: { position: -1 } };
+      }
+      if (/^(?:remove\s+this\s+(?:step|resource)|delete\s+this\s+(?:step|resource)|drop\s+this\s+(?:step|resource)|eliminar\s+este\s+(?:paso|recurso))$/.test(text)) {
+        return { commandId: "walkthrough_remove_current", params: {} };
+      }
+      if (/^(?:move\s+(?:this\s+)?(?:step|resource)\s+(?:up|earlier|back)|mover\s+(?:este\s+)?(?:paso|recurso)\s+(?:arriba|antes))$/.test(text)) {
+        return { commandId: "walkthrough_move_step", params: { direction: "up" } };
+      }
+      if (/^(?:move\s+(?:this\s+)?(?:step|resource)\s+(?:down|later|forward)|mover\s+(?:este\s+)?(?:paso|recurso)\s+(?:abajo|despues))$/.test(text)) {
+        return { commandId: "walkthrough_move_step", params: { direction: "down" } };
+      }
+      if (/^(?:move\s+(?:this\s+)?(?:step|resource)\s+(?:to\s+)?(?:first|the\s+start|the\s+beginning)|make\s+(?:this\s+)?(?:step|resource)\s+first|mover\s+(?:este\s+)?(?:paso|recurso)\s+al\s+inicio)$/.test(text)) {
+        return { commandId: "walkthrough_move_step", params: { direction: "first" } };
+      }
+      if (/^(?:move\s+(?:this\s+)?(?:step|resource)\s+(?:to\s+)?(?:last|the\s+end)|make\s+(?:this\s+)?(?:step|resource)\s+last|mover\s+(?:este\s+)?(?:paso|recurso)\s+al\s+final)$/.test(text)) {
+        return { commandId: "walkthrough_move_step", params: { direction: "last" } };
+      }
+      let m = folded.match(/^(?:jump\s+to|go\s+to|open|skip\s+to|ir\s+al?)\s+(?:step|resource|paso|recurso)\s+(?:number\s+|numero\s+)?(\d{1,3})\s*$/i);
+      if (m) return { commandId: "walkthrough_jump", params: { position: Number(m[1]) } };
+      m = folded.match(/^(?:jump\s+to|go\s+to|skip\s+to)\s+(?:the\s+)?([a-z0-9\s-]{2,40})\s*$/i);
+      if (m && !/^(?:dashboard|home|start|lesson\s+map)$/i.test(m[1].trim())) {
+        return { commandId: "walkthrough_jump", params: { query: m[1].trim() } };
+      }
+      m = original.match(/^(?:add|set|note)\s+(?:a\s+)?(?:private\s+)?(?:presenter\s+|transition\s+)?(cue|next\s+move)\s*[:,-]?\s+(.+?)\s*$/i);
+      if (m) {
+        const field = /next\s+move/i.test(m[1]) ? "nextMove" : "sayAsk";
+        return { commandId: "walkthrough_set_cue", params: { field, text: m[2].trim().slice(0, 280) } };
+      }
+      if (/^(?:regenerate|redo|rebuild)\s+(?:this|this\s+step|this\s+resource|current\s+resource)$/.test(text)) {
+        return { commandId: "walkthrough_regenerate_current", params: {} };
+      }
+      m = folded.match(/^(?:make\s+this|simplify\s+(?:this\s+)?to|adjust\s+(?:this\s+)?to|change\s+(?:this\s+)?to)\s+(kindergarten|\d{1,2}(?:st|nd|rd|th)?\s+grade|grade\s+\d{1,2}|college|graduate(?:\s+level)?)\s*$/i);
+      if (m) return { commandId: "walkthrough_tweak_current", params: { grade: m[1].trim() } };
+      m = folded.match(/^(?:translate\s+(?:this\s+)?to|make\s+a\s+([a-z][a-z\s()]{1,24})\s+version(?:\s+of\s+this)?|switch\s+this\s+to)\s*([a-z][a-z\s()]{1,24})?\s*$/i);
+      if (m) {
+        const lang = (m[1] || m[2] || "").trim();
+        if (lang && !/^(?:grade|step|next|previous)$/i.test(lang)) {
+          return { commandId: "walkthrough_tweak_current", params: { language: lang } };
+        }
+      }
+      if (/^(?:save\s+(?:the\s+|this\s+)?lesson(?:\s+file)?|download\s+(?:the\s+|this\s+)?lesson|guardar\s+(?:la\s+)?leccion)$/.test(text)) {
+        return { commandId: "walkthrough_deliver", params: { destination: "save" } };
+      }
+      if (/^(?:print\s+or\s+export|print\s+lesson|export\s+lesson|open\s+export|save\s+or\s+deliver|imprimir\s+o\s+exportar|exportar\s+leccion)$/.test(text)) {
+        return { commandId: "walkthrough_deliver", params: { destination: "export" } };
+      }
+      if (/^(?:share\s+(?:this\s+)?(?:assignment|lesson)|create\s+student\s+link|homework\s+link|student\s+qr\s+link|compartir\s+(?:la\s+)?(?:tarea|leccion))$/.test(text)) {
+        return { commandId: "walkthrough_deliver", params: { destination: "share" } };
+      }
+      if (/^(?:teach\s+live|start\s+live\s+session|open\s+live\s+session|ensenar\s+en\s+vivo)$/.test(text)) {
+        return { commandId: "walkthrough_deliver", params: { destination: "live" } };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const action = commandId.replace(/^walkthrough_/, "");
+      const result = await Promise.resolve(invoke(ctx, action, params || {}));
+      if (result && typeof result === "object" && (result.narration != null || result.message != null)) {
+        return {
+          ok: result.ok !== false,
+          suppressVoiceReply: !!result.suppressVoiceReply,
+          narration: String(result.narration != null ? result.narration : result.message)
+        };
+      }
+      if (typeof result === "string" && result.trim()) return result;
+      if (result === false) return { ok: false, narration: "That walkthrough action is not available right now." };
+      if (commandId === "walkthrough_read") return { ok: true, suppressVoiceReply: true, narration: "" };
+      return commandId === "walkthrough_exit" ? _isSpanishUi(ctx) ? "Saliste de la vista previa de la lecci\xF3n." : "Exited lesson preview." : _isSpanishUi(ctx) ? "Vista previa de la lecci\xF3n actualizada." : "Updated lesson preview.";
+    }
+  });
+}
+function _isSpanishUi(ctx) {
+  return /^(?:es\b|spanish|espanol)/i.test(String(ctx && ctx.appLanguage || "").normalize ? String(ctx && ctx.appLanguage || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(ctx && ctx.appLanguage || ""));
+}
+function _scrollActiveSurface(direction) {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return { ok: false, moved: false, atEdge: null };
+  }
+  const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const behavior = reduced ? "auto" : "smooth";
+  const isScrollableEl = (el) => {
+    if (!el || typeof el.scrollHeight !== "number" || typeof el.clientHeight !== "number") return false;
+    if (el.scrollHeight <= el.clientHeight + 8) return false;
+    try {
+      const style = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      if (style && (style.display === "none" || style.visibility === "hidden")) return false;
+      if (style && !/(auto|scroll|overlay)/.test(String(style.overflowY || ""))) return false;
+    } catch (_) {
+    }
+    return true;
+  };
+  let target = null;
+  try {
+    const dialogs = Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"]')).reverse();
+    for (const dlg of dialogs) {
+      if (isScrollableEl(dlg)) {
+        target = dlg;
+        break;
+      }
+      const inner = dlg.querySelectorAll("[data-voice-scroll-body], .overflow-y-auto, .overflow-auto");
+      for (const child of inner) {
+        if (isScrollableEl(child)) {
+          target = child;
+          break;
+        }
+      }
+      if (target) break;
+    }
+  } catch (_) {
+  }
+  if (!target) {
+    try {
+      const res = document.getElementById("allo-resource");
+      if (isScrollableEl(res)) target = res;
+    } catch (_) {
+    }
+  }
+  const docEl = document.scrollingElement || document.documentElement || document.body;
+  const scrollTarget = target || docEl;
+  const isDoc = !target;
+  const before = isDoc ? typeof window.scrollY === "number" ? window.scrollY : scrollTarget ? Number(scrollTarget.scrollTop) || 0 : 0 : Number(scrollTarget.scrollTop) || 0;
+  const clientH = isDoc ? Number(window.innerHeight) || (scrollTarget ? Number(scrollTarget.clientHeight) : 0) || 640 : Number(scrollTarget.clientHeight) || 480;
+  const scrollH = scrollTarget ? Number(scrollTarget.scrollHeight) || clientH : clientH;
+  const maxScroll = Math.max(0, scrollH - clientH);
+  const step = Math.max(220, Math.round(clientH * 0.72));
+  let nextTop = before;
+  let atEdge = null;
+  if (direction === "down") {
+    if (maxScroll > 0 && before >= maxScroll - 4) {
+      atEdge = "bottom";
+      return { ok: true, moved: false, atEdge };
+    }
+    nextTop = maxScroll > 0 ? Math.min(maxScroll, before + step) : before + step;
+  } else if (direction === "up") {
+    if (before <= 4) {
+      atEdge = "top";
+      return { ok: true, moved: false, atEdge };
+    }
+    nextTop = Math.max(0, before - step);
+  } else if (direction === "top") {
+    atEdge = "top";
+    nextTop = 0;
+  } else if (direction === "bottom") {
+    atEdge = "bottom";
+    nextTop = maxScroll;
+  }
+  const moved = Math.abs(nextTop - before) > 2;
+  try {
+    if (isDoc && typeof window.scrollTo === "function") {
+      window.scrollTo({ top: nextTop, behavior });
+    } else if (scrollTarget && typeof scrollTarget.scrollTo === "function") {
+      scrollTarget.scrollTo({ top: nextTop, behavior });
+    } else if (scrollTarget) {
+      scrollTarget.scrollTop = nextTop;
+    }
+  } catch (_) {
+    try {
+      if (scrollTarget) scrollTarget.scrollTop = nextTop;
+    } catch (__) {
+    }
+  }
+  return { ok: true, moved, atEdge, top: nextTop };
+}
+function createLessonViewerCommandAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "lesson-viewer",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 45,
+    isActive: (ctx) => {
+      try {
+        return !!(getState(ctx) || {}).active;
+      } catch (_) {
+        return false;
+      }
+    },
+    getCapabilities: (ctx) => {
+      const s = getState(ctx) || {};
+      const total = Number(s.total) || 0;
+      return { backToMap: true, next: total > 1, previous: total > 1, walkthrough: total > 0, read: true, deliver: total > 0 };
+    },
+    getState: (ctx) => {
+      const s = getState(ctx) || {};
+      return { active: !!s.active, index: Number(s.index) || 0, total: Number(s.total) || 0, currentTitle: String(s.currentTitle || ""), audience: String(s.audience || "teacher") };
+    },
+    getCommands: (ctx) => [
+      { id: "viewer_describe", label: tx(ctx, "lesson_viewer.cmd_describe", "Describe the open Lesson Map resource"), risk: "none", confirmation: "never" },
+      { id: "viewer_list_actions", label: tx(ctx, "lesson_viewer.cmd_list", "List Lesson Viewer voice actions"), risk: "none", confirmation: "never" },
+      { id: "viewer_back_to_map", label: tx(ctx, "lesson_viewer.cmd_back", "Return to Lesson Map"), risk: "state-change", confirmation: "never" },
+      { id: "viewer_next", label: tx(ctx, "lesson_viewer.cmd_next", "Open next built resource"), risk: "state-change", confirmation: "never" },
+      { id: "viewer_previous", label: tx(ctx, "lesson_viewer.cmd_prev", "Open previous built resource"), risk: "state-change", confirmation: "never" },
+      { id: "viewer_read", label: tx(ctx, "lesson_viewer.cmd_read", "Read this resource aloud"), risk: "none", confirmation: "never" },
+      { id: "viewer_start_walkthrough", label: tx(ctx, "lesson_viewer.cmd_walkthrough", "Start private spoken walkthrough preview"), params: ["autoPlay"], risk: "state-change", confirmation: "never" },
+      { id: "viewer_deliver", label: tx(ctx, "lesson_viewer.cmd_deliver", "Save, export, share, or open live review"), params: ["destination"], risk: "state-change", confirmation: "never" }
+    ],
+    help: () => ["read this", "next resource", "previous resource", "preview my lesson", "save lesson file", "print or export", "back to lesson map"],
+    parse: (raw) => {
+      const folded = fold(raw);
+      const text = _learnerSurfaceText(folded);
+      if (!text) return null;
+      if (/^(?:where am i|describe (?:this|the) (?:screen|resource)|donde estoy)$/.test(text)) {
+        return { commandId: "viewer_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|voice help|list (?:available )?actions|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "viewer_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:back to lesson map|return to lesson map|open lesson map|lesson map|go to lesson map|volver al mapa(?: de leccion)?|abrir mapa de leccion)$/.test(text)) {
+        return { commandId: "viewer_back_to_map", params: {}, confidence: 1 };
+      }
+      if (/^(?:next resource|next built resource|siguiente recurso)$/.test(text)) {
+        return { commandId: "viewer_next", params: {}, confidence: 1 };
+      }
+      if (/^(?:previous resource|prior resource|previous built resource|recurso anterior)$/.test(text)) {
+        return { commandId: "viewer_previous", params: {}, confidence: 1 };
+      }
+      if (/^(?:read this|read aloud|read resource|leer esto|leer en voz alta)$/.test(text)) {
+        return { commandId: "viewer_read", params: {}, confidence: 1 };
+      }
+      if (/^(?:play (?:the )?(?:walkthrough|preview)|auto ?preview|reproducir (?:la )?vista previa)$/.test(text)) {
+        return { commandId: "viewer_start_walkthrough", params: { autoPlay: true }, confidence: 1 };
+      }
+      if (/^(?:preview (?:my |the |this )?lesson|preview walkthrough|walk me through(?: it| my lesson)?|rehearse lesson|vista previa de la leccion|recorrer la leccion)$/.test(text)) {
+        return { commandId: "viewer_start_walkthrough", params: { autoPlay: false }, confidence: 1 };
+      }
+      if (/^(?:save (?:the |this )?lesson(?: file)?|guardar (?:la )?leccion)$/.test(text)) {
+        return { commandId: "viewer_deliver", params: { destination: "save" }, confidence: 1 };
+      }
+      if (/^(?:print or export|print lesson|export lesson|imprimir o exportar|exportar leccion)$/.test(text)) {
+        return { commandId: "viewer_deliver", params: { destination: "export" }, confidence: 1 };
+      }
+      if (/^(?:share (?:this )?(?:assignment|lesson)|compartir (?:la )?(?:tarea|leccion))$/.test(text)) {
+        return { commandId: "viewer_deliver", params: { destination: "share" }, confidence: 1 };
+      }
+      if (/^(?:teach live|start live session|ensenar en vivo)$/.test(text)) {
+        return { commandId: "viewer_deliver", params: { destination: "live" }, confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.active) return { ok: false, narration: es ? "El visor de lecci\xF3n ya no est\xE1 abierto." : "Lesson viewer is no longer open." };
+      if (commandId === "viewer_describe") {
+        const title = s.currentTitle || (es ? "recurso" : "resource");
+        const pos = s.total > 0 ? es ? ` (${s.index + 1} de ${s.total})` : ` (${s.index + 1} of ${s.total})` : "";
+        return {
+          ok: true,
+          narration: es ? `Viendo ${title}${pos} desde el Mapa de Lecci\xF3n. Di leer esto, siguiente recurso, vista previa de la lecci\xF3n o volver al mapa de lecci\xF3n.` : `Viewing ${title}${pos} from Lesson Map. Say read this, next resource, preview my lesson, save lesson file, or back to lesson map.`
+        };
+      }
+      if (commandId === "viewer_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Acciones disponibles: leer esto, siguiente recurso, recurso anterior, vista previa de la lecci\xF3n, guardar la lecci\xF3n, imprimir o exportar, o volver al mapa de lecci\xF3n." : "Available viewer actions: read this, next resource, previous resource, preview my lesson, save lesson file, print or export, or back to lesson map."
+        };
+      }
+      const action = commandId.replace(/^viewer_/, "");
+      const res = await Promise.resolve(invoke(action, Object.assign({}, params || {}, { es }), ctx));
+      if (res && typeof res === "object" && res.narration != null) return res;
+      if (typeof res === "string" && res.trim()) return res;
+      if (commandId === "viewer_read") return { ok: true, suppressVoiceReply: true, narration: "" };
+      if (commandId === "viewer_back_to_map") return { ok: true, narration: es ? "Volviendo al Mapa de Lecci\xF3n." : "Returned to Lesson Map." };
+      return { ok: !!res, narration: es ? "Acci\xF3n completada." : "Updated Lesson Map viewer." };
+    }
+  });
+}
+function createCreatorSaveDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "creator-save-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 140,
+    isActive: (ctx) => {
+      try {
+        return !!(getState(ctx) || {}).isOpen;
+      } catch (_) {
+        return false;
+      }
+    },
+    getCapabilities: (ctx) => {
+      const s = getState(ctx) || {};
+      return {
+        semanticSave: true,
+        describe: true,
+        listActions: true,
+        readFilename: true,
+        editFilename: true,
+        switchScope: true,
+        save: !!s.filenameReady && !s.encryptInvalid,
+        cancel: true
+      };
+    },
+    getState: (ctx) => {
+      const s = getState(ctx) || {};
+      return {
+        isOpen: !!s.isOpen,
+        scope: s.scope || "lesson",
+        filenameReady: !!s.filenameReady,
+        resourceCount: Number(s.resourceCount) || 0,
+        encrypted: !!s.encrypted,
+        encryptInvalid: !!s.encryptInvalid
+      };
+    },
+    getCommands: (ctx) => [
+      { id: "creator_save_describe", label: tx(ctx, "creator_save.cmd_describe", "Describe save lesson dialog"), risk: "none", confirmation: "never" },
+      { id: "creator_save_list_actions", label: tx(ctx, "creator_save.cmd_list", "List save dialog actions"), risk: "none", confirmation: "never" },
+      { id: "creator_save_read_filename", label: tx(ctx, "creator_save.cmd_read_name", "Read filename"), risk: "none", confirmation: "never" },
+      { id: "creator_save_set_filename", label: tx(ctx, "creator_save.cmd_set_name", "Set filename"), params: ["filename"], risk: "state-change", confirmation: "never" },
+      { id: "creator_save_set_scope", label: tx(ctx, "creator_save.cmd_set_scope", "Choose lesson only or full project"), params: ["scope"], risk: "state-change", confirmation: "never" },
+      {
+        id: "creator_save_confirm",
+        label: tx(ctx, "creator_save.cmd_save", "Save lesson file to this device"),
+        risk: "destructive",
+        confirmation: "always",
+        confirmMessage: (liveCtx) => {
+          const s = getState(liveCtx) || {};
+          const scopeText = s.scope === "lesson" ? "lesson file" : "full workspace project";
+          const name = String(s.filename || "").trim() || "your file";
+          const enc = s.encrypted ? " with password encryption enabled" : "";
+          return `Save ${scopeText} as "${name}"${enc} to this device? Say yes to save, or cancel to keep reviewing.`;
+        }
+      },
+      { id: "creator_save_cancel", label: tx(ctx, "creator_save.cmd_cancel", "Cancel save"), risk: "state-change", confirmation: "never" }
+    ],
+    help: () => ["read filename", "set filename to Solar Plants Unit", "save lesson only", "save full project", "save now", "cancel"],
+    parse: (raw) => {
+      const original = String(raw || "").trim().slice(0, 240);
+      const folded = fold(original);
+      const text = _learnerSurfaceText(folded);
+      if (!text) return null;
+      if (/^(?:where am i|describe (?:this|the) (?:screen|dialog)|describe save(?: dialog)?|save status|donde estoy)$/.test(text)) {
+        return { commandId: "creator_save_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|voice help|list (?:available )?actions|list my choices|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "creator_save_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:read|say|speak|what is|whats) (?:the |current )?file ?name$|^leer nombre(?: de archivo)?$/.test(text)) {
+        return { commandId: "creator_save_read_filename", params: {}, confidence: 1 };
+      }
+      const fnMatch = original.match(/^(?:set|change|name|rename|cambiar)\s+(?:the\s+|el\s+)?(?:file ?name|nombre(?:\s+de\s+archivo)?)(?:\s+(?:to|as|a))?\s+(.+)$/i);
+      if (fnMatch && fnMatch[1].trim()) {
+        return { commandId: "creator_save_set_filename", params: { filename: fnMatch[1].trim().slice(0, 160) }, confidence: 0.99 };
+      }
+      if (/^(?:save lesson only|lesson only|lesson file only|this lesson only|solo esta leccion|solo leccion)$/.test(text)) {
+        return { commandId: "creator_save_set_scope", params: { scope: "lesson" }, confidence: 1 };
+      }
+      if (/^(?:save full project|full project|full workspace|entire project|proyecto completo)$/.test(text)) {
+        return { commandId: "creator_save_set_scope", params: { scope: "full" }, confidence: 1 };
+      }
+      if (/^(?:save now|save file|save (?:the |this )?(?:lesson|project)(?: file)?|download (?:the |this )?(?:lesson|project)(?: file)?|confirm save|guardar(?: ahora| archivo)?)$/.test(text)) {
+        return { commandId: "creator_save_confirm", params: {}, confidence: 1 };
+      }
+      if (/^(?:cancel|go back|back|keep reviewing|close(?: (?:this|the)(?: (?:screen|dialog|save))?)?|cancelar|cerrar)$/.test(text)) {
+        return { commandId: "creator_save_cancel", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "El di\xE1logo para guardar ya no est\xE1 abierto." : "The save dialog is no longer open." };
+      if (commandId === "creator_save_describe") {
+        const scopeText = s.scope === "lesson" ? es ? "archivo de lecci\xF3n" : "lesson file" : es ? "proyecto completo" : "full workspace project";
+        if (es) {
+          const namePart2 = s.filenameReady ? `El nombre es "${s.filename}".` : "A\xFAn no hay nombre de archivo.";
+          return { ok: true, narration: `Di\xE1logo para guardar ${scopeText} (${s.resourceCount || 0} recursos). ${namePart2} Di leer nombre, cambiar nombre a, solo esta lecci\xF3n, proyecto completo, guardar ahora o cancelar.` };
+        }
+        const namePart = s.filenameReady ? `Filename is "${s.filename}".` : "No filename is set yet.";
+        const encPart = s.encrypted ? s.encryptInvalid ? " Encryption password needs attention before saving." : " Password encryption is active." : "";
+        return { ok: true, narration: `Save ${scopeText} dialog (${s.resourceCount || 0} resources). ${namePart}${encPart} Say set filename to, save lesson only, save full project, save now, or cancel.` };
+      }
+      if (commandId === "creator_save_list_actions") {
+        return { ok: true, narration: es ? "Acciones para guardar: leer nombre, cambiar nombre a, solo esta lecci\xF3n, proyecto completo, guardar ahora o cancelar." : "Available save actions: read filename, set filename to followed by a name, save lesson only, save full project, save now, or cancel." };
+      }
+      if (commandId === "creator_save_read_filename") {
+        return { ok: true, narration: s.filenameReady ? es ? `Nombre actual: ${s.filename}.` : `Current filename: ${s.filename}.` : es ? "El nombre de archivo est\xE1 vac\xEDo." : "The filename is currently empty." };
+      }
+      if (commandId === "creator_save_set_filename") {
+        const next = String(params && params.filename || "").trim().slice(0, 160);
+        if (!next) return { ok: false, narration: es ? "Di cambiar nombre a seguido del nombre del archivo." : "Say set filename to followed by a file name." };
+        invoke("setFilename", { filename: next });
+        return { ok: true, narration: es ? `Nombre cambiado a ${next}. Di guardar ahora o cancelar.` : `Filename set to ${next}. Say save now to save, or cancel.` };
+      }
+      if (commandId === "creator_save_set_scope") {
+        const nextScope = params && params.scope === "full" ? "full" : "lesson";
+        invoke("setScope", { scope: nextScope });
+        return { ok: true, narration: es ? nextScope === "lesson" ? "Modo cambiado a solo esta lecci\xF3n." : "Modo cambiado a proyecto completo." : nextScope === "lesson" ? "Switched save mode to this lesson only." : "Switched save mode to full workspace project." };
+      }
+      if (commandId === "creator_save_confirm") {
+        if (!s.filenameReady) return { ok: false, narration: es ? "Se requiere un nombre de archivo antes de guardar." : "A filename is required before saving. Say set filename to followed by a name." };
+        if (s.encryptInvalid) return { ok: false, narration: es ? "La contrase\xF1a opcional debe tener al menos 8 caracteres y coincidir." : "The optional encryption password must be at least 8 characters and match confirmation before saving." };
+        if (s.saving) return { ok: false, narration: es ? "Ya se est\xE1 guardando el archivo." : "A file save is already in progress." };
+        const res = await Promise.resolve(invoke("save", {}));
+        if (res && typeof res === "object" && res.ok === false) {
+          return { ok: false, narration: String(res.narration || (es ? "El archivo no se guard\xF3." : "The file was not saved. The dialog remains open.")) };
+        }
+        return { ok: true, narration: res && typeof res === "object" && res.narration ? String(res.narration) : es ? `Archivo ${s.filename || "de lecci\xF3n"} guardado en este dispositivo.` : `Saved ${s.filename || "your lesson file"} to this device.` };
+      }
+      if (commandId === "creator_save_cancel") {
+        invoke("cancel", {});
+        return { ok: true, narration: es ? "Di\xE1logo de guardado cerrado. Tu lecci\xF3n sigue abierta." : "Save dialog closed. Your lesson remains open." };
+      }
+      return { ok: false, narration: "That save action is not available." };
+    }
+  });
+}
+function createDeliveryReviewDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "delivery-review-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 135,
+    isActive: (ctx) => {
+      try {
+        return !!(getState(ctx) || {}).isOpen;
+      } catch (_) {
+        return false;
+      }
+    },
+    getCapabilities: (ctx) => {
+      const s = getState(ctx) || {};
+      return { describe: true, listActions: true, prep: !!s.isOpen, walkthrough: (Number(s.resourceCount) || 0) > 0, export: true, launchLive: !!s.isTeacher, cancel: true };
+    },
+    getState: (ctx) => {
+      const s = getState(ctx) || {};
+      return { isOpen: !!s.isOpen, surface: s.surface || "options", isTeacher: !!s.isTeacher, resourceCount: Number(s.resourceCount) || 0 };
+    },
+    getCommands: (ctx) => [
+      { id: "delivery_describe", label: tx(ctx, "delivery_review.cmd_describe", "Describe live delivery review options"), risk: "none", confirmation: "never" },
+      { id: "delivery_list_actions", label: tx(ctx, "delivery_review.cmd_list", "List delivery review actions"), risk: "none", confirmation: "never" },
+      { id: "delivery_open_prep", label: tx(ctx, "delivery_review.cmd_prep", "Open private live lesson preparation"), risk: "state-change", confirmation: "never" },
+      { id: "delivery_open_options", label: tx(ctx, "delivery_review.cmd_options", "Return to live connection options"), risk: "state-change", confirmation: "never" },
+      { id: "delivery_start_walkthrough", label: tx(ctx, "delivery_review.cmd_walkthrough", "Preview private spoken walkthrough"), risk: "state-change", confirmation: "never" },
+      { id: "delivery_open_export", label: tx(ctx, "delivery_review.cmd_export", "Open Print, PDF, or Lesson File export"), risk: "state-change", confirmation: "never" },
+      {
+        id: "delivery_launch_live",
+        label: tx(ctx, "delivery_review.cmd_launch", "Open a student-facing live sharing option"),
+        params: ["mode"],
+        risk: "destructive",
+        confirmation: "always",
+        confirmMessage: (_liveCtx, params) => {
+          const mode = params && params.mode;
+          const label = mode === "mailbox" ? "Class Mailbox QR session setup" : mode === "standard" ? "a Standard live classroom session" : "Live Class Share QR panel";
+          return `Open ${label} so students can join? Nothing has been shared yet. Say yes to continue, or cancel to keep reviewing.`;
+        }
+      },
+      { id: "delivery_cancel", label: tx(ctx, "delivery_review.cmd_cancel", "Close delivery review"), risk: "state-change", confirmation: "never" }
+    ],
+    help: () => ["prepare live lesson", "preview walkthrough", "share by QR", "class mailbox", "print or export", "cancel"],
+    parse: (raw) => {
+      const folded = fold(raw);
+      const text = _learnerSurfaceText(folded);
+      if (!text) return null;
+      if (/^(?:where am i|describe (?:this|the) (?:screen|dialog|options)|donde estoy)$/.test(text)) {
+        return { commandId: "delivery_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|voice help|list (?:available )?(?:actions|options)|list my choices|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "delivery_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:prepare live lesson|open prep|lesson prep|add presenter cues|preparar leccion en vivo)$/.test(text)) {
+        return { commandId: "delivery_open_prep", params: {}, confidence: 1 };
+      }
+      if (/^(?:preview walkthrough|preview (?:my |the )?lesson|walk me through(?: it| my lesson)?|rehearse lesson|vista previa)$/.test(text)) {
+        return { commandId: "delivery_start_walkthrough", params: {}, confidence: 1 };
+      }
+      if (/^(?:print or export|printable|lesson file|share later|open export|imprimir o exportar)$/.test(text)) {
+        return { commandId: "delivery_open_export", params: {}, confidence: 1 };
+      }
+      if (/^(?:share by qr|share to students by qr|live class share|open live share|qr share|compartir por qr)$/.test(text)) {
+        return { commandId: "delivery_launch_live", params: { mode: "qr" }, confidence: 1 };
+      }
+      if (/^(?:class mailbox|open class mailbox|class mailbox qr(?: session)?|mailbox session)$/.test(text)) {
+        return { commandId: "delivery_launch_live", params: { mode: "mailbox" }, confidence: 1 };
+      }
+      if (/^(?:standard live session|start standard live session|standard session|school server session)$/.test(text)) {
+        return { commandId: "delivery_launch_live", params: { mode: "standard" }, confidence: 1 };
+      }
+      if (/^(?:done|choose connection|done choose connection|volver a opciones)$/.test(text)) {
+        return { commandId: "delivery_open_options", params: {}, confidence: 1 };
+      }
+      if (/^(?:cancel|go back|back|keep reviewing|close(?: (?:this|the)(?: (?:screen|dialog))?)?|cancelar|cerrar)$/.test(text)) {
+        return { commandId: "delivery_cancel", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      if (!s.isOpen) return { ok: false, narration: "Delivery review is no longer open." };
+      if (commandId === "delivery_describe") {
+        if (s.surface === "prep") {
+          return { ok: true, narration: "Prepare live lesson is open privately on this device. Nothing has been shared with students. Say preview walkthrough, done to choose connection, or cancel." };
+        }
+        return { ok: true, narration: "Teach live and share review options are open. Nothing has been shared with students yet. Say prepare live lesson, share by QR, class mailbox, standard live session, print or export, or cancel." };
+      }
+      if (commandId === "delivery_list_actions") {
+        return { ok: true, narration: "Available delivery review actions: prepare live lesson, preview walkthrough, share by QR, class mailbox, standard live session, print or export, or cancel." };
+      }
+      if (commandId === "delivery_open_prep") {
+        invoke("openPrep", {});
+        return { ok: true, narration: "Opened private live lesson preparation. Nothing has been shared with students." };
+      }
+      if (commandId === "delivery_open_options") {
+        invoke("openOptions", {});
+        return { ok: true, narration: "Returned to live connection options for review. Nothing has been shared with students yet." };
+      }
+      if (commandId === "delivery_start_walkthrough") {
+        const res = await Promise.resolve(invoke("startWalkthrough", {}));
+        if (res && typeof res === "object" && res.narration) return res;
+        return { ok: true, narration: "Started private spoken walkthrough preview." };
+      }
+      if (commandId === "delivery_open_export") {
+        invoke("openExport", {});
+        return { ok: true, narration: "Opened Print and Export review." };
+      }
+      if (commandId === "delivery_launch_live") {
+        if (!s.isTeacher) return { ok: false, narration: "Live classroom sessions are only available in teacher mode." };
+        const mode = String(params && params.mode || "qr");
+        const res = await Promise.resolve(invoke("launchLive", { mode }));
+        if (res && typeof res === "object" && res.narration) return res;
+        return { ok: true, narration: mode === "mailbox" ? "Opened Class Mailbox setup." : mode === "standard" ? "Started Standard live session setup." : "Opened Live Class Share QR panel." };
+      }
+      if (commandId === "delivery_cancel") {
+        invoke("cancel", {});
+        return { ok: true, narration: "Closed delivery review. Nothing was shared with students." };
+      }
+      return { ok: false, narration: "That delivery review action is not available." };
+    }
+  });
+}
+function createExportPreviewDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const modeLabel = (mode) => mode === "worksheet" ? "Worksheet" : mode === "html" ? "Interactive HTML" : mode === "slides" ? "Slides" : "Print and PDF";
+  return createLearnerCommandAdapter({
+    id: spec.id || "export-preview-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 130,
+    isActive: (ctx) => {
+      try {
+        return !!(getState(ctx) || {}).isOpen;
+      } catch (_) {
+        return false;
+      }
+    },
+    getCapabilities: (ctx) => {
+      const s = getState(ctx) || {};
+      return { describe: true, listActions: true, switchMode: true, export: !(s.mode === "slides" && !s.pptxLoaded), cancel: true };
+    },
+    getState: (ctx) => {
+      const s = getState(ctx) || {};
+      return { isOpen: !!s.isOpen, mode: s.mode || "print", theme: s.theme || "professional", themeName: String(s.themeName || s.theme || "Professional"), includeTeacherKey: !!s.includeTeacherKey, resourceCount: Number(s.resourceCount) || 0, pptxLoaded: s.pptxLoaded !== false };
+    },
+    getCommands: (ctx) => [
+      { id: "export_describe", label: tx(ctx, "export_review.cmd_describe", "Describe Print and Export review"), risk: "none", confirmation: "never" },
+      { id: "export_list_actions", label: tx(ctx, "export_review.cmd_list", "List Print and Export actions"), risk: "none", confirmation: "never" },
+      { id: "export_set_mode", label: tx(ctx, "export_review.cmd_mode", "Switch export format (Print, Worksheet, HTML, or Slides)"), params: ["mode"], risk: "state-change", confirmation: "never" },
+      { id: "export_toggle_answer_key", label: tx(ctx, "export_review.cmd_answer_key", "Include or hide the teacher answer key"), params: ["include"], risk: "state-change", confirmation: "never" },
+      { id: "export_set_theme", label: tx(ctx, "export_review.cmd_theme", "Switch export visual theme"), params: ["theme"], risk: "state-change", confirmation: "never" },
+      {
+        id: "export_confirm",
+        label: tx(ctx, "export_review.cmd_export", "Print or download the reviewed export"),
+        risk: "destructive",
+        confirmation: "always",
+        confirmMessage: (liveCtx) => {
+          const s = getState(liveCtx) || {};
+          const label = modeLabel(s.mode);
+          const verb = s.mode === "html" ? "Download the Interactive HTML file" : s.mode === "slides" ? "Export the PowerPoint slides" : `Open ${label} output`;
+          return `${verb} now? Say yes to continue, or cancel to keep reviewing.`;
+        }
+      },
+      { id: "export_cancel", label: tx(ctx, "export_review.cmd_cancel", "Close Print and Export review"), risk: "state-change", confirmation: "never" }
+    ],
+    help: () => ["switch to worksheet", "include answer key", "high contrast theme", "switch to interactive html", "print now", "close export"],
+    parse: (raw) => {
+      const folded = fold(raw);
+      const text = _learnerSurfaceText(folded);
+      if (!text) return null;
+      if (/^(?:where am i|describe (?:this|the) (?:screen|dialog|export)|export status|donde estoy)$/.test(text)) {
+        return { commandId: "export_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|voice help|list (?:available )?(?:actions|formats|choices)|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "export_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:include|show|add|turn on|enable|incluir|mostrar)\s+(?:the\s+|el\s+|las\s+)?(?:teacher\s+)?(?:answer\s+key|answers|respuestas|clave\s+de\s+respuestas)$/.test(text)) {
+        return { commandId: "export_toggle_answer_key", params: { include: true }, confidence: 1 };
+      }
+      if (/^(?:hide|remove|turn off|disable|exclude|ocultar|quitar)\s+(?:the\s+|el\s+|las\s+)?(?:teacher\s+)?(?:answer\s+key|answers|respuestas|clave\s+de\s+respuestas)$/.test(text)) {
+        return { commandId: "export_toggle_answer_key", params: { include: false }, confidence: 1 };
+      }
+      const themeMatch = text.match(/^(?:(?:use|switch to|change to|set|usar|cambiar a)\s+)?(?:(high contrast|professional|dyslexia|warm|calm|modern|classic|playful|default)\s+theme|theme\s+(high contrast|professional|dyslexia|warm|calm|modern|classic|playful|default)|tema\s+(alto contraste|profesional|dislexia))$/);
+      if (themeMatch) {
+        const picked = (themeMatch[1] || themeMatch[2] || themeMatch[3] || "").trim();
+        const normalized = picked === "alto contraste" ? "high contrast" : picked === "profesional" ? "professional" : picked === "dislexia" ? "dyslexia" : picked;
+        return { commandId: "export_set_theme", params: { theme: normalized }, confidence: 1 };
+      }
+      if (/^(?:(?:switch|change|set|cambiar)\s+(?:to|a)\s+)?(?:print(?:\s+mode|\s+or\s+pdf)?|pdf(?:\s+mode)?|imprimir)$/.test(text)) {
+        return { commandId: "export_set_mode", params: { mode: "print" }, confidence: 1 };
+      }
+      if (/^(?:(?:switch|change|set|cambiar)\s+(?:to|a)\s+)?(?:worksheet(?:\s+mode)?|hoja de trabajo)$/.test(text)) {
+        return { commandId: "export_set_mode", params: { mode: "worksheet" }, confidence: 1 };
+      }
+      if (/^(?:(?:switch|change|set|cambiar)\s+(?:to|a)\s+)?(?:interactive\s+html|html(?:\s+mode|\s+file)?|web\s+file|html\s+interactivo)$/.test(text)) {
+        return { commandId: "export_set_mode", params: { mode: "html" }, confidence: 1 };
+      }
+      if (/^(?:(?:switch|change|set|cambiar)\s+(?:to|a)\s+)?(?:slides(?:\s+mode)?|powerpoint|pptx|diapositivas)$/.test(text)) {
+        return { commandId: "export_set_mode", params: { mode: "slides" }, confidence: 1 };
+      }
+      if (/^(?:print now|export now|download export|download html|export slides|print document|confirm export|imprimir ahora|descargar(?: archivo)?|exportar ahora)$/.test(text)) {
+        return { commandId: "export_confirm", params: {}, confidence: 1 };
+      }
+      if (/^(?:cancel|close export|close preview|close(?: (?:this|the)(?: (?:screen|dialog))?)?|go back|back|back to lesson map|keep reviewing|cancelar|cerrar)$/.test(text)) {
+        return { commandId: "export_cancel", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "La revisi\xF3n de impresi\xF3n y exportaci\xF3n ya no est\xE1 abierta." : "Print and Export review is no longer open." };
+      const esModeLabel = (mode) => mode === "worksheet" ? "Hoja de trabajo" : mode === "html" ? "HTML interactivo" : mode === "slides" ? "Diapositivas" : "Imprimir y PDF";
+      if (commandId === "export_describe") {
+        const keyPart = s.includeTeacherKey ? es ? " Clave de respuestas incluida." : " Answer key included." : es ? " Clave de respuestas oculta." : " Answer key hidden.";
+        const themePart = s.themeName ? es ? ` Tema: ${s.themeName}.` : ` Theme: ${s.themeName}.` : "";
+        return {
+          ok: true,
+          narration: es ? `Revisi\xF3n de impresi\xF3n y exportaci\xF3n abierta en modo ${esModeLabel(s.mode)} (${s.resourceCount || 0} recursos).${themePart}${keyPart} Di cambiar a imprimir, hoja de trabajo, HTML interactivo o diapositivas; di incluir respuestas, tema alto contraste, imprimir ahora o cerrar.` : `Print and Export review is open in ${modeLabel(s.mode)} mode (${s.resourceCount || 0} resources).${themePart}${keyPart} Say switch to print, worksheet, interactive HTML, or slides; say include answer key, high contrast theme, print now, or close export.`
+        };
+      }
+      if (commandId === "export_list_actions") {
+        return { ok: true, narration: es ? "Acciones de exportaci\xF3n: cambiar a imprimir, hoja de trabajo, HTML interactivo o diapositivas, incluir u ocultar respuestas, tema alto contraste, imprimir ahora o cerrar." : "Available export actions: switch to print, switch to worksheet, switch to interactive HTML, switch to slides, include or hide answer key, high contrast theme, print now, or close export." };
+      }
+      if (commandId === "export_set_mode") {
+        const nextMode = ["print", "worksheet", "html", "slides"].includes(params && params.mode) ? params.mode : "print";
+        invoke("setMode", { mode: nextMode });
+        return { ok: true, narration: es ? `Vista previa cambiada a modo ${esModeLabel(nextMode)}. Di imprimir ahora o exportar ahora cuando est\xE9s listo.` : `Switched export preview to ${modeLabel(nextMode)} mode. Say print now or export now when ready.` };
+      }
+      if (commandId === "export_toggle_answer_key") {
+        const include = !!(params && params.include);
+        invoke("setAnswerKey", { include });
+        return {
+          ok: true,
+          narration: es ? include ? "Clave de respuestas incluida en la exportaci\xF3n." : "Clave de respuestas oculta de la exportaci\xF3n." : include ? "Teacher answer key included in this export." : "Teacher answer key hidden from this export."
+        };
+      }
+      if (commandId === "export_set_theme") {
+        const q = String(params && params.theme || "").trim();
+        const res = await Promise.resolve(invoke("setTheme", { theme: q, es }));
+        if (res && typeof res === "object" && res.narration) return res;
+        return { ok: true, narration: es ? `Tema de exportaci\xF3n cambiado a ${q}.` : `Switched export theme to ${q}.` };
+      }
+      if (commandId === "export_confirm") {
+        if (s.mode === "slides" && s.pptxLoaded === false) {
+          return { ok: false, narration: es ? "La biblioteca de diapositivas a\xFAn se est\xE1 cargando. Intenta de nuevo en un momento o cambia a imprimir o HTML." : "The Slides export library is still loading. Try again in a moment, or switch to print or HTML." };
+        }
+        await Promise.resolve(invoke("exportNow", { mode: s.mode }));
+        return { ok: true, narration: es ? `Exportaci\xF3n en modo ${esModeLabel(s.mode)} iniciada.` : `Started ${modeLabel(s.mode)} export.` };
+      }
+      if (commandId === "export_cancel") {
+        invoke("cancel", {});
+        return { ok: true, narration: es ? "Revisi\xF3n de impresi\xF3n y exportaci\xF3n cerrada." : "Closed Print and Export review." };
+      }
+      return { ok: false, narration: "That export action is not available." };
+    }
+  });
+}
+function createTranslateDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const LANG_ALIASES = {
+    spanish: "Spanish",
+    espanol: "Spanish",
+    "espa\xF1ol": "Spanish",
+    french: "French",
+    frances: "French",
+    "franc\xE9s": "French",
+    arabic: "Arabic",
+    arabe: "Arabic",
+    "\xE1rabe": "Arabic",
+    vietnamese: "Vietnamese",
+    vietnamita: "Vietnamese",
+    chinese: "Chinese",
+    mandarin: "Chinese",
+    chino: "Chinese",
+    portuguese: "Portuguese",
+    portugues: "Portuguese",
+    "portugu\xE9s": "Portuguese",
+    russian: "Russian",
+    ruso: "Russian",
+    korean: "Korean",
+    coreano: "Korean",
+    japanese: "Japanese",
+    japones: "Japanese",
+    "japon\xE9s": "Japanese",
+    german: "German",
+    aleman: "German",
+    "alem\xE1n": "German",
+    italian: "Italian",
+    italiano: "Italian",
+    english: "English",
+    ingles: "English",
+    "ingl\xE9s": "English",
+    tagalog: "Tagalog",
+    tagalo: "Tagalog",
+    filipino: "Filipino",
+    "haitian creole": "Haitian Creole",
+    creole: "Haitian Creole",
+    hindi: "Hindi",
+    urdu: "Urdu",
+    somali: "Somali",
+    ukrainian: "Ukrainian",
+    polish: "Polish"
+  };
+  const normalizeLangName = (raw) => {
+    const cleaned = String(raw || "").replace(/[.!?,;]+$/g, "").trim();
+    if (!cleaned) return "";
+    const key = cleaned.toLowerCase();
+    if (LANG_ALIASES[key]) return LANG_ALIASES[key];
+    return cleaned.split(/\s+/).map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : "").join(" ");
+  };
+  const scopeDesc = (scope, es) => scope === "pack" ? es ? "todo el paquete de recursos" : "the whole resource pack" : es ? "solo este recurso" : "this resource only";
+  const commands = [
+    { id: "translate_describe", label: "Describe translation dialog", risk: "read", confirmation: "never", params: [] },
+    { id: "translate_list_actions", label: "List translation actions", risk: "read", confirmation: "never", params: [] },
+    { id: "translate_set_language", label: "Choose target language", risk: "state-change", confirmation: "never", params: ["language"] },
+    { id: "translate_set_scope", label: "Choose translation scope", risk: "state-change", confirmation: "never", params: ["scope"] },
+    {
+      id: "translate_confirm",
+      label: "Start translation",
+      risk: "destructive",
+      confirmation: "always",
+      params: [],
+      confirmMessage: (ctx) => {
+        const s = getState(ctx) || {};
+        const es = _isSpanishUi(ctx);
+        const lang = String(s.targetLang || "").trim() || (es ? "el idioma seleccionado" : "the selected language");
+        const sc = scopeDesc(s.scope, es);
+        return es ? `\xBFTraducir ${sc} a ${lang}? Di s\xED para traducir o no para cancelar.` : `Translate ${sc} to ${lang}? Say yes to start translation, or no to cancel.`;
+      }
+    },
+    { id: "translate_cancel", label: "Close translation dialog", risk: "navigate", confirmation: "never", params: [] }
+  ];
+  return createLearnerCommandAdapter({
+    id: spec.id || "translate-modal-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 136,
+    isActive: (ctx) => !!(getState(ctx) || {}).isOpen,
+    getCommands: () => commands,
+    getSnapshot: (ctx) => {
+      const s = getState(ctx) || {};
+      return { isOpen: !!s.isOpen, targetLang: s.targetLang || "", scope: s.scope || "single", busy: !!s.busy };
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["Traducir al espa\xF1ol / franc\xE9s / \xE1rabe", "Solo este recurso", "Todo el paquete", "Traducir ahora", "Cancelar"] : ["Translate to Spanish / French / Arabic", "Current resource only", "Whole workspace", "Translate now", "Close translation"],
+    parse: (utterance) => {
+      const raw = String(utterance || "").trim();
+      const text = raw.toLowerCase().replace(/[.!?,;]+$/g, "").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?:\s+(?:this|translation|dialog|screen))?|what is selected|read translation|donde estoy|que idioma esta seleccionado)$/.test(text)) {
+        return { commandId: "translate_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i say|list(?: current| available)? actions|available actions|voice help|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "translate_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:translate now|start translation|run translation|confirm translation|do translation|traducir ahora|iniciar traduccion|comenzar traduccion)$/.test(text)) {
+        return { commandId: "translate_confirm", params: {}, confidence: 1 };
+      }
+      if (/^(?:current resource(?:\s+only)?|this (?:item|resource)(?:\s+only)?|single(?:\s+(?:item|resource))?|just this(?: one)?|solo este (?:recurso|elemento))$/.test(text)) {
+        return { commandId: "translate_set_scope", params: { scope: "single" }, confidence: 1 };
+      }
+      if (/^(?:whole (?:workspace|pack|lesson)|entire (?:workspace|pack|lesson)|all resources|translate (?:all|pack|workspace)|todo el (?:espacio|paquete)|todos los recursos)$/.test(text)) {
+        return { commandId: "translate_set_scope", params: { scope: "pack" }, confidence: 1 };
+      }
+      const langMatch = raw.match(/^(?:translate\s+(?:it\s+|this\s+)?to|set\s+(?:target\s+)?language\s+to|change\s+language\s+to|select(?:\s+language)?|choose(?:\s+language)?|traducir\s+(?:al|a)|seleccionar(?:\s+idioma)?|elegir(?:\s+idioma)?)\s+(.+)$/i);
+      if (langMatch && langMatch[1]) {
+        const candidate = langMatch[1].replace(/[.!?,;]+$/g, "").trim();
+        if (candidate && !/^(?:now|ahora)$/i.test(candidate)) {
+          return { commandId: "translate_set_language", params: { language: normalizeLangName(candidate) }, confidence: 1 };
+        }
+      }
+      if (/^(?:cancel|close(?:\s+(?:translation|this|the)(?:\s+(?:dialog|screen))?)?|go back|back|cancelar|cerrar)$/.test(text)) {
+        return { commandId: "translate_cancel", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "El di\xE1logo de traducci\xF3n ya no est\xE1 abierto." : "The Translation dialog is no longer open." };
+      if (commandId === "translate_describe") {
+        const lang = String(s.targetLang || "").trim();
+        const langText = lang ? es ? `Idioma destino: ${lang}.` : `Target language: ${lang}.` : es ? "A\xFAn no hay idioma seleccionado." : "No target language selected yet.";
+        const itemPart = s.itemTitle ? es ? ` Recurso actual: ${s.itemTitle}.` : ` Current resource: ${s.itemTitle}.` : "";
+        return {
+          ok: true,
+          narration: es ? `Di\xE1logo de traducci\xF3n abierto. ${langText} Alcance: ${scopeDesc(s.scope, true)}.${itemPart} Di traducir al espa\xF1ol, solo este recurso, todo el paquete, traducir ahora o cancelar.` : `Translation dialog is open. ${langText} Scope: ${scopeDesc(s.scope, false)}.${itemPart} Say translate to Spanish, current resource only, whole workspace, translate now, or cancel.`
+        };
+      }
+      if (commandId === "translate_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Acciones de traducci\xF3n: traducir al espa\xF1ol o cualquier idioma, solo este recurso, todo el paquete, traducir ahora o cancelar." : "Translation actions: translate to Spanish or another language, current resource only, whole workspace, translate now, or close translation."
+        };
+      }
+      if (commandId === "translate_set_language") {
+        const nextLang = normalizeLangName(params && params.language);
+        if (!nextLang) return { ok: false, narration: es ? "Indica un idioma destino." : "Tell me which language to translate to." };
+        invoke("setLanguage", { language: nextLang });
+        return {
+          ok: true,
+          narration: es ? `Idioma destino cambiado a ${nextLang}. Di traducir ahora cuando est\xE9s listo.` : `Target language set to ${nextLang}. Say translate now when ready.`
+        };
+      }
+      if (commandId === "translate_set_scope") {
+        const nextScope = params && params.scope === "pack" ? "pack" : "single";
+        invoke("setScope", { scope: nextScope });
+        return {
+          ok: true,
+          narration: es ? `Alcance cambiado a ${scopeDesc(nextScope, true)}.` : `Translation scope set to ${scopeDesc(nextScope, false)}.`
+        };
+      }
+      if (commandId === "translate_confirm") {
+        if (s.busy) return { ok: false, narration: es ? "Ya hay una traducci\xF3n en curso." : "A translation is already running." };
+        if (s.aiAvailable === false) return { ok: false, narration: es ? "La traducci\xF3n con IA no est\xE1 disponible en este momento." : "AI translation is currently unavailable." };
+        const lang = String(s.targetLang || "").trim();
+        if (!lang) return { ok: false, narration: es ? "Elige un idioma destino primero, por ejemplo: traducir al espa\xF1ol." : "Choose a target language first, such as translate to Spanish." };
+        const nextScope = s.scope === "pack" ? "pack" : "single";
+        await Promise.resolve(invoke("translateNow", { scope: nextScope, language: lang }));
+        return {
+          ok: true,
+          narration: es ? `Iniciando traducci\xF3n de ${scopeDesc(nextScope, true)} a ${lang}.` : `Started translating ${scopeDesc(nextScope, false)} to ${lang}.`
+        };
+      }
+      if (commandId === "translate_cancel") {
+        invoke("cancel", {});
+        return { ok: true, narration: es ? "Di\xE1logo de traducci\xF3n cerrado." : "Closed the Translation dialog." };
+      }
+      return { ok: false, narration: "That translation action is not available." };
+    }
+  });
+}
+function createDirectionsComposerAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const commands = [
+    { id: "directions_describe", label: "Read assignment directions draft", risk: "read", confirmation: "never", params: [] },
+    { id: "directions_list_actions", label: "List assignment directions actions", risk: "read", confirmation: "never", params: [] },
+    { id: "directions_set_title", label: "Set directions title", risk: "state-change", confirmation: "never", params: ["title"] },
+    { id: "directions_set_body", label: "Dictate directions text", risk: "state-change", confirmation: "never", params: ["text", "append"] },
+    { id: "directions_set_due", label: "Set directions due date", risk: "state-change", confirmation: "never", params: ["due"] },
+    { id: "directions_add_goal", label: "Add a student goal", risk: "state-change", confirmation: "never", params: ["goal"] },
+    { id: "directions_auto_draft", label: "Auto-draft directions and goals", risk: "state-change", confirmation: "never", params: [] },
+    {
+      id: "directions_save",
+      label: "Save directions to lesson",
+      risk: "destructive",
+      confirmation: "always",
+      params: [],
+      confirmMessage: (ctx) => {
+        const s = getState(ctx) || {};
+        const es = _isSpanishUi(ctx);
+        const title = String(s.title || "").trim() || (es ? "Instrucciones de la lecci\xF3n" : "Lesson Directions");
+        const goals = Array.isArray(s.objectives) ? s.objectives.length : 0;
+        return es ? `\xBFGuardar "${title}" (${goals} metas) en tu lecci\xF3n? Di s\xED para guardar o no para cancelar.` : `Save "${title}" (${goals} student goal${goals === 1 ? "" : "s"}) to your lesson? Say yes to save, or no to cancel.`;
+      }
+    },
+    { id: "directions_cancel", label: "Close assignment directions", risk: "navigate", confirmation: "never", params: [] }
+  ];
+  return createLearnerCommandAdapter({
+    id: spec.id || "directions-composer-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 132,
+    isActive: (ctx) => !!(getState(ctx) || {}).isOpen,
+    getCommands: () => commands,
+    getSnapshot: (ctx) => {
+      const s = getState(ctx) || {};
+      return {
+        isOpen: !!s.isOpen,
+        title: s.title || "",
+        bodyLength: String(s.body || "").trim().length,
+        goalCount: Array.isArray(s.objectives) ? s.objectives.length : 0,
+        deriving: !!s.deriving
+      };
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["Cambiar t\xEDtulo a ...", "Dictar instrucciones ...", "Agregar meta ...", "Leer instrucciones", "Guardar instrucciones", "Cancelar"] : ["Set title to ...", "Dictate directions ...", "Add goal ...", "Auto draft goals", "Save directions", "Cancel"],
+    parse: (utterance) => {
+      const raw = String(utterance || "").trim();
+      const text = raw.toLowerCase().replace(/[.!?,;]+$/g, "").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|read(?:\s+(?:the\s+|my\s+)?)?(?:directions|instructions|goals|draft)|describe(?:\s+(?:this|directions|draft))?|donde estoy|leer instrucciones)$/.test(text)) {
+        return { commandId: "directions_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i say|list(?: current| available)? actions|available actions|voice help|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "directions_list_actions", params: {}, confidence: 1 };
+      }
+      const titleMatch = raw.match(/^(?:set|change|rename|cambiar)\s+(?:the\s+)?(?:directions\s+|assignment\s+)?(?:title|t[ií]tulo)\s+(?:to|a)\s+(.+)$/i);
+      if (titleMatch && titleMatch[1]) {
+        return { commandId: "directions_set_title", params: { title: titleMatch[1].replace(/[.!?]+$/g, "").trim() }, confidence: 1 };
+      }
+      const appendMatch = raw.match(/^(?:append|add)\s+(?:to\s+)?(?:directions|instructions|summary)\s*[:,-]?\s+(.+)$/i);
+      if (appendMatch && appendMatch[1]) {
+        return { commandId: "directions_set_body", params: { text: appendMatch[1].trim(), append: true }, confidence: 1 };
+      }
+      const bodyMatch = raw.match(/^(?:dictate\s+(?:directions|instructions)|set\s+(?:the\s+)?(?:directions|instructions|summary)\s+to|dictar\s+instrucciones|escribir\s+instrucciones)\s*[:,-]?\s+(.+)$/i);
+      if (bodyMatch && bodyMatch[1]) {
+        return { commandId: "directions_set_body", params: { text: bodyMatch[1].trim(), append: false }, confidence: 1 };
+      }
+      const dueMatch = raw.match(/^(?:set|change|cambiar)\s+(?:the\s+)?(?:due\s+date|due|fecha\s+l[ií]mite|fecha\s+de\s+entrega)\s+(?:to|a)\s+(.+)$/i);
+      if (dueMatch && dueMatch[1]) {
+        return { commandId: "directions_set_due", params: { due: dueMatch[1].replace(/[.!?]+$/g, "").trim() }, confidence: 1 };
+      }
+      const goalMatch = raw.match(/^(?:add|new|agregar|a[nñ]adir)\s+(?:a\s+)?(?:student\s+)?(?:goal|objective|meta|objetivo)\s*[:,-]?\s+(.+)$/i);
+      if (goalMatch && goalMatch[1]) {
+        return { commandId: "directions_add_goal", params: { goal: goalMatch[1].replace(/[.!?]+$/g, "").trim() }, confidence: 1 };
+      }
+      if (/^(?:auto\s*draft(?:\s+(?:directions|goals))?|draft\s+(?:directions|goals)(?:\s+(?:automatically|for\s+me))?|generar\s+(?:instrucciones|metas))$/.test(text)) {
+        return { commandId: "directions_auto_draft", params: {}, confidence: 1 };
+      }
+      if (/^(?:save\s+directions|add\s+directions\s+to\s+(?:lesson|pack)|add\s+to\s+pack|guardar\s+instrucciones|agregar\s+al\s+paquete)$/.test(text)) {
+        return { commandId: "directions_save", params: {}, confidence: 1 };
+      }
+      if (/^(?:cancel|close(?:\s+(?:directions|composer|this|the)(?:\s+(?:dialog|screen))?)?|go back|back|cancelar|cerrar)$/.test(text)) {
+        return { commandId: "directions_cancel", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "El editor de instrucciones ya no est\xE1 abierto." : "Assignment Directions is no longer open." };
+      if (commandId === "directions_describe") {
+        const title = String(s.title || "").trim() || (es ? "Sin t\xEDtulo todav\xEDa" : "Untitled directions");
+        const body = String(s.body || "").replace(/\s+/g, " ").trim();
+        const bodyPart = body ? es ? ` Instrucciones: ${body.slice(0, 120)}${body.length > 120 ? "\u2026" : ""}.` : ` Directions: ${body.slice(0, 120)}${body.length > 120 ? "\u2026" : ""}.` : es ? " Sin texto de instrucciones a\xFAn." : " No directions text yet.";
+        const duePart = String(s.due || "").trim() ? es ? ` Entrega: ${String(s.due).trim()}.` : ` Due: ${String(s.due).trim()}.` : "";
+        const goals = Array.isArray(s.objectives) ? s.objectives : [];
+        const goalPart = es ? ` ${goals.length} meta${goals.length === 1 ? "" : "s"} de estudiante.` : ` ${goals.length} student goal${goals.length === 1 ? "" : "s"}.`;
+        return {
+          ok: true,
+          narration: es ? `Editor de instrucciones abierto. T\xEDtulo: ${title}.${bodyPart}${duePart}${goalPart} Di cambiar t\xEDtulo, dictar instrucciones, agregar meta, guardar instrucciones o cancelar.` : `Assignment Directions is open. Title: ${title}.${bodyPart}${duePart}${goalPart} Say set title, dictate directions, add goal, auto draft goals, save directions, or cancel.`
+        };
+      }
+      if (commandId === "directions_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Acciones de instrucciones: cambiar t\xEDtulo a, dictar instrucciones, agregar meta, generar metas, leer instrucciones, guardar instrucciones o cancelar." : "Assignment Directions actions: set title to, dictate directions, set due date to, add goal, auto draft goals, read directions, save directions, or cancel."
+        };
+      }
+      if (commandId === "directions_set_title") {
+        const nextTitle = String(params && params.title || "").trim();
+        if (!nextTitle) return { ok: false, narration: es ? "Indica el nuevo t\xEDtulo." : "Tell me the title to set." };
+        invoke("setTitle", { title: nextTitle });
+        return { ok: true, narration: es ? `T\xEDtulo de instrucciones cambiado a "${nextTitle}".` : `Directions title set to "${nextTitle}".` };
+      }
+      if (commandId === "directions_set_body") {
+        const text = String(params && params.text || "").trim();
+        if (!text) return { ok: false, narration: es ? "Dicta las instrucciones que deseas escribir." : "Say the directions text you want to write." };
+        const append = !!(params && params.append);
+        invoke("setBody", { text, append });
+        return { ok: true, narration: es ? append ? "Texto agregado a las instrucciones." : "Instrucciones actualizadas." : append ? "Appended to your assignment directions." : "Updated your assignment directions." };
+      }
+      if (commandId === "directions_set_due") {
+        const due = String(params && params.due || "").trim();
+        if (!due) return { ok: false, narration: es ? "Indica la fecha de entrega." : "Tell me the due date to set." };
+        invoke("setDue", { due });
+        return { ok: true, narration: es ? `Fecha de entrega cambiada a ${due}.` : `Due date set to ${due}.` };
+      }
+      if (commandId === "directions_add_goal") {
+        const goal = String(params && params.goal || "").trim();
+        if (!goal) return { ok: false, narration: es ? "Indica la meta de estudiante a agregar." : "Say the student goal you want to add." };
+        invoke("addGoal", { goal });
+        const nextCount = (Array.isArray(s.objectives) ? s.objectives.length : 0) + 1;
+        return {
+          ok: true,
+          narration: es ? `Meta agregada: "${goal}" (${nextCount} en total).` : `Added student goal: "${goal}" (${nextCount} total).`
+        };
+      }
+      if (commandId === "directions_auto_draft") {
+        if (s.deriving) return { ok: false, narration: es ? "Ya se est\xE1 generando un borrador." : "Directions are already being drafted." };
+        if (s.aiAvailable === false) return { ok: false, narration: es ? "El borrador con IA no est\xE1 disponible en este momento." : "AI drafting is currently unavailable." };
+        await Promise.resolve(invoke("autoDraft", {}));
+        return { ok: true, narration: es ? "Borrador de instrucciones generado. Di leer instrucciones para revisarlo o guardar instrucciones." : "Drafted directions from your lesson. Say read directions to review, or save directions." };
+      }
+      if (commandId === "directions_save") {
+        await Promise.resolve(invoke("save", {}));
+        return { ok: true, narration: es ? "Instrucciones agregadas a tu lecci\xF3n." : "Added assignment directions to your lesson." };
+      }
+      if (commandId === "directions_cancel") {
+        invoke("cancel", {});
+        return { ok: true, narration: es ? "Editor de instrucciones cerrado." : "Closed Assignment Directions." };
+      }
+      return { ok: false, narration: "That assignment directions action is not available." };
+    }
+  });
+}
+function createConfirmDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const commands = [
+    { id: "confirm_dialog_describe", label: "Read confirmation dialog", risk: "read", confirmation: "never", params: [] },
+    { id: "confirm_dialog_list_actions", label: "List confirmation dialog actions", risk: "read", confirmation: "never", params: [] },
+    { id: "confirm_dialog_accept", label: "Confirm dialog action", risk: "state-change", confirmation: "low-confidence", params: [] },
+    { id: "confirm_dialog_cancel", label: "Cancel confirmation dialog", risk: "navigate", confirmation: "never", params: [] }
+  ];
+  return createLearnerCommandAdapter({
+    id: spec.id || "confirm-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 150,
+    isActive: (ctx) => !!(getState(ctx) || {}).isOpen,
+    getCommands: () => commands,
+    getSnapshot: (ctx) => {
+      const s = getState(ctx) || {};
+      return { isOpen: !!s.isOpen, tone: s.tone || "warning", hasDetail: !!s.detail };
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["Leer di\xE1logo", "Confirmar / S\xED", "Cancelar / No"] : ["Read dialog", "Confirm / Yes", "Cancel / No"],
+    parse: (utterance) => {
+      const text = String(utterance || "").toLowerCase().replace(/[.!?,;]+$/g, "").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|read(?:\s+(?:the\s+)?(?:dialog|prompt|question|message))?|what is this asking|describe(?:\s+this)?|donde estoy|leer dialogo|que pregunta)$/.test(text)) {
+        return { commandId: "confirm_dialog_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i say|list(?: current| available)? actions|available actions|voice help|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "confirm_dialog_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:confirm|yes|yes confirm|do it|proceed|go ahead|ok|okay|accept|s[ií]|confirmar|adelante)$/.test(text)) {
+        return { commandId: "confirm_dialog_accept", params: {}, confidence: 1 };
+      }
+      if (/^(?:cancel|no|close|go back|back|never mind|nevermind|dismiss|cancelar|cerrar)$/.test(text)) {
+        return { commandId: "confirm_dialog_cancel", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, _params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "El di\xE1logo de confirmaci\xF3n ya no est\xE1 abierto." : "The confirmation dialog is no longer open." };
+      if (commandId === "confirm_dialog_describe") {
+        const title = String(s.title || "").trim();
+        const msg = String(s.message || "").trim() || (es ? "Confirmaci\xF3n pendiente." : "Confirmation requested.");
+        const detail = String(s.detail || "").trim();
+        const promptBody = [title && title !== msg ? title + "." : "", msg, detail].filter(Boolean).join(" ");
+        return {
+          ok: true,
+          narration: es ? `Di\xE1logo de confirmaci\xF3n: ${promptBody} Di confirmar o cancelar.` : `Confirmation dialog: ${promptBody} Say confirm or cancel.`
+        };
+      }
+      if (commandId === "confirm_dialog_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Acciones disponibles: leer di\xE1logo, confirmar o cancelar." : "Available actions: read dialog, confirm, or cancel."
+        };
+      }
+      if (commandId === "confirm_dialog_accept") {
+        await Promise.resolve(invoke("confirm", {}));
+        return { ok: true, narration: es ? "Acci\xF3n confirmada." : "Confirmed." };
+      }
+      if (commandId === "confirm_dialog_cancel") {
+        invoke("cancel", {});
+        return { ok: true, narration: es ? "Cancelado. No se realizaron cambios." : "Cancelled. Nothing was changed." };
+      }
+      return { ok: false, narration: "That confirmation action is not available." };
+    }
+  });
+}
+function createVoiceSettingsDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const commands = [
+    { id: "voice_settings_describe", label: "Read voice settings", risk: "read", confirmation: "never", params: [] },
+    { id: "voice_settings_list_actions", label: "List voice settings actions", risk: "read", confirmation: "never", params: [] },
+    { id: "voice_settings_set_engine", label: "Switch voice input engine", risk: "state-change", confirmation: "never", params: ["engine"] },
+    { id: "voice_settings_speed", label: "Adjust read-aloud speed", risk: "state-change", confirmation: "never", params: ["delta", "reset"] },
+    { id: "voice_settings_volume", label: "Adjust voice volume", risk: "state-change", confirmation: "never", params: ["delta", "value"] },
+    { id: "voice_settings_toggle_patient", label: "Toggle patient listening mode", risk: "state-change", confirmation: "never", params: [] },
+    { id: "voice_settings_toggle_replies", label: "Toggle spoken replies", risk: "state-change", confirmation: "never", params: ["enabled"] },
+    { id: "voice_settings_close", label: "Close voice settings", risk: "navigate", confirmation: "never", params: [] }
+  ];
+  return createLearnerCommandAdapter({
+    id: spec.id || "voice-settings-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 138,
+    isActive: (ctx) => !!(getState(ctx) || {}).isOpen,
+    getCommands: () => commands,
+    getSnapshot: (ctx) => {
+      const s = getState(ctx) || {};
+      return { isOpen: !!s.isOpen, engine: s.engine || "auto", speed: Number(s.speed) || 1, volume: Number(s.volume) };
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["Leer ajustes de voz", "Usar Whisper / navegador / autom\xE1tico", "M\xE1s r\xE1pido / m\xE1s lento", "Subir / bajar volumen", "Modo escucha paciente", "Cerrar"] : ["Read voice settings", "Use Whisper / browser speech / auto", "Faster / slower", "Louder / quieter", "Patient listening mode", "Close"],
+    parse: (utterance) => {
+      const text = String(utterance || "").toLowerCase().replace(/[.!?,;]+$/g, "").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|read(?:\s+my)?\s+voice settings|describe(?:\s+(?:this|voice settings))?|what are my voice settings|donde estoy|leer ajustes de voz)$/.test(text)) {
+        return { commandId: "voice_settings_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i say|list(?: current| available)? actions|available actions|voice help|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "voice_settings_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:use|switch to|select|choose|usar|cambiar a)\s+(?:on[- ]device\s+)?whisper(?:\s+voice)?$/.test(text)) {
+        return { commandId: "voice_settings_set_engine", params: { engine: "whisper" }, confidence: 1 };
+      }
+      if (/^(?:use|switch to|select|choose|usar|cambiar a)\s+(?:browser\s+speech|web\s+speech|voz\s+del\s+navegador)$/.test(text)) {
+        return { commandId: "voice_settings_set_engine", params: { engine: "webspeech" }, confidence: 1 };
+      }
+      if (/^(?:use|switch to|select|choose|usar|cambiar a)\s+gemini(?:\s+(?:voice|audio|cloud))?$/.test(text)) {
+        return { commandId: "voice_settings_set_engine", params: { engine: "gemini" }, confidence: 1 };
+      }
+      if (/^(?:use|switch to|select|choose|usar|cambiar a)\s+(?:auto(?:\s+voice)?|automatic|autom[aá]tico)$/.test(text)) {
+        return { commandId: "voice_settings_set_engine", params: { engine: "auto" }, confidence: 1 };
+      }
+      if (/^(?:faster|speak faster|faster voice|speed up|m[aá]s r[aá]pido)$/.test(text)) {
+        return { commandId: "voice_settings_speed", params: { delta: 0.25, reset: false }, confidence: 1 };
+      }
+      if (/^(?:slower|speak slower|slower voice|slow down|m[aá]s lento)$/.test(text)) {
+        return { commandId: "voice_settings_speed", params: { delta: -0.25, reset: false }, confidence: 1 };
+      }
+      if (/^(?:normal speed|reset speed|default speed|velocidad normal)$/.test(text)) {
+        return { commandId: "voice_settings_speed", params: { delta: 0, reset: true }, confidence: 1 };
+      }
+      if (/^(?:louder|speak louder|volume up|raise volume|subir volumen)$/.test(text)) {
+        return { commandId: "voice_settings_volume", params: { delta: 0.2, value: null }, confidence: 1 };
+      }
+      if (/^(?:quieter|softer|speak quieter|volume down|lower volume|bajar volumen)$/.test(text)) {
+        return { commandId: "voice_settings_volume", params: { delta: -0.2, value: null }, confidence: 1 };
+      }
+      if (/^(?:max volume|full volume|volumen m[aá]ximo)$/.test(text)) {
+        return { commandId: "voice_settings_volume", params: { delta: 0, value: 1 }, confidence: 1 };
+      }
+      if (/^(?:half volume|50 percent volume|medio volumen)$/.test(text)) {
+        return { commandId: "voice_settings_volume", params: { delta: 0, value: 0.5 }, confidence: 1 };
+      }
+      if (/^(?:patient listening mode|patient mode|longer pauses|give me more time|modo escucha paciente)$/.test(text)) {
+        return { commandId: "voice_settings_toggle_patient", params: {}, confidence: 1 };
+      }
+      if (/^(?:turn on spoken replies|enable spoken replies|speak replies on|activar respuestas habladas)$/.test(text)) {
+        return { commandId: "voice_settings_toggle_replies", params: { enabled: true }, confidence: 1 };
+      }
+      if (/^(?:turn off spoken replies|disable spoken replies|mute replies|desactivar respuestas habladas)$/.test(text)) {
+        return { commandId: "voice_settings_toggle_replies", params: { enabled: false }, confidence: 1 };
+      }
+      if (/^(?:toggle spoken replies|spoken replies|respuestas habladas)$/.test(text)) {
+        return { commandId: "voice_settings_toggle_replies", params: { enabled: null }, confidence: 1 };
+      }
+      if (/^(?:close(?:\s+(?:voice settings|settings|this|dialog))?|done|cancel|go back|back|cerrar|listo|cancelar)$/.test(text)) {
+        return { commandId: "voice_settings_close", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "Los ajustes de voz ya no est\xE1n abiertos." : "Voice Settings is no longer open." };
+      if (commandId === "voice_settings_describe") {
+        const volPct = Math.round((Number.isFinite(Number(s.volume)) ? Number(s.volume) : 1) * 100);
+        const spd = Number.isFinite(Number(s.speed)) ? Number(s.speed) : 1;
+        return {
+          ok: true,
+          narration: es ? `Ajustes de voz abiertos. Motor: ${s.engine || "auto"}, velocidad ${spd}x, volumen ${volPct}%, escucha paciente ${s.patientMode ? "activada" : "desactivada"}, respuestas habladas ${s.speakReplies !== false ? "activadas" : "desactivadas"}. Di usar Whisper, m\xE1s r\xE1pido, subir volumen, modo escucha paciente o cerrar.` : `Voice Settings is open. Engine: ${s.engine || "auto"}, speed ${spd}x, volume ${volPct}%, patient listening ${s.patientMode ? "on" : "off"}, spoken replies ${s.speakReplies !== false ? "on" : "off"}. Say use Whisper, faster, louder, patient listening mode, or close.`
+        };
+      }
+      if (commandId === "voice_settings_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Acciones de ajustes de voz: usar Whisper, navegador o autom\xE1tico, m\xE1s r\xE1pido o lento, subir o bajar volumen, modo escucha paciente, activar o desactivar respuestas habladas, o cerrar." : "Voice Settings actions: use Whisper, browser speech, Gemini, or auto; faster or slower; louder or quieter; patient listening mode; toggle spoken replies; or close."
+        };
+      }
+      if (commandId === "voice_settings_set_engine") {
+        const res = invoke("setEngine", { engine: params && params.engine, es });
+        if (res && typeof res === "object" && res.narration) return res;
+        return { ok: true, narration: es ? `Motor de voz cambiado a ${params && params.engine}.` : `Voice input engine set to ${params && params.engine}.` };
+      }
+      if (commandId === "voice_settings_speed") {
+        const next = invoke("setSpeed", { delta: params && params.delta, reset: !!(params && params.reset) });
+        return { ok: true, narration: es ? `Velocidad de lectura ajustada a ${next}x.` : `Read-aloud speed is now ${next}x.` };
+      }
+      if (commandId === "voice_settings_volume") {
+        const next = invoke("setVolume", { delta: params && params.delta, value: params ? params.value : null });
+        const pct = Math.round(Math.max(0, Math.min(1, Number(next))) * 100);
+        return { ok: true, narration: es ? `Volumen de voz ajustado al ${pct}%.` : `Voice volume is now ${pct}%.` };
+      }
+      if (commandId === "voice_settings_toggle_patient") {
+        const res = invoke("togglePatient", { es });
+        if (res && typeof res === "object" && res.narration) return res;
+        return { ok: true, narration: es ? "Modo de escucha paciente actualizado." : "Updated patient listening mode." };
+      }
+      if (commandId === "voice_settings_toggle_replies") {
+        const nextOn = invoke("setSpeakReplies", { enabled: params ? params.enabled : null });
+        return {
+          ok: true,
+          narration: es ? nextOn ? "Respuestas habladas activadas." : "Respuestas habladas desactivadas." : nextOn ? "Spoken replies turned on." : "Spoken replies turned off."
+        };
+      }
+      if (commandId === "voice_settings_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Ajustes de voz cerrados." : "Closed Voice Settings." };
+      }
+      return { ok: false, narration: "That voice setting action is not available." };
+    }
+  });
+}
+function createTextSettingsDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const THEME_MAP = {
+    default: "default",
+    normal: "default",
+    standard: "default",
+    predeterminado: "default",
+    warm: "warm",
+    calido: "warm",
+    "c\xE1lido": "warm",
+    sepia: "sepia",
+    dark: "dark",
+    oscuro: "dark",
+    "high contrast": "highContrast",
+    highcontrast: "highContrast",
+    contrast: "highContrast",
+    "alto contraste": "highContrast",
+    blue: "blue",
+    azul: "blue",
+    green: "green",
+    verde: "green",
+    rose: "rose",
+    rosa: "rose",
+    dyslexia: "dyslexia",
+    dislexia: "dyslexia",
+    dim: "dim",
+    tenue: "dim"
+  };
+  const commands = [
+    { id: "text_settings_describe", label: "Read text settings", risk: "read", confirmation: "never", params: [] },
+    { id: "text_settings_list_actions", label: "List text settings actions", risk: "read", confirmation: "never", params: [] },
+    { id: "text_settings_size", label: "Adjust text size", risk: "state-change", confirmation: "never", params: ["delta", "reset"] },
+    { id: "text_settings_spacing", label: "Adjust line spacing", risk: "state-change", confirmation: "never", params: ["delta"] },
+    { id: "text_settings_theme", label: "Change reading theme", risk: "state-change", confirmation: "never", params: ["theme", "cycle"] },
+    { id: "text_settings_font", label: "Change reading font", risk: "state-change", confirmation: "never", params: ["font"] },
+    { id: "text_settings_toggle", label: "Toggle reading support", risk: "state-change", confirmation: "never", params: ["feature"] },
+    { id: "text_settings_close", label: "Close text settings", risk: "navigate", confirmation: "never", params: [] }
+  ];
+  return createLearnerCommandAdapter({
+    id: spec.id || "text-settings-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 137,
+    isActive: (ctx) => !!(getState(ctx) || {}).isOpen,
+    getCommands: () => commands,
+    getSnapshot: (ctx) => {
+      const s = getState(ctx) || {};
+      return { isOpen: !!s.isOpen, fontSize: s.fontSize, lineHeight: s.lineHeight, readingTheme: s.readingTheme || "default", fontId: s.fontId || "" };
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["Leer ajustes de texto", "Texto m\xE1s grande / peque\xF1o", "Tema c\xE1lido / sepia / oscuro / alto contraste", "Fuente dislexia", "Regla de lectura", "Cerrar"] : ["Read text settings", "Bigger / smaller text", "Warm / sepia / dark / high contrast theme", "Dyslexia font", "Reading ruler", "Close"],
+    parse: (utterance) => {
+      const text = String(utterance || "").toLowerCase().replace(/[.!?,;]+$/g, "").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|read(?:\s+my)?\s+text settings|describe(?:\s+(?:this|text settings))?|what are my text settings|donde estoy|leer ajustes de texto)$/.test(text)) {
+        return { commandId: "text_settings_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i say|list(?: current| available)? actions|available actions|voice help|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "text_settings_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:bigger text|larger text|increase (?:font|text)(?: size)?|make text bigger|texto m[aá]s grande)$/.test(text)) {
+        return { commandId: "text_settings_size", params: { delta: 2, reset: false }, confidence: 1 };
+      }
+      if (/^(?:smaller text|decrease (?:font|text)(?: size)?|make text smaller|texto m[aá]s peque[nñ]o)$/.test(text)) {
+        return { commandId: "text_settings_size", params: { delta: -2, reset: false }, confidence: 1 };
+      }
+      if (/^(?:reset text size|reset font size|normal text size|default text size|restablecer tama[nñ]o)$/.test(text)) {
+        return { commandId: "text_settings_size", params: { delta: 0, reset: true }, confidence: 1 };
+      }
+      if (/^(?:more line spacing|increase line spacing|wider spacing|m[aá]s espacio entre l[ií]neas)$/.test(text)) {
+        return { commandId: "text_settings_spacing", params: { delta: 0.1 }, confidence: 1 };
+      }
+      if (/^(?:less line spacing|decrease line spacing|tighter spacing|menos espacio entre l[ií]neas)$/.test(text)) {
+        return { commandId: "text_settings_spacing", params: { delta: -0.1 }, confidence: 1 };
+      }
+      if (/^(?:cycle (?:reading )?theme|next theme|cambiar tema)$/.test(text)) {
+        return { commandId: "text_settings_theme", params: { theme: "", cycle: true }, confidence: 1 };
+      }
+      const themeMatch = text.match(/^(?:(?:use|set|switch to|change to|usar|tema)\s+)?(default|normal|standard|predeterminado|warm|calido|c[aá]lido|sepia|dark|oscuro|high contrast|highcontrast|alto contraste|blue|azul|green|verde|rose|rosa|dyslexia|dislexia|dim|tenue)(?:\s+(?:reading\s+)?theme)?$/);
+      if (themeMatch && themeMatch[1] && THEME_MAP[themeMatch[1]]) {
+        return { commandId: "text_settings_theme", params: { theme: THEME_MAP[themeMatch[1]], cycle: false }, confidence: 1 };
+      }
+      const fontMatch = text.match(/^(?:(?:use|set|switch to|usar|fuente)\s+)?(dyslexia|open\s*dyslexic|opendyslexic|atkinson|lexend|sans|serif|default|dislexia)(?:\s+font)?$/);
+      if (fontMatch && fontMatch[1]) {
+        return { commandId: "text_settings_font", params: { font: fontMatch[1].replace(/\s+/g, "") }, confidence: 1 };
+      }
+      if (/^(?:(?:toggle\s+)?reading ruler|regla de lectura)$/.test(text)) {
+        return { commandId: "text_settings_toggle", params: { feature: "ruler" }, confidence: 1 };
+      }
+      if (/^(?:(?:toggle\s+)?(?:bionic(?:\s+(?:reading|focus))?|focus mode)|modo enfoque)$/.test(text)) {
+        return { commandId: "text_settings_toggle", params: { feature: "bionic" }, confidence: 1 };
+      }
+      if (/^(?:(?:toggle\s+)?line focus|enfoque de l[ií]nea)$/.test(text)) {
+        return { commandId: "text_settings_toggle", params: { feature: "lineFocus" }, confidence: 1 };
+      }
+      if (/^(?:(?:toggle|cycle)\s+color overlay|color overlay|filtro de color)$/.test(text)) {
+        return { commandId: "text_settings_toggle", params: { feature: "overlay" }, confidence: 1 };
+      }
+      if (/^(?:close(?:\s+(?:text settings|settings|this|dialog))?|done|cancel|go back|back|cerrar|listo|cancelar)$/.test(text)) {
+        return { commandId: "text_settings_close", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "Los ajustes de texto ya no est\xE1n abiertos." : "Text Settings is no longer open." };
+      if (commandId === "text_settings_describe") {
+        return {
+          ok: true,
+          narration: es ? `Ajustes de texto abiertos. Tama\xF1o ${s.fontSize || 16}, interlineado ${s.lineHeight || 1.6}, tema ${s.readingTheme || "default"}, regla de lectura ${s.readingRuler ? "activada" : "desactivada"}, enfoque bi\xF3nico ${s.focusMode ? "activado" : "desactivado"}. Di texto m\xE1s grande, tema c\xE1lido, tema alto contraste, fuente dislexia, regla de lectura o cerrar.` : `Text Settings is open. Size ${s.fontSize || 16}, line spacing ${s.lineHeight || 1.6}, reading theme ${s.readingTheme || "default"}, reading ruler ${s.readingRuler ? "on" : "off"}, bionic focus ${s.focusMode ? "on" : "off"}. Say bigger text, warm theme, high contrast theme, dyslexia font, reading ruler, or close.`
+        };
+      }
+      if (commandId === "text_settings_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Acciones de ajustes de texto: texto m\xE1s grande o peque\xF1o, m\xE1s o menos espacio entre l\xEDneas, tema c\xE1lido, sepia, oscuro o alto contraste, fuente dislexia, regla de lectura, modo enfoque o cerrar." : "Text Settings actions: bigger or smaller text, more or less line spacing, warm/sepia/dark/high contrast theme, dyslexia font, reading ruler, bionic focus, line focus, or close."
+        };
+      }
+      if (commandId === "text_settings_size") {
+        const next = invoke("setSize", { delta: params && params.delta, reset: !!(params && params.reset) });
+        return { ok: true, narration: es ? `Tama\xF1o de texto ajustado a ${next}.` : `Text size is now ${next}.` };
+      }
+      if (commandId === "text_settings_spacing") {
+        const next = invoke("setSpacing", { delta: params && params.delta });
+        return { ok: true, narration: es ? `Espacio entre l\xEDneas ajustado a ${next}.` : `Line spacing is now ${next}.` };
+      }
+      if (commandId === "text_settings_theme") {
+        const next = invoke("setTheme", { theme: params && params.theme, cycle: !!(params && params.cycle) });
+        return { ok: true, narration: es ? `Tema de lectura cambiado a ${next}.` : `Reading theme set to ${next}.` };
+      }
+      if (commandId === "text_settings_font") {
+        const res = invoke("setFont", { font: params && params.font, es });
+        if (res && typeof res === "object" && res.narration) return res;
+        return { ok: true, narration: es ? `Fuente cambiada a ${res || params && params.font}.` : `Reading font set to ${res || params && params.font}.` };
+      }
+      if (commandId === "text_settings_toggle") {
+        const res = invoke("toggleFeature", { feature: params && params.feature, es });
+        if (res && typeof res === "object" && res.narration) return res;
+        return { ok: true, narration: es ? "Apoyo de lectura actualizado." : "Updated reading support." };
+      }
+      if (commandId === "text_settings_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Ajustes de texto cerrados." : "Closed Text Settings." };
+      }
+      return { ok: false, narration: "That text setting action is not available." };
+    }
+  });
+}
+function createPromptDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const commands = [
+    { id: "prompt_dialog_describe", label: "Read prompt dialog", risk: "read", confirmation: "never", params: [] },
+    { id: "prompt_dialog_list_actions", label: "List prompt dialog actions", risk: "read", confirmation: "never", params: [] },
+    { id: "prompt_dialog_choose", label: "Choose a prompt option", risk: "state-change", confirmation: "never", params: ["choice"] },
+    { id: "prompt_dialog_submit", label: "Enter prompt value", risk: "state-change", confirmation: "never", params: ["value"] },
+    { id: "prompt_dialog_accept_default", label: "Accept current prompt value", risk: "state-change", confirmation: "never", params: [] },
+    { id: "prompt_dialog_cancel", label: "Cancel prompt dialog", risk: "navigate", confirmation: "never", params: [] }
+  ];
+  return createLearnerCommandAdapter({
+    id: spec.id || "prompt-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 149,
+    isActive: (ctx) => !!(getState(ctx) || {}).isOpen,
+    getCommands: () => commands,
+    getSnapshot: (ctx) => {
+      const s = getState(ctx) || {};
+      return {
+        isOpen: !!s.isOpen,
+        hasChoices: Array.isArray(s.choices) && s.choices.length > 0,
+        choiceCount: Array.isArray(s.choices) ? s.choices.length : 0,
+        isPrivate: s.inputType === "password"
+      };
+    },
+    help: (ctx) => {
+      const s = getState(ctx) || {};
+      const hasChoices = Array.isArray(s.choices) && s.choices.length > 0;
+      if (_isSpanishUi(ctx)) {
+        return hasChoices ? ["Leer opciones", "Elegir 1 / 2", "Cancelar"] : ["Leer pregunta", "Escribir ...", "Aceptar", "Cancelar"];
+      }
+      return hasChoices ? ["Read options", "Choose option 1 / 2", "Cancel"] : ["Read prompt", "Enter ...", "Accept", "Cancel"];
+    },
+    parse: (utterance, ctx) => {
+      const raw = String(utterance || "").trim();
+      const text = raw.toLowerCase().replace(/[.!?,;]+$/g, "").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|read(?:\s+(?:the\s+)?(?:prompt|dialog|question|options))?|what is this asking|describe(?:\s+this)?|donde estoy|leer pregunta|leer opciones)$/.test(text)) {
+        return { commandId: "prompt_dialog_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i say|list(?: current| available)? actions|available actions|voice help|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "prompt_dialog_list_actions", params: {}, confidence: 1 };
+      }
+      if (/^(?:cancel|close|go back|back|never mind|nevermind|dismiss|cancelar|cerrar)$/.test(text)) {
+        return { commandId: "prompt_dialog_cancel", params: {}, confidence: 1 };
+      }
+      const s = getState(ctx) || {};
+      if (Array.isArray(s.choices) && s.choices.length > 0) {
+        const choiceMatch = raw.match(/^(?:choose|pick|select|elegir|seleccionar)\s+(?:option\s+|choice\s+|number\s+|opci[oó]n\s+)?(.+)$/i);
+        if (choiceMatch && choiceMatch[1]) {
+          return { commandId: "prompt_dialog_choose", params: { choice: choiceMatch[1].replace(/[.!?]+$/g, "").trim() }, confidence: 1 };
+        }
+        const bareNum = text.match(/^(?:option\s+|choice\s+|opci[oó]n\s+)?(\d+|first|second|third|fourth|fifth)$/);
+        if (bareNum && bareNum[1]) {
+          return { commandId: "prompt_dialog_choose", params: { choice: bareNum[1] }, confidence: 1 };
+        }
+      }
+      const enterMatch = raw.match(/^(?:enter|type|input|set(?:\s+(?:the\s+)?value)?\s+to|submit|escribir|ingresar|poner)\s+(.+)$/i);
+      if (enterMatch && enterMatch[1]) {
+        return { commandId: "prompt_dialog_submit", params: { value: enterMatch[1].replace(/[.!?]+$/g, "").trim() }, confidence: 1 };
+      }
+      if (/^(?:submit|confirm|ok|okay|accept|use default|aceptar|confirmar)$/.test(text)) {
+        return { commandId: "prompt_dialog_accept_default", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "El cuadro de entrada ya no est\xE1 abierto." : "The input prompt is no longer open." };
+      if (commandId === "prompt_dialog_describe") {
+        const title = String(s.title || "").trim();
+        const msg = String(s.message || "").trim() || (es ? "Entrada solicitada." : "Input requested.");
+        const choices = Array.isArray(s.choices) ? s.choices : [];
+        if (choices.length > 0) {
+          const list = choices.slice(0, 6).map((c, i) => `${i + 1}: ${String(c && (c.label || c.value) || "")}`).join("; ");
+          return {
+            ok: true,
+            narration: es ? `${title ? title + ". " : ""}${msg} Opciones: ${list}. Di elegir 1 o cancelar.` : `${title ? title + ". " : ""}${msg} Options: ${list}. Say choose option 1 or cancel.`
+          };
+        }
+        const defPart = s.defaultValue && s.inputType !== "password" ? es ? ` Valor actual: ${s.defaultValue}.` : ` Current value: ${s.defaultValue}.` : "";
+        return {
+          ok: true,
+          narration: es ? `${title ? title + ". " : ""}${msg}${defPart} Di escribir seguido de tu respuesta, aceptar o cancelar.` : `${title ? title + ". " : ""}${msg}${defPart} Say enter followed by your answer, accept, or cancel.`
+        };
+      }
+      if (commandId === "prompt_dialog_list_actions") {
+        const hasChoices = Array.isArray(s.choices) && s.choices.length > 0;
+        return {
+          ok: true,
+          narration: hasChoices ? es ? "Acciones disponibles: leer opciones, elegir 1 o el nombre de la opci\xF3n, o cancelar." : "Available actions: read options, choose option 1 or the option name, or cancel." : es ? "Acciones disponibles: leer pregunta, escribir seguido del texto, aceptar el valor actual o cancelar." : "Available actions: read prompt, enter followed by your text, accept current value, or cancel."
+        };
+      }
+      if (commandId === "prompt_dialog_choose") {
+        const choices = Array.isArray(s.choices) ? s.choices : [];
+        const rawChoice = String(params && params.choice || "").trim();
+        const lower = rawChoice.toLowerCase();
+        const ordinals = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5 };
+        const idxNum = ordinals[lower] || (/^\d+$/.test(lower) ? parseInt(lower, 10) : NaN);
+        let picked = null;
+        if (Number.isInteger(idxNum) && idxNum >= 1 && idxNum <= choices.length) {
+          picked = choices[idxNum - 1];
+        } else if (lower) {
+          picked = choices.find((c) => {
+            const lbl = String(c && c.label || "").toLowerCase();
+            const val = String(c && c.value || "").toLowerCase();
+            return lbl === lower || val === lower || lbl.includes(lower);
+          });
+        }
+        if (!picked) {
+          return { ok: false, narration: es ? `No encontr\xE9 la opci\xF3n "${rawChoice}". Di leer opciones para escuchar la lista.` : `Could not match option "${rawChoice}". Say read options to hear the choices.` };
+        }
+        const res = await Promise.resolve(invoke("submit", { value: picked.value, es }));
+        if (res && typeof res === "object" && res.ok === false) return res;
+        return { ok: true, narration: es ? `Opci\xF3n seleccionada: ${picked.label || picked.value}.` : `Selected ${picked.label || picked.value}.` };
+      }
+      if (commandId === "prompt_dialog_submit") {
+        const val = String(params && params.value || "").trim();
+        if (!val) return { ok: false, narration: es ? "Di escribir seguido del valor que deseas ingresar." : "Say enter followed by the text you want to submit." };
+        const res = await Promise.resolve(invoke("submit", { value: val, es }));
+        if (res && typeof res === "object" && res.ok === false) return res;
+        if (s.inputType === "password") {
+          return { ok: true, narration: es ? "Entrada enviada." : "Submitted." };
+        }
+        return { ok: true, narration: es ? `Ingresado: "${val}".` : `Entered "${val}".` };
+      }
+      if (commandId === "prompt_dialog_accept_default") {
+        const val = String(s.defaultValue || "").trim();
+        const res = await Promise.resolve(invoke("submit", { value: val, es }));
+        if (res && typeof res === "object" && res.ok === false) return res;
+        return { ok: true, narration: es ? "Valor aceptado." : "Accepted." };
+      }
+      if (commandId === "prompt_dialog_cancel") {
+        invoke("cancel", {});
+        return { ok: true, narration: es ? "Cancelado." : "Cancelled." };
+      }
+      return { ok: false, narration: "That prompt action is not available." };
+    }
+  });
+}
+function createStudyTimerDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const formatSpokenTime = (secs, es) => {
+    const s = Math.max(0, Math.floor(Number(secs) || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    if (es) {
+      if (m > 0 && rem > 0) return `${m} minuto${m === 1 ? "" : "s"} y ${rem} segundo${rem === 1 ? "" : "s"}`;
+      if (m > 0) return `${m} minuto${m === 1 ? "" : "s"}`;
+      return `${rem} segundo${rem === 1 ? "" : "s"}`;
+    }
+    if (m > 0 && rem > 0) return `${m} minute${m === 1 ? "" : "s"} and ${rem} second${rem === 1 ? "" : "s"}`;
+    if (m > 0) return `${m} minute${m === 1 ? "" : "s"}`;
+    return `${rem} second${rem === 1 ? "" : "s"}`;
+  };
+  const commands = [
+    { id: "timer_describe", label: "Read study timer status", risk: "read", confirmation: "never", params: [] },
+    { id: "timer_list_actions", label: "List study timer actions", risk: "read", confirmation: "never", params: [] },
+    { id: "timer_start", label: "Start study timer", risk: "state-change", confirmation: "never", params: [] },
+    { id: "timer_pause", label: "Pause study timer", risk: "state-change", confirmation: "never", params: [] },
+    { id: "timer_reset", label: "Reset study timer", risk: "state-change", confirmation: "never", params: [] },
+    { id: "timer_set_minutes", label: "Set study timer duration", risk: "state-change", confirmation: "never", params: ["minutes", "start", "extend"] },
+    { id: "timer_set_task", label: "Set study timer task label", risk: "state-change", confirmation: "never", params: ["task"] },
+    { id: "timer_close", label: "Close study timer", risk: "navigate", confirmation: "never", params: [] }
+  ];
+  return createLearnerCommandAdapter({
+    id: spec.id || "study-timer-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 134,
+    isActive: (ctx) => !!(getState(ctx) || {}).isOpen,
+    getCommands: () => commands,
+    getSnapshot: (ctx) => {
+      const s = getState(ctx) || {};
+      return { isOpen: !!s.isOpen, running: !!s.running, timeLeft: Number(s.timeLeft) || 0, duration: Number(s.duration) || 0 };
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["Cu\xE1nto tiempo queda", "Iniciar temporizador", "Pausar temporizador", "Poner 15 minutos", "Agregar 5 minutos", "Reiniciar", "Cerrar"] : ["How much time is left", "Start timer", "Pause timer", "Set timer to 15 minutes", "Add 5 minutes", "Reset timer", "Close timer"],
+    parse: (utterance) => {
+      const raw = String(utterance || "").trim();
+      const text = raw.toLowerCase().replace(/[.!?,;]+$/g, "").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|how much time(?: is)? left|time left|time remaining|read timer|timer status|describe timer|donde estoy|cuanto tiempo queda|estado del temporizador)$/.test(text)) {
+        return { commandId: "timer_describe", params: {}, confidence: 1 };
+      }
+      if (/^(?:what can i say|list(?: current| available)? actions|available actions|voice help|help|que puedo decir|ayuda de voz)$/.test(text)) {
+        return { commandId: "timer_list_actions", params: {}, confidence: 1 };
+      }
+      const addMatch = text.match(/^(?:add|extend(?:\s+timer)?(?:\s+by)?|agregar|sumar)\s+(\d{1,3})\s*(?:minutes?|mins?|minutos?)$/);
+      if (addMatch && addMatch[1]) {
+        return { commandId: "timer_set_minutes", params: { minutes: parseInt(addMatch[1], 10), start: false, extend: true }, confidence: 1 };
+      }
+      const startDurMatch = text.match(/^(?:start|begin|iniciar)\s+(?:a\s+)?(\d{1,3})[\s-]*(?:minutes?|mins?|minutos?)(?:\s+(?:timer|break|focus))?$/);
+      if (startDurMatch && startDurMatch[1]) {
+        return { commandId: "timer_set_minutes", params: { minutes: parseInt(startDurMatch[1], 10), start: true, extend: false }, confidence: 1 };
+      }
+      const setDurMatch = text.match(/^(?:(?:set|change|poner|ajustar)\s+(?:the\s+)?(?:study\s+)?(?:timer|temporizador)\s+(?:to|for|a)\s+)?(\d{1,3})[\s-]*(?:minutes?|mins?|minutos?)(?:\s+(?:timer|break|focus))?$/);
+      if (setDurMatch && setDurMatch[1]) {
+        return { commandId: "timer_set_minutes", params: { minutes: parseInt(setDurMatch[1], 10), start: false, extend: false }, confidence: 1 };
+      }
+      const taskMatch = raw.match(/^(?:set\s+(?:the\s+)?(?:task|goal|label)\s+to|working\s+on|tarea|objetivo)\s+(.+)$/i);
+      if (taskMatch && taskMatch[1]) {
+        return { commandId: "timer_set_task", params: { task: taskMatch[1].replace(/[.!?]+$/g, "").trim() }, confidence: 1 };
+      }
+      if (/^(?:start(?:\s+(?:the\s+)?timer)?|resume(?:\s+(?:the\s+)?timer)?|go|iniciar(?:\s+temporizador)?|comenzar)$/.test(text)) {
+        return { commandId: "timer_start", params: {}, confidence: 1 };
+      }
+      if (/^(?:pause(?:\s+(?:the\s+)?timer)?|pausar(?:\s+temporizador)?)$/.test(text)) {
+        return { commandId: "timer_pause", params: {}, confidence: 1 };
+      }
+      if (/^(?:reset(?:\s+(?:the\s+)?timer)?|restart(?:\s+(?:the\s+)?timer)?|reiniciar(?:\s+temporizador)?)$/.test(text)) {
+        return { commandId: "timer_reset", params: {}, confidence: 1 };
+      }
+      if (/^(?:close(?:\s+(?:the\s+)?(?:study\s+)?timer)?|done|cancel|go back|back|cerrar|listo|cancelar)$/.test(text)) {
+        return { commandId: "timer_close", params: {}, confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const s = getState(ctx) || {};
+      const es = _isSpanishUi(ctx);
+      if (!s.isOpen) return { ok: false, narration: es ? "El temporizador de estudio ya no est\xE1 abierto." : "Study Timer is no longer open." };
+      if (commandId === "timer_describe") {
+        const left = formatSpokenTime(s.timeLeft, es);
+        const status = s.running ? es ? "corriendo" : "running" : es ? "en pausa" : "paused";
+        const taskPart = String(s.taskLabel || "").trim() ? es ? ` Tarea: ${String(s.taskLabel).trim()}.` : ` Task: ${String(s.taskLabel).trim()}.` : "";
+        return {
+          ok: true,
+          narration: es ? `Temporizador de estudio (${status}): quedan ${left}.${taskPart} Di iniciar, pausar, poner 15 minutos, agregar 5 minutos, reiniciar o cerrar.` : `Study Timer (${status}): ${left} remaining.${taskPart} Say start timer, pause timer, set timer to 15 minutes, add 5 minutes, reset timer, or close timer.`
+        };
+      }
+      if (commandId === "timer_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Acciones del temporizador: cu\xE1nto tiempo queda, iniciar, pausar, reiniciar, poner 15 minutos, agregar 5 minutos, tarea o cerrar." : "Study Timer actions: how much time is left, start timer, pause timer, reset timer, set timer to 15 minutes, add 5 minutes, set task to, or close timer."
+        };
+      }
+      if (commandId === "timer_start") {
+        invoke("start", {});
+        return { ok: true, narration: es ? `Temporizador iniciado (${formatSpokenTime(s.timeLeft || s.duration, true)}).` : `Study Timer started (${formatSpokenTime(s.timeLeft || s.duration, false)}).` };
+      }
+      if (commandId === "timer_pause") {
+        invoke("pause", {});
+        return { ok: true, narration: es ? `Temporizador en pausa con ${formatSpokenTime(s.timeLeft, true)} restantes.` : `Study Timer paused with ${formatSpokenTime(s.timeLeft, false)} remaining.` };
+      }
+      if (commandId === "timer_reset") {
+        invoke("reset", {});
+        return { ok: true, narration: es ? `Temporizador reiniciado a ${formatSpokenTime(s.duration, true)}.` : `Study Timer reset to ${formatSpokenTime(s.duration, false)}.` };
+      }
+      if (commandId === "timer_set_minutes") {
+        const mins = Math.max(1, Math.min(180, Math.round(Number(params && params.minutes) || 15)));
+        if (params && params.extend) {
+          invoke("extend", { minutes: mins });
+          return { ok: true, narration: es ? `Se agregaron ${mins} minutos al temporizador.` : `Added ${mins} minute${mins === 1 ? "" : "s"} to the Study Timer.` };
+        }
+        invoke("setMinutes", { minutes: mins, start: !!(params && params.start) });
+        if (params && params.start) {
+          return { ok: true, narration: es ? `Temporizador de ${mins} minutos iniciado.` : `Started a ${mins}-minute Study Timer.` };
+        }
+        return { ok: true, narration: es ? `Temporizador ajustado a ${mins} minutos. Di iniciar cuando est\xE9s listo.` : `Study Timer set to ${mins} minutes. Say start timer when ready.` };
+      }
+      if (commandId === "timer_set_task") {
+        const task = String(params && params.task || "").trim();
+        if (!task) return { ok: false, narration: es ? "Indica la tarea de estudio." : "Say the task label you want to set." };
+        invoke("setTask", { task });
+        return { ok: true, narration: es ? `Tarea de estudio cambiada a "${task}".` : `Study task set to "${task}".` };
+      }
+      if (commandId === "timer_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Temporizador de estudio cerrado." : "Closed Study Timer." };
+      }
+      return { ok: false, narration: "That timer action is not available." };
+    }
+  });
+}
+function createNotebookDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const typeLabel = (t, es) => {
+    const mapEn = { "note-taking": "Note-Taking", "anchor-chart": "Anchor Chart", "memory-aid": "Memory Aid", "applied-challenge": "Applied Challenge" };
+    const mapEs = { "note-taking": "Apuntes", "anchor-chart": "Cartel de apoyo", "memory-aid": "Ayuda de memoria", "applied-challenge": "Reto aplicado" };
+    return (es ? mapEs[t] : mapEn[t]) || String(t || "Entry");
+  };
+  const parseOrdinal = (token) => {
+    const w = fold(token).toLowerCase().trim();
+    if (/^\d{1,3}$/.test(w)) return parseInt(w, 10);
+    const words = {
+      one: 1,
+      first: 1,
+      uno: 1,
+      primera: 1,
+      primero: 1,
+      two: 2,
+      second: 2,
+      dos: 2,
+      segunda: 2,
+      segundo: 2,
+      three: 3,
+      third: 3,
+      tres: 3,
+      tercera: 3,
+      tercero: 3,
+      four: 4,
+      fourth: 4,
+      cuatro: 4,
+      cuarta: 4,
+      cuarto: 4,
+      five: 5,
+      fifth: 5,
+      cinco: 5,
+      quinta: 5,
+      quinto: 5,
+      six: 6,
+      sixth: 6,
+      seis: 6,
+      seven: 7,
+      seventh: 7,
+      siete: 7,
+      eight: 8,
+      eighth: 8,
+      ocho: 8,
+      nine: 9,
+      ninth: 9,
+      nueve: 9,
+      ten: 10,
+      tenth: 10,
+      diez: 10
+    };
+    return words[w] || 0;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    const entries = Array.isArray(raw.entries) ? raw.entries.filter((e) => e && e.id) : [];
+    return { isOpen: !!raw.isOpen, entries };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "notebook-overlay-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 133,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return { describe: true, listActions: true, listEntries: true, open: st.entries.length > 0, close: true };
+    },
+    getState: () => {
+      const st = stateOf();
+      return { isOpen: st.isOpen, entryCount: st.entries.length };
+    },
+    getCommands: () => [
+      { id: "notebook_describe", label: "Describe notebook", risk: "none", confirmation: "never" },
+      { id: "notebook_list_actions", label: "List notebook actions", risk: "none", confirmation: "never" },
+      { id: "notebook_list_entries", label: "List notebook entries", risk: "none", confirmation: "never" },
+      { id: "notebook_open_entry", label: "Open notebook entry", params: ["index", "query"], risk: "state-change", confirmation: "never" },
+      { id: "notebook_close", label: "Close notebook", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["listar notas", "abrir nota 1", "estado del cuaderno", "cerrar cuaderno"] : ["list entries", "open entry 1", "describe notebook", "close notebook"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|notebook)|notebook status|how many (?:notes|entries)(?: do i have)?|donde estoy|estado del cuaderno|cuantas notas)$/.test(text)) {
+        return { commandId: "notebook_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "notebook_list_actions", confidence: 1 };
+      }
+      if (/^(?:list|read|show)(?: my| the| all)? (?:notes|entries|notebook)|^(?:what is|what's) in (?:my|the) notebook$|^(?:listar|leer|mostrar)(?: mis| las)? (?:notas|entradas|cuaderno)$/.test(text)) {
+        return { commandId: "notebook_list_entries", confidence: 1 };
+      }
+      const openNumMatch = text.match(/^(?:open|view|select|pick|show|abrir|ver)(?: the)? (?:(?:entry|note|item|number|nota|entrada|numero)\s+)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|one|two|three|four|five|six|seven|eight|nine|ten|primera|primero|segunda|segundo|tercera|tercero|cuarta|cuarto|quinta|quinto|uno|dos|tres|cuatro|cinco|\d{1,3})(?:\s+(?:entry|note|item|nota|entrada))?$/);
+      if (openNumMatch) {
+        const idx = parseOrdinal(openNumMatch[1]);
+        if (idx > 0) return { commandId: "notebook_open_entry", params: { index: idx }, confidence: 1 };
+      }
+      const openQueryMatch = raw.match(/^(?:open|view|select|abrir|ver)(?: (?:the|my))?(?: (?:note|entry|nota|entrada))?\s+(.{2,})$/i);
+      if (openQueryMatch) {
+        const q = openQueryMatch[1].trim();
+        if (!/^(?:notebook|cuaderno)$/i.test(q)) {
+          return { commandId: "notebook_open_entry", params: { query: q }, confidence: 0.96 };
+        }
+      }
+      if (/^(?:close|exit|done|cancel|go back|back|cerrar|salir|listo|volver)(?: (?:this|the|my))?(?: (?:notebook|dialog|cuaderno))?$/.test(text)) {
+        return { commandId: "notebook_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "notebook_describe" || commandId === "notebook_list_entries") {
+        if (!st.entries.length) {
+          return {
+            ok: true,
+            narration: es ? "Tu cuaderno est\xE1 vac\xEDo todav\xEDa. Cuando crees apuntes, carteles de apoyo, ayudas de memoria o retos aplicados, aparecer\xE1n aqu\xED. Di cerrar cuaderno para volver." : "Your notebook is empty right now. Note-Taking, Anchor Chart, Memory Aid, and Applied Challenge resources you create will appear here. Say close notebook to return."
+          };
+        }
+        const preview = st.entries.slice(0, 5).map((entry, idx) => `${idx + 1}. ${String(entry.title || typeLabel(entry.type, es))} (${typeLabel(entry.type, es)})`).join("; ");
+        const more = st.entries.length > 5 ? es ? ` y ${st.entries.length - 5} m\xE1s.` : `, plus ${st.entries.length - 5} more.` : ".";
+        return {
+          ok: true,
+          narration: es ? `Cuaderno abierto con ${st.entries.length} ${st.entries.length === 1 ? "entrada" : "entradas"}: ${preview}${more} Di abrir entrada 1 o cerrar cuaderno.` : `Notebook open with ${st.entries.length} ${st.entries.length === 1 ? "entry" : "entries"}: ${preview}${more} Say open entry 1 or close notebook.`
+        };
+      }
+      if (commandId === "notebook_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "En el cuaderno puedes decir: listar notas, abrir nota 1, abrir seguido del t\xEDtulo, o cerrar cuaderno." : "In Notebook you can say: list entries, open entry 1, open followed by a title, or close notebook."
+        };
+      }
+      if (commandId === "notebook_open_entry") {
+        if (!st.entries.length) {
+          return { ok: false, narration: es ? "No hay entradas en el cuaderno todav\xEDa." : "There are no notebook entries to open yet." };
+        }
+        const idx = Number(params && params.index);
+        if (Number.isInteger(idx) && idx >= 1) {
+          if (idx > st.entries.length) {
+            return {
+              ok: false,
+              narration: es ? `Solo hay ${st.entries.length} ${st.entries.length === 1 ? "entrada" : "entradas"} en tu cuaderno.` : `There ${st.entries.length === 1 ? "is only 1 entry" : `are only ${st.entries.length} entries`} in your notebook.`
+            };
+          }
+          const chosen2 = st.entries[idx - 1];
+          invoke("open", { entry: chosen2, index: idx - 1 });
+          const label2 = String(chosen2.title || typeLabel(chosen2.type, es));
+          return { ok: true, narration: es ? `Abriendo ${label2}.` : `Opened ${label2}.` };
+        }
+        const q = fold(String(params && params.query || "")).toLowerCase().trim();
+        if (!q) return { ok: false, narration: es ? "Di abrir entrada 1 o el t\xEDtulo de la nota." : "Say open entry 1 or the title of the note." };
+        const matches = st.entries.filter((entry) => {
+          const hay = fold(`${entry.title || ""} ${typeLabel(entry.type, false)} ${typeLabel(entry.type, true)}`).toLowerCase();
+          return hay.includes(q);
+        });
+        if (!matches.length) {
+          return { ok: false, narration: es ? `No encontr\xE9 ninguna nota que coincida con "${params.query}". Di listar notas.` : `I could not find a notebook entry matching "${params.query}". Say list entries.` };
+        }
+        if (matches.length > 1) {
+          const choices = matches.slice(0, 3).map((m) => `${st.entries.indexOf(m) + 1}. ${m.title || typeLabel(m.type, es)}`).join("; ");
+          return { ok: false, narration: es ? `Varias entradas coinciden: ${choices}. Di el n\xFAmero para abrir una.` : `Multiple entries match: ${choices}. Say the entry number to open one.` };
+        }
+        const chosen = matches[0];
+        invoke("open", { entry: chosen, index: st.entries.indexOf(chosen) });
+        const label = String(chosen.title || typeLabel(chosen.type, es));
+        return { ok: true, narration: es ? `Abriendo ${label}.` : `Opened ${label}.` };
+      }
+      if (commandId === "notebook_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Cuaderno cerrado." : "Closed Notebook." };
+      }
+      return { ok: false, narration: "That notebook action is not available." };
+    }
+  });
+}
+function createSourceGeneratorDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      topic: String(raw.topic || "").trim(),
+      level: String(raw.level || "5th Grade").trim(),
+      length: String(raw.length || "250").trim(),
+      tone: String(raw.tone || "Informative").trim(),
+      generating: !!raw.generating
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "source-generator-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 131,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return {
+        describe: true,
+        listActions: true,
+        setTopic: true,
+        setLevel: true,
+        setLength: true,
+        setTone: true,
+        generate: !!(st.topic && !st.generating),
+        close: true
+      };
+    },
+    getState: () => {
+      const st = stateOf();
+      return {
+        isOpen: st.isOpen,
+        hasTopic: !!st.topic,
+        level: st.level,
+        length: st.length,
+        tone: st.tone,
+        generating: st.generating
+      };
+    },
+    getCommands: (ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      return [
+        { id: "source_gen_describe", label: "Describe source generator", risk: "none", confirmation: "never" },
+        { id: "source_gen_list_actions", label: "List source generator actions", risk: "none", confirmation: "never" },
+        { id: "source_gen_set_topic", label: "Set passage topic", params: ["topic"], risk: "state-change", confirmation: "never" },
+        { id: "source_gen_set_level", label: "Set reading level", params: ["level"], risk: "state-change", confirmation: "never" },
+        { id: "source_gen_set_length", label: "Set passage length", params: ["length"], risk: "state-change", confirmation: "never" },
+        { id: "source_gen_set_tone", label: "Set passage tone", params: ["tone"], risk: "state-change", confirmation: "never" },
+        {
+          id: "source_gen_generate",
+          label: "Generate source passage",
+          risk: "state-change",
+          confirmation: "always",
+          confirmMessage: es ? `\xBFGenerar un texto fuente sobre "${st.topic || "tu tema"}" (${st.level}, ${st.length} palabras, tono ${st.tone})? Esto usar\xE1 IA y reemplazar\xE1 el texto fuente. Di s\xED para continuar o cancelar.` : `Generate a source passage about "${st.topic || "your topic"}" (${st.level}, ${st.length} words, ${st.tone} tone)? This uses AI and updates your source text. Say yes to generate, or cancel.`
+        },
+        { id: "source_gen_close", label: "Close source generator", risk: "state-change", confirmation: "never" }
+      ];
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["tema fotos\xEDntesis", "nivel quinto grado", "extensi\xF3n corta", "tono narrativo", "generar texto", "cerrar"] : ["set topic to photosynthesis", "set level to 5th grade", "set length to short", "set tone to narrative", "generate passage", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 360);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|source generator)|source generator status|read settings|donde estoy|estado del generador)$/.test(text)) {
+        return { commandId: "source_gen_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "source_gen_list_actions", confidence: 1 };
+      }
+      const topicMatch = raw.match(/^(?:(?:set|change|make)(?: the)? topic(?: to| as)?|topic(?:\s+is)?|write about|cambiar(?: el)? tema(?: a)?|tema(?:\s+es)?)\s+(.{2,})$/i);
+      if (topicMatch) {
+        return { commandId: "source_gen_set_topic", params: { topic: topicMatch[1].trim() }, confidence: 0.99 };
+      }
+      const levelMatch = raw.match(/^(?:(?:set|change)(?: the)?(?: reading| grade)? level(?: to)?|reading level|grade level|nivel(?: de lectura)?(?: a)?)\s+(.{1,60})$/i) || raw.match(/^(?:grade\s+\d{1,2}|\d{1,2}(?:st|nd|rd|th)\s+grade|kindergarten|elementary|middle school|high school|college)$/i);
+      if (levelMatch) {
+        const lvl = (levelMatch[1] || levelMatch[0] || "").trim();
+        return { commandId: "source_gen_set_level", params: { level: lvl }, confidence: 0.98 };
+      }
+      const lengthMatch = text.match(/^(?:(?:set|change|make)(?: the| it)?(?: passage| source| text)? length(?: to)?|length|make it|extension|longitud)\s+(short|brief|medium|standard|normal|long|detailed|extended|exhaustive|corta|corto|media|medio|larga|largo|\d{2,4}(?:\s+words?)?)$/) || text.match(/^(\d{2,4})\s+(?:words|palabras)$/);
+      if (lengthMatch) {
+        return { commandId: "source_gen_set_length", params: { length: lengthMatch[1].trim() }, confidence: 0.98 };
+      }
+      const toneMatch = raw.match(/^(?:(?:set|change|make)(?: the)?(?: passage| source)? tone(?: to)?|tone|tono(?: a)?)\s+(.{2,40})$/i);
+      if (toneMatch) {
+        return { commandId: "source_gen_set_tone", params: { tone: toneMatch[1].trim() }, confidence: 0.98 };
+      }
+      if (/^(?:generate|create|write|build)(?: (?:the|this|a))?(?: (?:source|passage|text|reading))?(?: now)?$|^(?:generar|crear|escribir)(?: (?:el|la))?(?: (?:texto|fuente|lectura))?$/.test(text)) {
+        return { commandId: "source_gen_generate", confidence: 1 };
+      }
+      if (/^(?:close|cancel|done|go back|back|exit|cerrar|cancelar|volver|salir)(?: (?:this|the))?(?: (?:source generator|generator|dialog|generador))?$/.test(text)) {
+        return { commandId: "source_gen_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "source_gen_describe") {
+        const topicDesc = st.topic ? `"${st.topic}"` : es ? "sin tema todav\xEDa" : "not set yet";
+        return {
+          ok: true,
+          narration: es ? `Generador de texto fuente abierto. Tema: ${topicDesc}. Nivel: ${st.level}. Extensi\xF3n: ${st.length} palabras. Tono: ${st.tone}.${st.generating ? " Generando ahora." : ""} Di tema, nivel, extensi\xF3n, tono, generar texto o cerrar.` : `Source Generator open. Topic: ${topicDesc}. Reading level: ${st.level}. Length: ${st.length} words. Tone: ${st.tone}.${st.generating ? " Generating now." : ""} Say set topic to, set level to, set length to, set tone to, generate passage, or close.`
+        };
+      }
+      if (commandId === "source_gen_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "En el Generador de texto fuente puedes decir: tema seguido de tu tema, nivel 5, extensi\xF3n corta o larga, tono narrativo o informativo, generar texto, o cerrar." : "In Source Generator you can say: set topic to your topic, set level to 5th grade, set length to short or long, set tone to narrative or informative, generate passage, or close."
+        };
+      }
+      if (commandId === "source_gen_set_topic") {
+        const topic = String(params && params.topic || "").trim();
+        if (!topic) return { ok: false, narration: es ? "Di tema seguido del tema que quieres generar." : "Say set topic to followed by your topic." };
+        invoke("setTopic", { topic });
+        return { ok: true, narration: es ? `Tema establecido en "${topic}".` : `Source topic set to "${topic}".` };
+      }
+      if (commandId === "source_gen_set_level") {
+        const next = invoke("setLevel", { level: String(params && params.level || "").trim() });
+        if (!next) return { ok: false, narration: es ? "Di un nivel de lectura como 5\xBA grado o secundaria." : "Say a reading level like 5th Grade, Kindergarten, or High School." };
+        return { ok: true, narration: es ? `Nivel de lectura cambiado a ${next}.` : `Reading level set to ${next}.` };
+      }
+      if (commandId === "source_gen_set_length") {
+        const next = invoke("setLength", { length: String(params && params.length || "").trim() });
+        if (!next) return { ok: false, narration: es ? "Di corta, media, larga o un n\xFAmero de palabras." : "Say short, medium, long, or a word count." };
+        return { ok: true, narration: es ? `Extensi\xF3n cambiada a unas ${next} palabras.` : `Source length set to about ${next} words.` };
+      }
+      if (commandId === "source_gen_set_tone") {
+        const next = invoke("setTone", { tone: String(params && params.tone || "").trim() });
+        if (!next) return { ok: false, narration: es ? "Di un tono como informativo, narrativo, di\xE1logo, persuasivo o paso a paso." : "Say a tone like Informative, Narrative, Dialogue, Persuasive, Humorous, or Step-by-Step." };
+        return { ok: true, narration: es ? `Tono cambiado a ${next}.` : `Source tone set to ${next}.` };
+      }
+      if (commandId === "source_gen_generate") {
+        if (st.generating) return { ok: false, narration: es ? "Ya se est\xE1 generando un texto fuente." : "A source passage is already generating." };
+        if (!st.topic) return { ok: false, narration: es ? "Primero di tema seguido del tema del texto." : "Say set topic to followed by your topic before generating." };
+        const res = await Promise.resolve(invoke("generate", {}));
+        if (res && typeof res === "object" && res.narration) return res;
+        if (res === false) return { ok: false, narration: es ? "No se pudo iniciar la generaci\xF3n en este momento." : "Could not start source generation right now." };
+        return { ok: true, narration: es ? `Generando texto fuente sobre "${st.topic}".` : `Generating source passage about "${st.topic}".` };
+      }
+      if (commandId === "source_gen_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Generador de texto fuente cerrado." : "Closed Source Generator." };
+      }
+      return { ok: false, narration: "That source generator action is not available." };
+    }
+  });
+}
+function createAuditCloseConfirmAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return { isOpen: !!raw.isOpen };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "audit-close-confirm-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 148,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, saveAndClose: true, discardAndClose: true, cancel: true }),
+    getState: () => ({ isOpen: stateOf().isOpen }),
+    getCommands: (ctx) => {
+      const es = _isSpanishUi(ctx);
+      return [
+        { id: "audit_close_describe", label: "Describe unsaved audit dialog", risk: "none", confirmation: "never" },
+        { id: "audit_close_list_actions", label: "List unsaved audit actions", risk: "none", confirmation: "never" },
+        {
+          id: "audit_close_save",
+          label: "Save project and close audit",
+          risk: "state-change",
+          confirmation: "always",
+          confirmMessage: es ? "\xBFGuardar el proyecto y cerrar la auditor\xEDa de PDF? Di s\xED para guardar y cerrar, o cancelar." : "Save the project file and close the PDF remediation audit? Say yes to save and close, or cancel."
+        },
+        {
+          id: "audit_close_discard",
+          label: "Discard audit work and close",
+          risk: "destructive",
+          confirmation: "always",
+          confirmMessage: es ? "\xBFDescartar el trabajo de remediaci\xF3n de PDF sin guardar y cerrar? Esta acci\xF3n no se puede deshacer. Di s\xED para descartar, o cancelar." : "Discard unsaved PDF remediation work and close? This cannot be undone. Say yes to discard, or cancel."
+        },
+        { id: "audit_close_cancel", label: "Cancel and keep editing audit", risk: "state-change", confirmation: "never" }
+      ];
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["guardar y cerrar", "descartar y cerrar", "cancelar"] : ["save and close", "discard and close", "cancel"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 180);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog)|read(?: (?:this|the))? dialog|donde estoy|leer dialogo)$/.test(text)) {
+        return { commandId: "audit_close_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "audit_close_list_actions", confidence: 1 };
+      }
+      if (/^(?:save and close|save project(?: and close)?|save first|guardar y cerrar|guardar proyecto)$/.test(text)) {
+        return { commandId: "audit_close_save", confidence: 1 };
+      }
+      if (/^(?:discard(?: and close)?|discard changes|close without saving|don't save|do not save|descartar(?: y cerrar)?|cerrar sin guardar)$/.test(text)) {
+        return { commandId: "audit_close_discard", confidence: 1 };
+      }
+      if (/^(?:cancel|keep working|stay|go back|back|cancelar|seguir trabajando|volver)$/.test(text)) {
+        return { commandId: "audit_close_cancel", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, _params, ctx) => {
+      const es = _isSpanishUi(ctx);
+      if (commandId === "audit_close_describe") {
+        return {
+          ok: true,
+          narration: es ? "Tienes trabajo sin guardar en la auditor\xEDa de PDF. Di guardar y cerrar, descartar y cerrar, o cancelar para seguir trabajando." : "Unsaved PDF remediation close guard is open. Say save and close, discard and close, or cancel to keep working."
+        };
+      }
+      if (commandId === "audit_close_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Puedes decir: guardar y cerrar, descartar y cerrar, o cancelar." : "You can say: save and close, discard and close, or cancel."
+        };
+      }
+      if (commandId === "audit_close_save") {
+        invoke("saveAndClose", {});
+        return { ok: true, narration: es ? "Guardando el proyecto y cerrando la auditor\xEDa." : "Saved project and closed the PDF audit." };
+      }
+      if (commandId === "audit_close_discard") {
+        invoke("discardAndClose", {});
+        return { ok: true, narration: es ? "Cambios descartados y auditor\xEDa cerrada." : "Discarded unsaved audit changes and closed." };
+      }
+      if (commandId === "audit_close_cancel") {
+        invoke("cancel", {});
+        return { ok: true, narration: es ? "Cierre cancelado. Sigues en la auditor\xEDa de PDF." : "Cancelled close. Continuing PDF audit." };
+      }
+      return { ok: false, narration: "That close dialog action is not available." };
+    }
+  });
+}
+function createExportMenuDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      hasContent: raw.hasContent !== false,
+      isQuiz: !!raw.isQuiz
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "export-menu-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 129,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return { describe: true, listActions: true, openPreview: st.hasContent, exportQti: st.hasContent, exportIms: st.hasContent, close: true };
+    },
+    getState: () => stateOf(),
+    getCommands: (ctx) => {
+      const es = _isSpanishUi(ctx);
+      return [
+        { id: "export_menu_describe", label: "Describe export menu", risk: "none", confirmation: "never" },
+        { id: "export_menu_list_actions", label: "List export menu choices", risk: "none", confirmation: "never" },
+        { id: "export_menu_preview", label: "Open Document Builder preview mode", params: ["mode"], risk: "state-change", confirmation: "never" },
+        {
+          id: "export_menu_qti",
+          label: "Download QTI package",
+          risk: "state-change",
+          confirmation: "always",
+          confirmMessage: es ? "\xBFDescargar el paquete QTI para Canvas o tu plataforma LMS ahora? Di s\xED o cancelar." : "Download a QTI quiz package to this device now? Say yes to download, or cancel."
+        },
+        {
+          id: "export_menu_ims",
+          label: "Download IMS Common Cartridge package",
+          risk: "state-change",
+          confirmation: "always",
+          confirmMessage: es ? "\xBFDescargar el paquete IMS Common Cartridge ahora? Di s\xED o cancelar." : "Download an IMS Common Cartridge package to this device now? Say yes to download, or cancel."
+        },
+        { id: "export_menu_close", label: "Close export menu", risk: "state-change", confirmation: "never" }
+      ];
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["imprimir", "hoja de trabajo", "html", "diapositivas", "exportar qti", "cerrar"] : ["print", "worksheet", "html", "slides", "export qti", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 180);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|menu|export menu)|export menu status|donde estoy)$/.test(text)) {
+        return { commandId: "export_menu_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? (?:actions|export choices|formats|choices)|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "export_menu_list_actions", confidence: 1 };
+      }
+      if (/^(?:(?:open|export|switch to|choose|use)\s+)?(?:print|pdf|print preview|document builder|imprimir|vista previa)$/.test(text)) {
+        return { commandId: "export_menu_preview", params: { mode: "print" }, confidence: 1 };
+      }
+      if (/^(?:(?:open|export|switch to|choose|use)\s+)?(?:worksheet|student worksheet|hoja de trabajo)$/.test(text)) {
+        return { commandId: "export_menu_preview", params: { mode: "worksheet" }, confidence: 1 };
+      }
+      if (/^(?:(?:open|export|switch to|choose|use)\s+)?(?:html|interactive html|web page|pagina web)$/.test(text)) {
+        return { commandId: "export_menu_preview", params: { mode: "html" }, confidence: 1 };
+      }
+      if (/^(?:(?:open|export|switch to|choose|use)\s+)?(?:slides|presentation|powerpoint|diapositivas|presentacion)$/.test(text)) {
+        return { commandId: "export_menu_preview", params: { mode: "slides" }, confidence: 1 };
+      }
+      if (/^(?:(?:export|download)\s+)?(?:qti|canvas quiz|qti package|exportar qti)$/.test(text)) {
+        return { commandId: "export_menu_qti", confidence: 1 };
+      }
+      if (/^(?:(?:export|download)\s+)?(?:ims|common cartridge|ims cartridge|exportar ims)$/.test(text)) {
+        return { commandId: "export_menu_ims", confidence: 1 };
+      }
+      if (/^(?:close|cancel|done|go back|back|exit|cerrar|cancelar|volver)(?: (?:this|the))?(?: (?:export menu|menu|dialog))?$/.test(text)) {
+        return { commandId: "export_menu_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const es = _isSpanishUi(ctx);
+      if (commandId === "export_menu_describe") {
+        return {
+          ok: true,
+          narration: es ? "Men\xFA de exportaci\xF3n abierto. Di imprimir, hoja de trabajo, HTML, diapositivas, exportar QTI, exportar IMS, o cerrar." : "Export Menu is open. Say print, worksheet, HTML, slides, export QTI, export IMS, or close."
+        };
+      }
+      if (commandId === "export_menu_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Opciones de exportaci\xF3n: imprimir o PDF, hoja de trabajo, HTML interactivo, diapositivas, exportar QTI, exportar IMS, o cerrar." : "Export choices: print or PDF, worksheet, interactive HTML, slides, export QTI, export IMS, or close."
+        };
+      }
+      if (commandId === "export_menu_preview") {
+        const mode = String(params && params.mode || "print");
+        invoke("openPreview", { mode });
+        const labels = { print: es ? "impresi\xF3n y PDF" : "Print and PDF", worksheet: es ? "hoja de trabajo" : "Worksheet", html: "HTML", slides: es ? "diapositivas" : "Slides" };
+        return {
+          ok: true,
+          narration: es ? `Abriendo el Generador de Documentos en modo ${labels[mode] || mode}.` : `Opened Document Builder in ${labels[mode] || mode} mode.`
+        };
+      }
+      if (commandId === "export_menu_qti") {
+        invoke("exportQti", {});
+        return { ok: true, narration: es ? "Iniciando la descarga del paquete QTI." : "Started QTI package download." };
+      }
+      if (commandId === "export_menu_ims") {
+        invoke("exportIms", {});
+        return { ok: true, narration: es ? "Iniciando la descarga del paquete IMS Common Cartridge." : "Started IMS Common Cartridge download." };
+      }
+      if (commandId === "export_menu_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Men\xFA de exportaci\xF3n cerrado." : "Closed Export Menu." };
+      }
+      return { ok: false, narration: "That export menu action is not available." };
+    }
+  });
+}
+function createUrlSourceDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const parseOrdinal = (token) => {
+    const w = fold(token).toLowerCase().trim();
+    if (/^\d{1,2}$/.test(w)) return parseInt(w, 10);
+    const words = { one: 1, first: 1, uno: 1, primero: 1, two: 2, second: 2, dos: 2, segundo: 2, three: 3, third: 3, tres: 3, tercero: 3, four: 4, fourth: 4, cuatro: 4, five: 5, fifth: 5, cinco: 5 };
+    return words[w] || 0;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      isSearchMode: !!raw.isSearchMode,
+      url: String(raw.url || "").trim(),
+      query: String(raw.query || "").trim(),
+      options: Array.isArray(raw.options) ? raw.options.filter((o) => o && o.url) : [],
+      extracting: !!raw.extracting
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "url-source-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 128,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return {
+        describe: true,
+        listActions: true,
+        setUrl: true,
+        setQuery: true,
+        runSearch: !!(st.query && !st.extracting),
+        pickResult: st.options.length > 0,
+        fetch: !!(st.url && !st.extracting),
+        close: true
+      };
+    },
+    getState: () => {
+      const st = stateOf();
+      return {
+        isOpen: st.isOpen,
+        isSearchMode: st.isSearchMode,
+        hasUrl: !!st.url,
+        hasQuery: !!st.query,
+        resultCount: st.options.length,
+        extracting: st.extracting
+      };
+    },
+    getCommands: (ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      return [
+        { id: "url_source_describe", label: "Describe resource finder", risk: "none", confirmation: "never" },
+        { id: "url_source_list_actions", label: "List resource finder actions", risk: "none", confirmation: "never" },
+        { id: "url_source_set_url", label: "Set URL to import", params: ["url"], risk: "state-change", confirmation: "never" },
+        { id: "url_source_set_query", label: "Set online search topic", params: ["query"], risk: "state-change", confirmation: "never" },
+        {
+          id: "url_source_run_search",
+          label: "Search online for educational resources",
+          risk: "state-change",
+          confirmation: "always",
+          confirmMessage: es ? `\xBFBuscar recursos educativos en l\xEDnea sobre "${st.query || "tu tema"}" con IA? Di s\xED o cancelar.` : `Search online for educational resources about "${st.query || "your topic"}" using AI? Say yes to search, or cancel.`
+        },
+        { id: "url_source_pick_result", label: "Select a search result", params: ["index"], risk: "state-change", confirmation: "never" },
+        {
+          id: "url_source_fetch",
+          label: "Import article from URL",
+          risk: "state-change",
+          confirmation: "always",
+          confirmMessage: es ? `\xBFImportar el texto desde "${st.url || "el enlace actual"}"? Esto reemplazar\xE1 el texto fuente actual. Di s\xED o cancelar.` : `Import source text from "${st.url || "the current URL"}"? This updates your workspace source text. Say yes to import, or cancel.`
+        },
+        { id: "url_source_close", label: "Close resource finder", risk: "state-change", confirmation: "never" }
+      ];
+    },
+    help: (ctx) => _isSpanishUi(ctx) ? ["buscar sobre fotos\xEDntesis", "buscar ahora", "enlace https://...", "importar enlace", "cerrar"] : ["search for photosynthesis", "run search", "set url to https://...", "import url", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 400);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s:/._'-]/g, " ").replace(/\s+/g, " ").trim();
+      const plain = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!plain) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|resource finder|url input)|status|donde estoy)$/.test(plain)) {
+        return { commandId: "url_source_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(plain)) {
+        return { commandId: "url_source_list_actions", confidence: 1 };
+      }
+      const urlMatch = raw.match(/^(?:(?:set|enter|paste|use)(?: the)? (?:url|link|web address)(?: to)?|url|enlace)\s+(.{4,})$/i);
+      if (urlMatch) {
+        return { commandId: "url_source_set_url", params: { url: urlMatch[1].trim() }, confidence: 0.99 };
+      }
+      if (/^(?:run search|search now|start search|buscar ahora|iniciar busqueda)$/.test(plain)) {
+        return { commandId: "url_source_run_search", confidence: 1 };
+      }
+      const queryMatch = raw.match(/^(?:search(?: online)?(?: for)?|find (?:articles|resources)(?: about| on)?|set search(?: query)?(?: to)?|buscar(?: sobre| en linea)?)\s+(.{2,})$/i);
+      if (queryMatch) {
+        return { commandId: "url_source_set_query", params: { query: queryMatch[1].trim() }, confidence: 0.98 };
+      }
+      const pickMatch = plain.match(/^(?:open|pick|select|choose|abrir|elegir)(?: the)? (?:result|option|resultado|opcion)\s+(first|second|third|fourth|fifth|one|two|three|four|five|primero|segundo|tercero|uno|dos|tres|cuatro|cinco|\d{1,2})$/);
+      if (pickMatch) {
+        const idx = parseOrdinal(pickMatch[1]);
+        if (idx > 0) return { commandId: "url_source_pick_result", params: { index: idx }, confidence: 1 };
+      }
+      if (/^(?:fetch|import|load)(?: (?:the|this))?(?: (?:url|link|article|source|page))?(?: now)?$|^(?:importar|cargar)(?: (?:el|la))?(?: (?:enlace|url|articulo))?$/.test(plain)) {
+        return { commandId: "url_source_fetch", confidence: 1 };
+      }
+      if (/^(?:close|cancel|done|go back|back|exit|cerrar|cancelar|volver|salir)(?: (?:this|the))?(?: (?:resource finder|url input|dialog|panel))?$/.test(plain)) {
+        return { commandId: "url_source_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: async (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "url_source_describe") {
+        const parts = [es ? "Buscador de recursos en l\xEDnea abierto." : "Online Resource Finder open."];
+        if (st.url) parts.push(es ? `Enlace actual: ${st.url}.` : `Current URL: ${st.url}.`);
+        if (st.query) parts.push(es ? `B\xFAsqueda actual: "${st.query}".` : `Search query: "${st.query}".`);
+        if (st.options.length) {
+          const list = st.options.slice(0, 5).map((o, i) => `${i + 1}. ${String(o.title || o.url)}`).join("; ");
+          parts.push(es ? `Resultados encontrados (${st.options.length}): ${list}.` : `Search results (${st.options.length}): ${list}.`);
+        }
+        parts.push(es ? "Di buscar sobre un tema, enlace seguido de la direcci\xF3n, importar enlace, o cerrar." : "Say search for a topic, set url to an address, import url, or close.");
+        return { ok: true, narration: parts.join(" ") };
+      }
+      if (commandId === "url_source_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Puedes decir: buscar sobre un tema, buscar ahora, abrir resultado 1, enlace seguido de una direcci\xF3n, importar enlace, o cerrar." : "You can say: search for a topic, run search, open result 1, set url to a web address, import url, or close."
+        };
+      }
+      if (commandId === "url_source_set_url") {
+        let nextUrl = String(params && params.url || "").trim();
+        if (!nextUrl) return { ok: false, narration: es ? "Di enlace seguido de la direcci\xF3n web." : "Say set url to followed by a web address." };
+        if (!/^https?:\/\//i.test(nextUrl) && /^[a-z0-9.-]+\.[a-z]{2,}(?:\/|$)/i.test(nextUrl)) {
+          nextUrl = "https://" + nextUrl;
+        }
+        invoke("setUrl", { url: nextUrl });
+        return { ok: true, narration: es ? `Enlace establecido en ${nextUrl}. Di importar enlace para cargarlo.` : `URL set to ${nextUrl}. Say import url to load it.` };
+      }
+      if (commandId === "url_source_set_query") {
+        const q = String(params && params.query || "").trim();
+        if (!q) return { ok: false, narration: es ? "Di buscar sobre seguido del tema." : "Say search for followed by a topic." };
+        invoke("setQuery", { query: q });
+        return { ok: true, narration: es ? `B\xFAsqueda establecida en "${q}". Di buscar ahora para ejecutarla.` : `Search query set to "${q}". Say run search to find resources.` };
+      }
+      if (commandId === "url_source_run_search") {
+        if (st.extracting) return { ok: false, narration: es ? "Ya hay una b\xFAsqueda o importaci\xF3n en progreso." : "A search or import is already in progress." };
+        if (!st.query) return { ok: false, narration: es ? "Primero di buscar sobre seguido de un tema." : "Say search for followed by a topic first." };
+        await Promise.resolve(invoke("runSearch", {}));
+        return { ok: true, narration: es ? `Buscando recursos educativos sobre "${st.query}".` : `Searching online for "${st.query}".` };
+      }
+      if (commandId === "url_source_pick_result") {
+        const idx = Number(params && params.index);
+        if (!st.options.length) return { ok: false, narration: es ? "Todav\xEDa no hay resultados de b\xFAsqueda." : "There are no search results yet." };
+        if (!Number.isInteger(idx) || idx < 1 || idx > st.options.length) {
+          return { ok: false, narration: es ? `Solo hay ${st.options.length} resultados disponibles.` : `There are only ${st.options.length} search results available.` };
+        }
+        const opt = st.options[idx - 1];
+        await Promise.resolve(invoke("pickResult", { option: opt, index: idx - 1 }));
+        return { ok: true, narration: es ? `Seleccionado resultado ${idx}: ${opt.title || opt.url}.` : `Selected result ${idx}: ${opt.title || opt.url}.` };
+      }
+      if (commandId === "url_source_fetch") {
+        if (st.extracting) return { ok: false, narration: es ? "Ya se est\xE1 importando un enlace." : "A URL import is already in progress." };
+        if (!st.url) return { ok: false, narration: es ? "Primero di enlace seguido de la direcci\xF3n web." : "Say set url to followed by a web address first." };
+        const res = await Promise.resolve(invoke("fetch", { url: st.url }));
+        if (res === false) return { ok: false, narration: es ? "No se pudo importar el texto desde ese enlace." : "Could not import source text from that URL." };
+        return { ok: true, narration: es ? `Importando texto desde ${st.url}.` : `Importing source text from ${st.url}.` };
+      }
+      if (commandId === "url_source_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Buscador de recursos cerrado." : "Closed Online Resource Finder." };
+      }
+      return { ok: false, narration: "That resource finder action is not available." };
+    }
+  });
+}
+function createReadThisPageDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      playbackState: String(raw.playbackState || "idle")
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "read-this-page-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 127,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({
+      describe: true,
+      listActions: true,
+      play: true,
+      pause: true,
+      resume: true,
+      next: true,
+      previous: true,
+      repeat: true,
+      stop: true,
+      close: true
+    }),
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "rtp_describe", label: "Describe Read This Page", risk: "none", confirmation: "never" },
+      { id: "rtp_list_actions", label: "List reader actions", risk: "none", confirmation: "never" },
+      { id: "rtp_play", label: "Start reading this page", risk: "state-change", confirmation: "never" },
+      { id: "rtp_pause", label: "Pause reader", risk: "state-change", confirmation: "never" },
+      { id: "rtp_resume", label: "Resume reader", risk: "state-change", confirmation: "never" },
+      { id: "rtp_next", label: "Next reader item", risk: "state-change", confirmation: "never" },
+      { id: "rtp_previous", label: "Previous reader item", risk: "state-change", confirmation: "never" },
+      { id: "rtp_repeat", label: "Repeat current item", risk: "state-change", confirmation: "never" },
+      { id: "rtp_stop", label: "Stop reading", risk: "state-change", confirmation: "never" },
+      { id: "rtp_close", label: "Close Read This Page", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["leer", "pausar", "reanudar", "siguiente", "anterior", "repetir", "cerrar lector"] : ["read", "pause", "resume", "next", "previous", "repeat", "close reader"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 180);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|reader|page)|reader status|donde estoy)$/.test(text)) {
+        return { commandId: "rtp_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "rtp_list_actions", confidence: 1 };
+      }
+      if (/^(?:play|read|start reading|read all|read everything|leer|empezar a leer)$/.test(text)) {
+        return { commandId: "rtp_play", confidence: 1 };
+      }
+      if (/^(?:pause|pause reading|pause reader|hold on|pausar|pausar lectura)$/.test(text)) {
+        return { commandId: "rtp_pause", confidence: 1 };
+      }
+      if (/^(?:resume|resume reading|resume reader|continue|keep reading|reanudar|continuar)$/.test(text)) {
+        return { commandId: "rtp_resume", confidence: 1 };
+      }
+      if (/^(?:next|next item|next sentence|next section|skip|siguiente|proximo)$/.test(text)) {
+        return { commandId: "rtp_next", confidence: 1 };
+      }
+      if (/^(?:previous|previous item|prev|go back one|back one|anterior)$/.test(text)) {
+        return { commandId: "rtp_previous", confidence: 1 };
+      }
+      if (/^(?:repeat|repeat item|read again|say that again|repetir|leer de nuevo)$/.test(text)) {
+        return { commandId: "rtp_repeat", confidence: 1 };
+      }
+      if (/^(?:stop reading|stop reader|detener lectura)$/.test(text)) {
+        return { commandId: "rtp_stop", confidence: 1 };
+      }
+      if (/^(?:close|close reader|close read this page|exit reader|done|cerrar|cerrar lector)$/.test(text)) {
+        return { commandId: "rtp_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, _params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "rtp_describe") {
+        return {
+          ok: true,
+          narration: es ? `Leer esta p\xE1gina est\xE1 abierto (estado: ${st.playbackState}). Di leer, pausar, reanudar, siguiente, anterior, repetir o cerrar lector.` : `Read This Page is open (status: ${st.playbackState}). Say read, pause, resume, next, previous, repeat, or close reader.`
+        };
+      }
+      if (commandId === "rtp_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "En Leer esta p\xE1gina puedes decir: leer, pausar, reanudar, siguiente, anterior, repetir, detener lectura, o cerrar lector." : "In Read This Page you can say: read, pause, resume, next, previous, repeat, stop reading, or close reader."
+        };
+      }
+      if (commandId === "rtp_play") {
+        invoke("play", {});
+        return { ok: true, narration: es ? "Leyendo esta p\xE1gina." : "Reading this page." };
+      }
+      if (commandId === "rtp_pause") {
+        invoke("pause", {});
+        return { ok: true, narration: es ? "Lectura en pausa." : "Paused Read This Page." };
+      }
+      if (commandId === "rtp_resume") {
+        invoke("resume", {});
+        return { ok: true, narration: es ? "Reanudando lectura." : "Resumed Read This Page." };
+      }
+      if (commandId === "rtp_next") {
+        invoke("next", {});
+        return { ok: true, narration: es ? "Siguiente elemento." : "Moved to the next item." };
+      }
+      if (commandId === "rtp_previous") {
+        invoke("previous", {});
+        return { ok: true, narration: es ? "Elemento anterior." : "Moved to the previous item." };
+      }
+      if (commandId === "rtp_repeat") {
+        invoke("repeat", {});
+        return { ok: true, narration: es ? "Repitiendo el elemento actual." : "Repeating the current item." };
+      }
+      if (commandId === "rtp_stop") {
+        invoke("stop", {});
+        return { ok: true, narration: es ? "Lectura detenida." : "Stopped reading." };
+      }
+      if (commandId === "rtp_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Lector cerrado." : "Closed Read This Page." };
+      }
+      return { ok: false, narration: "That reader action is not available." };
+    }
+  });
+}
+function createStudentSignalsDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const labelsEn = { stuck: "I'm stuck", slow: "Please slow down", repeat: "Repeat that", ready: "I'm ready" };
+  const labelsEs = { stuck: "Necesito ayuda", slow: "M\xE1s despacio por favor", repeat: "Repetir eso", ready: "Estoy listo" };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      hasActiveSession: raw.hasActiveSession !== false,
+      currentSignal: raw.currentSignal ? String(raw.currentSignal) : ""
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "student-signals-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 126,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return { describe: true, listActions: true, send: st.hasActiveSession, clear: !!(st.hasActiveSession && st.currentSignal), close: true };
+    },
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "signal_describe", label: "Describe teacher signal panel", risk: "none", confirmation: "never" },
+      { id: "signal_list_actions", label: "List teacher signal choices", risk: "none", confirmation: "never" },
+      { id: "signal_send", label: "Send a teacher signal", params: ["signal"], risk: "state-change", confirmation: "never" },
+      { id: "signal_clear", label: "Clear active signal", risk: "state-change", confirmation: "never" },
+      { id: "signal_close", label: "Close teacher signal panel", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["necesito ayuda", "m\xE1s despacio", "repetir", "estoy listo", "borrar se\xF1al", "cerrar"] : ["I'm stuck", "slow down", "repeat that", "I'm ready", "clear signal", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 180);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|panel|signals?)|signal status|donde estoy)$/.test(text)) {
+        return { commandId: "signal_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? (?:actions|signals|choices)|que puedo (?:hacer|decir))$/.test(text)) {
+        return { commandId: "signal_list_actions", confidence: 1 };
+      }
+      if (/^(?:i am stuck|i'm stuck|im stuck|stuck|i need help|need help|confused|help me|necesito ayuda|estoy atascado|ayuda)$/.test(text)) {
+        return { commandId: "signal_send", params: { signal: "stuck" }, confidence: 1 };
+      }
+      if (/^(?:slow down|please slow down|more time|i need more time|too fast|mas despacio|necesito mas tiempo)$/.test(text)) {
+        return { commandId: "signal_send", params: { signal: "slow" }, confidence: 1 };
+      }
+      if (/^(?:repeat|repeat that|say that again|please repeat|repetir|repetir eso)$/.test(text)) {
+        return { commandId: "signal_send", params: { signal: "repeat" }, confidence: 1 };
+      }
+      if (/^(?:i am ready|i'm ready|im ready|ready|done|i am done|i'm done|estoy listo|estoy lista|listo)$/.test(text)) {
+        return { commandId: "signal_send", params: { signal: "ready" }, confidence: 1 };
+      }
+      if (/^(?:clear|clear signal|cancel signal|remove signal|borrar senal|quitar senal)$/.test(text)) {
+        return { commandId: "signal_clear", confidence: 1 };
+      }
+      if (/^(?:close|close panel|go back|back|cancel|exit|cerrar|volver|cancelar)$/.test(text)) {
+        return { commandId: "signal_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "signal_describe") {
+        const curLabel = st.currentSignal ? (es ? labelsEs[st.currentSignal] : labelsEn[st.currentSignal]) || st.currentSignal : "";
+        return {
+          ok: true,
+          narration: es ? `Panel de se\xF1ales para tu maestro abierto.${curLabel ? ` Se\xF1al activa: ${curLabel}.` : ""} Di necesito ayuda, m\xE1s despacio, repetir, estoy listo, borrar se\xF1al o cerrar.` : `Teacher Signal panel is open.${curLabel ? ` Active signal: ${curLabel}.` : ""} Say I'm stuck, slow down, repeat that, I'm ready, clear signal, or close.`
+        };
+      }
+      if (commandId === "signal_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "Se\xF1ales disponibles: necesito ayuda, m\xE1s despacio, repetir, estoy listo, borrar se\xF1al, o cerrar." : "Available signals: I'm stuck, slow down, repeat that, I'm ready, clear signal, or close."
+        };
+      }
+      if (commandId === "signal_send") {
+        const sig = String(params && params.signal || "");
+        if (!labelsEn[sig]) return { ok: false, narration: es ? "Esa se\xF1al no est\xE1 disponible." : "That teacher signal is not available." };
+        if (!st.hasActiveSession) return { ok: false, narration: es ? "\xDAnete a una clase en vivo antes de enviar una se\xF1al." : "Join a live class session before sending a teacher signal." };
+        const res = invoke("send", { signal: sig });
+        if (res === false) return { ok: false, narration: es ? "No se pudo enviar la se\xF1al ahora." : "Could not send that teacher signal right now." };
+        return {
+          ok: true,
+          narration: es ? `Se\xF1al enviada a tu maestro: ${labelsEs[sig]}.` : `Sent signal to your teacher: ${labelsEn[sig]}.`
+        };
+      }
+      if (commandId === "signal_clear") {
+        invoke("clear", {});
+        return { ok: true, narration: es ? "Se\xF1al borrada." : "Cleared your active teacher signal." };
+      }
+      if (commandId === "signal_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Panel de se\xF1ales cerrado." : "Closed Teacher Signal panel." };
+      }
+      return { ok: false, narration: "That teacher signal action is not available." };
+    }
+  });
+}
+function createVoiceHelpDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      screenActions: Array.isArray(raw.screenActions) ? raw.screenActions.filter(Boolean).slice(0, 6) : []
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "voice-help-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 147,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, close: true }),
+    getState: () => ({ isOpen: stateOf().isOpen, actionCount: stateOf().screenActions.length }),
+    getCommands: () => [
+      { id: "voice_help_describe", label: "Read Voice Commands guide", risk: "none", confirmation: "never" },
+      { id: "voice_help_list_actions", label: "List guide actions", risk: "none", confirmation: "never" },
+      { id: "voice_help_close", label: "Close Voice Commands guide", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["leer comandos", "bajar pantalla", "cerrar"] : ["read commands", "scroll down", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 180);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|guide)|read(?: (?:the|voice))? commands?|read guide|leer comandos|donde estoy)$/.test(text)) {
+        return { commandId: "voice_help_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "voice_help_list_actions", confidence: 1 };
+      }
+      if (/^(?:close|close guide|close voice (?:help|guide|commands?)|done|cancel|go back|back|exit|cerrar|cerrar guia|listo|volver)$/.test(text)) {
+        return { commandId: "voice_help_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, _params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "voice_help_describe") {
+        const localList = st.screenActions.length ? st.screenActions.join(", ") : es ? "d\xF3nde estoy, abrir configuraci\xF3n de texto, abrir cuaderno" : "where am I, open text settings, open my notebook";
+        return {
+          ok: true,
+          narration: es ? `Gu\xEDa de comandos de voz. En esta pantalla: ${localList}. Siempre disponibles: modo escucha paciente, habla m\xE1s r\xE1pido o m\xE1s despacio, m\xE1s fuerte o m\xE1s bajo, bajar o subir pantalla, usar Whisper, pausar voz, o dejar de escuchar. Di cerrar para volver.` : `Voice Commands guide. On this screen: ${localList}. Always available: patient listening mode, speak faster or slower, louder or quieter, scroll down or up, use Whisper, pause voice, or stop listening. Say close to return.`
+        };
+      }
+      if (commandId === "voice_help_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "En la gu\xEDa de comandos de voz puedes decir: leer comandos, bajar pantalla, subir pantalla, o cerrar." : "In the Voice Commands guide you can say: read commands, scroll down, scroll up, or close."
+        };
+      }
+      if (commandId === "voice_help_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Gu\xEDa de comandos de voz cerrada." : "Closed Voice Commands guide." };
+      }
+      return { ok: false, narration: "That guide action is not available." };
+    }
+  });
+}
+function createProjectSettingsDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      allowDictation: raw.allowDictation !== false,
+      allowSocraticTutor: raw.allowSocraticTutor !== false,
+      allowFreeResponse: raw.allowFreeResponse !== false,
+      adventureEnabled: raw.adventureEnabled !== false,
+      workStoryEnabled: !!raw.workStoryEnabled,
+      hideStudentAiFeatures: !!raw.hideStudentAiFeatures
+    };
+  };
+  const labelFor = (key, es) => {
+    const en = {
+      allowDictation: "learner voice dictation",
+      allowSocraticTutor: "Socratic tutor",
+      allowFreeResponse: "free response",
+      adventureEnabled: "Adventure mode",
+      workStoryEnabled: "Work Story provenance",
+      hideStudentAiFeatures: "hide student AI features"
+    };
+    const esp = {
+      allowDictation: "dictado de voz para estudiantes",
+      allowSocraticTutor: "tutor socr\xE1tico",
+      allowFreeResponse: "respuesta libre",
+      adventureEnabled: "modo Aventura",
+      workStoryEnabled: "historial de proceso Work Story",
+      hideStudentAiFeatures: "ocultar funciones de IA para estudiantes"
+    };
+    return (es ? esp[key] : en[key]) || key;
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "project-settings-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 125,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, toggle: true, preset: true, close: true }),
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "project_settings_describe", label: "Read project settings", risk: "none", confirmation: "never" },
+      { id: "project_settings_list_actions", label: "List project settings actions", risk: "none", confirmation: "never" },
+      { id: "project_settings_toggle", label: "Toggle a learner permission or support", params: ["setting", "enabled"], risk: "state-change", confirmation: "never" },
+      { id: "project_settings_preset", label: "Apply learner preset", params: ["preset"], risk: "state-change", confirmation: "never" },
+      { id: "project_settings_close", label: "Close project settings", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["leer configuraci\xF3n", "activar dictado", "desactivar tutor socr\xE1tico", "modo guiado", "cerrar"] : ["read project settings", "toggle dictation", "toggle socratic tutor", "guided preset", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|project settings)|read(?: (?:the|current))? project settings|project settings status|leer configuracion|donde estoy)$/.test(text)) {
+        return { commandId: "project_settings_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "project_settings_list_actions", confidence: 1 };
+      }
+      if (/^(?:(?:use|apply|set)\s+)?(guided|structured|balanced|open|independent)(?:\s+preset|\s+mode)?$|^(?:modo|perfil)\s+(guiado|equilibrado|abierto)$/.test(text)) {
+        const m = text.match(/(guided|structured|balanced|open|independent|guiado|equilibrado|abierto)/);
+        const map = { guided: "guided", structured: "guided", guiado: "guided", balanced: "balanced", equilibrado: "balanced", open: "open", independent: "open", abierto: "open" };
+        return { commandId: "project_settings_preset", params: { preset: map[m[1]] || "balanced" }, confidence: 1 };
+      }
+      const modePrefix = text.match(/^(turn on|enable|allow|activar|permitir|turn off|disable|block|desactivar|bloquear|toggle|switch|cambiar)\s+(.+)$/);
+      const desired = modePrefix ? /^(?:turn on|enable|allow|activar|permitir)$/.test(modePrefix[1]) ? true : /^(?:turn off|disable|block|desactivar|bloquear)$/.test(modePrefix[1]) ? false : null : null;
+      const subject = modePrefix ? modePrefix[2].trim() : text;
+      if (/^(?:learner |student |voice )?(?:dictation|dictado)$/.test(subject)) {
+        return { commandId: "project_settings_toggle", params: { setting: "allowDictation", enabled: desired }, confidence: 1 };
+      }
+      if (/^(?:socratic(?: tutor| ai)?|tutor socratico)$/.test(subject)) {
+        return { commandId: "project_settings_toggle", params: { setting: "allowSocraticTutor", enabled: desired }, confidence: 1 };
+      }
+      if (/^(?:free response|free responses|respuesta libre)$/.test(subject)) {
+        return { commandId: "project_settings_toggle", params: { setting: "allowFreeResponse", enabled: desired }, confidence: 1 };
+      }
+      if (/^(?:adventure(?: mode)?|modo aventura)$/.test(subject)) {
+        return { commandId: "project_settings_toggle", params: { setting: "adventureEnabled", enabled: desired }, confidence: 1 };
+      }
+      if (/^(?:work story|process provenance|historial de proceso)$/.test(subject)) {
+        return { commandId: "project_settings_toggle", params: { setting: "workStoryEnabled", enabled: desired }, confidence: 1 };
+      }
+      if (/^(?:hide student ai(?: features)?|ocultar ia(?: para estudiantes)?)$/.test(text)) {
+        return { commandId: "project_settings_toggle", params: { setting: "hideStudentAiFeatures", enabled: true }, confidence: 1 };
+      }
+      if (/^(?:show student ai(?: features)?|mostrar ia(?: para estudiantes)?)$/.test(text)) {
+        return { commandId: "project_settings_toggle", params: { setting: "hideStudentAiFeatures", enabled: false }, confidence: 1 };
+      }
+      if (/^(?:hide student ai(?: features)?|student ai(?: features)?)$/.test(subject) && modePrefix) {
+        return { commandId: "project_settings_toggle", params: { setting: "hideStudentAiFeatures", enabled: desired }, confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:project settings|settings|dialog))?$/.test(text)) {
+        return { commandId: "project_settings_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "project_settings_describe") {
+        const onOff = (b) => b ? es ? "activado" : "on" : es ? "desactivado" : "off";
+        return {
+          ok: true,
+          narration: es ? `Configuraci\xF3n del proyecto abierta. Dictado: ${onOff(st.allowDictation)}. Tutor socr\xE1tico: ${onOff(st.allowSocraticTutor)}. Respuesta libre: ${onOff(st.allowFreeResponse)}. Modo Aventura: ${onOff(st.adventureEnabled)}. Work Story: ${onOff(st.workStoryEnabled)}. Ocultar IA para estudiantes: ${onOff(st.hideStudentAiFeatures)}. Di activar o desactivar seguido de una opci\xF3n, modo guiado o equilibrado, o cerrar.` : `Project Settings open. Dictation: ${onOff(st.allowDictation)}. Socratic tutor: ${onOff(st.allowSocraticTutor)}. Free response: ${onOff(st.allowFreeResponse)}. Adventure mode: ${onOff(st.adventureEnabled)}. Work Story: ${onOff(st.workStoryEnabled)}. Hide student AI: ${onOff(st.hideStudentAiFeatures)}. Say turn on or turn off any support, guided or balanced preset, or close.`
+        };
+      }
+      if (commandId === "project_settings_list_actions") {
+        return {
+          ok: true,
+          narration: es ? "En Configuraci\xF3n del proyecto puedes decir: leer configuraci\xF3n, activar o desactivar dictado, tutor socr\xE1tico, respuesta libre, modo Aventura o Work Story, ocultar IA, modo guiado, equilibrado o abierto, o cerrar." : "In Project Settings you can say: read project settings, turn on or turn off dictation, socratic tutor, free response, adventure mode, or work story, hide student AI, guided or balanced preset, or close."
+        };
+      }
+      if (commandId === "project_settings_toggle") {
+        const key = String(params && params.setting || "");
+        const nextVal = typeof (params && params.enabled) === "boolean" ? params.enabled : !st[key];
+        const ok = invoke("setSetting", { key, value: nextVal });
+        if (ok === false) return { ok: false, narration: es ? "Esa configuraci\xF3n no est\xE1 disponible aqu\xED." : "That project setting is not available here." };
+        const name = labelFor(key, es);
+        return {
+          ok: true,
+          narration: es ? `${name}: ${nextVal ? "activado" : "desactivado"}.` : `Set ${name} to ${nextVal ? "on" : "off"}.`
+        };
+      }
+      if (commandId === "project_settings_preset") {
+        const preset = String(params && params.preset || "balanced");
+        invoke("applyPreset", { preset });
+        const labels = { guided: es ? "guiado" : "Guided", balanced: es ? "equilibrado" : "Balanced", open: es ? "abierto" : "Open" };
+        return {
+          ok: true,
+          narration: es ? `Perfil ${labels[preset] || preset} aplicado a la configuraci\xF3n del proyecto.` : `Applied the ${labels[preset] || preset} learner preset.`
+        };
+      }
+      if (commandId === "project_settings_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Configuraci\xF3n del proyecto cerrada." : "Closed Project Settings." };
+      }
+      return { ok: false, narration: "That project settings action is not available." };
+    }
+  });
+}
+function createAiSetupDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      isCanvasEnv: !!raw.isCanvasEnv,
+      providerLabel: String(raw.providerLabel || "Gemini").slice(0, 80),
+      modelName: String(raw.modelName || "").slice(0, 80),
+      hasKeyConfigured: !!raw.hasKeyConfigured,
+      canOpenRecovery: !!(raw.isCanvasEnv && raw.canOpenRecovery)
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "ai-setup-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 124,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return { describe: true, listActions: true, openRecovery: st.canOpenRecovery, close: true };
+    },
+    getState: () => stateOf(),
+    getCommands: () => {
+      const st = stateOf();
+      const list = [
+        { id: "ai_setup_describe", label: "Read AI setup status", risk: "none", confirmation: "never" },
+        { id: "ai_setup_list_actions", label: "List AI setup actions", risk: "none", confirmation: "never" }
+      ];
+      if (st.canOpenRecovery) list.push({ id: "ai_setup_open_recovery", label: "Open Canvas recovery manager", risk: "state-change", confirmation: "never" });
+      list.push({ id: "ai_setup_close", label: "Close AI setup", risk: "state-change", confirmation: "never" });
+      return list;
+    },
+    help: (ctx) => {
+      const st = stateOf();
+      if (_isSpanishUi(ctx)) return st.canOpenRecovery ? ["estado de IA", "abrir recuperaci\xF3n", "cerrar"] : ["estado de IA", "cerrar"];
+      return st.canOpenRecovery ? ["read AI status", "open recovery", "close AI settings"] : ["read AI status", "close AI settings"];
+    },
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|ai settings|ai setup)|read(?: (?:the|my))? ai (?:status|setup|settings)|ai status|estado de ia|donde estoy)$/.test(text)) {
+        return { commandId: "ai_setup_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "ai_setup_list_actions", confidence: 1 };
+      }
+      if (/^(?:open recovery|canvas recovery|recovery manager|abrir recuperacion)$/.test(text)) {
+        return { commandId: "ai_setup_open_recovery", confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:ai settings|ai setup|settings|dialog))?$/.test(text)) {
+        return { commandId: "ai_setup_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, _params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "ai_setup_describe") {
+        const modelPart = st.modelName ? es ? `, modelo ${st.modelName}` : `, model ${st.modelName}` : "";
+        const keyPart = st.isCanvasEnv ? es ? "Modo Gemini Canvas activo." : "Running in Gemini Canvas mode." : st.hasKeyConfigured ? es ? "Hay una clave configurada; por privacidad nunca se lee en voz alta." : "An API key is configured; for privacy, keys are never spoken aloud." : es ? "No hay clave de API configurada; escr\xEDbela manualmente por privacidad." : "No API key is configured; type keys manually for privacy.";
+        return {
+          ok: true,
+          narration: es ? `Configuraci\xF3n de IA abierta. Proveedor: ${st.providerLabel}${modelPart}. ${keyPart}` : `AI Setup is open. Provider: ${st.providerLabel}${modelPart}. ${keyPart}`
+        };
+      }
+      if (commandId === "ai_setup_list_actions") {
+        const items = st.canOpenRecovery ? es ? ["estado de IA", "abrir recuperaci\xF3n", "cerrar"] : ["read AI status", "open recovery", "close AI settings"] : es ? ["estado de IA", "cerrar"] : ["read AI status", "close AI settings"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "ai_setup_open_recovery") {
+        if (!st.canOpenRecovery) return { ok: false, narration: es ? "La recuperaci\xF3n de Canvas no est\xE1 disponible aqu\xED." : "Canvas recovery is not available here." };
+        invoke("openRecovery", {});
+        return { ok: true, narration: es ? "Administrador de recuperaci\xF3n abierto." : "Opened the recovery manager." };
+      }
+      if (commandId === "ai_setup_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Configuraci\xF3n de IA cerrada." : "Closed AI Setup." };
+      }
+      return { ok: false, narration: "That AI setup action is not available." };
+    }
+  });
+}
+function createHintsNotificationsDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const safeClean = (value, maxLen = 140) => {
+    const s = String(value || "").replace(/\s+/g, " ").trim();
+    if (!s || _isSensitiveVoiceText(s)) return "";
+    return s.slice(0, maxLen);
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    const rawHints = Array.isArray(raw.hints) ? raw.hints : [];
+    const rawMessages = Array.isArray(raw.messages) ? raw.messages : [];
+    const hints = rawHints.map((h, i) => ({
+      index: i + 1,
+      tool: safeClean(h && h.tool, 40),
+      text: safeClean(h && (h.text || h.message), 140)
+    })).filter((h) => !!h.text);
+    const messages = rawMessages.map((m, i) => ({
+      index: i + 1,
+      type: String(m && m.type || "info"),
+      message: safeClean(m && (m.message || m.text), 160)
+    })).filter((m) => !!m.message);
+    return { isOpen: !!raw.isOpen, hints, messages };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "hints-notifications-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 123,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return {
+        describe: true,
+        listActions: true,
+        readMessages: st.messages.length > 0,
+        readHints: st.hints.length > 0,
+        applyHint: st.hints.length > 0,
+        clearMessages: st.messages.length > 0,
+        close: true
+      };
+    },
+    getState: () => {
+      const st = stateOf();
+      return { isOpen: st.isOpen, hintCount: st.hints.length, messageCount: st.messages.length };
+    },
+    getCommands: () => [
+      { id: "hints_modal_describe", label: "Summarize hints and recent messages", risk: "none", confirmation: "never" },
+      { id: "hints_modal_list_actions", label: "List hints and messages actions", risk: "none", confirmation: "never" },
+      { id: "hints_modal_read_messages", label: "Read recent messages", risk: "none", confirmation: "never" },
+      { id: "hints_modal_read_hints", label: "Read available hints", risk: "none", confirmation: "never" },
+      { id: "hints_modal_apply_hint", label: "Apply a hint by number", params: ["index"], risk: "state-change", confirmation: "never" },
+      { id: "hints_modal_clear_messages", label: "Clear recent messages", risk: "destructive", confirmation: "always" },
+      { id: "hints_modal_close", label: "Close hints and messages", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["leer mensajes", "leer pistas", "aplicar pista 1", "borrar mensajes", "cerrar"] : ["read messages", "read hints", "apply hint 1", "clear messages", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|hints|messages)|hints status|donde estoy|resumen)$/.test(text)) {
+        return { commandId: "hints_modal_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "hints_modal_list_actions", confidence: 1 };
+      }
+      if (/^(?:read|list|show|hear)?\s*(?:recent\s+)?(?:messages|notifications|toasts|alerts|mensajes|notificaciones)$/.test(text)) {
+        return { commandId: "hints_modal_read_messages", confidence: 1 };
+      }
+      if (/^(?:read|list|show|hear)?\s*(?:my\s+|the\s+)?(?:hints|tips|pistas)$/.test(text)) {
+        return { commandId: "hints_modal_read_hints", confidence: 1 };
+      }
+      const applyM = text.match(/^(?:apply|use|open|aplicar|usar)\s+(?:hint|tip|pista)\s+(\d+|one|two|three|four|five|uno|dos|tres|cuatro|cinco)$/);
+      if (applyM) {
+        const words = { one: 1, uno: 1, two: 2, dos: 2, three: 3, tres: 3, four: 4, cuatro: 4, five: 5, cinco: 5 };
+        const n = words[applyM[1]] || parseInt(applyM[1], 10);
+        if (Number.isFinite(n) && n >= 1) return { commandId: "hints_modal_apply_hint", params: { index: n }, confidence: 1 };
+      }
+      if (/^(?:clear|delete|erase|borrar|limpiar)\s+(?:recent\s+|all\s+)?(?:messages|notifications|toasts|mensajes|notificaciones)$/.test(text)) {
+        return { commandId: "hints_modal_clear_messages", confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:hints|messages|notifications|dialog))?$/.test(text)) {
+        return { commandId: "hints_modal_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "hints_modal_describe") {
+        const latestMsg = st.messages[0] ? es ? ` \xDAltimo mensaje: ${st.messages[0].message}.` : ` Latest message: ${st.messages[0].message}.` : "";
+        return {
+          ok: true,
+          narration: es ? `Pistas y mensajes abiertos. Tienes ${st.hints.length} pistas y ${st.messages.length} mensajes recientes.${latestMsg}` : `Hints and Messages is open. You have ${st.hints.length} hints and ${st.messages.length} recent messages.${latestMsg}`
+        };
+      }
+      if (commandId === "hints_modal_list_actions") {
+        const items = es ? ["leer mensajes", "leer pistas", "aplicar pista 1", "borrar mensajes", "cerrar"] : ["read messages", "read hints", "apply hint 1", "clear messages", "close"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "hints_modal_read_messages") {
+        if (!st.messages.length) return { ok: true, narration: es ? "No hay mensajes recientes." : "There are no recent messages." };
+        const summary = st.messages.slice(0, 5).map((m, i) => `${i + 1}. ${m.message}`).join(" ");
+        return { ok: true, narration: (es ? "Mensajes recientes: " : "Recent messages: ") + summary };
+      }
+      if (commandId === "hints_modal_read_hints") {
+        if (!st.hints.length) return { ok: true, narration: es ? "No hay pistas guardadas todav\xEDa." : "There are no saved hints yet." };
+        const summary = st.hints.slice(0, 5).map((h, i) => `${i + 1}. ${h.text}`).join(" ");
+        return { ok: true, narration: (es ? "Pistas disponibles: " : "Available hints: ") + summary };
+      }
+      if (commandId === "hints_modal_apply_hint") {
+        const idx = Math.max(1, parseInt(params && params.index, 10) || 1);
+        if (idx > st.hints.length) {
+          return { ok: false, narration: es ? `Solo hay ${st.hints.length} pistas disponibles.` : `There are only ${st.hints.length} hints available.` };
+        }
+        invoke("applyHint", { index: idx - 1 });
+        return { ok: true, narration: es ? `Aplicando la pista ${idx}.` : `Applied hint ${idx}.` };
+      }
+      if (commandId === "hints_modal_clear_messages") {
+        if (!st.messages.length) return { ok: true, narration: es ? "No hay mensajes que borrar." : "There are no messages to clear." };
+        invoke("clearMessages", {});
+        return { ok: true, narration: es ? "Mensajes recientes borrados." : "Cleared recent messages." };
+      }
+      if (commandId === "hints_modal_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Pistas y mensajes cerrados." : "Closed Hints and Messages." };
+      }
+      return { ok: false, narration: "That hints or messages action is not available." };
+    }
+  });
+}
+function createInfoModalDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const validTabs = ["about", "features", "privacy", "atlas", "opensource"];
+  const stateOf = () => {
+    const raw = getState() || {};
+    const tab = validTabs.includes(String(raw.tab || "")) ? String(raw.tab) : "about";
+    return { isOpen: !!raw.isOpen, tab };
+  };
+  const tabLabel = (tab, es) => {
+    const en = { about: "About", features: "Features", privacy: "Privacy", atlas: "Atlas", opensource: "Open Source" };
+    const esp = { about: "Acerca de", features: "Funciones", privacy: "Privacidad", atlas: "Atlas", opensource: "C\xF3digo abierto" };
+    return (es ? esp[tab] : en[tab]) || tab;
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "info-modal-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 122,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, switchTab: true, close: true }),
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "info_modal_describe", label: "Describe info dialog", risk: "none", confirmation: "never" },
+      { id: "info_modal_list_actions", label: "List info dialog actions", risk: "none", confirmation: "never" },
+      { id: "info_modal_tab", label: "Switch info tab", params: ["tab"], risk: "state-change", confirmation: "never" },
+      { id: "info_modal_close", label: "Close info dialog", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["acerca de", "funciones", "privacidad", "c\xF3digo abierto", "cerrar"] : ["about tab", "features tab", "privacy tab", "open source tab", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|info)|donde estoy)$/.test(text)) {
+        return { commandId: "info_modal_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "info_modal_list_actions", confidence: 1 };
+      }
+      if (/^(?:open |show |switch to |go to |ver |abrir )?(?:about|acerca de)(?: tab)?$/.test(text)) {
+        return { commandId: "info_modal_tab", params: { tab: "about" }, confidence: 1 };
+      }
+      if (/^(?:open |show |switch to |go to |ver |abrir )?(?:features|funciones)(?: tab)?$/.test(text)) {
+        return { commandId: "info_modal_tab", params: { tab: "features" }, confidence: 1 };
+      }
+      if (/^(?:open |show |switch to |go to |ver |abrir )?(?:privacy|privacidad)(?: tab)?$/.test(text)) {
+        return { commandId: "info_modal_tab", params: { tab: "privacy" }, confidence: 1 };
+      }
+      if (/^(?:open |show |switch to |go to |ver |abrir )?(?:atlas)(?: tab)?$/.test(text)) {
+        return { commandId: "info_modal_tab", params: { tab: "atlas" }, confidence: 1 };
+      }
+      if (/^(?:open |show |switch to |go to |ver |abrir )?(?:open source|opensource|licenses|codigo abierto)(?: tab)?$/.test(text)) {
+        return { commandId: "info_modal_tab", params: { tab: "opensource" }, confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:info|about|dialog))?$/.test(text)) {
+        return { commandId: "info_modal_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "info_modal_describe") {
+        return {
+          ok: true,
+          narration: es ? `Informaci\xF3n de AlloFlow abierta en la pesta\xF1a ${tabLabel(st.tab, true)}. Puedes cambiar a Acerca de, Funciones, Privacidad, Atlas o C\xF3digo abierto.` : `AlloFlow Info is open on the ${tabLabel(st.tab, false)} tab. You can switch to About, Features, Privacy, Atlas, or Open Source.`
+        };
+      }
+      if (commandId === "info_modal_list_actions") {
+        const items = es ? ["acerca de", "funciones", "privacidad", "atlas", "c\xF3digo abierto", "cerrar"] : ["about", "features", "privacy", "atlas", "open source", "close"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "info_modal_tab") {
+        const tab = validTabs.includes(String(params && params.tab || "")) ? String(params.tab) : "about";
+        invoke("setTab", { tab });
+        return { ok: true, narration: es ? `Cambiado a la pesta\xF1a ${tabLabel(tab, true)}.` : `Switched to the ${tabLabel(tab, false)} tab.` };
+      }
+      if (commandId === "info_modal_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Informaci\xF3n cerrada." : "Closed AlloFlow Info." };
+      }
+      return { ok: false, narration: "That info dialog action is not available." };
+    }
+  });
+}
+function createVisualSupportsDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return { isOpen: !!raw.isOpen, tab: String(raw.tab || "boards") === "schedules" ? "schedules" : "boards" };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "visual-supports-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 121,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, switchTab: true, close: true }),
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "visual_supports_describe", label: "Describe visual supports", risk: "none", confirmation: "never" },
+      { id: "visual_supports_list_actions", label: "List visual supports actions", risk: "none", confirmation: "never" },
+      { id: "visual_supports_tab", label: "Switch visual supports tab", params: ["tab"], risk: "state-change", confirmation: "never" },
+      { id: "visual_supports_close", label: "Close visual supports", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["tableros", "horarios visuales", "cerrar apoyos visuales"] : ["first then boards", "visual schedules", "close visual supports"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|visual supports)|donde estoy)$/.test(text)) {
+        return { commandId: "visual_supports_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "visual_supports_list_actions", confidence: 1 };
+      }
+      if (/^(?:open |show |switch to |go to |ver |abrir )?(?:boards|first then|first then boards|choice boards|tableros|primero despues)(?: tab)?$/.test(text)) {
+        return { commandId: "visual_supports_tab", params: { tab: "boards" }, confidence: 1 };
+      }
+      if (/^(?:open |show |switch to |go to |ver |abrir )?(?:schedules|visual schedules|schedule|horarios|horarios visuales)(?: tab)?$/.test(text)) {
+        return { commandId: "visual_supports_tab", params: { tab: "schedules" }, confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:visual supports|supports|dialog))?$/.test(text)) {
+        return { commandId: "visual_supports_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "visual_supports_describe") {
+        const current = st.tab === "schedules" ? es ? "Horarios visuales" : "Visual Schedules" : es ? "Tableros Primero-Despu\xE9s y opciones" : "First-Then and Choice Boards";
+        return {
+          ok: true,
+          narration: es ? `Apoyos visuales abiertos en ${current}. Di tableros, horarios visuales o cerrar.` : `Visual Supports is open on ${current}. Say boards, visual schedules, or close.`
+        };
+      }
+      if (commandId === "visual_supports_list_actions") {
+        const items = es ? ["tableros", "horarios visuales", "cerrar"] : ["boards", "visual schedules", "close"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "visual_supports_tab") {
+        const tab = String(params && params.tab || "") === "schedules" ? "schedules" : "boards";
+        invoke("setTab", { tab });
+        return {
+          ok: true,
+          narration: tab === "schedules" ? es ? "Cambiado a Horarios visuales." : "Switched to Visual Schedules." : es ? "Cambiado a Tableros Primero-Despu\xE9s." : "Switched to First-Then and Choice Boards."
+        };
+      }
+      if (commandId === "visual_supports_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Apoyos visuales cerrados." : "Closed Visual Supports." };
+      }
+      return { ok: false, narration: "That visual supports action is not available." };
+    }
+  });
+}
+function createEndSessionPreviewDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      connectedCount: Math.max(0, Number(raw.connectedCount) || 0),
+      busy: !!raw.busy
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "end-session-preview-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 146,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, keepOpen: true, confirmEnd: !stateOf().busy }),
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "end_session_describe", label: "Describe end-session review", risk: "none", confirmation: "never" },
+      { id: "end_session_list_actions", label: "List end-session actions", risk: "none", confirmation: "never" },
+      { id: "end_session_keep_open", label: "Keep live session open", risk: "state-change", confirmation: "never" },
+      { id: "end_session_confirm", label: "End live session now", risk: "destructive", confirmation: "always" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["leer resumen", "mantener abierta", "cerrar sesi\xF3n ahora"] : ["read summary", "keep session open", "end session now"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|summary)|read(?: (?:the|session))? summary|donde estoy|leer resumen)$/.test(text)) {
+        return { commandId: "end_session_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "end_session_list_actions", confidence: 1 };
+      }
+      if (/^(?:keep(?: (?:the|live))? session open|keep open|cancel|go back|back|close|mantener(?: la sesion)? abierta|cancelar|volver)$/.test(text)) {
+        return { commandId: "end_session_keep_open", confidence: 1 };
+      }
+      if (/^(?:end(?: (?:the|live|class))? session now|finish session|complete end session|cerrar sesion ahora|terminar sesion ahora)$/.test(text)) {
+        return { commandId: "end_session_confirm", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, _params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "end_session_describe") {
+        const countPart = es ? `${st.connectedCount} estudiante${st.connectedCount === 1 ? "" : "s"} conectado${st.connectedCount === 1 ? "" : "s"}` : `${st.connectedCount} connected student${st.connectedCount === 1 ? "" : "s"}`;
+        return {
+          ok: true,
+          narration: es ? `Revisi\xF3n para cerrar la sesi\xF3n en vivo abierta (${countPart}). La sesi\xF3n sigue activa hasta que confirmes. Di mantener abierta o cerrar sesi\xF3n ahora.` : `End Live Session review is open (${countPart}). Your session stays open until confirmed. Say keep session open or end session now.`
+        };
+      }
+      if (commandId === "end_session_list_actions") {
+        const items = es ? ["leer resumen", "mantener abierta", "cerrar sesi\xF3n ahora"] : ["read summary", "keep session open", "end session now"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "end_session_keep_open") {
+        invoke("keepOpen", {});
+        return { ok: true, narration: es ? "La sesi\xF3n en vivo sigue abierta." : "Keeping the live session open." };
+      }
+      if (commandId === "end_session_confirm") {
+        if (st.busy) return { ok: false, narration: es ? "La sesi\xF3n ya se est\xE1 cerrando." : "The session is already finishing." };
+        invoke("completeEnd", {});
+        return { ok: true, narration: es ? "Cerrando la sesi\xF3n en vivo." : "Ending the live session." };
+      }
+      return { ok: false, narration: "That end-session action is not available." };
+    }
+  });
+}
+function createXpProgressDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const safeClean = (value, maxLen = 100) => {
+    const s = String(value || "").replace(/\s+/g, " ").trim();
+    if (!s || _isSensitiveVoiceText(s)) return "";
+    return s.slice(0, maxLen);
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    const level = Math.max(1, Number(raw.level) || 1);
+    const totalPoints = Math.max(0, Number(raw.totalPoints) || 0);
+    const currentLevelXP = Math.max(0, Number(raw.currentLevelXP) || 0);
+    const nextLevelXP = Math.max(0, Number(raw.nextLevelXP) || 100);
+    const progressPercent = Math.max(0, Math.min(100, Math.round(Number(raw.progressPercent) || 0)));
+    const remainingXP = Math.max(0, nextLevelXP - currentLevelXP);
+    const rawHistory = Array.isArray(raw.history) ? raw.history : [];
+    const history = rawHistory.map((entry) => ({
+      activity: safeClean(entry && (entry.activity || entry.reason || entry.label), 100),
+      points: Math.max(0, Number(entry && entry.points) || 0)
+    })).filter((item) => !!item.activity);
+    return { isOpen: !!raw.isOpen, level, totalPoints, currentLevelXP, nextLevelXP, progressPercent, remainingXP, history };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "xp-progress-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 119,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, readHistory: stateOf().history.length > 0, close: true }),
+    getState: () => {
+      const st = stateOf();
+      return { isOpen: st.isOpen, level: st.level, totalPoints: st.totalPoints, progressPercent: st.progressPercent, historyCount: st.history.length };
+    },
+    getCommands: () => [
+      { id: "xp_modal_describe", label: "Read level and XP progress", risk: "none", confirmation: "never" },
+      { id: "xp_modal_list_actions", label: "List XP dialog actions", risk: "none", confirmation: "never" },
+      { id: "xp_modal_read_history", label: "Read recent XP activities", risk: "none", confirmation: "never" },
+      { id: "xp_modal_close", label: "Close XP progress", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["leer progreso", "leer historial", "cerrar"] : ["read progress", "read history", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|progress)|read(?: (?:my|the))? (?:progress|level|xp)|my level|donde estoy|leer progreso)$/.test(text)) {
+        return { commandId: "xp_modal_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "xp_modal_list_actions", confidence: 1 };
+      }
+      if (/^(?:read|list|show|hear)?\s*(?:recent\s+)?(?:history|points|xp history|activities|recent points|recent activities|historial|actividades recientes|leer historial)$/.test(text)) {
+        return { commandId: "xp_modal_read_history", confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:xp|progress|points|dialog))?$/.test(text)) {
+        return { commandId: "xp_modal_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, _params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "xp_modal_describe") {
+        const nextPart = st.remainingXP > 0 ? es ? ` Te faltan ${st.remainingXP} XP para el nivel ${st.level + 1}.` : ` ${st.remainingXP} XP remaining to Level ${st.level + 1}.` : "";
+        return {
+          ok: true,
+          narration: es ? `Nivel ${st.level}, ${st.totalPoints} XP totales, ${st.progressPercent}% de progreso.${nextPart}` : `Level ${st.level}, ${st.totalPoints} total XP, ${st.progressPercent}% progress.${nextPart}`
+        };
+      }
+      if (commandId === "xp_modal_list_actions") {
+        const items = es ? ["leer progreso", "leer historial", "cerrar"] : ["read progress", "read history", "close"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "xp_modal_read_history") {
+        if (!st.history.length) return { ok: true, narration: es ? "Todav\xEDa no hay actividades de XP registradas." : "No XP activities have been recorded yet." };
+        const items = st.history.slice(0, 5).map((item, i) => `${i + 1}. ${item.activity}, +${item.points} XP`).join(". ");
+        return { ok: true, narration: (es ? "Actividades recientes: " : "Recent XP activities: ") + items + "." };
+      }
+      if (commandId === "xp_modal_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Progreso de XP cerrado." : "Closed XP Progress." };
+      }
+      return { ok: false, narration: "That XP progress action is not available." };
+    }
+  });
+}
+function createUdlGuideDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const safeClean = (value, maxLen = 420) => {
+    const s = String(value || "").replace(/[*_`#]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!s || _isSensitiveVoiceText(s)) return "";
+    return s.slice(0, maxLen);
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    const messages = Array.isArray(raw.messages) ? raw.messages : [];
+    let lastReply = "";
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      const m = messages[i];
+      if (m && (m.role === "model" || m.role === "assistant" || m.sender === "bot") && m.text) {
+        lastReply = safeClean(m.text, 420);
+        if (lastReply) break;
+      }
+    }
+    return {
+      isOpen: !!raw.isOpen,
+      messageCount: messages.length,
+      lastReply,
+      isProcessing: !!raw.isProcessing,
+      isExpanded: !!raw.isExpanded,
+      canSaveAdvice: !!raw.canSaveAdvice
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "udl-guide-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 118,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return { describe: true, listActions: true, readReply: !!st.lastReply, ask: !st.isProcessing, toggleExpand: true, saveChat: st.messageCount > 0, close: true };
+    },
+    getState: () => {
+      const st = stateOf();
+      return { isOpen: st.isOpen, messageCount: st.messageCount, isProcessing: st.isProcessing, isExpanded: st.isExpanded };
+    },
+    getCommands: () => [
+      { id: "udl_guide_describe", label: "Describe AI Guide and Assistant", risk: "none", confirmation: "never" },
+      { id: "udl_guide_list_actions", label: "List AI Guide actions", risk: "none", confirmation: "never" },
+      { id: "udl_guide_read_reply", label: "Read last assistant reply", risk: "none", confirmation: "never" },
+      { id: "udl_guide_ask", label: "Ask AI Guide a question", params: ["question"], risk: "state-change", confirmation: "never" },
+      { id: "udl_guide_toggle_expand", label: "Expand or collapse AI Guide", risk: "state-change", confirmation: "never" },
+      { id: "udl_guide_save_chat", label: "Save guide advice or chat", params: ["mode"], risk: "state-change", confirmation: "always" },
+      { id: "udl_guide_close", label: "Close AI Guide", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["leer respuesta", "preguntar seguido de tu duda", "expandir", "guardar conversaci\xF3n", "cerrar"] : ["read last reply", "ask followed by your question", "expand", "save chat", "close guide"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 320);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|guide|udl guide)|guide status|donde estoy)$/.test(text)) {
+        return { commandId: "udl_guide_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "udl_guide_list_actions", confidence: 1 };
+      }
+      if (/^(?:read(?: (?:the|your))? (?:last )?(?:reply|answer|response|message)|leer(?: ultima)? respuesta)$/.test(text)) {
+        return { commandId: "udl_guide_read_reply", confidence: 1 };
+      }
+      const askM = raw.match(/^(?:ask(?:\s+(?:the\s+)?(?:guide|allobot))?|send(?:\s+message)?|preguntar|enviar)\s+(.+)$/i);
+      if (askM && askM[1] && askM[1].trim().length >= 2) {
+        return { commandId: "udl_guide_ask", params: { question: askM[1].trim().slice(0, 260) }, confidence: 1 };
+      }
+      if (/^(?:expand|collapse|maximize|minimize|full size|compact size|expandir|contraer)(?: (?:the )?(?:guide|chat|panel))?$/.test(text)) {
+        return { commandId: "udl_guide_toggle_expand", confidence: 1 };
+      }
+      if (/^(?:save (?:this |the )?(?:chat|conversation|full chat)|guardar conversacion|guardar chat)$/.test(text)) {
+        return { commandId: "udl_guide_save_chat", params: { mode: "full" }, confidence: 1 };
+      }
+      if (/^(?:save (?:this |the )?(?:udl )?advice|guardar consejo|guardar recomendacion)$/.test(text)) {
+        return { commandId: "udl_guide_save_chat", params: { mode: "advice" }, confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:udl guide|ai guide|guide|chat|dialog))?$/.test(text)) {
+        return { commandId: "udl_guide_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "udl_guide_describe") {
+        const busyPart = st.isProcessing ? es ? " AlloBot est\xE1 pensando." : " AlloBot is still thinking." : "";
+        const sizePart = st.isExpanded ? es ? "Vista expandida." : "Expanded view." : es ? "Vista compacta." : "Compact view.";
+        return {
+          ok: true,
+          narration: es ? `Gu\xEDa UDL y Asistente abierta con ${st.messageCount} mensajes. ${sizePart}${busyPart} Di leer respuesta, preguntar o cerrar.` : `UDL Guide and Assistant is open with ${st.messageCount} messages. ${sizePart}${busyPart} Say read last reply, ask followed by a question, or close.`
+        };
+      }
+      if (commandId === "udl_guide_list_actions") {
+        const items = es ? ["leer respuesta", "preguntar seguido de tu duda", "expandir", "guardar conversaci\xF3n", "cerrar"] : ["read last reply", "ask followed by your question", "expand", "save chat", "close guide"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "udl_guide_read_reply") {
+        if (!st.lastReply) return { ok: true, narration: es ? "Todav\xEDa no hay una respuesta de AlloBot." : "There is no assistant reply to read yet." };
+        return { ok: true, narration: st.lastReply };
+      }
+      if (commandId === "udl_guide_ask") {
+        const q = String(params && params.question || "").trim();
+        if (!q || _isSensitiveVoiceText(q)) return { ok: false, narration: es ? "No se pudo enviar esa pregunta por privacidad." : "That question could not be sent for privacy reasons." };
+        if (st.isProcessing) return { ok: false, narration: es ? "AlloBot todav\xEDa est\xE1 respondiendo a la pregunta anterior." : "AlloBot is still answering the previous question." };
+        invoke("ask", { question: q });
+        return { ok: true, narration: es ? "Pregunta enviada a la Gu\xEDa UDL." : "Sent your question to the UDL Guide." };
+      }
+      if (commandId === "udl_guide_toggle_expand") {
+        invoke("toggleExpand", {});
+        return { ok: true, narration: st.isExpanded ? es ? "Gu\xEDa UDL contra\xEDda." : "Collapsed UDL Guide." : es ? "Gu\xEDa UDL expandida." : "Expanded UDL Guide." };
+      }
+      if (commandId === "udl_guide_save_chat") {
+        const mode = params && params.mode === "advice" ? "advice" : "full";
+        invoke("save", { mode });
+        return { ok: true, narration: mode === "advice" ? es ? "Guardando la recomendaci\xF3n UDL." : "Saving UDL advice." : es ? "Guardando la conversaci\xF3n completa." : "Saving full UDL Guide chat." };
+      }
+      if (commandId === "udl_guide_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Gu\xEDa UDL cerrada." : "Closed UDL Guide." };
+      }
+      return { ok: false, narration: "That UDL Guide action is not available." };
+    }
+  });
+}
+function createClassSessionDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return {
+      isOpen: !!raw.isOpen,
+      connectedCount: Math.max(0, Number(raw.connectedCount) || 0),
+      isMailboxSession: !!raw.isMailboxSession,
+      mode: String(raw.mode || "sync") === "async" ? "async" : "sync",
+      canOpenGroups: !!raw.canOpenGroups,
+      canToggleMode: !!raw.canToggleMode
+    };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "class-session-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 117,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => {
+      const st = stateOf();
+      return { describe: true, listActions: true, openGroups: st.canOpenGroups, toggleMode: st.canToggleMode, requestEnd: true, close: true };
+    },
+    getState: () => stateOf(),
+    getCommands: () => {
+      const st = stateOf();
+      const list = [
+        { id: "session_modal_describe", label: "Read live class session status", risk: "none", confirmation: "never" },
+        { id: "session_modal_list_actions", label: "List live session actions", risk: "none", confirmation: "never" }
+      ];
+      if (st.canOpenGroups) list.push({ id: "session_modal_open_groups", label: "Open class groups", risk: "state-change", confirmation: "never" });
+      if (st.canToggleMode) list.push({ id: "session_modal_toggle_mode", label: "Switch teacher or student pacing mode", risk: "state-change", confirmation: "always" });
+      list.push({ id: "session_modal_request_end", label: "Review ending live session", risk: "destructive", confirmation: "always" });
+      list.push({ id: "session_modal_close", label: "Close live session dialog", risk: "state-change", confirmation: "never" });
+      return list;
+    },
+    help: (ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      const items = [es ? "estado de sesi\xF3n" : "session status"];
+      if (st.canOpenGroups) items.push(es ? "abrir grupos" : "open groups");
+      if (st.canToggleMode) items.push(es ? "cambiar modo" : "switch pacing mode");
+      items.push(es ? "terminar sesi\xF3n" : "end session", es ? "cerrar" : "close");
+      return items;
+    },
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|session)|(?:live )?session status|how many students|estado de sesion|donde estoy)$/.test(text)) {
+        return { commandId: "session_modal_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "session_modal_list_actions", confidence: 1 };
+      }
+      if (/^(?:open groups|manage groups|class groups|groups|abrir grupos)$/.test(text)) {
+        return { commandId: "session_modal_open_groups", confidence: 1 };
+      }
+      if (/^(?:switch(?: (?:session|pacing))? mode|toggle(?: (?:session|pacing))? mode|teacher paced|student paced|self paced|cambiar modo)$/.test(text)) {
+        return { commandId: "session_modal_toggle_mode", confidence: 1 };
+      }
+      if (/^(?:end(?: (?:live|class|this))? session|stop(?: (?:live|class))? session|terminar sesion|finalizar sesion)$/.test(text)) {
+        return { commandId: "session_modal_request_end", confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:session|class session|dialog))?$/.test(text)) {
+        return { commandId: "session_modal_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, _params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "session_modal_describe") {
+        const kind = st.isMailboxSession ? es ? "Buz\xF3n de Clase" : "Class Mailbox" : es ? "sesi\xF3n en vivo" : "live session";
+        const modeLabel = st.mode === "async" ? es ? "ritmo del estudiante" : "student-paced" : es ? "guiado por docente" : "teacher-paced";
+        const countPart = es ? `${st.connectedCount} estudiante${st.connectedCount === 1 ? "" : "s"} conectado${st.connectedCount === 1 ? "" : "s"}` : `${st.connectedCount} connected student${st.connectedCount === 1 ? "" : "s"}`;
+        return {
+          ok: true,
+          narration: es ? `Sesi\xF3n activa (${kind}): ${countPart}, modo ${modeLabel}. Los c\xF3digos y enlaces no se leen en voz alta por privacidad.` : `Live session open (${kind}): ${countPart}, ${modeLabel} mode. Join links and student identifiers are kept off voice readback for privacy.`
+        };
+      }
+      if (commandId === "session_modal_list_actions") {
+        const items = [es ? "estado de sesi\xF3n" : "session status"];
+        if (st.canOpenGroups) items.push(es ? "abrir grupos" : "open groups");
+        if (st.canToggleMode) items.push(es ? "cambiar modo" : "switch pacing mode");
+        items.push(es ? "terminar sesi\xF3n" : "end session", es ? "cerrar" : "close");
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "session_modal_open_groups") {
+        if (!st.canOpenGroups) return { ok: false, narration: es ? "Los grupos no est\xE1n disponibles en esta sesi\xF3n." : "Class groups are not available in this session." };
+        invoke("openGroups", {});
+        return { ok: true, narration: es ? "Abriendo grupos de clase." : "Opening class groups." };
+      }
+      if (commandId === "session_modal_toggle_mode") {
+        if (!st.canToggleMode) return { ok: false, narration: es ? "El cambio de modo no est\xE1 disponible en esta sesi\xF3n." : "Switching pacing mode is not available in this session." };
+        invoke("toggleMode", {});
+        return { ok: true, narration: es ? "Cambiando el modo de ritmo de la sesi\xF3n." : "Switching session pacing mode." };
+      }
+      if (commandId === "session_modal_request_end") {
+        invoke("requestEnd", {});
+        return { ok: true, narration: es ? "Abriendo la revisi\xF3n para terminar la sesi\xF3n. Nada ha terminado todav\xEDa." : "Opening end-session review. Your live session is still active until confirmed." };
+      }
+      if (commandId === "session_modal_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Ventana de sesi\xF3n cerrada. La sesi\xF3n en vivo sigue activa." : "Closed session dialog. Your live session remains active." };
+      }
+      return { ok: false, narration: "That live session action is not available." };
+    }
+  });
+}
+function createLearningHubDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const TOOLS = [
+    { id: "readingLibrary", en: "Reading Library", es: "Biblioteca de Lectura", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:reading library|library|picture books|biblioteca(?: de lectura)?)$/ },
+    { id: "testPrep", en: "Test Prep Hub", es: "Preparaci\xF3n de Ex\xE1menes", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:test prep(?: hub)?|exam prep|practice tests?|preparacion de examenes)$/ },
+    { id: "selHub", en: "SEL Hub", es: "Centro SEL", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:sel hub|social emotional(?: learning)?|feelings|centro sel)$/ },
+    { id: "stemLab", en: "STEAM Lab", es: "Laboratorio STEAM", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:stem lab|steam lab|science lab|laboratorio(?: steam| stem)?)$/ },
+    { id: "storyForge", en: "StoryForge", es: "StoryForge", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:story ?forge|story builder|creador de historias)$/ },
+    { id: "poetTree", en: "Poet Tree", es: "Poet Tree", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:poet tree|poetry tree|poetry|poesia)$/ },
+    { id: "timelineStudio", en: "Timeline Studio", es: "Estudio de L\xEDneas de Tiempo", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:timeline studio|timeline|linea de tiempo)$/ },
+    { id: "openGroove", en: "Open Groove Studio", es: "Estudio Musical Open Groove", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:open groove(?: studio)?|music studio|beat maker|musica)$/ },
+    { id: "alloHaven", en: "AlloHaven", es: "AlloHaven", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:allo ?haven|calm corner|calma|rincon de calma)$/ },
+    { id: "linguaPractice", en: "Lingua Practice", es: "Pr\xE1ctica de Idiomas", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:lingua practice|language practice|practica de idiomas)$/ },
+    { id: "researchHub", en: "Research Hub", es: "Centro de Investigaci\xF3n", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:research hub|research|investigacion)$/ },
+    { id: "litLab", en: "Lit Lab", es: "Laboratorio de Literatura", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:lit lab|literature lab|literatura)$/ },
+    { id: "learningWeb", en: "Learning Web Explore", es: "Explorar Red de Aprendizaje", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:learning web(?: explorer| explore)?|knowledge graph|red de aprendizaje)$/ }
+  ];
+  const stateOf = () => ({ isOpen: !!(getState() || {}).isOpen });
+  return createLearnerCommandAdapter({
+    id: spec.id || "learning-hub-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 116,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, openTool: true, close: true }),
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "learning_hub_describe", label: "Describe Learning Hub studios", risk: "none", confirmation: "never" },
+      { id: "learning_hub_list_actions", label: "List Learning Hub actions", risk: "none", confirmation: "never" },
+      { id: "learning_hub_open_tool", label: "Open a Learning Hub studio", params: ["tool"], risk: "state-change", confirmation: "never" },
+      { id: "learning_hub_close", label: "Close Learning Hub", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["listar herramientas", "biblioteca de lectura", "preparaci\xF3n de ex\xE1menes", "centro sel", "laboratorio steam", "cerrar"] : ["list tools", "reading library", "test prep", "SEL hub", "STEAM lab", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|learning hub|hub)|list(?: (?:all|available))? (?:tools|studios)|listar herramientas|donde estoy)$/.test(text)) {
+        return { commandId: "learning_hub_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "learning_hub_list_actions", confidence: 1 };
+      }
+      for (const tool of TOOLS) {
+        if (tool.re.test(text)) return { commandId: "learning_hub_open_tool", params: { tool: tool.id }, confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:learning hub|hub|dialog))?$/.test(text)) {
+        return { commandId: "learning_hub_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const es = _isSpanishUi(ctx);
+      if (commandId === "learning_hub_describe") {
+        const names = TOOLS.slice(0, 7).map((item) => es ? item.es : item.en).join(", ");
+        return {
+          ok: true,
+          narration: es ? `Centro de Aprendizaje abierto con ${TOOLS.length} estudios, incluyendo ${names}. Di el nombre de cualquier estudio para abrirlo o cerrar.` : `Learning Hub is open with ${TOOLS.length} studios, including ${names}. Say any studio name to open it, or say close.`
+        };
+      }
+      if (commandId === "learning_hub_list_actions") {
+        const items = es ? ["biblioteca de lectura", "preparaci\xF3n de ex\xE1menes", "centro sel", "laboratorio steam", "storyforge", "cerrar"] : ["reading library", "test prep", "SEL hub", "STEAM lab", "StoryForge", "close"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "learning_hub_open_tool") {
+        const target = TOOLS.find((item) => item.id === String(params && params.tool || ""));
+        if (!target) return { ok: false, narration: es ? "Ese estudio no est\xE1 disponible." : "That learning studio is not available." };
+        invoke("openTool", { tool: target.id });
+        return { ok: true, narration: es ? `Abriendo ${target.es}.` : `Opening ${target.en}.` };
+      }
+      if (commandId === "learning_hub_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Centro de Aprendizaje cerrado." : "Closed Learning Hub." };
+      }
+      return { ok: false, narration: "That Learning Hub action is not available." };
+    }
+  });
+}
+function createEducatorHubDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const TOOLS = [
+    { id: "stemLab", teacherOnly: false, en: "STEAM Lab", es: "Laboratorio STEAM", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:stem lab|steam lab|laboratorio steam)$/ },
+    { id: "exportPreview", teacherOnly: false, en: "Document Builder", es: "Constructor de Documentos", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:document builder|print and export|export preview|constructor de documentos)$/ },
+    { id: "communityCatalog", teacherOnly: false, en: "Community Catalog", es: "Cat\xE1logo Comunitario", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:community catalog|catalog|catalogo comunitario)$/ },
+    { id: "symbolStudio", teacherOnly: false, en: "Symbol Studio", es: "Estudio de S\xEDmbolos", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:symbol studio|aac symbols|estudio de simbolos)$/ },
+    { id: "alloStudio", teacherOnly: false, en: "AlloStudio", es: "AlloStudio", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:allo ?studio|design studio)$/ },
+    { id: "videoStudio", teacherOnly: false, en: "Video Studio", es: "Estudio de Video", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:video studio|screen recorder|estudio de video)$/ },
+    { id: "accessibilityLab", teacherOnly: false, en: "Accessibility Lab", es: "Laboratorio de Accesibilidad", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:accessibility lab|pdf remediation|laboratorio de accesibilidad)$/ },
+    { id: "whiteboard", teacherOnly: false, en: "Whiteboard", es: "Pizarra", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:whiteboard|pizarra)$/ },
+    { id: "mindMap", teacherOnly: true, en: "Learning Web Unit Path", es: "Ruta de Unidad", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:unit path|mind map|throughline|ruta de unidad)$/ },
+    { id: "classAnalytics", teacherOnly: true, en: "Class Analytics", es: "Anal\xEDtica de Clase", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:class analytics|analytics|assessment center|analitica de clase)$/ },
+    { id: "dynamicAssessment", teacherOnly: true, en: "Dynamic Assessment", es: "Evaluaci\xF3n Din\xE1mica", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:dynamic assessment|progress monitoring|evaluacion dinamica)$/ },
+    { id: "behaviorLens", teacherOnly: true, en: "Behavior Lens", es: "Lente de Conducta", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:behavior lens|lente de conducta)$/ },
+    { id: "reportWriter", teacherOnly: true, en: "Report Writer", es: "Redactor de Informes", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:report writer|redactor de informes)$/ },
+    { id: "shareCollect", teacherOnly: true, en: "Share and Collect", es: "Compartir y Recoger", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:share and collect|share collect|polls and surveys|compartir y recoger)$/ },
+    { id: "researchSuite", teacherOnly: true, en: "Research Suite", es: "Suite de Investigaci\xF3n", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:research suite|suite de investigacion)$/ },
+    { id: "adminHub", teacherOnly: true, en: "Leadership Hub", es: "Centro de Liderazgo", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:leadership hub|admin hub|centro de liderazgo)$/ },
+    { id: "communicationsStudio", teacherOnly: true, en: "Communications Studio", es: "Estudio de Comunicaciones", re: /^(?:open |launch |start |go to |abrir )?(?:the )?(?:communications studio|family communications|comunicaciones)$/ }
+  ];
+  const stateOf = () => {
+    const raw = getState() || {};
+    return { isOpen: !!raw.isOpen, isTeacherOnly: !!raw.isTeacherOnly };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "educator-hub-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 115,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, openTool: true, close: true }),
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "educator_hub_describe", label: "Describe Educator Hub tools", risk: "none", confirmation: "never" },
+      { id: "educator_hub_list_actions", label: "List Educator Hub actions", risk: "none", confirmation: "never" },
+      { id: "educator_hub_open_tool", label: "Open an Educator Hub tool", params: ["tool"], risk: "state-change", confirmation: "never" },
+      { id: "educator_hub_close", label: "Close Educator Hub", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => {
+      const st = stateOf();
+      if (_isSpanishUi(ctx)) {
+        return st.isTeacherOnly ? ["listar herramientas", "anal\xEDtica de clase", "laboratorio de accesibilidad", "cat\xE1logo comunitario", "cerrar"] : ["listar herramientas", "laboratorio de accesibilidad", "cat\xE1logo comunitario", "pizarra", "cerrar"];
+      }
+      return st.isTeacherOnly ? ["list tools", "class analytics", "accessibility lab", "community catalog", "close"] : ["list tools", "accessibility lab", "community catalog", "whiteboard", "close"];
+    },
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|educator hub|hub)|list(?: (?:all|available))? (?:tools|studios)|listar herramientas|donde estoy)$/.test(text)) {
+        return { commandId: "educator_hub_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "educator_hub_list_actions", confidence: 1 };
+      }
+      for (const tool of TOOLS) {
+        if (tool.re.test(text)) return { commandId: "educator_hub_open_tool", params: { tool: tool.id }, confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:educator hub|hub|dialog))?$/.test(text)) {
+        return { commandId: "educator_hub_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      const visible = TOOLS.filter((item) => !item.teacherOnly || st.isTeacherOnly);
+      if (commandId === "educator_hub_describe") {
+        const names = visible.slice(0, 7).map((item) => es ? item.es : item.en).join(", ");
+        return {
+          ok: true,
+          narration: es ? `Centro para Educadores abierto con ${visible.length} herramientas disponibles, incluyendo ${names}. Di cualquier herramienta para abrirla o cerrar.` : `Educator Hub is open with ${visible.length} available tools, including ${names}. Say any tool name to open it, or say close.`
+        };
+      }
+      if (commandId === "educator_hub_list_actions") {
+        const items = visible.slice(0, 5).map((item) => (es ? item.es : item.en).toLowerCase());
+        items.push(es ? "cerrar" : "close");
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "educator_hub_open_tool") {
+        const target = TOOLS.find((item) => item.id === String(params && params.tool || ""));
+        if (!target) return { ok: false, narration: es ? "Esa herramienta no est\xE1 disponible." : "That tool is not available." };
+        if (target.teacherOnly && !st.isTeacherOnly) {
+          return {
+            ok: false,
+            narration: es ? `${target.es} est\xE1 reservado para el modo Docente.` : `${target.en} is available in Teacher mode only.`
+          };
+        }
+        invoke("openTool", { tool: target.id });
+        return { ok: true, narration: es ? `Abriendo ${target.es}.` : `Opening ${target.en}.` };
+      }
+      if (commandId === "educator_hub_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Centro para Educadores cerrado." : "Closed Educator Hub." };
+      }
+      return { ok: false, narration: "That Educator Hub action is not available." };
+    }
+  });
+}
+function createGroupSessionDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const safeClean = (value, maxLen = 60) => {
+    const s = String(value || "").replace(/\s+/g, " ").trim();
+    if (!s || _isSensitiveVoiceText(s)) return "";
+    return s.slice(0, maxLen);
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    const rawGroups = Array.isArray(raw.groups) ? raw.groups : [];
+    const groups = rawGroups.map((g, idx) => ({
+      id: String(g && g.id || idx),
+      name: safeClean(g && g.name, 60) || `Group ${idx + 1}`,
+      memberCount: Math.max(0, Number(g && g.memberCount) || 0)
+    }));
+    return { isOpen: !!raw.isOpen, groups };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "group-session-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 114,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, createGroup: true, close: true }),
+    getState: () => ({ isOpen: stateOf().isOpen, groupCount: stateOf().groups.length }),
+    getCommands: () => [
+      { id: "group_session_describe", label: "List class groups and member counts", risk: "none", confirmation: "never" },
+      { id: "group_session_list_actions", label: "List class group actions", risk: "none", confirmation: "never" },
+      { id: "group_session_create", label: "Create a new class group", params: ["name"], risk: "state-change", confirmation: "always" },
+      { id: "group_session_close", label: "Close class groups", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["listar grupos", "crear grupo seguido del nombre", "cerrar grupos"] : ["list groups", "create group followed by name", "close groups"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|groups)|list(?: (?:the|class))? groups|listar grupos|donde estoy)$/.test(text)) {
+        return { commandId: "group_session_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "group_session_list_actions", confidence: 1 };
+      }
+      const createM = raw.match(/^(?:create|new|add|crear|nuevo)\s+(?:class\s+)?(?:group|grupo)\s+(?:called\s+|named\s+)?(.+)$/i);
+      if (createM && createM[1] && createM[1].trim().length >= 1) {
+        return { commandId: "group_session_create", params: { name: createM[1].trim().slice(0, 60) }, confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:groups|class groups|dialog))?$/.test(text)) {
+        return { commandId: "group_session_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "group_session_describe") {
+        if (!st.groups.length) {
+          return {
+            ok: true,
+            narration: es ? "Grupos de clase abiertos. No hay grupos todav\xEDa. Di crear grupo seguido de un nombre, o cerrar." : "Class Groups is open with no groups yet. Say create group followed by a name, or say close."
+          };
+        }
+        const summary = st.groups.slice(0, 6).map((g) => es ? `${g.name} (${g.memberCount} estudiantes)` : `${g.name} (${g.memberCount} students)`).join(", ");
+        return {
+          ok: true,
+          narration: es ? `${st.groups.length} grupos de clase: ${summary}.` : `${st.groups.length} class groups: ${summary}.`
+        };
+      }
+      if (commandId === "group_session_list_actions") {
+        const items = es ? ["listar grupos", "crear grupo", "cerrar grupos"] : ["list groups", "create group", "close groups"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "group_session_create") {
+        const name = safeClean(params && params.name, 60);
+        if (!name) return { ok: false, narration: es ? "Ese nombre de grupo no se pudo usar." : "That group name could not be used." };
+        invoke("createGroup", { name });
+        return { ok: true, narration: es ? `Grupo ${name} creado.` : `Created class group ${name}.` };
+      }
+      if (commandId === "group_session_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Grupos de clase cerrados." : "Closed Class Groups." };
+      }
+      return { ok: false, narration: "That class groups action is not available." };
+    }
+  });
+}
+function createStorybookExportDialogAdapter(spec = {}) {
+  const getState = typeof spec.getState === "function" ? spec.getState : () => ({});
+  const invoke = typeof spec.invoke === "function" ? spec.invoke : () => false;
+  const fold = (raw) => {
+    const s = String(raw || "").trim();
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+  };
+  const stateOf = () => {
+    const raw = getState() || {};
+    return { isOpen: !!raw.isOpen, isProcessing: !!raw.isProcessing };
+  };
+  return createLearnerCommandAdapter({
+    id: spec.id || "storybook-export-dialog",
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 113,
+    isActive: () => stateOf().isOpen,
+    getCapabilities: () => ({ describe: true, listActions: true, export: !stateOf().isProcessing, close: true }),
+    getState: () => stateOf(),
+    getCommands: () => [
+      { id: "storybook_export_describe", label: "Describe Adventure Storybook export", risk: "none", confirmation: "never" },
+      { id: "storybook_export_list_actions", label: "List storybook export actions", risk: "none", confirmation: "never" },
+      { id: "storybook_export_run", label: "Export Adventure Storybook", params: ["includeImages", "includeNarration"], risk: "state-change", confirmation: "always" },
+      { id: "storybook_export_close", label: "Close Storybook Export", risk: "state-change", confirmation: "never" }
+    ],
+    help: (ctx) => _isSpanishUi(ctx) ? ["exportar libro", "exportar solo texto", "cerrar"] : ["export storybook", "export with pictures", "export text only", "close"],
+    parse: (value) => {
+      const raw = String(value || "").trim().slice(0, 220);
+      const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return null;
+      if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|export|storybook)|donde estoy)$/.test(text)) {
+        return { commandId: "storybook_export_describe", confidence: 1 };
+      }
+      if (/^(?:what can i (?:do|say)(?: here)?|list(?: available)? actions|help|que puedo (?:hacer|decir)|ayuda)$/.test(text)) {
+        return { commandId: "storybook_export_list_actions", confidence: 1 };
+      }
+      if (/^(?:export text only|text only|exportar solo texto|solo texto)$/.test(text)) {
+        return { commandId: "storybook_export_run", params: { includeImages: false, includeNarration: false }, confidence: 1 };
+      }
+      if (/^(?:export with pictures|pictures only|illustrations only|exportar con imagenes)$/.test(text)) {
+        return { commandId: "storybook_export_run", params: { includeImages: true, includeNarration: false }, confidence: 1 };
+      }
+      if (/^(?:export(?: (?:my |the )?storybook)?|download storybook|exportar(?: libro)?)$/.test(text)) {
+        return { commandId: "storybook_export_run", params: { includeImages: true, includeNarration: true }, confidence: 1 };
+      }
+      if (/^(?:close|done|cancel|go back|back|exit|cerrar|listo|volver|cancelar)(?: (?:this|the))?(?: (?:storybook|export|dialog))?$/.test(text)) {
+        return { commandId: "storybook_export_close", confidence: 1 };
+      }
+      return null;
+    },
+    execute: (commandId, params, ctx) => {
+      const st = stateOf();
+      const es = _isSpanishUi(ctx);
+      if (commandId === "storybook_export_describe") {
+        return {
+          ok: true,
+          narration: es ? "Exportaci\xF3n del libro de aventuras abierta. Di exportar libro para incluir ilustraciones y narraci\xF3n, exportar solo texto, o cerrar." : "Adventure Storybook Export is open. Say export storybook for pictures and narration, export with pictures, export text only, or close."
+        };
+      }
+      if (commandId === "storybook_export_list_actions") {
+        const items = es ? ["exportar libro", "exportar con im\xE1genes", "exportar solo texto", "cerrar"] : ["export storybook", "export with pictures", "export text only", "close"];
+        return { ok: true, narration: (es ? "Puedes decir: " : "You can say: ") + items.join(", ") + "." };
+      }
+      if (commandId === "storybook_export_run") {
+        if (st.isProcessing) return { ok: false, narration: es ? "El libro ya se est\xE1 exportando." : "Storybook export is already running." };
+        const includeImages = params && typeof params.includeImages === "boolean" ? params.includeImages : true;
+        const includeNarration = params && typeof params.includeNarration === "boolean" ? params.includeNarration : true;
+        invoke("export", { includeImages, includeNarration });
+        return { ok: true, narration: es ? "Iniciando la exportaci\xF3n del libro de aventuras." : "Starting Adventure Storybook export." };
+      }
+      if (commandId === "storybook_export_close") {
+        invoke("close", {});
+        return { ok: true, narration: es ? "Exportaci\xF3n del libro cerrada." : "Closed Storybook Export." };
+      }
+      return { ok: false, narration: "That storybook export action is not available." };
+    }
+  });
+}
 function _listActiveCommandScopeRegistrations(ctx) {
   if (ctx && typeof ctx.t === "function") _alloS2PropT = ctx.t;
   const active = [];
@@ -3249,7 +7494,7 @@ async function routeScopedUtterance(ctx, rawText, meta = {}) {
   if (ctx && typeof ctx.t === "function") _alloS2PropT = ctx.t;
   if (_isPrivateRecognitionText(rawText)) return null;
   const text = String(rawText || "").trim();
-  if (!text || text.length > 200) return null;
+  if (!text || text.length > 600) return null;
   _throwIfCommandPlanningAborted(meta && meta.signal);
   for (const registration of _listActiveCommandScopeRegistrations(ctx || {})) {
     const adapter = registration.adapter;
@@ -3282,7 +7527,14 @@ async function routeScopedUtterance(ctx, rawText, meta = {}) {
 function createCommandKernel(ctxFactory, opts = {}) {
   const getCtx = typeof ctxFactory === "function" ? ctxFactory : () => ctxFactory || {};
   const now = typeof opts.now === "function" ? opts.now : () => Date.now();
-  const confirmationMs = Math.max(1e3, Math.min(6e4, Number(opts.confirmationMs) || 15e3));
+  const baseConfirmationMs = Math.max(1e3, Math.min(12e4, Number(opts.confirmationMs) || 15e3));
+  const currentConfirmationMs = () => {
+    if (typeof opts.getConfirmationMs === "function") {
+      const n = Number(opts.getConfirmationMs());
+      if (Number.isFinite(n)) return Math.max(1e3, Math.min(12e4, n));
+    }
+    return baseConfirmationMs;
+  };
   const lowConfidenceThreshold = Math.max(0, Math.min(1, Number(opts.lowConfidenceThreshold) || 0.8));
   const defaultChannel = opts.channel || "unknown";
   let pendingConfirmation = null;
@@ -3340,7 +7592,7 @@ function createCommandKernel(ctxFactory, opts = {}) {
     return confidence == null ? channel === "voice" : confidence < lowConfidenceThreshold;
   };
   const rememberConfirmation = (detail) => {
-    pendingConfirmation = Object.assign({}, detail, { expiresAt: now() + confirmationMs });
+    pendingConfirmation = Object.assign({}, detail, { expiresAt: now() + currentConfirmationMs() });
     return {
       handled: true,
       ok: false,
@@ -3474,16 +7726,16 @@ function createCommandKernel(ctxFactory, opts = {}) {
     if (expired) pendingConfirmation = null;
     if (!pendingConfirmation) return { handled: true, ok: false, expired, narration: expired ? "That confirmation expired. Please ask again." : "There is nothing waiting for confirmation." };
     const text = String(answer == null ? "" : answer).trim().toLowerCase();
-    if (/^(?:yes|confirm|do it|continue|proceed|okay|ok)$/.test(text)) {
+    if (/^(?:yes|confirm|do it|continue|proceed|okay|ok|s[ií]|confirmar|adelante)$/.test(text)) {
       const pending = pendingConfirmation;
       pendingConfirmation = null;
       return execute(pending.commandId, pending.params, Object.assign({}, meta, { confirmed: true, scopeId: pending.scopeId, scopeSerial: pending.scopeSerial, globalOnly: !pending.scopeId, channel: pending.channel, via: "confirm" }));
     }
-    if (/^(?:repeat(?: the)? details|repeat|say that again|what will happen|details)$/.test(text)) {
-      pendingConfirmation = Object.assign({}, pendingConfirmation, { expiresAt: now() + confirmationMs });
+    if (/^(?:repeat(?: the)? details|repeat|say that again|what will happen|details|repetir(?: los)? detalles|repetir)$/.test(text)) {
+      pendingConfirmation = Object.assign({}, pendingConfirmation, { expiresAt: now() + currentConfirmationMs() });
       return { handled: true, ok: false, repeated: true, clarification: true, confirmationRequired: true, narration: pendingConfirmation.prompt };
     }
-    if (/^(?:no|cancel|never mind|nevermind|stop)$/.test(text)) {
+    if (/^(?:no|cancel|never mind|nevermind|stop|cancelar)$/.test(text)) {
       const wasOffer = !!pendingConfirmation.offered;
       pendingConfirmation = null;
       return { handled: true, ok: false, cancelled: true, declinedOffer: wasOffer, narration: wasOffer ? "Okay, I will leave that alone." : "Cancelled." };
@@ -3508,10 +7760,11 @@ function createCommandKernel(ctxFactory, opts = {}) {
     }
     if (destroyed) return { handled: false, ok: false, reason: "destroyed" };
     const text = String(rawText || "").trim();
-    if (!text || text.length > 200) return null;
+    if (!text || text.length > 600) return null;
     clearExpiredConfirmation();
     if (pendingConfirmation) return confirm(text, meta);
-    if (/^(?:cancel|never mind|nevermind|stop that)$/.test(text.toLowerCase())) return cancel("spoken-cancel");
+    const isCancelPhrase = /^(?:cancel|never mind|nevermind|stop that)$/.test(text.toLowerCase());
+    if (activeExecution && isCancelPhrase) return cancel("spoken-cancel");
     const ctx = getCtx() || {};
     const scoped = await routeScopedUtterance(ctx, text, meta);
     if (scoped) {
@@ -3526,6 +7779,8 @@ function createCommandKernel(ctxFactory, opts = {}) {
       });
       return execute(scoped.commandId, scoped.params, executionMeta);
     }
+    if (isCancelPhrase) return cancel("spoken-cancel");
+    if (text.length > 200) return null;
     if (!scoped && text.length === 1) return null;
     const result = await routeUtterance(ctx, text, { allowAi: meta.allowAi !== false, signal: meta.signal || null, confirmed: !!meta.confirmed, routeOnly: true });
     if (result && result.routed && result.commandId) {
@@ -3621,7 +7876,26 @@ const DIRECT_ACT_COMMAND_IDS = /* @__PURE__ */ new Set([
   "tutorial_skip",
   "tutorial_review_latest",
   "test_prep_hands_free_status",
-  "voice_stop"
+  "voice_stop",
+  "voice_speed_up",
+  "voice_speed_down",
+  "voice_speed_reset",
+  "voice_volume_up",
+  "voice_volume_down",
+  "toggle_patient_listening",
+  "voice_status_summary",
+  "voice_engine_whisper",
+  "voice_engine_webspeech",
+  "voice_engine_auto",
+  "open_voice_help",
+  "voice_last_heard",
+  "open_hints_messages",
+  "open_xp_progress",
+  "open_app_info",
+  "scroll_page_down",
+  "scroll_page_up",
+  "scroll_page_top",
+  "scroll_page_bottom"
 ]);
 function commandChangesScreen(command) {
   if (!command || !command.id) return false;
@@ -3940,8 +8214,17 @@ async function routeUtterance(ctx, rawText, opts = {}) {
   const t = _mkT(ctx && ctx.t);
   const _looksLikeReadingFind = /^(?:find|recommend|suggest|show|get|help me find)\s+(?:me\s+)?(?:a\s+|some\s+|the\s+)?(?:books|book|readings|reading|stories|story|articles|article|sources|source|texts|text)\b/i.test(text);
   const _looksLikeOrientation = /^where\s+am\s+i\??$/i.test(text);
+  const _looksLikeSourceUrl = /^find\s+(?:a\s+)?resources?\s+online\??$/i.test(text);
+  const _exactRegistryCommand = (() => {
+    try {
+      const avail = buildAlloCommands(ctx || {});
+      return avail.some((cmd) => scoreCommand(cmd, text) >= 100);
+    } catch (_) {
+      return false;
+    }
+  })();
   const _whereM = text.match(/^(?:where(?:'s| is| are)?|find|locate|show me where)\s+(?:the\s+|my\s+|is\s+|are\s+)?(.{2,60}?)\??$/i);
-  if (_whereM && !_looksLikeReadingFind && !_looksLikeOrientation && !opts.preview && typeof ctx.whereIs === "function") {
+  if (_whereM && !_exactRegistryCommand && !_looksLikeReadingFind && !_looksLikeOrientation && !_looksLikeSourceUrl && !opts.preview && typeof ctx.whereIs === "function") {
     const narration = ctx.whereIs(_whereM[1].trim());
     if (narration) return { handled: true, narration, commandId: "where_is", via: "where-is" };
   }
@@ -4062,8 +8345,14 @@ function _commandConfirmationText(command, ctx, t, params) {
 function _rememberCommandNarration(narration) {
   const text = String(narration || "").trim();
   if (!text) return "";
+  const clipped = text.slice(0, 4e3);
   try {
-    if (typeof window !== "undefined") window.__alloLastCommandNarration = text.slice(0, 4e3);
+    if (typeof window !== "undefined") {
+      window.__alloLastCommandNarration = clipped;
+      if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("alloflow:command-narration", { detail: { text: clipped } }));
+      }
+    }
   } catch (_) {
   }
   return text;
@@ -4854,7 +9143,7 @@ function createVadSegmenter(opts) {
   var sampleRate = opts.sampleRate || 48e3;
   var threshold = opts.threshold || 0.01;
   var minSpeechMs = opts.minSpeechMs || 250;
-  var silenceMs = opts.silenceMs || 700;
+  var silenceMs = Math.max(50, Math.min(4e3, Number(opts.silenceMs) || 700));
   var maxMs = opts.maxMs || 1e4;
   var preRollMs = opts.preRollMs || 240;
   var buf = [], bufSamples = 0, speech = false, silentSamples = 0, speechSamples = 0;
@@ -4910,7 +9199,18 @@ function createVadSegmenter(opts) {
     reset();
     return out;
   }
-  return { push, reset };
+  return {
+    push,
+    reset,
+    setSilenceMs: function(nextMs) {
+      var n = Number(nextMs);
+      if (Number.isFinite(n)) silenceMs = Math.max(50, Math.min(4e3, n));
+      return silenceMs;
+    },
+    getSilenceMs: function() {
+      return silenceMs;
+    }
+  };
 }
 var TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.1";
 var _whisperPipelinePromise = null;
@@ -4954,6 +9254,16 @@ function _getWhisperPipeline(profileOrLanguage) {
     });
   }
   return _whisperPipelinePromise;
+}
+const PATIENT_LISTENING_KEY = "allo_voice_patient_mode";
+const PATIENT_SILENCE_MS = 1800;
+const DEFAULT_SILENCE_MS = 700;
+function _voicePatientModePref() {
+  try {
+    return localStorage.getItem(PATIENT_LISTENING_KEY) === "on";
+  } catch (_) {
+    return false;
+  }
 }
 function _voiceStandbyPref() {
   try {
@@ -5154,6 +9464,36 @@ function createVoiceLoop(getCtx, opts = {}) {
   let micMeterRelease = null;
   let sharedRecognition = null;
   let whisperState = null, engineName = "webspeech", standby = false, awake = false, awakeTimer = null;
+  let patientMode = _voicePatientModePref();
+  let currentLang = "";
+  let lastInterimText = "";
+  let lastHeardText = "";
+  let lastHeardRedacted = false;
+  const rememberLastHeard = (raw) => {
+    const cleaned = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!cleaned) return;
+    if (/^(?:command\s+)?(?:what did you hear|what did i just say|last heard|last thing you heard|que escuchaste|qu[eé] escuchaste|que dije|qu[eé] dije)[.?!]?$/i.test(cleaned)) return;
+    if (_isSensitiveVoiceText(cleaned)) {
+      lastHeardText = "";
+      lastHeardRedacted = true;
+      return;
+    }
+    lastHeardText = cleaned.slice(0, 140);
+    lastHeardRedacted = false;
+  };
+  const activeSilenceMs = () => patientMode ? PATIENT_SILENCE_MS : DEFAULT_SILENCE_MS;
+  const emitVoiceInterim = (raw) => {
+    const cleaned = String(raw || "").replace(/\s+/g, " ").trim();
+    const safe = cleaned && !_isSensitiveVoiceText(cleaned) ? cleaned.slice(0, 140) : "";
+    if (safe === lastInterimText) return;
+    lastInterimText = safe;
+    try {
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new CustomEvent("alloflow:voice-interim", { detail: { text: safe } }));
+      }
+    } catch (_) {
+    }
+  };
   let paused = false, pauseResumeTimer = null;
   const DEFAULT_SPOKEN_PAUSE_MS = 3e4;
   const MIN_SPOKEN_PAUSE_MS = 5e3;
@@ -5168,8 +9508,18 @@ function createVoiceLoop(getCtx, opts = {}) {
   };
   let pendingConfirmation = null, confirmationTimer = null;
   const CONFIRMATION_TIMEOUT_MS = 45e3;
-  const commandKernel = opts.commandKernel || createCommandKernel(getCtx, { channel: "voice", confirmationMs: CONFIRMATION_TIMEOUT_MS });
+  const activeConfirmationMs = () => patientMode ? 9e4 : CONFIRMATION_TIMEOUT_MS;
+  const commandKernel = opts.commandKernel || createCommandKernel(getCtx, { channel: "voice", confirmationMs: CONFIRMATION_TIMEOUT_MS, getConfirmationMs: activeConfirmationMs });
+  const emitVoiceConfirmation = () => {
+    try {
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new CustomEvent("alloflow:voice-confirmation", { detail: publicPendingConfirmation() }));
+      }
+    } catch (_) {
+    }
+  };
   const clearPendingConfirmation = () => {
+    const had = !!pendingConfirmation;
     if (confirmationTimer) {
       try {
         clearTimeout(confirmationTimer);
@@ -5178,6 +9528,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       confirmationTimer = null;
     }
     pendingConfirmation = null;
+    if (had) emitVoiceConfirmation();
   };
   const publicPendingConfirmation = () => {
     const pending = pendingConfirmation;
@@ -5187,6 +9538,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       commandId: pending.commandId || null,
       stepCommandIds: pending.steps ? pending.steps.map((step) => step.commandId) : null,
       prompt: pending.prompt,
+      offered: !!pending.offered,
       expiresAt: pending.expiresAt
     };
   };
@@ -5848,8 +10200,10 @@ function createVoiceLoop(getCtx, opts = {}) {
   };
   const armPendingConfirmation = (pending) => {
     clearPendingConfirmation();
-    const expiresAt = Date.now() + CONFIRMATION_TIMEOUT_MS;
+    const timeoutMs = activeConfirmationMs();
+    const expiresAt = Date.now() + timeoutMs;
     pendingConfirmation = Object.assign({}, pending, { expiresAt });
+    emitVoiceConfirmation();
     const expected = pendingConfirmation;
     confirmationTimer = setTimeout(() => {
       if (pendingConfirmation !== expected) return;
@@ -5861,7 +10215,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       }
       clearPendingConfirmation();
       if (active) announce(tx(getCtx(), "voice.confirmation_timed_out", "Confirmation timed out. Nothing was changed."));
-    }, CONFIRMATION_TIMEOUT_MS);
+    }, timeoutMs);
   };
   const voiceCommandPrompt = (ctx, result) => {
     const cmd = buildAlloCommands(ctx, { includeGated: true }).find((item) => item.id === result.commandId);
@@ -5886,6 +10240,9 @@ function createVoiceLoop(getCtx, opts = {}) {
   };
   const stop = (reason, stopOpts = {}) => {
     ++sessionSerial;
+    emitVoiceInterim("");
+    lastHeardText = "";
+    lastHeardRedacted = false;
     interruptSpeech("voice-stopped", { suppressResume: true, suppressStatus: true });
     cancelRoute();
     clearPendingConfirmation();
@@ -6003,11 +10360,11 @@ function createVoiceLoop(getCtx, opts = {}) {
     const explicitPhrase = stripExplicitCommandPrefix(text);
     const explicitCommand = !!explicitPhrase;
     if (explicitPhrase) text = explicitPhrase;
-    if (/^(stop listening|stop voice|voice off)\b/i.test(text)) {
+    if (/^(stop listening|stop voice|voice off|dejar de escuchar|detener voz)\b/i.test(text)) {
       stop("Voice control off \u2014 the microphone is released.");
       return;
     }
-    const pauseRequest = /^(?:pause (?:listening|voice)|hold on|one moment|wait a moment)(?:\s+for\s+(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?))?[.!]?$/i.exec(text);
+    const pauseRequest = /^(?:pause (?:listening|voice)|hold on|one moment|wait a moment|pausar voz|un momento)(?:\s+(?:for|por)\s+(\d+(?:\.\d+)?)\s*(seconds?|secs?|segundos?|minutes?|mins?|minutos?))?[.!]?$/i.exec(text);
     if (pauseRequest) {
       let autoResumeMs = DEFAULT_SPOKEN_PAUSE_MS;
       if (pauseRequest[1]) {
@@ -6019,10 +10376,12 @@ function createVoiceLoop(getCtx, opts = {}) {
       return;
     }
     if (paused) return;
+    const dormantStandby = !!(standby && engineName === "whisper" && !awake && !pendingConfirmation);
+    if (!dormantStandby) rememberLastHeard(text);
     if (pendingConfirmation) {
       updateVoiceSession("processing", "Processing your confirmation response.");
       const pending = pendingConfirmation;
-      if (/^(?:repeat(?: the)? details|repeat|say that again|what will happen|details)[.!]?$/i.test(text)) {
+      if (/^(?:repeat(?: the)? details|repeat|say that again|what will happen|details|repetir(?: los)? detalles|repetir)[.!]?$/i.test(text)) {
         let repeated = null;
         if (pending.kind === "kernel-command") {
           try {
@@ -6039,7 +10398,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         announce(repeated && repeated.narration || pending.detailPrompt || pending.prompt);
         return;
       }
-      if (/^(?:no|cancel(?: it)?|do not|don['’]?t|never ?mind|stop)[.!]?$/i.test(text)) {
+      if (/^(?:no|cancel(?: it)?|do not|don['’]?t|never ?mind|stop|cancelar)[.!]?$/i.test(text)) {
         if (pending.kind === "kernel-command") {
           try {
             commandKernel.confirm("no", { channel: "voice" });
@@ -6050,7 +10409,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         announce(pending.offered ? tx(getCtx(), "voice.confirmation_left_alone", "Okay, I will leave that alone.") : tx(getCtx(), "voice.cancelled_no_change", "Cancelled. Nothing was changed."));
         return;
       }
-      if (/^(?:yes|confirm(?: it)?|do it|go ahead|proceed)(?: please)?[.!]?$/i.test(text)) {
+      if (/^(?:yes|confirm(?: it)?|do it|go ahead|proceed|s[ií]|confirmar|adelante)(?: please| por favor)?[.!]?$/i.test(text)) {
         clearPendingConfirmation();
         if (pending.kind === "kernel-command") {
           const result = commandKernel.confirm("yes", { channel: "voice" });
@@ -6155,6 +10514,7 @@ function createVoiceLoop(getCtx, opts = {}) {
           return;
         }
         text = wk.command;
+        rememberLastHeard(text);
       } else {
         awake = false;
         if (awakeTimer) {
@@ -6182,7 +10542,9 @@ function createVoiceLoop(getCtx, opts = {}) {
         await converseCurrent();
         return;
       }
-      if (looksMultiStep(text)) {
+      const activeScopeClaim = await routeScopedUtterance(cc, text, Object.assign({}, recognitionMeta, { channel: "voice" }));
+      if (!active || currentRouteSerial !== routeSerial || signal && signal.aborted) return;
+      if (!activeScopeClaim && looksMultiStep(text)) {
         const steps = await planUtterance(cc, text, { signal, allowInteractive: false });
         if (!active || currentRouteSerial !== routeSerial || signal && signal.aborted) return;
         if (!steps || steps.length < 2) {
@@ -6206,8 +10568,18 @@ function createVoiceLoop(getCtx, opts = {}) {
         const prompt = String(r.narration || voiceCommandPrompt(cc, r));
         armPendingConfirmation({ kind: "kernel-command", commandId: r.commandId, scopeId: r.scopeId || null, prompt, offered: !!r.offered });
         announce(prompt);
-      } else if (r && r.handled) announce(r.narration, !r.suppressVoiceReply);
-      else await converseCurrent();
+      } else if (r && r.handled) {
+        announce(r.narration, !r.suppressVoiceReply);
+        if (r.pending && r.completion && typeof r.completion.then === "function") {
+          const completionSession = sessionSerial;
+          r.completion.then((done) => {
+            if (active && sessionSerial === completionSession && done && done.narration) {
+              announce(done.narration, !done.suppressVoiceReply);
+            }
+          }).catch(() => {
+          });
+        }
+      } else await converseCurrent();
     } catch (error) {
       if (!active || currentRouteSerial !== routeSerial || error && error.name === "AbortError") return;
       await converseCurrent();
@@ -6228,15 +10600,21 @@ function createVoiceLoop(getCtx, opts = {}) {
     sharedRecognition = shared.createHandsFreeRecognizer({
       engine: requestedEngine,
       tier: c && c.voiceWhisperTier,
-      lang: c && c.voiceLang || "en-US",
+      lang: currentLang || c && c.voiceLang || "en-US",
+      silenceMs: activeSilenceMs(),
       continuous: true,
       callGeminiAudio: _cmdAudioFn(opts && opts.callGeminiAudio || c && c.callGeminiAudio || null),
       onStream: (stream) => startMicMeter(stream),
       onStreamClosed: () => stopMicMeter(),
       onSpeechStart: () => noteUserSpeech(true),
       onSpeechEnd: () => noteUserSpeech(false),
+      onInterimTranscript: (text) => {
+        if (!active || paused) return;
+        emitVoiceInterim(text);
+      },
       onTranscript: (text, isFinal, metadata) => {
         if (!active || isFinal === false) return;
+        emitVoiceInterim("");
         noteUserTurnEnd();
         return handleUtterance(text, {
           recognitionConfidence: metadata && typeof metadata.confidence === "number" ? metadata.confidence : null,
@@ -6338,7 +10716,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       proc = ac.createScriptProcessor(4096, 1, 1);
       gain = ac.createGain();
       gain.gain.value = 0;
-      seg = createVadSegmenter({ sampleRate: ac.sampleRate });
+      seg = createVadSegmenter({ sampleRate: ac.sampleRate, silenceMs: activeSilenceMs() });
     } catch (setupErr) {
       cleanupWhisperSetup();
       throw setupErr;
@@ -6391,10 +10769,11 @@ function createVoiceLoop(getCtx, opts = {}) {
       const thisRec = rec;
       rec.continuous = true;
       rec.interimResults = true;
-      rec.lang = c && c.voiceLang || "en-US";
+      rec.lang = currentLang || c && c.voiceLang || "en-US";
       rec.onresult = (ev) => {
         if (!active || paused || rec !== thisRec) return;
         const parts = [];
+        const interimParts = [];
         const confidences = [];
         const first = typeof ev.resultIndex === "number" ? Math.max(0, ev.resultIndex) : 0;
         for (let i = first; ev.results && i < ev.results.length; i++) {
@@ -6402,12 +10781,18 @@ function createVoiceLoop(getCtx, opts = {}) {
           if (!result || !result[0]) continue;
           if (!result.isFinal) {
             noteUserSpeech(true);
+            const partial = String(result[0].transcript || "").trim();
+            if (partial) interimParts.push(partial);
             continue;
           }
           parts.push(String(result[0].transcript || ""));
           if (typeof result[0].confidence === "number" && Number.isFinite(result[0].confidence)) confidences.push(result[0].confidence);
         }
-        if (!parts.length) return;
+        if (!parts.length) {
+          if (interimParts.length) emitVoiceInterim(interimParts.join(" "));
+          return;
+        }
+        emitVoiceInterim("");
         noteUserTurnEnd();
         const confidence = parts.length === 1 && confidences.length === 1 ? confidences[0] : null;
         return handleUtterance(parts.join(" "), { recognitionConfidence: confidence, recognitionEngine: "web-speech" });
@@ -6421,6 +10806,10 @@ function createVoiceLoop(getCtx, opts = {}) {
         errStreak++;
         if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
           stop(tx(getCtx(), "voice.microphone_permission_denied", "Microphone permission was denied \u2014 voice control stopped."));
+          return;
+        }
+        if (ev && ev.error === "audio-capture") {
+          stop(tx(getCtx(), "voice.microphone_not_detected", "No microphone was detected. Check your microphone or headset connection, then try Voice Access again."));
           return;
         }
         if (errStreak >= 3) stop("Voice control stopped after repeated microphone errors.");
@@ -6442,6 +10831,8 @@ function createVoiceLoop(getCtx, opts = {}) {
   };
   const start = () => {
     const c = getCtx();
+    currentLang = String(c && c.voiceLang || "en-US");
+    patientMode = _voicePatientModePref();
     const whisperProfile = modelCache.resolveWhisperProfile(c && c.voiceLang);
     if (active) return true;
     activeRecognitionEngine = "";
@@ -6590,6 +10981,7 @@ function createVoiceLoop(getCtx, opts = {}) {
   };
   const pause = (pauseOpts = {}) => {
     if (!active || paused) return false;
+    emitVoiceInterim("");
     interruptSpeech("voice-paused", { suppressResume: true, suppressStatus: true });
     const hasAutoResume = !!pauseOpts && Object.prototype.hasOwnProperty.call(pauseOpts, "autoResumeMs");
     const requestedAutoResumeMs = Number(pauseOpts && pauseOpts.autoResumeMs);
@@ -6725,12 +11117,54 @@ function createVoiceLoop(getCtx, opts = {}) {
       engine: engineName,
       engineId: activeRecognitionEngine,
       engineLabel: activeRecognitionEngineLabel,
+      lang: currentLang || (getCtx() && getCtx().voiceLang || "en-US"),
+      patientMode,
+      silenceMs: activeSilenceMs(),
       standby,
       awake,
       routePending: !!routeController,
       sessionOwned: !!(voiceLease && (typeof voiceLease.isActive !== "function" || voiceLease.isActive())),
       confirmation: publicPendingConfirmation()
     }),
+    setPatientMode: (on) => {
+      patientMode = !!on;
+      const nextSilence = activeSilenceMs();
+      if (sharedRecognition && typeof sharedRecognition.setSilenceMs === "function") {
+        try {
+          sharedRecognition.setSilenceMs(nextSilence);
+        } catch (_) {
+        }
+      }
+      if (whisperState && whisperState.seg && typeof whisperState.seg.setSilenceMs === "function") {
+        try {
+          whisperState.seg.setSilenceMs(nextSilence);
+        } catch (_) {
+        }
+      }
+      return patientMode;
+    },
+    syncLanguage: (nextLang) => {
+      const cleaned = String(nextLang || "").trim();
+      if (!cleaned || cleaned === currentLang) return false;
+      currentLang = cleaned;
+      if (!active) return true;
+      if (sharedRecognition && typeof sharedRecognition.setLang === "function") {
+        try {
+          sharedRecognition.setLang(cleaned);
+        } catch (_) {
+        }
+        return true;
+      }
+      if (rec && !paused) {
+        try {
+          rec.lang = cleaned;
+          if (!speaking) rec.stop();
+        } catch (_) {
+        }
+        return true;
+      }
+      return true;
+    },
     // Live standby switch. Refuses on Web Speech: standby means a hot mic,
     // and a hot mic is only acceptable when transcription is on-device.
     setStandby: (on) => {
@@ -6741,6 +11175,19 @@ function createVoiceLoop(getCtx, opts = {}) {
         clearTimeout(awakeTimer);
         awakeTimer = null;
       }
+      return true;
+    },
+    announceProgress: (msg) => {
+      const clean = String(msg || "").trim();
+      if (!clean || !active || paused || speaking || pendingConfirmation || routeController) return false;
+      announce(clean, true, { toast: false });
+      return true;
+    },
+    getLastHeard: () => ({ text: lastHeardText, redacted: lastHeardRedacted }),
+    respondToConfirmation: (answer) => {
+      const clean = String(answer || "").trim();
+      if (!active || !pendingConfirmation || !clean) return false;
+      handleUtterance(clean, { recognitionConfidence: 1, recognitionEngine: "ui-button" });
       return true;
     }
   };
@@ -6800,6 +11247,8 @@ const CMD_GROUP = {
   open_export_menu: "navigate",
   open_ai_settings: "navigate",
   go_dashboard: "navigate",
+  open_lesson_map: "navigate",
+  start_lesson_walkthrough: "navigate",
   open_roster: "navigate",
   open_project_settings: "navigate",
   generate_quiz: "create",
@@ -6937,8 +11386,25 @@ const CMD_GROUP = {
   set_model_download_policy: "voice",
   toggle_voice_replies: "voice",
   toggle_wake_word: "voice",
+  toggle_patient_listening: "voice",
   voice_speed_up: "voice",
   voice_speed_down: "voice",
+  voice_speed_reset: "voice",
+  voice_volume_up: "voice",
+  voice_volume_down: "voice",
+  voice_status_summary: "voice",
+  voice_engine_whisper: "voice",
+  voice_engine_webspeech: "voice",
+  voice_engine_auto: "voice",
+  open_voice_help: "voice",
+  voice_last_heard: "voice",
+  open_hints_messages: "help",
+  open_xp_progress: "navigate",
+  open_app_info: "help",
+  scroll_page_down: "navigate",
+  scroll_page_up: "navigate",
+  scroll_page_top: "navigate",
+  scroll_page_bottom: "navigate",
   read_page_aloud: "accessibility",
   open_adventure_reading_practice: "accessibility",
   set_adventure_reading_practice: "accessibility",
@@ -6988,6 +11454,8 @@ const CMD_CONTEXT = {
   translate_document: ["pipeline"],
   open_project_save: ["content"],
   open_document_builder: ["educatorHub", "content"],
+  open_lesson_map: ["educatorHub", "content"],
+  start_lesson_walkthrough: ["content"],
   open_source_input: ["sourceSetup"],
   open_source_url: ["sourceSetup"],
   open_source_generator: ["sourceSetup"],
@@ -7717,6 +12185,6 @@ const AlloCommandProgress = ({ ctx }) => {
 };
 
   window.AlloModules = window.AlloModules || {};
-  window.AlloModules.AlloCommands = { _voicePure: { downsampleAudio: downsampleAudio, detectWakeCommand: detectWakeCommand, createVadSegmenter: createVadSegmenter, createBargeDetector: createBargeDetector }, detectNavigationIntent: detectNavigationIntent, modelCache: modelCache, micLevelMonitor: micLevelMonitor, AlloCommandPalette: AlloCommandPalette, AlloCommandProgress: AlloCommandProgress, buildAlloCommands: buildAlloCommands, getCommandAudience: getCommandAudience, getCommandAvailability: getCommandAvailability, getLocalCommandInsights: getLocalCommandInsights, mergeCommandProgressItems: mergeCommandProgressItems, scoreCommand: scoreCommand, getCommandSuggestions: getCommandSuggestions, getCommandContextSummary: getCommandContextSummary, getCommandClarification: getCommandClarification, getCommandCompletionActions: getCommandCompletionActions, validateCommandSuggestion: validateCommandSuggestion, routeUtterance: routeUtterance, executeCommand: executeCommand, cancelCommand, runCommandById: runCommandById, findReadingMatches: findReadingMatches, normalizeReadingRequest: normalizeReadingRequest, readingMatchReasons: readingMatchReasons, readingMatchWhyText: readingMatchWhyText, createVoiceLoop: createVoiceLoop, looksMultiStep: looksMultiStep, getCommandContract: getCommandContract, sanitizeCommandParams: sanitizeCommandParams, validateCommandParams: validateCommandParams, formatCommandResult: formatCommandResult, validatePlan: validatePlan, planUtterance: planUtterance, runPlan: runPlan, LEARNER_COMMAND_RISKS: LEARNER_COMMAND_RISKS, LEARNER_CONFIRMATION_POLICIES: LEARNER_CONFIRMATION_POLICIES, getLearnerCommandPolicy: getLearnerCommandPolicy, createLearnerCommandAdapter: createLearnerCommandAdapter, registerCommandScope: registerCommandScope, listMainVoiceEditableFields: listMainVoiceEditableFields, normalizeVoiceEditableFields: normalizeVoiceEditableFields, resolveVoiceEditableField: resolveVoiceEditableField, parseNamedFieldVoiceUtterance: parseNamedFieldVoiceUtterance, createNamedFieldCommandAdapter: createNamedFieldCommandAdapter, createTutorialCommandAdapter: createTutorialCommandAdapter, createGeneratedResourceCommandAdapter: createGeneratedResourceCommandAdapter, listActiveCommandScopes: listActiveCommandScopes, getLearnerContextSnapshot: getLearnerContextSnapshot, routeScopedUtterance: routeScopedUtterance, createCommandKernel: createCommandKernel, classifyCommandIntent: classifyCommandIntent, commandChangesScreen: commandChangesScreen, stripExplicitCommandPrefix: stripExplicitCommandPrefix, commandOfferPrompt: commandOfferPrompt };
+  window.AlloModules.AlloCommands = { _voicePure: { downsampleAudio: downsampleAudio, detectWakeCommand: detectWakeCommand, createVadSegmenter: createVadSegmenter, createBargeDetector: createBargeDetector }, detectNavigationIntent: detectNavigationIntent, modelCache: modelCache, micLevelMonitor: micLevelMonitor, AlloCommandPalette: AlloCommandPalette, AlloCommandProgress: AlloCommandProgress, buildAlloCommands: buildAlloCommands, getCommandAudience: getCommandAudience, getCommandAvailability: getCommandAvailability, getLocalCommandInsights: getLocalCommandInsights, mergeCommandProgressItems: mergeCommandProgressItems, scoreCommand: scoreCommand, getCommandSuggestions: getCommandSuggestions, getCommandContextSummary: getCommandContextSummary, getCommandClarification: getCommandClarification, getCommandCompletionActions: getCommandCompletionActions, validateCommandSuggestion: validateCommandSuggestion, routeUtterance: routeUtterance, executeCommand: executeCommand, cancelCommand, runCommandById: runCommandById, findReadingMatches: findReadingMatches, normalizeReadingRequest: normalizeReadingRequest, readingMatchReasons: readingMatchReasons, readingMatchWhyText: readingMatchWhyText, createVoiceLoop: createVoiceLoop, looksMultiStep: looksMultiStep, getCommandContract: getCommandContract, sanitizeCommandParams: sanitizeCommandParams, validateCommandParams: validateCommandParams, formatCommandResult: formatCommandResult, validatePlan: validatePlan, planUtterance: planUtterance, runPlan: runPlan, LEARNER_COMMAND_RISKS: LEARNER_COMMAND_RISKS, LEARNER_CONFIRMATION_POLICIES: LEARNER_CONFIRMATION_POLICIES, getLearnerCommandPolicy: getLearnerCommandPolicy, createLearnerCommandAdapter: createLearnerCommandAdapter, registerCommandScope: registerCommandScope, listMainVoiceEditableFields: listMainVoiceEditableFields, normalizeVoiceEditableFields: normalizeVoiceEditableFields, resolveVoiceEditableField: resolveVoiceEditableField, parseNamedFieldVoiceUtterance: parseNamedFieldVoiceUtterance, createNamedFieldCommandAdapter: createNamedFieldCommandAdapter, createTutorialCommandAdapter: createTutorialCommandAdapter, createGeneratedResourceCommandAdapter: createGeneratedResourceCommandAdapter, createLessonWalkthroughCommandAdapter: createLessonWalkthroughCommandAdapter, createLessonViewerCommandAdapter: createLessonViewerCommandAdapter, createCreatorSaveDialogAdapter: createCreatorSaveDialogAdapter, createDeliveryReviewDialogAdapter: createDeliveryReviewDialogAdapter, createExportPreviewDialogAdapter: createExportPreviewDialogAdapter, createTranslateDialogAdapter: createTranslateDialogAdapter, createDirectionsComposerAdapter: createDirectionsComposerAdapter, createConfirmDialogAdapter: createConfirmDialogAdapter, createVoiceSettingsDialogAdapter: createVoiceSettingsDialogAdapter, createTextSettingsDialogAdapter: createTextSettingsDialogAdapter, createPromptDialogAdapter: createPromptDialogAdapter, createStudyTimerDialogAdapter: createStudyTimerDialogAdapter, createNotebookDialogAdapter: createNotebookDialogAdapter, createSourceGeneratorDialogAdapter: createSourceGeneratorDialogAdapter, createAuditCloseConfirmAdapter: createAuditCloseConfirmAdapter, createExportMenuDialogAdapter: createExportMenuDialogAdapter, createUrlSourceDialogAdapter: createUrlSourceDialogAdapter, createReadThisPageDialogAdapter: createReadThisPageDialogAdapter, createStudentSignalsDialogAdapter: createStudentSignalsDialogAdapter, createVoiceHelpDialogAdapter: createVoiceHelpDialogAdapter, createProjectSettingsDialogAdapter: createProjectSettingsDialogAdapter, createAiSetupDialogAdapter: createAiSetupDialogAdapter, createHintsNotificationsDialogAdapter: createHintsNotificationsDialogAdapter, createInfoModalDialogAdapter: createInfoModalDialogAdapter, createVisualSupportsDialogAdapter: createVisualSupportsDialogAdapter, createEndSessionPreviewDialogAdapter: createEndSessionPreviewDialogAdapter, createXpProgressDialogAdapter: createXpProgressDialogAdapter, createUdlGuideDialogAdapter: createUdlGuideDialogAdapter, createClassSessionDialogAdapter: createClassSessionDialogAdapter, createLearningHubDialogAdapter: createLearningHubDialogAdapter, createEducatorHubDialogAdapter: createEducatorHubDialogAdapter, createGroupSessionDialogAdapter: createGroupSessionDialogAdapter, createStorybookExportDialogAdapter: createStorybookExportDialogAdapter, listActiveCommandScopes: listActiveCommandScopes, getLearnerContextSnapshot: getLearnerContextSnapshot, routeScopedUtterance: routeScopedUtterance, createCommandKernel: createCommandKernel, classifyCommandIntent: classifyCommandIntent, commandChangesScreen: commandChangesScreen, stripExplicitCommandPrefix: stripExplicitCommandPrefix, commandOfferPrompt: commandOfferPrompt };
   console.log('[CDN] AlloCommands loaded');
 })();

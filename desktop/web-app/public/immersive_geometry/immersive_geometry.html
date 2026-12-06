@@ -362,6 +362,58 @@
   .skip-link { position:absolute; inset-inline-start:8px;top:8px;width:1px; height:1px; overflow:hidden;clip-path:inset(50%);white-space:nowrap; z-index:10000; }
   .skip-link:focus { position:fixed; inset-inline-start:8px; top:8px; width:auto; height:auto;overflow:visible;clip-path:none;white-space:normal; padding:10px 18px; background:#0f172a; color:#f8fafc; font:700 14px system-ui,sans-serif; border-radius:8px; outline:3px solid #facc15; text-decoration:none; }
   :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
+  :root[data-theme="light"], :root[data-reading-theme="default"] {
+    color-scheme: light;
+    --bg: #eef4f8; --panel: #ffffff; --line: #64748b; --text: #0f172a; --dim: #334155; --muted: #475569;
+    --accent: #4338ca; --accent-hover: #3730a3; --accent2: #1d4ed8; --focus: #1d4ed8; --control: #f1f5f9;
+    --p0: #92400e; --p1: #0369a1; --p2: #15803d; --p3: #6d28d9;
+  }
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    color-scheme: light;
+    --bg: #fdf6ec; --panel: #fffaf5; --line: #9a7449; --text: #432714; --dim: #5c381c; --muted: #5c381c;
+    --accent: #7c2d12; --accent-hover: #5c1d0c; --accent2: #7c2d12; --focus: #9a3412; --control: #f7ebd9;
+    --p0: #7c2d12; --p1: #0e7490; --p2: #14532d; --p3: #6d28d9;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    color-scheme: light;
+    --bg: #f4ecd8; --panel: #fffaf2; --line: #8c7350; --text: #2a1f13; --dim: #523d28; --muted: #523d28;
+    --accent: #5c2d0c; --accent-hover: #431e08; --accent2: #5c2d0c; --focus: #7c3f00; --control: #ebe0c6;
+    --p0: #713f12; --p1: #0e7490; --p2: #14532d; --p3: #6d28d9;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    color-scheme: light;
+    --bg: #cfd5dc; --panel: #d7dbe0; --line: #475569; --text: #000000; --dim: #1e293b; --muted: #1e293b;
+    --accent: #1e3a8a; --accent-hover: #172554; --accent2: #1e3a8a; --focus: #1e3a8a; --control: #c2c9d1;
+    --p0: #713f12; --p1: #0c4a6e; --p2: #14532d; --p3: #3730a3;
+  }
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark { color-scheme: dark; }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(#hud, #immersiveBootStatus, #sceneToolbar, #quickFindDialog) { background: var(--panel); color: var(--text); border-color: var(--line); }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(.hud-header, .hud-primary, .hud-section, .workspace-modes, .mission, .guidebox, .showcasebox, .sliceexplainer) { background: var(--control); background-image: none; color: var(--text); border-color: var(--line); }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(.hud-eyebrow, .workspace-section-label, .scene-toolbar-label, .sandbox-return, .exact-dimensions summary, .exact-dimensions summary span, .exact-grid label, .find-heading p, .find-footer, #quickFindEmpty, .sliceformula) { color: var(--dim); }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(#hud .starter-grid button, #hud .axis-buttons button, #hud .view-presets button, #hud .scene-presets button, #hud .settings-jumps button, #sceneToolbar button, #uiBuildStep, #uiFindClose, #uiFindInput, .exact-grid input, .lesson-picker select, .find-result, .guidestep, .dimchips span, #hud .btnrow button, button.q) { background: var(--panel); background-image: none; color: var(--text); border-color: var(--line); }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(.starter-grid button > span, .starter-grid small, .axis-buttons button span, .find-result span) { color: var(--dim); }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) .exact-edit-status { color: var(--p2); }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) .exact-edit-status.is-error { color: #b91c1c; }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(.workspace-modes button[aria-pressed="true"], .workspace-tabs button[aria-pressed="true"], #hud .axis-buttons button[aria-pressed="true"], #hud .view-presets button[aria-pressed="true"], #sceneToolbar button[aria-pressed="true"], #hud [data-comfort][aria-pressed="true"], button.act) { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  :is(:root[data-theme="light"], :root[data-reading-theme="default"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(.workspace-modes button:hover, .workspace-tabs button:hover, #sceneToolbar button:hover) { background: var(--control); color: var(--text); }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+    color-scheme: dark;
+    --bg: #000000; --panel: #000000; --line: #fbbf24; --text: #ffffff; --dim: #ffffff; --muted: #ffffff;
+    --accent: #fbbf24; --accent-hover: #fde047; --accent2: #ffff00; --focus: #ffff00; --control: #000000;
+    --p0: #ffff00; --p1: #00ffff; --p2: #00ff66; --p3: #ffff00;
+  }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(#hud, #immersiveBootStatus, #sceneToolbar, #quickFindDialog, .hud-header, .hud-primary, .hud-section, .workspace-navigation, .workspace-modes, .mission, .guidebox, .showcasebox, .sliceexplainer, #hud .starter-grid button, #hud .axis-buttons button, #hud .view-presets button, #hud .scene-presets button, #hud .settings-jumps button, #sceneToolbar button, #uiBuildStep, #uiFindClose, #uiFindInput, .exact-grid input, .lesson-picker select, .find-result, .guidestep, .dimchips span, #hud .btnrow button, button.q, button.act:disabled) { background: #000000; background-image: none; color: #ffffff; border-color: #fbbf24; box-shadow: none; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.hud-eyebrow, .workspace-section-label, .scene-toolbar-label, .sandbox-return, .exact-dimensions summary, .exact-dimensions summary span, .exact-grid label, .find-heading p, .find-footer, #quickFindEmpty, .starter-grid small, .axis-buttons button span, .find-result span) { color: #ffffff; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.starter-grid button > span, .sliceformula) { color: #ffff00; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .exact-edit-status { color: #00ff66; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .exact-edit-status.is-error { color: #ffff00; }
+  :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.workspace-modes button[aria-pressed="true"], .workspace-tabs button[aria-pressed="true"], #hud .axis-buttons button[aria-pressed="true"], #hud .view-presets button[aria-pressed="true"], #sceneToolbar button[aria-pressed="true"], #hud [data-comfort][aria-pressed="true"], button.act) { background: #fbbf24; color: #000000; border-color: #fbbf24; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) { --bg: #000000; --panel: #000000; --line: #fbbf24; --text: #ffffff; --dim: #ffffff; --muted: #ffffff; --accent: #fbbf24; --accent2: #ffff00; --focus: #ffff00; --control: #000000; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
   @media (forced-colors: active) {
     :root { --bg: Canvas; --panel: Canvas; --line: CanvasText; --text: CanvasText; --dim: CanvasText; --muted: CanvasText; --accent: Highlight; --accent-hover: Highlight; --accent2: LinkText; --focus: Highlight; --control: Canvas; --p0: CanvasText; --p1: LinkText; --p2: CanvasText; --p3: CanvasText; }
     html, body, #immersiveBootStatus, #hud, .hud-header, .hud-eyebrow, .workspace-navigation, .workspace-modes, .workspace-tabs, .workspace-section-label, .hud-primary, .hud-section, .mission, .guidebox, .showcasebox, .sliceexplainer, .sliceformula, .dimchips span, .kbd kbd, #sceneToolbar, .scene-toolbar-label, #quickFindDialog, .find-heading p, .find-result, .find-result span, .find-footer, #quickFindEmpty, .sandbox-return, .exact-dimensions summary, .exact-dimensions summary span, .exact-grid label, .exact-grid input, .lesson-picker select, .exact-edit-status, .skip-link:focus { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; box-shadow: none !important; }
@@ -765,6 +817,16 @@
 
 <script>
 (function () {
+  try {
+    var _igTp = new URLSearchParams(window.location.search);
+    var _igT = (_igTp.get('theme') || _igTp.get('readingTheme') || '').trim();
+    if (/^(light|dark|contrast|highContrast|warm|sepia|dim)$/.test(_igT)) {
+      var _igDt = _igT === 'highContrast' ? 'contrast' : _igT;
+      document.documentElement.setAttribute('data-theme', _igDt);
+      if (/^(warm|sepia|dim)$/.test(_igDt)) document.documentElement.setAttribute('data-reading-theme', _igDt);
+      else if (_igT === 'highContrast') document.documentElement.setAttribute('data-reading-theme', 'highContrast');
+    }
+  } catch (_) {}
   var panel = document.getElementById('immersiveBootStatus');
   var title = document.getElementById('immersiveBootTitle');
   var message = document.getElementById('immersiveBootMessage');

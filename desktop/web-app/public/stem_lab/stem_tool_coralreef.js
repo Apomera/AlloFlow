@@ -6789,7 +6789,7 @@
   // spreadsheet formula when the downloaded file is opened.
   function surveyCsvCell(value) {
     var text = value == null ? '' : String(value);
-    if (/^[\s\uFEFF]*[=+@-]/.test(text)) text = "'" + text;
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
   function surveyLogCsv(log, nameOf) {
@@ -14013,7 +14013,7 @@
     return copy.outerHTML;
   }
   function pr4Document(title, body, forFile, __alloT) {
-    return '<!doctype html><html lang="' + pr4Esc(pr4Lang()) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pr4Esc(title) + '</title><style>' +
+    return '<!doctype html><html lang="' + pr4Esc(pr4Lang()) + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pr4Esc(title) + '</title><style>' +
       'html{color-scheme:light}body{margin:0;padding:16px;background:#fff;color:#000}.pr4-doc{max-width:820px;margin:0 auto;color:#000;background:#fff}' +
       '.pr4-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:820px;margin:0 auto 14px;font:15px/1.4 Arial,Helvetica,sans-serif}' +
       '.pr4-bar button{min-height:44px;padding:10px 18px;border:2px solid #0b4f48;border-radius:8px;background:#0b4f48;color:#fff;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer}' +

@@ -57,7 +57,19 @@
       "canonicalPath": "allopacks/current/scarcity_choice_grade7.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "NCSS C3 Framework for Social Studies State Standards",
+        "url": "https://www.socialstudies.org/standards/c3",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "Federal Reserve Education: Economics & Personal Finance",
+        "url": "https://www.federalreserveeducation.org/",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "Scarcity, Opportunity Cost, and Trade-offs",
   "history": [

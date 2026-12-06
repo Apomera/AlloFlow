@@ -103,7 +103,7 @@ function uploadPage(uploadId: string, config: PilotConfig): Response {
 <input id="document" type="file" accept="application/pdf,.pdf">
 <button id="upload" type="button">Upload securely</button>
 <p id="status" role="status" aria-live="polite"></p>
-<p class="privacy">The link expires quickly and can be used once. Return to Claude after the upload completes.</p>`,
+<p class="privacy">The link expires quickly and can be used once. Return to your assistant after the upload completes.</p>`,
     `
 const uploadId = ${id};
 const maximumBytes = ${maximum};
@@ -115,7 +115,7 @@ const button = document.getElementById("upload");
 const status = document.getElementById("status");
 if (!/^[A-Za-z0-9_-]{43}$/.test(grant)) {
   button.disabled = true;
-  status.textContent = "This upload link is missing or invalid. Ask Claude for a new one.";
+  status.textContent = "This upload link is missing or invalid. Ask your assistant for a new one.";
 }
 button.addEventListener("click", async () => {
   const file = picker.files && picker.files[0];
@@ -123,7 +123,8 @@ button.addEventListener("click", async () => {
     status.textContent = "Choose a PDF first.";
     return;
   }
-  if (file.type !== "application/pdf" || file.size < 5 || file.size > maximumBytes) {
+  const hasPdfType = file.type === "application/pdf" || (file.type === "" && /\.pdf$/i.test(file.name || ""));
+  if (!hasPdfType || file.size < 5 || file.size > maximumBytes) {
     status.textContent = "Choose a valid PDF within the size limit.";
     return;
   }
@@ -143,10 +144,10 @@ button.addEventListener("click", async () => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "upload_failed");
-    status.textContent = "Upload complete. You can close this page and return to Claude.";
+    status.textContent = "Upload complete. You can close this page and return to your assistant.";
     picker.disabled = true;
   } catch {
-    status.textContent = "The upload did not complete. Ask Claude for a new upload link.";
+    status.textContent = "The upload did not complete. Ask your assistant for a new upload link.";
     button.disabled = false;
   }
 });`,
@@ -171,7 +172,7 @@ const button = document.getElementById("download");
 const status = document.getElementById("status");
 if (!/^[A-Za-z0-9_-]{43}$/.test(grant)) {
   button.disabled = true;
-  status.textContent = "This download link is missing or invalid. Ask Claude for a new one.";
+  status.textContent = "This download link is missing or invalid. Ask your assistant for a new one.";
 }
 button.addEventListener("click", async () => {
   button.disabled = true;
@@ -195,7 +196,56 @@ button.addEventListener("click", async () => {
     setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
     status.textContent = "Download started.";
   } catch {
-    status.textContent = "The download link could not be used. Ask Claude for a new one.";
+    status.textContent = "The download link could not be used. Ask your assistant for a new one.";
+    button.disabled = false;
+  }
+});`,
+  );
+}
+
+function htmlDownloadPage(jobId: string): Response {
+  const id = JSON.stringify(jobId);
+  return transferPageShell(
+    "Download the accessible HTML",
+    `<h1>Download your accessible HTML</h1>
+<p>This one-time link downloads the remediated accessible HTML for review directly from the institution’s private storage.</p>
+<button id="download" type="button">Download HTML</button>
+<p id="status" role="status" aria-live="polite"></p>
+<p class="privacy">The result is scheduled for deletion after the pilot retention window.</p>`,
+    `
+const jobId = ${id};
+const fragment = new URLSearchParams(location.hash.slice(1));
+const grant = fragment.get("grant") || "";
+history.replaceState(null, "", location.pathname);
+const button = document.getElementById("download");
+const status = document.getElementById("status");
+if (!/^[A-Za-z0-9_-]{43}$/.test(grant)) {
+  button.disabled = true;
+  status.textContent = "This download link is missing or invalid. Ask your assistant for a new one.";
+}
+button.addEventListener("click", async () => {
+  button.disabled = true;
+  status.textContent = "Preparing download…";
+  try {
+    const response = await fetch("/result/" + encodeURIComponent(jobId) + "/html/download", {
+      headers: { "Authorization": "Download " + grant },
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error"
+    });
+    if (!response.ok) throw new Error("download_failed");
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = "alloflow-accessible.html";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+    status.textContent = "Download started.";
+  } catch {
+    status.textContent = "The download link could not be used. Ask your assistant for a new one.";
     button.disabled = false;
   }
 });`,
@@ -273,6 +323,28 @@ export function resultObjectMatchesJob(
     object.size === job.result_size_bytes &&
     object.httpMetadata?.contentType === "application/pdf" &&
     checksumHex(object.checksums.sha256) === job.result_sha256
+  );
+}
+
+export function htmlObjectMatchesJob(
+  job: Pick<
+    JobRow,
+    "html_size_bytes" | "html_sha256"
+  >,
+  object: {
+    size: number;
+    httpMetadata?: { contentType?: string };
+    checksums: { sha256?: ArrayBuffer };
+  },
+): boolean {
+  return (
+    Number.isSafeInteger(job.html_size_bytes) &&
+    (job.html_size_bytes as number) >= 5 &&
+    typeof job.html_sha256 === "string" &&
+    /^[0-9a-f]{64}$/u.test(job.html_sha256) &&
+    object.size === job.html_size_bytes &&
+    object.httpMetadata?.contentType === "text/html; charset=utf-8" &&
+    checksumHex(object.checksums.sha256) === job.html_sha256
   );
 }
 
@@ -459,6 +531,77 @@ async function downloadDocument(
   }
 }
 
+async function downloadHtmlDocument(
+  request: Request,
+  env: PilotEnv,
+  jobId: string,
+): Promise<Response> {
+  const config = assertPilotBindings(env);
+  assertSameOriginIfPresent(request, config);
+  if (request.method !== "GET") {
+    throw new PilotError("method_not_allowed", 405);
+  }
+  if (!isOpaqueId(jobId, "job")) {
+    throw new PilotError("not_found", 404);
+  }
+  const { identity, job: ownedJob } =
+    await requireJobOwner(request, env, jobId);
+  if (!env.DOCUMENTS) {
+    throw new PilotError("pilot_not_configured", 503);
+  }
+
+  if (
+    ownedJob.status !== "completed" ||
+    !ownedJob.html_key ||
+    !ownedJob.html_sha256 ||
+    !ownedJob.html_size_bytes ||
+    !ownedJob.output_expires_at ||
+    ownedJob.output_expires_at <= nowSeconds()
+  ) {
+    throw new PilotError("result_not_ready", 409);
+  }
+  const token = parseBearer(request, "Download");
+  const object = await env.DOCUMENTS.get(ownedJob.html_key);
+  if (!object) {
+    throw new PilotError("result_missing", 410);
+  }
+  try {
+    if (!htmlObjectMatchesJob(ownedJob, object)) {
+      throw new PilotError("result_integrity_failed", 502);
+    }
+
+    const job = await consumeDownloadGrant(
+      env,
+      jobId,
+      await sha256Base64Url(token),
+    );
+    if (
+      job.institution_id !== identity.institutionId ||
+      job.owner_id !== identity.ownerId ||
+      job.html_key !== ownedJob.html_key ||
+      job.html_size_bytes !== ownedJob.html_size_bytes ||
+      job.html_sha256 !== ownedJob.html_sha256
+    ) {
+      throw new PilotError("result_integrity_failed", 502);
+    }
+
+    await noteDownload(env, config, jobId);
+    return new Response(object.body, {
+      headers: noStoreHeaders({
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Length": String(object.size),
+        "Content-Disposition":
+          'attachment; filename="alloflow-accessible.html"',
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "X-Content-Type-Options": "nosniff",
+      }),
+    });
+  } catch (error) {
+    await object.body?.cancel().catch(() => undefined);
+    throw error;
+  }
+}
+
 export async function handleDocumentTransfer(
   request: Request,
   env: PilotEnv,
@@ -474,12 +617,19 @@ export async function handleDocumentTransfer(
   );
   const downloadApiMatch =
     /^\/result\/(job_[0-9a-f]{32})\/download$/u.exec(url.pathname);
+  const htmlDownloadPageMatch = /^\/result\/(job_[0-9a-f]{32})\/html$/u.exec(
+    url.pathname,
+  );
+  const htmlDownloadApiMatch =
+    /^\/result\/(job_[0-9a-f]{32})\/html\/download$/u.exec(url.pathname);
 
   if (
     (uploadPageMatch ||
       uploadApiMatch ||
       downloadPageMatch ||
-      downloadApiMatch) &&
+      downloadApiMatch ||
+      htmlDownloadPageMatch ||
+      htmlDownloadApiMatch) &&
     !pilotReadiness(env).ready
   ) {
     return Response.json(
@@ -504,6 +654,14 @@ export async function handleDocumentTransfer(
     }
     if (downloadApiMatch) {
       return await downloadDocument(request, env, downloadApiMatch[1]);
+    }
+    if (request.method === "GET" && htmlDownloadPageMatch) {
+      assertPilotBindings(env);
+      await requireJobOwner(request, env, htmlDownloadPageMatch[1]);
+      return htmlDownloadPage(htmlDownloadPageMatch[1]);
+    }
+    if (htmlDownloadApiMatch) {
+      return await downloadHtmlDocument(request, env, htmlDownloadApiMatch[1]);
     }
   } catch (error) {
     return jsonError(error);

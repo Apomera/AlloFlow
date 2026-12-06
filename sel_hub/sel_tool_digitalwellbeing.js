@@ -4459,25 +4459,35 @@ var EDUCATOR_GUIDES_DIGITAL = [
           var dateStr = new Date().toLocaleDateString();
           var commitList = TOOLKIT_STRATEGIES.filter(function(s) { return tkCommitted[s.id]; });
           var trusted = trustedAdults || [];
+          var docLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+          var docDir = ((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(docLang)) ? 'rtl' : 'ltr';
           var html =
-            '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>' + escHtml(safeName) + '</title>' +
+            '<!doctype html><html lang="' + escHtml(docLang) + '" dir="' + docDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' +
+            '<meta name="referrer" content="no-referrer">' +
+            '<title>' + escHtml(safeName) + '</title>' +
             '<style>' +
-              'body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; max-width: 720px; margin: 32px auto; padding: 24px; line-height: 1.55; }' +
+              ':root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+              '@page { margin: 16mm; }' +
+              'html, body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #ffffff; margin: 0; padding: 0; line-height: 1.55; }' +
+              'main { max-width: 720px; margin: 24px auto; padding: 24px; }' +
+              '.conf { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; }' +
               'h1 { color: #0e7490; margin: 0 0 4px; font-size: 22px; }' +
               'h2 { color: #0f172a; font-size: 16px; margin: 24px 0 8px; border-bottom: 2px solid #06b6d4; padding-bottom: 4px; }' +
-              '.meta { color: #64748b; font-size: 12px; margin-bottom: 16px; }' +
+              '.meta { color: #475569; font-size: 12px; margin-bottom: 16px; }' +
               '.band { padding: 12px; border-radius: 8px; margin: 10px 0; border: 2px solid; }' +
               '.bar-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }' +
               '.bar-label { width: 220px; }' +
               '.bar-track { flex: 1; height: 14px; background: #e2e8f0; border-radius: 3px; overflow: hidden; position: relative; }' +
               '.bar-fill { height: 100%; }' +
-              '.bar-pct { width: 40px; text-align: right; font-weight: 600; font-size: 12px; }' +
-              '.strat { padding: 10px; background: #f8fafc; border-left: 3px solid #06b6d4; margin: 6px 0; font-size: 13px; }' +
-              '.note { font-size: 11px; color: #64748b; font-style: italic; margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; }' +
+              '.bar-pct { width: 40px; text-align: end; font-weight: 600; font-size: 12px; }' +
+              '.strat { padding: 10px; background: #f8fafc; border-inline-start: 3px solid #06b6d4; margin: 6px 0; font-size: 13px; }' +
+              '.note { font-size: 11px; color: #475569; font-style: italic; margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; }' +
               '.print-btn { padding: 8px 16px; background: #0e7490; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }' +
-              '@media print { .print-btn { display: none; } body { margin: 0; padding: 16px; } }' +
-            '</style></head><body>' +
-            '<button type="button" class="print-btn" onclick="window.print()">🖨️ Print this packet</button>' +
+              '@media print { .print-btn { display: none !important; } html, body { background: #fff !important; color: #0f172a !important; } main { margin: 0; padding: 0; max-width: none; } }' +
+            '</style></head><body><main>' +
+            '<div class="conf">CONFIDENTIAL — Student Wellbeing Summary (not a clinical diagnosis; share only with a counselor, parent, or trusted adult).</div>' +
+            '<button type="button" id="sel-print-now" class="print-btn">🖨️ Print this packet</button>' +
             '<h1>📱 Digital Wellbeing Check-in</h1>' +
             '<div class="meta">Generated ' + escHtml(dateStr) + ' · This is a self-check, not a clinical diagnosis.</div>' +
             '<h2>Overall</h2>' +
@@ -4503,7 +4513,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             (commitList.length > 0
               ? '<h2>Strategies I committed to</h2>' +
                 commitList.map(function(s) {
-                  return '<div class="strat" style="border-left-color: #10b981;"><strong>✓ ' + escHtml(s && s.icon) + ' ' + escHtml(s && s.title) + '</strong></div>';
+                  return '<div class="strat" style="border-inline-start-color: #10b981;"><strong>✓ ' + escHtml(s && s.icon) + ' ' + escHtml(s && s.title) + '</strong></div>';
                 }).join('')
               : '') +
             (trusted.length > 0
@@ -4520,12 +4530,25 @@ var EDUCATOR_GUIDES_DIGITAL = [
               '<li>1-866-488-7386 or text START to 678-678 — The Trevor Project (LGBTQ+ youth)</li>' +
             '</ul>' +
             '<div class="note">Generated by Digital Wellbeing Studio (SEL Hub). This packet contains only what the student entered or selected — no behavioral logs, no message contents, no data sent off-device. Bring to a counselor, parent, or trusted adult if you want help acting on it.</div>' +
-            '</body></html>';
+            '</main></body></html>';
           try {
+            if (window.SelHub && typeof window.SelHub.openSafePrintHtml === 'function') {
+              var res = window.SelHub.openSafePrintHtml(html, 'CONFIDENTIAL-digital-wellbeing-packet.html', { features: 'width=800,height=900' });
+              if (res && (res.opened || res.downloaded)) {
+                if (!res.opened && res.downloaded && addToast) addToast('Pop-up blocked — downloaded printable HTML packet instead.', 'info');
+                if (announceToSR) announceToSR(res.opened ? 'Packet opened in a new window' : 'Printable packet downloaded');
+                tryAwardBadge('packet_made', 'Bridge Builder');
+                return;
+              }
+            }
             var w = window.open('', '_blank', 'width=800,height=900');
             if (!w) { if (addToast) addToast('Pop-up was blocked. Allow pop-ups for this site and try again.', 'warning'); return; }
             try { w.opener = null; } catch (_) {}
             w.document.open(); w.document.write(html); w.document.close();
+            try {
+              var pb = w.document.getElementById('sel-print-now');
+              if (pb) pb.addEventListener('click', function() { try { w.focus(); w.print(); } catch (_) {} });
+            } catch (_) {}
             if (announceToSR) announceToSR('Packet opened in a new window');
             tryAwardBadge('packet_made', 'Bridge Builder');
           } catch (e) {
@@ -6755,13 +6778,19 @@ var EDUCATOR_GUIDES_DIGITAL = [
       }
 
       var _dwBuildSummary = function() {
-        var checks = (d.selfCheckAnswers && typeof d.selfCheckAnswers === 'object') ? Object.keys(d.selfCheckAnswers).length : 0;
-        var goals = Array.isArray(d.toolkitGoals) ? d.toolkitGoals : [];
+        var ansObj = (d.scAnswers && typeof d.scAnswers === 'object') ? d.scAnswers : ((d.selfCheckAnswers && typeof d.selfCheckAnswers === 'object') ? d.selfCheckAnswers : {});
+        var checks = Object.keys(ansObj).length;
+        var committedMap = (d.tkCommitted && typeof d.tkCommitted === 'object') ? d.tkCommitted : {};
+        var committedTitles = TOOLKIT_STRATEGIES.filter(function(s) { return !!committedMap[s.id]; }).map(function(s) { return s.title; });
+        var legacyGoals = Array.isArray(d.toolkitGoals) ? d.toolkitGoals.map(function(g) { return typeof g === 'string' ? g : (g && (g.label || g.title || g.text) || ''); }).filter(Boolean) : [];
+        var allCommitments = committedTitles.length ? committedTitles : legacyGoals;
+        var trusted = Array.isArray(d.trustedAdults) ? d.trustedAdults : [];
         var lines = [
           'Digital Wellbeing Lab — Summary',
-          'Current tab: ' + activeTab + ' | Self-check items answered: ' + checks + ' | Toolkit commitments: ' + goals.length
+          'Current tab: ' + activeTab + ' | Self-check items answered: ' + checks + ' | Toolkit commitments: ' + allCommitments.length + ' | Trusted adults: ' + trusted.length
         ];
-        if (goals.length) lines.push('Commitments: ' + goals.map(function(g) { return typeof g === 'string' ? g : (g && (g.label || g.title || g.text) || ''); }).filter(Boolean).join(', '));
+        if (allCommitments.length) lines.push('Commitments: ' + allCommitments.join(', '));
+        if (trusted.length) lines.push('Trusted adults: ' + trusted.map(function(a) { return a && a.name ? (a.name + (a.role ? ' (' + a.role + ')' : '')) : ''; }).filter(Boolean).join(', '));
         return lines.join('\n');
       };
       var _dwToast = typeof addToast === 'function' ? addToast : function() {};

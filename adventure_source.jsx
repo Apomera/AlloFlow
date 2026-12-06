@@ -1,4 +1,50 @@
 var _alloW2PropT = null;
+function _ensureAdventureA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-adventure-a11y-css')) return;
+  try {
+    var st = document.createElement('style');
+    st.id = 'allo-adventure-a11y-css';
+    var ALL = '[data-adventure-ui]';
+    var LIGHT = '[data-adventure-ui="light"]';
+    var DARKUI = '[data-adventure-ui="dark"]';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
+    var on = function (ps, sc, suf) { return ps.map(function (p) { return p + ' ' + sc + suf; }).join(', '); };
+    st.textContent = [
+      ALL + ' :where(button, a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }',
+      ALL + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #6366f1 !important; outline-offset: 2px !important; }',
+      '@media (prefers-reduced-motion: reduce) { ' + ALL + ', ' + ALL + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media (forced-colors: active) { ' + ALL + ', ' + ALL + ' [role="dialog"], ' + ALL + ' > div { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + ALL + ' button, ' + ALL + ' input, ' + ALL + ' select, ' + ALL + ' textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + ALL + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media screen {',
+      RT + ' ' + LIGHT + '[role="dialog"], ' + RT + ' ' + LIGHT + ' > div, ' + RT + ' ' + LIGHT + ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-violet-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + LIGHT + ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      RT + ' ' + LIGHT + ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      RT + ' ' + LIGHT + ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-emerald-6"]):not([class*="bg-red-6"]):not([class*="bg-rose-6"]) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      RT + ' ' + LIGHT + ' button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-violet-6"]) { background-color: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }',
+      RT + ' ' + DARKUI + ' .bg-slate-900, ' + RT + ' ' + DARKUI + '.bg-slate-900\\/95 { background-color: #0f172a !important; color: #f8fafc !important; }',
+      RT + ' ' + DARKUI + ' .bg-slate-800 { background-color: #1e293b !important; color: #f8fafc !important; }',
+      RT + ' ' + DARKUI + ' .bg-slate-900 :where(h1, h2, h3, h4, p, span, label, li, strong, div):not(.bg-yellow-500):not(.bg-yellow-500 *):not(.text-slate-900):not(.text-yellow-500):not(.text-yellow-400):not(.text-yellow-300):not(.text-emerald-400) { color: #f8fafc !important; }',
+      RT + ' ' + DARKUI + ' .bg-yellow-500, ' + RT + ' ' + DARKUI + ' .bg-yellow-500 * { background-color: #eab308 !important; color: #0f172a !important; }',
+      on(DARK, DARKUI, ' .bg-yellow-500') + ', ' + on(DARK, DARKUI, ' .bg-yellow-500 *') + ' { background-color: #eab308 !important; color: #0f172a !important; }',
+      on(DARK, LIGHT, '[role="dialog"]') + ', ' + on(DARK, LIGHT, ' > div') + ' { background-color: #0f172a !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }',
+      on(DARK, LIGHT, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-violet-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"])') + ' { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      on(DARK, LIGHT, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white)') + ' { color: #f1f5f9 !important; }',
+      on(DARK, LIGHT, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, LIGHT, ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-emerald-6"]):not([class*="bg-red-6"])') + ' { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(HC, ALL, '[role="dialog"]') + ', ' + on(HC, ALL, ' > div') + ', ' + on(HC, ALL, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-"], [style*="background"])') + ' { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }',
+      on(HC, ALL, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #ffffff !important; }',
+      on(HC, ALL, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ALL, ' button') + ' { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ALL, ' button *') + ' { color: #ffff00 !important; }',
+      on(HC, ALL, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  } catch (_) {}
+}
+_ensureAdventureA11yCss();
 function _alloW2T(key, fallback, params) {
   var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
   var val = null;
@@ -70,7 +116,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
   else if (proficiency >= 70) ratingLabel = t('adventure.mission_report.rating2_solid') || 'Solid Command';
   else if (proficiency >= 50) ratingLabel = t('adventure.mission_report.rating2_developing') || 'Developing';
   return (
-    <div ref={reportRef} role="dialog" aria-modal="true" aria-labelledby="adventure-mission-report-title" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-700 motion-reduce:animate-none p-4">
+    <div ref={reportRef} role="dialog" aria-modal="true" aria-labelledby="adventure-mission-report-title" data-adventure-ui="dark" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-700 motion-reduce:animate-none p-4">
       <div className="bg-slate-900 w-full max-w-md rounded-3xl border-4 border-yellow-500 shadow-[0_0_50px_rgba(234,179,8,0.3)] overflow-hidden relative transform scale-100 animate-in zoom-in-95 duration-500 motion-reduce:animate-none flex flex-col max-h-[90vh]">
         <div className="bg-yellow-500 p-4 text-center shrink-0">
             <h2 id="adventure-mission-report-title" className="text-3xl font-black text-slate-900 uppercase tracking-widest drop-shadow-sm flex items-center justify-center gap-2">
@@ -1533,7 +1579,7 @@ const ClimaxProgressBar = React.memo(({ climaxState }) => {
       borderColor = "border-red-600";
   }
   return (
-    <div className={'w-full bg-slate-900/95 backdrop-blur-md border-y-4 ' + borderColor + ' p-4 shadow-2xl animate-in slide-in-from-top-4 motion-reduce:animate-none relative z-40 mb-2 transition-colors duration-500 motion-reduce:transition-none'}>
+    <div data-adventure-ui="dark" className={'w-full bg-slate-900/95 backdrop-blur-md border-y-4 ' + borderColor + ' p-4 shadow-2xl animate-in slide-in-from-top-4 motion-reduce:animate-none relative z-40 mb-2 transition-colors duration-500 motion-reduce:transition-none'}>
       <div className="flex justify-between items-end mb-2 px-1">
         <div className="flex items-center gap-2">
             <span className="text-xl animate-pulse motion-reduce:animate-none" aria-hidden="true">{icon}</span>
@@ -1768,7 +1814,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                 <span className="hidden xl:inline">{translate('adventure.audio_short', 'Sound mix')}</span>
             </button>
             {open && <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) closeDialog(); }}>
-            <div ref={dialogRef} tabIndex={-1} className="relative max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-indigo-300 bg-white p-5 text-slate-800 shadow-2xl focus:outline-none" role="dialog" aria-modal="true" aria-labelledby="adventure-audio-dialog-title">
+            <div ref={dialogRef} data-adventure-ui="light" tabIndex={-1} className="relative max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-indigo-300 bg-white p-5 text-slate-800 shadow-2xl focus:outline-none" role="dialog" aria-modal="true" aria-labelledby="adventure-audio-dialog-title">
                 <button type="button" onClick={closeDialog} className="absolute right-2 top-2 flex min-h-11 min-w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700" aria-label={translate('common.close', 'Close')}><X size={18} aria-hidden="true" /></button>
                 <div className="mb-3 flex items-start justify-between gap-3">
                     <div>
@@ -1937,7 +1983,7 @@ const InventoryGrid = React.memo(({ inventory, onSelect }) => {
   const [dismissedTooltip, setDismissedTooltip] = useState(null);
   if (!inventory || inventory.length === 0) return null;
   return (
-    <div className="flex items-center gap-2 bg-indigo-800/50 px-3 py-1.5 rounded-2xl border border-indigo-500">
+    <div data-adventure-ui="dark" className="flex items-center gap-2 bg-indigo-800/50 px-3 py-1.5 rounded-2xl border border-indigo-500">
       <Backpack size={18} className="text-yellow-300 shrink-0" aria-hidden="true" />
       <ul className="flex flex-wrap gap-2">
         {inventory.map((item, idx) => (
@@ -2045,6 +2091,7 @@ const DiceOverlay = React.memo(({ result, onComplete }) => {
   return (
     <div
       ref={diceRef}
+      data-adventure-ui="dark"
       role="dialog"
       aria-modal="true"
       aria-labelledby="adventure-dice-result"
@@ -2114,6 +2161,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
   return (
     <div
         ref={shopRef}
+        data-adventure-ui="dark"
         role="dialog"
         aria-modal="true"
         aria-label={t('adventure.shop')}
@@ -2447,7 +2495,7 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
         setEditFieldValue('');
     };
     return (
-        <div ref={castRef} role="dialog" aria-modal="true" aria-labelledby="adventure-cast-lobby-title" className="fixed inset-0 z-[250] bg-gradient-to-br from-violet-950/95 to-indigo-950/95 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-500 motion-reduce:animate-none">
+        <div ref={castRef} role="dialog" aria-modal="true" aria-labelledby="adventure-cast-lobby-title" data-adventure-ui="light" className="fixed inset-0 z-[250] bg-gradient-to-br from-violet-950/95 to-indigo-950/95 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-500 motion-reduce:animate-none">
             <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-8">
                 <div className="text-center mb-6">
                     <span className="text-4xl mb-2 block" aria-hidden="true">🎭</span>

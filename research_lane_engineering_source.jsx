@@ -525,8 +525,9 @@ function _alloE2T(key, fallback, params) {
     }
     var safetyCrits = crits.filter(function (c) { return c.kind === 'physical-safety'; });
     var safetyAck = (((journal.stageNotes || {}).define_problem || {}).safetyExemptionJustification || '').trim();
-    if (safetyCrits.length === 0 && safetyAck.length < 60) {
-      return { ok: false, reason: 'Either add a physical-safety criterion OR justify why no safety constraints apply here (≥60 chars).',
+    var safetyAckCheck = safetyCrits.length === 0 ? isPlausibleProse(safetyAck, 60, { minTokens: 8 }) : { ok: true };
+    if (safetyCrits.length === 0 && !safetyAckCheck.ok) {
+      return { ok: false, reason: 'Either add a physical-safety criterion OR justify why no safety constraints apply here (≥60 chars of real prose).',
                bypass_signals: ['safety_unsurfaced'] };
     }
     if (!exemplarOk(journal, 'define_problem')) {
@@ -943,8 +944,8 @@ function _alloE2T(key, fallback, params) {
         return { __rejected: true, rejectReason: 'missing_' + needed[i], attemptedShapeKeys: Object.keys(out || {}) };
       }
     }
-    // No imperative verbs in any question
-    var IMP = /\b(try|use|add|change|replace|swap|switch|increase|decrease|reduce|raise|lower|consider|make|do)\b/i;
+    // No directive / clause-initial imperative commands in Socratic questions
+    var IMP = /(?:^|[.!?;:]\s*)(?:try|use|add|change|replace|swap|switch|increase|decrease|reduce|raise|lower|consider|make)\b|\byou\s+(?:should|must|need\s+to)\b/i;
     var all = [].concat(out.adjacent_failure_mode_questions, out.confound_questions, out.retest_validity_questions, out.edge_case_questions, out.stakeholder_realism_questions);
     for (var k = 0; k < all.length; k++) {
       if (typeof all[k] === 'string' && IMP.test(all[k])) {
@@ -997,9 +998,10 @@ function _alloE2T(key, fallback, params) {
     }
     var planNote = (journal.stageNotes || {}).plan_test || {};
     var decl = (planNote.tradeOffDeclaration || '').trim();
-    if (decl.length < floors.tradeOffDecl) {
-      return { ok: false, reason: 'Trade-off declaration needs ≥' + floors.tradeOffDecl + ' chars before AI can invert.',
-               bypass_signals: ['decl_short'] };
+    var declCheck = isPlausibleProse(decl, floors.tradeOffDecl, { minTokens: 6 });
+    if (!declCheck.ok) {
+      return { ok: false, reason: 'Trade-off declaration needs ≥' + floors.tradeOffDecl + ' chars of real prose before AI can invert.',
+               bypass_signals: ['decl_short', 'decl_' + declCheck.reason] };
     }
     // Must contain ≥2 distinct criterion-name substrings
     var declNorm = normalizeForCompare(decl);
@@ -1016,22 +1018,23 @@ function _alloE2T(key, fallback, params) {
       return { ok: false, reason: 'Declaration must mention TWO distinct criterion or constraint names by their actual names.',
                bypass_signals: ['decl_one_criterion'] };
     }
-    // whoseInterestThisServes ≥10c on at least one ledger row
-    var hasWhose = ledger.some(function (r) { return (r.whoseInterestThisServes || '').trim().length >= 10; });
+    // whoseInterestThisServes ≥10c of real prose on at least one ledger row
+    var hasWhose = ledger.some(function (r) { return isPlausibleProse((r && r.whoseInterestThisServes) || '', 10, { minTokens: 2 }).ok; });
     if (!hasWhose) {
-      return { ok: false, reason: 'At least one trade-off must name whose interest it serves (≥10 chars).',
+      return { ok: false, reason: 'At least one trade-off must name whose interest it serves (≥10 chars of real prose).',
                bypass_signals: ['no_whose_interest'] };
     }
     // Post-AI synthesis gate: if a prior tradeoff_inverter call has fired,
-    // the student must author tradeoffSynthesis ≥80c BEFORE another call.
+    // the student must author tradeoffSynthesis ≥80c of real prose BEFORE another call.
     var priorCalls = (journal.aiHistory || []).filter(function (h) {
       return h.touchpoint === 'tradeoff_inverter' && !h.blocked;
     });
     if (priorCalls.length > 0) {
       var syn = (planNote.tradeoffSynthesis || '').trim();
-      if (syn.length < 80) {
-        return { ok: false, reason: "After a prior trade-off inversion you must author a ≥80-char tradeoffSynthesis before AI can fire again.",
-                 bypass_signals: ['no_post_ai_synthesis'] };
+      var synCheck = isPlausibleProse(syn, 80, { minTokens: 10 });
+      if (!synCheck.ok) {
+        return { ok: false, reason: "After a prior trade-off inversion you must author a ≥80-char tradeoffSynthesis of real prose before AI can fire again.",
+                 bypass_signals: ['no_post_ai_synthesis', 'syn_' + synCheck.reason] };
       }
     }
     if (!exemplarOk(journal, 'plan_test')) {

@@ -101,11 +101,14 @@
 .diss-reset-confirm button { min-height: 2.75rem !important; margin: 0 !important; border: 1px solid #991b1b !important; background: #fff !important; color: #7f1d1d !important; }
 .diss-reset-confirm button[data-confirm="true"] { background: #991b1b !important; color: #fff !important; }
 .diss-hero-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.diss-hero-emblem { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 13px; border: 1px solid rgba(8,127,120,0.42); background: linear-gradient(135deg, #0f172a, #115e59); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(15,23,42,0.18); }
-.diss-layer-telemetry { margin-top: .75rem; padding: .6rem .75rem; border-radius: .75rem; border: 1px solid #cbd7e7; background: #0f172a; color: #f8fafc; }
-.diss-layer-telemetry__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5eead4; }
+.diss-hero-emblem { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(8,127,120,0.42); background: linear-gradient(135deg, #0f172a, #115e59); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(15,23,42,0.18); }
+.diss-mission__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.diss-mission__identity { flex: 1 1 320px; min-width: 0; }
+.diss-mission__actions-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: .55rem; }
+.diss-layer-telemetry { flex: 0 1 500px; min-width: 260px; margin-top: 0; padding: .45rem .65rem; border-radius: .75rem; border: 1px solid #cbd7e7; background: #0f172a; color: #f8fafc; }
+.diss-layer-telemetry__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5eead4; }
 .diss-layer-telemetry__meta { color: #cbd5e1; text-transform: none; letter-spacing: 0; font-weight: 700; }
-.diss-quick-bench { display: flex; flex-wrap: wrap; gap: 6px; margin-top: .65rem; }
+.diss-quick-bench { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
 .diss-quick-chip { min-height: 2.75rem; display: inline-flex; align-items: center; gap: 6px; padding: .45rem .75rem; border-radius: .65rem; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; font-size: .78rem; font-weight: 750; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .12s ease; }
 .diss-quick-chip:hover:not(:disabled) { background: #f0fdfa; border-color: #087f78; transform: translateY(-1px); }
 .diss-quick-chip[aria-pressed="true"] { background: #087f78; border-color: #087f78; color: #ffffff; }
@@ -283,8 +286,8 @@
 .diss-other-layers li strong { display: block; color: #173b55; }
 .diss-other-layers li p { margin: .2rem 0; }
 .diss-other-layers li button { width: 100%; margin-top: .4rem; padding: .5rem; border: 1px solid #597f9f; border-radius: .5rem; background: #fff; color: #154d74; font-weight: 750; }
-.diss-mission-shortcuts { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
-.diss-mission-shortcuts button { flex: 1 1 9rem; min-width: 0; min-height: 3rem !important; padding: .65rem .75rem; border: 1px solid #a5d2ea; border-radius: .65rem; background: #eaf6ff; color: #143d60; font-size: .875rem; font-weight: 800; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+.diss-mission-shortcuts { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 0; }
+.diss-mission-shortcuts button { flex: 0 1 auto; min-width: 0; min-height: 2.75rem !important; padding: .5rem .85rem; border: 1px solid #a5d2ea; border-radius: .65rem; background: #eaf6ff; color: #143d60; font-size: .82rem; font-weight: 800; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
 .diss-mission-shortcuts button:last-child { background: #ccfbf1; border-color: #5eead4; color: #134e4a; }
 .diss-mission-shortcuts button:hover { filter: brightness(.96); }
 [data-dissection-root] .diss-selection-reference .text-amber-600 { color: #78350f; }
@@ -27942,32 +27945,32 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
 
             React.createElement("section", { className: "diss-mission", "data-dissection-mission": true, "aria-labelledby": "diss-mission-title" },
               React.createElement("div", { className: "diss-mission__main" },
-                React.createElement("div", { className: "diss-hero-row" },
-                  React.createElement("div", { className: "diss-hero-emblem", "aria-hidden": "true" },
-                    React.createElement("svg", { viewBox: "0 0 40 40", width: 32, height: 32, "aria-hidden": "true" },
-                      React.createElement("circle", { cx: 20, cy: 20, r: 16, fill: "none", stroke: "#5eead4", strokeWidth: 1.5, strokeDasharray: "4 3" }),
-                      React.createElement("ellipse", { cx: 18, cy: 21, rx: 10, ry: 7.5, fill: "rgba(45,212,191,0.22)", stroke: "#99f6e4", strokeWidth: 1.4 }),
-                      React.createElement("ellipse", { cx: 18, cy: 21, rx: 5.5, ry: 4, fill: "rgba(251,191,36,0.28)", stroke: "#fde047", strokeWidth: 1.2 }),
-                      React.createElement("path", { d: "M24 16 L32 8 L34 10 L26 18 Z", fill: "#f8fafc", stroke: "#cbd5e1", strokeWidth: 0.8 }),
-                      React.createElement("path", { d: "M21 19 L25 15", stroke: "#fde047", strokeWidth: 1.6, strokeLinecap: "round" })
-                    )
+                React.createElement("div", { className: "diss-mission__top" },
+                  React.createElement("div", { className: "diss-mission__identity" },
+                    React.createElement("div", { className: "diss-hero-row" },
+                      React.createElement("div", { className: "diss-hero-emblem", "aria-hidden": "true" },
+                        React.createElement("svg", { viewBox: "0 0 40 40", width: 32, height: 32, "aria-hidden": "true" },
+                          React.createElement("circle", { cx: 20, cy: 20, r: 16, fill: "none", stroke: "#5eead4", strokeWidth: 1.5, strokeDasharray: "4 3" }),
+                          React.createElement("ellipse", { cx: 18, cy: 21, rx: 10, ry: 7.5, fill: "rgba(45,212,191,0.22)", stroke: "#99f6e4", strokeWidth: 1.4 }),
+                          React.createElement("ellipse", { cx: 18, cy: 21, rx: 5.5, ry: 4, fill: "rgba(251,191,36,0.28)", stroke: "#fde047", strokeWidth: 1.2 }),
+                          React.createElement("path", { d: "M24 16 L32 8 L34 10 L26 18 Z", fill: "#f8fafc", stroke: "#cbd5e1", strokeWidth: 0.8 }),
+                          React.createElement("path", { d: "M21 19 L25 15", stroke: "#fde047", strokeWidth: 1.6, strokeLinecap: "round" })
+                        )
+                      ),
+                      React.createElement("div", { style: { minWidth: 0, flex: '1 1 200px' } },
+                        React.createElement("p", { className: "diss-mission__eyebrow" }, __alloT('stem.dissection.virtual_biology_laboratory', 'Virtual Biology Laboratory')),
+                        React.createElement("h2", { id: "diss-mission-title" }, __alloT('stem.dissection.virtual_dissection_lab', 'Virtual Dissection Lab'))
+                      )
+                    ),
+                    React.createElement("p", { className: "diss-mission__copy" }, missionText),
+                    React.createElement("p", { className: "diss-mission__context" }, spec.icon + ' ' + spec.name + ' · ' + currentLayerDef.name + ' · ' + exploredCount + '/' + totalOrgansInSpecimen + ' ' + __alloT('stem.dissection.structures_viewed_short', 'structures viewed'))
                   ),
-                  React.createElement("div", { style: { minWidth: 0, flex: '1 1 200px' } },
-                    React.createElement("p", { className: "diss-mission__eyebrow" }, __alloT('stem.dissection.virtual_biology_laboratory', 'Virtual Biology Laboratory')),
-                    React.createElement("h2", { id: "diss-mission-title" }, __alloT('stem.dissection.virtual_dissection_lab', 'Virtual Dissection Lab'))
-                  )
-                ),
-                React.createElement("p", { className: "diss-mission__copy" }, missionText),
-                React.createElement("p", { className: "diss-mission__context" }, spec.icon + ' ' + spec.name + ' · ' + currentLayerDef.name + ' · ' + exploredCount + '/' + totalOrgansInSpecimen + ' ' + __alloT('stem.dissection.structures_viewed_short', 'structures viewed')),
-                !d.quizMode && !d.practicalMode && (function () {
-                  var layersArr = Array.isArray(spec.layers) ? spec.layers : [];
-                  var layerCount = Math.max(1, layersArr.length);
-                  var segW = Math.floor((436 - (layerCount - 1) * 6) / layerCount);
-                  var covPct = totalOrgansInSpecimen > 0 ? Math.round((exploredCount / totalOrgansInSpecimen) * 100) : 0;
-                  var presetSpecs = ['frog', 'pig', 'earthworm', 'perch', 'sheepHeart'].filter(function (k) { return !!SPECIMENS[k]; });
-                  var presetsLocked = !!(d._incisionAnim && d._incisionAnim.active) || !!(ctx && (ctx.quizLock || ctx.teacherLock));
-                  return React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: "diss-layer-telemetry" },
+                  !d.quizMode && !d.practicalMode && (function () {
+                    var layersArr = Array.isArray(spec.layers) ? spec.layers : [];
+                    var layerCount = Math.max(1, layersArr.length);
+                    var segW = Math.floor((436 - (layerCount - 1) * 6) / layerCount);
+                    var covPct = totalOrgansInSpecimen > 0 ? Math.round((exploredCount / totalOrgansInSpecimen) * 100) : 0;
+                    return React.createElement("div", { className: "diss-layer-telemetry" },
                       React.createElement("div", { className: "diss-layer-telemetry__head" },
                         React.createElement("span", null, "🔬 " + __alloT('stem.dissection.anatomical_depth_strata', 'Anatomical Depth Strata & Exploration')),
                         React.createElement("span", { className: "diss-layer-telemetry__meta" }, covPct + "% " + __alloT('stem.dissection.structures_inspected_label', 'inspected') + " · " + revealedLayerCount + "/" + layerCount + " " + __alloT('stem.dissection.layers_revealed_short', 'layers'))
@@ -27975,7 +27978,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                       React.createElement("svg", {
                         viewBox: "0 0 460 50",
                         width: "100%",
-                        height: 50,
+                        height: 44,
                         role: "img",
                         "aria-label": __alloT('stem.dissection.depth_strata_svg_aria', 'Anatomical layer progression diagram showing current active layer and revealed layers for the selected specimen'),
                         style: { display: 'block' }
@@ -27997,8 +28000,14 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                           );
                         })
                       )
-                    ),
-                    !presetsLocked && React.createElement("div", { className: "diss-quick-bench", role: "group", "aria-label": __alloT('stem.dissection.quick_specimen_presets', 'Quick specimen presets') },
+                    );
+                  })()
+                ),
+                React.createElement("div", { className: "diss-mission__actions-row" },
+                  !d.quizMode && !d.practicalMode && (function () {
+                    var presetSpecs = ['frog', 'pig', 'earthworm', 'perch', 'sheepHeart'].filter(function (k) { return !!SPECIMENS[k]; });
+                    var presetsLocked = !!(d._incisionAnim && d._incisionAnim.active) || !!(ctx && (ctx.quizLock || ctx.teacherLock));
+                    return !presetsLocked && React.createElement("div", { className: "diss-quick-bench", role: "group", "aria-label": __alloT('stem.dissection.quick_specimen_presets', 'Quick specimen presets') },
                       presetSpecs.map(function (sk) {
                         var sp = SPECIMENS[sk];
                         var isCurSp = sk === specimen;
@@ -28010,16 +28019,16 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                           onClick: function () { selectSpecimen(sk); }
                         }, React.createElement("span", { "aria-hidden": "true" }, sp.icon), React.createElement("span", null, sp.name));
                       })
-                    )
-                  );
-                })(),
-                React.createElement("nav", { className: "diss-mission-shortcuts", "aria-label": __alloT('stem.dissection.workspace_shortcuts', 'Lab workspace shortcuts') },
-                  React.createElement("button", { type: "button", onClick: function () { focusDissectionTarget('diss-canvas'); } }, __alloT('stem.dissection.go_specimen', 'Go to specimen')),
-                  React.createElement("button", { type: "button", onClick: function () {
-                    if (d.quizMode) focusDissectionTarget(d.quizComplete ? 'diss-assessment-summary' : 'diss-quiz-panel');
-                    else { upd('selectedOrgan', null); focusDissectionTarget('diss-organ-search'); }
-                  } }, d.quizMode ? __alloT('stem.dissection.go_assessment', 'Go to assessment') : __alloT('stem.dissection.go_directory', 'Structures and notes')),
-                  React.createElement("button", { type: "button", disabled: !!(d._incisionAnim && d._incisionAnim.active), onClick: performPrimaryNextAction }, d._incisionAnim && d._incisionAnim.active ? 'Technique in progress...' : __alloT('stem.dissection.continue_activity', 'Continue activity'))
+                    );
+                  })(),
+                  React.createElement("nav", { className: "diss-mission-shortcuts", "aria-label": __alloT('stem.dissection.workspace_shortcuts', 'Lab workspace shortcuts') },
+                    React.createElement("button", { type: "button", onClick: function () { focusDissectionTarget('diss-canvas'); } }, __alloT('stem.dissection.go_specimen', 'Go to specimen')),
+                    React.createElement("button", { type: "button", onClick: function () {
+                      if (d.quizMode) focusDissectionTarget(d.quizComplete ? 'diss-assessment-summary' : 'diss-quiz-panel');
+                      else { upd('selectedOrgan', null); focusDissectionTarget('diss-organ-search'); }
+                    } }, d.quizMode ? __alloT('stem.dissection.go_assessment', 'Go to assessment') : __alloT('stem.dissection.go_directory', 'Structures and notes')),
+                    React.createElement("button", { type: "button", disabled: !!(d._incisionAnim && d._incisionAnim.active), onClick: performPrimaryNextAction }, d._incisionAnim && d._incisionAnim.active ? 'Technique in progress...' : __alloT('stem.dissection.continue_activity', 'Continue activity'))
+                  )
                 ),
                 React.createElement("details", { className: "diss-mission__overview", open: advancedWorkspace || undefined },
                 React.createElement("summary", null, __alloT('stem.dissection.workflow_and_progress', 'Workflow and progress') + ' · ' + nextActionModel.step + '/' + workflowSteps.length + ' ' + workflowSteps[Math.max(0, nextActionModel.step - 1)].label),

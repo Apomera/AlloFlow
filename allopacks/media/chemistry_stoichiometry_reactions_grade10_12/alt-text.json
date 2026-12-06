@@ -1,0 +1,74 @@
+{
+  "csr-term-conservation-mass": {
+    "file": "csr-term-conservation-mass.webp",
+    "alt": "A level two-pan laboratory balance holding four white and two red spheres in pairs on the left pan and the exact same spheres bonded as two three-sphere clusters on the right pan.",
+    "altSource": "vision",
+    "altHash": "img-7r3-df8ae858"
+  },
+  "csr-term-balanced-equation": {
+    "file": "csr-term-balanced-equation.webp",
+    "alt": "Two glass trays over glowing green rings joined by a blue arrow: two white paired dumbbells and one red pair on the left match two bent three-sphere clusters on the right.",
+    "altSource": "vision",
+    "altHash": "img-6bb-594aa72f"
+  },
+  "csr-term-mole": {
+    "file": "csr-term-mole.webp",
+    "alt": "A clear glass cube packed tightly with tiny blue, teal, gold, and white spheres resting on a slate stand with a glowing magnifying circle zooming into the dense particle swarm.",
+    "altSource": "vision",
+    "altHash": "img-kfb-5862f228"
+  },
+  "csr-term-molar-mass": {
+    "file": "csr-term-molar-mass.webp",
+    "alt": "A digital laboratory scale with a blank teal display weighing a glass beaker full of uniform golden beads beside a small cylindrical brass weight.",
+    "altSource": "vision",
+    "altHash": "img-djf-463feeaa"
+  },
+  "csr-term-mole-ratio": {
+    "file": "csr-term-mole-ratio.webp",
+    "alt": "A large brushed-brass toothed gear wheel meshing with a smaller cobalt-blue gear wheel, surrounded by curved green arrows showing coupled rotation.",
+    "altSource": "vision",
+    "altHash": "img-dvz-205e793e"
+  },
+  "csr-term-limiting-reactant": {
+    "file": "csr-term-limiting-reactant.webp",
+    "alt": "An empty clear glass tray beside four completed toasted cheese sandwiches in the center and two leftover yellow cheese triangles resting on a small teal plate.",
+    "altSource": "vision",
+    "altHash": "img-arr-5abe02aa"
+  },
+  "csr-term-percent-yield": {
+    "file": "csr-term-percent-yield.webp",
+    "alt": "A tall glass graduated cylinder with unnumbered horizontal markings filled four-fifths high with glowing green liquid just below a horizontal dashed amber target line.",
+    "altSource": "vision",
+    "altHash": "img-3un-54123ca8"
+  },
+  "csr-term-catalyst": {
+    "file": "csr-term-catalyst.webp",
+    "alt": "A tall steep dark-slate arch rising behind a smooth lower emerald-green curved pathway crowned at its gentle peak by a glowing golden ring.",
+    "altSource": "vision",
+    "altHash": "img-5rr-a8c65a46"
+  },
+  "csr-panel-conservation-balance": {
+    "file": "csr-panel-conservation-balance.webp",
+    "alt": "A level two-pan laboratory balance on cream holding two white pairs and one red pair on the left pan, two bent three-sphere water clusters on the right pan, and a glowing green center bar.",
+    "altSource": "vision",
+    "altHash": "img-cm7-ae737b4a"
+  },
+  "csr-panel-stoichiometry-map": {
+    "file": "csr-panel-stoichiometry-map.webp",
+    "alt": "Four-step lab workflow: a scale weighs blue crystals, an arrow leads to a blue sphere cube, a brass gear arch crosses to a glowing green sphere cube, and a final scale weighs green crystals.",
+    "altSource": "vision",
+    "altHash": "img-dlj-e9a464de"
+  },
+  "csr-panel-limiting-reactant": {
+    "file": "csr-panel-limiting-reactant.webp",
+    "alt": "Left glass tray holds four white pairs and three red pairs pointing right to a glass tray with four bent water clusters, while one leftover red pair sits aside in a dashed amber box.",
+    "altSource": "vision",
+    "altHash": "img-ahb-9b5bdae7"
+  },
+  "csr-panel-reaction-rates": {
+    "file": "csr-panel-reaction-rates.webp",
+    "alt": "Split flasks: left unheated pale-blue flask has slow drifting spheres; right heated orange flask over a flame has fast colliding sparked bonded pairs above a glowing green tunnel arch.",
+    "altSource": "vision",
+    "altHash": "img-gmf-8da24a66"
+  }
+}

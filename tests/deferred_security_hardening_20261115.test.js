@@ -208,24 +208,30 @@ describe('4. SubmissionCrypto decryption validation & prototype-safe parsing', (
 
   it('strips __proto__, constructor, and prototype keys when parsing decrypted JSON', async () => {
     const { publicJwk, privateJwk } = await SC.generateClassKeypair();
+    const { ml_kem768_x25519 } = require('@noble/post-quantum/hybrid.js');
+    const { hkdf } = require('@noble/hashes/hkdf.js');
+    const { sha256 } = require('@noble/hashes/sha2.js');
     const subtle = window.crypto.subtle;
     const json = '{"nickname":"Otter","__proto__":{"polluted":true},"nested":{"constructor":{"bad":1},"prototype":{"evil":2},"ok":7}}';
-    const aesKey = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+    const pubBytes = new Uint8Array(Buffer.from(publicJwk.pub, 'base64url'));
+    const encap = ml_kem768_x25519.encapsulate(pubBytes);
     const iv = window.crypto.getRandomValues(new Uint8Array(12));
-    const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, new TextEncoder().encode(json));
-    const pub = await subtle.importKey('jwk', publicJwk, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
-    const wrappedBuf = await subtle.encrypt({ name: 'RSA-OAEP' }, pub, await subtle.exportKey('raw', aesKey));
-    const toB64 = (buf) => {
-      const b = new Uint8Array(buf);
-      let s = '';
-      for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
-      return btoa(s);
-    };
+    const salt = new Uint8Array(encap.cipherText.length + iv.length);
+    salt.set(encap.cipherText, 0);
+    salt.set(iv, encap.cipherText.length);
+    const info = new TextEncoder().encode('AlloFlow|submission|v2|X-Wing|AES-256-GCM');
+    const pubFp = Buffer.from(sha256(pubBytes).subarray(0, 8)).toString('hex');
+    const aad = new TextEncoder().encode('AlloFlow|submission|v2|X-Wing|AES-256-GCM|' + pubFp);
+    const aesRaw = hkdf(sha256, encap.sharedSecret, salt, info, 32);
+    const aesKey = await subtle.importKey('raw', aesRaw, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const ctBuf = await subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128, additionalData: aad }, aesKey, new TextEncoder().encode(json));
 
     const parsed = await SC.decryptSubmission({
-      wrappedKey: toB64(wrappedBuf),
-      iv: toB64(iv),
-      ciphertext: toB64(ctBuf),
+      v: 2,
+      alg: 'X-Wing+AES-256-GCM',
+      wrappedKey: Buffer.from(encap.cipherText).toString('base64'),
+      iv: Buffer.from(iv).toString('base64'),
+      ciphertext: Buffer.from(ctBuf).toString('base64'),
     }, privateJwk);
 
     expect(parsed.nickname).toBe('Otter');

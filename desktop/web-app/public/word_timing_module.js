@@ -47,14 +47,66 @@
   }
 
   // ── Tokenization + weights (single source of truth) ──
+  var _UNSPACED_SCRIPT_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
+  function _segmentUnspacedChunk(chunk) {
+    var pieces;
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      try {
+        var seg = new Intl.Segmenter(undefined, { granularity: 'word' });
+        pieces = Array.from(seg.segment(chunk), function (p) { return { text: p.segment, word: !!p.isWordLike }; });
+      } catch (_) {
+        pieces = null;
+      }
+    }
+    if (!pieces) {
+      pieces = Array.from(chunk).map(function (ch) { return { text: ch, word: /[\p{L}\p{N}]/u.test(ch) }; });
+    }
+    var out = [];
+    var prefix = '';
+    for (var i = 0; i < pieces.length; i++) {
+      var piece = pieces[i];
+      if (piece.word) {
+        out.push(prefix + piece.text);
+        prefix = '';
+      } else if (out.length) {
+        out[out.length - 1] += piece.text;
+      } else {
+        prefix += piece.text;
+      }
+    }
+    if (prefix) out.push(prefix);
+    return out.length ? out : [chunk];
+  }
+
   function tokenize(sentence) {
-    return _safeStr(sentence).slice(0, MAX_SENTENCE_CHARS).split(/(\s+)/);
+    var rawParts = _safeStr(sentence).slice(0, MAX_SENTENCE_CHARS).split(/(\s+)/);
+    var hasUnspaced = false;
+    for (var i = 0; i < rawParts.length; i++) {
+      if (rawParts[i] && !/^\s+$/.test(rawParts[i]) && _UNSPACED_SCRIPT_RE.test(rawParts[i])) {
+        hasUnspaced = true;
+        break;
+      }
+    }
+    if (!hasUnspaced) return rawParts;
+    var out = [];
+    for (var j = 0; j < rawParts.length; j++) {
+      var part = rawParts[j];
+      if (!part) continue;
+      if (/^\s+$/.test(part) || !_UNSPACED_SCRIPT_RE.test(part)) {
+        out.push(part);
+      } else {
+        var segs = _segmentUnspacedChunk(part);
+        for (var k = 0; k < segs.length; k++) out.push(segs[k]);
+      }
+    }
+    return out;
   }
 
   function pauseBonus(word) {
-    var tail = _safeStr(word).replace(/["'”’\)\]]*$/, '').slice(-1);
-    if (/[.!?]/.test(tail)) return 5;   // sentence-ending: longest rest
-    if (/[,;:]/.test(tail)) return 3;   // clause break
+    var tail = _safeStr(word).replace(/["'”’\)\]\u300D\u300F\uFF09\u3011\u00BB]*$/, '').slice(-1);
+    if (/[.!?。！？؟।۔]/.test(tail)) return 5;   // sentence-ending: longest rest
+    if (/[,;:，、；：؛]/.test(tail)) return 3;   // clause break
     if (/[—–]/.test(tail)) return 3;    // dash
     return 0;
   }
@@ -62,10 +114,12 @@
   function tokenWeights(sentence) {
     var parts = tokenize(sentence);
     var prevWord = '';
-    var weights = parts.map(function (part) {
+    var weights = parts.map(function (part, idx) {
       if (/^\s+$/.test(part)) return part.length + pauseBonus(prevWord);
       if (part !== '') prevWord = part;
-      return part.length;
+      var nextPart = idx + 1 < parts.length ? parts[idx + 1] : '';
+      var inlinePause = (part !== '' && nextPart !== '' && !/^\s+$/.test(nextPart)) ? pauseBonus(part) : 0;
+      return part.length + inlinePause;
     });
     var totalWeight = weights.reduce(function (a, b) { return a + b; }, 0) || 1;
     return { parts: parts, weights: weights, totalWeight: totalWeight };

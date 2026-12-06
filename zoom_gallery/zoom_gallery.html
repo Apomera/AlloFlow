@@ -53,9 +53,12 @@
 <script>
 (function () {
   function applyAlloFlowTheme(value) {
-    var theme = value === 'light' || value === 'contrast' ? value : 'dark';
+    var v = String(value || '').trim();
+    var theme = (v === 'light' || v === 'contrast' || v === 'warm' || v === 'sepia' || v === 'dim') ? v : (v === 'highContrast' ? 'contrast' : 'dark');
     document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+    if (theme === 'warm' || theme === 'sepia' || theme === 'dim') document.documentElement.setAttribute('data-reading-theme', theme);
+    else document.documentElement.removeAttribute('data-reading-theme');
+    document.documentElement.style.colorScheme = (theme === 'light' || theme === 'warm' || theme === 'sepia' || theme === 'dim') ? 'light' : 'dark';
     return theme;
   }
   var params = new URLSearchParams(window.location.search);
@@ -84,6 +87,7 @@
   }
   window.applyAlloFlowTheme = applyAlloFlowTheme;
   applyAlloFlowTheme(params.get('theme'));
+  if (!params.get('theme') && params.get('readingTheme')) applyAlloFlowTheme(params.get('readingTheme'));
   window.addEventListener('message', function (event) {
     if (!event || !window.opener || event.source !== window.opener) return;
     if (!isTrustedThemeOrigin(event.origin)) return;
@@ -94,34 +98,68 @@
 })();
 </script>
 <style>
-  :root {
+  :root,
+  :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
     --bg: #0f172a; --panel: #1e293b; --panel2: #273449; --line: #334155; --control-line: #64748b; --focus: #facc15;
     --text: #e2e8f0; --dim: #cbd5e1; --accent: #38bdf8; --accent2: #0369a1; --ok: #4ade80; --warn: #fbbf24;
     --chip: #0f172a; --chip-fg: #f1f5f9; --chip-line: #94a3b8; --chip-link: #bae6fd; --chip-pin: #fbbf24;
     --heading: #bae6fd; --sel-bg: #0c4a6e; --sel-fg: #e0f2fe; --pin: #f59e0b;
   }
-  :root[data-theme="light"] {
+  :root[data-theme="light"], :root[data-reading-theme="default"] {
     --bg: #f8fafc; --panel: #ffffff; --panel2: #f1f5f9;
     --line: #64748b; --control-line: #64748b; --focus: #1d4ed8; --text: #0f172a; --dim: #475569;
     --accent: #1d4ed8; --accent2: #1d4ed8; --ok: #047857; --warn: #92400e;
     --chip: #0f172a; --chip-fg: #f1f5f9; --chip-line: #94a3b8; --chip-link: #bae6fd; --chip-pin: #fbbf24;
     --heading: #1e3a8a; --sel-bg: #dbeafe; --sel-fg: #1e3a8a; --pin: #b45309;
   }
-  :root[data-theme="contrast"] {
+  :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+    --bg: #fdf6ec; --panel: #fffaf5; --panel2: #f7ebd9;
+    --line: #d4b895; --control-line: #9a7449; --focus: #9a3412; --text: #432714; --dim: #5c381c;
+    --accent: #9a3412; --accent2: #7c2d12; --ok: #14532d; --warn: #7c2d12;
+    --chip: #432714; --chip-fg: #fffaf5; --chip-line: #d4b895; --chip-link: #fde68a; --chip-pin: #fde68a;
+    --heading: #7c2d12; --sel-bg: #7c2d12; --sel-fg: #ffffff; --pin: #9a3412;
+  }
+  :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+    --bg: #f4ecd8; --panel: #fffaf2; --panel2: #ebe0c6;
+    --line: #c9b796; --control-line: #8c7350; --focus: #7c3f00; --text: #2a1f13; --dim: #523d28;
+    --accent: #7c3f00; --accent2: #5c2d0c; --ok: #14532d; --warn: #713f12;
+    --chip: #2a1f13; --chip-fg: #fffaf2; --chip-line: #c9b796; --chip-link: #fde68a; --chip-pin: #fde68a;
+    --heading: #5c2d0c; --sel-bg: #5c2d0c; --sel-fg: #ffffff; --pin: #7c3f00;
+  }
+  :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+    --bg: #cfd5dc; --panel: #d7dbe0; --panel2: #c2c9d1;
+    --line: #7a8694; --control-line: #475569; --focus: #1e3a8a; --text: #000000; --dim: #1e293b;
+    --accent: #1e3a8a; --accent2: #1e3a8a; --ok: #14532d; --warn: #713f12;
+    --chip: #0f172a; --chip-fg: #f8fafc; --chip-line: #94a3b8; --chip-link: #bae6fd; --chip-pin: #fbbf24;
+    --heading: #1e3a8a; --sel-bg: #1e3a8a; --sel-fg: #ffffff; --pin: #1e3a8a;
+  }
+  :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
     --bg: #000000; --panel: #000000; --panel2: #0a0a0a;
     --line: #fbbf24; --control-line: #fbbf24; --focus: #facc15; --text: #ffffff; --dim: #ffffff;
     --accent: #fbbf24; --accent2: #fbbf24; --ok: #00ff66; --warn: #ffff00;
     --chip: #000000; --chip-fg: #ffffff; --chip-line: #fbbf24; --chip-link: #ffff00; --chip-pin: #ffff00;
     --heading: #ffffff; --sel-bg: #fbbf24; --sel-fg: #000000; --pin: #ffff00;
   }
-  :root[data-theme="contrast"] * { box-shadow: none !important; text-shadow: none !important; }
-  :root[data-theme="contrast"] button,
-  :root[data-theme="contrast"] input,
-  :root[data-theme="contrast"] select,
-  :root[data-theme="contrast"] textarea { border-color: var(--line) !important; }
-  :root[data-theme="contrast"] button.go,
-  :root[data-theme="contrast"] .skip-link { background: var(--accent2); color: #000; }
-  :root[data-theme="light"] .pin { color: #fff; }
+  :root[data-theme="contrast"] *, :root[data-reading-theme="highContrast"] *, html.theme-contrast * { box-shadow: none !important; text-shadow: none !important; }
+  :root[data-theme="contrast"] button, :root[data-reading-theme="highContrast"] button, html.theme-contrast button,
+  :root[data-theme="contrast"] input, :root[data-reading-theme="highContrast"] input, html.theme-contrast input,
+  :root[data-theme="contrast"] select, :root[data-reading-theme="highContrast"] select, html.theme-contrast select,
+  :root[data-theme="contrast"] textarea, :root[data-reading-theme="highContrast"] textarea, html.theme-contrast textarea { border-color: var(--line) !important; }
+  :root[data-theme="contrast"] button.go, :root[data-reading-theme="highContrast"] button.go, html.theme-contrast button.go,
+  :root[data-theme="contrast"] .skip-link, :root[data-reading-theme="highContrast"] .skip-link, html.theme-contrast .skip-link { background: var(--accent2); color: #000; }
+  :root[data-theme="light"] .pin, :root[data-theme="warm"] .pin, :root[data-reading-theme="warm"] .pin,
+  :root[data-theme="sepia"] .pin, :root[data-reading-theme="sepia"] .pin,
+  :root[data-theme="dim"] .pin, :root[data-reading-theme="dim"] .pin { color: #fff; }
+  @media (prefers-contrast: more) {
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) {
+      --bg: #000000; --panel: #000000; --panel2: #0a0a0a;
+      --line: #fbbf24; --control-line: #fbbf24; --focus: #facc15; --text: #ffffff; --dim: #ffffff;
+      --accent: #fbbf24; --accent2: #fbbf24; --ok: #00ff66; --warn: #ffff00;
+      --chip: #000000; --chip-fg: #ffffff; --chip-line: #fbbf24; --chip-link: #ffff00; --chip-pin: #ffff00;
+      --heading: #ffffff; --sel-bg: #fbbf24; --sel-fg: #000000; --pin: #ffff00;
+    }
+    :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) button.go { background: #fbbf24; color: #000; }
+  }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (forced-colors: active) {

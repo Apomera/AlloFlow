@@ -765,6 +765,9 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
   const [wordList, setWordList] = React.useState("");
   const [termLanguage, setTermLanguage] = React.useState("English");
   const [blankType, setBlankType] = React.useState("quiz");
+  const [blankNoteTemplate, setBlankNoteTemplate] = React.useState("cornell-notes");
+  const [blankOutlineLayout, setBlankOutlineLayout] = React.useState("Structured Outline");
+  const [blankFrameType, setBlankFrameType] = React.useState("Sentence Starters");
   const [wordType, setWordType] = React.useState("glossary");
   const [submitting, setSubmitting] = React.useState(false);
   const [requestError, setRequestError] = React.useState("");
@@ -929,7 +932,8 @@ Return only JSON: {"terms": ["term"]}`;
     event.preventDefault();
     if (pending.current || blocked || !mode || validation || needsAi && !aiAvailable || typeof handleGenerate !== "function") return;
     const type = mode === "topic" ? topicType : mode === "word-list" ? wordType : selectedBlankType;
-    const seed = mode === "topic" ? { kind: "topic", text: topic.trim() } : mode === "word-list" ? { kind: "word-list", terms: [...terms], termLanguage: termLanguage.trim(), ...wordTopic ? { topic: wordTopic } : {}, ...useDictionary ? { dictionary: true } : {} } : { kind: "blank" };
+    const blankSeed = selectedBlankType === "note-taking" ? { kind: "blank", templateType: blankNoteTemplate } : selectedBlankType === "outline" ? { kind: "blank", outlineType: blankOutlineLayout } : selectedBlankType === "sentence-frames" ? { kind: "blank", frameType: blankFrameType } : { kind: "blank" };
+    const seed = mode === "topic" ? { kind: "topic", text: topic.trim() } : mode === "word-list" ? { kind: "word-list", terms: [...terms], termLanguage: termLanguage.trim(), ...wordTopic ? { topic: wordTopic } : {}, ...useDictionary ? { dictionary: true } : {} } : blankSeed;
     pending.current = true;
     setSubmitting(true);
     setRequestError("");
@@ -1047,7 +1051,7 @@ Return only JSON: {"terms": ["term"]}`;
       className: actionClass + " mt-2 border-sky-300 bg-white text-sky-900 hover:bg-sky-100"
     },
     suggesting ? say(t("source_start.suggesting"), "Suggesting\u2026") : say(t("source_start.suggest_run"), "Suggest words")
-  ), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "m-0 mt-1 text-xs leading-relaxed text-slate-700" }, suggestNote)), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-word-resource" }, say(t("source_start.resource_label"), "Resource to create"), /* @__PURE__ */ React.createElement("select", { id: id + "-word-resource", "data-source-word-resource": true, value: wordType, disabled: blocked, onChange: (event) => setWordType(event.target.value), className: fieldClass }, /* @__PURE__ */ React.createElement("option", { value: "glossary" }, say(t("source_start.glossary"), "Glossary")), /* @__PURE__ */ React.createElement("option", { value: "concept-sort" }, say(t("source_start.concept_sort"), "Concept Sort")), /* @__PURE__ */ React.createElement("option", { value: "sentence-frames" }, say(t("source_start.scaffolds"), "Writing Scaffolds")), /* @__PURE__ */ React.createElement("option", { value: "memory-aid" }, say(t("source_start.memory_aid"), "Memory Aid Studio")))), wordType === "glossary" && (_spIsEnglish(termLanguage) ? /* @__PURE__ */ React.createElement(BuiltInDictionaryOption, { t, id: id + "-dictionary", aiAvailable, checked: dictionaryChoice, disabled: blocked, onChange: setDictionaryChoice }) : !aiAvailable && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-english-only": true, className: "m-0 text-xs leading-relaxed text-amber-900" }, say(t("glossary.dictionary_english_only_note"), "The built-in dictionary has English words only."))), wordType === "sentence-frames" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_scaffolds"), "Use one language per list, up to 40 terms. AI writes prompts that use up to 12 of your words, exactly as you wrote them. Every word goes in the word bank. Check them before sharing.")) : wordType === "concept-sort" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_sort"), "Use one language per list, up to 40 terms. Each term becomes one card, exactly as you wrote it. AI suggests 2 or 3 categories; check them before sharing.")) : wordType === "memory-aid" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_memory_aid"), "Use one language per list, up to 40 terms. AI builds mnemonics, acronyms, or chunking cues directly for your exact terms; review before sharing.")) : /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help"), "Use one language per list. Create a glossary from up to 40 exact terms or phrases, 160 characters each, and 6,000 characters total. Definitions follow glossary language settings and need your review.")), /* @__PURE__ */ React.createElement("p", { className: "m-0 text-xs text-slate-700" }, say(t("source_start.words_count", { count: terms.length, characters: wordList.length }), "{count}/40 entries \xB7 {characters}/6,000 characters", { count: terms.length, characters: wordList.length }))), mode === "blank" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-blank-resource" }, say(t("source_start.blank_resource_label"), "Resource to fill in yourself"), /* @__PURE__ */ React.createElement("select", { id: id + "-blank-resource", value: selectedBlankType, disabled: blocked || !blankTypes.length, "aria-describedby": helpIds, onChange: (event) => setBlankType(event.target.value), className: fieldClass }, !blankTypes.length && /* @__PURE__ */ React.createElement("option", { value: "" }, say(t("source_start.blank_loading"), "Blank resources are loading")), blankTypes.map(([type, label]) => /* @__PURE__ */ React.createElement("option", { key: type, value: type }, label)))), /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.blank_help"), "Open an empty draft and fill it in by hand. No AI is needed. Complete the draft before sharing."))), needsAi && !aiAvailable && /* @__PURE__ */ React.createElement("p", { role: "status", className: "m-0 text-xs leading-relaxed text-amber-900" }, mode === "word-list" && wordType !== "glossary" ? say(t("glossary.dictionary_other_types_need_ai"), "Concept Sort and Writing Scaffolds need AI. Choose Glossary to use the built-in dictionary instead.") : say(t("source_start.ai_needed"), "Connect AI to create from a topic or word list. You can still start a blank resource.")), showValidation && /* @__PURE__ */ React.createElement("p", { id: id + "-validation", role: "status", className: "m-0 text-xs leading-relaxed text-red-800" }, validation), requestError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "m-0 text-xs leading-relaxed text-red-800" }, requestError), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "m-0 mt-1 text-xs leading-relaxed text-slate-700" }, suggestNote)), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-word-resource" }, say(t("source_start.resource_label"), "Resource to create"), /* @__PURE__ */ React.createElement("select", { id: id + "-word-resource", "data-source-word-resource": true, value: wordType, disabled: blocked, onChange: (event) => setWordType(event.target.value), className: fieldClass }, /* @__PURE__ */ React.createElement("option", { value: "glossary" }, say(t("source_start.glossary"), "Glossary")), /* @__PURE__ */ React.createElement("option", { value: "concept-sort" }, say(t("source_start.concept_sort"), "Concept Sort")), /* @__PURE__ */ React.createElement("option", { value: "sentence-frames" }, say(t("source_start.scaffolds"), "Writing Scaffolds")), /* @__PURE__ */ React.createElement("option", { value: "memory-aid" }, say(t("source_start.memory_aid"), "Memory Aid Studio")))), wordType === "glossary" && (_spIsEnglish(termLanguage) ? /* @__PURE__ */ React.createElement(BuiltInDictionaryOption, { t, id: id + "-dictionary", aiAvailable, checked: dictionaryChoice, disabled: blocked, onChange: setDictionaryChoice }) : !aiAvailable && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-english-only": true, className: "m-0 text-xs leading-relaxed text-amber-900" }, say(t("glossary.dictionary_english_only_note"), "The built-in dictionary has English words only."))), wordType === "sentence-frames" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_scaffolds"), "Use one language per list, up to 40 terms. AI writes prompts that use up to 12 of your words, exactly as you wrote them. Every word goes in the word bank. Check them before sharing.")) : wordType === "concept-sort" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_sort"), "Use one language per list, up to 40 terms. Each term becomes one card, exactly as you wrote it. AI suggests 2 or 3 categories; check them before sharing.")) : wordType === "memory-aid" ? /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help_memory_aid"), "Use one language per list, up to 40 terms. AI builds mnemonics, acronyms, or chunking cues directly for your exact terms; review before sharing.")) : /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.words_help"), "Use one language per list. Create a glossary from up to 40 exact terms or phrases, 160 characters each, and 6,000 characters total. Definitions follow glossary language settings and need your review.")), /* @__PURE__ */ React.createElement("p", { className: "m-0 text-xs text-slate-700" }, say(t("source_start.words_count", { count: terms.length, characters: wordList.length }), "{count}/40 entries \xB7 {characters}/6,000 characters", { count: terms.length, characters: wordList.length }))), mode === "blank" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-blank-resource" }, say(t("source_start.blank_resource_label"), "Resource to fill in yourself"), /* @__PURE__ */ React.createElement("select", { id: id + "-blank-resource", value: selectedBlankType, disabled: blocked || !blankTypes.length, "aria-describedby": helpIds, onChange: (event) => setBlankType(event.target.value), className: fieldClass }, !blankTypes.length && /* @__PURE__ */ React.createElement("option", { value: "" }, say(t("source_start.blank_loading"), "Blank resources are loading")), blankTypes.map(([type, label]) => /* @__PURE__ */ React.createElement("option", { key: type, value: type }, label)))), selectedBlankType === "note-taking" && /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-blank-note-template" }, say(t("source_start.blank_note_template_label"), "Template"), /* @__PURE__ */ React.createElement("select", { id: id + "-blank-note-template", "data-blank-note-template": true, value: blankNoteTemplate, disabled: blocked, onChange: (event) => setBlankNoteTemplate(event.target.value), className: fieldClass }, /* @__PURE__ */ React.createElement("option", { value: "cornell-notes" }, say(t("note_taking.templates.cornell"), "Cornell Notes")), /* @__PURE__ */ React.createElement("option", { value: "guided-notes" }, say(t("note_taking.templates.guided"), "Guided Notes")), /* @__PURE__ */ React.createElement("option", { value: "lab-report" }, say(t("note_taking.templates.lab_report"), "Lab Report")), /* @__PURE__ */ React.createElement("option", { value: "reading-response" }, say(t("note_taking.templates.reading_response"), "Reading Response")), /* @__PURE__ */ React.createElement("option", { value: "double-entry" }, say(t("note_taking.templates.double_entry"), "Double-Entry Journal")), /* @__PURE__ */ React.createElement("option", { value: "q-and-a" }, say(t("note_taking.templates.q_and_a"), "Q & A Study Notes")))), selectedBlankType === "outline" && /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-blank-outline-layout" }, say(t("source_start.blank_outline_layout_label"), "Organizer layout"), /* @__PURE__ */ React.createElement("select", { id: id + "-blank-outline-layout", "data-blank-outline-layout": true, value: blankOutlineLayout, disabled: blocked, onChange: (event) => setBlankOutlineLayout(event.target.value), className: fieldClass }, /* @__PURE__ */ React.createElement("option", { value: "Structured Outline" }, say(t("outline.types.structured"), "Structured Outline")), /* @__PURE__ */ React.createElement("option", { value: "T-Chart" }, say(t("outline.types.t_chart"), "T-Chart")), /* @__PURE__ */ React.createElement("option", { value: "Venn Diagram" }, say(t("outline.types.venn"), "Venn Diagram")), /* @__PURE__ */ React.createElement("option", { value: "Key Concept Map" }, say(t("outline.types.concept_map"), "Key Concept Map")), /* @__PURE__ */ React.createElement("option", { value: "Flow Chart" }, say(t("outline.types.flow_chart"), "Flow Chart")), /* @__PURE__ */ React.createElement("option", { value: "Frayer Model" }, say(t("outline.types.frayer"), "Frayer Model")), /* @__PURE__ */ React.createElement("option", { value: "KWL Chart" }, say(t("outline.types.kwl"), "KWL Chart")), /* @__PURE__ */ React.createElement("option", { value: "Cause and Effect" }, say(t("outline.types.cause_effect"), "Cause and Effect")), /* @__PURE__ */ React.createElement("option", { value: "Story Map" }, say(t("outline.types.story_map"), "Story Map")))), selectedBlankType === "sentence-frames" && /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold", htmlFor: id + "-blank-frame-type" }, say(t("source_start.blank_frame_type_label"), "Scaffold format"), /* @__PURE__ */ React.createElement("select", { id: id + "-blank-frame-type", "data-blank-frame-type": true, value: blankFrameType, disabled: blocked, onChange: (event) => setBlankFrameType(event.target.value), className: fieldClass }, /* @__PURE__ */ React.createElement("option", { value: "Sentence Starters" }, say(t("scaffolds.sentence_starters"), "Sentence Starters")), /* @__PURE__ */ React.createElement("option", { value: "Paragraph Frame" }, say(t("scaffolds.paragraph_frame"), "Paragraph Frame")))), /* @__PURE__ */ React.createElement("p", { id: id + "-help", className: "m-0 text-xs leading-relaxed text-slate-700" }, say(t("source_start.blank_help"), "Open an empty draft and fill it in by hand. No AI is needed. Complete the draft before sharing."))), needsAi && !aiAvailable && /* @__PURE__ */ React.createElement("p", { role: "status", className: "m-0 text-xs leading-relaxed text-amber-900" }, mode === "word-list" && wordType !== "glossary" ? say(t("glossary.dictionary_other_types_need_ai"), "Concept Sort and Writing Scaffolds need AI. Choose Glossary to use the built-in dictionary instead.") : say(t("source_start.ai_needed"), "Connect AI to create from a topic or word list. You can still start a blank resource.")), showValidation && /* @__PURE__ */ React.createElement("p", { id: id + "-validation", role: "status", className: "m-0 text-xs leading-relaxed text-red-800" }, validation), requestError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "m-0 text-xs leading-relaxed text-red-800" }, requestError), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "submit",
@@ -2024,11 +2028,11 @@ function AdventurePanel(props) {
     adventureLanguageMode,
     adventureLanguagePreference,
     currentUiLanguage,
-    adventureState,
+    adventureState = {},
     enableFactionResources,
     expandedTools,
     factionResourceMode,
-    globalPoints,
+    globalPoints = 0,
     handleResumeAdventure,
     handleSetFactionResourceModeToAi,
     handleSetFactionResourceModeToManual,
@@ -2061,12 +2065,15 @@ function AdventurePanel(props) {
     setStudentProjectSettings,
     setUseLowQualityVisuals,
     socialStoryFocus,
-    studentProjectSettings,
+    studentProjectSettings = {},
     t,
     universalImageStyle,
-    useLowQualityVisuals
+    useLowQualityVisuals,
+    embedMode = "",
+    idPrefix = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("adventure")) return null;
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("adventure"))) return null;
   const adventurePermissions = studentProjectSettings.adventurePermissions || {};
   const lockAllAdventureSettings = !isTeacherMode && !!adventurePermissions.lockAllSettings;
   const learningText = (key, fallback) => {
@@ -2094,7 +2101,7 @@ function AdventurePanel(props) {
       className: "h-full bg-yellow-400 transition-all motion-reduce:transition-none duration-500",
       style: { width: `${Math.min(100, globalPoints / studentProjectSettings.adventureUnlockXP * 100)}%` }
     }
-  )), /* @__PURE__ */ React.createElement("p", { className: "text-xs mt-1 font-mono opacity-70" }, globalPoints, " / ", studentProjectSettings.adventureUnlockXP, " XP"), /* @__PURE__ */ React.createElement("p", { className: "text-xs mt-3 text-purple-200 font-medium" }, t("adventure.locked_tip"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("p", { className: "text-xs mt-1 font-mono opacity-70" }, globalPoints, " / ", studentProjectSettings.adventureUnlockXP, " XP"), /* @__PURE__ */ React.createElement("p", { className: "text-xs mt-3 text-purple-200 font-medium" }, t("adventure.locked_tip"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -2108,7 +2115,7 @@ function AdventurePanel(props) {
     },
     /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600 group-hover:text-purple-700 transition-colors motion-reduce:transition-none flex items-center gap-2" }, adventureState.currentScene ? t("adventure.restart") : t("adventure.start"), " ", /* @__PURE__ */ React.createElement(Sparkles, { size: 14, className: "text-yellow-600" })),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-600 group-hover:text-purple-600" })
-  ), /* @__PURE__ */ React.createElement(AdventureSetupFields, { ...props, compact: true, idPrefix: "sidebar-adventure" }), isTeacherMode && adventureState.currentScene && !adventureState.isGameOver && /* @__PURE__ */ React.createElement("details", null, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 py-3 cursor-pointer text-sm font-bold text-slate-800" }, learningText("teacher_controls", "Teacher story controls")), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-2 rounded border border-slate-100 flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center" }, /* @__PURE__ */ React.createElement("span", null, learningText("decisions", "Decisions")), /* @__PURE__ */ React.createElement("span", { className: `font-bold ${completedDecisions >= manualFinaleMinimum ? "text-green-600" : "text-slate-600"}` }, completedDecisions, "/", manualFinaleMinimum)), /* @__PURE__ */ React.createElement("div", { className: "h-full w-px bg-slate-200" }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center" }, /* @__PURE__ */ React.createElement("span", null, t("adventure.climax.status_mastery")), /* @__PURE__ */ React.createElement("span", { className: `font-bold ${adventureState.climax?.masteryScore >= 80 ? "text-green-600" : "text-slate-600"}` }, adventureState.climax?.masteryScore || 0, "/80"))), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement(AdventureSetupFields, { ...props, compact: true, idPrefix: idPrefix || (isEmbedded ? "lm-adventure" : "sidebar-adventure") }), isTeacherMode && adventureState.currentScene && !adventureState.isGameOver && /* @__PURE__ */ React.createElement("details", null, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 py-3 cursor-pointer text-sm font-bold text-slate-800" }, learningText("teacher_controls", "Teacher story controls")), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-2 rounded border border-slate-100 flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center" }, /* @__PURE__ */ React.createElement("span", null, learningText("decisions", "Decisions")), /* @__PURE__ */ React.createElement("span", { className: `font-bold ${completedDecisions >= manualFinaleMinimum ? "text-green-600" : "text-slate-600"}` }, completedDecisions, "/", manualFinaleMinimum)), /* @__PURE__ */ React.createElement("div", { className: "h-full w-px bg-slate-200" }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center" }, /* @__PURE__ */ React.createElement("span", null, t("adventure.climax.status_mastery")), /* @__PURE__ */ React.createElement("span", { className: `font-bold ${adventureState.climax?.masteryScore >= 80 ? "text-green-600" : "text-slate-600"}` }, adventureState.climax?.masteryScore || 0, "/80"))), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2157,20 +2164,29 @@ function SimplifiedPanel(props) {
     setLeveledTextLength,
     setTextFormat,
     t,
-    textFormat
+    textFormat,
+    embedMode = "",
+    idPrefix = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("simplified")) return null;
+  const isEmbedded = embedMode === "lesson-map";
+  const pfx = idPrefix || (isEmbedded ? "lm-" : "");
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("simplified"))) return null;
   const readingOptionText = (key, fallback) => {
     const value = typeof t === "function" ? t(key) : "";
     return value && value !== key ? value : fallback;
   };
   const readingActionClass = "group flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-semibold leading-5 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500";
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { id: "tour-level-settings", "data-help-key": "tour-simplified-settings", className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("wizard.output_format")), /* @__PURE__ */ React.createElement(
+  const STANDARD_LENGTH_VALS = ["Same as Source", "Condense (50%)", "Shorten (75%)", "Expand (125%)", "Extend (150%)", "Double (200%)"];
+  const isCustomLen = !!leveledTextLength && !STANDARD_LENGTH_VALS.includes(leveledTextLength);
+  const customWordsMatch = String(leveledTextLength || "").match(/\d+/);
+  const customWordsVal = customWordsMatch ? customWordsMatch[0] : "300";
+  const normalizedFormat = textFormat === "Narrative" ? "Narrative Story" : textFormat;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { id: isEmbedded ? void 0 : "tour-level-settings", "data-help-key": "tour-simplified-settings", className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("wizard.output_format")), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("wizard.output_format"),
       "data-help-key": "simplified_format",
-      value: textFormat,
+      value: normalizedFormat,
       onChange: (e) => setTextFormat(e.target.value),
       className: SIDEBAR_PANEL_UI.control
     },
@@ -2188,8 +2204,12 @@ function SimplifiedPanel(props) {
     {
       "aria-label": t("input.length"),
       "data-help-key": "simplified_length",
-      value: leveledTextLength,
-      onChange: (e) => setLeveledTextLength(e.target.value),
+      "data-lesson-map-opt-input": isEmbedded ? "simplified-length" : void 0,
+      value: isCustomLen ? "__custom__" : leveledTextLength,
+      onChange: (e) => {
+        const v = e.target.value;
+        setLeveledTextLength(v === "__custom__" ? `${customWordsVal} words` : v);
+      },
       className: SIDEBAR_PANEL_UI.control
     },
     /* @__PURE__ */ React.createElement("option", { value: "Same as Source" }, t("simplified.length_options.same")),
@@ -2197,8 +2217,40 @@ function SimplifiedPanel(props) {
     /* @__PURE__ */ React.createElement("option", { value: "Shorten (75%)" }, t("simplified.length_options.shorten")),
     /* @__PURE__ */ React.createElement("option", { value: "Expand (125%)" }, t("simplified.length_options.expand")),
     /* @__PURE__ */ React.createElement("option", { value: "Extend (150%)" }, t("simplified.length_options.extend")),
-    /* @__PURE__ */ React.createElement("option", { value: "Double (200%)" }, t("simplified.length_options.double"))
-  ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("option", { value: "Double (200%)" }, t("simplified.length_options.double")),
+    (isEmbedded || isCustomLen) && /* @__PURE__ */ React.createElement("option", { value: "__custom__" }, readingOptionText("lesson_map.length_custom_option", "Custom word count\u2026"))
+  ), isCustomLen && /* @__PURE__ */ React.createElement("div", { className: "mt-2 space-y-1.5", "data-lesson-map-simplified-custom-length": true }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      "data-lesson-map-opt-input": "simplified-length-custom",
+      "aria-label": readingOptionText("wizard.aria_length_label", "Length (approx. words)"),
+      min: "50",
+      max: "5000",
+      step: "50",
+      value: customWordsVal,
+      onChange: (e) => {
+        const raw = String(e.target.value || "").replace(/[^\d]/g, "");
+        setLeveledTextLength(raw ? `${raw} words` : " words");
+      },
+      onBlur: () => {
+        const n = Math.max(50, Math.min(5e3, parseInt(customWordsVal, 10) || 300));
+        setLeveledTextLength(`${n} words`);
+      },
+      className: `${SIDEBAR_PANEL_UI.control} w-28`
+    }
+  ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-600" }, readingOptionText("input.approx_words", "(Approx. Words)"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1", role: "group", "aria-label": readingOptionText("input.length_presets", "Length presets") }, ["200", "500", "800", "1200", "2000"].map((preset) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: preset,
+      type: "button",
+      "data-lesson-map-simplified-length-preset": preset,
+      "aria-pressed": customWordsVal === preset,
+      onClick: () => setLeveledTextLength(`${preset} words`),
+      className: `min-h-7 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none ${customWordsVal === preset ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"}`
+    },
+    preset
+  )))))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
     ResourceCustomInstructions,
     {
       premium: true,
@@ -2213,23 +2265,23 @@ function SimplifiedPanel(props) {
     "input",
     {
       "aria-label": t("common.toggle_keep_citations"),
-      id: "keepCitations",
+      id: pfx + "keepCitations",
       type: "checkbox",
       checked: keepCitations,
       onChange: (e) => setKeepCitations(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement("label", { htmlFor: "keepCitations", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Link, { size: 12, className: "text-indigo-500" }), " ", t("simplified.preserve_links"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mt-2", "data-help-key": "simplified_charts" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "keepCitations", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Link, { size: 12, className: "text-indigo-500" }), " ", t("simplified.preserve_links"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mt-2", "data-help-key": "simplified_charts" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.toggle_include_charts"),
-      id: "includeCharts",
+      id: pfx + "includeCharts",
       type: "checkbox",
       checked: includeCharts,
       onChange: (e) => setIncludeCharts(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement("label", { htmlFor: "includeCharts", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Layout, { size: 12, className: "text-indigo-500" }), " ", t("simplified.data_visuals"))))), /* @__PURE__ */ React.createElement("div", { "data-reading-options": true, className: "space-y-2.5 bg-white p-3.5" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "includeCharts", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Layout, { size: 12, className: "text-indigo-500" }), " ", t("simplified.data_visuals"))))), (!isEmbedded || typeof handleReadOriginal === "function") && /* @__PURE__ */ React.createElement("div", { "data-reading-options": true, className: `space-y-2.5 bg-white ${isEmbedded ? "p-2.5 border-t border-slate-100" : "p-3.5"}` }, typeof handleReadOriginal === "function" && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2242,7 +2294,7 @@ function SimplifiedPanel(props) {
     /* @__PURE__ */ React.createElement(BookOpen, { size: 18, "aria-hidden": "true", className: "shrink-0" }),
     /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, readingOptionText("sidebar.read_original_with_supports", "Read original with supports")),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, "aria-hidden": "true", className: "shrink-0" })
-  ), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  ), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -2257,7 +2309,7 @@ function SimplifiedPanel(props) {
     /* @__PURE__ */ React.createElement(Sparkles, { size: 18, "aria-hidden": "true", className: "shrink-0" }),
     /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, readingOptionText("sidebar.create_adapted_companion", "Create adapted companion")),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, "aria-hidden": "true", className: "shrink-0" })
-  ), /* @__PURE__ */ React.createElement("details", { "data-reading-options-guidance": true, "data-help-key": "simplified_reading_options_about", className: "text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer rounded-lg px-1 py-3 leading-5 marker:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, readingOptionText("sidebar.reading_options_about", "About these reading options")), /* @__PURE__ */ React.createElement("p", { className: "px-1 pb-2 leading-relaxed" }, readingOptionText("sidebar.read_original_guidance", "Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.")))));
+  ), !isEmbedded && /* @__PURE__ */ React.createElement("details", { "data-reading-options-guidance": true, "data-help-key": "simplified_reading_options_about", className: "text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer rounded-lg px-1 py-3 leading-5 marker:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, readingOptionText("sidebar.reading_options_about", "About these reading options")), /* @__PURE__ */ React.createElement("p", { className: "px-1 pb-2 leading-relaxed" }, readingOptionText("sidebar.read_original_guidance", "Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.")))));
 }
 function MathPanel(props) {
   const aiTextAvailable = useAiTextAvailable();
@@ -2318,10 +2370,15 @@ function MathPanel(props) {
     // history, the store Assessment Center reads for RTI tier, trend series and
     // the IEP export. Before this, no math path called it and the Math DCPM
     // trend could never be populated.
-    saveProbeResult
+    saveProbeResult,
+    embedMode = "",
+    idPrefix = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("math")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.subject")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  const pfx = idPrefix || (isEmbedded ? "lm-" : "");
+  const CalcIcon = Calculator || (() => null);
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("math"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.subject")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
@@ -2450,10 +2507,10 @@ function MathPanel(props) {
     setCubeShowLayers,
     setExploreDifficulty,
     t
-  }), (mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" || mathMode === "Word Problems from Source" || mathMode === "Freeform Builder") && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "math-quantity-input", className: SIDEBAR_PANEL_UI.label }, t("math.quantity")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  }), (mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" || mathMode === "Word Problems from Source" || mathMode === "Freeform Builder") && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-quantity-input", className: SIDEBAR_PANEL_UI.label }, t("math.quantity")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     CountInput,
     {
-      id: "math-quantity-input",
+      id: pfx + "math-quantity-input",
       "aria-label": t("math.quantity") || "Number of problems",
       "data-help-key": "math_quantity",
       type: "number",
@@ -2463,10 +2520,10 @@ function MathPanel(props) {
       onValue: setMathQuantity,
       className: `${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     }
-  ))), mathMode !== "Fluency Maze" && mathMode !== "Fluency Probes" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "math-problem-input", className: SIDEBAR_PANEL_UI.label }, mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" ? t("math.labels.topic_skill") : mathMode === "Word Problems from Source" ? t("math.labels.instructions_opt") : t("math.labels.problem_question")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-2.5 left-2 pointer-events-none" }, /* @__PURE__ */ React.createElement(Calculator, { size: 14, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  ))), mathMode !== "Fluency Maze" && mathMode !== "Fluency Probes" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-problem-input", className: SIDEBAR_PANEL_UI.label }, mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" ? t("math.labels.topic_skill") : mathMode === "Word Problems from Source" ? t("math.labels.instructions_opt") : t("math.labels.problem_question")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-2.5 left-2 pointer-events-none" }, /* @__PURE__ */ React.createElement(CalcIcon, { size: 14, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     "textarea",
     {
-      id: "math-problem-input",
+      id: pfx + "math-problem-input",
       "aria-label": t("math.labels.problem_question") || "Math problem input",
       "data-help-key": "math_input",
       value: mathInput,
@@ -2478,27 +2535,27 @@ function MathPanel(props) {
     "input",
     {
       "aria-label": t("common.toggle_is_math_graph_enabled"),
-      id: "mathGraph",
+      id: pfx + "mathGraph",
       type: "checkbox",
       checked: isMathGraphEnabled,
       onChange: (e) => setIsMathGraphEnabled(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement("label", { htmlFor: "mathGraph", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 12, className: "text-blue-500" }), " ", t("math.graph_label"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", "data-help-key": "math_manipulatives" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "mathGraph", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 12, className: "text-blue-500" }), " ", t("math.graph_label"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", "data-help-key": "math_manipulatives" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("math.attach_manipulatives_aria") || "Attach STEAM Lab manipulatives to generated problems",
-      id: "mathManipulatives",
+      id: pfx + "mathManipulatives",
       type: "checkbox",
       checked: autoAttachManipulatives !== false,
       onChange: (e) => setAutoAttachManipulatives && setAutoAttachManipulatives(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement("label", { htmlFor: "mathManipulatives", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, t("math.attach_manipulatives_label") || "\u{1F9E9} Attach manipulatives")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", "data-help-key": "math_context" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "mathManipulatives", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, t("math.attach_manipulatives_label") || "\u{1F9E9} Attach manipulatives")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", "data-help-key": "math_context" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.toggle_use_math_source_context"),
-      id: "mathContext",
+      id: pfx + "mathContext",
       type: "checkbox",
       checked: useMathSourceContext,
       onChange: (e) => setUseMathSourceContext(e.target.checked),
@@ -2506,7 +2563,7 @@ function MathPanel(props) {
       title: !hasSourceOrAnalysis ? t("math.no_source_context_title") || "No source text or analysis available to use as context" : t("math.use_source_context_title") || "Use source text to contextualize math problems",
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement("label", { htmlFor: "mathContext", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, /* @__PURE__ */ React.createElement(FileText, { size: 12, className: "text-blue-500" }), " ", t("math.customize_label"))))), mathMode !== "Fluency Maze" && mathMode !== "Fluency Probes" && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "mathContext", className: "text-xs font-medium text-slate-700 cursor-pointer select-none flex items-center gap-1" }, /* @__PURE__ */ React.createElement(FileText, { size: 12, className: "text-blue-500" }), " ", t("math.customize_label"))))), !isEmbedded && mathMode !== "Fluency Maze" && mathMode !== "Fluency Probes" && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -2535,10 +2592,40 @@ function DbqPanel(props) {
     isProcessing,
     setDbqCustomInstructions,
     setExpandedTools,
-    t
+    t,
+    embedMode = "",
+    idPrefix = "",
+    dbqMode,
+    setDbqMode,
+    dbqFocusTopic,
+    setDbqFocusTopic,
+    dbqTeacherLinks,
+    setDbqTeacherLinks,
+    dbqCustomDocs,
+    setDbqCustomDocs,
+    dbqCustomEssayFocus,
+    setDbqCustomEssayFocus
   } = props;
-  if (!expandedTools || !expandedTools.includes("dbq")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-rose-50 space-y-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, t("dbq.desc") || "Generate a complete Document-Based Question activity from your source text \u2014 with primary sources, HAPP framework, sourcing questions, corroboration analysis, synthesis essay prompt, and rubric."), /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  const pfx = idPrefix || (isEmbedded ? "lm-" : "");
+  const [localModeTick, setLocalModeTick] = React.useState(0);
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("dbq"))) return null;
+  const activeDbqMode = dbqMode || typeof window !== "undefined" && window._dbqMode || "standard";
+  const selectDbqMode = (mode) => {
+    if (typeof window !== "undefined") window._dbqMode = mode;
+    if (typeof setDbqMode === "function") setDbqMode(mode);
+    if (typeof setExpandedTools === "function") setExpandedTools((prev) => Array.isArray(prev) ? [...prev] : prev);
+    setLocalModeTick((n) => n + 1);
+  };
+  const appendCustomDoc = (snippet) => {
+    const docArea = document.getElementById(pfx + "dbq-custom-docs");
+    const cur = typeof setDbqCustomDocs === "function" ? String(dbqCustomDocs || "") : String(docArea?.value || "");
+    const separator = cur.trim() ? "\n---\n" : "";
+    const nextVal = cur + separator + snippet;
+    if (typeof setDbqCustomDocs === "function") setDbqCustomDocs(nextVal);
+    if (docArea) docArea.value = nextVal;
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200", "data-dbq-mode-tick": localModeTick || void 0 }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-rose-50 space-y-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, t("dbq.desc") || "Generate a complete Document-Based Question activity from your source text \u2014 with primary sources, HAPP framework, sourcing questions, corroboration analysis, synthesis essay prompt, and rubric."), /* @__PURE__ */ React.createElement(
     ResourceCustomInstructions,
     {
       helpKey: "dbq_custom_instructions",
@@ -2549,7 +2636,6 @@ function DbqPanel(props) {
       placeholderKey: "common.custom_instructions_placeholder"
     }
   ), (() => {
-    const activeDbqMode = window._dbqMode || "standard";
     const dbqModes = [
       ["standard", t("dbq.mode_standard_label") || "\u{1F4C4} Standard DBQ", t("dbq.mode_standard_desc") || "Extract documents from your source text"],
       ["perspectives", t("dbq.mode_perspectives_label") || "\u2694\uFE0F Competing Perspectives", t("dbq.mode_perspectives_desc") || "AI finds 2+ viewpoints that agree and disagree"],
@@ -2558,44 +2644,45 @@ function DbqPanel(props) {
       ["custom", t("dbq.mode_custom_label") || "\u270F\uFE0F Teacher Docs", t("dbq.mode_custom_desc") || "Paste your own document text directly"]
     ];
     const activeDesc = (dbqModes.find(([m]) => m === activeDbqMode) || dbqModes[0])[2];
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { id: "dbq-analysis-mode-label", className: "text-xs font-bold text-slate-600 uppercase mb-1.5" }, t("dbq.analysis_mode") || "Analysis Mode"), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": "dbq-analysis-mode-label", className: "grid grid-cols-2 gap-1.5" }, dbqModes.map(([mode, label]) => /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { id: pfx + "dbq-analysis-mode-label", className: "text-xs font-bold text-slate-600 uppercase mb-1.5" }, t("dbq.analysis_mode") || "Analysis Mode"), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": pfx + "dbq-analysis-mode-label", className: "grid grid-cols-2 gap-1.5" }, dbqModes.map(([mode, label]) => /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         key: mode,
         "data-help-key": "dbq_mode_" + mode,
         "aria-pressed": activeDbqMode === mode,
-        onClick: () => {
-          window._dbqMode = mode;
-          setExpandedTools((prev) => [...prev]);
-        },
+        onClick: () => selectDbqMode(mode),
         className: `min-h-9 px-2 py-1.5 rounded-lg text-xs font-bold text-left transition-colors motion-reduce:transition-none border ${activeDbqMode === mode ? "border-rose-500 bg-rose-600 text-white shadow-sm" : "border-slate-300 bg-white text-slate-700 hover:bg-rose-50"}`
       },
       label
     ))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic mt-1.5 leading-snug" }, activeDesc));
-  })(), (window._dbqMode === "search" || window._dbqMode === "perspectives" || window._dbqMode === "links") && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-600 uppercase block mb-1" }, window._dbqMode === "search" ? t("dbq.focus_label_search") || "Search Topic (optional \u2014 refines source hunting)" : window._dbqMode === "links" ? t("dbq.focus_label_links") || "Topic Context (helps AI understand the links)" : t("dbq.focus_label_perspectives") || "Perspectives to Compare (optional)"), /* @__PURE__ */ React.createElement(
+  })(), (activeDbqMode === "search" || activeDbqMode === "perspectives" || activeDbqMode === "links") && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "dbq-focus-topic", className: "text-xs font-bold text-slate-600 uppercase block mb-1" }, activeDbqMode === "search" ? t("dbq.focus_label_search") || "Search Topic (optional \u2014 refines source hunting)" : activeDbqMode === "links" ? t("dbq.focus_label_links") || "Topic Context (helps AI understand the links)" : t("dbq.focus_label_perspectives") || "Perspectives to Compare (optional)"), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
-      placeholder: window._dbqMode === "search" ? t("dbq.focus_placeholder_search") || 'e.g. "Japanese internment primary sources"' : window._dbqMode === "links" ? t("dbq.focus_placeholder_links") || 'e.g. "Civil Rights Movement"' : t("dbq.focus_placeholder_perspectives") || 'e.g. "Federalists vs Anti-Federalists"',
-      "aria-label": window._dbqMode === "search" ? t("dbq.focus_aria_search") || "Search topic for primary source hunting" : window._dbqMode === "links" ? t("dbq.focus_aria_links") || "Topic context for AI link analysis" : t("dbq.focus_aria_perspectives") || "Perspectives to compare for DBQ",
-      className: "w-full text-xs border border-rose-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-300",
-      id: "dbq-focus-topic"
+      placeholder: activeDbqMode === "search" ? t("dbq.focus_placeholder_search") || 'e.g. "Japanese internment primary sources"' : activeDbqMode === "links" ? t("dbq.focus_placeholder_links") || 'e.g. "Civil Rights Movement"' : t("dbq.focus_placeholder_perspectives") || 'e.g. "Federalists vs Anti-Federalists"',
+      "aria-label": activeDbqMode === "search" ? t("dbq.focus_aria_search") || "Search topic for primary source hunting" : activeDbqMode === "links" ? t("dbq.focus_aria_links") || "Topic context for AI link analysis" : t("dbq.focus_aria_perspectives") || "Perspectives to compare for DBQ",
+      className: "w-full text-xs border border-rose-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-300 bg-white",
+      value: typeof setDbqFocusTopic === "function" ? dbqFocusTopic || "" : void 0,
+      onChange: typeof setDbqFocusTopic === "function" ? (e) => setDbqFocusTopic(e.target.value) : void 0,
+      id: pfx + "dbq-focus-topic"
     }
-  )), window._dbqMode === "links" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-600 uppercase block mb-1" }, t("dbq.urls_label") || "Document URLs (one per line)"), /* @__PURE__ */ React.createElement(
+  )), activeDbqMode === "links" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "dbq-teacher-links", className: "text-xs font-bold text-slate-600 uppercase block mb-1" }, t("dbq.urls_label") || "Document URLs (one per line)"), /* @__PURE__ */ React.createElement(
     "textarea",
     {
-      id: "dbq-teacher-links",
+      id: pfx + "dbq-teacher-links",
       placeholder: "https://www.loc.gov/item/example-document/\nhttps://founders.archives.gov/documents/...\nhttps://www.archives.gov/milestone-documents/...",
-      className: "w-full text-xs border border-rose-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-300 h-20 font-mono",
+      className: "w-full text-xs border border-rose-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-300 h-20 font-mono bg-white",
+      value: typeof setDbqTeacherLinks === "function" ? dbqTeacherLinks || "" : void 0,
+      onChange: typeof setDbqTeacherLinks === "function" ? (e) => setDbqTeacherLinks(e.target.value) : void 0,
       "aria-label": t("dbq.urls_aria") || "Document URLs for DBQ"
     }
-  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("dbq.urls_help") || "Paste links to articles, primary sources, or documents. AI will build the DBQ scaffolding around them.")), window._dbqMode === "custom" && /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 border border-indigo-200 rounded-lg p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-700 mb-2" }, /* @__PURE__ */ React.createElement("strong", null, t("dbq.custom_paste_intro_strong") || "Paste each document below."), " ", t("dbq.custom_paste_intro_part1") || "Separate documents with", " ", /* @__PURE__ */ React.createElement("code", { className: "bg-indigo-100 px-1 rounded" }, "---"), " ", t("dbq.custom_paste_intro_part2") || "on its own line. Or use the import buttons to fetch from a URL or upload an image of a document."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-500" }, t("dbq.custom_title_source_hint") || "For each document, optionally include a title and source on the first lines:"), /* @__PURE__ */ React.createElement("pre", { className: "text-xs bg-white border border-indigo-100 rounded p-2 mt-1 text-indigo-600 whitespace-pre-wrap" }, "Title: Letter from Abigail Adams to John Adams", "\n", "Source: March 31, 1776", "\n", "Remember the Ladies, and be more generous and favourable to them than your ancestors...", "\n", "---", "\n", "Title: Declaration of Independence (excerpt)", "\n", "Source: Thomas Jefferson, July 4, 1776", "\n", "We hold these truths to be self-evident, that all men are created equal...")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 flex-wrap items-end" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-[200px]" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-600 uppercase block mb-1" }, t("dbq.import_from_url_label") || "Import from URL"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("dbq.urls_help") || "Paste links to articles, primary sources, or documents. AI will build the DBQ scaffolding around them.")), activeDbqMode === "custom" && /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 border border-indigo-200 rounded-lg p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-700 mb-2" }, /* @__PURE__ */ React.createElement("strong", null, t("dbq.custom_paste_intro_strong") || "Paste each document below."), " ", t("dbq.custom_paste_intro_part1") || "Separate documents with", " ", /* @__PURE__ */ React.createElement("code", { className: "bg-indigo-100 px-1 rounded" }, "---"), " ", t("dbq.custom_paste_intro_part2") || "on its own line. Or use the import buttons to fetch from a URL or upload an image of a document."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-500" }, t("dbq.custom_title_source_hint") || "For each document, optionally include a title and source on the first lines:"), /* @__PURE__ */ React.createElement("pre", { className: "text-xs bg-white border border-indigo-100 rounded p-2 mt-1 text-indigo-600 whitespace-pre-wrap" }, "Title: Letter from Abigail Adams to John Adams", "\n", "Source: March 31, 1776", "\n", "Remember the Ladies, and be more generous and favourable to them than your ancestors...", "\n", "---", "\n", "Title: Declaration of Independence (excerpt)", "\n", "Source: Thomas Jefferson, July 4, 1776", "\n", "We hold these truths to be self-evident, that all men are created equal...")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 flex-wrap items-end" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-[200px]" }, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "dbq-import-url", className: "text-xs font-bold text-slate-600 uppercase block mb-1" }, t("dbq.import_from_url_label") || "Import from URL"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
-      id: "dbq-import-url",
-      className: "flex-1 text-xs border border-indigo-600 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-indigo-300",
+      id: pfx + "dbq-import-url",
+      className: "flex-1 text-xs border border-indigo-600 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-indigo-300 bg-white",
       placeholder: t("dbq.import_url_placeholder") || "https://... (article, speech, primary source)",
       "aria-label": t("dbq.import_url_aria") || "URL to import as document"
     }
@@ -2603,19 +2690,17 @@ function DbqPanel(props) {
     "button",
     {
       type: "button",
-      disabled: !aiTextAvailable,
+      disabled: !aiTextAvailable || typeof fetchAndCleanUrl !== "function",
       onClick: async () => {
-        if (!aiTextAvailable) return;
-        const urlInput = document.getElementById("dbq-import-url");
-        const docArea = document.getElementById("dbq-custom-docs");
+        if (!aiTextAvailable || typeof fetchAndCleanUrl !== "function") return;
+        const urlInput = document.getElementById(pfx + "dbq-import-url");
         const url = urlInput?.value?.trim();
-        if (!url || !docArea) return;
+        if (!url) return;
         addToast && addToast(t("toasts.fetching_document_url"), "info");
         try {
           const text = await fetchAndCleanUrl(url, callGemini, addToast);
           if (text) {
-            const separator = docArea.value.trim() ? "\n---\n" : "";
-            docArea.value += separator + "Title: (imported from URL)\nSource: " + url + "\n" + text.replace(/^Source:.*\n\n?/, "");
+            appendCustomDoc("Title: (imported from URL)\nSource: " + url + "\n" + text.replace(/^Source:.*\n\n?/, ""));
             urlInput.value = "";
             addToast && addToast(t("toasts.document_imported"), "success");
           }
@@ -2627,18 +2712,17 @@ function DbqPanel(props) {
       "aria-label": t("dbq.fetch_url_aria") || "Fetch URL"
     },
     t("dbq.fetch_url_button") || "\u{1F517} Fetch"
-  ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "dbq-import-image", className: "text-xs font-bold text-slate-600 uppercase block mb-1" }, t("dbq.upload_image_label") || "Upload Document Image"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1" }, /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "dbq-import-image", className: "text-xs font-bold text-slate-600 uppercase block mb-1" }, t("dbq.upload_image_label") || "Upload Document Image"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "file",
-      id: "dbq-import-image",
+      id: pfx + "dbq-import-image",
       accept: "image/*,.pdf",
       className: "hidden",
       onChange: async (e) => {
         const file = e.target.files?.[0];
-        const docArea = document.getElementById("dbq-custom-docs");
         const dbqVisionOk = _spAiKindUsable("vision", callGeminiVision);
-        if (!file || !docArea || !aiTextAvailable || !dbqVisionOk) return;
+        if (!file || !aiTextAvailable || !dbqVisionOk) return;
         if (Number(file.size) > 20 * 1024 * 1024) {
           addToast && addToast(t("dbq.ocr_file_too_large") || "File is too large for OCR (max 20 MB).", "error");
           e.target.value = "";
@@ -2657,8 +2741,7 @@ function DbqPanel(props) {
               const ocrPrompt = `You are an OCR expert. Extract ALL readable text from this document image. Preserve the original wording exactly. Maintain paragraph structure. If there are handwritten portions, do your best to transcribe them. Return ONLY the extracted text.`;
               const text = await callGeminiVision(ocrPrompt, base64, mimeType);
               if (text && text.trim().length > 10) {
-                const separator = docArea.value.trim() ? "\n---\n" : "";
-                docArea.value += separator + "Title: (extracted from " + file.name + ")\nSource: Uploaded document image\n" + text.trim();
+                appendCustomDoc("Title: (extracted from " + file.name + ")\nSource: Uploaded document image\n" + text.trim());
                 addToast && addToast(t("toasts.text_extracted_image_long"), "success");
               } else {
                 addToast && addToast(t("toasts.extract_readable_failed"), "error");
@@ -2679,7 +2762,7 @@ function DbqPanel(props) {
     {
       type: "button",
       disabled: !aiTextAvailable || !_spAiKindUsable("vision", callGeminiVision),
-      onClick: () => document.getElementById("dbq-import-image")?.click(),
+      onClick: () => document.getElementById(pfx + "dbq-import-image")?.click(),
       className: "min-h-11 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition-all motion-reduce:transition-none flex items-center gap-1",
       "aria-label": t("dbq.upload_image_aria") || "Upload document image"
     },
@@ -2690,8 +2773,7 @@ function DbqPanel(props) {
       type: "button",
       disabled: !aiTextAvailable || !_spAiKindUsable("vision", callGeminiVision),
       onClick: async () => {
-        const docArea = document.getElementById("dbq-custom-docs");
-        if (!docArea || !aiTextAvailable || !_spAiKindUsable("vision", callGeminiVision)) return;
+        if (!aiTextAvailable || !_spAiKindUsable("vision", callGeminiVision)) return;
         try {
           const items = await navigator.clipboard.read();
           for (const item of items) {
@@ -2712,8 +2794,7 @@ function DbqPanel(props) {
                   const base64 = reader.result.split(",")[1];
                   const text = await callGeminiVision("You are an OCR expert. Extract ALL readable text from this document image. Preserve original wording and paragraph structure. Return ONLY the extracted text.", base64, imageType);
                   if (text && text.trim().length > 10) {
-                    const separator = docArea.value.trim() ? "\n---\n" : "";
-                    docArea.value += separator + "Title: (pasted from clipboard)\nSource: Clipboard image\n" + text.trim();
+                    appendCustomDoc("Title: (pasted from clipboard)\nSource: Clipboard image\n" + text.trim());
                     addToast && addToast(t("toasts.text_extracted_clipboard"), "success");
                   } else {
                     addToast && addToast(t("toasts.extract_clipboard_failed"), "error");
@@ -2738,30 +2819,34 @@ function DbqPanel(props) {
   )))), /* @__PURE__ */ React.createElement(
     "textarea",
     {
-      id: "dbq-custom-docs",
-      className: "w-full text-xs border border-rose-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-300 font-mono",
-      rows: 8,
+      id: pfx + "dbq-custom-docs",
+      className: "w-full text-xs border border-rose-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-300 font-mono bg-white",
+      rows: isEmbedded ? 5 : 8,
       placeholder: t("dbq.custom_docs_placeholder") || "Paste your documents here, separated by --- on its own line...",
+      value: typeof setDbqCustomDocs === "function" ? dbqCustomDocs || "" : void 0,
+      onChange: typeof setDbqCustomDocs === "function" ? (e) => setDbqCustomDocs(e.target.value) : void 0,
       "aria-label": t("dbq.custom_docs_aria") || "Custom documents for DBQ"
     }
   ), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
-      id: "dbq-custom-essay-focus",
-      className: "w-full text-xs border border-rose-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-300",
+      id: pfx + "dbq-custom-essay-focus",
+      className: "w-full text-xs border border-rose-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-300 bg-white",
+      value: typeof setDbqCustomEssayFocus === "function" ? dbqCustomEssayFocus || "" : void 0,
+      onChange: typeof setDbqCustomEssayFocus === "function" ? (e) => setDbqCustomEssayFocus(e.target.value) : void 0,
       placeholder: t("dbq.custom_essay_placeholder") || "Essay focus question (optional) \u2014 e.g. 'How did different groups define liberty in 1776?'",
       "aria-label": t("dbq.custom_essay_aria") || "Custom essay focus question"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 border border-rose-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase mb-1" }, t("dbq.includes") || "DBQ Packet Includes"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_document_excerpts") || "\u{1F4C4} Document Excerpts"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_happ_sourcing") || "\u{1F50D} HAPP Sourcing"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_corroboration") || "\u{1F517} Corroboration"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_essay_prompt") || "\u270D\uFE0F Essay Prompt"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_rubric") || "\u{1F4CA} 4-Point Rubric"), window._dbqMode === "perspectives" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full border border-purple-200 font-medium" }, t("dbq.badge_pov_comparison") || "\u2694\uFE0F POV Comparison"), window._dbqMode === "search" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 font-medium" }, t("dbq.badge_web_sources") || "\u{1F310} Web Sources"), window._dbqMode === "custom" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200 font-medium" }, t("dbq.badge_teacher_docs") || "\u270F\uFE0F Teacher Docs")))), !hasSourceOrAnalysis && window._dbqMode !== "custom" && window._dbqMode !== "links" && window._dbqMode !== "search" && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-rose-700 italic flex items-center gap-1" }, t("dbq.need_source_hint") || "\u2B06\uFE0F Paste a source text above first \u2014 or switch to Teacher Docs, Teacher Links, or Web-Enhanced mode.")), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 border border-rose-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase mb-1" }, t("dbq.includes") || "DBQ Packet Includes"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_document_excerpts") || "\u{1F4C4} Document Excerpts"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_happ_sourcing") || "\u{1F50D} HAPP Sourcing"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_corroboration") || "\u{1F517} Corroboration"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_essay_prompt") || "\u270D\uFE0F Essay Prompt"), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200 font-medium" }, t("dbq.badge_rubric") || "\u{1F4CA} 4-Point Rubric"), activeDbqMode === "perspectives" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full border border-purple-200 font-medium" }, t("dbq.badge_pov_comparison") || "\u2694\uFE0F POV Comparison"), activeDbqMode === "search" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 font-medium" }, t("dbq.badge_web_sources") || "\u{1F310} Web Sources"), activeDbqMode === "custom" && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200 font-medium" }, t("dbq.badge_teacher_docs") || "\u270F\uFE0F Teacher Docs")))), !isEmbedded && !hasSourceOrAnalysis && activeDbqMode !== "custom" && activeDbqMode !== "links" && activeDbqMode !== "search" && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-rose-700 italic flex items-center gap-1" }, t("dbq.need_source_hint") || "\u2B06\uFE0F Paste a source text above first \u2014 or switch to Teacher Docs, Teacher Links, or Web-Enhanced mode.")), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
       type: "button",
       "data-help-key": "dbq_generate_button",
       onClick: () => {
-        if (!hasSourceOrAnalysis && window._dbqMode === "custom") {
-          const customDocs = document.getElementById("dbq-custom-docs")?.value?.trim() || "";
+        if (!hasSourceOrAnalysis && activeDbqMode === "custom") {
+          const customDocs = document.getElementById(pfx + "dbq-custom-docs")?.value?.trim() || "";
           if (!customDocs) {
             if (addToast) addToast(t("dbq.need_custom_docs_hint") || "Paste or import at least one document in Teacher Docs first.", "info");
             return;
@@ -2769,9 +2854,9 @@ function DbqPanel(props) {
           handleGenerate("dbq", null, false, customDocs);
           return;
         }
-        if (!hasSourceOrAnalysis && window._dbqMode === "links") {
-          const teacherLinks = document.getElementById("dbq-teacher-links")?.value?.trim() || "";
-          const focusTopic = document.getElementById("dbq-focus-topic")?.value?.trim() || "";
+        if (!hasSourceOrAnalysis && activeDbqMode === "links") {
+          const teacherLinks = document.getElementById(pfx + "dbq-teacher-links")?.value?.trim() || "";
+          const focusTopic = document.getElementById(pfx + "dbq-focus-topic")?.value?.trim() || "";
           if (!teacherLinks) {
             if (addToast) addToast(t("dbq.need_teacher_links_hint") || "Paste at least one article URL in Teacher Links first.", "info");
             return;
@@ -2779,8 +2864,8 @@ function DbqPanel(props) {
           handleGenerate("dbq", null, false, focusTopic || teacherLinks);
           return;
         }
-        if (!hasSourceOrAnalysis && window._dbqMode === "search") {
-          const focusTopic = document.getElementById("dbq-focus-topic")?.value?.trim() || "";
+        if (!hasSourceOrAnalysis && activeDbqMode === "search") {
+          const focusTopic = document.getElementById(pfx + "dbq-focus-topic")?.value?.trim() || "";
           if (!focusTopic) {
             if (addToast) addToast(t("dbq.need_search_topic_hint") || "Enter a focus topic in Web-Enhanced mode to find archive documents first.", "info");
             return;
@@ -2790,7 +2875,7 @@ function DbqPanel(props) {
         }
         handleGenerate("dbq");
       },
-      disabled: !hasSourceOrAnalysis && window._dbqMode !== "custom" && window._dbqMode !== "links" && window._dbqMode !== "search" || isProcessing || !aiTextAvailable,
+      disabled: !hasSourceOrAnalysis && activeDbqMode !== "custom" && activeDbqMode !== "links" && activeDbqMode !== "search" || isProcessing || !aiTextAvailable,
       "aria-busy": isProcessing,
       className: "w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
     },
@@ -3538,14 +3623,25 @@ function GlossaryPanel(props) {
     translationTargetChoices,
     analyzedGlossaryCounts,
     onStartFromWordList,
-    sourceVocabulary
+    sourceVocabulary,
+    embedMode = "",
+    idPrefix = "",
+    glossaryBuiltInDict,
+    setGlossaryBuiltInDict
   } = props;
-  if (!expandedTools || !expandedTools.includes("glossary")) return null;
+  const isEmbedded = embedMode === "lesson-map";
+  const SafeInfoTooltip = InfoTooltip || (() => null);
+  const effectiveDictChoice = typeof glossaryBuiltInDict === "boolean" ? glossaryBuiltInDict : dictionaryChoice;
+  const handleDictChoice = (val) => {
+    setDictionaryChoice(val);
+    if (typeof setGlossaryBuiltInDict === "function") setGlossaryBuiltInDict(val);
+  };
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("glossary"))) return null;
   const _hasAnalyzedGlossary = !!(analyzedGlossaryCounts && analyzedGlossaryCounts.total > 0);
   const _glossaryOutput = String(leveledTextLanguage || "English").replace(/\s+/g, " ").trim();
   const _glossaryBase = Number(nativeLanguageDefaultsVersion) >= 1 ? /^all selected languages$/i.test(_glossaryOutput) ? appLanguage || currentUiLanguage || "English" : _glossaryOutput : "English";
   const _dictionaryAllowed = _spIsEnglish(_glossaryBase);
-  const _dictionaryOn = _dictionaryAllowed && (!aiTextAvailable || dictionaryChoice);
+  const _dictionaryOn = _dictionaryAllowed && (!aiTextAvailable || effectiveDictChoice);
   const _dictionaryTermsReady = _hasAnalyzedGlossary || !!String(sourceVocabulary || "").trim();
   const _offerWordList = typeof onStartFromWordList === "function" && hasSourceOrAnalysis && (!aiTextAvailable || _dictionaryOn && !_dictionaryTermsReady);
   const _glossaryMatchesAnalysis = _hasAnalyzedGlossary && Number(glossaryTier2Count) === analyzedGlossaryCounts.tier2 && Number(glossaryTier3Count) === analyzedGlossaryCounts.tier3;
@@ -3557,10 +3653,10 @@ function GlossaryPanel(props) {
       return fallback;
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: `${SIDEBAR_PANEL_UI.settingsSurface} !gap-0`, "data-help-key": "tour-glossary-settings" }, _dictionaryOn && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-note": true, className: "mb-3 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-xs leading-snug text-sky-950" }, _sidebarLabel("glossary.builtin_dictionary_unused", "Not used with the built-in dictionary: reading level, word roots, instructions, translations and picture settings.")), _hasAnalyzedGlossary && /* @__PURE__ */ React.createElement("div", { "data-glossary-analysis-sync": _glossaryMatchesAnalysis ? "matched" : "custom", className: `mb-3 rounded-lg border px-2.5 py-2 text-xs leading-snug ${_glossaryMatchesAnalysis ? "border-teal-200 bg-teal-50 text-teal-900" : "border-slate-200 bg-slate-50 text-slate-700"}` }, _glossaryMatchesAnalysis ? /* @__PURE__ */ React.createElement("span", null, _sidebarLabel("glossary.analysis_counts_matched", `Matched to Source Analysis (${analyzedGlossaryCounts.total} terms: ${analyzedGlossaryCounts.tier2} Tier 2, ${analyzedGlossaryCounts.tier3} Tier 3). Edit below to adjust.`)) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, _sidebarLabel("glossary.analysis_counts_custom", `Custom count (${(Number(glossaryTier2Count) || 0) + (Number(glossaryTier3Count) || 0)} terms). Source Analysis found ${analyzedGlossaryCounts.total}.`)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-glossary-match-analysis": true, onClick: () => {
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: `${SIDEBAR_PANEL_UI.settingsSurface} !gap-0`, "data-help-key": "tour-glossary-settings" }, _dictionaryOn && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-note": true, className: "mb-3 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-xs leading-snug text-sky-950" }, _sidebarLabel("glossary.builtin_dictionary_unused", "Not used with the built-in dictionary: reading level, word roots, instructions, translations and picture settings.")), _hasAnalyzedGlossary && /* @__PURE__ */ React.createElement("div", { "data-glossary-analysis-sync": _glossaryMatchesAnalysis ? "matched" : "custom", className: `mb-3 rounded-lg border px-2.5 py-2 text-xs leading-snug ${_glossaryMatchesAnalysis ? "border-teal-200 bg-teal-50 text-teal-900" : "border-slate-200 bg-slate-50 text-slate-700"}` }, _glossaryMatchesAnalysis ? /* @__PURE__ */ React.createElement("span", null, _sidebarLabel("glossary.analysis_counts_matched", `Matched to Source Analysis (${analyzedGlossaryCounts.total} terms: ${analyzedGlossaryCounts.tier2} Tier 2, ${analyzedGlossaryCounts.tier3} Tier 3). Edit below to adjust.`)) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, _sidebarLabel("glossary.analysis_counts_custom", `Custom count (${(Number(glossaryTier2Count) || 0) + (Number(glossaryTier3Count) || 0)} terms). Source Analysis found ${analyzedGlossaryCounts.total}.`)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-glossary-match-analysis": true, onClick: () => {
     setGlossaryTier2Count(analyzedGlossaryCounts.tier2);
     setGlossaryTier3Count(analyzedGlossaryCounts.tier3);
-  }, className: "rounded border border-teal-600 bg-white px-2 py-0.5 text-xs font-semibold text-teal-800 hover:bg-teal-50" }, _sidebarLabel("glossary.match_analysis", `Use ${analyzedGlossaryCounts.tier2} / ${analyzedGlossaryCounts.tier3}`)))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { "data-help-key": "glossary_tier2_count" }, /* @__PURE__ */ React.createElement("label", { className: `${SIDEBAR_PANEL_UI.label} flex items-center` }, t("glossary.tier2"), /* @__PURE__ */ React.createElement(InfoTooltip, { text: t("glossary.tier2_tooltip") })), /* @__PURE__ */ React.createElement(
+  }, className: "rounded border border-teal-600 bg-white px-2 py-0.5 text-xs font-semibold text-teal-800 hover:bg-teal-50" }, _sidebarLabel("glossary.match_analysis", `Use ${analyzedGlossaryCounts.tier2} / ${analyzedGlossaryCounts.tier3}`)))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { "data-help-key": "glossary_tier2_count" }, /* @__PURE__ */ React.createElement("label", { className: `${SIDEBAR_PANEL_UI.label} flex items-center` }, t("glossary.tier2"), /* @__PURE__ */ React.createElement(SafeInfoTooltip, { text: t("glossary.tier2_tooltip") })), /* @__PURE__ */ React.createElement(
     CountInput,
     {
       "aria-label": t("common.enter_glossary_tier2_count"),
@@ -3571,7 +3667,7 @@ function GlossaryPanel(props) {
       onValue: setGlossaryTier2Count,
       className: `${SIDEBAR_PANEL_UI.control} focus-visible:border-sky-500 focus-visible:ring-sky-500/20`
     }
-  )), /* @__PURE__ */ React.createElement("div", { "data-help-key": "glossary_tier3_count" }, /* @__PURE__ */ React.createElement("label", { className: `${SIDEBAR_PANEL_UI.label} flex items-center` }, t("glossary.tier3"), /* @__PURE__ */ React.createElement(InfoTooltip, { text: t("glossary.tier3_tooltip") })), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { "data-help-key": "glossary_tier3_count" }, /* @__PURE__ */ React.createElement("label", { className: `${SIDEBAR_PANEL_UI.label} flex items-center` }, t("glossary.tier3"), /* @__PURE__ */ React.createElement(SafeInfoTooltip, { text: t("glossary.tier3_tooltip") })), /* @__PURE__ */ React.createElement(
     CountInput,
     {
       "aria-label": t("common.enter_glossary_tier3_count"),
@@ -3692,7 +3788,7 @@ function GlossaryPanel(props) {
       onChange: (e) => setAutoRemoveWords(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Ban, { size: 12, className: "text-red-600" }), " ", t("glossary.auto_remove"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 font-normal" }, t("glossary.slower"))))))), _dictionaryAllowed && /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement(BuiltInDictionaryOption, { t, id: dictionaryId, aiAvailable: aiTextAvailable, checked: dictionaryChoice, disabled: isProcessing, onChange: setDictionaryChoice })), _dictionaryOn && hasSourceOrAnalysis && !_dictionaryTermsReady && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-needs-terms": true, role: "status", className: "mt-2 text-xs leading-relaxed text-amber-900" }, aiTextAvailable ? _sidebarLabel("glossary.dictionary_no_terms", "Run Analyze Source first, or start from a word list.") : _sidebarLabel("glossary.dictionary_no_terms_no_ai", "Start from a word list to use the built-in dictionary.")), !aiTextAvailable && !_dictionaryOn && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), _offerWordList && /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Ban, { size: 12, className: "text-red-600" }), " ", t("glossary.auto_remove"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 font-normal" }, t("glossary.slower"))))))), _dictionaryAllowed && /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement(BuiltInDictionaryOption, { t, id: (idPrefix || (isEmbedded ? "lm-" : "")) + dictionaryId, aiAvailable: aiTextAvailable, checked: effectiveDictChoice, disabled: isProcessing, onChange: handleDictChoice })), _dictionaryOn && hasSourceOrAnalysis && !_dictionaryTermsReady && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-needs-terms": true, role: "status", className: "mt-2 text-xs leading-relaxed text-amber-900" }, aiTextAvailable ? _sidebarLabel("glossary.dictionary_no_terms", "Run Analyze Source first, or start from a word list.") : _sidebarLabel("glossary.dictionary_no_terms_no_ai", "Start from a word list to use the built-in dictionary.")), !isEmbedded && !aiTextAvailable && !_dictionaryOn && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), _offerWordList && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3702,7 +3798,7 @@ function GlossaryPanel(props) {
       className: "mt-2 min-h-[24px] text-xs font-semibold text-sky-900 underline underline-offset-2 hover:text-sky-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
     },
     _sidebarLabel("glossary.start_word_list_no_ai", "Start from a word list (no AI)")
-  ), /* @__PURE__ */ React.createElement(
+  ), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -3743,7 +3839,7 @@ function QuizPanel(props) {
     generatedContent,
     handleGenerate,
     hasSourceOrAnalysis,
-    history,
+    history = [],
     imageStyle,
     isProcessing,
     mcqVisualMode,
@@ -3760,8 +3856,15 @@ function QuizPanel(props) {
     setQuizMode,
     setQuizReflectionCount,
     setQuizItemTypeMix,
-    t
+    t,
+    embedMode = "",
+    idPrefix = "",
+    initialQuizConfig = null,
+    onConfigChange = null
   } = props;
+  const isEmbedded = embedMode === "lesson-map";
+  const pfx = idPrefix || (isEmbedded ? "lm-" : "");
+  const SafeInfoTooltip = InfoTooltip || (() => null);
   const [itemMixOpen, setItemMixOpen] = React.useState(false);
   const itemMixToggleRef = React.useRef(null);
   const [scoringOpen, setScoringOpen] = React.useState(false);
@@ -3770,17 +3873,26 @@ function QuizPanel(props) {
   const [selectedPresetId, setSelectedPresetId] = React.useState("");
   const [presetName, setPresetName] = React.useState("");
   const [presetStatus, setPresetStatus] = React.useState("");
-  const [durationPreset, setDurationPreset] = React.useState("recommended");
-  const [reviewSourceIds, setReviewSourceIds] = React.useState([]);
-  const [reviewConcepts, setReviewConcepts] = React.useState(null);
-  const [criterionIds, setCriterionIds] = React.useState(null);
-  const [assessmentOptions, setAssessmentOptions] = React.useState({ fillBlankPolicy: "normalized", sequenceMode: "diagnostic", sequenceMaxSteps: 6, numericSettings: { allowEquivalentUnits: false, valueWeight: 0.5 }, requireReasoning: false });
-  const [scoringPolicy, setScoringPolicy] = React.useState({
-    accuracy: true,
-    confidence: false,
-    partialCredit: true,
-    writtenResponseMode: "ai-provisional"
-  });
+  const [durationPreset, setDurationPreset] = React.useState(() => initialQuizConfig?.durationPreset || "recommended");
+  const [reviewSourceIds, setReviewSourceIds] = React.useState(() => Array.isArray(initialQuizConfig?.reviewSourceIds) ? initialQuizConfig.reviewSourceIds : []);
+  const [reviewConcepts, setReviewConcepts] = React.useState(() => initialQuizConfig && initialQuizConfig.reviewConcepts !== void 0 ? initialQuizConfig.reviewConcepts : null);
+  const [criterionIds, setCriterionIds] = React.useState(() => initialQuizConfig && initialQuizConfig.criterionIds !== void 0 ? initialQuizConfig.criterionIds : null);
+  const [assessmentOptions, setAssessmentOptions] = React.useState(() => Object.assign(
+    { fillBlankPolicy: "normalized", sequenceMode: "diagnostic", sequenceMaxSteps: 6, numericSettings: { allowEquivalentUnits: false, valueWeight: 0.5 }, requireReasoning: false },
+    initialQuizConfig?.assessmentOptions || {}
+  ));
+  const _defaultScoringForMode = (modeKey) => {
+    const mod = window.AlloModules && window.AlloModules.QuizModeStrategies;
+    if (mod && typeof mod.getDefaultScoringPolicy === "function") return mod.getDefaultScoringPolicy(modeKey);
+    return {
+      accuracy: true,
+      confidence: false,
+      partialCredit: true,
+      writtenResponseMode: modeKey === "summative" ? "teacher-review" : "ai-provisional",
+      conventionsPolicy: "coaching_0"
+    };
+  };
+  const [scoringPolicy, setScoringPolicy] = React.useState(() => Object.assign(_defaultScoringForMode(quizMode), initialQuizConfig?.scoringPolicy || {}));
   const _modeStrategy = window.AlloModules && window.AlloModules.QuizModeStrategies ? window.AlloModules.QuizModeStrategies.getStrategy(quizMode) : null;
   const allowedTypes = _modeStrategy && _modeStrategy.generation && _modeStrategy.generation.allowedItemTypes ? _modeStrategy.generation.allowedItemTypes : ["mcq"];
   const defaultMix = _modeStrategy && _modeStrategy.generation && _modeStrategy.generation.defaultItemTypeMix ? _modeStrategy.generation.defaultItemTypeMix : { mcq: quizMcqCount };
@@ -3840,7 +3952,7 @@ function QuizPanel(props) {
     else newMix.mcq = clampCount(quizMcqCount, 20);
     setQuizItemTypeMix && setQuizItemTypeMix(newMix);
   };
-  const handleReflectionCountChange = (value) => setQuizReflectionCount(clampCount(value, 2));
+  const handleReflectionCountChange = (value) => setQuizReflectionCount(clampCount(value, 5));
   const handleModeChange = (nextMode) => {
     setDurationPreset("recommended");
     setCriterionIds(null);
@@ -3850,28 +3962,30 @@ function QuizPanel(props) {
     const nextReflections = nextStrategy && nextStrategy.generation ? Number(nextStrategy.generation.defaultReflectionCount) || 0 : 0;
     setQuizMode(nextMode);
     setQuizMcqCount(clampCount(nextMix.mcq || 0, 20));
-    setQuizReflectionCount(clampCount(nextReflections, 2));
+    setQuizReflectionCount(clampCount(nextReflections, 5));
     setQuizItemTypeMix && setQuizItemTypeMix(null);
+    setScoringPolicy(_defaultScoringForMode(nextMode));
     setPresetStatus("");
   };
   const handleResetMix = () => {
     setDurationPreset("recommended");
     if (authoring && authoring.normalizeAssessmentOptions) setAssessmentOptions(authoring.normalizeAssessmentOptions({}));
     setQuizMcqCount(clampCount(defaultMix.mcq || 0, 20));
-    setQuizReflectionCount(clampCount(defaultReflectionCount, 2));
+    setQuizReflectionCount(clampCount(defaultReflectionCount, 5));
     setQuizItemTypeMix && setQuizItemTypeMix(null);
-    setScoringPolicy({ accuracy: true, confidence: false, partialCredit: true, writtenResponseMode: "ai-provisional" });
+    setScoringPolicy(_defaultScoringForMode(quizMode));
     setPresetStatus("");
     itemMixToggleRef.current?.focus();
   };
+  const modeDefaultScoring = _defaultScoringForMode(quizMode);
   const assessedTotal = visibleTypes.reduce((sum, item) => sum + clampCount(effectiveMix[item.key] || 0, item.key === "mcq" ? 20 : 5), 0);
-  const reflectionTotal = clampCount(quizReflectionCount, 2);
+  const reflectionTotal = clampCount(quizReflectionCount, 5);
   const estimatedMinutes = Math.max(1, Math.round(
     visibleTypes.reduce((sum, item) => sum + clampCount(effectiveMix[item.key] || 0, item.key === "mcq" ? 20 : 5) * item.minutes, 0) + reflectionTotal * 2
   ));
   const estimatedLow = Math.max(1, Math.round(estimatedMinutes * 0.8));
   const estimatedHigh = Math.max(estimatedLow, Math.round(estimatedMinutes * 1.2));
-  const isCustomized = !!quizItemTypeMix || clampCount(quizMcqCount, 20) !== clampCount(defaultMix.mcq || 0, 20) || reflectionTotal !== defaultReflectionCount || scoringPolicy.accuracy === false || scoringPolicy.confidence === true || scoringPolicy.partialCredit !== true || scoringPolicy.writtenResponseMode !== "ai-provisional" || assessmentOptions.fillBlankPolicy !== "normalized" || assessmentOptions.sequenceMode !== "diagnostic" || assessmentOptions.sequenceMaxSteps !== 6 || assessmentOptions.numericSettings.valueWeight !== 0.5 || assessmentOptions.numericSettings.allowEquivalentUnits || assessmentOptions.requireReasoning;
+  const isCustomized = !!quizItemTypeMix || clampCount(quizMcqCount, 20) !== clampCount(defaultMix.mcq || 0, 20) || reflectionTotal !== defaultReflectionCount || scoringPolicy.accuracy === false || scoringPolicy.confidence === true || scoringPolicy.partialCredit !== true || scoringPolicy.writtenResponseMode !== modeDefaultScoring.writtenResponseMode || (scoringPolicy.conventionsPolicy || "coaching_0") !== (modeDefaultScoring.conventionsPolicy || "coaching_0") || assessmentOptions.fillBlankPolicy !== "normalized" || assessmentOptions.sequenceMode !== "diagnostic" || assessmentOptions.sequenceMaxSteps !== 6 || assessmentOptions.numericSettings.valueWeight !== 0.5 || assessmentOptions.numericSettings.allowEquivalentUnits || assessmentOptions.requireReasoning;
   const savePreset = () => {
     const name = String(presetName || "").trim().slice(0, 50);
     if (!name) {
@@ -3906,9 +4020,9 @@ function QuizPanel(props) {
     setQuizMode(preset.quizMode || "exit-ticket");
     setQuizMcqCount(clampCount(mix.mcq || 0, 20));
     setQuizItemTypeMix && setQuizItemTypeMix(mix);
-    setQuizReflectionCount(clampCount(preset.reflectionCount || 0, 2));
+    setQuizReflectionCount(clampCount(preset.reflectionCount || 0, 5));
     if (preset.dokLevel !== void 0) setDokLevel(preset.dokLevel);
-    setScoringPolicy(Object.assign({ accuracy: true, confidence: false, partialCredit: true, writtenResponseMode: "ai-provisional" }, preset.scoringPolicy || {}));
+    setScoringPolicy(Object.assign(_defaultScoringForMode(preset.quizMode || quizMode), preset.scoringPolicy || {}));
     if (authoring && authoring.normalizeAssessmentOptions) setAssessmentOptions(authoring.normalizeAssessmentOptions(preset.assessmentOptions));
     setDurationPreset("custom");
     if (preset.mcqVisualMode) setMcqVisualMode(preset.mcqVisualMode);
@@ -3923,17 +4037,46 @@ function QuizPanel(props) {
     setSelectedPresetId("");
     setPresetStatus(qzText("preset_deleted", "Preset deleted."));
   };
-  if (!expandedTools || !expandedTools.includes("quiz")) return null;
+  const onConfigChangeRef = React.useRef(onConfigChange);
+  onConfigChangeRef.current = onConfigChange;
+  const quizSnapshotKey = JSON.stringify({
+    quizMode,
+    itemTypes: effectiveMix,
+    scoringPolicy,
+    assessmentOptions,
+    reviewSourceIds: quizMode === "review" ? reviewSourceIds : [],
+    reviewConcepts: quizMode === "review" ? reviewConcepts : null,
+    criterionIds: quizMode !== "review" ? criterionIds : [],
+    durationPreset
+  });
+  React.useEffect(() => {
+    if (typeof onConfigChangeRef.current !== "function") return;
+    onConfigChangeRef.current({
+      quizMode,
+      quizMcqCount: clampCount(effectiveMix.mcq || 0, 20),
+      quizReflectionCount: reflectionTotal,
+      itemTypes: effectiveMix,
+      scoringPolicy,
+      mcqVisualMode,
+      imageStyle,
+      assessmentOptions,
+      reviewSourceIds: quizMode === "review" ? reviewSourceIds : [],
+      reviewConcepts: quizMode === "review" ? reviewConcepts : null,
+      criterionIds: quizMode !== "review" ? criterionIds : [],
+      durationPreset
+    });
+  }, [quizSnapshotKey, reflectionTotal, mcqVisualMode, imageStyle]);
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("quiz"))) return null;
   const groups = [
     // `id` is the React key: a translated label would change identity on every
     // language switch and force a remount of the whole group.
     { id: "core", label: qzText("group_core", "Core formats"), types: visibleCoreTypes },
     { id: "diagnostic", label: qzText("group_diagnostic", "Diagnostic formats"), types: visibleDiagnosticTypes }
   ].filter((group) => group.types.length > 0);
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-teal-50/50 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-teal-200 bg-white p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "quiz-mode-select", className: "block text-xs font-black uppercase tracking-wider text-teal-700 mb-1" }, qzText("section_purpose", "1. Assessment purpose")), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-teal-50/50 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-teal-200 bg-white p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "quiz-mode-select", className: "block text-xs font-black uppercase tracking-wider text-teal-700 mb-1" }, qzText("section_purpose", "1. Assessment purpose")), /* @__PURE__ */ React.createElement(
     "select",
     {
-      id: "quiz-mode-select",
+      id: pfx + "quiz-mode-select",
       value: quizMode,
       onChange: (event) => handleModeChange(event.target.value),
       disabled: isProcessing,
@@ -3944,9 +4087,10 @@ function QuizPanel(props) {
     /* @__PURE__ */ React.createElement("option", { value: "exit-ticket" }, t("quiz.mode_exit_ticket") || "\u{1F4DD} Exit Ticket"),
     /* @__PURE__ */ React.createElement("option", { value: "pre-check" }, t("quiz.mode_pre_check") || "\u{1F3AF} Pre-Check (Readiness)"),
     /* @__PURE__ */ React.createElement("option", { value: "formative" }, t("quiz.mode_formative") || "\u{1F321}\uFE0F Formative Check"),
+    /* @__PURE__ */ React.createElement("option", { value: "summative" }, qzText("mode_summative", "\u{1F393} Summative Quiz (Graded)")),
     /* @__PURE__ */ React.createElement("option", { value: "review" }, t("quiz.mode_review") || "\u{1F501} Spaced Review"),
     /* @__PURE__ */ React.createElement("option", { value: "poll" }, qzText("mode_poll", "\u{1F5E3}\uFE0F Student-Voice Poll"))
-  ), _modeStrategy && /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-snug text-slate-600 mt-1.5" }, _modeStrategy.description, " ", qzText("recipe_hint", "This loads a recommended recipe that you can customize.")), /* @__PURE__ */ React.createElement("label", { htmlFor: "quiz-duration-preset", className: "block text-xs font-semibold text-slate-700 mt-3 mb-1" }, qzText("duration_label", "Time and depth")), /* @__PURE__ */ React.createElement("select", { id: "quiz-duration-preset", "data-help-key": "quiz_duration_preset", value: durationPreset, onChange: (event) => applyDuration(event.target.value), disabled: isProcessing, className: "w-full rounded-lg border-slate-300 text-sm" }, /* @__PURE__ */ React.createElement("option", { value: "recommended" }, qzText("duration_recommended", "Recommended recipe")), /* @__PURE__ */ React.createElement("option", { value: "two" }, qzText("duration_two", "About 2 minutes \u2014 quick recall")), /* @__PURE__ */ React.createElement("option", { value: "five" }, qzText("duration_five", "About 5 minutes \u2014 explain briefly")), /* @__PURE__ */ React.createElement("option", { value: "reasoning" }, qzText("duration_reasoning", "Extended reasoning \u2014 evidence and explanation")), durationPreset === "custom" && /* @__PURE__ */ React.createElement("option", { value: "custom" }, qzText("duration_custom", "Custom question mix")))), quizMode === "review" && /* @__PURE__ */ React.createElement("fieldset", { className: "rounded-xl border border-indigo-200 bg-white p-3 space-y-2" }, /* @__PURE__ */ React.createElement("legend", { className: "px-1 text-xs font-bold text-indigo-900" }, qzText("review_sources", "Earlier lessons to revisit")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, qzText("review_sources_help", "Select up to four analyzed lesson sources. Keep concepts checked to include them in the review.")), /* @__PURE__ */ React.createElement("div", { className: "max-h-40 overflow-auto space-y-2" }, availableReviewSources.map((source) => /* @__PURE__ */ React.createElement("label", { key: source.id, className: "flex gap-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: reviewSourceIds.includes(source.id), disabled: isProcessing || !reviewSourceIds.includes(source.id) && reviewSourceIds.length >= 4, onChange: (event) => {
+  ), _modeStrategy && /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-snug text-slate-600 mt-1.5" }, _modeStrategy.description, " ", qzText("recipe_hint", "This loads a recommended recipe that you can customize.")), /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "quiz-duration-preset", className: "block text-xs font-semibold text-slate-700 mt-3 mb-1" }, qzText("duration_label", "Time and depth")), /* @__PURE__ */ React.createElement("select", { id: pfx + "quiz-duration-preset", "data-help-key": "quiz_duration_preset", value: durationPreset, onChange: (event) => applyDuration(event.target.value), disabled: isProcessing, className: "w-full rounded-lg border-slate-300 text-sm" }, /* @__PURE__ */ React.createElement("option", { value: "recommended" }, qzText("duration_recommended", "Recommended recipe")), /* @__PURE__ */ React.createElement("option", { value: "two" }, qzText("duration_two", "About 2 minutes \u2014 quick recall")), /* @__PURE__ */ React.createElement("option", { value: "five" }, qzText("duration_five", "About 5 minutes \u2014 explain briefly")), /* @__PURE__ */ React.createElement("option", { value: "reasoning" }, qzText("duration_reasoning", "Extended reasoning \u2014 evidence and explanation")), durationPreset === "custom" && /* @__PURE__ */ React.createElement("option", { value: "custom" }, qzText("duration_custom", "Custom question mix")))), quizMode === "review" && /* @__PURE__ */ React.createElement("fieldset", { className: "rounded-xl border border-indigo-200 bg-white p-3 space-y-2" }, /* @__PURE__ */ React.createElement("legend", { className: "px-1 text-xs font-bold text-indigo-900" }, qzText("review_sources", "Earlier lessons to revisit")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, qzText("review_sources_help", "Select up to four analyzed lesson sources. Keep concepts checked to include them in the review.")), /* @__PURE__ */ React.createElement("div", { className: "max-h-40 overflow-auto space-y-2" }, availableReviewSources.map((source) => /* @__PURE__ */ React.createElement("label", { key: source.id, className: "flex gap-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: reviewSourceIds.includes(source.id), disabled: isProcessing || !reviewSourceIds.includes(source.id) && reviewSourceIds.length >= 4, onChange: (event) => {
     setReviewSourceIds((previous) => event.target.checked ? previous.concat(source.id) : previous.filter((id) => id !== source.id));
     setReviewConcepts(null);
   } }), /* @__PURE__ */ React.createElement("span", null, source.title, source.date && /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, source.date))))), reviewSelection.sources.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "max-h-36 overflow-auto space-y-1" }, Array.from(new Set(reviewSelection.sources.flatMap((source) => source.concepts))).map((concept) => /* @__PURE__ */ React.createElement("label", { key: concept, className: "flex gap-2 text-xs" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: reviewSelection.concepts.includes(concept), onChange: (event) => setReviewConcepts(event.target.checked ? reviewSelection.concepts.concat(concept) : reviewSelection.concepts.filter((value) => value !== concept)) }), concept))), /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs font-semibold " + (reviewSelection.fallback ? "text-amber-900" : "text-indigo-900") }, reviewSelection.fallback ? qzText("review_source_fallback", "No earlier lesson selected. This will review the current source; it will not demonstrate retention over time.") : qzText("review_source_selected", "{count} earlier lesson sources selected. Choose sources students have already studied.", { count: reviewSelection.sources.length }))), availableCriteria.length > 0 && quizMode !== "review" && /* @__PURE__ */ React.createElement("fieldset", { className: "rounded-xl border border-slate-200 bg-white p-3 space-y-2" }, /* @__PURE__ */ React.createElement("legend", { className: "px-1 text-xs font-bold text-slate-800" }, qzText("criteria_sample", "Success criteria to sample")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, qzText("criteria_sample_help", "A short check samples up to one criterion per question. Unselected criteria remain outside this check; the question count stays unchanged.")), availableCriteria.map((criterion, index) => {
@@ -3975,7 +4119,7 @@ function QuizPanel(props) {
       onClick: () => setItemMixOpen(!itemMixOpen),
       ref: itemMixToggleRef,
       "aria-expanded": itemMixOpen,
-      "aria-controls": "quiz-item-mix-panel",
+      "aria-controls": pfx + "quiz-item-mix-panel",
       "data-help-key": "quiz_item_mix_toggle",
       className: "w-full px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/50"
     },
@@ -3987,7 +4131,7 @@ function QuizPanel(props) {
     const hasNumeric = clampCount(effectiveMix["numeric-response"] || 0, 5) > 0;
     const hasReasoningPair = clampCount(effectiveMix["relation-mismatch"] || 0, 5) > 0 || clampCount(effectiveMix["answer-evidence"] || 0, 5) > 0;
     const hasAnyFormatRules = hasFillBlank || hasSequence || hasNumeric || hasReasoningPair;
-    return /* @__PURE__ */ React.createElement("div", { id: "quiz-item-mix-panel", className: "px-3 pb-3 pt-1 space-y-3 bg-slate-50/60" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, qzText("mix_help", "Set the exact number of every scored format. No format is treated as an \u201Cextra.\u201D")), groups.map((group) => /* @__PURE__ */ React.createElement("div", { key: group.id, className: "space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-slate-600" }, group.label), group.types.map((item) => {
+    return /* @__PURE__ */ React.createElement("div", { id: pfx + "quiz-item-mix-panel", className: "px-3 pb-3 pt-1 space-y-3 bg-slate-50/60" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, qzText("mix_help", "Set the exact number of every scored format. No format is treated as an \u201Cextra.\u201D")), groups.map((group) => /* @__PURE__ */ React.createElement("div", { key: group.id, className: "space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-slate-600" }, group.label), group.types.map((item) => {
       const maxVal = item.key === "mcq" ? 20 : 5;
       const count = clampCount(effectiveMix[item.key] || 0, maxVal);
       return /* @__PURE__ */ React.createElement("div", { key: item.key, className: "flex items-center gap-2 rounded-lg border p-2 transition-colors motion-reduce:transition-none " + (count > 0 ? "border-indigo-300 bg-indigo-50/40" : "border-slate-200 bg-white") }, /* @__PURE__ */ React.createElement("span", { className: "text-sm flex-shrink-0 w-5 text-center", "aria-hidden": "true" }, item.emoji), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-700" }, item.label), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600 leading-tight" }, item.desc)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 shrink-0" }, /* @__PURE__ */ React.createElement(
@@ -4023,7 +4167,7 @@ function QuizPanel(props) {
         "+"
       )));
     }))), hasAnyFormatRules && /* @__PURE__ */ React.createElement("div", { "data-quiz-context-format-options": true, className: "border-t border-slate-200 pt-3 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-slate-600" }, qzText("format_options_heading", "Options for selected formats")), hasFillBlank && /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-semibold text-slate-800" }, qzText("fill_policy", "Fill-in-the-blank: what matters?"), /* @__PURE__ */ React.createElement("select", { value: assessmentOptions.fillBlankPolicy, onChange: (event) => setAssessmentOptions({ ...assessmentOptions, fillBlankPolicy: event.target.value }), className: "block w-full mt-1 text-xs rounded border-slate-300" }, /* @__PURE__ */ React.createElement("option", { value: "normalized" }, qzText("fill_normalized", "Concept recall \u2014 ignore case and surrounding spaces")), /* @__PURE__ */ React.createElement("option", { value: "exact" }, qzText("fill_exact", "Exact spelling and case")), /* @__PURE__ */ React.createElement("option", { value: "review-variants" }, qzText("fill_review", "Concept recall \u2014 send other variants for teacher review")))), hasSequence && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-semibold text-slate-800" }, qzText("sequence_mode", "Sequence activity"), /* @__PURE__ */ React.createElement("select", { value: assessmentOptions.sequenceMode, onChange: (event) => setAssessmentOptions({ ...assessmentOptions, sequenceMode: event.target.value }), className: "block w-full mt-1 text-xs rounded border-slate-300" }, /* @__PURE__ */ React.createElement("option", { value: "diagnostic" }, qzText("sequence_diagnostic", "Diagnose, arrange, and identify the principle")), /* @__PURE__ */ React.createElement("option", { value: "arrange-explain" }, qzText("sequence_short", "Arrange and identify the principle")))), /* @__PURE__ */ React.createElement("label", { className: "flex gap-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: assessmentOptions.sequenceMaxSteps === 3, onChange: (event) => setAssessmentOptions({ ...assessmentOptions, sequenceMaxSteps: event.target.checked ? 3 : 6 }) }), qzText("sequence_three", "Keep sequences to three steps"))), hasNumeric && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-semibold text-slate-800" }, qzText("numeric_weight", "Numeric partial credit: value / units"), /* @__PURE__ */ React.createElement("select", { value: assessmentOptions.numericSettings.valueWeight, onChange: (event) => setAssessmentOptions({ ...assessmentOptions, numericSettings: { ...assessmentOptions.numericSettings, valueWeight: Number(event.target.value) } }), className: "block w-full mt-1 text-xs rounded border-slate-300" }, /* @__PURE__ */ React.createElement("option", { value: "0.5" }, "50% / 50%"), /* @__PURE__ */ React.createElement("option", { value: "0.75" }, "75% / 25%"), /* @__PURE__ */ React.createElement("option", { value: "1" }, "100% / 0%"))), /* @__PURE__ */ React.createElement("label", { className: "flex gap-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: assessmentOptions.numericSettings.allowEquivalentUnits, onChange: (event) => setAssessmentOptions({ ...assessmentOptions, numericSettings: { ...assessmentOptions.numericSettings, allowEquivalentUnits: event.target.checked } }) }), qzText("numeric_convert", "Accept supported equivalent units after conversion"))), hasReasoningPair && /* @__PURE__ */ React.createElement("label", { className: "flex gap-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: assessmentOptions.requireReasoning, onChange: (event) => setAssessmentOptions({ ...assessmentOptions, requireReasoning: event.target.checked }) }), qzText("require_reasoning", "Ask for a brief explanation in Relation Mismatch and Answer + Evidence (unscored)"))));
-  })()), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("span", { id: "quiz-reflection-label", className: "text-xs font-bold text-indigo-900 flex items-center gap-1" }, qzText("section_reflection", "3. Closing reflection"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-indigo-700" }, qzText("reflection_unscored", "(unscored)")), /* @__PURE__ */ React.createElement(InfoTooltip, { text: qzText("reflection_tooltip", "Optional prompts shown after the assessment. They never affect the score.") })), /* @__PURE__ */ React.createElement("div", { id: "quiz-reflection-count", "data-help-key": "quiz_reflection_count", role: "group", "aria-labelledby": "quiz-reflection-label", className: "inline-flex rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm" }, [0, 1, 2].map((n) => {
+  })()), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("span", { id: pfx + "quiz-reflection-label", className: "text-xs font-bold text-indigo-900 flex items-center gap-1" }, qzText("section_reflection", "3. Closing reflection"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-indigo-700" }, qzText("reflection_unscored", "(unscored)")), /* @__PURE__ */ React.createElement(SafeInfoTooltip, { text: qzText("reflection_tooltip", "Optional prompts shown after the assessment. They never affect the score.") })), /* @__PURE__ */ React.createElement("div", { id: pfx + "quiz-reflection-count", "data-help-key": "quiz_reflection_count", role: "group", "aria-labelledby": pfx + "quiz-reflection-label", className: "inline-flex rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm" }, [0, 1, 2].map((n) => {
     const active = Number(quizReflectionCount) === n;
     const label = n === 0 ? t("common.none") || "None" : n === 1 ? qzText("reflection_one", "1 prompt") : qzText("reflection_two", "2 prompts");
     return /* @__PURE__ */ React.createElement(
@@ -4038,10 +4182,10 @@ function QuizPanel(props) {
       },
       label
     );
-  })))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white overflow-hidden" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_scoring_section", onClick: () => setScoringOpen(!scoringOpen), "aria-expanded": scoringOpen, className: "w-full px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/50" }, /* @__PURE__ */ React.createElement("span", null, qzText("section_scoring", "4. Scoring and feedback")), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, className: "transition-transform motion-reduce:transition-none " + (scoringOpen ? "rotate-180" : "") })), scoringOpen && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-3 bg-slate-50/60" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: scoringPolicy.partialCredit, onChange: (event) => setScoringPolicy(Object.assign({}, scoringPolicy, { partialCredit: event.target.checked })), className: "mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400" }), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, qzText("partial_credit_label", "Allow partial credit")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, qzText("partial_credit_desc", "Applies to multi-select, multi-step diagnostics, answer + evidence, and numeric value/unit checks.")))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "quiz-live-response-policy", className: "block text-xs font-semibold text-slate-700 mb-1" }, qzText("live_policy_label", "Live session response policy")), /* @__PURE__ */ React.createElement(
+  })))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white overflow-hidden" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_scoring_section", onClick: () => setScoringOpen(!scoringOpen), "aria-expanded": scoringOpen, className: "w-full px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/50" }, /* @__PURE__ */ React.createElement("span", null, qzText("section_scoring", "4. Scoring and feedback")), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, className: "transition-transform motion-reduce:transition-none " + (scoringOpen ? "rotate-180" : "") })), scoringOpen && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-3 bg-slate-50/60" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: scoringPolicy.partialCredit, onChange: (event) => setScoringPolicy(Object.assign({}, scoringPolicy, { partialCredit: event.target.checked })), className: "mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400" }), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, qzText("partial_credit_label", "Allow partial credit")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, qzText("partial_credit_desc", "Applies to multi-select, multi-step diagnostics, answer + evidence, and numeric value/unit checks.")))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "quiz-live-response-policy", className: "block text-xs font-semibold text-slate-700 mb-1" }, qzText("live_policy_label", "Live session response policy")), /* @__PURE__ */ React.createElement(
     "select",
     {
-      id: "quiz-live-response-policy",
+      id: pfx + "quiz-live-response-policy",
       value: scoringPolicy.confidence ? "confidence" : "accuracy",
       onChange: (event) => setScoringPolicy(Object.assign({}, scoringPolicy, {
         accuracy: true,
@@ -4051,7 +4195,19 @@ function QuizPanel(props) {
     },
     /* @__PURE__ */ React.createElement("option", { value: "accuracy" }, qzText("policy_accuracy", "Accuracy \u2014 correctness, never speed")),
     /* @__PURE__ */ React.createElement("option", { value: "confidence" }, qzText("policy_confidence", "Confidence check \u2014 accuracy + learner certainty"))
-  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, scoringPolicy.confidence ? qzText("policy_confidence_desc", "Learners report how sure they were after answering. Confidence never changes correctness or points.") : qzText("policy_accuracy_desc", "Uses the answer key and configured partial credit. Response speed never changes points."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "quiz-written-scoring", className: "block text-xs font-semibold text-slate-700 mb-1" }, qzText("written_feedback_label", "Written-response feedback")), /* @__PURE__ */ React.createElement("select", { id: "quiz-written-scoring", value: scoringPolicy.writtenResponseMode, onChange: (event) => setScoringPolicy(Object.assign({}, scoringPolicy, { writtenResponseMode: event.target.value })), className: "w-full text-xs border-slate-300 rounded-md p-2 bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "ai-provisional" }, qzText("written_ai", "Immediate AI feedback (provisional)")), /* @__PURE__ */ React.createElement("option", { value: "teacher-review" }, qzText("written_teacher", "Submit for teacher review"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, scoringPolicy.writtenResponseMode === "ai-provisional" ? qzText("written_ai_desc", "Students receive immediate guidance; teachers can override it.") : qzText("written_teacher_desc", "Written responses are collected without an automatic correctness judgment."))))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white overflow-hidden" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_presets_section", onClick: () => setPresetsOpen(!presetsOpen), "aria-expanded": presetsOpen, className: "w-full px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/50" }, /* @__PURE__ */ React.createElement("span", null, qzText("presets_title", "Save or reuse this setup")), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, className: "transition-transform motion-reduce:transition-none " + (presetsOpen ? "rotate-180" : "") })), presetsOpen && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-2 bg-slate-50/60" }, savedPresets.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("select", { "aria-label": qzText("presets_select_aria", "Saved assessment presets"), value: selectedPresetId, onChange: (event) => applyPreset(event.target.value), className: "flex-1 min-w-0 text-xs border-slate-300 rounded-md p-2 bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, qzText("presets_choose", "Choose a saved preset\u2026")), savedPresets.map((preset) => /* @__PURE__ */ React.createElement("option", { key: preset.id, value: preset.id }, preset.name))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteSelectedPreset, disabled: !selectedPresetId, className: "px-2 text-xs font-semibold rounded border border-rose-200 text-rose-700 bg-white disabled:opacity-40" }, qzText("presets_delete", "Delete"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("input", { "aria-label": qzText("preset_name_aria", "New preset name"), value: presetName, onChange: (event) => setPresetName(event.target.value), onKeyDown: (event) => {
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, scoringPolicy.confidence ? qzText("policy_confidence_desc", "Learners report how sure they were after answering. Confidence never changes correctness or points.") : qzText("policy_accuracy_desc", "Uses the answer key and configured partial credit. Response speed never changes points."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "quiz-written-scoring", className: "block text-xs font-semibold text-slate-700 mb-1" }, qzText("written_feedback_label", "Written-response feedback")), /* @__PURE__ */ React.createElement("select", { id: pfx + "quiz-written-scoring", value: scoringPolicy.writtenResponseMode, onChange: (event) => setScoringPolicy(Object.assign({}, scoringPolicy, { writtenResponseMode: event.target.value })), className: "w-full text-xs border-slate-300 rounded-md p-2 bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "ai-provisional" }, qzText("written_ai", "Immediate AI feedback (provisional)")), /* @__PURE__ */ React.createElement("option", { value: "teacher-review" }, qzText("written_teacher", "Submit for teacher review"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, scoringPolicy.writtenResponseMode === "ai-provisional" ? qzText("written_ai_desc", "Students receive immediate guidance; teachers can override it.") : qzText("written_teacher_desc", "Written responses are collected without an automatic correctness judgment."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "quiz-conventions-policy", className: "block text-xs font-semibold text-slate-700 mb-1" }, qzText("conventions_label", "Writing conventions weight (spelling & grammar)")), /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      id: pfx + "quiz-conventions-policy",
+      value: scoringPolicy.conventionsPolicy || "coaching_0",
+      onChange: (event) => setScoringPolicy(Object.assign({}, scoringPolicy, { conventionsPolicy: event.target.value })),
+      className: "w-full text-xs border-slate-300 rounded-md p-2 bg-white"
+    },
+    /* @__PURE__ */ React.createElement("option", { value: "coaching_0" }, qzText("conventions_0", "Coaching only (0% \u2014 UDL default)")),
+    /* @__PURE__ */ React.createElement("option", { value: "balanced_15" }, qzText("conventions_15", "Balanced conventions (15%)")),
+    /* @__PURE__ */ React.createElement("option", { value: "strict_35" }, qzText("conventions_35", "Strict grammar & mechanics (35%)")),
+    /* @__PURE__ */ React.createElement("option", { value: "language_50" }, qzText("conventions_50", "Language & grammar focus (50%)"))
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, (scoringPolicy.conventionsPolicy || "coaching_0") === "coaching_0" ? qzText("conventions_0_desc", "Evaluates ideas, evidence, and reasoning only. Never penalizes dictation, ELL phrasing, or spelling.") : qzText("conventions_weighted_desc", "Weights grade-level grammar and mechanics (CCSS L.1\u2013L.2) alongside ideas and evidence on written items."))))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white overflow-hidden" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_presets_section", onClick: () => setPresetsOpen(!presetsOpen), "aria-expanded": presetsOpen, className: "w-full px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/50" }, /* @__PURE__ */ React.createElement("span", null, qzText("presets_title", "Save or reuse this setup")), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, className: "transition-transform motion-reduce:transition-none " + (presetsOpen ? "rotate-180" : "") })), presetsOpen && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-2 bg-slate-50/60" }, savedPresets.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("select", { "aria-label": qzText("presets_select_aria", "Saved assessment presets"), value: selectedPresetId, onChange: (event) => applyPreset(event.target.value), className: "flex-1 min-w-0 text-xs border-slate-300 rounded-md p-2 bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, qzText("presets_choose", "Choose a saved preset\u2026")), savedPresets.map((preset) => /* @__PURE__ */ React.createElement("option", { key: preset.id, value: preset.id }, preset.name))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteSelectedPreset, disabled: !selectedPresetId, className: "px-2 text-xs font-semibold rounded border border-rose-200 text-rose-700 bg-white disabled:opacity-40" }, qzText("presets_delete", "Delete"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("input", { "aria-label": qzText("preset_name_aria", "New preset name"), value: presetName, onChange: (event) => setPresetName(event.target.value), onKeyDown: (event) => {
     if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "Enter") {
       event.preventDefault();
@@ -4067,7 +4223,7 @@ function QuizPanel(props) {
       onChange: setQuizCustomInstructions,
       placeholderKey: "quiz.custom_placeholder"
     }
-  )), (generatedContent?.data?.analysis || history.some((item) => item && item.type === "analysis")) && /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-teal-700 flex items-center gap-1 pt-1 border-t border-teal-100" }, /* @__PURE__ */ React.createElement(CheckCircle, { size: 12 }), " ", t("quiz.context_active"))), clampCount(effectiveMix.mcq || 0, 20) > 0 && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-2 pb-1 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "quiz-visuals-select", className: "text-xs font-bold uppercase tracking-wider text-slate-600 flex-shrink-0" }, t("quiz.visuals_label") || "Visuals:"), /* @__PURE__ */ React.createElement("select", { id: "quiz-visuals-select", value: mcqVisualMode, onChange: (event) => setMcqVisualMode(event.target.value), disabled: isProcessing, "data-help-key": "quiz_visual_mode_select", className: "flex-1 min-w-0 text-xs font-semibold px-2 py-1 rounded border border-slate-300 bg-white disabled:opacity-50", "aria-label": t("quiz.visuals_aria") || "MCQ visual mode" }, /* @__PURE__ */ React.createElement("option", { value: "none" }, t("quiz.visuals_none") || "\u2205 None (text only)"), /* @__PURE__ */ React.createElement("option", { value: "question" }, t("quiz.visuals_question") || "Question images"), /* @__PURE__ */ React.createElement("option", { value: "options" }, t("quiz.visuals_options") || "Option images"), /* @__PURE__ */ React.createElement("option", { value: "both" }, t("quiz.visuals_both") || "Question + option images"))), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), (generatedContent?.data?.analysis || history.some((item) => item && item.type === "analysis")) && /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-teal-700 flex items-center gap-1 pt-1 border-t border-teal-100" }, /* @__PURE__ */ React.createElement(CheckCircle, { size: 12 }), " ", t("quiz.context_active"))), clampCount(effectiveMix.mcq || 0, 20) > 0 && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-2 pb-1 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "quiz-visuals-select", className: "text-xs font-bold uppercase tracking-wider text-slate-600 flex-shrink-0" }, t("quiz.visuals_label") || "Visuals:"), /* @__PURE__ */ React.createElement("select", { id: pfx + "quiz-visuals-select", value: mcqVisualMode, onChange: (event) => setMcqVisualMode(event.target.value), disabled: isProcessing, "data-help-key": "quiz_visual_mode_select", className: "flex-1 min-w-0 text-xs font-semibold px-2 py-1 rounded border border-slate-300 bg-white disabled:opacity-50", "aria-label": t("quiz.visuals_aria") || "MCQ visual mode" }, /* @__PURE__ */ React.createElement("option", { value: "none" }, t("quiz.visuals_none") || "\u2205 None (text only)"), /* @__PURE__ */ React.createElement("option", { value: "question" }, t("quiz.visuals_question") || "Question images"), /* @__PURE__ */ React.createElement("option", { value: "options" }, t("quiz.visuals_options") || "Option images"), /* @__PURE__ */ React.createElement("option", { value: "both" }, t("quiz.visuals_both") || "Question + option images"))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4097,7 +4253,7 @@ function QuizPanel(props) {
 function TimelinePanel(props) {
   const aiTextAvailable = useAiTextAvailable();
   const {
-    TIMELINE_MODE_DEFINITIONS,
+    TIMELINE_MODE_DEFINITIONS = {},
     expandedTools,
     handleGenerate,
     hasSourceOrAnalysis,
@@ -4112,10 +4268,12 @@ function TimelinePanel(props) {
     timelineImageStyle,
     timelineItemCount,
     timelineMode,
-    timelineTopic
+    timelineTopic,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("timeline")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("timeline.topic"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-600" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("timeline"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("timeline.topic"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-600" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.enter_timeline_topic"),
@@ -4176,7 +4334,7 @@ function TimelinePanel(props) {
       onChange: (e) => setIncludeTimelineVisuals(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), "\u{1F3A8} ", t("timeline.settings.include_visuals") || "Include sequence visuals"), /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("timeline.settings.visuals_hint") || "Generates an AI icon for each item. Adds ~30-50 seconds."))), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  ), "\u{1F3A8} ", t("timeline.settings.include_visuals") || "Include sequence visuals"), /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("timeline.settings.visuals_hint") || "Generates an AI icon for each item. Adds ~30-50 seconds."))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4193,29 +4351,51 @@ function TimelinePanel(props) {
 }
 function ConceptSortPanel(props) {
   const aiTextAvailable = useAiTextAvailable();
+  const [localConceptInput, setLocalConceptInput] = React.useState("");
   const {
-    addConcept,
+    addConcept: hostAddConcept,
     conceptImageMode,
-    conceptInput,
+    conceptInput: hostConceptInput,
     conceptItemCount,
     conceptSortCustomInstructions,
     conceptSortImageStyle,
     expandedTools,
-    handleConceptKeyDown,
+    handleConceptKeyDown: hostConceptKeyDown,
     handleGenerate,
     setConceptSortCustomInstructions,
     hasSourceOrAnalysis,
     isProcessing,
-    removeConcept,
-    selectedConcepts,
+    removeConcept: hostRemoveConcept,
+    selectedConcepts = [],
+    setSelectedConcepts,
     setConceptImageMode,
-    setConceptInput,
+    setConceptInput: hostSetConceptInput,
     setConceptItemCount,
     setConceptSortImageStyle,
-    t
+    t,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("concept-sort")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("concept_sort.categories"), " ", t("concept_sort.max_categories"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-600" }, t("common.optional"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-2" }, /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  const conceptInput = typeof hostSetConceptInput === "function" ? hostConceptInput || "" : localConceptInput;
+  const setConceptInput = typeof hostSetConceptInput === "function" ? hostSetConceptInput : setLocalConceptInput;
+  const addConcept = typeof hostAddConcept === "function" ? hostAddConcept : () => {
+    const clean = String(conceptInput || "").trim();
+    if (!clean || selectedConcepts.length >= 5 || typeof setSelectedConcepts !== "function") return;
+    if (!selectedConcepts.includes(clean)) setSelectedConcepts([...selectedConcepts, clean]);
+    setConceptInput("");
+  };
+  const removeConcept = typeof hostRemoveConcept === "function" ? hostRemoveConcept : (c) => {
+    if (typeof setSelectedConcepts === "function") setSelectedConcepts(selectedConcepts.filter((x) => x !== c));
+  };
+  const handleConceptKeyDown = typeof hostConceptKeyDown === "function" ? hostConceptKeyDown : (e) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addConcept();
+    }
+  };
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("concept-sort"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("concept_sort.categories"), " ", t("concept_sort.max_categories"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-600" }, t("common.optional"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.enter_concept_input"),
@@ -4277,7 +4457,7 @@ function ConceptSortPanel(props) {
       onChange: setConceptSortCustomInstructions,
       placeholderKey: "common.custom_instructions_placeholder"
     }
-  )), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4295,7 +4475,7 @@ function ConceptSortPanel(props) {
 function BrainstormPanel(props) {
   const aiTextAvailable = useAiTextAvailable();
   const {
-    BRIDGE_MODES,
+    BRIDGE_MODES = [{ id: "react" }, { id: "html" }, { id: "p5js" }],
     Terminal,
     brainstormCustomInstructions,
     bridgeSimType,
@@ -4307,10 +4487,24 @@ function BrainstormPanel(props) {
     setBrainstormCustomInstructions,
     setBridgeSimType,
     setBridgeStepCount,
-    t
+    t,
+    embedMode = "",
+    idPrefix = "",
+    activityMode: hostActivityMode,
+    setActivityMode: hostSetActivityMode,
+    discussionProtocol: hostDiscussionProtocol,
+    setDiscussionProtocol: hostSetDiscussionProtocol,
+    jigsawGroupSize: hostJigsawGroupSize,
+    setJigsawGroupSize: hostSetJigsawGroupSize
   } = props;
-  const [activityMode, setActivityMode] = React.useState("ideas");
+  const isEmbedded = embedMode === "lesson-map";
+  const pfx = idPrefix || (isEmbedded ? "lm-" : "");
+  const TermIcon = Terminal || (() => null);
+  const [localActivityMode, setLocalActivityMode] = React.useState("ideas");
+  const activityMode = typeof hostSetActivityMode === "function" ? hostActivityMode || "ideas" : localActivityMode;
+  const setActivityMode = typeof hostSetActivityMode === "function" ? hostSetActivityMode : setLocalActivityMode;
   React.useEffect(() => {
+    if (isEmbedded) return void 0;
     window.__alloSetBrainstormActivityMode = (mode) => {
       if (["ideas", "discussion", "jigsaw", "simulation"].includes(mode)) setActivityMode(mode);
     };
@@ -4320,10 +4514,14 @@ function BrainstormPanel(props) {
       } catch (_) {
       }
     };
-  }, []);
-  const [discussionProtocol, setDiscussionProtocol] = React.useState("think-pair-share");
-  const [jigsawGroupSize, setJigsawGroupSize] = React.useState(4);
-  if (!expandedTools || !expandedTools.includes("brainstorm")) return null;
+  }, [isEmbedded]);
+  const [localDiscussionProtocol, setLocalDiscussionProtocol] = React.useState("think-pair-share");
+  const [localJigsawGroupSize, setLocalJigsawGroupSize] = React.useState(4);
+  const discussionProtocol = typeof hostSetDiscussionProtocol === "function" ? hostDiscussionProtocol || "think-pair-share" : localDiscussionProtocol;
+  const setDiscussionProtocol = typeof hostSetDiscussionProtocol === "function" ? hostSetDiscussionProtocol : setLocalDiscussionProtocol;
+  const jigsawGroupSize = typeof hostSetJigsawGroupSize === "function" ? Number(hostJigsawGroupSize) || 4 : localJigsawGroupSize;
+  const setJigsawGroupSize = typeof hostSetJigsawGroupSize === "function" ? hostSetJigsawGroupSize : setLocalJigsawGroupSize;
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("brainstorm"))) return null;
   const ACTIVITY_MODES = ["ideas", "discussion", "jigsaw", "simulation"];
   const modeLabel = (id) => t("brainstorm.mode_" + id) || { ideas: "Idea Starters", discussion: "Discussion Kit", jigsaw: "Jigsaw", simulation: "Simulation" }[id];
   const modeDesc = (id) => t("brainstorm.mode_" + id + "_desc") || {
@@ -4335,7 +4533,7 @@ function BrainstormPanel(props) {
   const PROTOCOLS = ["think-pair-share", "socratic-seminar", "fishbowl", "gallery-walk"];
   const protocolLabel = (id) => t("brainstorm.protocol_" + id.replace(/-/g, "_")) || { "think-pair-share": "Think-Pair-Share", "socratic-seminar": "Socratic Seminar", "fishbowl": "Fishbowl", "gallery-walk": "Gallery Walk" }[id];
   const generateLabel = activityMode === "discussion" ? t("brainstorm.generate_discussion") || "Generate Discussion Kit" : activityMode === "jigsaw" ? t("brainstorm.generate_jigsaw") || "Generate Jigsaw Activity" : t("brainstorm.generate");
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-3", "data-help-key": "brainstorm_mode_picker", role: "group", "aria-label": t("brainstorm.mode_picker_label") || "Activity type" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-1.5" }, ACTIVITY_MODES.map((id) => /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-3", "data-help-key": "brainstorm_mode_picker", role: "group", "aria-label": t("brainstorm.mode_picker_label") || "Activity type" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-1.5" }, ACTIVITY_MODES.map((id) => /* @__PURE__ */ React.createElement(
     "button",
     {
       key: id,
@@ -4376,7 +4574,7 @@ function BrainstormPanel(props) {
       className: "w-full text-xs border border-slate-400 rounded p-1.5 focus:ring-2 focus:ring-violet-500 text-slate-800 bg-white"
     },
     [2, 3, 4, 5, 6].map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n }, n))
-  ))), activityMode !== "simulation" && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), activityMode !== "simulation" && /* @__PURE__ */ React.createElement(
+  ))), !isEmbedded && activityMode !== "simulation" && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && activityMode !== "simulation" && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4388,20 +4586,20 @@ function BrainstormPanel(props) {
     },
     /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-700 group-hover:text-violet-700 transition-colors motion-reduce:transition-none flex items-center gap-2 font-semibold" }, generateLabel, " ", /* @__PURE__ */ React.createElement(Sparkles, { size: 14, className: "text-yellow-600" })),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-700 group-hover:text-violet-600" })
-  ), activityMode === "simulation" && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-50 p-3 rounded-lg border border-violet-100 mb-3 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-violet-900 mb-1 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Terminal, { size: 12 }), " ", t("brainstorm.simulation_type")), /* @__PURE__ */ React.createElement(
+  ), activityMode === "simulation" && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-50 p-3 rounded-lg border border-violet-100 mb-3 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-violet-900 mb-1 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(TermIcon, { size: 12 }), " ", t("brainstorm.simulation_type")), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
       "data-help-key": "brainstorm_simulation_type",
       value: bridgeSimType,
       onChange: (e) => setBridgeSimType(e.target.value),
-      className: "w-full text-xs border border-violet-600 rounded p-1.5 focus:ring-2 focus:ring-violet-500 text-violet-800"
+      className: "w-full text-xs border border-violet-600 rounded p-1.5 focus:ring-2 focus:ring-violet-500 text-violet-800 bg-white"
     },
     BRIDGE_MODES.map((mode) => /* @__PURE__ */ React.createElement("option", { key: mode.id, value: mode.id }, t(`bridge.modes.${mode.id}_label`)))
-  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-violet-800 mt-1 italic leading-tight" }, t(`bridge.modes.${bridgeSimType}_desc`))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "brainstorm-step-count", className: "block text-xs font-bold text-violet-900" }, t("bridge.iterative_steps")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono bg-white px-1.5 rounded border border-violet-200 text-violet-800 font-bold" }, bridgeStepCount, " ", t("bridge.prompts_count"))), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-violet-800 mt-1 italic leading-tight" }, t(`bridge.modes.${bridgeSimType}_desc`))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "brainstorm-step-count", className: "block text-xs font-bold text-violet-900" }, t("bridge.iterative_steps")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono bg-white px-1.5 rounded border border-violet-200 text-violet-800 font-bold" }, bridgeStepCount, " ", t("bridge.prompts_count"))), /* @__PURE__ */ React.createElement(
     "input",
     {
-      id: "brainstorm-step-count",
+      id: pfx + "brainstorm-step-count",
       "aria-valuetext": `${bridgeStepCount} ${t("bridge.prompts_count")}`,
       "data-help-key": "brainstorm_step_count",
       type: "range",
@@ -4412,7 +4610,7 @@ function BrainstormPanel(props) {
       onChange: (e) => setBridgeStepCount(parseInt(e.target.value)),
       className: "w-full h-1.5 bg-violet-200 rounded-lg appearance-none cursor-pointer accent-violet-600"
     }
-  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mt-1" }, t("bridge.step_desc")))), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mt-1" }, t("bridge.step_desc")))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4424,7 +4622,7 @@ function BrainstormPanel(props) {
       title: !aiTextAvailable ? t("sidebar.needs_ai_setup") || "Needs AI setup" : void 0,
       className: "w-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold py-2 rounded-lg transition-colors motion-reduce:transition-none flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
     },
-    isProcessing ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none" }) : /* @__PURE__ */ React.createElement(Terminal, { size: 14 }),
+    isProcessing ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none" }) : /* @__PURE__ */ React.createElement(TermIcon, { size: 14 }),
     t("brainstorm.canvas_prompt")
   )));
 }
@@ -4452,10 +4650,12 @@ function ImagePanel(props) {
     visualCustomInstructions,
     visualCustomStyle,
     visualLayoutMode,
-    visualStyle
+    visualStyle,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("image")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, window.AlloModules?.ResourceImageInput && /* @__PURE__ */ React.createElement("details", { className: "mb-3 rounded-lg border border-slate-300 bg-white p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer text-sm font-bold" }, t("visuals.use_own_image_summary") || "Use your own image or drawing"), React.createElement(window.AlloModules.ResourceImageInput, {
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("image"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, window.AlloModules?.ResourceImageInput && /* @__PURE__ */ React.createElement("details", { className: "mb-3 rounded-lg border border-slate-300 bg-white p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer text-sm font-bold" }, t("visuals.use_own_image_summary") || "Use your own image or drawing"), React.createElement(window.AlloModules.ResourceImageInput, {
     label: t("visuals.new_lesson_image") || "New lesson image",
     disabled: isProcessing,
     t,
@@ -4529,7 +4729,7 @@ function ImagePanel(props) {
       onChange: setVisualCustomInstructions,
       placeholderKey: "visuals.placeholder_instructions"
     }
-  ))), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  ))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4564,14 +4764,21 @@ function PersonaPanel(props) {
     setPersonaConventionsPolicy,
     personaChoiceCoachingMode = "summary_only",
     setPersonaChoiceCoachingMode,
-    personaState,
+    personaState = { options: [] },
     setActiveView,
     setIsPersonaFreeResponse,
     setPersonaCustomInstructions,
-    t
+    t,
+    embedMode = "",
+    idPrefix = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("persona")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-indigo-50/50 flex flex-col gap-3" }, /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  const pfx = idPrefix || (isEmbedded ? "lm-" : "");
+  const ListChecksIcon = ListChecks || (() => null);
+  const MsgQuestionIcon = MessageCircleQuestion || (() => null);
+  const safePersonaOptions = Array.isArray(personaState?.options) ? personaState.options : [];
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("persona"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-indigo-50/50 flex flex-col gap-3" }, /* @__PURE__ */ React.createElement(
     ResourceCustomInstructions,
     {
       helpKey: "persona_custom_instructions",
@@ -4581,7 +4788,7 @@ function PersonaPanel(props) {
       onChange: setPersonaCustomInstructions,
       placeholderKey: "persona.custom_placeholder"
     }
-  ), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5", "data-help-key": "persona_free_response" }, /* @__PURE__ */ React.createElement("span", { id: "persona-mode-label", className: "block text-xs font-bold text-indigo-900" }, t("persona.sidebar_mode_label") || "Interview response mode"), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": "persona-mode-label", className: "grid grid-cols-2 gap-1 rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5", "data-help-key": "persona_free_response" }, /* @__PURE__ */ React.createElement("span", { id: pfx + "persona-mode-label", className: "block text-xs font-bold text-indigo-900" }, t("persona.sidebar_mode_label") || "Interview response mode"), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": pfx + "persona-mode-label", className: "grid grid-cols-2 gap-1 rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -4589,7 +4796,7 @@ function PersonaPanel(props) {
       onClick: () => setIsPersonaFreeResponse(false),
       className: `min-h-8 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${!isPersonaFreeResponse ? "bg-indigo-600 text-white shadow-sm" : "text-indigo-900 hover:bg-indigo-50"}`
     },
-    /* @__PURE__ */ React.createElement(ListChecks, { size: 13, "aria-hidden": "true" }),
+    /* @__PURE__ */ React.createElement(ListChecksIcon, { size: 13, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", null, t("persona.sidebar_mode_mc") || "Multiple Choice")
   ), /* @__PURE__ */ React.createElement(
     "button",
@@ -4601,7 +4808,7 @@ function PersonaPanel(props) {
     },
     /* @__PURE__ */ React.createElement(MessageSquare, { size: 13, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", null, t("persona.sidebar_mode_free") || "Free Response")
-  ))), typeof setPersonaRigorLevel === "function" && /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5", "data-persona-rigor-controls": true }, /* @__PURE__ */ React.createElement("span", { id: "persona-rigor-label", className: "block text-xs font-bold text-indigo-900" }, "Interview rigor"), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": "persona-rigor-label", className: "grid grid-cols-3 gap-1 rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm" }, [
+  ))), typeof setPersonaRigorLevel === "function" && /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5", "data-persona-rigor-controls": true }, /* @__PURE__ */ React.createElement("span", { id: pfx + "persona-rigor-label", className: "block text-xs font-bold text-indigo-900" }, "Interview rigor"), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": pfx + "persona-rigor-label", className: "grid grid-cols-3 gap-1 rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm" }, [
     ["supportive", "Supportive"],
     ["standard", "Standard"],
     ["cross_exam", "Cross-Exam"]
@@ -4615,10 +4822,10 @@ function PersonaPanel(props) {
       className: `min-h-8 rounded-md px-1.5 py-1 text-[11px] font-bold transition-colors motion-reduce:transition-none ${personaRigorLevel === val ? "bg-indigo-600 text-white shadow-sm" : "text-indigo-900 hover:bg-indigo-50"}`
     },
     label
-  )))), typeof setPersonaConventionsPolicy === "function" && /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "persona-conventions-policy", className: "block text-xs font-bold text-indigo-900" }, "Reflection writing conventions"), /* @__PURE__ */ React.createElement(
+  )))), typeof setPersonaConventionsPolicy === "function" && /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "persona-conventions-policy", className: "block text-xs font-bold text-indigo-900" }, "Reflection writing conventions"), /* @__PURE__ */ React.createElement(
     "select",
     {
-      id: "persona-conventions-policy",
+      id: pfx + "persona-conventions-policy",
       value: personaConventionsPolicy,
       onChange: (e) => setPersonaConventionsPolicy(e.target.value),
       className: "w-full min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
@@ -4627,17 +4834,17 @@ function PersonaPanel(props) {
     /* @__PURE__ */ React.createElement("option", { value: "light" }, "Light Conventions (10%)"),
     /* @__PURE__ */ React.createElement("option", { value: "standard" }, "Standard Conventions (20%)"),
     /* @__PURE__ */ React.createElement("option", { value: "strict" }, "Strict Conventions (30%)")
-  )), typeof setPersonaChoiceCoachingMode === "function" && /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "persona-choice-coaching", className: "block text-xs font-bold text-indigo-900" }, "Choice-mode inquiry tips"), /* @__PURE__ */ React.createElement(
+  )), typeof setPersonaChoiceCoachingMode === "function" && /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "persona-choice-coaching", className: "block text-xs font-bold text-indigo-900" }, "Choice-mode inquiry tips"), /* @__PURE__ */ React.createElement(
     "select",
     {
-      id: "persona-choice-coaching",
+      id: pfx + "persona-choice-coaching",
       value: personaChoiceCoachingMode,
       onChange: (e) => setPersonaChoiceCoachingMode(e.target.value),
       className: "w-full min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     },
     /* @__PURE__ */ React.createElement("option", { value: "summary_only" }, "End-of-Session Summary Only (default)"),
     /* @__PURE__ */ React.createElement("option", { value: "post_turn_tip" }, "Post-Turn Inquiry Tip (after reply)")
-  ))), (personaState.options.length > 0 || generatedContent && generatedContent.type === "persona") && /* @__PURE__ */ React.createElement(
+  ))), typeof handleSetActiveViewToPersona === "function" && (safePersonaOptions.length > 0 || generatedContent && generatedContent.type === "persona") && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -4645,9 +4852,9 @@ function PersonaPanel(props) {
       onClick: handleSetActiveViewToPersona,
       className: `w-full p-3 text-left hover:bg-indigo-50 flex justify-between items-center group border-b border-slate-100 ${activeView === "persona" ? "bg-indigo-50 text-indigo-900 font-bold" : "text-slate-600"}`
     },
-    /* @__PURE__ */ React.createElement("span", { className: "text-sm transition-colors motion-reduce:transition-none flex items-center gap-2" }, /* @__PURE__ */ React.createElement(MessageCircleQuestion, { size: 14, className: "text-indigo-600" }), personaState.selectedCharacter ? t("persona.resume") : t("persona.view_candidates")),
+    /* @__PURE__ */ React.createElement("span", { className: "text-sm transition-colors motion-reduce:transition-none flex items-center gap-2" }, /* @__PURE__ */ React.createElement(MsgQuestionIcon, { size: 14, className: "text-indigo-600" }), personaState?.selectedCharacter ? t("persona.resume") : t("persona.view_candidates")),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-600 group-hover:text-indigo-600" })
-  ), !aiTextAvailable && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-2" }, /* @__PURE__ */ React.createElement(AiSetupNotice, { t })), /* @__PURE__ */ React.createElement(
+  ), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-2" }, /* @__PURE__ */ React.createElement(AiSetupNotice, { t })), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -4661,7 +4868,7 @@ function PersonaPanel(props) {
       title: !aiTextAvailable ? t("sidebar.needs_ai_setup") || "Needs AI setup" : void 0,
       className: "w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
     },
-    /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600 group-hover:text-purple-700 transition-colors motion-reduce:transition-none flex items-center gap-2" }, isGeneratingPersona ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none" }) : /* @__PURE__ */ React.createElement(Sparkles, { size: 14, className: "text-yellow-600" }), isGeneratingPersona ? t("persona.identifying") : personaState.options.length > 0 ? t("persona.regenerate") : t("persona.find")),
+    /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600 group-hover:text-purple-700 transition-colors motion-reduce:transition-none flex items-center gap-2" }, isGeneratingPersona ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none" }) : /* @__PURE__ */ React.createElement(Sparkles, { size: 14, className: "text-yellow-600" }), isGeneratingPersona ? t("persona.identifying") : safePersonaOptions.length > 0 ? t("persona.regenerate") : t("persona.find")),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-600 group-hover:text-purple-600" })
   ));
 }
@@ -4676,10 +4883,12 @@ function OutlinePanel(props) {
     outlineType,
     setOutlineCustomInstructions,
     setOutlineType,
-    t
+    t,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("outline")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("outline.structure_label")), /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("outline"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("outline.structure_label")), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
@@ -4716,7 +4925,7 @@ function OutlinePanel(props) {
       onChange: setOutlineCustomInstructions,
       placeholderKey: "outline.placeholder_instructions"
     }
-  )), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4742,10 +4951,12 @@ function NoteTakingPanel(props) {
     noteTakingTemplateType,
     setNoteTakingCustomInstructions,
     setNoteTakingTemplateType,
-    t
+    t,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("note-taking")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("note_taking.template_label") || "Template type"), /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("note-taking"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("note_taking.template_label") || "Template type"), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection") || "Selection",
@@ -4771,7 +4982,7 @@ function NoteTakingPanel(props) {
       onChange: setNoteTakingCustomInstructions,
       placeholderKey: "common.custom_instructions_placeholder"
     }
-  ), /* @__PURE__ */ React.createElement("p", { className: SIDEBAR_PANEL_UI.help }, t("note_taking.help") || "Each template is scaffolded from today's source text but persists in your history so you can keep adding to it across lessons.")), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { className: SIDEBAR_PANEL_UI.help }, t("note_taking.help") || "Each template is scaffolded from today's source text but persists in your history so you can keep adding to it across lessons.")), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4797,10 +5008,12 @@ function AnchorChartPanel(props) {
     isProcessing,
     setAnchorChartCustomInstructions,
     setAnchorChartType,
-    t
+    t,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("anchor-chart")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("anchor_chart.type_label") || "Chart type"), /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("anchor-chart"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("anchor_chart.type_label") || "Chart type"), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection") || "Selection",
@@ -4832,7 +5045,7 @@ function AnchorChartPanel(props) {
       onChange: setAnchorChartCustomInstructions,
       placeholderKey: "common.custom_instructions_placeholder"
     }
-  ), /* @__PURE__ */ React.createElement("p", { className: SIDEBAR_PANEL_UI.help }, t("anchor_chart.help") || "AI drafts a classroom-ready visual reference with hand-drawn icons. Edit the poster anytime, then print or download it.")), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { className: SIDEBAR_PANEL_UI.help }, t("anchor_chart.help") || "AI drafts a classroom-ready visual reference with hand-drawn icons. Edit the poster anytime, then print or download it.")), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4858,10 +5071,12 @@ function FaqPanel(props) {
     isProcessing,
     setFaqCount,
     setFaqCustomInstructions,
-    t
+    t,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("faq")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface, "data-help-key": "tour-faq-settings" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("faq.count")), /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("faq"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface, "data-help-key": "tour-faq-settings" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("faq.count")), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
@@ -4885,7 +5100,7 @@ function FaqPanel(props) {
       onChange: setFaqCustomInstructions,
       placeholderKey: "faq.placeholder_instructions"
     }
-  )), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4910,10 +5125,12 @@ function SentenceFramesPanel(props) {
     isProcessing,
     setFrameCustomInstructions,
     setFrameType,
-    t
+    t,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("sentence-frames")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface, "data-help-key": "tour-scaffolds-settings" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("scaffolds.type")), /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("sentence-frames"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface, "data-help-key": "tour-scaffolds-settings" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("scaffolds.type")), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
@@ -4937,7 +5154,7 @@ function SentenceFramesPanel(props) {
       onChange: setFrameCustomInstructions,
       placeholderKey: "scaffolds.placeholder_instructions"
     }
-  )), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4962,11 +5179,13 @@ function LessonPlanPanel(props) {
     isProcessing,
     lessonCustomAdditions,
     setLessonCustomAdditions,
-    t
+    t,
+    embedMode = ""
   } = props;
+  const isEmbedded = embedMode === "lesson-map";
   const lessonPlanActionLabel = isParentMode ? t("parent_mode.guide_action") || t("lesson_plan.generate") : t("lesson_plan.generate");
-  if (!expandedTools || !expandedTools.includes("lesson-plan")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement(
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("lesson-plan"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement(
     ResourceCustomInstructions,
     {
       premium: true,
@@ -4978,7 +5197,7 @@ function LessonPlanPanel(props) {
       onChange: setLessonCustomAdditions,
       placeholderKey: "lesson_plan.placeholder_additions"
     }
-  )), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  )), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -5003,10 +5222,12 @@ function AnalysisPanel(props) {
     inputText,
     isProcessing,
     setCheckAccuracyWithSearch,
-    t
+    t,
+    embedMode = ""
   } = props;
-  if (!expandedTools || !expandedTools.includes("analysis")) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: `${SIDEBAR_PANEL_UI.settingsSurface} !gap-1.5`, "data-help-key": "tour-analysis-settings" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none", "data-help-key": "analysis_check_accuracy" }, /* @__PURE__ */ React.createElement(
+  const isEmbedded = embedMode === "lesson-map";
+  if (!isEmbedded && (!expandedTools || !expandedTools.includes("analysis"))) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: `${SIDEBAR_PANEL_UI.settingsSurface} !gap-1.5`, "data-help-key": "tour-analysis-settings" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none", "data-help-key": "analysis_check_accuracy" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.toggle_check_accuracy_with_search"),
@@ -5015,7 +5236,7 @@ function AnalysisPanel(props) {
       onChange: (e) => setCheckAccuracyWithSearch(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Globe, { size: 12, className: "text-blue-500" }), " ", t("analysis.check_accuracy"))), /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("analysis.grounding_desc"))), !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Globe, { size: 12, className: "text-blue-500" }), " ", t("analysis.check_accuracy"))), /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("analysis.grounding_desc"))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -5124,11 +5345,13 @@ function ReadingSourceChoice(props) {
   const needsAttention = result.status === "ambiguous" || !!selectedId && selectedId !== "__input__" && result.status !== "resolved";
   if (differentTexts.size < 2 && !needsAttention) return null;
   const optionLabel = (candidate, item, profile) => (item.title || candidate.title || say("sidebar.reading_choice_untitled", "Reading")) + " \xB7 " + formLabel(profile.form) + (profile.role === "supplemental" ? " \xB7 " + roleLabel(profile.role) : "") + (candidate.eligible === false ? " " + say("sidebar.reading_choice_needs_review", "(needs review)") : "");
-  return /* @__PURE__ */ React.createElement("section", { "data-reading-source-choice": true, className: "rounded-2xl border border-indigo-200 bg-white p-3 shadow-sm" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "reading-activity-source", className: "block text-sm font-bold text-slate-900" }, say("sidebar.reading_choice_label", "Make activities from")), /* @__PURE__ */ React.createElement("p", { "data-reading-source-purpose": true, className: "m-0 mt-1 text-xs leading-relaxed text-slate-700" }, say("sidebar.reading_choice_purpose", "Choose which reading your quizzes and other activities are built from.")), /* @__PURE__ */ React.createElement("select", { id: "reading-activity-source", "aria-describedby": "reading-activity-source-help", value: selectedId, disabled: props.isProcessing || !api?.resolveReadingSource, onChange: (event) => props.setSelectedReadingSourceId?.(event.target.value), className: "mt-2 min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-900 focus-visible:ring-2 focus-visible:ring-indigo-600" }, /* @__PURE__ */ React.createElement("option", { value: "" }, automaticSource ? say("sidebar.based_on_auto_source", "Automatic: your source") : result.status === "ambiguous" ? say("sidebar.reading_choice_choose", "Choose a reading") : say("sidebar.reading_choice_auto_main", "Automatic (your main reading)")), hasSourceText && (selectedId === "__input__" || !automaticSource) && /* @__PURE__ */ React.createElement("option", { value: "__input__" }, say("sidebar.based_on_your_source", "Your source text")), unknownSelection && /* @__PURE__ */ React.createElement("option", { value: selectedId, disabled: true }, say("sidebar.reading_choice_gone", "This reading is no longer in the lesson")), candidates.map((candidate) => {
+  const fieldId = (props.idPrefix || "") + "reading-activity-source";
+  const helpId = fieldId + "-help";
+  return /* @__PURE__ */ React.createElement("section", { "data-reading-source-choice": true, className: "rounded-2xl border border-indigo-200 bg-white p-3 shadow-sm" }, /* @__PURE__ */ React.createElement("label", { htmlFor: fieldId, className: "block text-sm font-bold text-slate-900" }, say("sidebar.reading_choice_label", "Make activities from")), /* @__PURE__ */ React.createElement("p", { "data-reading-source-purpose": true, className: "m-0 mt-1 text-xs leading-relaxed text-slate-700" }, say("sidebar.reading_choice_purpose", "Choose which reading your quizzes and other activities are built from.")), /* @__PURE__ */ React.createElement("select", { id: fieldId, "aria-describedby": helpId, value: selectedId, disabled: props.isProcessing || !api?.resolveReadingSource, onChange: (event) => props.setSelectedReadingSourceId?.(event.target.value), className: "mt-2 min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-900 focus-visible:ring-2 focus-visible:ring-indigo-600" }, /* @__PURE__ */ React.createElement("option", { value: "" }, automaticSource ? say("sidebar.based_on_auto_source", "Automatic: your source") : result.status === "ambiguous" ? say("sidebar.reading_choice_choose", "Choose a reading") : say("sidebar.reading_choice_auto_main", "Automatic (your main reading)")), hasSourceText && (selectedId === "__input__" || !automaticSource) && /* @__PURE__ */ React.createElement("option", { value: "__input__" }, say("sidebar.based_on_your_source", "Your source text")), unknownSelection && /* @__PURE__ */ React.createElement("option", { value: selectedId, disabled: true }, say("sidebar.reading_choice_gone", "This reading is no longer in the lesson")), candidates.map((candidate) => {
     const item = candidateItem(candidate);
     const profile = candidate.instructionalText || api?.getInstructionalText?.(item) || {};
     return /* @__PURE__ */ React.createElement("option", { key: candidateId(candidate), value: candidateId(candidate), disabled: candidate.eligible === false }, optionLabel(candidate, item, profile));
-  })), usesSource ? /* @__PURE__ */ React.createElement("div", { id: "reading-activity-source-help", "data-source-using": true, role: "status", className: "mt-2 break-words text-xs leading-relaxed text-slate-700" }, /* @__PURE__ */ React.createElement("p", { className: "m-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-900" }, say("sidebar.based_on_uses_source", "Activities will use your source: {title}").replace("{title}", SourceRecord.title(props.inputText))), " \xB7 ", sourceStatus === "in-use" ? sourceVersion > 1 ? say("sidebar.source_using_version", "In use, version {version}").replace("{version}", String(sourceVersion)) : say("sidebar.source_using_in_use", "In use") : say("sidebar.source_using_draft", "Draft, used when you make a resource")), typeof props.openSourceView === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-using-open": true, onClick: () => props.openSourceView({ focus: false }), className: "min-h-11 font-bold text-indigo-700 underline" }, say("sidebar.source_open", "Open source"))) : /* @__PURE__ */ React.createElement("p", { id: "reading-activity-source-help", role: "status", className: "mt-2 break-words text-xs leading-relaxed " + (result.status === "resolved" ? "text-slate-700" : "text-amber-900") }, result.status === "resolved" ? say("sidebar.reading_choice_uses", "Activities will use: {title}").replace("{title}", title) : result.status === "ambiguous" ? say("sidebar.reading_choice_ambiguous", "More than one reading could be used. Choose one before making activities.") : result.status === "loading" ? say("sidebar.reading_choice_loading", "Reading choices are loading.") : selectedId ? say("sidebar.reading_choice_unavailable", "Choose a reading from the list, or your source text.") : say("sidebar.reading_choice_missing", "Add a passage or choose a saved reading for text-based activities.")));
+  })), usesSource ? /* @__PURE__ */ React.createElement("div", { id: helpId, "data-source-using": true, role: "status", className: "mt-2 break-words text-xs leading-relaxed text-slate-700" }, /* @__PURE__ */ React.createElement("p", { className: "m-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-900" }, say("sidebar.based_on_uses_source", "Activities will use your source: {title}").replace("{title}", SourceRecord.title(props.inputText))), " \xB7 ", sourceStatus === "in-use" ? sourceVersion > 1 ? say("sidebar.source_using_version", "In use, version {version}").replace("{version}", String(sourceVersion)) : say("sidebar.source_using_in_use", "In use") : say("sidebar.source_using_draft", "Draft, used when you make a resource")), typeof props.openSourceView === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-using-open": true, onClick: () => props.openSourceView({ focus: false }), className: "min-h-11 font-bold text-indigo-700 underline" }, say("sidebar.source_open", "Open source"))) : /* @__PURE__ */ React.createElement("p", { id: helpId, role: "status", className: "mt-2 break-words text-xs leading-relaxed " + (result.status === "resolved" ? "text-slate-700" : "text-amber-900") }, result.status === "resolved" ? say("sidebar.reading_choice_uses", "Activities will use: {title}").replace("{title}", title) : result.status === "ambiguous" ? say("sidebar.reading_choice_ambiguous", "More than one reading could be used. Choose one before making activities.") : result.status === "loading" ? say("sidebar.reading_choice_loading", "Reading choices are loading.") : selectedId ? say("sidebar.reading_choice_unavailable", "Choose a reading from the list, or your source text.") : say("sidebar.reading_choice_missing", "Add a passage or choose a saved reading for text-based activities.")));
 }
 function GeneratorActionsView(props) {
   const {

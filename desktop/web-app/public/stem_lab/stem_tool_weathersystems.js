@@ -3332,7 +3332,7 @@ var GEOGRAPHY_PROFILES = {
     function cell(value) {
       if (value == null) return '""';
       var string = String(value);
-      if (typeof value !== 'number' && /^\s*[=+\-@]/.test(string)) string = "'" + string;
+      if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(string)) string = "'" + string;
       return '"' + string.replace(/"/g, '""') + '"';
     }
     var headings = [
@@ -5710,7 +5710,7 @@ var GEOGRAPHY_PROFILES = {
       var string = String(value);
       // Only textual cells can introduce spreadsheet formulas. Genuine negative
       // measurements remain numbers rather than being converted to text.
-      if (typeof value !== 'number' && /^\s*[=+\-@]/.test(string)) string = "'" + string;
+      if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(string)) string = "'" + string;
       return '"' + string.replace(/"/g, '""') + '"';
     }
     var rows = [columns.map(function (column) { return cell(column[1]); }).join(',')];
@@ -5911,7 +5911,7 @@ var GEOGRAPHY_PROFILES = {
     function cell(value) {
       if (value == null) return '""';
       var text = String(value);
-      if (typeof value !== 'number' && /^\s*[=+\-@]/.test(text)) text = "'" + text;
+      if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     }
     var rows = [columns.map(function (column) { return cell(column[1]); }).join(',')];
@@ -6090,7 +6090,7 @@ var GEOGRAPHY_PROFILES = {
     function cell(value) {
       if (value == null) return '""';
       var string = String(value);
-      if (typeof value !== 'number' && /^\s*[=+\-@]/.test(string)) string = "'" + string;
+      if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(string)) string = "'" + string;
       return '"' + string.replace(/"/g, '""') + '"';
     }
     var csv = [columns.map(function (column) { return cell(column[1]); }).join(',')];

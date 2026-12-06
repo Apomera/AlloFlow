@@ -568,7 +568,7 @@
     var resolved = resolvePool(o);
     var mode = resolved.mode;
     var pool = resolved.pool;
-    var packetMode = o.packetMode === 'check' || o.mode === 'check' ? 'check' : 'practice';
+    var packetMode = o.packetMode === 'check' || o.packetMode === 'probe' || o.mode === 'check' || o.mode === 'probe' ? 'check' : 'practice';
     var control = o.control === 'lockon' ? 'lockon' : 'direct';
     var viewMode = o.viewMode === 'grid' ? 'grid' : o.viewMode === '2d' ? '2d' : '3d';
     var rehearsal = packetMode === 'check' ? false : o.rehearsal === true;
@@ -1039,7 +1039,7 @@
     var rawHomeLangs = o.homeLanguages != null ? o.homeLanguages : lesson.homeLanguages;
     var homeLanguages = [];
     if (stationBilingual && typeof stationBilingual.normalizeHomeLanguages === 'function') {
-      homeLanguages = stationBilingual.normalizeHomeLanguages(rawHomeLangs, o.bilingualGlossary || lesson.bilingualGlossary);
+      homeLanguages = stationBilingual.normalizeHomeLanguages(rawHomeLangs, isCheck ? null : (o.bilingualGlossary || lesson.bilingualGlossary));
     } else if (Array.isArray(rawHomeLangs)) {
       rawHomeLangs.forEach(function (c) {
         var norm = text(c).trim().toLowerCase().slice(0, 8);
@@ -1123,7 +1123,7 @@
       untimed: !!(isCheck && lesson.timeLimitS === null),
       includeAudio: !isCheck && Object.keys(lesson.audio || {}).length > 0,
       audioMode: isCheck ? 'auto' : (o.audioMode === 'name' || o.audioMode === 'sound' ? o.audioMode : 'auto'),
-      items: itemsMeta,
+      items: isCheck ? [] : itemsMeta,
       known: (!isCheck && plan && plan.rehearsal) ? plan.knownSymbols.map(function (k) { return k.answer; }).filter(function (ans, idx, arr) { return arr.indexOf(ans) === idx; }) : [],
     };
     if (stationMode) recipe.stationMode = true;
@@ -1206,6 +1206,8 @@
       viewMode: '3d',
       rehearsal: false,
       untimed: false,
+      timeLimitS: null,
+      count: null,
       includeAudio: false,
       audioMode: 'auto',
       items: [],
@@ -1228,6 +1230,15 @@
     out.packetMode = isCheck ? 'check' : 'practice';
     out.teacherCode = !!(lesson.check && typeof lesson.check === 'object' && lesson.check.lock && typeof lesson.check.lock === 'object');
     out.untimed = isCheck && ((sr && sr.untimed === true) || lesson.timeLimitS === null);
+    out.timeLimitS = Number(lesson.timeLimitS) > 0
+      ? Math.round(Number(lesson.timeLimitS))
+      : (lesson.check && Number(lesson.check.usualTimeLimitS) > 0 ? Math.round(Number(lesson.check.usualTimeLimitS)) : null);
+    var scoredSrItems = srBlock && Array.isArray(srBlock.items)
+      ? srBlock.items.filter(function (it) { return it && !it.practice; })
+      : [];
+    out.count = sr && Number(sr.count) > 0
+      ? Math.round(Number(sr.count))
+      : (scoredSrItems.length ? scoredSrItems.length : null);
 
     var idMatch = /^symbol-runner-([a-z0-9_]+)-/i.exec(text(lesson.lessonId));
     var rawMode = (sr && sr.mode) || (idMatch && idMatch[1]) || 'confusable_letters';
@@ -1265,16 +1276,29 @@
       });
     }
 
-    if (sr && Array.isArray(sr.items)) {
+    if (sr && Array.isArray(sr.items) && sr.items.length > 0) {
       out.items = sr.items.map(function (s) { return text(s).trim(); }).filter(Boolean).slice(0, 40);
     } else if (out.mode === 'custom' && srBlock) {
-      var seenW = Object.create(null);
-      srBlock.items.forEach(function (it) {
-        var w = it && text(it.word || it.answer).trim();
-        var a = it && text(it.answer || '').trim();
-        var entry = w && a && w.toLowerCase() !== a.toLowerCase() ? (w + '|' + a) : w;
-        if (entry && !seenW[entry]) { seenW[entry] = true; out.items.push(entry); }
+      var hasSealedPairs = isCheck && scoredSrItems.some(function (it) {
+        if (!it || it.answer) return false;
+        var w = text(it.word).trim().toLowerCase();
+        var ch = Array.isArray(it.choices) ? it.choices : [];
+        return !!(w && ch.length && !ch.some(function (c) { return text(c).trim().toLowerCase() === w; }));
       });
+      if (hasSealedPairs) {
+        out.itemsSealed = true;
+      } else {
+        var seenW = Object.create(null);
+        scoredSrItems.forEach(function (it) {
+          var w = it && text(it.word || it.answer).trim();
+          var a = it && text(it.answer || '').trim();
+          var entry = w && a && w.toLowerCase() !== a.toLowerCase() ? (w + '|' + a) : w;
+          if (entry && !seenW[entry]) { seenW[entry] = true; out.items.push(entry); }
+        });
+      }
+    }
+    if (isCheck && out.mode === 'custom' && !out.items.length) {
+      out.itemsSealed = true;
     }
 
     if (sr && Array.isArray(sr.known)) {

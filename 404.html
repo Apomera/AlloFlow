@@ -255,6 +255,51 @@
       .search-box, .links-grid a, .top-cta, .search-row button { border: 1px solid CanvasText; }
       a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid Highlight !important; }
     }
+    :root[data-theme="light"], :root[data-reading-theme="default"] {
+      color-scheme: light;
+      --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --body: #334155; --muted: #475569; --line: #cbd5e1;
+      --indigo: #3730a3; --indigo-soft: #eef2ff; --teal: #0f766e; --focus: #3730a3;
+    }
+    :root[data-theme="warm"], :root[data-reading-theme="warm"] {
+      color-scheme: light;
+      --bg: #f6f0e2; --surface: #fcf8ee; --ink: #221d14; --body: #2f271a; --muted: #524530; --line: #d8ccb3;
+      --indigo: #2b2780; --indigo-soft: #e7dcc3; --teal: #0d5c55; --focus: #2b2780;
+    }
+    :root[data-theme="sepia"], :root[data-reading-theme="sepia"] {
+      color-scheme: light;
+      --bg: #efe3c8; --surface: #f7eed9; --ink: #241b0e; --body: #322614; --muted: #524026; --line: #cbb996;
+      --indigo: #272276; --indigo-soft: #dcc9a3; --teal: #0c544d; --focus: #272276;
+    }
+    :root[data-theme="dim"], :root[data-reading-theme="dim"] {
+      color-scheme: dark;
+      --bg: #171e2b; --surface: #212a3b; --ink: #f1f5f9; --body: #dce5f2; --muted: #bcc8da; --line: #3a4861;
+      --indigo: #93c5fd; --indigo-soft: #2a364b; --teal: #5eead4; --focus: #fbbf24;
+    }
+    :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark {
+      color-scheme: dark;
+      --bg: #0b1120; --surface: #111827; --ink: #f8fafc; --body: #e2e8f0; --muted: #cbd5e1; --line: #334155;
+      --indigo: #93c5fd; --indigo-soft: #1e293b; --teal: #5eead4; --focus: #fbbf24;
+    }
+    :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
+      color-scheme: dark;
+      --bg: #000000; --surface: #000000; --ink: #ffffff; --body: #ffffff; --muted: #f8fafc; --line: #ffffff;
+      --indigo: #ffff00; --indigo-soft: #000000; --teal: #86efac; --focus: #ffff00;
+    }
+    :is(html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark) :is(.top-cta, .search-row button) {
+      background: #2563eb; color: #ffffff; border: 1px solid #93c5fd;
+    }
+    :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"]) :is(.top-cta, .search-row button) {
+      background: #2b2780; color: #ffffff;
+    }
+    :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.top-cta, .search-row button) {
+      background: #ffff00; color: #000000; border: 2px solid #ffffff; transition: none;
+    }
+    :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.kicker, .search-box, .search-row input[type="search"], .links-grid a) {
+      border: 2px solid #ffffff; transition: none;
+    }
+    @media (prefers-contrast: more) {
+      .search-box, .links-grid a, .search-row input[type="search"], .top-cta, .search-row button { border-width: 2px; }
+    }
   </style>
 </head>
 <body>

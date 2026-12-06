@@ -1,0 +1,74 @@
+{
+  "ra-term-ethos": {
+    "file": "ra-term-ethos.webp",
+    "alt": "A poised speaker stands behind a wooden podium with an open blank book and a glowing golden laurel wreath arching behind them.",
+    "altSource": "vision",
+    "altHash": "img-anf-0dc77ad8"
+  },
+  "ra-term-pathos": {
+    "file": "ra-term-pathos.webp",
+    "alt": "An open hand cradles a glowing terracotta heart radiating warm concentric ripple rings outward toward silhouettes of attentive people.",
+    "altSource": "vision",
+    "altHash": "img-gxz-3d95eeec"
+  },
+  "ra-term-logos": {
+    "file": "ra-term-logos.webp",
+    "alt": "A balanced brass weighing scale sits beside a magnifying glass and three ascending navy and sage geometric bar columns.",
+    "altSource": "vision",
+    "altHash": "img-6ln-38728cf3"
+  },
+  "ra-term-audience": {
+    "file": "ra-term-audience.webp",
+    "alt": "A diverse semicircle of five seated people of varied ages facing forward with soft dotted sightlines converging on a glowing lantern.",
+    "altSource": "vision",
+    "altHash": "img-hvb-3ae8725e"
+  },
+  "ra-term-claim-evidence": {
+    "file": "ra-term-claim-evidence.webp",
+    "alt": "A heavy horizontal navy stone beam rests securely across the tops of three carved vertical pillars in ochre and sage.",
+    "altSource": "vision",
+    "altHash": "img-45j-927c4e37"
+  },
+  "ra-term-counterclaim": {
+    "file": "ra-term-counterclaim.webp",
+    "alt": "Two calm people sit across a small round wooden table gesturing respectfully toward a glowing multi-faceted prism hovering between them.",
+    "altSource": "vision",
+    "altHash": "img-ag7-1504a04d"
+  },
+  "ra-term-tone": {
+    "file": "ra-term-tone.webp",
+    "alt": "A split diagram showing a fountain pen drawing smooth sage waves on the left and an identical pen drawing sharp coral zigzags on the right.",
+    "altSource": "vision",
+    "altHash": "img-853-23fabf1a"
+  },
+  "ra-term-fallacy": {
+    "file": "ra-term-fallacy.webp",
+    "alt": "An arched navy and ochre stone bridge with a visibly fractured central supporting pillar missing a wedge-shaped stone chunk.",
+    "altSource": "vision",
+    "altHash": "img-81n-a25402a0"
+  },
+  "ra-panel-triangle": {
+    "file": "ra-panel-triangle.webp",
+    "alt": "A navy triangle links three circular medallions—a podium speaker at top, seated listeners at bottom-left, and an open book at bottom-right—around a central golden compass rose.",
+    "altSource": "vision",
+    "altHash": "img-jjn-1d31777d"
+  },
+  "ra-panel-three-appeals": {
+    "file": "ra-panel-three-appeals.webp",
+    "alt": "Three side-by-side columns show a scientist with a microscope and blank clipboard, two neighbors comforting each other by a glowing lantern, and a brass scale with ascending bars and trend arrow.",
+    "altSource": "vision",
+    "altHash": "img-yv3-4a1f7ed6"
+  },
+  "ra-panel-argument-bridge": {
+    "file": "ra-panel-argument-bridge.webp",
+    "alt": "An architectural bridge links stacked ochre stone blocks and a magnifying glass on the left across a sage-teal arch to a glowing navy beacon on the right, braced underneath by a coral support pier.",
+    "altSource": "vision",
+    "altHash": "img-c13-bcc16dbc"
+  },
+  "ra-panel-editorial-scene": {
+    "file": "ra-panel-editorial-scene.webp",
+    "alt": "In a sunlit town hall, a student speaks at a podium next to an easel showing a park path and bicycle while seated residents and three council members take notes.",
+    "altSource": "vision",
+    "altHash": "img-1g2v-42b9a4f2"
+  }
+}

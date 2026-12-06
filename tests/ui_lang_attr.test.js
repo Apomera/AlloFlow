@@ -68,14 +68,18 @@ function bootWith(language) {
 describe('<html lang> and dir from the UI language', () => {
   it.each([
     ['Somali', 'so', 'ltr'],
-    ['Spanish (Latin America)', 'es', 'ltr'],
-    ['Spanish (Castilian)', 'es', 'ltr'],
+    ['Spanish (Latin America)', 'es-419', 'ltr'],
+    ['Spanish (Castilian)', 'es-ES', 'ltr'],
+    ['French', 'fr', 'ltr'],
+    ['French (Canadian)', 'fr-CA', 'ltr'],
+    ['Portuguese (Brazil)', 'pt-BR', 'ltr'],
+    ['Portuguese (Portugal)', 'pt-PT', 'ltr'],
     ['Arabic', 'ar', 'rtl'],
     ['Farsi', 'fa', 'rtl'],
     ['Urdu', 'ur', 'rtl'],
     ['Hebrew', 'he', 'rtl'],
-    ['Chinese (Traditional)', 'zh', 'ltr'],
-    ['Chinese (Simplified)', 'zh', 'ltr'],
+    ['Chinese (Traditional)', 'zh-TW', 'ltr'],
+    ['Chinese (Simplified)', 'zh-CN', 'ltr'],
   ])('a %s UI asks for the language module before it lands and ends lang=%s dir=%s', (language, lang, dir) => {
     const { promoted } = bootWith(language);
     expect(promoted).toContain('ModuleScopeExtras');

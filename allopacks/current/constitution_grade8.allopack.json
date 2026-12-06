@@ -55,7 +55,19 @@
       "canonicalPath": "allopacks/current/constitution_grade8.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
-    }
+    },
+    "contentSources": [
+      {
+        "title": "National Archives: The Constitution of the United States",
+        "url": "https://www.archives.gov/founding-docs/constitution",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      },
+      {
+        "title": "National Constitution Center: Interactive Constitution",
+        "url": "https://constitutioncenter.org/the-constitution",
+        "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
+      }
+    ]
   },
   "sourceTopic": "The United States Constitution",
   "history": [

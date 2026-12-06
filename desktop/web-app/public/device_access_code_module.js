@@ -540,7 +540,7 @@
   async function _setCodeSerialized(newCode, options, internal) {
     var startLockGen = _lockGen;
     var startForgetGen = _forgetGen;
-    var allowReplace = !!(internal && internal.replace === true) || !!(options && options.replace === true);
+    var allowReplace = !!(internal && internal.replace === true);
     if (status().configured && !allowReplace) {
       var exists = new Error('An educator access code is already set.');
       exists.code = 'allo/access-code-already-set';

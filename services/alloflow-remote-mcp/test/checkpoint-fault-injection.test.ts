@@ -238,7 +238,7 @@ function readEnvelope(
 
 function testDatabase(): SqliteD1Database {
   const sqlite = new DatabaseSync(":memory:");
-  for (let version = 1; version <= 6; version += 1) {
+  for (let version = 1; version <= 8; version += 1) {
     const filename = `${String(version).padStart(4, "0")}${[
       "_institution_pilot.sql",
       "_remediation_effort_and_admission.sql",
@@ -246,6 +246,8 @@ function testDatabase(): SqliteD1Database {
       "_job_attempt_leases.sql",
       "_job_checkpoints.sql",
       "_throttle_wait_and_verification.sql",
+      "_admission_control.sql",
+      "_review_html_artifact.sql",
     ][version - 1]}`;
     sqlite.exec(readFileSync(`${migrationDirectory}${filename}`, "utf8"));
   }

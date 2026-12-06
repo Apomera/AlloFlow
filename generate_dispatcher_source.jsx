@@ -3396,6 +3396,10 @@ const normalizeGlossaryTerms = (raw, sourceText) => {
         const example = _generatedText(item.example || item.exampleSentence);
         if (example) entry.example = example.slice(0, 600); else delete entry.example;
         delete entry.exampleSentence;
+        if (Array.isArray(item.roots)) {
+            const roots = _wordListRoots(item.roots);
+            if (roots.length) entry.roots = roots; else delete entry.roots;
+        }
         return entry.term && entry.def ? entry : null;
     }).filter(Boolean).filter(entry => {
         const keys = [entry.term, entry.sourceTerm].map(v => _glossaryQuoteKey(v)).filter(Boolean);
@@ -3522,6 +3526,8 @@ const blankResourceContent = (type, options = {}) => {
             'Cause and Effect': 2,
             'Problem Solution': 2,
             'Story Map': 5,
+            'Flow Chart': 3,
+            'Process Flow / Sequence': 3,
         };
         const count = starterCounts[structureType] || 0;
         const branches = Array.from({ length: count }, () => ({ title: '', items: [''] }));
@@ -3620,7 +3626,7 @@ function buildWordListGlossaryPrompt(rawSeed, options = {}) {
     if (options.includeEtymology) {
         shape.etymology = 'Optional accurate word history in the definition language';
         shape.etymologyByLang = {};
-        shape.roots = [];
+        shape.roots = [{ root: 'Source morpheme', lang: 'Origin language', meaning: 'Short 1-4 word meaning', related: ['Related word'] }];
     }
     return `Create a glossary for an exact teacher-supplied word list for ${grade} students.
 There is no source passage. Define EVERY supplied term or phrase once, including multiword phrases. Do not select, add, replace, translate, correct, or change the supplied terms. The application will preserve their exact spelling and order.
@@ -3630,7 +3636,7 @@ DEFINITION LANGUAGE: Write def in ${plan.baseLanguage}. The teacher's terms reta
 No sentence was supplied as evidence: omit contextSentence and all source quotations. Never imply that a definition, example or quotation appeared in a source passage. If a term has several meanings, give a concise usual educational meaning and note genuine ambiguity rather than inventing passage context. All entries need definitions; do not use Tier 2 or Tier 3 counts to drop entries. Classify tier as Academic or Domain-Specific when appropriate.
 ${plan.translationLanguages.length ? 'Include translations ONLY for these requested languages: ' + plan.translationLanguages.join(', ') + '. Each value must be plain text in the form "Translated term: Definition".' : 'Do not add translations or another language column.'}
 ${options.includeExampleSentence ? `Include an "example" field for every term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep this separate from omitted contextSentence and never present it as a source quotation.` : 'Do not add an example field.'}
-${options.includeEtymology ? 'For useful, well-established etymology, explain the actual supplied term and preserve its morphemes and original script. Do not substitute the history of an English translation. Omit unknown etymology and roots. Optional roots use root, lang, meaning, related (plain text words), langByLocale and meaningByLang; etymologyByLang contains plain text prose.' : 'Do not add etymology or roots.'}
+${options.includeEtymology ? 'For useful, well-established etymology, explain the actual supplied term and preserve its morphemes and original script. Do not substitute the history of an English translation. Omit unknown etymology and roots. Every item in "roots" MUST include "root" (morpheme), "lang" (origin language), and "meaning" (short 1-4 word meaning), plus optional "related" (plain text words), "langByLocale", and "meaningByLang"; "etymologyByLang" contains plain text prose.' : 'Do not add etymology or roots.'}
 ${options.useEmojis ? 'An optional emoji may appear only in its separate emoji field.' : 'Do not add emoji.'}
 ${directives ? directives + '\n' : ''}${customInstructions ? 'Additional teacher instructions, within the exact-list requirements above: ' + customInstructions + '\n' : ''}Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as ${JSON.stringify(shape)}.
 Teacher word-list data:
@@ -3657,14 +3663,25 @@ function _wordListRoots(value, allowedNames) {
     if (!Array.isArray(value)) return [];
     const output = [];
     for (const candidate of value.slice(0, 20)) {
+        if (typeof candidate === 'string') {
+            const raw = _wordListOptionalText(candidate, 300);
+            if (!raw) continue;
+            const paren = raw.match(/^([^(=]+?)\s*\(\s*([^:()]+?)\s*:\s*([^()]+?)\s*\)$/);
+            const eq = !paren && raw.match(/^([^=]+?)\s*=\s*(.+)$/);
+            const entry = paren
+                ? { root: paren[1].trim().slice(0, 160), lang: paren[2].trim().slice(0, 120), meaning: paren[3].trim().slice(0, 1200) }
+                : eq ? { root: eq[1].trim().slice(0, 160), meaning: eq[2].trim().slice(0, 1200) } : { root: raw.slice(0, 160) };
+            if (entry.root) output.push(entry);
+            continue;
+        }
         if (!_wordListPlainObject(candidate)) continue;
-        const root = _wordListOptionalText(candidate.root, 160);
+        const root = _wordListOptionalText(candidate.root ?? candidate.morpheme ?? candidate.form, 160);
         if (!root) continue;
         const entry = { root };
-        for (const key of ['lang', 'meaning']) {
-            const text = _wordListOptionalText(candidate[key], key === 'lang' ? 120 : 1200);
-            if (text) entry[key] = text;
-        }
+        const lang = _wordListOptionalText(candidate.lang ?? candidate.language ?? candidate.origin ?? candidate.originLanguage, 120);
+        if (lang) entry.lang = lang;
+        const meaning = _wordListOptionalText(candidate.meaning ?? candidate.gloss ?? candidate.definition ?? candidate.sense, 1200);
+        if (meaning) entry.meaning = meaning;
         const related = Array.isArray(candidate.related) ? candidate.related
             .map(value => _wordListOptionalText(value, 160)).filter(Boolean).slice(0, 20) : [];
         if (related.length) entry.related = [...new Set(related)];
@@ -3936,7 +3953,19 @@ function normalizeGenerationSeed(type, raw) {
         if (seed.dictionary && type !== 'glossary') delete seed.dictionary;
         return seed;
     }
-    if (raw && raw.kind === 'blank' && BLANK_START_TYPES.includes(type)) return { kind: 'blank' };
+    if (raw && raw.kind === 'blank' && BLANK_START_TYPES.includes(type)) {
+        const seed = { kind: 'blank' };
+        if (type === 'note-taking' && typeof raw.templateType === 'string' && raw.templateType.trim()) {
+            seed.templateType = raw.templateType.trim().slice(0, 40);
+        }
+        if (type === 'outline' && typeof raw.outlineType === 'string' && raw.outlineType.trim()) {
+            seed.outlineType = raw.outlineType.trim().slice(0, 60);
+        }
+        if (type === 'sentence-frames' && typeof raw.frameType === 'string' && raw.frameType.trim()) {
+            seed.frameType = raw.frameType.trim().slice(0, 60);
+        }
+        return seed;
+    }
     const text = raw && raw.kind === 'topic' && typeof raw.text === 'string'
         ? raw.text.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
     return text && SEED_START_TYPES.includes(type) ? { kind: 'topic', text } : null;
@@ -3959,7 +3988,7 @@ Write etymology in ${plan.baseLanguage}; etymologyByLang may contain prose for $
 ${options.useEmojis ? 'Use an optional separate emoji field; never place emoji inside term.' : 'Do not add emoji.'}
 ${options.directives || ''}
 ${options.customInstructions ? 'Additional vocabulary instructions: ' + options.customInstructions : ''}
-Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as {"term":"Term in ${plan.baseLanguage}","def":"Definition in ${plan.baseLanguage}","sourceTerm":"Exact source vocabulary","sourceLanguage":"Source language","contextSentence":"Sentence copied exactly from the source",${options.includeExampleSentence ? `"example":"One clear grade-appropriate sentence using this term in ${plan.baseLanguage}",` : ''}"tier":"Academic or Domain-Specific","pos":"noun, verb, adjective or adverb (the sense defined)","translations":{${plan.translationLanguages.map(language => JSON.stringify(language) + ':"Term: Definition"').join(',')}}${options.includeEtymology ? ',"etymology":"Optional primary-language prose","etymologyByLang":{},"roots":[]' : ''}}.
+Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as {"term":"Term in ${plan.baseLanguage}","def":"Definition in ${plan.baseLanguage}","sourceTerm":"Exact source vocabulary","sourceLanguage":"Source language","contextSentence":"Sentence copied exactly from the source",${options.includeExampleSentence ? `"example":"One clear grade-appropriate sentence using this term in ${plan.baseLanguage}",` : ''}"tier":"Academic or Domain-Specific","pos":"noun, verb, adjective or adverb (the sense defined)","translations":{${plan.translationLanguages.map(language => JSON.stringify(language) + ':"Term: Definition"').join(',')}}${options.includeEtymology ? ',"etymology":"Optional primary-language prose","etymologyByLang":{},"roots":[{"root":"Source morpheme","lang":"Origin language","meaning":"Short meaning","related":["Related word"],"langByLocale":{},"meaningByLang":{}}]' : ''}}.
 Source:\n${options.text || ''}`;
 };
 // A resource with nothing to use; the message avoids the words Full Pack treats as final, so it retries once.
@@ -4037,15 +4066,21 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
     'visualLayoutMode', 'visualCustomStyle', 'fillInTheBlank', 'creativeMode', 'noText', 'useLowQualityVisuals',
     'includeTimelineVisuals', 'conceptItemCount', 'conceptImageMode', 'selectedConcepts',
     'checkAccuracyWithSearch', 'isAdventureStoryMode', 'isSocialStoryMode', 'socialStoryFocus', 'adventureDifficulty',
-    'glossaryDefinitionLevel', 'includeEtymology', 'includeExampleSentence',
-    'bridgeSimType', 'bridgeStepCount', 'standardsInput', 'standardsPromptString'
+    'glossaryDefinitionLevel', 'includeEtymology', 'includeExampleSentence', 'autoRemoveWords',
+    'universalImageStyle', 'timelineImageStyle', 'conceptSortImageStyle',
+    'mathQuantity', 'isMathGraphEnabled', 'autoAttachManipulatives', 'useMathSourceContext',
+    'adventureArtStyle', 'adventureCustomArtStyle', 'adventureChanceMode', 'adventureConsistentCharacters',
+    'adventureFreeResponseEnabled', 'adventureInputMode', 'adventureLanguageMode',
+    'isPersonaFreeResponse', 'personaRigorLevel', 'personaConventionsPolicy', 'personaChoiceCoachingMode',
+    'bridgeSimType', 'bridgeStepCount', 'standardsInput', 'standardsPromptString',
+    'quizMcqCount', 'quizReflectionCount', 'glossaryTier2Count', 'glossaryTier3Count'
   ].forEach(key => {
       if (Object.prototype.hasOwnProperty.call(configOverride, key)) frozenLanguageDeps[key] = configOverride[key];
   });
   if (Object.keys(frozenLanguageDeps).length) deps = new Proxy(deps, {
       get: (target, key) => Object.prototype.hasOwnProperty.call(frozenLanguageDeps, key) ? frozenLanguageDeps[key] : Reflect.get(target, key),
   });
-  const { gradeLevel, outlineType, visualStyle, visualCustomStyle, visualLayoutMode, quizMcqCount, persistedLessonDNA, leveledTextCustomInstructions, quizCustomInstructions, glossaryCustomInstructions, frameCustomInstructions, adventureCustomInstructions, brainstormCustomInstructions, faqCustomInstructions, outlineCustomInstructions, visualCustomInstructions, lessonCustomAdditions, timelineTopic, sourceTopic, history, inputText, differentiationRange, leveledTextLanguage, translationMode, resolveTranslationPolicy, selectedLanguages, studentInterests: _ambientStudentInterests, guidedMode, guidedStep, standardsInput, standardsContext: _ambientStandardsContext, targetStandards, dokLevel, sourceLength, sourceTone, textFormat: ambientTextFormat, useEmojis, fullPackTargetGroup, rosterKey, imageGenerationStyle, imageAspectRatio, enableEmojiInline, cellGameDifficulty, includeSourceCitations, includeBibliography, currentUiLanguage, sourceCustomInstructions, sourceVocabulary, sourceLevel, generatedContent, mathSubject, mathMode, mathInput, mathQuantity, isAutoConfigEnabled, resourceCount, isParentMode, isIndependentMode, isTeacherMode, frameType, fillInTheBlank, vocabularyType, enableFactionResources, factionResourceMode, isAdventureStoryMode, isSocialStoryMode, socialStoryFocus, adventureDifficulty, isImmersiveMode, adventureChanceMode, adventureConsistentCharacters, adventureFreeResponseEnabled, adventureLanguageMode, adventureInputMode, apiKey, setIsMapLocked, setIsProcessing, setGenerationStep, setGenerationStage, setInteractionMode, setDefinitionData, setSelectionMenu, setRevisionData, setIsReviewGame, setReviewGameState, setGuidedStep, setGeneratedContent, setActiveView, setHistory, setError, setShowKokoroOfferModal, alloBotRef, pdfFixResult, addToast, t, warnLog, debugLog, callGemini: callGeminiBase, cleanJson, safeJsonParse, callImagen, callGeminiVision, webSearchProvider, extractSourceTextForProcessing, formatLessonDNA, getDifferentiationGrades, getGroupDifferentiationContext, flyToElement, fisherYatesShuffle, sanitizeTruncatedCitations, normalizeCitationPlacement, fixCitationPlacement, generateBibliographyString, processGrounding, parseFlowChartData, verifyMathProblems, normalizeResourceLinks, detectClimaxArchetype, handleGenerateLessonPlan, handleGenerateMath, handleGenerateSource, autoConfigureSettings, applyDetailedAutoConfig, getAssetManifest, getLessonContext, buildLessonPlanPrompt, buildStudyGuidePrompt, buildParentGuidePrompt, GUIDED_STEPS, LENGTH_THRESHOLDS, TIMELINE_MODE_DEFINITIONS, audioRef, autoRemoveWords, bridgeSimType, bridgeStepCount, conceptImageMode, conceptItemCount, conceptSortImageStyle, creativeMode, faqCount, glossaryDefinitionLevel, glossaryImageStyle, glossaryTier2Count, glossaryTier3Count, includeCharts, includeEtymology, includeExampleSentence, includeTimelineVisuals, isBotVisible, isMathGraphEnabled, keepCitations, leveledTextLength, noText, passAnalysisToQuiz, quizReflectionCount, selectedConcepts: _ambientSelectedConcepts, standardsPromptString: _ambientStandardsPromptString, timelineImageStyle, timelineItemCount, timelineMode, useLowQualityVisuals, setGameMode, setGlossarySearchTerm, setIsConceptMapReady, setIsEditingAnalysis, setIsEditingBrainstorm, setIsEditingFaq, setIsEditingGlossary, setIsEditingLeveledText, setIsEditingOutline, setIsEditingQuiz, setIsEditingScaffolds, setIsGeneratingPersona, setIsInteractiveVenn, setIsMatchingGame, setIsMemoryGame, setIsPlaying, setIsPresentationMode, setIsSideBySide, setIsStudentBingoGame, setIsVennPlaying, setPersonaState, setPresentationState, setProcessingProgress, setShowQuizAnswers, setStickers, calculateReadability, callGeminiImageEdit, checkAccuracyWithSearch, chunkText, countWords, executeVisualPlan, filterEducationalSources, formatMathQuestion, generateHelpfulHint, generateVisualPlan, getDefaultTitle, performDeepVerification, repairGeneratedText, resetPersonaInterviewState, validateSequenceStructure, universalImageStyle, conceptSortCustomInstructions, dbqCustomInstructions, noteTakingCustomInstructions, anchorChartCustomInstructions, memoryAidCustomInstructions, appliedChallengeSelectionMode, appliedChallengeFamily, appliedChallengeAgencyMode, appliedChallengeScope, appliedChallengeCustomInstructions, appliedChallengePlan, memoryAidSelectionMode, memoryAidTypes, memoryAidAuthorshipMode, memoryAidReflectionLevel, memoryAidReasoningRequired, memoryAidCount, memoryAidIncludeVisuals, memoryAidIncludeHookFacts, personaCustomInstructions, differentiationTypes, differentiationCustomGrades, selectedReadingSourceId, activeUnitId } = deps;
+  const { gradeLevel, outlineType, visualStyle, visualCustomStyle, visualLayoutMode, quizMcqCount, persistedLessonDNA, leveledTextCustomInstructions, quizCustomInstructions, glossaryCustomInstructions, frameCustomInstructions, adventureCustomInstructions, brainstormCustomInstructions, faqCustomInstructions, outlineCustomInstructions, visualCustomInstructions, lessonCustomAdditions, timelineTopic, sourceTopic, history, inputText, differentiationRange, leveledTextLanguage, translationMode, resolveTranslationPolicy, selectedLanguages, studentInterests: _ambientStudentInterests, guidedMode, guidedStep, standardsInput, standardsContext: _ambientStandardsContext, targetStandards, dokLevel, sourceLength, sourceTone, textFormat: ambientTextFormat, useEmojis, fullPackTargetGroup, rosterKey, imageGenerationStyle, imageAspectRatio, enableEmojiInline, cellGameDifficulty, includeSourceCitations, includeBibliography, currentUiLanguage, sourceCustomInstructions, sourceVocabulary, sourceLevel, generatedContent, mathSubject, mathMode, mathInput, mathQuantity, autoAttachManipulatives, useMathSourceContext, isAutoConfigEnabled, resourceCount, isParentMode, isIndependentMode, isTeacherMode, frameType, fillInTheBlank, vocabularyType, enableFactionResources, factionResourceMode, isAdventureStoryMode, isSocialStoryMode, socialStoryFocus, adventureDifficulty, adventureArtStyle, adventureCustomArtStyle, adventureState, setAdventureState, isImmersiveMode, adventureChanceMode, adventureConsistentCharacters, adventureFreeResponseEnabled, adventureLanguageMode, adventureInputMode, isPersonaFreeResponse, personaRigorLevel, personaConventionsPolicy, personaChoiceCoachingMode, apiKey, setIsMapLocked, setIsProcessing, setGenerationStep, setGenerationStage, setInteractionMode, setDefinitionData, setSelectionMenu, setRevisionData, setIsReviewGame, setReviewGameState, setGuidedStep, setGeneratedContent, setActiveView, setHistory, setError, setShowKokoroOfferModal, alloBotRef, pdfFixResult, addToast, t, warnLog, debugLog, callGemini: callGeminiBase, cleanJson, safeJsonParse, callImagen, callGeminiVision, webSearchProvider, extractSourceTextForProcessing, formatLessonDNA, getDifferentiationGrades, getGroupDifferentiationContext, flyToElement, fisherYatesShuffle, sanitizeTruncatedCitations, normalizeCitationPlacement, fixCitationPlacement, generateBibliographyString, processGrounding, parseFlowChartData, verifyMathProblems, normalizeResourceLinks, detectClimaxArchetype, handleGenerateLessonPlan, handleGenerateMath, handleGenerateSource, autoConfigureSettings, applyDetailedAutoConfig, getAssetManifest, getLessonContext, buildLessonPlanPrompt, buildStudyGuidePrompt, buildParentGuidePrompt, GUIDED_STEPS, LENGTH_THRESHOLDS, TIMELINE_MODE_DEFINITIONS, audioRef, autoRemoveWords, bridgeSimType, bridgeStepCount, conceptImageMode, conceptItemCount, conceptSortImageStyle, creativeMode, faqCount, glossaryDefinitionLevel, glossaryImageStyle, glossaryTier2Count, glossaryTier3Count, includeCharts, includeEtymology, includeExampleSentence, includeTimelineVisuals, isBotVisible, isMathGraphEnabled, keepCitations, leveledTextLength, noText, passAnalysisToQuiz, quizReflectionCount, selectedConcepts: _ambientSelectedConcepts, standardsPromptString: _ambientStandardsPromptString, timelineImageStyle, timelineItemCount, timelineMode, useLowQualityVisuals, setGameMode, setGlossarySearchTerm, setIsConceptMapReady, setIsEditingAnalysis, setIsEditingBrainstorm, setIsEditingFaq, setIsEditingGlossary, setIsEditingLeveledText, setIsEditingOutline, setIsEditingQuiz, setIsEditingScaffolds, setIsGeneratingPersona, setIsInteractiveVenn, setIsMatchingGame, setIsMemoryGame, setIsPlaying, setIsPresentationMode, setIsSideBySide, setIsStudentBingoGame, setIsVennPlaying, setPersonaState, setPresentationState, setProcessingProgress, setShowQuizAnswers, setStickers, calculateReadability, callGeminiImageEdit, checkAccuracyWithSearch, chunkText, countWords, executeVisualPlan, filterEducationalSources, formatMathQuestion, generateHelpfulHint, generateVisualPlan, getDefaultTitle, performDeepVerification, repairGeneratedText, resetPersonaInterviewState, validateSequenceStructure, universalImageStyle, conceptSortCustomInstructions, dbqCustomInstructions, noteTakingCustomInstructions, anchorChartCustomInstructions, memoryAidCustomInstructions, appliedChallengeSelectionMode, appliedChallengeFamily, appliedChallengeAgencyMode, appliedChallengeScope, appliedChallengeCustomInstructions, appliedChallengePlan, memoryAidSelectionMode, memoryAidTypes, memoryAidAuthorshipMode, memoryAidReflectionLevel, memoryAidReasoningRequired, memoryAidCount, memoryAidIncludeVisuals, memoryAidIncludeHookFacts, personaCustomInstructions, differentiationTypes, differentiationCustomGrades, selectedReadingSourceId, activeUnitId } = deps;
   let _seed;
   try { _seed = normalizeGenerationSeed(type, configOverride.seed); }
   catch (error) {
@@ -4077,6 +4112,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
     // Batch callers pass a run-local history snapshot so later resources see
     // earlier resources even though React state updates are asynchronous.
     let planningGenerationInputs = null;
+    let personaRigorConfig = null;
     const generationHistory = _seed ? [] : Array.isArray(configOverride && configOverride.historyOverride)
         ? configOverride.historyOverride
         : (Array.isArray(history) ? history : []);
@@ -4504,7 +4540,9 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
     } else {
         effectiveVisualStyle = visualStyle;
     }
-    const effectiveQuizCount = configOverride.quizCount || quizMcqCount;
+    const effectiveQuizCount = (configOverride && configOverride.quizCount !== undefined)
+        ? configOverride.quizCount
+        : ((configOverride && configOverride.quizMcqCount !== undefined) ? configOverride.quizMcqCount : quizMcqCount);
     // Isolated generations carry NO golden thread — not even an explicitly
     // passed configOverride.lessonDNA. dnaPromptBlock is injected into several
     // prompts verbatim, so it must be empty rather than merely unused.
@@ -4544,6 +4582,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             // — but guided-step retries and Full Pack route through THIS branch,
             // which silently dropped it. One field, two prompt paths, one honest.
             type === 'persona' ? personaCustomInstructions :
+            type === 'applied-challenge' ? appliedChallengeCustomInstructions :
             ''
         ) || '';
     const _selectedSource = _seed ? { status: 'resolved', text: '', selection: 'seed', unitId: configOverride.unitId || activeUnitId || null }
@@ -5226,11 +5265,11 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
       // (tests and tools anchor on it).
       if (_blankStart) {
         const blankOpts = type === 'note-taking'
-            ? { templateType: (configOverride && configOverride.templateType) || deps.noteTakingTemplateType || 'cornell-notes' }
+            ? { templateType: (_seed && _seed.templateType) || (configOverride && configOverride.templateType) || deps.noteTakingTemplateType || 'cornell-notes' }
             : type === 'sentence-frames'
-                ? { frameType: (configOverride && configOverride.frameType) || frameType || 'Sentence Starters' }
+                ? { frameType: (_seed && _seed.frameType) || (configOverride && configOverride.frameType) || frameType || 'Sentence Starters' }
                 : type === 'outline'
-                    ? { outlineType: (configOverride && configOverride.outlineType) || outlineType || 'Structured Outline' }
+                    ? { outlineType: (_seed && _seed.outlineType) || (configOverride && configOverride.outlineType) || outlineType || 'Structured Outline' }
                     : undefined;
         content = blankResourceContent(type, blankOpts);
       } else
@@ -5496,10 +5535,10 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                    "etymology": "English prose version (legacy field, mirrors etymologyByLang.English)",
                    "etymologyByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "prose in ${L}"`).join(', ')} },
                    "roots": [
-                     { "root": "photo",     "lang": "Greek", "meaning": "light",              "related": ["photograph", "photon", "photogenic"] },
-                     { "root": "synthesis", "lang": "Greek", "meaning": "putting together",   "related": ["synthetic", "synthesize"] }
+                     { "root": "photo",     "lang": "Greek", "meaning": "light",              "related": ["photograph", "photon", "photogenic"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} } },
+                     { "root": "synthesis", "lang": "Greek", "meaning": "putting together",   "related": ["synthetic", "synthesize"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} } }
                    ]
-                 Each "root" = source-language morpheme (prefix / root / suffix). "lang" = origin language name. "meaning" = short English meaning (1-4 words). "related" = 1-3 modern English words sharing this root (optional per-root; include when they genuinely exist in common usage).
+                 Each root object MUST include "root" (source-language morpheme), "lang" (origin language name), and "meaning" (short 1-4 word English meaning), plus "langByLocale" and "meaningByLang" for each requested language and optional "related" (1-3 modern English words sharing this root). Never emit bare root strings without lang and meaning.
               ` : ''}
               ${effGlossaryInstructions ? `IMPORTANT: Prioritize these specific terms/concepts if they appear in the text: "${effGlossaryInstructions}".` : ''}
               ${useEmojis ? 'Include a relevant emoji for each term in the separate "emoji" field shown in the return shape below. Never place the emoji inside the "term" text itself.' : 'Do not use emojis.'}
@@ -5509,7 +5548,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${standardsDirective}
               ${dokDirective}
               ${interestsDirective}
-              Return ONLY a JSON array: [{ "term": "Name", "def": "English Definition", "contextSentence": "Sentence copied from the source",${includeExampleSentence ? ' "example": "One clear grade-appropriate sentence using this term",' : ''} "tier": "Academic" | "Domain-Specific", "pos": "noun" | "verb" | "adjective" | "adverb"${useEmojis ? ', "emoji": "one emoji, or omit the field"' : ''}, "translations": { "Lang": "TranslatedTerm: TranslatedDefinition" }${includeEtymology ? ', "etymology": "..." (optional), "etymologyByLang": { "English": "...", "Spanish": "..." } (optional, one key per requested language), "roots": [{ "root": "...", "lang": "...", "meaning": "..." }] (optional)' : ''} }]
+              Return ONLY a JSON array: [{ "term": "Name", "def": "English Definition", "contextSentence": "Sentence copied from the source",${includeExampleSentence ? ' "example": "One clear grade-appropriate sentence using this term",' : ''} "tier": "Academic" | "Domain-Specific", "pos": "noun" | "verb" | "adjective" | "adverb"${useEmojis ? ', "emoji": "one emoji, or omit the field"' : ''}, "translations": { "Lang": "TranslatedTerm: TranslatedDefinition" }${includeEtymology ? ', "etymology": "..." (optional), "etymologyByLang": { "English": "...", "Spanish": "..." } (optional, one key per requested language), "roots": [{ "root": "...", "lang": "...", "meaning": "...", "related": ["..."], "langByLocale": {}, "meaningByLang": {} }] (optional)' : ''} }]
               ${differentiationContext}
               Text: "${textToProcess}"
             `;
@@ -5542,14 +5581,14 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                      { "root": "photo",     "lang": "Greek", "meaning": "light",              "related": ["photograph", "photon", "photogenic"] },
                      { "root": "synthesis", "lang": "Greek", "meaning": "putting together",   "related": ["synthetic", "synthesize"] }
                    ]
-                 Each "root" = source-language morpheme. "lang" = origin language. "meaning" = short English meaning (1-4 words). "related" = 1-3 modern English words sharing this root (optional per-root; include when they genuinely exist).
+                 Each root object MUST include "root" (source-language morpheme), "lang" (origin language), and "meaning" (short 1-4 word English meaning), plus optional "related" (1-3 modern English words sharing this root). Never emit bare root strings without lang and meaning.
               ` : ''}
               ${effGlossaryInstructions ? `IMPORTANT: Prioritize these specific terms/concepts if they appear in the text: "${effGlossaryInstructions}".` : ''}
               ${useEmojis ? 'Include a relevant emoji for each term in the separate "emoji" field shown in the return shape below. Never place the emoji inside the "term" text itself.' : 'Do not use emojis.'}
               ${standardsDirective}
               ${dokDirective}
               ${interestsDirective}
-              Return ONLY a JSON array: [{ "term": "Name", "def": "English Definition", "contextSentence": "Sentence copied from the source",${includeExampleSentence ? ' "example": "One clear grade-appropriate sentence using this term",' : ''} "tier": "Academic" | "Domain-Specific", "pos": "noun" | "verb" | "adjective" | "adverb"${useEmojis ? ', "emoji": "one emoji, or omit the field"' : ''}${includeEtymology ? ', "etymology": "..." (optional), "roots": [{ "root": "...", "lang": "...", "meaning": "..." }] (optional)' : ''} }]
+              Return ONLY a JSON array: [{ "term": "Name", "def": "English Definition", "contextSentence": "Sentence copied from the source",${includeExampleSentence ? ' "example": "One clear grade-appropriate sentence using this term",' : ''} "tier": "Academic" | "Domain-Specific", "pos": "noun" | "verb" | "adjective" | "adverb"${useEmojis ? ', "emoji": "one emoji, or omit the field"' : ''}${includeEtymology ? ', "etymology": "..." (optional), "roots": [{ "root": "...", "lang": "...", "meaning": "...", "related": ["..."] }] (optional)' : ''} }]
               ${differentiationContext}
               Text: "${textToProcess}"
             `;
@@ -6947,7 +6986,14 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         }
         const _hasTimelineArtifact = Array.isArray(generationHistory) && generationHistory.some(function (h) { return h && h.type === 'timeline'; });
         const _hasGlossaryArtifact = Array.isArray(generationHistory) && generationHistory.some(function (h) { return h && h.type === 'glossary'; });
+        const _hasQuizSourcePassage = Boolean(!_quizTopic && _quizSourceText && String(_quizSourceText).trim());
         const _smartSkips = [];
+        if (!_hasExplicitItemTypes && !_hasQuizSourcePassage && _resolvedMix['answer-evidence']) {
+            const _swappedAe = Number(_resolvedMix['answer-evidence']) || 0;
+            delete _resolvedMix['answer-evidence'];
+            if (_swappedAe > 0) _resolvedMix.mcq = (Number(_resolvedMix.mcq) || 0) + _swappedAe;
+            _smartSkips.push('answer-evidence (topic-only, no passage)');
+        }
         if (!_hasExplicitItemTypes && _hasTimelineArtifact && _resolvedMix['sequence-sense']) {
             delete _resolvedMix['sequence-sense'];
             _smartSkips.push('sequence-sense (Timeline exists)');
@@ -6959,7 +7005,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         const _modeItemMix = _hasExplicitItemTypes
             ? _sanitizeItemMix(configOverride.itemTypes)
             : _resolvedMix;
-        if (_explicitMcqCount !== null) {
+        if (!_hasExplicitItemTypes && _explicitMcqCount !== null) {
             if (_explicitMcqCount > 0) _modeItemMix.mcq = _explicitMcqCount;
             else delete _modeItemMix.mcq;
         }
@@ -6979,18 +7025,27 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         }, 0);
         const _reflectionCount = _clampQuizCount(
             _hasOwnConfig('quizReflectionCount') ? configOverride.quizReflectionCount : quizReflectionCount,
-            2
+            5
         );
+        const _modeDefaultScoring = (_qmStrategies && typeof _qmStrategies.getDefaultScoringPolicy === 'function')
+            ? _qmStrategies.getDefaultScoringPolicy(_quizMode)
+            : { accuracy: true, confidence: false, partialCredit: true, writtenResponseMode: _quizMode === 'summative' ? 'teacher-review' : 'ai-provisional', conventionsPolicy: 'coaching_0' };
         const _requestedScoringPolicy = configOverride && configOverride.scoringPolicy && typeof configOverride.scoringPolicy === 'object'
             ? configOverride.scoringPolicy
             : {};
+        const _validConv = ['coaching_0', 'balanced_15', 'strict_35', 'language_50'];
         const _scoringPolicy = {
             accuracy: _requestedScoringPolicy.accuracy !== false,
             confidence: _requestedScoringPolicy.confidence === true,
             partialCredit: _requestedScoringPolicy.partialCredit !== false,
             writtenResponseMode: _requestedScoringPolicy.writtenResponseMode === 'teacher-review'
                 ? 'teacher-review'
-                : 'ai-provisional',
+                : (_requestedScoringPolicy.writtenResponseMode === 'ai-provisional'
+                    ? 'ai-provisional'
+                    : _modeDefaultScoring.writtenResponseMode),
+            conventionsPolicy: _validConv.includes(_requestedScoringPolicy.conventionsPolicy)
+                ? _requestedScoringPolicy.conventionsPolicy
+                : (_modeDefaultScoring.conventionsPolicy || 'coaching_0'),
         };
         const _scoringInstruction = _scoringPolicy.writtenResponseMode === 'teacher-review'
             ? 'Written responses will be reviewed by the teacher. Still provide complete reference answers and rubrics so the teacher has a clear key.'
@@ -7041,7 +7096,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                 + (_quizMode === 'pre-check' ? 'Probe the prerequisite needed for each criterion, not full mastery of the lesson outcome. ' : '')
                 + '\n' + _criteriaCoverage.available.filter(criterion => _criteriaCoverage.selectedIds.includes(criterion.id)).map(criterion => JSON.stringify(criterion)).join('\n')
             : '';
-        const _formatOptionsInstruction = 'RESPONSE AND SCORING DESIGN: For short-answer and self-explanation include studentCriteria: an array of 2-4 brief, student-facing success criteria describing the quality of reasoning without revealing the answer. Keep the complete answer and rubric in expectedAnswer/rubric only. '
+        const _formatOptionsInstruction = 'RESPONSE AND SCORING DESIGN: For short-answer and self-explanation include studentCriteria: an array of 2-4 brief, student-facing success criteria describing the quality of reasoning without revealing the answer, AND exemplarAnswer: a concise grade-level proficient sample student response (1-3 sentences for short-answer, 3-5 sentences for self-explanation) that teachers can edit as a grading anchor. Keep the complete answer, exemplar, and rubric in expectedAnswer/exemplarAnswer/rubric only. '
             + 'For every item include sourceEvidence: a short exact quotation from the source that supports its key or reasoning. Use an empty string if the source does not supply that evidence, including prerequisites that rely on background knowledge. Do not invent quotations. '
             + 'For mcq and multi-select include optionFeedback: one concise explanation per option, in exactly the same order, explaining its reasoning or misconception. '
             + (_quizMode === 'pre-check' ? 'For mcq and multi-select also include transferPrompt: a fresh application of the same prerequisite in a different example, and transferCriteria: 2-3 success criteria that do not disclose its answer. This is optional unscored practice after feedback, not a new scored item. ' : '')
@@ -7077,8 +7132,8 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             mcq: { type: 'mcq', question: 'Question text?', options: ['Option A', 'Option B', 'Option C', 'Option D'], correctAnswer: 'Option A', conceptLabel: 'short concept' },
             'multi-select': { type: 'multi-select', question: 'Select every statement that is supported.', options: ['Correct statement A', 'Distractor B', 'Correct statement C', 'Distractor D'], correctAnswers: ['Correct statement A', 'Correct statement C'], conceptLabel: 'short concept' },
             'fill-blank': { type: 'fill-blank', question: 'Sentence with ___ for the blank.', expectedFill: 'target phrase', acceptableAlternatives: ['accepted alternative'], conceptLabel: 'short concept' },
-            'short-answer': { type: 'short-answer', question: 'Open prompt requiring a 1-2 sentence response.', expectedAnswer: 'Concise reference answer covering the key idea.', studentCriteria: ['State your claim clearly.', 'Explain how the evidence supports it.'], conceptLabel: 'short concept' },
-            'self-explanation': { type: 'self-explanation', question: 'Explain the concept in your own words.', rubric: 'Reward the named key elements, relationships, and an accurate example.', studentCriteria: ['Explain a relationship.', 'Use an accurate example to support your reasoning.'], conceptLabel: 'short concept' },
+            'short-answer': { type: 'short-answer', question: 'Open prompt requiring a 1-2 sentence response.', expectedAnswer: 'Concise reference answer covering the key idea.', exemplarAnswer: 'A model grade-level proficient student response citing a specific lesson detail and explaining why.', studentCriteria: ['State your claim clearly.', 'Explain how the evidence supports it.'], conceptLabel: 'short concept' },
+            'self-explanation': { type: 'self-explanation', question: 'Explain the concept in your own words.', rubric: 'Reward the named key elements, relationships, and an accurate example.', exemplarAnswer: 'A complete 3-5 sentence grade-level proficient student explanation connecting the concept, evidence, and an example.', studentCriteria: ['Explain a relationship.', 'Use an accurate example to support your reasoning.'], conceptLabel: 'short concept' },
             'sequence-sense': { type: 'sequence-sense', question: 'Verify and diagnose this sequence.', items: ['first', 'second', 'third', 'fourth'], presentedOrder: [0, 2, 1, 3], intentionallyWrongIndex: 1, orderingPrinciple: 'process', principleOptions: ['chronological', 'cause-effect', 'process', 'size', 'hierarchy'], conceptLabel: 'short concept' },
             'relation-mismatch': { type: 'relation-mismatch', question: 'Find and repair the incorrect pair.', pairs: [{ left: 'A', right: 'match A' }, { left: 'B', right: 'match B' }, { left: 'C', right: 'wrong match' }, { left: 'D', right: 'match D' }], wrongPairIndex: 2, correctPartnerForWrong: 'correct match C', candidatePartners: ['distractor 1', 'correct match C', 'distractor 2', 'distractor 3'], conceptLabel: 'short concept' },
             'answer-evidence': { type: 'answer-evidence', question: 'Which claim is best supported?', answerOptions: ['Claim A', 'Claim B', 'Claim C', 'Claim D'], correctAnswer: 'Claim B', evidencePrompt: 'Which evidence or reason best supports that answer?', evidenceOptions: ['Evidence A', 'Evidence B', 'Evidence C', 'Evidence D'], correctEvidence: 'Evidence C', conceptLabel: 'short concept' },
@@ -7205,8 +7260,8 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           ${(_mcqVisualMode === 'question' || _mcqVisualMode === 'both') && _mcqCount > 0 ? 'ACCESSIBLE QUESTION VISUAL: Include imageAltText for each imagePrompt. Objectively describe the intended visible content, labels, and spatial relationships. Do not interpret the image or identify the keyed answer unless that fact is visibly explicit.' : ''}
           ${(_mcqVisualMode === 'options' || _mcqVisualMode === 'both') && _mcqCount > 0 ? 'ACCESSIBLE OPTION VISUALS: Include optionImageAltTexts as 4 objective visual descriptions aligned with optionImagePrompts. Describe what is visibly distinct; do not merely repeat the option label.' : ''}
           ${_fillBlankCount > 0 ? 'For each Fill-in-the-Blank: write a complete sentence with the target term replaced by "___" (3 underscores). Provide expectedFill (the precise word/phrase) AND a short list of acceptableAlternatives: synonyms or accepted spellings that should earn full credit; other misspellings are sent to the teacher for review.' : ''}
-          ${_shortAnswerCount > 0 ? 'For each Short-Answer: write a question that requires a 1-2 sentence response demonstrating understanding (not just recall). Provide expectedAnswer as a 10-30 word reference answer the AI grader can compare student responses against.' : ''}
-          ${_selfExplanationCount > 0 ? 'For each Self-Explanation Prompt: write a question that asks the student to explain a key concept in their own words (3-5 sentences). Provide a "rubric" string the AI grader can use — describe what a complete explanation should cover (key elements, relationships, examples). Reward genuine understanding over memorized phrasing.' : ''}
+          ${_shortAnswerCount > 0 ? 'For each Short-Answer: write a question that requires a 1-2 sentence response demonstrating understanding (not just recall). Provide expectedAnswer as a 10-30 word reference answer AND exemplarAnswer as a concrete ' + effectiveGrade + ' proficient student response (1-3 sentences) that teachers can edit as a calibration anchor.' : ''}
+          ${_selfExplanationCount > 0 ? 'For each Self-Explanation Prompt: write a question that asks the student to explain a key concept in their own words (3-5 sentences). Provide a "rubric" string describing key elements, relationships, and examples, AND an "exemplarAnswer" showing a complete ' + effectiveGrade + ' proficient student response (3-5 sentences).' : ''}
           ${_sequenceSenseCount > 0 ? 'For each Sequence Sense Question: provide an "items" array of ' + (_assessmentOptions.sequenceMaxSteps === 3 ? 'exactly 3' : '4-6') + ' strings in the CANONICAL CORRECT ORDER. Then provide "presentedOrder" — an array of indices [0..N-1] representing the order the student will see. Either swap two ADJACENT items or move ONE item to a different position; never scramble more than that. Provide "intentionallyWrongIndex" — the position in presentedOrder where the moved item appears; for an adjacent swap use either swapped position (the grader accepts both). Use null if you want the displayed order to actually be correct. Provide "orderingPrinciple" — one of "chronological", "cause-effect", "process", "size", or "hierarchy" — and "principleOptions" — the same 5 strings (always all 5, in random order is fine). Choose content where ordering genuinely matters and the principle is clear.' : ''}
           ${_relationMismatchCount > 0 ? 'For each Relation Mismatch Question: provide a "pairs" array of 4-5 {left, right} objects where ONE pair is intentionally WRONG. Provide "wrongPairIndex" pointing to that pair. Provide "correctPartnerForWrong" — the right column value that SHOULD have been paired with the wrong-pair\'s left item. Provide "candidatePartners" — an array of 4 strings that includes correctPartnerForWrong and 3 distractors. Choose content where genuine left-right relationships exist (term-definition, cause-effect, person-contribution, etc.) and the wrong pair encodes a believable confusion (not an obvious nonsense match).' : ''}
           ${_answerEvidenceCount > 0 ? 'For each Answer + Evidence Question: provide answerOptions (exactly 4), correctAnswer (matching one answer option), evidencePrompt, evidenceOptions (exactly 4), and correctEvidence (matching one evidence option). The evidence must genuinely justify the correct answer; plausible distractors should reflect common reasoning errors.' : ''}
@@ -7289,9 +7344,11 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                     base.acceptableAlternatives = Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : [];
                 } else if (itemType === 'short-answer') {
                     base.expectedAnswer = q.expectedAnswer || "";
+                    base.exemplarAnswer = typeof q.exemplarAnswer === 'string' ? q.exemplarAnswer.trim().slice(0, 1200) : '';
                 } else if (itemType === 'self-explanation') {
                     // Self-explanation uses a rubric string for the grader instead of a key answer.
                     base.rubric = q.rubric || q.expectedAnswer || "";
+                    base.exemplarAnswer = typeof q.exemplarAnswer === 'string' ? q.exemplarAnswer.trim().slice(0, 1200) : '';
                 } else if (itemType === 'sequence-sense') {
                     // Slice 5: 3-step diagnostic. items[] = canonical order; presentedOrder = display permutation;
                     // intentionallyWrongIndex = which display position is misplaced (null = order is actually correct);
@@ -7592,6 +7649,10 @@ ${_itemsBlock}`;
             content.mode = _quizMode;
             content.modeLabel = _modeStrategy ? _modeStrategy.label : 'Exit Ticket';
             content.modeIcon = _modeStrategy ? _modeStrategy.icon : '📝';
+            content.gradeLevel = effectiveGrade || '';
+            if (standardsPromptString) {
+                content.targetStandards = String(standardsPromptString).split(/[\n;]+/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+            }
             content.mcqVisualMode = _mcqVisualMode;
             content.scoringPolicy = Object.assign({}, _scoringPolicy);
             // Plan T v3+ Chunk 10: persist style hint for the refine pipeline.
@@ -9086,7 +9147,7 @@ ${modeListForAuto}
              const MAX_RETRIES = 1;
              const progression = content.progressionLabel || 'sequential order';
              const generateOne = async (item) => {
-                 const _timelineStyle = (universalImageStyle || '').trim();
+                 const _timelineStyle = (timelineImageStyle || universalImageStyle || '').trim();
                  const styleInstruction = _timelineStyle ? `Style: ${_timelineStyle}.` : 'Educational style.';
                  const imgPrompt = `Simple vector icon/illustration of: "${item.event}" (sequence position: "${item.date || ''}"). Context: part of a sequence ordered by ${progression}. White background. ${styleInstruction} No text. Visual only.`;
                  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
@@ -9133,20 +9194,45 @@ ${modeListForAuto}
           const problemToSolve = configOverride.mathInput || mathInput || sourceTopic || "Create a relevant word problem based on the text";
           const mode = configOverride.mathMode || mathMode || 'Problem Set Generator';
           const subject = configOverride.mathSubject || mathSubject || 'General Math';
-          const mathContextPrompt = `Source Context: "${textToProcess.substring(0, 1500)}..."\nGrade Level: ${effectiveGrade}\nInterests: ${studentInterests.join(', ')}`;
+          const _explicitMathCountMatch = String(problemToSolve || '').match(/\b(\d{1,2})\s+(?:[a-z-]+\s+){0,3}(?:problems?|questions?|exercises?|items?|examples?)\b/i);
+          const _rawMathQty = configOverride.mathQuantity ?? mathQuantity;
+          const _parsedMathQty = Number(_rawMathQty);
+          const _defaultMathQty = mode === 'Spiral Review' ? 10 : (mode === 'Difficulty Ladder' ? 8 : (usesLocalTextBackend ? 3 : 5));
+          const effectiveMathCount = _explicitMathCountMatch
+              ? Math.max(1, Math.min(20, parseInt(_explicitMathCountMatch[1], 10)))
+              : (Number.isFinite(_parsedMathQty) && _parsedMathQty >= 1 ? Math.max(1, Math.min(20, Math.round(_parsedMathQty))) : _defaultMathQty);
+          const effectiveUseMathSourceContext = Object.prototype.hasOwnProperty.call(configOverride, 'useMathSourceContext')
+              ? configOverride.useMathSourceContext !== false
+              : useMathSourceContext !== false;
+          const effectiveAutoAttachManipulatives = Object.prototype.hasOwnProperty.call(configOverride, 'autoAttachManipulatives')
+              ? configOverride.autoAttachManipulatives !== false
+              : autoAttachManipulatives !== false;
+          const effectiveMathGraphEnabled = Object.prototype.hasOwnProperty.call(configOverride, 'isMathGraphEnabled')
+              ? !!configOverride.isMathGraphEnabled
+              : !!isMathGraphEnabled;
+          const mathContextLines = [];
+          if (effectiveUseMathSourceContext && String(textToProcess || '').trim()) {
+              mathContextLines.push(`Source Context: "${textToProcess.substring(0, 1500)}..."`);
+          }
+          mathContextLines.push(`Grade Level: ${effectiveGrade}`);
+          if (studentInterests.length > 0) mathContextLines.push(`Interests: ${studentInterests.join(', ')}`);
+          const mathContextPrompt = mathContextLines.join('\n');
+          const _mathManipulativeBlock = effectiveAutoAttachManipulatives
+              ? `MANIPULATIVE INTEGRATION (REQUIRED when toggle is ON):
+                Include "manipulativeSupport" and/or "manipulativeResponse" objects for problems where a visual manipulative aids understanding. Supported tools: "base10", "coordinate", "numberline", "fractions", "volume", "protractor", "funcGrapher", "physics", "chemBalance", "punnett", "circuit", "dataPlot", "inequality", "molecule", "calculus", "wave", "cell".
+                "manipulativeSupport" pre-loads the tool as a visual scaffold alongside the problem; "manipulativeResponse" grades the student's configured state.`
+              : '';
           let prompt = "";
           if (usesLocalTextBackend) {
+              const localMathCount = Math.max(1, Math.min(effectiveMathCount, 8));
               prompt = `
                 Create a compact math/STEM resource for ${effectiveGrade} students.
                 Subject: ${subject}
                 Mode: ${mode}
                 Topic or problem: "${problemToSolve}"
-                Source excerpt:
-                """
-                ${localExcerpt(textToProcess, 4500)}
-                """
+                ${effectiveUseMathSourceContext && String(textToProcess || '').trim() ? `Source excerpt:\n"""\n${localExcerpt(textToProcess, 4500)}\n"""` : ''}
                 Requirements:
-                - If this is a problem set, create 3 problems.
+                - If this is a problem set, create EXACTLY ${localMathCount} problems.
                 - If this is a solver/explainer, solve or explain the given problem in 3-5 clear steps.
                 - Keep all prose concise and student-friendly.
                 - Do not generate SVG or graph markup; set "graphData" to null.
@@ -9154,6 +9240,7 @@ ${modeListForAuto}
                 ${studentInterests.length > 0 ? `- Frame the word problems using these student interests: ${studentInterests.join(', ')}.` : ''}
                 ${standardsDirective ? '- ' + standardsDirective : ''}
                 ${dokDirective ? '- ' + dokDirective : ''}
+                ${effCustomInstructions ? `- Custom Instructions: ${effCustomInstructions}` : ''}
                 ${emojiDirective ? '- ' + emojiDirective + ' Keep all mathematical notation, expressions and numeric answers free of emoji.' : ''}
                 Return ONLY valid JSON:
                 {
@@ -9169,28 +9256,59 @@ ${modeListForAuto}
                   "graphData": null
                 }
               `;
+          } else if (mode === 'Freeform Builder') {
+              prompt = `
+                You are an Expert Math Curriculum Designer creating a CUSTOM problem set.
+                ${languageDirective ? 'IMPORTANT: Generate ALL text content (questions, explanations, steps, real-world applications) in ' + effectiveLanguage + '.' + (_xlate.enabled ? ' After each text field, include a ' + glossLang + ' translation in parentheses.' : ' Do NOT add a translation in parentheses or anywhere else.') + ' Keep mathematical expressions and JSON keys in English.' : ''}
+                Teacher's Request: "${problemToSolve}"
+                Subject: ${subject}
+                ${mathContextPrompt}
+                Instruction: Create EXACTLY ${effectiveMathCount} problems following the teacher's request precisely.
+                ${effectiveUseMathSourceContext && String(textToProcess || '').trim() ? 'Context Usage: Weave characters, settings, or concepts from the Source Context into word problems when appropriate.' : ''}
+                ${_mathManipulativeBlock}
+                ${effectiveMathGraphEnabled ? 'VISUALS REQUIRED: Include a clean, responsive SVG graph or diagram in "graphData" (with "graphAlt" screen-reader description) or prefer parametric "manipulativeSupport" when appropriate.' : ''}
+                ${standardsDirective}
+                ${dokDirective}
+                ${effCustomInstructions ? `Custom Instructions: ${effCustomInstructions}` : ''}
+                ${emojiDirective ? emojiDirective + ' Keep all mathematical notation, expressions and numeric answers free of emoji.' : ''}
+                Return ONLY JSON in the following format:
+                {
+                  "title": "Custom Problem Set: ${problemToSolve.substring(0, 30)}...",
+                  "problems": [
+                    {
+                      "question": "Problem text WITHOUT any leading directive verb",
+                      "taskType": "simplify | solve | evaluate | factor | graph | compute | word_problem | prove | convert",
+                      "expression": "Math expression",
+                      "answer": "Answer",
+                      "steps": [{ "explanation": "...", "latex": "..." }],
+                      "type": "computation|word_problem|geometry|missing_number|fraction|algebra|measurement",
+                      "realWorld": "1-2 sentence real-life connection naming a specific career or everyday situation.",
+                      "manipulativeSupport": null,
+                      "manipulativeResponse": null
+                    }
+                  ],
+                  "graphData": null
+                }
+              `;
           } else if (mode === 'Spiral Review' || mode === 'Difficulty Ladder') {
-              // Two presets over the same problem-set contract. Spiral Review mixes
-              // several skills (cumulative practice, no two adjacent problems on the
-              // same skill); Difficulty Ladder climbs ONE skill from entry-level to
-              // stretch. Each problem carries `skill` and `difficulty` so the view
-              // and the printable can label them. Same JSON shape as a problem set,
-              // so every downstream consumer (view, export, Form export) already works.
               const isSpiral = mode === 'Spiral Review';
               prompt = `
                 You are an expert Math Curriculum Designer building a ${isSpiral ? 'spiral review (mixed, cumulative practice)' : 'difficulty ladder (one skill, easy to hard)'} for ${effectiveGrade}.
                 ${languageDirective ? '- ' + languageDirective + ' Keep mathematical expressions in standard notation.' : ''}
                 ${isSpiral ? 'Skills to mix' : 'Skill to climb'}: "${problemToSolve}"
                 ${mathContextPrompt}
-                Instruction: Create EXACTLY the number of problems the teacher specified above; if no count is given, create ${isSpiral ? 10 : 8}.
+                Instruction: Create EXACTLY ${effectiveMathCount} problems.
                 ${isSpiral
                     ? '- Rotate through EVERY listed skill so each appears at least twice; never place two problems on the same skill next to each other. Mix difficulty ("easy", "medium", "hard") roughly evenly. Label each problem with the exact skill name from the list in "skill".'
                     : '- Order the problems strictly from easiest to hardest: start with a one-step entry problem, then add steps, then add a twist (missing information, a word problem, a non-integer), and end with one stretch problem. Set "difficulty" to "easy", "medium", "hard" or "stretch" for each, and set "skill" to the skill name.'}
                 - Vary numbers and contexts; no two problems may be near-duplicates.
-                Context Usage: Frame word problems using characters, settings, or themes from the Source Context when it helps; otherwise use everyday situations.
+                ${effectiveUseMathSourceContext && String(textToProcess || '').trim() ? 'Context Usage: Frame word problems using characters, settings, or themes from the Source Context when it helps; otherwise use everyday situations.' : 'Context Usage: Use varied everyday situations without pulling from external passages.'}
+                ${_mathManipulativeBlock}
+                ${effectiveMathGraphEnabled ? 'VISUALS REQUIRED: Include a clean, responsive SVG diagram in "graphData" (with "graphAlt") or parametric "manipulativeSupport" when appropriate.' : ''}
                 ${standardsDirective}
                 ${emojiDirective ? emojiDirective + ' Keep all mathematical notation, expressions and numeric answers free of emoji.' : ''}
                 ${dokDirective}
+                ${effCustomInstructions ? `Custom Instructions: ${effCustomInstructions}` : ''}
                 Output Format:
                 Return ONLY JSON in the following format:
                 {
@@ -9202,7 +9320,9 @@ ${modeListForAuto}
                       "skill": "skill name",
                       "difficulty": "easy | medium | hard | stretch",
                       "steps": [{ "explanation": "...", "latex": "..." }],
-                      "realWorld": "1-2 sentence real-life connection naming a specific career or everyday situation. Do NOT restate the problem."
+                      "realWorld": "1-2 sentence real-life connection naming a specific career or everyday situation. Do NOT restate the problem.",
+                      "manipulativeSupport": null,
+                      "manipulativeResponse": null
                     }
                   ],
                   "graphData": null
@@ -9214,11 +9334,14 @@ ${modeListForAuto}
                 ${languageDirective ? 'IMPORTANT: Generate ALL text content (questions, explanations, steps, real-world applications) in ' + effectiveLanguage + '.' + (_xlate.enabled ? ' After each text field, include a ' + glossLang + ' translation in parentheses.' : ' Do NOT add a translation in parentheses or anywhere else.') + ' Keep mathematical expressions and JSON keys in English.' : ''}
                 Topic/Skill: "${problemToSolve}"
                 ${mathContextPrompt}
-                Instruction: Create EXACTLY the number and types of problems described in the Topic/Skill above. Match the count, types, and difficulty the user specified. If no specific count is given, create 5 problems.
-                Context Usage: Frame the word problems using characters, settings, or themes from the Source Context.
+                Instruction: Create EXACTLY ${effectiveMathCount} problems matching the skill, types, and difficulty requested above.
+                ${effectiveUseMathSourceContext && String(textToProcess || '').trim() ? 'Context Usage: Frame the word problems using characters, settings, or themes from the Source Context.' : 'Context Usage: Use relatable everyday contexts.'}
+                ${_mathManipulativeBlock}
+                ${effectiveMathGraphEnabled ? 'VISUALS REQUIRED: Include a clean, responsive SVG diagram in "graphData" (with "graphAlt") or parametric "manipulativeSupport" when appropriate.' : ''}
                 ${standardsDirective}
                 ${emojiDirective ? emojiDirective + ' Keep all mathematical notation, expressions and numeric answers free of emoji.' : ''}
                 ${dokDirective}
+                ${effCustomInstructions ? `Custom Instructions: ${effCustomInstructions}` : ''}
                 Output Format:
                 Return a JSON object with a "problems" array.
                 Return ONLY JSON in the following format:
@@ -9230,6 +9353,8 @@ ${modeListForAuto}
                       "answer": "Answer 1",
                       "steps": [{ "explanation": "...", "latex": "..." }],
                       "realWorld": "1-2 sentence real-life connection — name a specific career or everyday situation where this skill is used. Do NOT restate the problem as a word problem.",
+                      "manipulativeSupport": null,
+                      "manipulativeResponse": null
                     }
                   ],
                   "graphData": null
@@ -9244,16 +9369,24 @@ ${modeListForAuto}
                 Problem: "${problemToSolve}"
                 Context: ${mathContextPrompt}
                 Instructions: Solve the problem or explain the concept.
-                ${isMathGraphEnabled ? 'VISUALS REQUIRED: Generate a self-contained SVG graph or diagram in the "graphData" field.' : ''}
+                ${effectiveUseMathSourceContext && String(textToProcess || '').trim() ? 'Relate the explanation to the Source Context concepts.' : ''}
+                ${_mathManipulativeBlock}
+                ${effectiveMathGraphEnabled ? 'VISUALS REQUIRED: Prefer a parametric "manipulativeSupport" {tool,state} when appropriate, or generate a self-contained SVG graph or diagram in "graphData" with a one-sentence "graphAlt" description.' : ''}
                 ${standardsDirective}
+                ${dokDirective}
+                ${effCustomInstructions ? `Custom Instructions: ${effCustomInstructions}` : ''}
                 ${emojiDirective ? emojiDirective + ' Keep all mathematical notation, expressions and numeric answers free of emoji.' : ''}
                 Return ONLY JSON:
                 {
                   "problem": "Clean Latex string of the input",
+                  "taskType": "simplify | solve | evaluate | factor | graph | compute | word_problem | prove | convert",
                   "answer": "Final Answer string",
                   "steps": [{ "explanation": "Step explanation", "latex": "Step math in Latex" }],
                   "graphData": "SVG string or null",
-                  "realWorld": "Connection string explanation"
+                  "graphAlt": "one-sentence plain-text description of graphData or null",
+                  "realWorld": "Connection string explanation",
+                  "manipulativeSupport": null,
+                  "manipulativeResponse": null
                 }
               `;
           }
@@ -9288,7 +9421,8 @@ ${modeListForAuto}
           let normalizedContent = {
               title: rawContent.title || 'Math & STEM Solver',
               problems: [],
-              graphData: rawContent.graphData || null
+              graphData: rawContent.graphData || null,
+              graphAlt: rawContent.graphAlt || null
           };
           const normalizeSteps = (steps) => {
               if (!Array.isArray(steps)) return [];
@@ -9299,9 +9433,12 @@ ${modeListForAuto}
           } else {
               normalizedContent.problems = [{
                   question: rawContent.problem || problemToSolve,
+                  taskType: rawContent.taskType || undefined,
                   answer: rawContent.answer,
                   steps: normalizeSteps(rawContent.steps),
-                  realWorld: rawContent.realWorld
+                  realWorld: rawContent.realWorld,
+                  manipulativeSupport: rawContent.manipulativeSupport || null,
+                  manipulativeResponse: rawContent.manipulativeResponse || null
               }];
           }
           content = normalizedContent;
@@ -9325,6 +9462,10 @@ ${modeListForAuto}
             Target Grade Level: ${effectiveGrade}
             Language: ${effectiveLanguage}
             Step Count: Exactly ${localBridgeStepCount} steps.
+            ${standardsDirective}
+            ${dokDirective}
+            ${interestsDirective}
+            ${effCustomInstructions ? `Custom Instructions: ${effCustomInstructions}` : ''}
             Lesson Context:
             ${bridgeContext}
             Strategy:
@@ -9494,7 +9635,7 @@ ${modeListForAuto}
                  const POOL_SIZE = 2;
                  const generateOne = async (item) => {
                      try {
-                         const _csDeckStyle = (universalImageStyle || '').trim();
+                         const _csDeckStyle = (conceptSortImageStyle || universalImageStyle || '').trim();
                          const styleInstruction = _csDeckStyle ? `Style: ${_csDeckStyle}.` : 'Educational style.';
                          const imgPrompt = `Simple, clear vector icon or illustration of: "${item.content}". White background. ${styleInstruction} No text.`;
                          const imageUrl = await callImagenWithSignal(imgPrompt);
@@ -9645,9 +9786,10 @@ ${modeListForAuto}
          if (usesLocalTextBackend) {
              dbqPrompt = `Create a compact Document-Based Question activity for ${effectiveGrade} students.
 
-Language: ${effectiveLanguage}.
+Language: ${effectiveLanguage}.${_dbqModeInstructions}
 ${standardsDirective}
 ${dokDirective}
+${_dbqCustomEssayFocus && _dbqMode !== 'custom' ? `Synthesis essay focus: ${_dbqCustomEssayFocus}` : ''}
 ${effCustomInstructions ? `Teacher instructions: ${effCustomInstructions}` : ''}
 
 Use the source excerpt to create a MINI DBQ.
@@ -9862,10 +10004,14 @@ Return ONLY JSON:
          const historySource = configOverride.historyOverride || history;
          const contextTrace = [], inventoryTrace = [];
          const _lessonPlanTopic = _seed && _seed.kind === 'topic' ? _seed.text : '';
+         const _lpStandardsList = Array.isArray(targetStandards) && targetStandards.length
+             ? targetStandards
+             : (standardsPromptString ? standardsPromptString.split(/[;\n]+/).map(s => s.trim()).filter(Boolean) : []);
          const context = _lessonPlanTopic
              ? `Topic / Learning Goal (no source passage was provided): ${_lessonPlanTopic}`
              : getLessonContext(historySource, { trace: segment => contextTrace.push(segment),
-                 selectedReadingSourceId: _inputArtifactId || '__input__', inputText: _selectedSource.text, unitId: _sourceUse.unitId });
+                 selectedReadingSourceId: _inputArtifactId || '__input__', inputText: _selectedSource.text, unitId: _sourceUse.unitId,
+                 ...(_lpStandardsList.length ? { targetStandards: _lpStandardsList } : {}) });
          // Unit Path context: when this plan is being generated for a node the
          // teacher activated from the path, tell the model where the lesson sits
          // and stamp the plan as that node afterwards (see normalisation below).
@@ -9892,12 +10038,13 @@ Return ONLY JSON:
              } catch (_) { /* Keep custom inventory usable with unavailable attribution. */ }
          }
          let prompt;
+         const _planPromptOverrides = { gradeLevel: effectiveGrade, dokLevel: dokLevel || '', standardsPromptString: standardsPromptString || '' };
          if (isIndependentMode) {
-             prompt = buildStudyGuidePrompt(context, effectiveLanguage, effCustomInstructions);
+             prompt = buildStudyGuidePrompt(context, effectiveLanguage, effCustomInstructions, _planPromptOverrides);
          } else if (isParentMode) {
-             prompt = buildParentGuidePrompt(context, effectiveLanguage, effCustomInstructions);
+             prompt = buildParentGuidePrompt(context, effectiveLanguage, effCustomInstructions, _planPromptOverrides);
          } else {
-             prompt = buildLessonPlanPrompt(context + _unitPathBlock, assetManifest, effectiveLanguage, effCustomInstructions);
+             prompt = buildLessonPlanPrompt(context + _unitPathBlock, assetManifest, effectiveLanguage, effCustomInstructions, _planPromptOverrides);
          }
          if (usesLocalTextBackend) {
              prompt = `
@@ -9978,15 +10125,36 @@ Return ONLY JSON:
          metaInfo = `${effectiveGrade} - ${isIndependentMode ? t('meta.study_guide') : (isParentMode ? t('meta.family_guide') : (t('lesson_plan.title') || 'Lesson Plan'))}${usesLocalTextBackend ? ' - Local' : ''}`;
       } else if (type === 'adventure') {
         setGenerationStep(t('status_steps.designing_adventure'));
+        const effectiveAdvInputMode = adventureInputMode || 'choice';
+        const effectiveAdvFreeResponse = !!adventureFreeResponseEnabled;
+        const effectiveAdvChanceMode = !!adventureChanceMode;
+        const effectiveAdvConsistentChars = !!adventureConsistentCharacters;
+        const effectiveAdvArtStyle = adventureArtStyle === 'custom'
+            ? String(adventureCustomArtStyle || universalImageStyle || '').trim()
+            : (adventureArtStyle && adventureArtStyle !== 'auto'
+                ? String(adventureArtStyle).trim()
+                : String(universalImageStyle || '').trim());
+        const effectiveAdvLanguage = (adventureLanguageMode && adventureLanguageMode !== 'English' && effectiveLanguage === 'English')
+            ? String(adventureLanguageMode)
+            : effectiveLanguage;
         let langInstruction = "Language: English.";
-        if (effectiveLanguage !== 'English') {
-             langInstruction = `Language: ${effectiveLanguage}. Do NOT provide ${glossLang || 'other-language'} translations for this JSON output.`;
+        if (effectiveAdvLanguage && effectiveAdvLanguage !== 'English') {
+             langInstruction = `Language: ${effectiveAdvLanguage}. Do NOT provide ${glossLang || 'other-language'} translations unless explicitly requested by the language mode.`;
         }
         const toneInstruction = isSocialStoryMode
             ? `TONE: Social Story Mode (Carol Gray / UDL SEL-friendly). Write a calm, predictable, supportive social narrative that models positive routines, perspective-taking, and safe choices without combat or harsh penalties.${socialStoryFocus ? ` Focus on this social situation / skill: "${socialStoryFocus}".` : ''}`
             : isAdventureStoryMode
               ? "TONE: Story Time Mode (Family Friendly). Focus on exploration, mystery, and puzzles. Avoid combat."
               : `TONE: Standard Adventure${adventureDifficulty && adventureDifficulty !== 'Normal' ? ` (Difficulty: ${adventureDifficulty})` : ''}. Balance exploration with risk and consequences.`;
+        const modeInstruction = effectiveAdvInputMode === 'debate'
+            ? (effectiveAdvFreeResponse
+                ? 'INTERACTION MODE: Classroom Debate (Free-Response). Present a clear central debate dilemma grounded in the source text and ask the student to write an evidence-based opening claim.'
+                : 'INTERACTION MODE: Classroom Debate. Present a clear debate dilemma grounded in the source text and provide 4 distinct evidence-backed positions in "options".')
+            : effectiveAdvInputMode === 'system'
+              ? `INTERACTION MODE: Systems Simulation. Put the student in charge of managing interconnected resources/outcomes.${enableFactionResources !== false ? ' Include "systemStateUpdate": { "add": [{"name": "Resource", "icon": "📊", "quantity": 50, "unit": "%", "type": "strategic"}] } with 2-4 starting metrics.' : ''}`
+              : effectiveAdvFreeResponse || effectiveAdvInputMode === 'freeform'
+                ? 'INTERACTION MODE: Open Free-Response. End with an open challenge inviting the student to author their own action/response (also provide 2-4 brief optional idea starters in "options" for accessibility).'
+                : 'INTERACTION MODE: Guided Choice. Provide exactly 4 distinct choices in "options" for what to do next.';
         const _advTopic = _seed && _seed.kind === 'topic' ? _seed.text : '';
         const adventureSourceText = _advTopic ? '' : (usesLocalTextBackend ? localExcerpt(textToProcess, 3500) : textToProcess.substring(0, 3000));
         const prompt = `
@@ -9997,6 +10165,9 @@ Return ONLY JSON:
           Target Audience: ${effectiveGrade} students.
           ${langInstruction}
           ${toneInstruction}
+          ${modeInstruction}
+          ${effectiveAdvChanceMode ? 'CHANCE / DICE MECHANIC: Include uncertain, high-stakes actions where skill/dice rolls decide outcomes.' : ''}
+          ${effectiveAdvArtStyle ? `ART STYLE DIRECTION: Frame vivid visual details suited for "${effectiveAdvArtStyle}".` : ''}
           ${standardsDirective}
           ${dokDirective}
           ${emojiDirective ? emojiDirective + ' CRITICAL: emoji may appear ONLY in narrative prose and choice text. Character names, the "voices" map keys and values, and "soundParams" values must remain plain ASCII with no emoji -- they are matched against fixed lists to select audio.' : ''}
@@ -10007,7 +10178,7 @@ Return ONLY JSON:
           - Put the student in a role related to the topic.
           - The story should be engaging but educational.
           - CRITICAL: Do NOT list the choices in the 'text' narrative. Only describe the situation. The choices will be displayed as buttons.
-          - Provide exactly 4 distinct choices for what to do next.
+          ${effectiveAdvConsistentChars ? '- CHARACTERS: Return a "characters" array of 2-4 named characters (including the Protagonist) with detailed visual appearances.' : ''}
           VOICE ACTING INSTRUCTIONS:
           Return a "voices" map where the key is the character name and value is one of: [Fenrir, Kore, Leda, Orus, Charon, Zephyr, Aoede].
           Return ONLY JSON:
@@ -10015,6 +10186,8 @@ Return ONLY JSON:
             "text": "The descriptive text of the opening scene...",
             "options": ["Choice 1", "Choice 2", "Choice 3", "Choice 4"],
             "inventoryUpdate": { "add": { "name": "Item Name", "type": "permanent" } } OR null,
+            ${effectiveAdvInputMode === 'system' && enableFactionResources !== false ? '"systemStateUpdate": { "add": [{ "name": "Metric Name", "icon": "📊", "quantity": 50, "unit": "%", "type": "strategic" }] },' : ''}
+            ${effectiveAdvConsistentChars ? '"characters": [{ "name": "Protagonist", "role": "Protagonist", "appearance": "Detailed visual traits" }],' : ''}
             "voices": { "Character Name": "VoiceName" },
             "soundParams": {
                 "atmosphere": "One of: Tense, Calm, Ethereal, Dark, Joyful",
@@ -10031,17 +10204,105 @@ Return ONLY JSON:
             : await callGemini(prompt, true);
         if (usesLocalTextBackend) setGenerationTaskProgress(1, 1, t('status_steps.designing_adventure'));
         try {
-            content = usesLocalTextBackend ? parseJsonLenient(result, {}) : JSON.parse(cleanJson(result));
-            if (!content) content = {};
-            if (!content.text) content.text = t('adventure.fallback_opening');
-            if (!content.options || !Array.isArray(content.options)) content.options = [];
-            if (!content.voiceMap) content.voiceMap = content.voices || {};
+            const rawScene = usesLocalTextBackend ? parseJsonLenient(result, {}) : JSON.parse(cleanJson(result));
+            const sceneObj = (rawScene && typeof rawScene === 'object') ? rawScene : {};
+            if (!sceneObj.text) sceneObj.text = t('adventure.fallback_opening');
+            if (!sceneObj.options || !Array.isArray(sceneObj.options)) sceneObj.options = [];
+            if (!sceneObj.voices || typeof sceneObj.voices !== 'object') sceneObj.voices = {};
+            const initialInventory = [];
+            if (sceneObj.inventoryUpdate && sceneObj.inventoryUpdate.add) {
+                const itemsToAdd = Array.isArray(sceneObj.inventoryUpdate.add) ? sceneObj.inventoryUpdate.add : [sceneObj.inventoryUpdate.add];
+                itemsToAdd.forEach((itemData, idx) => {
+                    if (itemData == null) return;
+                    const isObj = typeof itemData === 'object';
+                    const itemName = String(isObj ? (itemData.name ?? '') : itemData).trim();
+                    if (!itemName) return;
+                    const itemType = isObj ? itemData.type : 'consumable';
+                    initialInventory.push({
+                        id: Date.now() + idx + Math.random(),
+                        name: itemName,
+                        image: null,
+                        isLoading: false,
+                        effectType: itemType === 'permanent' ? 'key_item' : 'energy',
+                        description: (isObj && itemData.description) || ''
+                    });
+                });
+            }
+            const initialSystemResources = [];
+            if (effectiveAdvInputMode === 'system' && enableFactionResources !== false && sceneObj.systemStateUpdate && sceneObj.systemStateUpdate.add) {
+                const rawRes = Array.isArray(sceneObj.systemStateUpdate.add) ? sceneObj.systemStateUpdate.add : [sceneObj.systemStateUpdate.add];
+                rawRes.filter(r => r && typeof r.name === 'string' && r.name.trim() && Number.isFinite(Number(r.quantity))).slice(0, 4).forEach((r, idx) => {
+                    initialSystemResources.push({
+                        id: Date.now() + idx + Math.random(),
+                        name: r.name.trim().slice(0, 80),
+                        icon: r.icon || '📊',
+                        quantity: /^(%|percent|percentage)$/i.test(r.unit || '') ? Math.max(0, Math.min(100, Number(r.quantity) || 0)) : Math.max(0, Number(r.quantity) || 0),
+                        type: r.type || 'strategic',
+                        unit: r.unit || ''
+                    });
+                });
+            }
+            const sceneCharacters = effectiveAdvConsistentChars && Array.isArray(sceneObj.characters)
+                ? sceneObj.characters.filter(c => c && c.name).map(c => ({ ...c, portrait: null, isGenerating: false }))
+                : [];
+            const readingSource = {
+                text: adventureSourceText || textToProcess || '',
+                inputArtifactId: _inputArtifactId || null,
+                sourceArtifactId: _primarySourceArtifactId || null,
+                sourceFamilyId: _sourceUse?.sourceFamilyId || null,
+                unitId: _itemUnitId || null
+            };
+            const adventureSnapshot = {
+                readingSource,
+                frozenGradeLevel: effectiveGrade || '',
+                frozenStandardsContext: _activeStandardsContext || null,
+                currentScene: sceneObj,
+                history: [],
+                level: 1,
+                xp: 0,
+                xpToNextLevel: 100,
+                energy: 100,
+                gold: 50,
+                inventory: initialInventory,
+                systemResources: initialSystemResources,
+                systemResourcePolicy: { enabled: effectiveAdvInputMode === 'system' && enableFactionResources !== false, mode: factionResourceMode === 'manual' ? 'manual' : 'ai' },
+                voiceMap: sceneObj.voices || {},
+                characters: sceneCharacters,
+                isReviewingCharacters: false,
+                turnCount: 1,
+                isGameOver: false,
+                isLoading: false,
+                isImageLoading: false,
+                loadingStage: null,
+                imagePolishStage: null,
+                artStyle: effectiveAdvArtStyle,
+                inputMode: effectiveAdvInputMode,
+                freeResponseEnabled: effectiveAdvFreeResponse,
+                chanceMode: effectiveAdvChanceMode,
+                consistentCharacters: effectiveAdvConsistentChars
+            };
+            content = {
+                ...sceneObj,
+                voiceMap: sceneObj.voices || {},
+                snapshot: adventureSnapshot
+            };
+            if (typeof setAdventureState === 'function' && (switchView || !generatedContent)) {
+                setAdventureState(prev => ({
+                    ...prev,
+                    ...adventureSnapshot,
+                    isLoading: false,
+                    isImageLoading: false,
+                    loadingStage: null,
+                    imagePolishStage: null
+                }));
+            }
         } catch (e) {
             warnLog("Adventure Parse Error", e);
             if (alloBotRef.current) alloBotRef.current.speak(t('bot_events.feedback_error_apology'), 'confused');
             throw new Error("Failed to parse Adventure JSON.");
         }
-        metaInfo = `${t('meta.opening_scene')}${usesLocalTextBackend ? ' - Local' : ''}`;
+        const advModeTag = isSocialStoryMode ? 'Social Story' : (isAdventureStoryMode ? 'Story Time' : (effectiveAdvInputMode === 'debate' ? 'Debate' : 'Simulation'));
+        metaInfo = `${t('meta.opening_scene')} · ${advModeTag}${usesLocalTextBackend ? ' - Local' : ''}`;
       } else if (type === 'persona') {
           setIsProcessing(true);
           setGenerationStep(t('status_steps.identifying_figures'));
@@ -10050,14 +10311,36 @@ Return ONLY JSON:
           }
           resetPersonaInterviewState();
           try {
-              const personaCount = usesLocalTextBackend ? 2 : 3;
-              const personaSourceText = usesLocalTextBackend ? localExcerpt(textToProcess, 3500) : `${textToProcess.substring(0, 3000)}...`;
+              const personaCount = usesLocalTextBackend ? 3 : 6;
+              const personaSourceText = usesLocalTextBackend ? localExcerpt(textToProcess, 3500) : `${textToProcess.substring(0, 6000)}...`;
+              const _personaRigorApi = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.PersonaRigor : null;
+              personaRigorConfig = {
+                  rigorLevel: personaRigorLevel || 'standard',
+                  conventionsPolicy: personaConventionsPolicy || 'content_only',
+                  choiceCoachingMode: personaChoiceCoachingMode || 'summary_only',
+                  isFreeResponse: !!isPersonaFreeResponse
+              };
+              const _personaStandardsList = Array.isArray(targetStandards) && targetStandards.length
+                  ? targetStandards
+                  : (standardsPromptString ? standardsPromptString.split(/[;\n]+/).map(s => s.trim()).filter(Boolean) : []);
+              const _personaRigorOverlay = _personaRigorApi && typeof _personaRigorApi.buildPersonaRigorPromptOverlay === 'function'
+                  ? _personaRigorApi.buildPersonaRigorPromptOverlay({
+                      phase: 'generate',
+                      rigorLevel: personaRigorConfig.rigorLevel,
+                      gradeLevel: effectiveGrade,
+                      dokLevel: dokLevel || '',
+                      targetStandards: _personaStandardsList
+                  })
+                  : '';
               const prompt = `
                 ${_seed && _seed.kind === 'topic' ? `Choose figures for the topic "${_seed.text}". No source text is provided: pick real, well-documented people or clearly labeled archetypes, and keep every fact accurate.` : `Analyze the following text about "${sourceTopic || "the current lesson topic"}".`}
                 Source Text:
                 "${_seed && _seed.kind === 'topic' ? 'Topic only: ' + _seed.text : personaSourceText}",
                 Task: Identify ${personaCount} specific historical figures, experts, or fictional archetypes (e.g., 'A Union Soldier', 'Marie Curie', 'A Red Blood Cell') relevant to this content that a ${effectiveGrade} student could interview to learn more.
                 ${effCustomInstructions ? `TRUSTED TEACHER INSTRUCTIONS: ${effCustomInstructions} (Prioritize these when selecting figures. Keep every "visualDescription" a plain physical description for an image generator.)` : ''}
+                ${_personaRigorOverlay ? `TRUSTED PEDAGOGICAL CALIBRATION:\n${_personaRigorOverlay}` : ''}
+                ${standardsDirective}
+                ${dokDirective}
                 ${languageDirective}
                 Return ONLY a JSON array of objects with this exact structure:
                 [
@@ -10126,7 +10409,7 @@ Return ONLY JSON:
                }));
           }
           if (Array.isArray(parsedOptions) && parsedOptions.length > 0) {
-               setPersonaState(prev => ({ ...prev, options: parsedOptions }));
+               setPersonaState(prev => ({ ...prev, options: parsedOptions, rigor: personaRigorConfig }));
                content = parsedOptions;
                metaInfo = `${t('meta.interview_candidates')}${usesLocalTextBackend ? ' - Local' : ''}`;
               } else {
@@ -11120,6 +11403,7 @@ Return ONLY JSON:
           if (priorVersions > 0) newItem.title = `${itemTitle} (V${priorVersions + 1})`;
       }
       if (type === 'lesson-plan' && planningGenerationInputs) newItem.config = { ...newItem.config, generationInputs: planningGenerationInputs };
+      if (type === 'persona' && personaRigorConfig) newItem.config = { ...newItem.config, personaRigor: personaRigorConfig, isPersonaFreeResponse: !!isPersonaFreeResponse };
       if (dictionaryGlossaryReport) newItem.config = { ...newItem.config, builtInDictionary: true };
       newItem.unitId = _itemUnitId;
       throwIfGenerationAborted();

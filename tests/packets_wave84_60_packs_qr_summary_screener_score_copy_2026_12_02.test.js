@@ -205,7 +205,7 @@ describe('Wave 84 Task 3: Sound Skills Check & Word Reading CAT 1-Click Copy Sco
     await until(() => cat.copied.length === 1);
     expect(cat.copied[0]).toContain('Word Reading CAT \u2014 Calm Fox');
     expect(cat.copied[0]).toContain('Score: 1 of 2 right');
-    expect(cat.copied[0]).toContain('- Tier ');
+    expect(cat.copied[0]).toContain('- Step ');
     expect(cat.copied[0]).toContain('Suggested next step:');
     expect(cat.copied[0]).toContain('Informal classroom progress check generated offline without AI.');
     expect(catCopyBtn.textContent).toBe('Copied');

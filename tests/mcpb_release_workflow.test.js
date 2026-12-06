@@ -61,7 +61,7 @@ describe('MCPB release workflow triggers', () => {
 
   it('nests manual, tag, and pull-request triggers under on', () => {
     expect(workflow).toMatch(/^on:\r?\n  workflow_dispatch:\r?\n  push:\r?\n    tags:/m);
-    expect(workflow).toMatch(/^  pull_request:\r?\n    branches: \[main\]/m);
+    expect(workflow).toMatch(/^  pull_request:\r?\n    branches: \[main, staging\]/m);
     expect(workflow).not.toMatch(/^workflow_dispatch:/m);
   });
 

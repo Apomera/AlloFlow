@@ -13438,7 +13438,7 @@
           var rows = [['mission', 'status', 'trial', 'station', 'setup', 'result', 'prediction', 'metric', 'value', 'unit', 'model', 'claim', 'reasoning']];
           function cell(value) {
             var text = String(value == null ? '' : value);
-            if (typeof value === 'string' && (/^\s*[=+@-]/.test(text) || /^[\t\r\n]/.test(text))) text = "'" + text;
+            if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)) text = "'" + text;
             return '"' + text.replace(/"/g, '""') + '"';
           }
           report.trials.forEach(function (trial) {
