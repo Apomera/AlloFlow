@@ -375,7 +375,7 @@
                 <p>Walkthroughs of the real workflow, start to finish.</p>
             </div>
             <div style="max-width:800px;margin:0 auto;position:relative">
-                <div class="tutorial-tabs" role="tablist" aria-label="AlloFlow tutorials" id="tutorial-tablist">
+                <div class="tutorial-tabs" role="tablist" aria-label="AlloFlow tutorials" id="tutorial-tablist" style="flex-wrap:wrap;justify-content:center">
                     <!-- Tabs rendered by renderTutorialTabs(); the noscript-safe
                          default is the first tutorial, already in the poster. -->
                 </div>
@@ -394,23 +394,22 @@
                             </div>
                             <div id="tutorial-chrome"
                                 style="margin:0 auto;background:#0f172a;padding:4px 12px;border-radius:4px;font-size:0.7rem;color:#94a3b8;font-family:monospace;display:flex;align-items:center;gap:6px">
-                                <i data-lucide="lock" style="width:10px;height:10px"></i> gemini.google.com · localhost:3000
+                                <i data-lucide="sparkles" style="width:10px;height:10px"></i> alloflow-cdn.pages.dev/app/ · 1080p walkthrough
                             </div>
                         </div>
                         <div style="aspect-ratio:16/9;position:relative;background:#000" id="video-container">
                             <button type="button" id="video-poster" class="video-facade-btn" onclick="loadTutorial()"
-                                aria-label="Resource Generation Build a differentiated lesson from a single source · 12 min — Play tutorial"
-                                style="background:linear-gradient(135deg,#1e1b4b,#312e81)">
+                                aria-label="Full Workflow Load a complete UDL lesson pack and explore teacher & student tools · 2 min — Play tutorial"
+                                style="background:linear-gradient(rgba(15,23,42,0.58),rgba(15,23,42,0.72)),url('media/demos/alloflow-full-workflow.jpg') center/cover no-repeat">
                                 <span style="display:block;text-align:center;color:#fff;padding:0 24px">
                                     <span
                                         style="width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;backdrop-filter:blur(8px)">
                                         <i data-lucide="play" aria-hidden="true" style="width:32px;height:32px;fill:white"></i>
                                     </span>
-                                    <span id="tutorial-poster-title" style="display:block;font-size:0.9rem;font-weight:600">Resource
-                                        Generation</span>
+                                    <span id="tutorial-poster-title" style="display:block;font-size:0.9rem;font-weight:600">Full Workflow</span>
                                     <span id="tutorial-poster-blurb"
                                         style="display:block;font-size:0.75rem;opacity:0.92;margin-top:4px;max-width:44ch;margin-left:auto;margin-right:auto;line-height:1.5">
-                                        Build a differentiated lesson from a single source · 12 min</span>
+                                        Load a complete UDL lesson pack and explore teacher &amp; student tools · 2 min</span>
                                 </span>
                             </button>
                         </div>
@@ -1010,42 +1009,72 @@
         // `chrome` is the fake address-bar caption on the player frame.
         const TUTORIALS = [
             {
-                id: 'XAPoHkeuHeA',
-                tab: 'Resource Generation',
-                title: 'Resource Generation',
-                full: 'AlloFlow Resource Generation Tutorial',
-                blurb: 'Build a differentiated lesson from a single source',
-                duration: '12 min',
-                chrome: 'gemini.google.com · localhost:3000',
-                icon: 'lock'
+                mp4: 'media/demos/alloflow-full-workflow.mp4',
+                vtt: 'media/demos/alloflow-full-workflow.vtt',
+                poster: 'media/demos/alloflow-full-workflow.jpg',
+                tab: 'Full Workflow',
+                title: 'Full Workflow',
+                full: 'AlloFlow Full Workflow Walkthrough',
+                blurb: 'Load a complete UDL lesson pack and explore teacher & student tools',
+                duration: '2 min',
+                chrome: 'alloflow-cdn.pages.dev/app/ · 1080p walkthrough',
+                icon: 'sparkles'
             },
             {
-                id: '5zND0YixHVo',
-                tab: 'Multilingual Lessons',
-                title: 'Multilingual Lessons',
-                full: 'How to Create Multilingual Lessons with AlloFlow',
-                blurb: 'Translate, level and deliver one lesson across languages',
-                duration: '11 min',
-                chrome: 'Multilingual & language classrooms',
-                icon: 'languages'
+                mp4: 'media/demos/alloflow-lesson-map.mp4',
+                vtt: 'media/demos/alloflow-lesson-map.vtt',
+                poster: 'media/demos/alloflow-lesson-map.jpg',
+                tab: 'Lesson Map',
+                title: 'Lesson Map Creation',
+                full: 'Creating a Differentiated Lesson with Lesson Map',
+                blurb: 'Turn any passage or topic into a connected UDL unit step-by-step',
+                duration: '2 min',
+                chrome: 'Lesson Map · Step-by-step creation',
+                icon: 'map'
             },
             {
-                id: 'k4GkmZqXOW4',
-                tab: 'Administrator Overview',
-                title: 'Administrator Overview',
-                full: 'AlloFlow Administrator Overview',
-                blurb: 'See how AlloFlow supports district-wide goals',
-                duration: 'Overview',
-                chrome: 'For Administrators',
-                icon: 'shield-check'
+                mp4: 'media/demos/alloflow-offline-packets.mp4',
+                vtt: 'media/demos/alloflow-offline-packets.vtt',
+                poster: 'media/demos/alloflow-offline-packets.jpg',
+                tab: 'Offline Packets',
+                title: 'Offline Packets & Results',
+                full: 'AlloFlow Offline Packets & Privacy-First Results',
+                blurb: 'Build print-ready phonics, math & CBM practice with sealed QR results',
+                duration: '1.5 min',
+                chrome: 'AlloFlow Packets · Zero Wi-Fi or accounts',
+                icon: 'file-text'
+            },
+            {
+                mp4: 'media/demos/alloflow-accessibility.mp4',
+                vtt: 'media/demos/alloflow-accessibility.vtt',
+                poster: 'media/demos/alloflow-accessibility.jpg',
+                tab: 'Accessibility',
+                title: 'Inclusive Reading & Themes',
+                full: 'AlloFlow Inclusive Reading, Themes & Accessibility',
+                blurb: 'Side-by-side text, Immersive Reader, dark & high-contrast themes',
+                duration: '1.5 min',
+                chrome: 'Student View · Built-in UDL accessibility',
+                icon: 'accessibility'
+            },
+            {
+                mp4: 'media/demos/alloflow-word-sounds-gameplay.mp4',
+                vtt: 'media/demos/alloflow-word-sounds-gameplay.vtt',
+                poster: 'media/demos/alloflow-word-sounds-gameplay.jpg',
+                tab: 'Word Sounds',
+                title: 'Word Sounds in Action',
+                full: 'Student Gameplay: AlloFlow Offline Word Sounds Packet',
+                blurb: 'Watch a student play Blend Sounds with worked examples, 0.75x audio & Reading tools',
+                duration: '1.5 min',
+                chrome: 'Standalone Offline Packet · Live student view',
+                icon: 'volume-2'
             }
         ];
         let activeTutorial = 0;
 
-        // Playing means an iframe replaced the poster; a tab change then has to
+        // Playing means a video or iframe replaced the poster; a tab change then has to
         // swap the video rather than silently leave the previous one running.
         function tutorialIsPlaying() {
-            return !!document.querySelector('#video-container iframe');
+            return !!document.querySelector('#video-container video, #video-container iframe');
         }
 
         function loadVideoFacade(button, videoId, title) {
@@ -1065,6 +1094,32 @@
             if (!t) return;
             const container = document.getElementById('video-container');
             if (!container) return;
+            if (t.mp4) {
+                const video = document.createElement('video');
+                video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:#000';
+                video.controls = true;
+                video.autoplay = true;
+                video.playsInline = true;
+                video.preload = 'metadata';
+                if (t.poster) video.poster = t.poster;
+                video.setAttribute('aria-label', t.full);
+                const source = document.createElement('source');
+                source.src = t.mp4;
+                source.type = 'video/mp4';
+                video.appendChild(source);
+                if (t.vtt) {
+                    const track = document.createElement('track');
+                    track.kind = 'captions';
+                    track.src = t.vtt;
+                    track.srclang = 'en';
+                    track.label = 'English';
+                    track.default = true;
+                    video.appendChild(track);
+                }
+                container.replaceChildren(video);
+                video.focus();
+                return;
+            }
             const iframe = document.createElement('iframe');
             iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
             iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(t.id) + '?autoplay=1&rel=0';
@@ -1087,6 +1142,9 @@
                 document.getElementById('tutorial-poster-title').textContent = t.title;
                 document.getElementById('tutorial-poster-blurb').textContent = t.blurb + ' · ' + t.duration;
                 poster.setAttribute('aria-label', t.title + ' ' + t.blurb + ' · ' + t.duration + ' — Play tutorial');
+                poster.style.background = t.poster
+                    ? "linear-gradient(rgba(15,23,42,0.58),rgba(15,23,42,0.72)),url('" + t.poster + "') center/cover no-repeat"
+                    : 'linear-gradient(135deg,#1e1b4b,#312e81)';
             }
             if (window.lucide) lucide.createIcons();
         }
