@@ -4181,7 +4181,7 @@ return assets;
     function safePicture(value) {
       const candidate = typeof value === 'string' ? value.trim() : '';
       if (!candidate || candidate.length > LIMITS.pictureChars) return '';
-      if (/^https:\/\/[^\s"'<>\\]+$/i.test(candidate)) return candidate.length <= 2048 ? candidate : '';
+      if (/^https:\/\/[^\s\u0000-\u001f\u007f"'<>\\]+$/i.test(candidate)) return candidate.length <= 2048 ? candidate : '';
       const match = /^data:image\/(png|jpeg|jpg|gif|webp);base64,([a-z0-9+/]*={0,2})$/i.exec(candidate);
       if (!match || match[2].length < 16 || match[2].length % 4 !== 0) return '';
       try {
@@ -4629,7 +4629,54 @@ return assets;
       });
       return result;
     }
-    // "Start with the meaning" blanks the word (and its simple endings) in its own clue,
+    const IRREGULAR_MASK_FORMS = {
+      run: ['ran', 'running'], go: ['went', 'gone', 'going', 'goes'], eat: ['ate', 'eaten'], see: ['saw', 'seen'],
+      write: ['wrote', 'written', 'writing'], take: ['took', 'taken', 'taking'], give: ['gave', 'given', 'giving'],
+      make: ['made', 'making'], come: ['came', 'coming'], begin: ['began', 'begun', 'beginning'],
+      drink: ['drank', 'drunk'], swim: ['swam', 'swum', 'swimming'], fly: ['flew', 'flown', 'flies'],
+      grow: ['grew', 'grown'], know: ['knew', 'known'], throw: ['threw', 'thrown'], draw: ['drew', 'drawn'],
+      break: ['broke', 'broken'], speak: ['spoke', 'spoken'], choose: ['chose', 'chosen', 'choosing'],
+      drive: ['drove', 'driven', 'driving'], ride: ['rode', 'ridden', 'riding'], rise: ['rose', 'risen', 'rising'],
+      fall: ['fell', 'fallen'], find: ['found'], bring: ['brought'], buy: ['bought'], catch: ['caught'],
+      teach: ['taught'], think: ['thought'], build: ['built'], send: ['sent'], spend: ['spent'],
+      keep: ['kept'], sleep: ['slept'], feel: ['felt'], leave: ['left', 'leaving'], meet: ['met'],
+      say: ['said'], tell: ['told'], sell: ['sold'], hold: ['held'], stand: ['stood'], understand: ['understood'],
+      sing: ['sang', 'sung'], ring: ['rang', 'rung'], sit: ['sat', 'sitting'], win: ['won', 'winning'],
+      lose: ['lost', 'losing'], wear: ['wore', 'worn'], tear: ['tore', 'torn'],
+      child: ['children'], foot: ['feet'], tooth: ['teeth'], mouse: ['mice'], goose: ['geese'],
+      man: ['men'], woman: ['women'], person: ['people'], ox: ['oxen'],
+      leaf: ['leaves'], knife: ['knives'], life: ['lives'], wife: ['wives'], wolf: ['wolves'],
+      half: ['halves'], shelf: ['shelves'], calf: ['calves'], loaf: ['loaves'], thief: ['thieves'],
+    };
+    function maskWordVariants(target) {
+      const esc = value => value.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      const norm = target.normalize('NFC');
+      const parts = [esc(norm) + "(?:s|es|ed|d|ing|er|est|['\u2019]s|s['\u2019])?"];
+      if (/^[a-z]{2,}$/i.test(norm)) {
+        const low = norm.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(IRREGULAR_MASK_FORMS, low)) {
+          IRREGULAR_MASK_FORMS[low].forEach(form => parts.push(esc(form) + "(?:['\u2019]s)?"));
+        }
+        // Silent-e drop: bake -> baking/baked/baker
+        if (/[^aeiou]e$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low.slice(0, -1)) + '(?:ing|ed|er|est)');
+        }
+        // Final consonant + y: carry -> carries/carried/carrier/carriest/carrily
+        if (/[^aeiou]y$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low.slice(0, -1)) + '(?:ies|ied|ier|iest|ily)');
+        }
+        // Short CVC consonant doubling: hop -> hopped/hopping, big -> bigger/biggest
+        if (/(?:^|[^aeiou])[aeiou][bcdfgklmnprstv]$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low + low.slice(-1)) + '(?:ed|ing|er|est)');
+        }
+        // -f / -fe -> -ves: leaf -> leaves, knife -> knives
+        if (/(?:f|fe)$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low.replace(/fe?$/i, '')) + 'ves');
+        }
+      }
+      return '(?:' + parts.join('|') + ')';
+    }
+    // "Start with the meaning" blanks the word (and its simple/stem-change/irregular endings) in its own clue,
     // so the definition or example never gives the answer away.
     function maskWord(value, word) {
       const source = typeof value === 'string' ? value : '', target = text(word, LIMITS.wordLength);
@@ -4639,7 +4686,7 @@ return assets;
         // Scripts written without spaces have no word boundary to anchor on.
         const pattern = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(target)
           ? new RegExp(escaped + '(?![\\p{M}])', 'giu')
-          : new RegExp('(?<![\\p{L}\\p{N}\\p{M}])' + escaped + "(?:s|es|ed|d|ing|['\u2019]s)?(?![\\p{L}\\p{N}\\p{M}])", 'giu');
+          : new RegExp('(?<![\\p{L}\\p{N}\\p{M}])' + maskWordVariants(target) + '(?![\\p{L}\\p{N}\\p{M}])', 'giu');
         const normalized = source.normalize('NFC'), masked = normalized.replace(pattern, '____');
         return masked === normalized ? source : masked;
       } catch (_) { return source; }
@@ -8597,7 +8644,7 @@ const getCore = () => root.AlloWordPracticeCore;
           if (item.example) passage(card, item.example, fieldLanguage(item, 'example'), 'awp-detail awp-example', 'p');
           if (item.origin) labeledPassage(make('p', null, 'awp-detail awp-origin', card), 'word_origin', 'Word origin: {origin}', 'origin', item.origin, fieldLanguage(item, 'origin'));
           translations.forEach(translation => appendTranslation(make('p', null, 'awp-detail', card), translation));
-          if (!item.definition && !item.example && !item.origin && !item.translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
+          if (!((options.includePictures && item.picture)) && !item.definition && !item.example && !item.origin && !translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
         }
       }
       reveal.hidden = options.mode === 'popup' || (options.mode === 'blend' && !item.phonemes.length);
@@ -8632,6 +8679,7 @@ const getCore = () => root.AlloWordPracticeCore;
       } else {
         passage(announcement, item.word, fieldLanguage(item, 'term'), 'awp-announced-word');
         if (options.mode === 'vocabulary' && revealed) {
+          if (options.includePictures && item.picture?.alt) { separator(); make('span', item.picture.alt, '', announcement); }
           if (item.definition) { separator(); passage(announcement, item.definition, fieldLanguage(item, 'definition'), 'awp-definition'); }
           if (item.example) { separator(); passage(announcement, item.example, fieldLanguage(item, 'example'), 'awp-example'); }
           if (item.origin) { separator(); labeledPassage(make('span', '', '', announcement), 'word_origin', 'Word origin: {origin}', 'origin', item.origin, fieldLanguage(item, 'origin')); }
@@ -8802,14 +8850,38 @@ PLAYER_STRINGS.push(['word_practice.meaning_first_prompt', 'Which word matches t
 PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to reveal, tap again for the next card, or swipe to move.']);
   [['appearance', 'Card appearance'], ['card_font', 'Card font'], ['font_default', 'Default font'], ['card_text_size', 'Card text size'], ['card_style', 'Card style'], ['style_paper', 'Plain'], ['style_cream', 'Warm'], ['style_mist', 'Blue tint'], ['card_preview', 'Card preview']].forEach(([key, fallback]) => PLAYER_STRINGS.push(['word_practice.' + key, fallback]));
   function sanitizeSvgMarkup(raw) {
-    const text = String(raw || '').trim();
-    if (!/<(?:[a-z0-9_-]+:)?svg[\s>]/i.test(text) || text.length > 600000) return '';
+    const text = String(raw || '').replace(/^\uFEFF/, '').trim();
+    if (!text || text.length > 600000) return '';
+    const strippedLead = text.replace(/^\s*<\?xml\s[^>]*\?>/i, '').replace(/^(?:\s*<!--[\s\S]*?-->)+/, '').trim();
+    if (!/^\s*<(?:[a-z0-9_-]+:)?svg[\s>]/i.test(strippedLead) || !/<\/(?:[a-z0-9_-]+:)?svg>\s*$/i.test(strippedLead)) return '';
+    if (/<!(?:doctype|entity)\b/i.test(text) || /<\?(?!xml\s)/i.test(text)) return '';
     const decoded = text
       .replace(/&#x([0-9a-f]+);?/gi, (_, h) => { const cp = parseInt(h, 16); return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ''; })
       .replace(/&#([0-9]+);?/g, (_, d) => { const cp = parseInt(d, 10); return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ''; })
       .replace(/&(?:colon|tab|newline);/gi, m => (m.toLowerCase() === '&colon;' ? ':' : ' '));
-    const check = text + '\n' + decoded;
-    if (/<\s*(?:[a-z0-9_-]+:)?(?:script|foreignobject|iframe|object|embed|animate[a-z]*|set|handler|audio|video)\b|<!entity\b|<!doctype[\s\S]*?\[|<\?xml-stylesheet\b|\bon[a-z]+\s*=|\bsrcdoc\s*=|\bxml:base\s*=|(?:javascript|vbscript)\s*:|@import\b|image-set\s*\(|url\s*\(\s*["']?\s*(?!#)|(?:src|href|xlink:href)\s*=\s*["']?\s*(?:https?:|\/\/|data:|javascript:|vbscript:|file:)/i.test(check)) return '';
+    const cssUnescaped = decoded
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\\([0-9a-f]{1,6})[ \t\r\n\f]?|\\([^\r\n\f0-9a-f])/gi, (_, hex, ch) => {
+        if (hex) { const cp = parseInt(hex, 16); return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ''; }
+        return ch || '';
+      });
+    const noCtrl = cssUnescaped.replace(/[\x00-\x1f\x7f]+/g, '');
+    const packed = noCtrl.replace(/\s+/g, '');
+    const check = text + '\n' + decoded + '\n' + cssUnescaped + '\n' + noCtrl;
+    if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignobject|iframe|object|embed|animate[a-z]*|set|handler|listener|audio|video)\b|<!(?:doctype|entity)\b|<\?xml-stylesheet\b|[\s"'\/]on[a-z]+\s*=|[\s"'\/]src(?:doc)?\s*=|\bxml:base\s*=|@import\b|@font-face\b|(?:-(?:webkit|moz)-)?image-set\s*\(|expression\s*\(/i.test(check)) return '';
+    if (/(?:java|vb|live)script:/i.test(packed)) return '';
+    const bare = value => String(value || '').replace(/[\x00-\x20\x7f]+/g, '');
+    let m;
+    const hrefRe = /(?:[\s"'\/])(?:[^\s<>"'=/:]+:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*))/gi;
+    while ((m = hrefRe.exec(noCtrl))) {
+      const target = bare(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+      if (target.charAt(0) !== '#') return '';
+    }
+    const urlRe = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))/gi;
+    while ((m = urlRe.exec(noCtrl))) {
+      const target = bare(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+      if (target.charAt(0) !== '#') return '';
+    }
     return text.replace(/<svg(?=[\s>])(?![^>]*\bxmlns\s*=)/i, '<svg xmlns="http://www.w3.org/2000/svg"');
   }
   function parseSvgDimensions(svgText) {
@@ -8883,7 +8955,8 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       }
     }
     let svgText = '';
-    if (/^<svg[\s>]/i.test(raw) || /^<\?xml/i.test(raw)) {
+    const rawLead = raw.replace(/^\uFEFF/, '').replace(/^(?:\s*(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>))+/i, '').trim();
+    if (/^<(?:[a-z0-9_-]+:)?svg[\s>]/i.test(rawLead) || /^<\?xml/i.test(rawLead)) {
       svgText = sanitizeSvgMarkup(raw);
       if (!svgText) throw new Error('That SVG file contains unsupported markup.');
       raw = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
@@ -9301,12 +9374,13 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
               passage(item.origin, 'origin', '', origin, 'span');
               if (parts.length === 2) origin.appendChild(doc.createTextNode(parts[1]));
             }
-            core.visibleTranslations(item, opts).forEach(translation => {
+            const previewTranslations = core.visibleTranslations(item, opts);
+            previewTranslations.forEach(translation => {
               const row = make('p', '', preview, 'awp-preview-detail');
               if (translation.language) { const label = core.languageLabel(translation.language, uiLanguageName); setLanguage(make('span', label.text + ': ', row, 'awp-preview-language-name'), label.language); }
               setLanguage(make('span', translation.text, row, 'awp-preview-translation'), translation.language);
             });
-            if (!item.definition && !item.example && !item.origin && !item.translations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
+            if (!(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !previewTranslations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
           }
         }
         preview.scrollTop = 0; preview.scrollLeft = 0;
@@ -9426,7 +9500,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         const missing = selected.filter(item => !item.phonemes.length).length;
         if (missing) notice = tx('word_practice.plan_sounds_missing', 'Words without a prepared sound sequence: {count}. They will appear as whole words.', { count: missing });
       } else if (opts.mode === 'vocabulary') {
-        const missing = selected.filter(item => !item.definition && !item.example && !item.origin && !item.translations.length).length;
+        const missing = selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !core.visibleTranslations(item, opts).length).length;
         if (missing) notice = tx('word_practice.plan_meanings_missing', 'Words without a meaning, example or translation: {count}. Add that content in the source glossary or choose another activity.', { count: missing });
       } else if (opts.mode === 'spelling') {
         const missing = selected.filter(item => !opts.includeAudio || !item.wordAudio).length;
@@ -9438,7 +9512,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       const groups = [];
       const addGroup = (key, fallback, items) => { if (items.length) groups.push({ key, title: tx(key, fallback), items }); };
       if (opts.mode === 'sentence') addGroup('word_practice.review_missing_sentences', 'No prepared sentence activity', current.items.filter(item => !item.sentenceActivity));
-      if (opts.mode === 'vocabulary') addGroup('word_practice.review_missing_meanings', 'No meaning, example or translation', selected.filter(item => !item.definition && !item.example && !item.origin && !item.translations.length));
+      if (opts.mode === 'vocabulary') addGroup('word_practice.review_missing_meanings', 'No meaning, example or translation', selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !core.visibleTranslations(item, opts).length));
       if (opts.mode === 'blend') addGroup('word_practice.review_missing_sounds', 'No prepared sound sequence', selected.filter(item => !item.phonemes.length));
       if (opts.includeAudio) {
         addGroup('word_practice.review_missing_audio', 'No word recording', selected.filter(item => !item.wordAudio));
@@ -9695,7 +9769,9 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       const bank = matcher && typeof matcher.ensureSymbols === 'function'
         ? await matcher.ensureSymbols({ symbols: rawBank })
         : rawBank;
+      if (!isCurrentOperation(run)) return;
       if (bank && !matcher && typeof bank.ready === 'function') { try { await bank.ready(); } catch (_) {} }
+      if (!isCurrentOperation(run)) return;
       let matched = 0, failed = 0;
       for (const item of missing) {
         if (!isCurrentOperation(run)) return;
@@ -9709,6 +9785,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         }
         if (!hit && typeof context.searchSymbols === 'function') {
           const list = await context.searchSymbols(item.word) || [];
+          if (!isCurrentOperation(run)) return;
           const cleanWord = String(item.word || '').trim().toLowerCase();
           hit = list.find(s => s && (s.svg || s.src) && String(s.word || '').trim().toLowerCase() === cleanWord) || list[0] || null;
         }
@@ -9719,13 +9796,16 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
             ? root.AlloModules.WordPractice.rasterizeImage : rasterizeImageToPng;
           png = await rasterizer(hit.svg || hit.src, doc);
         } catch (_) {
+          if (!isCurrentOperation(run)) return;
           failed++;
           continue;
         }
+        if (!isCurrentOperation(run)) return;
         const fallbackCredit = hit.set === 'openmoji' ? { set: 'OpenMoji', license: 'CC BY-SA 4.0' } : { set: 'Mulberry Symbols', author: 'Steve Lee', license: 'CC BY-SA 4.0' };
         applyWordPicture(item.id, png, hit.alt || hit.label || item.word, hit.credit || fallbackCredit);
         matched++;
       }
+      if (!isCurrentOperation(run)) return;
       if (matched) {
         status.textContent = tx('word_practice.pictures_auto_filled', 'Added pictures to {count} word(s).', { count: matched }) + (failed ? ' (' + failed + ' could not be converted.)' : '');
       } else if (failed) {
@@ -9738,11 +9818,12 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       event.stopPropagation();
       const file = rowImageInput.files && rowImageInput.files[0], targetId = symbolTargetId;
       if (!file || !targetId) return;
-      action(async () => {
+      action(async run => {
         const currentItem = pack.items.find(it => it.id === targetId) || catalogue.get(targetId);
         const rasterizer = (root.AlloModules && root.AlloModules.WordPractice && typeof root.AlloModules.WordPractice.rasterizeImage === 'function')
           ? root.AlloModules.WordPractice.rasterizeImage : rasterizeImageToPng;
         const png = await rasterizer(file, doc);
+        if (!isCurrentOperation(run)) return;
         applyWordPicture(targetId, png, (currentItem && currentItem.word) || file.name.replace(/\.[^.]+$/, ''), { set: 'Custom imported image' });
         status.textContent = tx('word_practice.picture_updated', 'Picture updated for {word}.', { word: currentItem ? currentItem.word : 'word' });
       }, rowImageInput);
@@ -9751,19 +9832,22 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       event.stopPropagation();
       const files = Array.from(batchImageInput.files || []);
       if (!files.length) return;
-      action(async () => {
+      action(async run => {
         const current = readPack(); let matched = 0, failed = 0;
         const rasterizer = (root.AlloModules && root.AlloModules.WordPractice && typeof root.AlloModules.WordPractice.rasterizeImage === 'function')
           ? root.AlloModules.WordPractice.rasterizeImage : rasterizeImageToPng;
         for (const file of files) {
+          if (!isCurrentOperation(run)) return;
           const stem = file.name.replace(/\.[^.]+$/, '').replace(/^[0-9]+[-_\s]+/, '').trim().toLowerCase();
           const target = current.items.find(it => core.key(it.word) === core.key(stem)) || (current.items.length === 1 && files.length === 1 ? current.items[0] : null);
           if (!target) continue;
           let png = '';
-          try { png = await rasterizer(file, doc); } catch (_) { failed++; continue; }
+          try { png = await rasterizer(file, doc); } catch (_) { if (!isCurrentOperation(run)) return; failed++; continue; }
+          if (!isCurrentOperation(run)) return;
           applyWordPicture(target.id, png, target.word, { set: 'Custom imported image' });
           matched++;
         }
+        if (!isCurrentOperation(run)) return;
         status.textContent = matched
           ? tx('word_practice.batch_pictures_imported', 'Added custom pictures to {count} word(s).', { count: matched }) + (failed ? ' (' + failed + ' could not be converted.)' : '')
           : failed
@@ -10070,7 +10154,31 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
     const controller = {
       close,
       getPack() { try { return readPack(); } catch (_) { return pack; } },
-      setPack(next = {}) { pack = core.normalizeInput(next); catalogue.clear(); remember(pack); fill(); },
+      setPack(next = {}) {
+        pack = core.normalizeInput(next);
+        review.clear();
+        pack.reviewItemIds?.forEach(id => review.add(id));
+        preparedAudioRevision = 0;
+        preparedAudioPending = false;
+        cardContentRevision = 0;
+        catalogue.clear();
+        annotationStore.clear();
+        glossaryEntryIds.clear();
+        pack.items.forEach(item => {
+          annotationStore.set(item.id, item.annotations || []);
+          if (typeof context.onSaveCardAnnotations === 'function') glossaryEntryIds.add(item.id);
+        });
+        previewId = '';
+        previewIndex = 0;
+        previewMode = '';
+        previewRevealed = false;
+        previewPickerKey = '';
+        previewContentKey = '';
+        lastPictureKey = '';
+        remember(pack);
+        fill();
+        editGuard.saved();
+      },
     };
     if (!inlineHost) active = controller;
     if (context.signal) context.signal.addEventListener('abort', close, { once: true });

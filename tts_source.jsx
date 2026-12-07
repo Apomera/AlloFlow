@@ -289,6 +289,14 @@ const createTTS = (deps) => {
         return owners;
     };
     try {
+        window.__alloIsTtsOff = () => {
+            try {
+                const cfg = typeof getAiUserConfig === 'function' ? getAiUserConfig() : null;
+                return !!(cfg && cfg.ttsProvider === 'off');
+            } catch (_) {
+                return false;
+            }
+        };
         window.__alloTtsCacheOwnsUrl = (url) => {
             if (!url) return false;
             for (const cached of state.urlCache.values()) { if (cached === url) return true; }
@@ -1059,6 +1067,13 @@ let piperLoadPromise = null;
         if (text == null || !String(text).trim()) {
             console.warn('[TTS] Skipped: empty text (a caller passed a missing field)');
             _ttsTrace('calltts:empty-text', null);
+            return null;
+        }
+        const _topTtsConfig = getAiUserConfig();
+        if (_topTtsConfig && _topTtsConfig.ttsProvider === 'off') {
+            _ttsTrace('calltts:provider-off', {
+                chars: String(text || '').length
+            });
             return null;
         }
         if (_studentCloudTtsOff()) {
@@ -1881,6 +1896,8 @@ let piperLoadPromise = null;
         const _directModel = GEMINI_MODELS?.tts;
         if (isGlobalMuted()) return null;
         if (text == null || !String(text).trim()) { console.warn('[TTS] Skipped: empty text'); return null; }
+        const _topDirectConfig = getAiUserConfig();
+        if (_topDirectConfig && _topDirectConfig.ttsProvider === 'off') return null;
         if (_studentCloudTtsOff()) {
             const studentOpts = (maxRetries && typeof maxRetries === 'object') ? maxRetries : {};
             const studentVoice = _resolveRequestedVoice(voiceName);
@@ -2079,7 +2096,15 @@ let piperLoadPromise = null;
         const _isLocalAIBot = _usesLocalTtsBackend(_aiUserConfig);
         if (_ttsOvrBot === 'local' || _ttsOvrBot === 'browser' || _ttsOvrBot === 'off' || (_ttsOvrBot === 'auto' && _isLocalAIBot)) {
             try {
-                return await _ai.textToSpeech(text, { voice: voiceName, speed, language: _directLanguage, signal: _directSignal });
+                const _directProviderProfile = _normalizeTtsSpeechProfile(_directLanguage, _directOpts.locale, _directOpts.dialect);
+                return await _ai.textToSpeech(text, {
+                    voice: voiceName,
+                    speed,
+                    language: _directProviderProfile.baseLanguage || _directLanguage,
+                    locale: _directProviderProfile.locale,
+                    dialect: _directProviderProfile.dialect,
+                    signal: _directSignal
+                });
             } catch (e) {
                 if (_isDirectAbortError(e)) throw e;
                 if (e?.useBrowserTts || e?.code === 'BROWSER_TTS_REQUIRED' || _ttsOvrBot === 'browser') {

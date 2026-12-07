@@ -65,6 +65,10 @@ const ALLOW_MISSING = new Set([
   // integration point, accessed via `if (x && typeof x.addXp === 'function')`.
   // No producer in any current CDN module. The guard makes absence safe.
   'XP',
+  // `window.AlloModules.StudentPolicy` (AlloFlowANTI.txt:3760) — optional
+  // host/district student AI policy hook (also checked via `window.StudentPolicy`),
+  // guarded by `if (sp && typeof sp === 'object')`. No CDN module produces it.
+  'StudentPolicy',
 ]);
 
 // ──────────────────────────────────────────────────────────────────────────
