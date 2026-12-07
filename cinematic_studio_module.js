@@ -749,36 +749,56 @@ function _alloF2T(key, english, params) {
   function csAiUsable(fn) {
     if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
     if (typeof window !== 'undefined') {
-      var qrMode = window.__alloQrStudentMode;
-      var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && (qrMode.aiDisabled === true || qrMode.aiPolicy === 'off'));
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
-      var managedPolicy = window.ALLOFLOW_MANAGED_AI_POLICY;
-      if (managedPolicy && typeof managedPolicy === 'object' && (managedPolicy.disabled === true || managedPolicy.aiDisabled === true || managedPolicy.allowAi === false || managedPolicy.aiPolicy === 'off')) return false;
-      var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
-      if (sp && typeof sp.isAiAllowed === 'function') {
-        try { if (sp.isAiAllowed('text') === false) return false; } catch (_) { return false; }
-      }
-      if (typeof window.__alloAiUsable === 'function') {
-        try { return !!window.__alloAiUsable('text', fn); } catch (_) { return false; }
-      }
+      try {
+        var qrMode = window.__alloQrStudentMode;
+        var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && !(qrMode.allowAi === true && qrMode.aiDisabled !== true && qrMode.aiPolicy === 'student-byok'));
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
+        var managedPolicy = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (managedPolicy && typeof managedPolicy === 'object') {
+          if (managedPolicy.enabled === false || managedPolicy.disabled === true || managedPolicy.aiDisabled === true || managedPolicy.allowAi === false || managedPolicy.aiPolicy === 'off') return false;
+          if (managedPolicy.version === 1 && (!Array.isArray(managedPolicy.connections) || managedPolicy.connections.length === 0)) return false;
+        }
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+        if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed('text') === false) return false;
+        if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn);
+      } catch (_) { return false; }
     }
     return true;
   }
   function csStudentCrisisBlocked(text) {
-    var s = String(text == null ? '' : text).trim();
+    var s = String(text == null ? '' : text).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
     if (!s) return false;
     try {
-      if (typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function') {
-        var r = window.safeRehearseCheck(s);
-        if (r && (r.blocked || r.crisis || r.isCrisis || r.safe === false)) return true;
-      }
-      var checker = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.SafetyContentChecker;
-      if (checker && typeof checker.check === 'function') {
-        var cr = checker.check(s);
-        if (cr && (cr.blocked || cr.crisis || cr.isCrisis || cr.safe === false)) return true;
+      if (typeof window !== 'undefined') {
+        var rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+          || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+          || null;
+        if (rehearse) {
+          var r = rehearse(s);
+          if (r && (r.blocked || r.crisis || r.isCrisis || r.safe === false)) return true;
+        }
+        if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          var sr = window.SelHub.scanForCrisis(s);
+          if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) return true;
+        }
+        var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+          || window.SafetyContentChecker
+          || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+          || null;
+        if (checker && typeof checker.check === 'function') {
+          var cr = checker.check(s);
+          if (Array.isArray(cr)) {
+            if (cr.some(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); })) return true;
+          } else if (cr && (cr.blocked || cr.crisis || cr.isCrisis || cr.safe === false || cr.level === 'critical' || cr.severity === 'critical')) {
+            return true;
+          }
+        }
       }
     } catch (_) {}
-    return /\b(kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|self[\s-]?harm|hurt\s+myself|shoot\s+up\s+the\s+school)\b/i.test(s);
+    return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)
+      || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)
+      || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
   }
   function escapeTripleQuotes(s) {
     return String(s == null ? '' : s).replace(/"""/g, '\\"\\"\\"');
@@ -997,8 +1017,9 @@ function _alloF2T(key, english, params) {
 
     function improvePrompt() {
       if (!csAiUsable(callGemini)) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.ai_is_not_available_here_the", "AI is not available here; the prompt above already works"), 'info'); return; }
-      if ((window.__alloStudentView === true || props.role === 'student') && csStudentCrisisBlocked(assembled)) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (or 911) or talk to a trusted adult right away."), 'error');
+      if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(assembled)) {
+        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(assembled || '').slice(0, 200) }); } catch (_) {}
         return;
       }
       setBusy(true); setAiResult(''); announce(_alloF2T("cinematic_studio.ui.refining_your_prompt", "Refining your prompt"));
@@ -1040,8 +1061,9 @@ function _alloF2T(key, english, params) {
       setRePrompt(base);
       announce(_alloF2T("cinematic_studio.ui.re_prompt_drafted", "Re-prompt drafted"));
       if (!csAiUsable(callGemini)) return;
-      if ((window.__alloStudentView === true || props.role === 'student') && csStudentCrisisBlocked(base)) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (or 911) or talk to a trusted adult right away."), 'error');
+      if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(base)) {
+        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(base || '').slice(0, 200) }); } catch (_) {}
         return;
       }
       setReBusy(true);
@@ -1177,8 +1199,9 @@ function _alloF2T(key, english, params) {
       if (!cDoc || !cDoc.trim()) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.paste_a_source_document_first", "Paste a source document first"), 'info'); return; }
       if (!cFerpa) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.please_confirm_the_document_has_no", "Please confirm the document has no student names / PII first"), 'info'); return; }
       if (!csAiUsable(callGemini)) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.ai_is_not_available_here", "AI is not available here"), 'info'); return; }
-      if ((window.__alloStudentView === true || props.role === 'student') && csStudentCrisisBlocked(cDoc)) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (or 911) or talk to a trusted adult right away."), 'error');
+      if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(cDoc)) {
+        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(cDoc || '').slice(0, 200) }); } catch (_) {}
         return;
       }
       setCBusy(true); setCErr(''); setCStoryboard(null); setCStage('outline'); setCStatus('Stage 2: drafting the storyboard outline'); announce(_alloF2T("cinematic_studio.ui.drafting_storyboard_outline", "Drafting storyboard outline"));

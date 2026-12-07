@@ -2339,7 +2339,7 @@ window.StemLab = window.StemLab || {
         var svgEl = document.querySelector('[data-protractor-svg]');
         if (!svgEl) { if (addToast) addToast(t('stem.angles.svg_not_ready', '⚠️ Open the Explore tab to export its diagram.'), 'error'); return; }
         var svgData = new XMLSerializer().serializeToString(svgEl);
-        var blob = new Blob([svgData], { type: 'image/svg+xml' });
+        var blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url; a.download = 'angle_explorer_' + (hideNumbers ? 'estimate' : angleValue + 'deg') + '_' + Date.now() + '.svg'; a.click();

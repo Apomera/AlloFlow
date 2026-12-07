@@ -68,6 +68,12 @@ const _SIDEBAR_TABS_NAV_A11Y_CSS = `
   :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-sidebar-tabs-nav="true"] [role="tab"][aria-selected="true"] * {
     color: #ffffff !important;
   }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-sidebar-tabs-nav="true"] [role="tab"][aria-selected="true"] [data-sidebar-tab-indicator="true"] {
+    background-color: #93c5fd !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-sidebar-tabs-nav="true"] [data-sidebar-tab-dot="true"] {
+    background-color: #93c5fd !important;
+  }
   :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-sidebar-tabs-nav="true"] :focus-visible {
     outline: 3px solid #93c5fd !important;
     outline-offset: 2px !important;
@@ -81,6 +87,9 @@ const _SIDEBAR_TABS_NAV_A11Y_CSS = `
     border: 2px solid transparent !important;
     color: #ffff00 !important;
   }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-sidebar-tabs-nav="true"] [role="tab"]:not([aria-selected="true"]) * {
+    color: #ffff00 !important;
+  }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-sidebar-tabs-nav="true"] [role="tab"][aria-selected="true"] {
     background-color: #ffff00 !important;
     border: 2px solid #ffff00 !important;
@@ -88,6 +97,14 @@ const _SIDEBAR_TABS_NAV_A11Y_CSS = `
   }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-sidebar-tabs-nav="true"] [role="tab"][aria-selected="true"] * {
     color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-sidebar-tabs-nav="true"] [role="tab"][aria-selected="true"] [data-sidebar-tab-indicator="true"] {
+    background-color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-sidebar-tabs-nav="true"] [role="tab"] [data-sidebar-tab-dot="true"] {
+    background-color: #ffff00 !important;
+    border: 2px solid #000000 !important;
+    box-shadow: 0 0 0 1px #ffff00 !important;
   }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-sidebar-tabs-nav="true"] :focus-visible {
     outline: 3px solid #ffff00 !important;
@@ -179,7 +196,7 @@ function SidebarTabsNav({
         >
           <Sparkles size={16} className="shrink-0" aria-hidden="true" /> <span className="min-w-0 break-words leading-tight">{createLabel}</span>
           {activeSidebarTab === 'create' && (
-            <span className="pointer-events-none absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-indigo-600" aria-hidden="true" />
+            <span data-sidebar-tab-indicator="true" className="pointer-events-none absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-indigo-600" aria-hidden="true" />
           )}
         </button>
         <button
@@ -204,10 +221,10 @@ function SidebarTabsNav({
         >
           <History size={16} className="shrink-0" aria-hidden="true" /> <span className="min-w-0 break-words leading-tight">{historyLabel}</span>
           {activeSidebarTab === 'history' && (
-            <span className="pointer-events-none absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-indigo-600" aria-hidden="true" />
+            <span data-sidebar-tab-indicator="true" className="pointer-events-none absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-indigo-600" aria-hidden="true" />
           )}
           {hasUnreadHistoryCue && (
-            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-600 ring-2 ring-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+            <span data-sidebar-tab-dot="true" style={{ insetInlineEnd: '0.5rem' }} className="absolute top-2 h-2 w-2 rounded-full bg-indigo-600 ring-2 ring-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
           )}
         </button>
       </div>

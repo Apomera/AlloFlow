@@ -658,7 +658,7 @@
   }
 
   function seriesGoalForSession(opts, learnerKey, s) {
-    if (!opts || !opts.goals || !learnerKey || !s || !s.measure) return null;
+    if (!opts || !opts.goals || typeof learnerKey !== 'string' || !s || !s.measure) return null;
     var sk = mtssSeriesKeyOf(s);
     var gv = mapLookup(opts.goals, learnerKey, sk, opts.canonKey);
     return gv !== undefined && gv !== null && isFinite(Number(gv)) && Number(gv) > 0 ? Number(gv) : null;
@@ -1982,9 +1982,11 @@
         : null;
       var lowerIsBetter = series.measure === 'cbm_ran_sec'
         || series.measure === 'ran'
+        || series.unit === 'seconds'
         || series.unitName === 'seconds'
-        || (latest && latest.session && (latest.session.measure === 'cbm_ran_sec' || latest.session.unit === 'seconds'))
-        || String(series.key || '').toLowerCase().indexOf('cbm_ran_sec') >= 0;
+        || (latest && latest.session && (latest.session.measure === 'cbm_ran_sec' || latest.session.measure === 'ran' || latest.session.unit === 'seconds'))
+        || /(?:^|\t)(?:cbm_ran_sec|ran)(?:\t|$)/i.test(String(series.key || ''))
+        || (series.kind === 'paper' && /\b(?:ran|rapid\s+(?:automatized\s+)?naming)\b/i.test(String(series.name || '')));
       var direction = !latest ? 'unscored'
         : delta === null ? 'single_point'
         : lowerIsBetter
@@ -2019,7 +2021,7 @@
 
     var udlSupports = analyzeUdlSupports(sessions);
     var readAlong = summarizeReadAlong(sessions);
-    var followup = analyzeFollowup({ scope: 'student', learner: learner }, { reader: reader });
+    var followup = analyzeFollowup({ scope: 'student', learner: learner }, { reader: reader, goals: opts.goals, canonKey: canonKey });
 
     var nextFocus = [];
     followup.list.forEach(function (t) {
@@ -2165,7 +2167,10 @@
   };
 
   function mtssSeriesKeyOf(s) {
-    return 'check\t' + s.measure + '\t' + s.packetId + (s.untimed ? '\tuntimed' : '');
+    var pid = ((s.measure === 'sound_skills_check' || s.measure === 'sound_check') && /^sound-skills-check-[a-z]$/i.test(String(s.packetId || '')))
+      ? 'sound-skills-check'
+      : s.packetId;
+    return 'check\t' + s.measure + '\t' + pid + (s.untimed ? '\tuntimed' : '');
   }
 
   function computeStudentWindowMovement(learner, seriesCuts, practiceCuts) {
@@ -2407,6 +2412,7 @@
       var winMove = computeStudentWindowMovement(learner, seriesCuts, practiceCuts);
 
       return {
+        studentKey: learner.key,
         studentCode: learner.label,
         sessionCount: learner.count,
         dateRange: summary.student.dateRangeText,

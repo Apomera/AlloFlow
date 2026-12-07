@@ -8,6 +8,7 @@
 // is a print-media rule on a body class, so the key stays visible on screen.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { JSDOM } from 'jsdom';
 
 const SRC = readFileSync('stem_lab/stem_tool_dinolab.js', 'utf8');
@@ -33,11 +34,15 @@ describe('a teacher can print the worksheet without the answers', () => {
 
   it('adds and then removes the class, so the screen is unchanged', () => {
     // Leaving the class on would blank the key in the open window after
-    // printing, which looks like data loss.
+    // printing, which looks like data loss. Under strict CSP the toggle is
+    // declared via data-allo-print-no-key="1" and bound by StemLab.bindSafePrintControls.
     const bar = SRC.slice(SRC.indexOf('Print worksheet only') - 220,
       SRC.indexOf('Print worksheet only') + 240);
-    expect(bar).toContain('classList.add');
-    expect(bar).toContain('classList.remove');
+    expect(bar).toContain('data-allo-print-no-key="1"');
+    const stemMod = readFileSync(path.resolve(__dirname, '../stem_lab/stem_lab_module.js'), 'utf8');
+    const bindBlock = stemMod.slice(stemMod.indexOf('data-allo-print-no-key'), stemMod.indexOf('data-allo-print-no-key') + 420);
+    expect(bindBlock).toContain("classList.add('hide-key')");
+    expect(bindBlock).toContain("classList.remove('hide-key')");
   });
 
   it('hides the key only when printing', () => {

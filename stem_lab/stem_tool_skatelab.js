@@ -8282,13 +8282,15 @@ window.StemLab = window.StemLab || {
     var title = __alloT('stem.skatelab.report_title', 'Skate Lab report');
     var learner = meta.learner ? fillTemplate(__alloT('stem.skatelab.report_learner', 'Learner: {name}'), { name: meta.learner }) : '';
     var dateText = meta.date ? fillTemplate(__alloT('stem.skatelab.report_date', 'Date: {date}'), { date: meta.date }) : '';
+    var _skLang = e(meta.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en');
+    var _skRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_skLang);
     var parts = [
-      '<!doctype html><html lang="' + e(meta.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + e(title) + '</title>',
-      '<style>body{font:14px/1.45 system-ui,sans-serif;color:#111;background:#fff;margin:24px;max-width:960px}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:22px 0 6px;border-bottom:2px solid #333}table{border-collapse:collapse;width:100%;margin:6px 0}caption{text-align:left;font-weight:700;padding:4px 0}th,td{border:1px solid #777;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}.meta{color:#333;margin:0}.print{margin:12px 0;padding:8px 14px;font:inherit;font-weight:700;border:2px solid #111;border-radius:6px;background:#fff;color:#111;cursor:pointer}blockquote{margin:4px 0 10px;padding:6px 10px;border-left:4px solid #555;background:#f6f6f6}@media print{.print{display:none}body{margin:0}}</style></head><body>',
+      '<!doctype html><html lang="' + _skLang + '"' + (_skRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + e(title) + '</title>',
+      '<style>body{font:14px/1.45 system-ui,sans-serif;color:#111;background:#fff;margin:24px;max-width:960px}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:22px 0 6px;border-bottom:2px solid #333}table{border-collapse:collapse;width:100%;margin:6px 0}caption{text-align:start;font-weight:700;padding:4px 0}th,td{border:1px solid #777;padding:4px 6px;text-align:start;vertical-align:top}th{background:#eee}.meta{color:#333;margin:0}.print{margin:12px 0;padding:8px 14px;font:inherit;font-weight:700;border:2px solid #111;border-radius:6px;background:#fff;color:#111;cursor:pointer}blockquote{margin:4px 0 10px;padding:6px 10px;border-inline-start:4px solid #555;background:#f6f6f6}@media print{.print{display:none}body{margin:0}}</style></head><body>',
       '<h1>' + e(title) + '</h1>',
       learner ? '<p class="meta">' + e(learner) + '</p>' : '',
       dateText ? '<p class="meta">' + e(dateText) + '</p>' : '',
-      '<button type="button" class="print" onclick="window.print()">' + e(__alloT('stem.skatelab.report_print', 'Print this report')) + '</button>',
+      '<button type="button" class="print" data-allo-print="1">' + e(__alloT('stem.skatelab.report_print', 'Print this report')) + '</button>',
       '<h2 id="sk-report-runs">' + e(__alloT('stem.skatelab.report_section_runs', 'Runs')) + '</h2>',
       table(__alloT('stem.skatelab.report_section_runs', 'Runs'), ['#', __alloT('stem.skatelab.sort_mode', 'Mode'), __alloT('stem.skatelab.log_col_setup', 'Setup'),
         __alloT('stem.skatelab.report_col_measured', 'Measured (ft)'), __alloT('stem.skatelab.report_col_estimate', 'Estimate (ft)'),
@@ -13465,6 +13467,8 @@ window.StemLab = window.StemLab || {
             opened.document.open();
             opened.document.write(html);
             opened.document.close();
+            if (window.StemLab && typeof window.StemLab.bindSafePrintControls === 'function') window.StemLab.bindSafePrintControls(opened);
+            else { try { var _sb = opened.document.querySelector('[data-allo-print="1"]'); if (_sb) _sb.addEventListener('click', function () { try { opened.print(); } catch (_) {} }); } catch (_) {} }
             announce(__alloT('stem.skatelab.report_opened', 'The printable report opened in a new window. Use its Print button.'));
             return;
           } catch (err) {}

@@ -156,6 +156,24 @@
         if (fallback) fallback.hidden = true;
         setStatus('Pack link copied.');
       } catch (_) {
+        var copiedFallback = false;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = copyValue;
+          ta.readOnly = true;
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          copiedFallback = !!(document.execCommand && document.execCommand('copy'));
+          ta.remove();
+        } catch (_e2) { copiedFallback = false; }
+        if (copiedFallback) {
+          if (fallback) fallback.hidden = true;
+          setStatus('Pack link copied.');
+          return;
+        }
         if (fallback) {
           fallback.hidden = false;
           var input = fallback.querySelector('input');
@@ -279,7 +297,7 @@
           finalName = safeDownload.replace(/(?:\.allopack)?\.json$/i, '') + '.html';
           doneMsg = 'HTML lesson file download started. Double-click it anytime to open in AlloFlow.';
         } else {
-          blob = new Blob([bytes], { type: 'application/json' });
+          blob = new Blob([bytes], { type: 'application/json;charset=utf-8' });
           finalName = safeDownload;
           doneMsg = 'JSON download started. Use Load Project in AlloFlow to open it.';
         }

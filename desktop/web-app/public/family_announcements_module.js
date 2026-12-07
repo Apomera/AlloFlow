@@ -213,20 +213,68 @@ function _ensureFamannA11yCss() {
   if (document.getElementById(FAMANN_A11Y_CSS_ID)) return;
   const style = document.createElement("style");
   style.id = FAMANN_A11Y_CSS_ID;
+  const R = '[data-famann-root="true"]';
+  const D = ':is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"])';
+  const HC = ':is(.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])';
+  const prim = ':is(.bg-indigo-600,.bg-indigo-700,.bg-green-700,.bg-green-800,.bg-rose-600,[role="tab"][aria-selected="true"],button[aria-pressed="true"])';
+  const surf = ":is(.sticky,.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-emerald-50,.bg-emerald-100,.bg-amber-50,.bg-rose-50,.bg-indigo-50,.bg-indigo-100)";
   style.textContent = [
-    '[data-famann-root="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
-    '[data-famann-root="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
-    '.theme-contrast [data-famann-root="true"] :focus-visible, [data-famann-root="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
-    '[data-famann-root="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #f8fafc) !important; color: var(--allo-rt-fg, #0f172a) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }',
-    '[data-famann-root="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.sticky, .bg-white, .bg-slate-50, .bg-emerald-50, .bg-amber-50, .bg-rose-50, .bg-indigo-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
-    '[data-famann-root="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2, h3, h4, p, span, label, summary, strong):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-rose-600):not(.bg-rose-600 *) { color: var(--allo-rt-fg, #0f172a) !important; }',
-    '[data-famann-root="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input, select, textarea) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+    `${R} :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }`,
+    `${R} :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }`,
+    `.theme-contrast ${R} :focus-visible, ${HC} ${R} :focus-visible, ${R} .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
+    `${R} .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background: var(--allo-rt-bg, #f8fafc) !important; color: var(--allo-rt-fg, #0f172a) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }`,
+    `${R} .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.sticky, .bg-white, .bg-slate-50, .bg-emerald-50, .bg-amber-50, .bg-rose-50, .bg-indigo-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
+    `${R} .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2, h3, h4, p, span, label, summary, strong):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-rose-600):not(.bg-rose-600 *) { color: var(--allo-rt-fg, #0f172a) !important; }`,
+    `${R} .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input, select, textarea) { background: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`,
+    /* Dark (class / data-theme / reading-theme dark) */
+    `${D} ${R} .allo-docsuite, html[data-reading-theme="dark"] ${R} .allo-docsuite { background-color: #1e293b !important; color: #f1f5f9 !important; border: 1px solid #475569 !important; }`,
+    `${D} ${R} ${surf}, html[data-reading-theme="dark"] ${R} ${surf} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }`,
+    `${D} ${R} .sticky, html[data-reading-theme="dark"] ${R} .sticky { background-color: #1e293b !important; border-color: #475569 !important; }`,
+    `${D} ${R} :is(.bg-emerald-50,.bg-emerald-100), html[data-reading-theme="dark"] ${R} :is(.bg-emerald-50,.bg-emerald-100) { background-color: #064e3b !important; color: #ecfdf5 !important; border-color: #10b981 !important; }`,
+    `${D} ${R} .bg-amber-50, html[data-reading-theme="dark"] ${R} .bg-amber-50 { background-color: #451a03 !important; color: #fef3c7 !important; border-color: #f59e0b !important; }`,
+    `${D} ${R} .bg-rose-50, html[data-reading-theme="dark"] ${R} .bg-rose-50 { background-color: #4c0519 !important; color: #ffe4e6 !important; border-color: #fb7185 !important; }`,
+    `${D} ${R} :is(h1,h2,h3,h4,p,span,label,summary,strong,em,li,small,div), html[data-reading-theme="dark"] ${R} :is(h1,h2,h3,h4,p,span,label,summary,strong,em,li,small,div) { color: #f1f5f9 !important; }`,
+    `${D} ${R} :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea), html[data-reading-theme="dark"] ${R} :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+    `${D} ${R} button:not(${prim}), html[data-reading-theme="dark"] ${R} button:not(${prim}) { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+    `${D} ${R} button:not(${prim}) *, html[data-reading-theme="dark"] ${R} button:not(${prim}) * { color: #f8fafc !important; }`,
+    `${D} ${R} ${prim}, html[data-reading-theme="dark"] ${R} ${prim} { background-color: #4338ca !important; color: #ffffff !important; border-color: #818cf8 !important; }`,
+    `${D} ${R} :is(.bg-green-700,.bg-green-800), html[data-reading-theme="dark"] ${R} :is(.bg-green-700,.bg-green-800) { background-color: #047857 !important; color: #ffffff !important; border-color: #34d399 !important; }`,
+    `${D} ${R} .bg-rose-600, html[data-reading-theme="dark"] ${R} .bg-rose-600 { background-color: #be123c !important; color: #ffffff !important; border-color: #fb7185 !important; }`,
+    `${D} ${R} ${prim} *, html[data-reading-theme="dark"] ${R} ${prim} * { color: #ffffff !important; }`,
+    /* Warm / Sepia / Dim / Daylight Reading Themes */
+    `${RT} ${R} .allo-docsuite { background-color: var(--allo-rt-bg, #fff1e6) !important; color: var(--allo-rt-fg, #432714) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; }`,
+    `${RT} ${R} ${surf} { background-color: var(--allo-rt-surface, var(--allo-rt-bg, #fff3e8)) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }`,
+    `${RT} ${R} .sticky { background-color: var(--allo-rt-bg, #fff1e6) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }`,
+    `${RT} ${R} :is(h1,h2,h3,h4,p,span,label,summary,strong,em,li,small,div):not(${prim}):not(${prim} *) { color: var(--allo-rt-fg, #432714) !important; }`,
+    `${RT} ${R} :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { background-color: var(--allo-rt-control, var(--allo-rt-bg, #fffaf5)) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }`,
+    `${RT} ${R} button:not(${prim}) { background-color: var(--allo-rt-control, var(--allo-rt-surface, #fffaf5)) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }`,
+    `${RT} ${R} button:not(${prim}) * { color: var(--allo-rt-fg, #432714) !important; }`,
+    `${RT} ${R} ${prim} { background-color: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }`,
+    `${RT} ${R} :is(.bg-green-700,.bg-green-800) { background-color: #065f46 !important; color: #ffffff !important; border-color: #064e3b !important; }`,
+    `${RT} ${R} .bg-rose-600 { background-color: #9f1239 !important; color: #ffffff !important; border-color: #881337 !important; }`,
+    `${RT} ${R} ${prim} * { color: #ffffff !important; }`,
+    /* High Contrast */
+    `${HC} ${R} .allo-docsuite, ${HC} ${R} ${surf}, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} .allo-docsuite, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} ${surf} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffffff !important; }`,
+    `${HC} ${R} .allo-docsuite, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} .allo-docsuite { border: 3px solid #ffff00 !important; }`,
+    `${HC} ${R} :is(h1,h2,h3,h4,p,span,label,summary,strong,em,li,small,div), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(h1,h2,h3,h4,p,span,label,summary,strong,em,li,small,div) { color: #ffffff !important; }`,
+    `${HC} ${R} :is(h1,h2,h3,h4,summary), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(h1,h2,h3,h4,summary) { color: #ffff00 !important; }`,
+    `${HC} ${R} :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`,
+    `${HC} ${R} button:not(${prim}), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:not(${prim}) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
+    `${HC} ${R} button:not(${prim}) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:not(${prim}) * { color: #ffff00 !important; }`,
+    `${HC} ${R} ${prim}, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} ${prim} { background-color: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }`,
+    `${HC} ${R} ${prim} *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} ${prim} * { color: #000000 !important; background: transparent !important; }`,
+    /* prefers-contrast: more */
+    "@media (prefers-contrast: more) {",
+    `  :root:not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ${R} :is(.allo-docsuite,button,input,select,textarea) { border-width: 2px !important; border-color: #0f172a !important; }`,
+    `  :root:not(.dark):not(.theme-dark):not([data-theme="dark"]):not([data-reading-theme="dark"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not(.theme-contrast):not([data-theme="high-contrast"]):not([data-reading-theme="highContrast"]) ${R} :is(p,span,label,small,li) { color: #0f172a !important; }`,
+    "}",
     "@media (forced-colors: active) {",
-    '  [data-famann-root="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
-    '  [data-famann-root="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    `  ${R} [role="dialog"] { border: 2px solid CanvasText !important; }`,
+    `  ${R} :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }`,
     "}",
     "@media (prefers-reduced-motion: reduce) {",
-    '  [data-famann-root="true"], [data-famann-root="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    `  ${R}, ${R} * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }`,
     "}"
   ].join("\n");
   document.head.appendChild(style);

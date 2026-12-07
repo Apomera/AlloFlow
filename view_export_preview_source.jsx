@@ -233,11 +233,11 @@ function _ensureExportPreviewA11yCss() {
 }
 try { _ensureExportPreviewA11yCss(); } catch (_) {}
 function _builderSuggestionPreviewSrcDoc(fragment) {
-  return '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>Suggestion preview</title><style>'
+  return '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>Suggestion preview</title><style>'
     + ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
     + 'html,body{margin:0;padding:0;background:#fff;color:#0f172a;font:14px/1.55 system-ui,sans-serif}'
-    + 'body{padding:12px}blockquote{margin:0;padding:.65em .8em;border-left:4px solid #6366f1;background:#eef2ff}'
-    + 'ul,ol{padding-left:1.35em}h1,h2,h3,h4,h5,h6{margin:.1em 0 .45em;color:#312e81}'
+    + 'body{padding:12px}blockquote{margin:0;padding:.65em .8em;border-inline-start:4px solid #6366f1;background:#eef2ff}'
+    + 'ul,ol{padding-inline-start:1.35em}h1,h2,h3,h4,h5,h6{margin:.1em 0 .45em;color:#312e81}'
     + 'a{color:#3730a3;text-decoration:underline}'
     + '</style></head><body><main>' + String(fragment || '') + '</main></body></html>';
 }
@@ -4722,7 +4722,9 @@ function _builderReadBackup(html, purifier) {
   if (!readable.textContent.trim() && !readable.querySelector('img,table,hr')) throw new Error('This backup has no document content to restore.');
   const title = _builderVisibleDocumentTitle(doc, 'Imported document');
   const policy = doc.createElement('meta'); policy.httpEquiv = 'Content-Security-Policy';
-  policy.content = "default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
+  policy.content = "default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'";
+  const refMeta = doc.createElement('meta'); refMeta.name = 'referrer'; refMeta.content = 'no-referrer';
+  doc.head.prepend(refMeta);
   doc.head.prepend(policy);
   const output = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
   return { html: output, title, words: readable.textContent.trim().split(/\s+/).filter(Boolean).length,
@@ -5772,7 +5774,11 @@ function _guidedStudentDocumentSnapshot(clean, route, config) {
   root.querySelectorAll('a[href]').forEach(node => node.removeAttribute('href'));
   const policy = clean.doc.createElement('meta');
   policy.httpEquiv = 'Content-Security-Policy';
-  policy.content = "default-src 'none'; img-src data: blob: http: https:; style-src 'unsafe-inline'; font-src data:; form-action 'none'";
+  policy.content = "default-src 'none'; img-src data: blob: http: https:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'";
+  const refMeta = clean.doc.createElement('meta');
+  refMeta.name = 'referrer';
+  refMeta.content = 'no-referrer';
+  root.querySelector('head')?.prepend(refMeta);
   root.querySelector('head')?.prepend(policy);
   return { html: '<!DOCTYPE html>\n' + root.outerHTML, hasKey };
 }
@@ -10296,7 +10302,14 @@ function ExportPreviewView(props) {
       const studentOnly = _shouldExportStudentOnlyHtml(exportConfig, builderViewFilter);
       const clean = getCleanBuilderDocument({ forExport: true, includeTeacherKey: !studentOnly, assessmentMode: exportConfig?.assessmentMode === true });
       if (!clean) throw new Error('The editable preview is not ready.');
-      const result = await api.build({ html: clean.html, title: clean.title, format, includeTeacherOnly: !studentOnly });
+      const selectedOfficeBrand = (() => {
+        try {
+          const bp = window.AlloModules && window.AlloModules.BrandProfile;
+          const byTheme = (bp && typeof bp.getBrandProfile === 'function' && exportTheme) ? bp.getBrandProfile(exportTheme) : null;
+          return byTheme || (bp && typeof bp.getActiveBrandProfile === 'function' ? bp.getActiveBrandProfile() : null) || null;
+        } catch (_) { return null; }
+      })();
+      const result = await api.build({ html: clean.html, title: clean.title, format, includeTeacherOnly: !studentOnly, brand: selectedOfficeBrand });
       if (typeof sink === 'function') {
         await sink(result);
       } else {
@@ -10306,7 +10319,7 @@ function ExportPreviewView(props) {
     } catch (error) {
       addToast && addToast(builderText("export_preview.ui.export_failed", "{v1} export failed: {v2}", { v1: format.toUpperCase(), v2: error?.message || 'unknown error' }), 'error');
     } finally { finishAlternativeExport(); }
-  }, [beginAlternativeExport, finishAlternativeExport, altExportBusy, exportPreviewRef, runBuilderPreflight, addToast, getCleanBuilderDocument, downloadBuilderBlob, builderViewFilter, exportConfig]);
+  }, [beginAlternativeExport, finishAlternativeExport, altExportBusy, exportPreviewRef, runBuilderPreflight, addToast, getCleanBuilderDocument, downloadBuilderBlob, builderViewFilter, exportConfig, exportTheme]);
 
   // Send to my Drive. The Google Doc is the same accessible DOCX the Word
   // button builds, posted to the teacher's Class Mailbox, which files it in
@@ -12444,8 +12457,32 @@ function ExportPreviewView(props) {
                           const _contentPropAttr = _contentProps.length ? ' properties="' + _contentProps.join(' ') + '"' : '';
                           const _a11yFeatures = ['structuralNavigation', 'readingOrder', 'tableOfContents', 'displayTransformability'];
                           try { if (_images.length) _a11yFeatures.push('alternativeText'); if (_clone.querySelector('math')) _a11yFeatures.push('MathML'); } catch (_) {}
+                          const _epubBrandApi = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrandProfile) || null;
+                          const _epubBrand = _epubBrandApi
+                            ? ((exportTheme && typeof _epubBrandApi.getBrandProfile === 'function' ? _epubBrandApi.getBrandProfile(exportTheme) : null)
+                              || (typeof _epubBrandApi.getActiveBrandProfile === 'function' ? _epubBrandApi.getActiveBrandProfile() : null))
+                            : null;
+                          const _epubBrandName = _epubBrand && _epubBrand.name ? _escXml(String(_epubBrand.name).trim()) : '';
+                          const _epubBrandMeta = _epubBrandName
+                            ? `<dc:creator>${_epubBrandName}</dc:creator><dc:publisher>${_epubBrandName} (via AlloFlow)</dc:publisher>`
+                            : `<dc:publisher>AlloFlow</dc:publisher>`;
+                          const _epubNavMap = {
+                            es: { toc: 'Contenido', landmarks: 'Referencias', tocLink: 'Tabla de contenido' },
+                            fr: { toc: 'Table des matières', landmarks: 'Repères', tocLink: 'Table des matières' },
+                            de: { toc: 'Inhaltsverzeichnis', landmarks: 'Orientierungspunkte', tocLink: 'Inhaltsverzeichnis' },
+                            pt: { toc: 'Sumário', landmarks: 'Marcadores', tocLink: 'Sumário' },
+                            it: { toc: 'Indice', landmarks: 'Punti di riferimento', tocLink: 'Indice' },
+                            ar: { toc: 'المحتويات', landmarks: 'المعالم', tocLink: 'جدول المحتويات' },
+                            he: { toc: 'תוכן עניינים', landmarks: 'נקודות ציון', tocLink: 'תוכן עניינים' },
+                            zh: { toc: '目录', landmarks: '导航地标', tocLink: '目录' },
+                            ja: { toc: '目次', landmarks: 'ランドマーク', tocLink: '目次' },
+                            ko: { toc: '목차', landmarks: '랜드마크', tocLink: '목차' },
+                            ru: { toc: 'Содержание', landmarks: 'Ориентиры', tocLink: 'Содержание' },
+                          };
+                          const _epubBaseLang = String(lang || 'en').toLowerCase().split(/[-_]/)[0];
+                          const _epubNavLbl = _epubNavMap[_epubBaseLang] || { toc: 'Contents', landmarks: 'Landmarks', tocLink: 'Table of Contents' };
                           const _a11yMeta = `<meta property="schema:accessMode">textual</meta>${_images.length ? '<meta property="schema:accessMode">visual</meta>' : ''}<meta property="schema:accessModeSufficient">textual</meta>${_a11yFeatures.map((f) => `<meta property="schema:accessibilityFeature">${f}</meta>`).join('')}<meta property="schema:accessibilityHazard">none</meta><meta property="schema:accessibilitySummary">Structured XHTML with navigable headings, reading order, and reflowable text exported from AlloFlow.</meta>`;
-                          const _opfXml = `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"${_isRtl ? ' dir="rtl"' : ''}><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${_uid}</dc:identifier><dc:title>${xmlTitle}</dc:title><dc:language>${_escXml(lang)}</dc:language><meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta>${_a11yMeta}</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"${_contentPropAttr}/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${_imageManifest.join('')}</manifest><spine${_isRtl ? ' page-progression-direction="rtl"' : ''}><itemref idref="content"/></spine></package>`;
+                          const _opfXml = `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ''}><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${_uid}</dc:identifier><dc:title>${xmlTitle}</dc:title><dc:language>${_escXml(lang)}</dc:language>${_epubBrandMeta}<meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta>${_a11yMeta}</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"${_contentPropAttr}/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${_imageManifest.join('')}</manifest><spine${_isRtl ? ' page-progression-direction="rtl"' : ''}><itemref idref="content"/></spine></package>`;
                           zip.file('OEBPS/content.opf', _opfXml);
                           // #7 (export-format review R2): serialize via XMLSerializer so content.xhtml
                           // is well-formed XML — every void element (<meta>, <input>, <col>, <br>, <img>)
@@ -12465,7 +12502,7 @@ function ExportPreviewView(props) {
                           if (!/^<html\b[^>]*\sxmlns=/i.test(xhtml)) xhtml = xhtml.replace(/^<html\b/i, '<html xmlns="http://www.w3.org/1999/xhtml"');
                           xhtml = xhtml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
                           zip.file('OEBPS/content.xhtml', xhtml);
-                          const _navXml = `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${_escXml(lang)}" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ''}><head><title>${xmlTitle} — Contents</title></head><body><nav epub:type="toc"><h1>Contents</h1><ol>${_navList}</ol></nav><nav epub:type="landmarks" hidden=""><h2>Landmarks</h2><ol><li><a epub:type="toc" href="nav.xhtml">Table of Contents</a></li><li><a epub:type="bodymatter" href="content.xhtml">${xmlTitle}</a></li></ol></nav></body></html>`;
+                          const _navXml = `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${_escXml(lang)}" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ''}><head><title>${xmlTitle} — ${_escXml(_epubNavLbl.toc)}</title></head><body><nav epub:type="toc" role="doc-toc"><h1>${_escXml(_epubNavLbl.toc)}</h1><ol>${_navList}</ol></nav><nav epub:type="landmarks" role="doc-landmarks" hidden=""><h2>${_escXml(_epubNavLbl.landmarks)}</h2><ol><li><a epub:type="toc" href="nav.xhtml">${_escXml(_epubNavLbl.tocLink)}</a></li><li><a epub:type="bodymatter" href="content.xhtml">${xmlTitle}</a></li></ol></nav></body></html>`;
                           zip.file('OEBPS/nav.xhtml', _navXml);
                           try {
                             const _valEpub = window.AlloModules?.AltFormatExports?.validateEpub;
@@ -13567,6 +13604,31 @@ const _downloadBRF = (brf) => {
                     <label className={`flex items-center gap-2 text-xs text-slate-700 rounded px-1 py-0.5 ${exportPreviewMode === 'html' && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:bg-white'}`} title={t("export_preview.accessibility.embeds_generated_read_aloud_audio_inside_the_html_instead_of_placing_audio") || "Embeds generated read-aloud audio inside the HTML instead of placing audio files beside it."}>
                       <input type="checkbox" checked={!!exportConfig.singleFileHtml || (exportPreviewMode === 'html' && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false)} disabled={exportPreviewMode === 'html' && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, singleFileHtml: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.embed_generated_audio_in_html", "🔊 Embed generated audio in HTML")}</label>
                     )}
+                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5" title={builderText("export_preview.ui.lesson_map_cover_help", "Adds a 1-page Lesson Map pacing overview table and UDL support summary before the first activity.")}>
+                      <input type="checkbox" checked={exportConfig.includeLessonMapCover === true} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, includeLessonMapCover: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.lesson_map_pacing_cover", "🗺️ 1-page Lesson Map pacing cover")}</label>
+                    <details open={!!exportConfig.audioBridgeUrl} className="mt-1.5 rounded-lg border border-sky-200 bg-sky-50/70 px-2 py-1.5">
+                      <summary className="cursor-pointer text-[11px] font-bold text-sky-900">{builderText("export_preview.ui.audio_qr_bridge_optional", "Paper-to-digital Read-Aloud QR link (optional)")}</summary>
+                      <div className="mt-1.5">
+                        <label className="sr-only" htmlFor="alloflow-export-audio-bridge-url">{builderText("export_preview.ui.audio_qr_bridge_optional", "Paper-to-digital Read-Aloud QR link (optional)")}</label>
+                        <input id="alloflow-export-audio-bridge-url" type="url" placeholder="https://..." value={exportConfig.audioBridgeUrl || ''} onChange={(e) => {
+                          const raw = String(e.target.value || '').trim();
+                          let qrSvg = '';
+                          if (raw && /^(?:https:\/\/|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/)/i.test(raw)) {
+                            try {
+                              if (typeof window !== 'undefined' && typeof window.qrcode === 'function') {
+                                const qr = window.qrcode(0, 'M'); qr.addData(raw); qr.make();
+                                qrSvg = qr.createSvgTag({ scalable: true, margin: 1 });
+                              }
+                            } catch (_) { qrSvg = ''; }
+                          }
+                          setExportConfigAndRefresh(p => ({ ...p, audioBridgeUrl: raw, audioBridgeQrSvg: qrSvg }));
+                        }} className="w-full rounded border border-sky-300 bg-white px-2 py-1.5 text-xs text-slate-800" aria-describedby="alloflow-export-audio-bridge-help" />
+                        <div id="alloflow-export-audio-bridge-help" className="mt-1 text-[10px] leading-snug text-sky-900">{builderText("export_preview.ui.audio_qr_bridge_help", "Paste a hosted HTTPS read-aloud or student share link to append a print-friendly scan/listen footer card.")}</div>
+                        {exportConfig.audioBridgeUrl && !/^(?:https:\/\/|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/)/i.test(exportConfig.audioBridgeUrl) && <div role="status" className="mt-1 text-[10px] font-semibold text-amber-800">{builderText("export_preview.ui.audio_qr_https_hint", "Use an https:// URL so the print QR code can be generated.")}</div>}
+                        {exportConfig.audioBridgeQrSvg && <div role="status" className="mt-1 text-[10px] font-semibold text-emerald-800">{builderText("export_preview.ui.audio_qr_ready", "✓ Offline print QR code ready")}</div>}
+                        {exportConfig.audioBridgeUrl && <button type="button" className="mt-1 text-[10px] font-semibold text-sky-900 underline" onClick={() => setExportConfigAndRefresh(p => ({ ...p, audioBridgeUrl: '', audioBridgeQrSvg: '' }))}>{builderText("export_preview.ui.clear_audio_qr_link", "Clear audio link")}</button>}
+                      </div>
+                    </details>
                   </div>
                 </div>
 
@@ -16202,7 +16264,7 @@ async function updateExportPreview(deps) {
       const _errLangRaw = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
       const _errLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_errLangRaw) ? _errLangRaw : 'en';
       const _errRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_errLang);
-      html = `<!DOCTYPE html><html lang="${_errLang}" dir="${_errRtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Preview error</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2;text-align:start"><main><h1>Preview error</h1><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></main></body></html>`;
+      html = `<!DOCTYPE html><html lang="${_errLang}" dir="${_errRtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Preview error</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2;text-align:start"><main><h1>Preview error</h1><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></main></body></html>`;
     }
     try { if (iframe.contentWindow) iframe.contentWindow.__alloflowBuilderPreview = true; } catch (_) {}
     try { delete doc.__alloBuilderDocInit; } catch (_) {}

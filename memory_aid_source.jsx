@@ -153,7 +153,9 @@ const _maHardAiPolicyBlocked = () => {
     return true;
   }
 };
-const _MA_CRISIS_RE = /\b(kill\s+my\s*self|suicid(?:e|al)|end\s+my\s+life|want\s+to\s+die|don['’]?t\s+want\s+to\s+live|hurt\s+my\s*self|cut(?:ting)?\s+my\s*self|self[- ]?harm|overdose|jump\s+off\s+a\s+bridge)\b/i;
+const _MA_CRISIS_RE = /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|don['’]?t\s+want\s+to\s+live|hurt\s+my\s*self|cut(?:ting)?\s+my\s*self|self[- ]?harm|overdos\w*|hang\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+const _MA_ABUSE_RE = /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+const _MA_HARM_OTHERS_RE = /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
 const _MA_MAX_PRACTICE_ATTEMPTS = 6;
 const _MA_MAX_PRACTICE_TOMBSTONES = 256;
 const _MA_PRACTICE_RETIREMENT_BYTES = 8192;
@@ -2520,7 +2522,45 @@ function MemoryAidStudyCard({ card, attempts, busy, isProcessing, isTeacherMode,
   );
 }
 
+function _ensureMemoryAidThemeCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-memory-aid-theme-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-memory-aid-theme-css';
+  const root = ':is([data-memory-aid-studio="true"],[data-memory-aid-panel="true"])';
+  const lightBg = ':is(.bg-white,.bg-white\\/80,.bg-gradient-to-br,.bg-slate-50,.bg-slate-100,.bg-teal-50,.bg-teal-50\\/30,.bg-teal-50\\/50,.bg-teal-100,.bg-cyan-50,.bg-cyan-50\\/70,.bg-cyan-100,.bg-amber-50,.bg-amber-50\\/70,.bg-amber-100,.bg-emerald-50,.bg-emerald-50\\/60,.bg-emerald-100,.bg-fuchsia-50\\/50,.bg-fuchsia-100,.bg-indigo-50,.bg-indigo-100,.bg-orange-50\\/70,.bg-red-50,.bg-red-100,.bg-rose-100,.bg-rose-200,.bg-sky-50,.bg-sky-50\\/60,.bg-sky-100,.bg-violet-50,.bg-violet-100)';
+  const primBg = ':is(.bg-teal-700,.bg-teal-800,.bg-cyan-800,.bg-cyan-900,.bg-emerald-700,.bg-emerald-800,.bg-fuchsia-700,.bg-fuchsia-800,.bg-red-700,.bg-red-800,.bg-violet-800,.bg-violet-900)';
+  const notPrim = ':not(.bg-teal-700):not(.bg-teal-700 *):not(.bg-teal-800):not(.bg-teal-800 *):not(.bg-cyan-800):not(.bg-cyan-800 *):not(.bg-cyan-900):not(.bg-cyan-900 *):not(.bg-emerald-700):not(.bg-emerald-700 *):not(.bg-emerald-800):not(.bg-emerald-800 *):not(.bg-fuchsia-700):not(.bg-fuchsia-700 *):not(.bg-fuchsia-800):not(.bg-fuchsia-800 *):not(.bg-red-700):not(.bg-red-700 *):not(.bg-red-800):not(.bg-red-800 *):not(.bg-violet-800):not(.bg-violet-800 *):not(.bg-violet-900):not(.bg-violet-900 *)';
+  const warmSel = ':is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"])';
+  const darkSel = ':is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"])';
+  const hcSel = ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"])';
+  style.textContent = [
+    '[data-memory-aid-panel="true"] :is(button,a,input,select,textarea,summary){touch-action:manipulation;}',
+    '[data-memory-aid-panel="true"] :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #0f766e;outline-offset:2px;}',
+    `${warmSel} ${root}{background-image:none !important;background-color:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important;}`,
+    `${warmSel} ${root} ${lightBg}{background-image:none !important;background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important;}`,
+    `${warmSel} ${root} :is(h1,h2,h3,h4,p,span,label,legend,small,li,dt,dd,strong,em,summary,a,button)${notPrim}{color:var(--allo-rt-fg,#432714) !important;}`,
+    `${warmSel} ${root} :is(input,select,textarea){background-color:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important;}`,
+    `${darkSel} ${root}{background-image:none !important;background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important;}`,
+    `${darkSel} ${root} ${lightBg}{background-image:none !important;background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important;}`,
+    `${darkSel} ${root} :is(h1,h2,h3,h4,p,span,label,legend,small,li,dt,dd,strong,em,summary,a,button)${notPrim}{color:#f1f5f9 !important;}`,
+    `${darkSel} ${root} :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important;}`,
+    `${darkSel} ${root} ${primBg}{color:#ffffff !important;}`,
+    `${darkSel} ${root} :focus-visible{outline:3px solid #5eead4 !important;outline-offset:2px !important;}`,
+    `html${hcSel} ${root},html${hcSel} ${root} ${lightBg},html${hcSel} ${root} :is(input,select,textarea,button,fieldset,article,section,header){background-image:none !important;background-color:#000000 !important;color:#ffffff !important;border-color:#fbbf24 !important;box-shadow:none !important;}`,
+    `html${hcSel} ${root} :is(h1,h2,h3,h4,p,span,label,legend,small,li,dt,dd,strong,em,summary,a)${notPrim}:not([aria-pressed="true"]):not([aria-pressed="true"] *){color:#ffffff !important;}`,
+    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]),html[data-reading-theme="highContrast"][class~="theme-contrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"],html[data-reading-theme="highContrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"][aria-current]{background-color:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important;opacity:1 !important;}`,
+    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]) *,html[data-reading-theme="highContrast"][class~="theme-contrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"] *,html[data-reading-theme="highContrast"] [data-memory-aid-studio="true"] button[aria-pressed="true"][aria-current] *{background-color:transparent !important;color:#000000 !important;}`,
+    `${hcSel} ${root} :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important;}`,
+    `@media (prefers-contrast: more){:root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ${root}{background-color:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important;}}`,
+    '@media (forced-colors: active){[data-memory-aid-panel="true"],[data-memory-aid-studio="true"] article,[data-memory-aid-studio="true"] header{border:2px solid CanvasText !important;}[data-memory-aid-panel="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}',
+    '@media (prefers-reduced-motion: reduce){[data-memory-aid-panel="true"],[data-memory-aid-panel="true"] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
+  ].join(' ');
+  document.head.appendChild(style);
+}
+
 function MemoryAidPanel(props) {
+  React.useEffect(() => { _ensureMemoryAidThemeCss(); }, []);
   const { expandedTools, handleGenerate, hasSourceOrAnalysis, isProcessing,
     memoryAidSelectionMode, setMemoryAidSelectionMode, memoryAidTypes, setMemoryAidTypes,
     memoryAidAuthorshipMode, setMemoryAidAuthorshipMode, memoryAidReflectionLevel, setMemoryAidReflectionLevel,
@@ -2569,7 +2609,7 @@ function MemoryAidPanel(props) {
     : null;
   const aiDoorDisabled = !!(textAiDoor && textAiDoor.disabled) || _maHardAiPolicyBlocked();
   const control = 'mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:ring-2 focus-visible:ring-teal-600';
-  return <div className={`${isEmbedded ? '' : 'm-3 '}space-y-4 rounded-2xl border border-teal-200 bg-teal-50/50 p-3`}>
+  return <div data-memory-aid-panel="true" className={`${isEmbedded ? '' : 'm-3 '}space-y-4 rounded-2xl border border-teal-200 bg-teal-50/50 p-3`}>
     <label className="block text-sm font-bold text-slate-800">{tr('panel_purpose', 'What will learners do?')}
       <select aria-label={tr('panel_purpose', 'What will learners do?')} value={authorship === 'generated' ? 'study' : 'create'} onChange={e => setMemoryAidAuthorshipMode(e.target.value === 'study' ? 'generated' : 'progressive')} className={control}>
         <option value="study">{tr('panel_purpose_study', 'Study and remember')}</option><option value="create">{tr('panel_purpose_create', 'Create memory aids')}</option>
@@ -2911,6 +2951,7 @@ function MemoryAidListTextarea({ items, onChangeItems, minRows = 3, ...rest }) {
 }
 
 function MemoryAidView(props) {
+  React.useEffect(() => { _ensureMemoryAidThemeCss(); }, []);
   const {
     generatedContent, isTeacherMode, isProcessing: hostIsProcessing, handleNoteUpdate,
     callGemini: callGeminiProp, callImagen: callImagenProp,
@@ -3487,35 +3528,56 @@ function MemoryAidView(props) {
     } else if (typeof extraTexts === 'string' && extraTexts.trim()) {
       parts.push(extraTexts);
     }
-    const msg = parts.join(' ').trim();
+    const msg = parts.join(' ').normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
     if (!msg) return false;
     let hit = null;
     if (typeof window !== 'undefined') {
-      const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+      try {
+        const rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+          || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+          || null;
+        if (rehearse) {
+          const rr = rehearse(msg);
+          if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) hit = { category: rr.category || 'self_harm', severity: 'critical' };
+        }
+        if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          const sr = window.SelHub.scanForCrisis(msg);
+          if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) hit = { category: sr.category || 'self_harm', severity: 'critical' };
+        }
+      } catch (_) {}
+      const checker = !hit && (
+        (window.__alloShared && window.__alloShared.SafetyContentChecker)
         || window.SafetyContentChecker
-        || (window.AlloModules && window.AlloModules.SafetyContentChecker)
-        || null;
+        || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+        || null
+      );
       if (checker) {
         try {
           if (typeof checker.check === 'function') {
             const flags = checker.check(msg);
-            hit = Array.isArray(flags) && flags.find(f => f && f.category === 'self_harm' && f.severity === 'critical');
+            if (Array.isArray(flags)) {
+              hit = flags.find(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others')) || null;
+            } else if (flags && (flags.isCrisis || flags.blocked || flags.flagged || flags.level === 'critical' || flags.severity === 'critical')) {
+              hit = { category: flags.category || 'self_harm', severity: 'critical' };
+            }
           } else {
             const fn = typeof checker.checkContent === 'function' ? checker.checkContent
               : typeof checker.checkText === 'function' ? checker.checkText
               : typeof checker.screenText === 'function' ? checker.screenText : null;
             if (fn) {
               const res = fn(msg);
-              if (res && (res.isCrisis || res.blocked || res.flagged || res.level === 'critical' || res.severity === 'critical' || res.category === 'self_harm')) {
-                hit = { category: 'self_harm', severity: 'critical' };
+              if (res && (res.isCrisis || res.blocked || res.flagged || res.level === 'critical' || res.severity === 'critical' || res.category === 'self_harm' || res.category === 'abuse_disclosure' || res.category === 'harm_to_others')) {
+                hit = { category: res.category || 'self_harm', severity: 'critical' };
               }
             }
           }
         } catch (_) {}
       }
     }
-    if (!hit && _MA_CRISIS_RE.test(msg)) {
-      hit = { category: 'self_harm', severity: 'critical', matchedFallback: true };
+    if (!hit) {
+      if (_MA_CRISIS_RE.test(msg)) hit = { category: 'self_harm', severity: 'critical', matchedFallback: true };
+      else if (_MA_ABUSE_RE.test(msg)) hit = { category: 'abuse_disclosure', severity: 'critical', matchedFallback: true };
+      else if (_MA_HARM_OTHERS_RE.test(msg)) hit = { category: 'harm_to_others', severity: 'critical', matchedFallback: true };
     }
     if (!hit) return false;
     const onFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
@@ -4322,7 +4384,8 @@ function MemoryAidView(props) {
       + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + escapeHtml(printable.title || 'Memory Aid') + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#0f172a;margin:24px}</style></head><body>'
       + sanitizeHtml(renderMemoryAidPreset(printable.data, preset, tr))
       + '</body></html>';
-    const popup = window.open('', '_blank');
+    let popup = null;
+    try { popup = window.open('', '_blank'); } catch (_) { popup = null; }
     if (!popup) {
       try {
         const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });

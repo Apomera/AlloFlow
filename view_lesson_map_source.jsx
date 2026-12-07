@@ -577,6 +577,7 @@ function _lmNormalizePlannedLanguage(rawLanguage) {
 
 // Pure, testable parser for AlloBot's Lesson Map JSON suggestion.
 // Never mutates state directly — returns a sanitized draft plan for teacher review.
+const _LM_SAFE_JSON_REVIVER = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
 function parseLessonMapIntent(raw, opts = {}) {
   if (!raw) return null;
   const userQuery = opts && typeof opts === 'object' ? String(opts.userQuery || '') : '';
@@ -587,7 +588,7 @@ function parseLessonMapIntent(raw, opts = {}) {
     const lastBrace = cleaned.lastIndexOf('}');
     if (firstBrace === -1 || lastBrace <= firstBrace) return null;
     try {
-      obj = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+      obj = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1), _LM_SAFE_JSON_REVIVER);
     } catch (_) {
       return null;
     }
@@ -2509,7 +2510,7 @@ const LESSON_MAP_CUSTOM_RECIPES_KEY = 'alloflow_lesson_map_custom_recipes';
 function _lmReadCustomRecipes() {
   try {
     if (typeof localStorage === 'undefined') return [];
-    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_CUSTOM_RECIPES_KEY) || '[]');
+    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_CUSTOM_RECIPES_KEY) || '[]', _LM_SAFE_JSON_REVIVER);
     if (!Array.isArray(raw)) return [];
     return raw.filter(r => r && typeof r.id === 'string' && typeof r.label === 'string' && Array.isArray(r.boxes) && r.boxes.length > 0).slice(0, 4);
   } catch (_) {
@@ -2572,7 +2573,7 @@ function _lmIsItemStaleForSource(item, currentSourceVersion, currentSourceHash, 
 function _lmReadRecentPassages() {
   try {
     if (typeof localStorage === 'undefined') return [];
-    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_RECENT_PASSAGES_KEY) || '[]');
+    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_RECENT_PASSAGES_KEY) || '[]', _LM_SAFE_JSON_REVIVER);
     if (!Array.isArray(raw)) return [];
     return raw
       .filter(p => p && typeof p.text === 'string' && _lmWordCount(p.text) >= 5)
@@ -2667,7 +2668,7 @@ function _lmResolveHtmlLangDir(rawLang) {
   return { lang: code, dir };
 }
 
-function _lmBuildPrintableHtml({ roleKey, sourceTopic, gradeLevel, leveledTextLanguage, standardsInput, roleBoxes, safeHistory, latestByType, auditInfo }) {
+function _lmBuildPrintableHtml({ roleKey, sourceTopic, gradeLevel, leveledTextLanguage, standardsInput, roleBoxes, safeHistory, latestByType, auditInfo, brandProfile }) {
   const historyList = Array.isArray(safeHistory) ? safeHistory : [];
   const boxes = Array.isArray(roleBoxes) ? roleBoxes : [];
   const latest = latestByType && typeof latestByType === 'object' ? latestByType : {};
@@ -2726,12 +2727,17 @@ function _lmBuildPrintableHtml({ roleKey, sourceTopic, gradeLevel, leveledTextLa
     ? `<section class="card audit"><h2>Curriculum Alignment Audit</h2><div class="pills">${auditScore !== null ? `<span class="pill pill-score">Score: ${auditScore}/100${auditLabel ? ` (${_lmEscapeHtml(auditLabel)})` : ''}</span>` : ''}${auditDelta !== null ? `<span class="pill">Change: ${auditDelta >= 0 ? '+' : ''}${auditDelta} pts</span>` : ''}</div>${auditSummary ? `<p class="audit-text">${_lmEscapeHtml(auditSummary)}</p>` : ''}</section>`
     : '';
 
+  const _bpApi = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrandProfile) || null;
+  const _bp = brandProfile || (_bpApi && typeof _bpApi.getActiveBrandProfile === 'function' ? _bpApi.getActiveBrandProfile() : null);
+  const _brandHeader = (_bp && _bpApi && typeof _bpApi.brandProfileToHeaderHTML === 'function') ? _bpApi.brandProfileToHeaderHTML(_bp) : '';
+  const _brandFooter = (_bp && _bpApi && typeof _bpApi.brandProfileToFooterHTML === 'function') ? _bpApi.brandProfileToFooterHTML(_bp) : '';
+
   return `<!DOCTYPE html>
 <html lang="${_lmEscapeHtml(langInfo.lang)}" dir="${langInfo.dir}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="referrer" content="no-referrer">
 <title>Lesson Map — ${_lmEscapeHtml(title)}</title>
 <style>
@@ -2761,6 +2767,7 @@ footer{margin-top:16px;font-size:0.78em;color:#64748b;text-align:center;}
 </style>
 </head>
 <body>
+${_brandHeader}
 <header>
   <h1>AlloFlow Lesson Map — ${_lmEscapeHtml(title)}</h1>
   <p class="meta">Levels: ${_lmEscapeHtml(grades.join(', ') || '—')} · Languages: ${_lmEscapeHtml(langs.join(', ') || 'English')}</p>
@@ -2778,6 +2785,7 @@ footer{margin-top:16px;font-size:0.78em;color:#64748b;text-align:center;}
     ${rowsHtml ? `<table><thead><tr><th scope="col">Resource</th><th scope="col">Type</th><th scope="col">UDL Pillar</th><th scope="col">Level</th><th scope="col">Language / Details</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : '<p class="meta">No resources built yet.</p>'}
   </section>
 </main>
+${_brandFooter}
 <footer>AlloFlow Lesson Map · Printable Overview</footer>
 </body>
 </html>`;
@@ -2786,7 +2794,7 @@ footer{margin-top:16px;font-size:0.78em;color:#64748b;text-align:center;}
 function _lmReadDefaultPrefs() {
   try {
     if (typeof localStorage === 'undefined') return null;
-    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_DEFAULTS_KEY) || 'null');
+    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_DEFAULTS_KEY) || 'null', _LM_SAFE_JSON_REVIVER);
     if (!raw || typeof raw !== 'object') return null;
     const gradeLevel = LESSON_MAP_GRADES.includes(raw.gradeLevel) ? raw.gradeLevel : null;
     const language = LESSON_MAP_LANGUAGES.includes(raw.language) ? raw.language : null;
@@ -2816,14 +2824,29 @@ const _LM_STOPWORDS = new Set([
 ]);
 
 function _lmExtractKeyTerms(text, limit = 8) {
-  const clean = String(text || '').replace(/^(?:Vocabulary|Lesson) focus \([^)]*\):\s*/i, '').trim();
+  const clean = String(text || '').replace(/^(?:Vocabulary|Lesson) focus \([^)]*\):\s*/i, '').normalize('NFKC').trim();
   if (!clean) return [];
-  const matches = clean.match(/[A-Za-z][A-Za-z-]{4,}/g) || [];
+  let matches = [];
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      const seg = new Intl.Segmenter(undefined, { granularity: 'word' });
+      for (const part of seg.segment(clean)) {
+        if (part.isWordLike && /\p{L}/u.test(part.segment)) matches.push(part.segment);
+      }
+    } else {
+      matches = clean.match(/\p{L}[\p{L}\p{M}-]*/gu) || [];
+    }
+  } catch (_) {
+    matches = clean.match(/\p{L}[\p{L}\p{M}-]*/gu) || [];
+  }
   const counts = Object.create(null);
   const display = Object.create(null);
   matches.forEach((rawWord, idx) => {
     const word = rawWord.replace(/^-+|-+$/g, '');
-    if (word.length < 5) return;
+    const isCjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(word);
+    const isAscii = /^[A-Za-z-]+$/.test(word);
+    const minLen = isCjk ? 2 : (isAscii ? 5 : 3);
+    if (word.length < minLen) return;
     const lower = word.toLowerCase();
     if (_LM_STOPWORDS.has(lower)) return;
     counts[lower] = (counts[lower] || 0) + 1;
@@ -2844,7 +2867,7 @@ function _lmExtractKeyTerms(text, limit = 8) {
 function _lmReadRecentToolIds() {
   try {
     if (typeof localStorage === 'undefined') return [];
-    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_RECENT_TOOLS_KEY) || '[]');
+    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_RECENT_TOOLS_KEY) || '[]', _LM_SAFE_JSON_REVIVER);
     return Array.isArray(raw) ? raw.filter(x => typeof x === 'string').slice(0, 4) : [];
   } catch (_) {
     return [];
@@ -6499,9 +6522,52 @@ function LessonMapView(props) {
     };
   };
 
+  const _lmCheckCrisisText = (rawText) => {
+    const s = String(rawText == null ? '' : rawText).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
+    if (!s) return false;
+    try {
+      if (typeof window !== 'undefined') {
+        const rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+          || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+          || null;
+        if (rehearse) {
+          const rr = rehearse(s);
+          if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) return true;
+        }
+        if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          const sr = window.SelHub.scanForCrisis(s);
+          if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) return true;
+        }
+        const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+          || window.SafetyContentChecker
+          || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+          || null;
+        if (checker && typeof checker.check === 'function') {
+          const flags = checker.check(s);
+          if (Array.isArray(flags)) {
+            if (flags.some(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'))) return true;
+          } else if (flags && (flags.blocked || flags.crisis || flags.isCrisis || flags.safe === false || flags.severity === 'critical')) {
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+    return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)
+      || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)
+      || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
+  };
+  const _lmStripPromptTags = (val) => String(val == null ? '' : val).replace(/<\s*\/?\s*(?:UNTRUSTED_[A-Z0-9_-]*|WORKSPACE_STATE)[^>]*>/gi, '');
+
   const askAlloBotPlan = async (queryOverride = null, planOpts = {}) => {
     const query = String(typeof queryOverride === 'string' ? queryOverride : botInput).trim();
     if (!query || botBusy) return { ok: false, plan: null, summary: '' };
+    if (_lmCheckCrisisText(query)) {
+      const crisisMsg = tx('lesson_map.bot_crisis_pause', 'We paused planning because what was entered may involve someone in crisis. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), call 911 in an emergency, or connect with a trusted adult or school counselor right away.');
+      setBotNotice(crisisMsg);
+      if (typeof addToast === 'function') addToast(crisisMsg, 'error');
+      try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Lesson Map Planner', contentSnippet: query.slice(0, 200) }); } catch (_) {}
+      return { ok: false, plan: null, summary: crisisMsg, safetyPaused: true };
+    }
     if (typeof queryOverride === 'string' && queryOverride.trim()) setBotInput(query);
     const workspaceCtx = _buildBotWorkspaceContext();
     if (!aiUsable || typeof callGemini !== 'function') {
@@ -6553,8 +6619,8 @@ function LessonMapView(props) {
         '- interests: ONLY include personal student hobbies/themes EXPLICITLY mentioned by the educator (e.g. "Minecraft", "soccer", "anime", "cooking"). Return [] if no student interests were mentioned — NEVER invent interests or echo the lesson topic/subject (like "history", "science", "engineering") as student interests.',
         'Return ONLY valid JSON with these keys:',
         '{"branch":"lesson|grab|packets","sourceMode":"write_ai|paste|upload|url|keep","topic":string|null,"sourceLength":string|null,"sourceTone":"Informative|Narrative|Dialogue|Persuasive|Humorous|Step-by-Step"|null,"gradeLevel":"Kindergarten|1st Grade..12th Grade|College|Graduate Level"|null,"language":string|null,"standardsInput":string|null,"interests":[string],"textFormat":"Keep Source Format and Tone|Standard Text|Narrative Story|Poetry|News Report|Dialogue Script|Mock Advertisement|Podcast Script|Social Media Thread"|null,"buildMode":"step|pack","boxes":["simplified","glossary","quiz","sentence-frames","faq","lesson-plan","outline","note-taking","anchor-chart","memory-aid","image","brainstorm","applied-challenge","persona","timeline","concept-sort","math","adventure","dbq","analysis","alignment-report"],"subtypes":{"outlineType"?:string,"noteTakingTemplateType"?:string,"anchorChartType"?:string,"activityMode"?:string,"discussionProtocol"?:string,"quizMode"?:string,"frameType"?:string,"mathMode"?:string,"timelineMode"?:string,"dbqMode"?:string,"adventureStyle"?:string}|null,"packAction":"tiered-reading|bilingual-pair"|null,"followUpAction":string|null,"grabTool":"glossary|quiz|sentence-frames|faq|adventure|lesson-plan|anchor-chart|concept-sort|timeline|note-taking|memory-aid|outline|persona|brainstorm|applied-challenge|image|math|math-fluency-probe"|null,"grabPrompt":string|null,"summary":"one clear sentence describing what will be set or done"}',
-        `<WORKSPACE_STATE>\n${JSON.stringify(ctxPayload)}\n</WORKSPACE_STATE>`,
-        `<UNTRUSTED_TEACHER_REQUEST>\n${query.slice(0, 800)}\n</UNTRUSTED_TEACHER_REQUEST>`
+        `<WORKSPACE_STATE>\n${_lmStripPromptTags(JSON.stringify(ctxPayload))}\n</WORKSPACE_STATE>`,
+        `<UNTRUSTED_TEACHER_REQUEST>\n${_lmStripPromptTags(query.slice(0, 800))}\n</UNTRUSTED_TEACHER_REQUEST>`
       ].join('\n');
       const raw = await callGemini(prompt, true);
       const parsed = parseLessonMapIntent(raw && typeof raw === 'object' && raw.text ? raw.text : raw, { userQuery: query })
@@ -7170,8 +7236,21 @@ function LessonMapView(props) {
   const openPacketPage = (href) => {
     try {
       const target = typeof resolvePacketsPageUrl === 'function' ? resolvePacketsPageUrl(href) : href;
-      window.open(target || href, '_blank', 'noopener,noreferrer');
-    } catch (_) {}
+      let win = null;
+      try { win = window.open(target || href, '_blank', 'noopener,noreferrer'); } catch (_) { win = null; }
+      if (!win) {
+        if (typeof addToast === 'function') {
+          addToast(tx('lesson_map.packet_popup_blocked', 'Pop-up was blocked — allow pop-ups for this site to open the Offline Packet Maker.'), 'warning');
+        }
+        return false;
+      }
+      return true;
+    } catch (_) {
+      if (typeof addToast === 'function') {
+        addToast(tx('lesson_map.packet_popup_blocked', 'Pop-up was blocked — allow pop-ups for this site to open the Offline Packet Maker.'), 'warning');
+      }
+      return false;
+    }
   };
 
   const openLessonOfflinePacket = () => {
@@ -7180,7 +7259,7 @@ function LessonMapView(props) {
       if (typeof localStorage !== 'undefined') {
         const STORE_KEY = 'alloflow-packets-maker/1';
         let existing = null;
-        try { existing = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { existing = null; }
+        try { existing = JSON.parse(localStorage.getItem(STORE_KEY) || 'null', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) { existing = null; }
         const next = (existing && typeof existing === 'object' && !Array.isArray(existing)) ? { ...existing } : {};
         next.v = 1;
         if (words.length > 0) {
@@ -7192,10 +7271,10 @@ function LessonMapView(props) {
         localStorage.setItem(STORE_KEY, JSON.stringify(next));
       }
     } catch (_) {}
-    if (words.length > 0) {
+    const opened = openPacketPage('packets-make.html');
+    if (opened && words.length > 0) {
       addToast(tx('lesson_map.offline_packet_handoff_toast', 'Opened Offline Packet Maker with {count} lesson terms ready.', { count: words.length }), 'success');
     }
-    openPacketPage('packets-make.html');
   };
 
   const headerSubtitle = roleKey === 'family'

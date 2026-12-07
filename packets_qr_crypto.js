@@ -315,6 +315,17 @@
       while (row.length > keep && (row[row.length - 1] == null || row[row.length - 1] === '' || row[row.length - 1] === 0)) row.pop();
       return row;
     }
+    // Question-meta rows store helpLevel (0..5, or -1 when absent) at index 6; preserve explicit 0 while trimming absent -1.
+    function qrTrimQmRow(row, keep) {
+      while (row.length > keep) {
+        var idx = row.length - 1;
+        var val = row[idx];
+        var empty = val == null || val === '' || (idx === 6 ? val === -1 : val === 0);
+        if (!empty) break;
+        row.pop();
+      }
+      return row;
+    }
     function compactScore(sc) {
       var o = {};
       var put = function (k, v, dflt) { if (v != null && v !== dflt) o[k] = v; };
@@ -427,7 +438,7 @@
             var qhl = (qm.helpLevel !== '' && qm.helpLevel != null && isFinite(Number(qm.helpLevel)))
               ? Math.max(0, Math.min(5, Math.round(Number(qm.helpLevel))))
               : -1;
-            qmPacked.push(qrTrimRow([
+            qmPacked.push(qrTrimQmRow([
               Math.max(1, Math.round(Number(qm.n) || (qmPacked.length + 1))),
               qrText(qm.id, 40),
               Math.max(1, Math.round(Number(qm.page) || 1)),
@@ -515,7 +526,7 @@
       if (anyX) {
         Object.keys(X).forEach(function (xi) {
           if (X[xi] && Array.isArray(X[xi].qm)) {
-            X[xi].qm = X[xi].qm.map(function (row) { return qrTrimRow(row.slice(0, 9), 4); });
+            X[xi].qm = X[xi].qm.map(function (row) { return qrTrimQmRow(row.slice(0, 9), 4); });
           }
         });
       }
@@ -743,7 +754,7 @@
           for (var px = 0; px < size; px++) {
             var vRow = mod[py * size + px]; if (vRow) darkCnt++;
             if (px > 0) { if (vRow === mod[py * size + px - 1]) { rRun++; if (rRun === 5) pen += 3; else if (rRun > 5) pen++; } else rRun = 1; }
-            if (py > 0) { if (mod[px * size + py] === mod[px * size + py - 1]) { cRun++; if (cRun === 5) pen += 3; else if (cRun > 5) pen++; } else cRun = 1; }
+            if (px > 0) { if (mod[px * size + py] === mod[(px - 1) * size + py]) { cRun++; if (cRun === 5) pen += 3; else if (cRun > 5) pen++; } else cRun = 1; }
             if (px > 0 && py > 0 && vRow === mod[py * size + px - 1] && vRow === mod[(py - 1) * size + px] && vRow === mod[(py - 1) * size + px - 1]) pen += 3;
           }
         }
@@ -1026,7 +1037,7 @@
           };
           if (row[4]) entry.skill = String(row[4]).slice(0, 40);
           if (row[5]) entry.helpMode = String(row[5]).slice(0, 20);
-          if (row[6] != null && Number(row[6]) >= 0 && isFinite(Number(row[6]))) {
+          if (row[6] !== '' && row[6] != null && Number(row[6]) >= 0 && isFinite(Number(row[6]))) {
             entry.helpLevel = Math.max(0, Math.min(5, Math.round(Number(row[6]))));
           }
           if (Array.isArray(row[7]) && row[7].length) {

@@ -233,6 +233,18 @@ const isacaCisaBuildPath = path.join(root, 'dev-tools', 'build_isaca_cisa_founda
 const isacaCisaQaScriptPath = path.join(root, 'dev-tools', 'qa_isaca_cisa_foundation.cjs');
 const arrtRadiographyBuildPath = path.join(root, 'dev-tools', 'build_arrt_radiography_foundation.cjs');
 const arrtRadiographyQaScriptPath = path.join(root, 'dev-tools', 'qa_arrt_radiography_foundation.cjs');
+const nasaaSeries65BuildPath = path.join(root, 'dev-tools', 'build_nasaa_series_65_foundation.cjs');
+const nasaaSeries65QaScriptPath = path.join(root, 'dev-tools', 'qa_nasaa_series_65_foundation.cjs');
+const awsSoaC02BuildPath = path.join(root, 'dev-tools', 'build_aws_soa_c02_foundation.cjs');
+const awsSoaC02QaScriptPath = path.join(root, 'dev-tools', 'qa_aws_soa_c02_foundation.cjs');
+const nhaCmaaBuildPath = path.join(root, 'dev-tools', 'build_nha_cmaa_foundation.cjs');
+const nhaCmaaQaScriptPath = path.join(root, 'dev-tools', 'qa_nha_cmaa_foundation.cjs');
+const cfpFinancialPlannerBuildPath = path.join(root, 'dev-tools', 'build_cfp_financial_planner_foundation.cjs');
+const cfpFinancialPlannerQaScriptPath = path.join(root, 'dev-tools', 'qa_cfp_financial_planner_foundation.cjs');
+const comptiaServerPlusBuildPath = path.join(root, 'dev-tools', 'build_comptia_server_plus_foundation.cjs');
+const comptiaServerPlusQaScriptPath = path.join(root, 'dev-tools', 'qa_comptia_server_plus_foundation.cjs');
+const nbrcRrtRespiratoryBuildPath = path.join(root, 'dev-tools', 'build_nbrc_rrt_respiratory_foundation.cjs');
+const nbrcRrtRespiratoryQaScriptPath = path.join(root, 'dev-tools', 'qa_nbrc_rrt_respiratory_foundation.cjs');
 const epppPartOnePackBuildPath = path.join(root, 'dev-tools', 'build_eppp_part_one_pack.cjs');
 const epppNativeQaScriptPath = path.join(root, 'dev-tools', 'qa_eppp_native_pack.cjs');
 const allowedCategories = new Set([
@@ -755,6 +767,12 @@ if (manifestOnly) {
   execFileSync(process.execPath, [nceesFeEngineeringBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [isacaCisaBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [arrtRadiographyBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [nasaaSeries65BuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [awsSoaC02BuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [nhaCmaaBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [cfpFinancialPlannerBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [comptiaServerPlusBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [nbrcRrtRespiratoryBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_option2_item_quality_polish.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_check_remediation.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_study_tools_polish.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
@@ -1207,6 +1225,30 @@ if (manifestOnly) {
   if (manifest.entries.some((entry) => entry.id === 'arrt-radiography-foundation-pilot')) {
     if (!fs.existsSync(arrtRadiographyQaScriptPath)) fail('ARRT Radiography QA generator is missing.');
     execFileSync(process.execPath, [arrtRadiographyQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'nasaa-series-65-foundation-pilot')) {
+    if (!fs.existsSync(nasaaSeries65QaScriptPath)) fail('NASAA Series 65 QA generator is missing.');
+    execFileSync(process.execPath, [nasaaSeries65QaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'aws-soa-c02-foundation-pilot')) {
+    if (!fs.existsSync(awsSoaC02QaScriptPath)) fail('AWS SOA-C02 QA generator is missing.');
+    execFileSync(process.execPath, [awsSoaC02QaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'nha-cmaa-foundation-pilot')) {
+    if (!fs.existsSync(nhaCmaaQaScriptPath)) fail('NHA CMAA QA generator is missing.');
+    execFileSync(process.execPath, [nhaCmaaQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'cfp-financial-planner-foundation-pilot')) {
+    if (!fs.existsSync(cfpFinancialPlannerQaScriptPath)) fail('CFP Financial Planner QA generator is missing.');
+    execFileSync(process.execPath, [cfpFinancialPlannerQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'comptia-server-plus-foundation-pilot')) {
+    if (!fs.existsSync(comptiaServerPlusQaScriptPath)) fail('CompTIA Server+ QA generator is missing.');
+    execFileSync(process.execPath, [comptiaServerPlusQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'nbrc-rrt-respiratory-foundation-pilot')) {
+    if (!fs.existsSync(nbrcRrtRespiratoryQaScriptPath)) fail('NBRC RRT Respiratory QA generator is missing.');
+    execFileSync(process.execPath, [nbrcRrtRespiratoryQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   manifest = buildManifest();
   rebuildFinished = true;

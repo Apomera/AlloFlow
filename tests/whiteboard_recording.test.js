@@ -140,7 +140,7 @@ describe('whiteboard AI drawing recorder', () => {
     expect(source).toContain("if (d.type === 'allocwb-ack') {\n        if (!isTrustedOpenerOrigin(ev.origin) && !isDeclaredCanvasOpener(ev.origin, declaredHost)) return;");
     expect(source).not.toContain("if (d.type === 'allocwb-ack') { openerOrigin = ev.origin; return; }");
     expect(source).toContain("var target = (linked && openerOrigin && openerOrigin !== 'null') ? openerOrigin : '*';");
-    // and the allowlist itself admits the opaque opener rather than muting it
-    expect(source).toContain("if (o === 'null') return true;");
+    // and the allowlist admits opaque 'null' openers only when no real declared host is set
+    expect(source).toContain("if (o === 'null') return (typeof declaredHost === 'undefined' || declaredHost === 'null');");
   });
 });

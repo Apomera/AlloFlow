@@ -1335,7 +1335,10 @@
       : '<p><em>Per-student data points are omitted from this finding-only brief (FERPA). Re-export with “Include identifiable data” to embed the full per-point table.</em></p>';
     // lang="en" is load-bearing for WCAG 3.1.1 (the brief is a standalone hand-to-a-person file;
     // its narrative is generated in English). Revisit when the pure layer is localized.
-    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escHtml(synTag + 'Lumen — ' + comp.variable) + '</title></head><body>'
+    var _lRaw = String(opts.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || '').trim();
+    var _lLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_lRaw) ? _lRaw : 'en';
+    var _lRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_lLang);
+    var html = '<!doctype html><html lang="' + _lLang + '"' + (_lRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escHtml(synTag + 'Lumen — ' + comp.variable) + '</title></head><body>'
       + synBanner
       + '<h1>' + escHtml(synTag + 'Lumen — ' + comp.variable + ' (' + comp.unit + ')') + '</h1>'
       + '<p><strong>' + escHtml(faceFor(claim, audience, opts.synthetic)) + '</strong></p>'
@@ -1408,18 +1411,21 @@
       + '.wrap{max-width:880px;margin:0 auto;padding:40px 24px}'
       + '.top{display:flex;align-items:center;gap:8px;margin-bottom:18px}'
       + '.brand{font-weight:800;letter-spacing:-.01em;font-size:18px;background-image:linear-gradient(90deg,#b45309,#ea580c);-webkit-background-clip:text;background-clip:text;color:transparent}'
-      + '.measure{margin-left:auto;font-size:13px;font-weight:600;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:999px;padding:2px 10px}'
+      + '.measure{margin-inline-start:auto;font-size:13px;font-weight:600;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:999px;padding:2px 10px}'
       + 'h2.measure-h{font-size:14px;color:#64748b;font-weight:600;margin:0 0 4px}'
       + '.finding{font-size:1.6rem;line-height:1.25;font-weight:700;margin:0 0 8px}'
       + '.prov{font-size:12px;color:#64748b;margin:0 0 18px}'
       + '.chart{margin:0 0 16px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px}'
       + '.chart svg{width:100%;height:auto;display:block}.summary{color:#334155}'
       + 'h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#64748b;margin:22px 0 6px}'
-      + 'table{border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:3px 8px;text-align:left}'
+      + 'table{border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:3px 8px;text-align:start}'
       + '.muted{color:#64748b}.syn{background:#6d28d9;color:#fff;padding:10px 14px;border-radius:8px;font-weight:700;margin-bottom:16px}'
       + 'footer{margin-top:28px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b}'
       + 'a{color:#0e7490}@media print{body{background:#fff}.wrap{padding:0}.chart{border:none;padding:0}}';
-    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
+    var _pRaw = String(opts.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || '').trim();
+    var _pLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_pRaw) ? _pRaw : 'en';
+    var _pRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_pLang);
+    var html = '<!doctype html><html lang="' + _pLang + '"' + (_pRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
       + escHtml(synTag + 'Lumen — ' + comp.variable) + '</title><style>' + css + '</style></head><body><div class="wrap">'
       + synBanner
       + '<div class="top"><span aria-hidden="true" style="font-size:20px">💡</span><span class="brand">Lumen</span>'

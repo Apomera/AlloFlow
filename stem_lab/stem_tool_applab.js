@@ -19647,12 +19647,15 @@ test('no a11y violations', async () => {
         if (/<head\b[^>]*>/i.test(hardenedHtml)) {
           hardenedHtml = hardenedHtml.replace(/<head\b[^>]*>/i, function (m) { return m + '\n' + offlineCspMeta; });
         } else {
-          hardenedHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + offlineCspMeta + '</head><body>' + hardenedHtml + '</body></html>';
+          var _alRaw = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : '';
+          var _alLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_alRaw) ? _alRaw : 'en';
+          var _alRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_alLang);
+          hardenedHtml = '<!DOCTYPE html><html lang="' + _alLang + '"' + (_alRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">' + offlineCspMeta + '</head><body>' + hardenedHtml + '</body></html>';
         }
-        var blob = new Blob([hardenedHtml], { type: 'text/html' });
+        var blob = new Blob([hardenedHtml], { type: 'text/html;charset=utf-8' });
         var url = URL.createObjectURL(blob);
-        var a = document.createElement('a'); a.href = url; a.download = base + '.html'; a.click();
-        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+        var a = document.createElement('a'); a.href = url; a.download = base + '.html'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
         upd('hasExported', true);
         addToast && addToast('Exported ' + base + '.html', 'success');
       }, [html, prompt, addToast]);

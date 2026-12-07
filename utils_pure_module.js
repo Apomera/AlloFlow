@@ -2365,9 +2365,195 @@ const resolvePlannedSourceLength = (rawLength, { gradeLevel = '', userQuery = ''
   return length;
 };
 
+// ─── Canonical Export Parity Primitives (Phase 5 / Track 3) ────────────────
+const ALLO_CSV_FORMULA_RE = /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/;
+const ALLO_RTL_LANG_RE = /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv|ug|ku)(?:-|$)/i;
+const ALLO_BCP47_RE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+
+const _alloExportEscHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+));
+
+const _alloExportCsvCell = (value) => {
+  let s = String(value == null ? '' : value);
+  if (typeof value !== 'number' && ALLO_CSV_FORMULA_RE.test(s) && !(s.trim() !== '' && Number.isFinite(Number(s)))) {
+    s = "'" + s;
+  }
+  return '"' + s.replace(/"/g, '""') + '"';
+};
+
+const _alloExportBuildCsv = (rows, options = {}) => {
+  const safeRows = Array.isArray(rows) ? rows : [];
+  const body = safeRows.map((row) => (Array.isArray(row) ? row : [row]).map(_alloExportCsvCell).join(',')).join('\r\n');
+  const bom = options.bom === false ? '' : '\uFEFF';
+  return bom + body + (body ? '\r\n' : '');
+};
+
+const _alloExportBcp47AndDir = (rawLang) => {
+  const fallbackDoc = (typeof document !== 'undefined' && document.documentElement) ? document.documentElement : null;
+  const candidate = String(rawLang || (fallbackDoc && fallbackDoc.lang) || 'en').trim();
+  const lang = ALLO_BCP47_RE.test(candidate) ? candidate : 'en';
+  const isRtl = ALLO_RTL_LANG_RE.test(lang) || (!rawLang && !!fallbackDoc && fallbackDoc.dir === 'rtl');
+  const dir = isRtl ? 'rtl' : 'ltr';
+  return { lang, dir, isRtl, attrs: 'lang="' + lang + '"' + (isRtl ? ' dir="rtl"' : '') };
+};
+
+const _alloExportSanitizeFilename = (name, fallback = 'alloflow-export.txt') => {
+  const cleaned = String(name == null ? '' : name)
+    .replace(/[\x00-\x1f\x7f]/g, '')
+    .replace(/(?:^|[\\/])\.\.(?=[\\/]|$)/g, '')
+    .replace(/\.\.+/g, '.')
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[.-]+|[.-]+$/g, '');
+  return (cleaned || fallback).slice(0, 180);
+};
+
+const _alloExportCopyTextWithFallback = (text) => {
+  const s = String(text == null ? '' : text);
+  const tryExec = () => {
+    try {
+      if (typeof document === 'undefined' || !document.body || typeof document.execCommand !== 'function') return false;
+      const ta = document.createElement('textarea');
+      ta.value = s;
+      ta.readOnly = true;
+      ta.setAttribute('aria-hidden', 'true');
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      try { ta.select(); return !!document.execCommand('copy'); } finally { ta.remove(); }
+    } catch (_) {
+      return false;
+    }
+  };
+  const tryNav = () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return Promise.resolve(navigator.clipboard.writeText(s)).then(() => true, () => tryExec());
+      }
+    } catch (_) {}
+    return Promise.resolve(tryExec());
+  };
+  if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+    return Promise.resolve(window.alloCopyText(s)).then((ok) => (ok !== false ? true : tryNav()), tryNav);
+  }
+  return tryNav();
+};
+
+const _alloExportDownloadBlobSafe = (contentOrBlob, filename, mimeType = 'text/plain;charset=utf-8', options = {}) => {
+  if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return false;
+  let mime = String(mimeType || 'text/plain;charset=utf-8');
+  if (/^(?:text\/|application\/(?:json|xml|xhtml\+xml|vnd\.recordare\.musicxml\+xml))/i.test(mime) && !/charset=/i.test(mime)) {
+    mime += ';charset=utf-8';
+  }
+  const blob = (typeof Blob !== 'undefined' && contentOrBlob instanceof Blob)
+    ? contentOrBlob
+    : new Blob([contentOrBlob == null ? '' : contentOrBlob], { type: mime });
+  const safeName = _alloExportSanitizeFilename(filename, 'alloflow-export.bin');
+  const revokeMs = Math.max(1500, Number(options.revokeMs) || 1500);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = safeName;
+  link.rel = 'noopener';
+  if (link.style) link.style.display = 'none';
+  try {
+    if (document.body && typeof document.body.appendChild === 'function') {
+      document.body.appendChild(link);
+      try { link.click(); } finally { if (link.parentNode) link.parentNode.removeChild(link); }
+    } else {
+      link.click();
+    }
+    return true;
+  } finally {
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, revokeMs);
+  }
+};
+
+const _alloExportBuildSafePrintHtml = (options = {}) => {
+  const { lang, isRtl } = _alloExportBcp47AndDir(options.lang);
+  const title = _alloExportEscHtml(options.title || 'AlloFlow Export');
+  const extraCss = String(options.css || '');
+  const bodyHtml = String(options.bodyHtml || '');
+  const imgSrc = options.allowImages ? ' img-src data: blob: https:;' : '';
+  const csp = "default-src 'none'; style-src 'unsafe-inline';" + imgSrc + " base-uri 'none'; form-action 'none'; object-src 'none';";
+  return '<!DOCTYPE html><html lang="' + lang + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">'
+    + '<meta name="referrer" content="no-referrer">'
+    + '<title>' + title + '</title>'
+    + '<style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}*{box-sizing:border-box}'
+    + 'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:20px auto;padding:0 16px;background:#ffffff;color:#0f172a;line-height:1.5}'
+    + 'th,td{text-align:start}@media print{body{margin:0;padding:0}.no-print{display:none}}'
+    + extraCss + '</style></head><body><main>' + bodyHtml + '</main></body></html>';
+};
+
+const _alloExportOpenSafePrintHtml = (html, fallbackFilename = 'alloflow-printable.html', options = {}) => {
+  const content = String(html || '');
+  const autoPrint = options.autoPrint !== false;
+  const printDelayMs = Math.max(0, Number(options.printDelayMs) || 250);
+  let win = null;
+  try {
+    if (typeof window !== 'undefined' && typeof window.open === 'function') {
+      win = window.open('', '_blank');
+    }
+  } catch (_) {
+    win = null;
+  }
+  if (win && win.document) {
+    try { win.opener = null; } catch (_) {}
+    try {
+      if (typeof win.document.open === 'function') win.document.open();
+      win.document.write(content);
+      win.document.close();
+      try {
+        if (typeof win.document.querySelectorAll === 'function') {
+          win.document.querySelectorAll('[data-allo-print="1"]').forEach((btn) => { btn.addEventListener('click', () => { try { win.print(); } catch (_) {} }); });
+          win.document.querySelectorAll('[data-allo-close="1"]').forEach((btn) => { btn.addEventListener('click', () => { try { win.close(); } catch (_) {} }); });
+          win.document.querySelectorAll('[data-allo-print-no-key="1"]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              try {
+                if (win.document && win.document.body && win.document.body.classList) win.document.body.classList.add('hide-key');
+                win.print();
+              } finally {
+                try { if (win.document && win.document.body && win.document.body.classList) win.document.body.classList.remove('hide-key'); } catch (_) {}
+              }
+            });
+          });
+        }
+      } catch (_) {}
+      if (typeof win.focus === 'function') win.focus();
+      if (autoPrint && typeof win.print === 'function') {
+        if (printDelayMs > 0) setTimeout(() => { try { win.print(); } catch (_) {} }, printDelayMs);
+        else win.print();
+      }
+      return { mode: 'popup', ok: true };
+    } catch (_) {}
+  }
+  const downloaded = _alloExportDownloadBlobSafe(content, fallbackFilename, 'text/html;charset=utf-8', options);
+  return { mode: downloaded ? 'download' : 'failed', ok: downloaded };
+};
+
+const AlloExportPrimitives = Object.freeze({
+  CSV_FORMULA_RE: ALLO_CSV_FORMULA_RE,
+  escHtml: _alloExportEscHtml,
+  csvCell: _alloExportCsvCell,
+  buildCsv: _alloExportBuildCsv,
+  bcp47AndDir: _alloExportBcp47AndDir,
+  sanitizeFilename: _alloExportSanitizeFilename,
+  copyTextWithFallback: _alloExportCopyTextWithFallback,
+  downloadBlobSafe: _alloExportDownloadBlobSafe,
+  buildSafePrintHtml: _alloExportBuildSafePrintHtml,
+  openSafePrintHtml: _alloExportOpenSafePrintHtml,
+});
+if (typeof window !== 'undefined') {
+  window.AlloExportPrimitives = AlloExportPrimitives;
+}
+
 // ─── Registration ───────────────────────────────────────────────────────────
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.UtilsPure = {
+  ExportPrimitives: AlloExportPrimitives,
   safeJsonParse,
   cleanJson,
   recommendedSourceLengthForGrade,

@@ -47,7 +47,7 @@
     },
     {
       "path": "guide/guide.css",
-      "sha256": "7ec72882def198d1ee1dd0a12929d712aad3827a3b59e1a725aaf38e2263f5d2"
+      "sha256": "6f44d5c235773e325d57f7d1ab88c6b016d2827139143472c992541a2587dda1"
     },
     {
       "path": "guide/index.html",
@@ -67,7 +67,7 @@
     },
     {
       "path": "guide/offline.html",
-      "sha256": "0039e41813e5f5bf886f82ab762ece2f3f61cb0419ec95527e5afed3174cea7d"
+      "sha256": "48bce1db8d0a01436ac0c160446890dc541e2b8c4aed82a8f7b595c3d6debb65"
     },
     {
       "path": "guide/prepare-a-lesson.html",

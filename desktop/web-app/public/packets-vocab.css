@@ -50,6 +50,49 @@
 .v-pic-main figcaption { font-weight: 700; }
 .choice.is-off { opacity: 0.75; }
 .choice.is-off input { cursor: not-allowed; }
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.v-edit input, .v-edit textarea, .v-mark-not) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .v-mark {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.v-mark, .v-mark-not, .v-edit input, .v-edit textarea) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line-strong);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .v-mark {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .v-warn {
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .choice.is-off {
+  opacity: 1;
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.v-mark, .v-mark-not, .v-edit input, .v-edit textarea) {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) .choice.is-off {
+    opacity: 1;
+  }
+}
+
 @media (forced-colors: active) {
   .v-pic-main img { border-color: Highlight; }
   .v-mark, .v-warn { border-color: CanvasText; }

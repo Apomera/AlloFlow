@@ -1170,7 +1170,7 @@ window.StemLab = window.StemLab || {
     var limit=function(key){return Math.max(1e-9,samples.reduce(function(m,p){return Math.max(m,Math.abs(p[key]),key==='voltage'?Math.abs(p.source):0);},0));};
     var vMax=limit('voltage'),iMax=limit('current'),t=cfg.active?s.time:0,percent=Math.min(1,t/cfg.duration),x=100+percent*586;
     var path=function(key,center,amp,max){return samples.map(function(p,i){return (i?'L':'M')+(100+p.time/cfg.duration*586).toFixed(2)+' '+(center-p[key]/max*amp).toFixed(2);}).join(' ');};
-    var download=function(){var csv=circuitScopeCSV(samples),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='circuit-'+cfg.mode+'-part-'+(index+1)+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);};
+    var download=function(){var csv=circuitScopeCSV(samples),url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='circuit-'+cfg.mode+'-part-'+(index+1)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},1500);};
     return h('section',{className:'circuit-time-scope','aria-labelledby':'circuit-scope-title'},
       h('div',{className:'circuit-step-heading'},h('div',null,h('span',{className:'circuit-eyebrow'},'TIME / SIGNAL / ENERGY'),h('h3',{id:'circuit-scope-title'},'See the circuit respond')),h('span',{className:'circuit-model-chip'},cfg.active?circuitTimeText(t):'DC equilibrium')),
       h('div',{className:'circuit-signal-controls'},

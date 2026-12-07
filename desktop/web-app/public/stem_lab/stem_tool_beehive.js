@@ -16024,7 +16024,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function downloadBeeBackup() {
           try {
             var text = bhBuildBeeBackup(_beeStateRef.current || d);
-            var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+            var url = URL.createObjectURL(new Blob([text], { type: 'application/json;charset=utf-8' }));
             var link = document.createElement('a');
             link.href = url; link.download = 'bee-tool-day-' + Math.floor(Number(d.day) || 0) + '-backup.json';
             document.body.appendChild(link); link.click(); link.remove();

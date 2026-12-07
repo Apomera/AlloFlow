@@ -251,6 +251,15 @@
   .skip-link:focus { inset-inline-start: 12px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
   @media (max-width: 760px) { .wrap { flex-direction: column; } .coach { flex: 0 0 46%; border-right: 0; border-bottom: 1px solid var(--line); } }
+  @media print {
+    @page { margin: 14mm; }
+    :root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    html, body { background: #ffffff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; }
+    .skip-link, a-scene, .a-enter-vr, .a-enter-ar, [data-print-hide="true"] { display: none !important; }
+    main, section, article, .card, .panel, .tutor, .coach { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; border-color: #cbd5e1 !important; overflow: visible !important; }
+    .card, section, tr, figure { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
 </style>
 </head>
 <body>

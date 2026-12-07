@@ -1475,7 +1475,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
                         document.body.appendChild(a);
                         a.click();
                         document.body.removeChild(a);
-                        URL.revokeObjectURL(url);
+                        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                         var msg = __alloT('stem.parentingLab.prep_downloaded_sr', 'Meeting-prep checklist downloaded (.txt).');
                         setPL({ prepExportNotice: msg });
                         announceToSR(msg);

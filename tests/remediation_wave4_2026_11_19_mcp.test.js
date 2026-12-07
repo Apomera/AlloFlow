@@ -461,6 +461,12 @@ describe('Wave 4 W4-M3: Multi-format offline ingestion matrix & clean_rebuild sm
       summary: 'Verified accessible Arabic HTML.',
       documentLanguage: 'ar',
       issues: [],
+      passes: [
+        'Primary language lang="ar" and dir="rtl" declared on html root',
+        'Logical heading hierarchy starting with H1',
+        'Semantic main landmark wraps primary content',
+        'Sufficient WCAG 2.2 AA foreground/background text contrast',
+      ],
       critical: [],
       serious: [],
       moderate: [],

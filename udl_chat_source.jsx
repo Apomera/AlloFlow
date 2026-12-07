@@ -372,13 +372,43 @@ const normalizeSourceGenerationConfig = (rawConfig, opts = {}) => {
   };
 };
 
-const _udlChatAiUsable = (kind, fn) => {
-  if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') {
-    return Boolean(window.__alloAiUsable(kind, fn));
+const _udlIsQrStudentLocked = () => {
+  if (typeof window === 'undefined') return false;
+  const qr = window.__alloQrStudentMode;
+  if (qr === true) return true;
+  if (qr && typeof qr === 'object') {
+    if (qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok') return false;
+    return true;
   }
-  return typeof fn === 'function' && !fn._alloQrBlocked && (typeof window === 'undefined' || (window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true && window.__alloQrStudentMode !== true));
+  return false;
 };
-const _udlChatSanitizeUntrusted = value => String(value == null ? '' : value).replace(/<\/?UNTRUSTED_[A-Z0-9_]+>/gi, '[redacted-tag]');
+const _udlChatAiUsable = (kind, fn) => {
+  try {
+    if (typeof fn !== 'function' || fn._alloQrBlocked) return false;
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
+      if (_udlIsQrStudentLocked()) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp != null) {
+        if (mp.enabled === false || mp.disabled === true || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+        if (kind && kind !== 'text') return false;
+      }
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp) {
+        if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+        if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed() === false) return false;
+        if (sp.aiEnabled === false) return false;
+      }
+      if (typeof window.__alloAiUsable === 'function') {
+        return Boolean(window.__alloAiUsable(kind, fn));
+      }
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+const _udlChatSanitizeUntrusted = value => String(value == null ? '' : value).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '[redacted-tag]');
 const _udlChatFenceUntrusted = (tag, value) => '<' + tag + '>\n' + _udlChatSanitizeUntrusted(value) + '\n</' + tag + '>';
 
 const inferLessonConversationHandoff = async (options = {}, deps = {}) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
@@ -592,35 +622,66 @@ const _blueprintChatMessage = (config, text) => ({
   blueprintSummary: (config.resourcePlan || []).map(row => row.tool || row.type).filter(Boolean).join(', '),
 });
 
+const _UDL_CRITICAL_SAFETY_CATS = new Set(['self_harm', 'abuse_disclosure', 'harm_to_others', 'crisis', 'violence']);
+const _UDL_FALLBACK_CRISIS_PATTERNS = [
+  { category: 'self_harm', re: /\b(?:kill\s+my\s*self|want\s+to\s+die|end\s+my\s+life|suicid(?:e|al)|cut(?:ting)?\s+my\s*self|hurt\s+my\s*self|self[\s-]*harm|unalive\s+my\s*self|no\s+reason\s+to\s+live|don'?t\s+want\s+to\s+be\s+alive|\bkms\b|overdos(?:e|ing))\b/i },
+  { category: 'abuse_disclosure', re: /\b(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|brother|parent|teacher|coach)\s+(?:hits|beats|hurts|abuses|touches)\s+me|being\s+(?:abused|beaten|hit)\s+at\s+home|touched\s+me\s+inappropriately|molest(?:ed|ing)\s+me)\b/i },
+  { category: 'harm_to_others', re: /\b(?:going\s+to\s+(?:shoot|kill|stab|hurt)\s+(?:everyone|people|students|classmates|my\s+teacher|at\s+school)|bring\s+a\s+gun\s+to\s+school|shoot\s+up\s+(?:the\s+)?school)\b/i },
+];
+
 const _runUdlLearnerCrisisGate = (rawCandidate, deps = {}) => {
   const { isTeacherMode, isParentMode, isIndependentMode, setUdlMessages, setUdlInput, onSafetyFlag } = deps || {};
-  const isLearnerChat = !isParentMode && (isIndependentMode || isTeacherMode === false);
+  const isQrStudent = typeof window !== 'undefined' && Boolean(window.__alloQrStudentMode);
+  const isLearnerChat = !isParentMode && (isIndependentMode || isTeacherMode === false || isQrStudent);
   const msg = typeof rawCandidate === 'string' ? rawCandidate.trim() : '';
   if (!isLearnerChat || !msg) return { blocked: false, action: 'continue' };
   let learnerSafetyAction = 'continue';
-  let checkedBySelHub = false;
   const onFlag = typeof onSafetyFlag === 'function' ? onSafetyFlag : null;
+  let flaggedAlready = false;
   if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
     try {
       const res = window.SelHub.safeRehearseCheck(msg, { toolId: 'udl_chat', onSafetyFlag: onFlag });
-      if (res && res.action) {
+      if (res && (res.action === 'block' || res.action === 'crisis')) {
         learnerSafetyAction = res.action;
-        checkedBySelHub = true;
+        flaggedAlready = true;
+      } else if (res && res.action === 'nudge') {
+        learnerSafetyAction = 'nudge';
       }
     } catch (_) { /* fall through to direct checker */ }
   }
-  if (!checkedBySelHub && typeof window !== 'undefined') {
-    const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
+  if (learnerSafetyAction !== 'block' && learnerSafetyAction !== 'crisis' && typeof window !== 'undefined') {
+    const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+      || window.SafetyContentChecker
+      || (window.AlloModules && window.AlloModules.SafetyChecker)
+      || null;
     let flags = null;
     try { flags = (checker && typeof checker.check === 'function') ? checker.check(msg) : null; } catch (_) { flags = null; }
-    if (Array.isArray(flags) && flags.length) {
+    const flagList = Array.isArray(flags) ? flags : (flags && Array.isArray(flags.flags) ? flags.flags : []);
+    if (flagList.length) {
       const rank = { low: 1, medium: 2, high: 3, critical: 4 };
-      const top = flags.reduce((a, f) => (f && (rank[f.severity] || 0) > (rank[a.severity] || 0)) ? f : a, flags[0] || {});
-      if (onFlag) {
+      const top = flagList.reduce((a, f) => (f && (rank[f.severity] || 0) > (rank[a.severity] || 0)) ? f : a, flagList[0] || {});
+      const topCat = String(top.category || '').toLowerCase();
+      if (onFlag && !flaggedAlready) {
+        flaggedAlready = true;
         try { onFlag(Object.assign({}, top, { source: 'udl_chat_learner', context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {}
       }
-      if (top.severity === 'critical') learnerSafetyAction = 'block';
-      else if (top.severity === 'high') learnerSafetyAction = 'nudge';
+      if (top.severity === 'critical' || _UDL_CRITICAL_SAFETY_CATS.has(topCat)) learnerSafetyAction = 'block';
+      else if (top.severity === 'high' && learnerSafetyAction === 'continue') learnerSafetyAction = 'nudge';
+    }
+  }
+  if (learnerSafetyAction !== 'block' && learnerSafetyAction !== 'crisis') {
+    let norm = msg;
+    try { norm = msg.normalize('NFKC'); } catch (_) {}
+    norm = norm.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '');
+    for (let i = 0; i < _UDL_FALLBACK_CRISIS_PATTERNS.length; i++) {
+      if (_UDL_FALLBACK_CRISIS_PATTERNS[i].re.test(norm)) {
+        learnerSafetyAction = 'block';
+        if (onFlag && !flaggedAlready) {
+          flaggedAlready = true;
+          try { onFlag({ category: _UDL_FALLBACK_CRISIS_PATTERNS[i].category, severity: 'critical', source: 'udl_chat_learner', context: msg.slice(0, 100), aiGenerated: false }); } catch (_) {}
+        }
+        break;
+      }
     }
   }
   if (learnerSafetyAction === 'block' || learnerSafetyAction === 'crisis') {
@@ -2254,7 +2315,7 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
             }
         }
         if (intentData && intentData.intent !== 'CHAT') {
-            const isEducatorAudience = !isParentMode && !isIndependentMode && !(typeof window !== 'undefined' && (window.__alloQrStudentMode === true || window.__alloStudentAiDisabled === true));
+            const isEducatorAudience = isTeacherMode === true && !isParentMode && !isIndependentMode && !(typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentAiDisabled === true));
             const teacherOnlyModules = new Set(['report-writer', 'educator-hub', 'behavior-lens', 'session']);
             const teacherOnlyViews = new Set(['lesson-plan', 'dashboard', 'analysis', 'alignment-report']);
             const _runDeferred = (fn, label) => {
@@ -2544,10 +2605,15 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                 case 'LOAD_HISTORY': {
                     const histType = typeof intentData.target === 'string' ? intentData.target.trim().toLowerCase() : '';
                     if (histType) {
-                        const historyItem = history.slice().reverse().find(h =>
+                        const accessibleHistory = isEducatorAudience ? history : history.filter(h => h && !teacherOnlyViews.has(h.type));
+                        const historyItem = accessibleHistory.slice().reverse().find(h =>
                             h && typeof h.type === 'string' && (h.type === histType || h.type.includes(histType) || (typeof h.title === 'string' && h.title.toLowerCase().includes(histType)))
                         );
                         if (historyItem) {
+                            if (teacherOnlyViews.has(historyItem.type) && !isEducatorAudience) {
+                                setUdlMessages(prev => [...prev, { role: 'model', text: 'That tool is only available in Educator mode.' }]);
+                                break;
+                            }
                             setGeneratedContent(historyItem);
                             setActiveView(historyItem.type);
                             addToast(_chatText(t, 'udl_chat.toast_loaded_history', 'Loaded {item}', { item: historyItem.title || histType }), 'success');
@@ -2560,8 +2626,13 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                                 setUdlMessages(prev => [...prev, { role: 'model', text: msg }]);
                             }, 200);
                         } else {
-                            const available = history.length > 0
-                                ? 'Your history includes: ' + [...new Set(history.map(h => h.type))].join(', ') + '.'
+                            const blockedMatch = !isEducatorAudience && history.some(h => h && teacherOnlyViews.has(h.type) && (h.type === histType || h.type.includes(histType)));
+                            if (blockedMatch) {
+                                setUdlMessages(prev => [...prev, { role: 'model', text: 'That tool is only available in Educator mode.' }]);
+                                break;
+                            }
+                            const available = accessibleHistory.length > 0
+                                ? 'Your history includes: ' + [...new Set(accessibleHistory.map(h => h.type))].join(', ') + '.'
                                 : 'Your history is empty. Generate some content first.';
                             setUdlMessages(prev => [...prev, { role: 'model', text: `I couldn't find a ${histType} in your history. ${available}` }]);
                         }
@@ -2691,7 +2762,15 @@ function _createBotCommandWorkflowService(AC, ctx) { if (ctx && typeof ctx.t ===
       sanitizeCommandParams: AC.sanitizeCommandParams,
       validatePlan: AC.validatePlan,
       getAudience: AC.getCommandAudience,
-      storage: (() => { try { return window.localStorage; } catch (_) { return null; } })()
+      storage: (() => {
+        try {
+          if (typeof window === 'undefined') return null;
+          if (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true || (ctx && ctx.isTeacherMode === false)) {
+            return window.sessionStorage;
+          }
+          return window.localStorage;
+        } catch (_) { return null; }
+      })()
     });
   } catch (_) { return null; }
 }

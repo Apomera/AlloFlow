@@ -600,6 +600,8 @@
       flags: (Array.isArray(sc.flags) ? sc.flags : []).slice(0, 8).map(function (f) { return idOf(f, 40); }).filter(Boolean),
       // Untimed (an accommodation): the JSON says untimed: true, the CSV "timing=untimed".
       untimed: sc.untimed === true || yes(sc.untimed) || text(sc.timing, 20).toLowerCase() === 'untimed', usualTimeLimitS: number(sc.usualTimeLimitS) };
+    var noScoreReason = idOf(sc.noScoreReason, 40);
+    if (noScoreReason) out.noScoreReason = noScoreReason;
     if (tools.length) out.tools = tools;
     // 2026-11-17: a timed check that was paused says how long and how often (only then).
     var pauses = whole(sc.pauses, 9999);
@@ -1012,9 +1014,13 @@
         }
         else { score = Math.round(digits / Math.max(1 / 60, elapsed / 60)); prorated = early; }
       } else if (s.unit === 'items_correct') {
-        if (s.measure === 'maze_correct_3m' && st.prorated && limit !== null && completion === 'complete' && elapsed > 0 && elapsed < limit) {
-          score = Math.round(correct * (limit / elapsed));
-          prorated = true;
+        if (s.measure === 'maze_correct_3m' && st.prorated && limit !== null && completion === 'complete' && elapsed < limit) {
+          if (elapsed < 20) {
+            noScore = 'too_fast';
+          } else {
+            score = Math.round(correct * (limit / elapsed));
+            prorated = true;
+          }
         } else if (isPaperExaminerSummary && (st.score !== null || st.itemsCorrect > 0)) {
           score = st.score !== null ? st.score : st.itemsCorrect;
         } else if (own(LITERACY_CBM_MEASURES, s.measure) && !graded && st.score !== null) {
@@ -1024,7 +1030,12 @@
         }
       }
       // A unit this version does not know (including wcpm, cls_per_min, lpm, seconds): the number the file states, as it states it.
-      else score = st.score;
+      else {
+        score = st.score;
+        if (score === null && st.noScoreReason) noScore = st.noScoreReason;
+        else if (score === null && st.flags.indexOf('too_fast') >= 0) noScore = 'too_fast';
+        prorated = !!(st.prorated && score !== null);
+      }
       var recounted = !!st && st.score !== null && score !== null && st.score !== score;
       s.score = { measure: s.measure, score: score, stated: st ? st.score : null, unit: s.unit,
         digitsCorrect: hasDigits ? digits : (isPaperExaminerSummary ? paperDigits : null),
@@ -1479,7 +1490,7 @@
       var points = learner.sessions.filter(function (s) { return s.mode === 'probe' && seriesKey(s) === series.key; }).map(function (s) {
         return { sessionId: s.sessionId, date: s.date, value: s.value, detail: s.summary.correct + ' of ' + s.summary.attempted + ' right', form: s.form, attempt: s.attempt, flags: s.flags, session: s };
       });
-      if (points.length) out.push({ key: series.key, kind: 'check', name: series.label, unitName: series.unitName, percent: false, points: points, dates: datesOf(points),
+      if (points.length) out.push({ key: series.key, kind: 'check', measure: series.measure, unit: series.unit, name: series.label, unitName: series.unitName, percent: false, points: points, dates: datesOf(points),
         formKey: formKey(points[points.length - 1].session) });
     });
     return out;

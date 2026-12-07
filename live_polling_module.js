@@ -2244,11 +2244,52 @@
     return packet;
   };
 
+  const _LP_CRITICAL_SAFETY_CATS = new Set(['self_harm', 'abuse_disclosure', 'harm_to_others', 'crisis', 'violence']);
+  const _LP_FALLBACK_CRISIS_PATTERNS = [
+    { category: 'self_harm', re: /\b(?:kill\s+my\s*self|want\s+to\s+die|end\s+my\s+life|suicid(?:e|al)|cut(?:ting)?\s+my\s*self|hurt\s+my\s*self|self[\s-]*harm|unalive\s+my\s*self|no\s+reason\s+to\s+live|don'?t\s+want\s+to\s+be\s+alive|\bkms\b|overdos(?:e|ing))\b/i },
+    { category: 'abuse_disclosure', re: /\b(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|brother|parent|teacher|coach)\s+(?:hits|beats|hurts|abuses|touches)\s+me|being\s+(?:abused|beaten|hit)\s+at\s+home|touched\s+me\s+inappropriately|molest(?:ed|ing)\s+me)\b/i },
+    { category: 'harm_to_others', re: /\b(?:going\s+to\s+(?:shoot|kill|stab|hurt)\s+(?:everyone|people|students|classmates|my\s+teacher|at\s+school)|bring\s+a\s+gun\s+to\s+school|shoot\s+up\s+(?:the\s+)?school)\b/i },
+  ];
+  const _lpScanCrisisText = (rawText) => {
+    const text = typeof rawText === 'string' ? rawText.trim() : '';
+    if (!text) return { flagged: false, categories: [] };
+    let norm = text;
+    try { norm = text.normalize('NFKC'); } catch (_) {}
+    norm = norm.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '');
+    const cats = new Set();
+    try {
+      const checker = (typeof window !== 'undefined') && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker));
+      if (checker && typeof checker.check === 'function') {
+        const res = checker.check(norm);
+        const flags = Array.isArray(res) ? res : (res && Array.isArray(res.flags) ? res.flags : []);
+        flags.forEach(function (f) {
+          if (!f || typeof f !== 'object') return;
+          const cat = String(f.category || '').toLowerCase();
+          const sev = String(f.severity || '').toLowerCase();
+          if (sev === 'critical' || _LP_CRITICAL_SAFETY_CATS.has(cat)) cats.add(cat || 'self_harm');
+        });
+      }
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+        const selHit = window.SelHub.scanForCrisis(norm);
+        if (selHit === true || (selHit && (selHit.flagged || selHit.crisis || selHit.severity === 'critical'))) {
+          cats.add((selHit && selHit.category) || 'self_harm');
+        }
+      }
+    } catch (_) {}
+    for (let i = 0; i < _LP_FALLBACK_CRISIS_PATTERNS.length; i += 1) {
+      if (_LP_FALLBACK_CRISIS_PATTERNS[i].re.test(norm)) cats.add(_LP_FALLBACK_CRISIS_PATTERNS[i].category);
+    }
+    return { flagged: cats.size > 0, categories: Array.from(cats) };
+  };
+
   class PollingHost {
     constructor(config) {
       this.sessionCode = config.sessionCode;
       this.onGuestConnected = config.onGuestConnected || (() => {});
       this.onResponse = config.onResponse || (() => {});
+      this.onCrisisNotice = config.onCrisisNotice || (() => {});
       // Dedicated transports (for example quiz-signaling) can opt into a
       // tightly scoped response-id validator without weakening the default
       // active-poll gate. The callback receives only bounded payloads.
@@ -2871,6 +2912,22 @@
     }
 
     _receiveSessionQaQuestion(uid, codename, payload) {
+      const crisis = _lpScanCrisisText(payload && payload.text);
+      if (crisis.flagged) {
+        this.onCrisisNotice({
+          kind: 'qa',
+          uid: uid,
+          codename: codename || 'Student',
+          text: String((payload && payload.text) || '').slice(0, SESSION_QA_QUESTION_MAX_LENGTH),
+          categories: crisis.categories,
+          at: Date.now(),
+        });
+        const peer = this.peers.get(uid);
+        if (peer && peer.dc && peer.dc.readyState === 'open') {
+          try { peer.dc.send(JSON.stringify({ type: 'sessionQaRejected', payload: { reason: 'private-support' } })); } catch (err) {}
+        }
+        return;
+      }
       const prev = this.sessionQaState;
       const next = submitSessionQaQuestion(prev, {
         ownerUid: uid,
@@ -3667,9 +3724,25 @@
     const resources = Array.isArray(props.resources) ? props.resources : [];
     const feedbackByUid = props.feedbackByUid || {};
     const busyByUid = props.busyByUid || {};
+    const projectorSafe = !!props.projectorSafe;
     const submittedCount = participants.filter((item) => item.responseEntry).length;
     const revisedCount = participants.filter((item) => item.responseEntry && item.responseEntry.attempts && item.responseEntry.attempts.length > 1).length;
     const followUpResourceId = props.followUpResourceId || '';
+    if (projectorSafe) {
+      return ce('div', {
+        'data-feedback-gallery-projector-safe': 'true',
+        role: 'status',
+        style: { marginTop: 10, padding: '0.7rem', background: 'rgba(255,255,255,0.92)', border: '1px solid #a5b4fc', borderRadius: 8 }
+      },
+        ce('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 } },
+          ce('strong', { style: { color: '#312e81', fontSize: '0.8rem' } }, tr('Private feedback gallery')),
+          ce('span', { style: { color: '#475569', fontSize: '0.74rem', fontWeight: 700 } }, submittedCount + '/' + participants.length + ' ' + tr('submitted') + (revisedCount ? ' · ' + revisedCount + ' ' + tr('revised') : ''))
+        ),
+        ce('p', { style: { margin: 0, color: '#312e81', fontSize: '0.74rem', fontWeight: 700, lineHeight: 1.4 } },
+          tr('Projector-Safe mode is active — individual student names, written responses, and private feedback drafts are hidden.')
+        )
+      );
+    }
     return ce('div', { style: { marginTop: 10, padding: '0.7rem', background: 'rgba(255,255,255,0.88)', border: '1px solid #a5b4fc', borderRadius: 8 } },
       ce('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 } },
         ce('strong', { style: { color: '#312e81', fontSize: '0.8rem' } }, tr('Private feedback gallery')),
@@ -4040,6 +4113,25 @@
       return createSessionQaState({ enabled: sessionQaOptIn });
     });
     const [sessionQaSortMode, setSessionQaSortMode] = R.useState('latest');
+    const [crisisQuarantine, setCrisisQuarantine] = R.useState([]);
+    const recordCrisisQuarantine = function (item) {
+      if (!item || typeof item !== 'object') return;
+      const safeItem = {
+        id: 'lp-crisis-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+        kind: item.kind || 'poll',
+        uid: String(item.uid || ''),
+        codename: String(item.codename || 'Student').slice(0, 80),
+        text: String(item.text || '').slice(0, 600),
+        categories: Array.isArray(item.categories) && item.categories.length ? item.categories : ['self_harm'],
+        at: Number(item.at) || Date.now(),
+      };
+      setCrisisQuarantine(function (prev) { return [safeItem].concat(prev).slice(0, 50); });
+      try {
+        const detail = { source: 'live_polling_' + safeItem.kind, student: safeItem.codename, categories: safeItem.categories };
+        if (typeof props.onSafetyFlag === 'function') props.onSafetyFlag(detail);
+        if (typeof window !== 'undefined' && typeof window.__alloOnSafetyFlag === 'function') window.__alloOnSafetyFlag(detail);
+      } catch (_) {}
+    };
     // Refs keep onResponse's closure reading current state without
     // re-creating the host (which would tear down all peer connections).
     const activePollRef = R.useRef(null);
@@ -4080,7 +4172,7 @@
       activePollRef.current = null;
       routingByPollRef.current = {};
       setGuests([]); setActivePoll(null); setActiveParticipantUids([]);
-      setResponses({}); setRoutingByPoll({}); setCheckInsByUid({});
+      setResponses({}); setRoutingByPoll({}); setCheckInsByUid({}); setCrisisQuarantine([]);
       setStudentActivityQuery(''); setStudentActivityVisibleLimit(50);
       setSelectedStudentActivityUid(null); setSelectedStudentActivityUids([]);
       setBulkStudentActionBusy(''); setBulkStudentActionNotice({ kind: '', text: '' });
@@ -4209,6 +4301,10 @@
         sessionCode: sessionCode,
         enableSessionQa: sessionQaOptIn,
         confirmResponses: true,
+        onCrisisNotice: function (notice) {
+          if (!isCurrentTransport()) return;
+          recordCrisisQuarantine(notice);
+        },
         onSessionQaStateChange: function (nextState) {
           if (!isCurrentTransport()) return;
           setSessionQaState(nextState);
@@ -4238,6 +4334,21 @@
           // only the resulting groupId to Firestore (Tier-1 allowlisted);
           // the response itself stays peer-to-peer.
           const poll = activePollRef.current;
+          if (typeof payload.response === 'string' && (!poll || (poll.type !== 'rating' && poll.type !== 'mcq'))) {
+            const crisis = _lpScanCrisisText(payload.response);
+            if (crisis.flagged) {
+              recordCrisisQuarantine({
+                kind: (poll && poll.type) || 'poll',
+                pollId: payload.pollId,
+                uid: uid,
+                codename: codename,
+                text: payload.response,
+                categories: crisis.categories,
+                at: payload.timestamp || Date.now(),
+              });
+              return;
+            }
+          }
           let routedToGroupId = null;
           if (poll && poll.id === payload.pollId && Array.isArray(poll.routingRules) && poll.routingRules.length > 0) {
             const already = routingByPollRef.current[poll.id] && routingByPollRef.current[poll.id][uid];
@@ -4706,7 +4817,24 @@
         const matchedUid = Object.keys(roster).find(function (uid) {
           return roster[uid] && String(roster[uid].name || '').trim().toLowerCase() === safeCodename.toLowerCase();
         });
-        const uid = matchedUid || ('import-' + safeCodename.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 48));
+        const cleanSlug = safeCodename.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
+        const uid = matchedUid || ('import-' + (cleanSlug || 'guest') + '-' + lpAlloHash(safeCodename.toLowerCase()));
+        if (typeof normalizedResp === 'string' && targetPoll.type !== 'rating' && targetPoll.type !== 'mcq') {
+          const importCrisis = _lpScanCrisisText(normalizedResp);
+          if (importCrisis.flagged) {
+            recordCrisisQuarantine({
+              kind: 'import',
+              pollId: targetPoll.id,
+              uid: uid,
+              codename: safeCodename,
+              text: normalizedResp,
+              categories: importCrisis.categories,
+              at: Date.now(),
+            });
+            setFallbackImportNotice({ kind: 'error', text: tr('Private teacher safety review needed — imported response quarantined from class view.') });
+            return;
+          }
+        }
         const entry = {
           uid: uid,
           codename: safeCodename,
@@ -5728,6 +5856,29 @@
               })
             )
           ) : null,
+          crisisQuarantine.length > 0 ? (projectorSafe
+            ? ce('div', {
+                role: 'status',
+                'data-live-polling-crisis-projector-notice': 'true',
+                style: { marginTop: 9, padding: '0.55rem 0.7rem', border: '1px solid #f59e0b', borderRadius: 8, background: '#fffbeb', color: '#92400e', fontSize: '0.76rem', fontWeight: 800 }
+              }, crisisQuarantine.length + ' ' + tr('private teacher safety notice(s) quarantined — exit Projector-Safe mode to review privately.'))
+            : ce('section', {
+                role: 'alert',
+                'data-live-polling-crisis-panel': 'true',
+                style: { marginTop: 9, padding: '0.75rem', border: '2px solid #dc2626', borderRadius: 9, background: '#fef2f2', color: '#7f1d1d' }
+              },
+                ce('div', { style: { fontWeight: 900, fontSize: '0.84rem' } }, tr('Student Safety Review Needed — Quarantined From Class View') + ' (' + crisisQuarantine.length + ')'),
+                ce('p', { style: { margin: '0.25rem 0 0.5rem', fontSize: '0.75rem', lineHeight: 1.45 } },
+                  tr('These submissions were blocked from projection, word clouds, and peer showcase. Follow your school crisis and mandatory reporting protocol immediately. US resources: call or text 988 (Suicide & Crisis Lifeline) or text HOME to 741741 (Crisis Text Line).')
+                ),
+                crisisQuarantine.map(function (item) {
+                  return ce('div', { key: item.id, style: { padding: '0.45rem 0.55rem', marginBottom: 5, borderRadius: 6, background: 'white', border: '1px solid #fecaca', fontSize: '0.76rem' } },
+                    ce('strong', null, item.codename + ' (' + item.categories.join(', ') + ')'),
+                    ce('div', { style: { marginTop: 2, color: '#1e293b', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, item.text)
+                  );
+                })
+              )
+          ) : null,
           !projectorSafe && teacherActionQueue.length ? ce('section', { 'aria-labelledby': 'live-teacher-action-queue-title', style: { marginTop: 9, padding: '0.7rem', border: '1px solid #c4b5fd', borderRadius: 9, background: '#faf5ff' } },
             ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' } },
               ce('div', null,
@@ -6201,6 +6352,7 @@
             feedbackByUid: feedbackForActive,
             busyByUid: feedbackBusyForActive,
             bulkBusy: feedbackBulkBusy,
+            projectorSafe: projectorSafe,
             resources: resources,
             followUpResourceId: followUpResourceId,
             onSetFollowUpResourceId: setFollowUpResourceId,
@@ -6677,8 +6829,28 @@
       const restored = readLiveSessionQaDraft(sessionCode, userUid);
       return restored ? restored.text : '';
     });
+    const [guestCrisisAlert, setGuestCrisisAlert] = R.useState(false);
     const [qaDraftIdentity, setQaDraftIdentity] = R.useState(identity);
     const [sessionQaSortMode, setSessionQaSortMode] = R.useState('latest');
+    const [crisisQuarantine, setCrisisQuarantine] = R.useState([]);
+    const recordCrisisQuarantine = function (item) {
+      if (!item || typeof item !== 'object') return;
+      const safeItem = {
+        id: 'lp-crisis-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+        kind: item.kind || 'poll',
+        uid: String(item.uid || ''),
+        codename: String(item.codename || 'Student').slice(0, 80),
+        text: String(item.text || '').slice(0, 600),
+        categories: Array.isArray(item.categories) && item.categories.length ? item.categories : ['self_harm'],
+        at: Number(item.at) || Date.now(),
+      };
+      setCrisisQuarantine(function (prev) { return [safeItem].concat(prev).slice(0, 50); });
+      try {
+        const detail = { source: 'live_polling_' + safeItem.kind, student: safeItem.codename, categories: safeItem.categories };
+        if (typeof props.onSafetyFlag === 'function') props.onSafetyFlag(detail);
+        if (typeof window !== 'undefined' && typeof window.__alloOnSafetyFlag === 'function') window.__alloOnSafetyFlag(detail);
+      } catch (_) {}
+    };
     const [sessionQaNotice, setSessionQaNotice] = R.useState(null);
     const [supportTrayExpanded, setSupportTrayExpanded] = R.useState(false);
     const [connectionState, setConnectionState] = R.useState('idle');
@@ -7188,6 +7360,11 @@
       );
       const submitQuestion = function () {
         if (!canAsk) return;
+        const qaCrisis = _lpScanCrisisText(normalizedDraft);
+        if (qaCrisis.flagged) {
+          setGuestCrisisAlert(true);
+          try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Live Q&A', contentSnippet: normalizedDraft }); } catch (_) {}
+        }
         const clientQuestionId = 'qa-client-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
         if (guestRef.current.sendSessionQaQuestion(normalizedDraft, clientQuestionId)) {
           setSessionQaDraft('');
@@ -7254,6 +7431,10 @@
             connectionState !== 'connected' ? ce('p', { role: 'status', style: { margin: '0.4rem 0 0', color: '#b45309', fontSize: '0.7rem', fontWeight: 800, lineHeight: 1.35 } }, tr('Direct connection unavailable - reconnecting. New questions remain in this browser until the connection returns; nothing is uploaded as a fallback.')) : null
           ),
           sessionQaNotice ? ce('p', { role: 'status', style: { margin: '0.55rem 0 0', color: '#075985', fontSize: '0.75rem', fontWeight: 800 } }, sessionQaNotice) : null,
+          guestCrisisAlert ? ce('div', { role: 'alert', 'data-live-polling-guest-crisis': 'true', style: { marginTop: 9, padding: '0.65rem', border: '2px solid #dc2626', borderRadius: 8, background: '#fef2f2', color: '#7f1d1d', fontSize: '0.78rem', lineHeight: 1.45 } },
+            ce('strong', { style: { display: 'block', marginBottom: 4 } }, tr('You are not alone — support is available right now.')),
+            tr('Please reach out to a trusted adult (a teacher, parent, or school counselor), or contact the 988 Suicide & Crisis Lifeline (call or text 988) or Crisis Text Line (text HOME to 741741).')
+          ) : null,
           ce('div', { style: { marginTop: 9, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
             ce('strong', { style: { color: '#1e293b', fontSize: '0.82rem' } }, tr('Approved questions')),
             ce('div', { role: 'group', 'aria-label': tr('Sort class Q&A'), style: { display: 'flex', gap: 4 } },
@@ -7463,6 +7644,13 @@
       else payload = String(responseValue);
       if (activePoll.type === 'rating' && responseValue === '') return;
       if (activePoll.type !== 'rating' && !String(payload).trim()) return;
+      if (typeof payload === 'string' && activePoll.type !== 'rating' && activePoll.type !== 'mcq') {
+        const guestCrisis = _lpScanCrisisText(payload);
+        if (guestCrisis.flagged) {
+          setGuestCrisisAlert(true);
+          try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Live Polling', contentSnippet: payload }); } catch (_) {}
+        }
+      }
       const finishSubmitted = function () {
         if (feedbackConfig.enabled || activePoll.afterSubmitMode === 'wait') setSubmitted(true);
         else { setSubmitted(false); setResponseValue(''); setActivePoll(null); setPollMinimized(false); studentPollIdRef.current = null; }
@@ -7524,6 +7712,10 @@
         ),
         renderConnectionRecovery(), renderResponseDelivery(),
         renderStudentPrivacyNotice(),
+        guestCrisisAlert ? ce('div', { role: 'alert', 'data-live-polling-guest-crisis': 'true', style: { margin: '0 0 0.75rem', padding: '0.65rem', border: '2px solid #dc2626', borderRadius: 8, background: '#fef2f2', color: '#7f1d1d', fontSize: '0.78rem', lineHeight: 1.45 } },
+          ce('strong', { style: { display: 'block', marginBottom: 4 } }, tr('You are not alone — support is available right now.')),
+          tr('Please reach out to a trusted adult (a teacher, parent, or school counselor), or contact the 988 Suicide & Crisis Lifeline (call or text 988) or Crisis Text Line (text HOME to 741741).')
+        ) : null,
         activePoll.submissionsLocked ? ce('div', { role: 'status', 'aria-live': 'polite', style: { margin: '0 0 0.75rem', padding: '0.6rem', border: '1px solid #fcd34d', borderRadius: 7, background: '#fffbeb', color: '#78350f', fontSize: '0.74rem', fontWeight: 800, lineHeight: 1.4 } }, tr('The teacher paused new submissions while reviewing. Your draft stays in this browser, and you can submit if collecting resumes.')) : null,
         teacherCheckInForCurrentSupport ? ce('section', { 'aria-label': tr('Private teacher check-in'), style: { margin: '0 0 0.8rem', padding: '0.7rem', border: '2px solid #7c3aed', borderRadius: 9, background: '#f5f3ff', color: '#4c1d95' } },
           ce('strong', { role: 'status', 'aria-live': 'assertive', style: { display: 'block', fontSize: '0.78rem' } }, tr('Your teacher is checking in privately.')),
@@ -7762,6 +7954,8 @@
     PollingGuest: PollingGuest,
     HostPanel: HostPanel,
     GuestOverlay: GuestOverlay,
+    FeedbackResponseGallery: FeedbackResponseGallery,
+    _scanCrisisText: _lpScanCrisisText,
     _meta: {
       version: '1.17.0',
       description: 'FERPA-by-design peer-to-peer live polling with a near-fullscreen teacher Command Center, provider-aware presence and engagement signals, scalable progress, privacy-safe per-student activity views, private claim/snooze/resolve follow-ups, incomplete-student actions, a content-free wrap-up, poll and Q&A draft recovery, and staged Word Cloud collection/review/reveal with teacher-approved AI grouping. Uses provider-neutral session APIs for Firebase and Google Class Mailbox parity.',

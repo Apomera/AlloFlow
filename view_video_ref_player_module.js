@@ -420,12 +420,12 @@ function VideoRefPlayerOverlay({
       }));
       createdUrls.push(nextVideoUrl);
       const nextVttUrl = vttText ? URL.createObjectURL(new Blob([vttText], {
-        type: 'text/vtt'
+        type: 'text/vtt;charset=utf-8'
       })) : null;
       if (nextVttUrl) createdUrls.push(nextVttUrl);
       const descriptionsVtt = videoRefBuildDescriptionsVtt(descriptions);
       const nextDescriptionVttUrl = descriptionsVtt ? URL.createObjectURL(new Blob([descriptionsVtt], {
-        type: 'text/vtt'
+        type: 'text/vtt;charset=utf-8'
       })) : null;
       if (nextDescriptionVttUrl) createdUrls.push(nextDescriptionVttUrl);
       if (!mountedRef.current) {

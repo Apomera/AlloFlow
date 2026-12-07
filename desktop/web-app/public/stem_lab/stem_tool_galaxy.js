@@ -12458,7 +12458,7 @@ if (!window._galaxyHasLoadedOnce) {
             var url = null, link = null;
             try {
               var csv = galaxyRotationInvestigationCSV(rotationInvestigationLive.current.samples, rotationInvestigationLive.current.note);
-              url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+              url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
               link = document.createElement('a'); link.href = url; link.download = 'galaxy-rotation-investigation.csv'; document.body.appendChild(link); link.click();
               setRotationInvestigationStatus(__alloT('stem.galaxy.rotation_book_downloaded', 'CSV downloaded with all three teaching models and your evidence note.'));
             } catch (error) {

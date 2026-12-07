@@ -446,6 +446,14 @@
     return '<w:r>' + pr + '<w:t xml:space="preserve">' + xmlEsc(text) + '</w:t></w:r>';
   }
 
+  function normalizeJc(val) {
+    var s = String(val == null ? '' : val).trim().toLowerCase();
+    if (!s) return '';
+    if (s === 'justify' || s === 'justified') return 'both';
+    if (s === 'middle') return 'center';
+    return /^(?:left|center|right|both|start|end|distribute)$/.test(s) ? s : '';
+  }
+
   function pXml(runsOrText, opt) {
     var o = opt || {};
     var pr = '';
@@ -482,7 +490,8 @@
           + (o.hanging != null ? ' w:hanging="' + Math.round(o.hanging) + '"' : '')
           + '/>';
       }
-      if (o.align) pr += '<w:jc w:val="' + xmlEsc(o.align) + '"/>';
+      var jcVal = normalizeJc(o.align);
+      if (jcVal) pr += '<w:jc w:val="' + jcVal + '"/>';
       pr += '</w:pPr>';
     }
     var body = '';
@@ -530,10 +539,11 @@
       : bAll;
     var padV = o.padV != null ? o.padV : 70;
     var padH = o.padH != null ? o.padH : 100;
+    var tblJc = normalizeJc(o.align);
     var pr = '<w:tblPr>'
       + (o.bidiVisual ? '<w:bidiVisual/>' : '')
       + '<w:tblW w:w="' + Math.round(totalW) + '" w:type="dxa"/>'
-      + (o.align ? '<w:jc w:val="' + xmlEsc(o.align) + '"/>' : '')
+      + (tblJc ? '<w:jc w:val="' + tblJc + '"/>' : '')
       + '<w:tblBorders>'
       + borderTag('top', bSpec.top)
       + borderTag('left', bSpec.left)
@@ -631,12 +641,14 @@
 
     var leftW = Math.round(contentW * 0.58);
     var rightW = contentW - leftW;
+    var rtlHdr = !!isRtl;
+    var hdrAlign = rtlHdr ? 'right' : 'left';
     var fieldCell = function (labelText, blankStr, width) {
       return cellXml(
         pXml([
-          rXml(labelText + ' ', { bold: true, sz: d.bodyHp, color: '000000' }),
-          rXml(blankStr, { sz: d.bodyHp, color: '000000' })
-        ], { before: 20, after: 40 }),
+          rXml(labelText + ' ', { bold: true, sz: d.bodyHp, color: '000000', rtl: rtlHdr }),
+          rXml(blankStr, { sz: d.bodyHp, color: '000000', rtl: rtlHdr })
+        ], { before: 20, after: 40, bidi: rtlHdr, align: hdrAlign }),
         width,
         { padV: 40, padH: 40 }
       );
@@ -668,7 +680,8 @@
         insideV: 'none'
       },
       padV: 35,
-      padH: 40
+      padH: 40,
+      bidiVisual: rtlHdr
     }));
 
     return out.join('');
@@ -1059,8 +1072,17 @@
       var term = String(rawTerm).replace(/\s+/g, ' ').trim();
       var map = raw[rawTerm];
       if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
-      var codes = Object.keys(map).filter(function (c) {
-        return c !== '__proto__' && c !== 'constructor' && c !== 'prototype' && typeof map[c] === 'string' && map[c].trim();
+      var normMap = Object.create(null);
+      var codes = [];
+      Object.keys(map).forEach(function (c) {
+        if (c === '__proto__' || c === 'constructor' || c === 'prototype') return;
+        if (typeof map[c] !== 'string' || !map[c].trim()) return;
+        var lc = String(c).trim().toLowerCase().split(/[-_]/)[0];
+        if (!lc || lc === '__proto__' || lc === 'constructor' || lc === 'prototype') return;
+        if (!normMap[lc]) {
+          normMap[lc] = map[c].trim();
+          codes.push(lc);
+        }
       });
       if (!codes.length) return;
       var matchedCodes = prefLangs.length
@@ -1069,9 +1091,8 @@
       var useCodes = matchedCodes.length ? matchedCodes : codes.slice(0, 3);
       entries.push({
         term: term,
-        pairs: useCodes.map(function (c) {
-          var lc = String(c).trim().toLowerCase();
-          return { code: lc, val: map[c].trim(), rtl: isRtlLang(lc) };
+        pairs: useCodes.map(function (lc) {
+          return { code: lc, val: normMap[lc], rtl: isRtlLang(lc) };
         }),
       });
     });
@@ -1556,13 +1577,30 @@
       var cloned = Object.assign({}, item);
       var wKey = wordHint ? String(wordHint).toLowerCase() : (cloned.word ? String(cloned.word).toLowerCase() : '');
       URI_KEYS.forEach(function (k) {
-        if (typeof cloned[k] === 'string' && needsWordRasterization(cloned[k])) {
-          queueRaster(cloned[k], function (pngUri) {
+        var val = cloned[k];
+        if (typeof val === 'string' && needsWordRasterization(val)) {
+          queueRaster(val, function (pngUri) {
             cloned[k] = pngUri;
             if (wKey) wordUriMap[wKey] = pngUri;
           });
-        } else if (typeof cloned[k] === 'string' && isRasterDataUri(cloned[k]) && wKey) {
-          wordUriMap[wKey] = cloned[k];
+        } else if (typeof val === 'string' && isRasterDataUri(val) && wKey) {
+          wordUriMap[wKey] = val;
+        } else if (val && typeof val === 'object' && !Array.isArray(val)) {
+          var subUri = extractImageUri(val);
+          if (subUri && needsWordRasterization(subUri)) {
+            var subClone = Object.assign({}, val);
+            cloned[k] = subClone;
+            var subField = typeof subClone.uri === 'string' ? 'uri'
+              : (typeof subClone.pictureUri === 'string' ? 'pictureUri'
+                : (typeof subClone.imgUri === 'string' ? 'imgUri'
+                  : (typeof subClone.dataUri === 'string' ? 'dataUri' : 'src')));
+            queueRaster(subUri, function (pngUri) {
+              subClone[subField] = pngUri;
+              if (wKey) wordUriMap[wKey] = pngUri;
+            });
+          } else if (subUri && isRasterDataUri(subUri) && wKey) {
+            wordUriMap[wKey] = subUri;
+          }
         }
       });
       if (typeof cloned.aidUri === 'string' && needsWordRasterization(cloned.aidUri)) {
@@ -1804,16 +1842,22 @@
       + '</Relationships>\n';
   }
 
-  function buildDocumentXml(bodyXml, marginTw, pageSize) {
+  function buildDocumentXml(bodyXml, marginTw, pageSize, isRtl) {
     var m = Math.round(marginTw || 1008);
     var pg = pageSize && pageSize.width && pageSize.height ? pageSize : PAGE_SIZES.letter;
+    var normalizedBody = String(bodyXml || '').replace(/(<\/w:tbl>)(\s*)(<w:tbl\b)/g, '$1\n<w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr></w:p>\n$3');
+    var trimmedBody = normalizedBody.trim();
+    if (!trimmedBody || /<\/w:tbl>\s*$/.test(trimmedBody)) {
+      normalizedBody = normalizedBody + '\n<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>';
+    }
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
       + '<w:document xmlns:w="' + NS_W + '" xmlns:r="' + NS_R + '" xmlns:wp="' + NS_WP + '" xmlns:a="' + NS_A + '" xmlns:pic="' + NS_PIC + '">\n'
       + '  <w:body>\n'
-      + bodyXml + '\n'
+      + normalizedBody + '\n'
       + '    <w:sectPr>\n'
       + '      <w:pgSz w:w="' + Math.round(pg.width) + '" w:h="' + Math.round(pg.height) + '"/>\n'
       + '      <w:pgMar w:top="' + m + '" w:right="' + m + '" w:bottom="' + m + '" w:left="' + m + '" w:header="720" w:footer="720" w:gutter="0"/>\n'
+      + (isRtl ? '      <w:bidi/>\n' : '')
       + '    </w:sectPr>\n'
       + '  </w:body>\n'
       + '</w:document>\n';
@@ -1824,11 +1868,12 @@
     var zip = zipLib.create();
     var pg = (pageCfg && pageCfg.pageSize) || resolvePageSize(null, opts);
     var fontFamily = (pageCfg && pageCfg.fontFamily) || resolveFontFamily(null, opts);
+    var sectRtl = !!(pageCfg && pageCfg.isRtl);
     zip.add('[Content_Types].xml', buildContentTypesXml(imgReg));
     zip.add('_rels/.rels', buildPackageRelsXml());
     zip.add('word/_rels/document.xml.rels', buildDocumentRelsXml(imgReg));
     zip.add('word/styles.xml', buildStylesXml(d, fontFamily));
-    zip.add('word/document.xml', buildDocumentXml(bodyXml, d.margin, pg));
+    zip.add('word/document.xml', buildDocumentXml(bodyXml, d.margin, pg, sectRtl));
     if (imgReg) {
       imgReg.list().forEach(function (im) {
         zip.add(im.zipPath, im.bytes);
@@ -2867,7 +2912,7 @@
           if (pIdx < pictureItems.length) {
             var pItem = pictureItems[pIdx];
             var slotNum = pIdx + 1;
-            var pUri = pItem && (pItem.uri || pItem.imgUri || pItem.pictureUri || pItem.picture);
+            var pUri = pItem ? extractImageUri(pItem.uri || pItem.imgUri || pItem.pictureUri || pItem.picture) : '';
             var pDraw = pUri ? imgReg.addImage(pUri, 1.05, 1.05, 'Picture #' + slotNum) : null;
             var midPara = pDraw
               ? pXml([drawingRunXml(pDraw)], { before: 40, after: 80, align: 'center' })
@@ -2988,10 +3033,10 @@
 
     var paragraphs = normalizeReadAlongParagraphs(m);
     var customSupports = (Array.isArray(m.customSupports) ? m.customSupports : []).filter(function (s) {
-      return s && typeof s === 'object' && (String(s.text || '').trim() || String(s.imgUri || s.uri || s.pictureUri || '').trim());
+      return s && typeof s === 'object' && (String(s.text || '').trim() || extractImageUri(s.imgUri || s.uri || s.pictureUri || s.picture));
     });
-    var matchWords = Array.isArray(m.matchWords) ? m.matchWords : [];
-    var matchDefs = Array.isArray(m.matchDefs) ? m.matchDefs : [];
+    var matchWords = !isCheckRa && Array.isArray(m.matchWords) ? m.matchWords : [];
+    var matchDefs = !isCheckRa && Array.isArray(m.matchDefs) ? m.matchDefs : [];
     var questions = (Array.isArray(m.questions) ? m.questions : []).filter(function (q) {
       return q && typeof q === 'object' && String(q.prompt || '').trim();
     });
@@ -3082,7 +3127,7 @@
         var lbl = sup.quote
           ? String(sup.quote).trim() + (sup.line != null ? ' (sentence ' + (Number(sup.line) + 1) + ')' : '')
           : (sup.line != null ? 'Sentence ' + (Number(sup.line) + 1) : 'Note #' + (idx + 1));
-        var supUri = sup.imgUri || sup.uri || sup.pictureUri || '';
+        var supUri = extractImageUri(sup.imgUri || sup.uri || sup.pictureUri || sup.picture);
         var supDraw = supUri ? imgReg.addImage(supUri, 0.7, 0.7, lbl) : null;
         var supText = String(sup.text || '').trim();
         if (supDraw) {
@@ -3248,7 +3293,7 @@
     }
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'read-along') + '-worksheet');
-    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily, isRtl: isRtl });
   }
 
   // ---------------------------------------------------------------------------
@@ -3504,7 +3549,7 @@
     }));
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'scoring-sheet') + '-scoring-sheet');
-    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily, isRtl: isRtl });
   }
 
   // ---------------------------------------------------------------------------
@@ -4594,7 +4639,10 @@
         prParas.push(pXml([rXml(promptText, { sz: d.bodyHp + 1, color: '000000' })], { before: 10, after: minWords > 0 ? 40 : 15 }));
       }
       if (minWords > 0) {
-        prParas.push(pXml([rXml('Aim for at least ' + minWords + ' words. Use the supports below or your own words.', { italic: true, sz: d.smallHp, color: '333333' })], { before: 10, after: 15 }));
+        var aimTxt = isCheck
+          ? ('Aim for at least ' + minWords + ' words.')
+          : ('Aim for at least ' + minWords + ' words. Use the supports below or your own words.');
+        prParas.push(pXml([rXml(aimTxt, { italic: true, sz: d.smallHp, color: '333333' })], { before: 10, after: 15 }));
       }
       body.push(shadedBoxXml(prParas, contentW, d, { shade: 'FFFFFF', borderSz: 10, padV: d.cellPadV + 20, padH: d.cellPadH + 30 }));
       body.push(pXml('', { before: 40, after: 20 }));
@@ -4673,11 +4721,14 @@
       sequence_order: 'Sequence Order Worksheet',
       tiered_writing: 'Tiered Writing Worksheet'
     };
+    var choiceIsCheck = isCheckModeDocx(m, o);
     var defaultDirs = {
       choice_board: 'Choose one option below to show what you learned. Check the box beside the option you choose.',
       concept_sort: 'Write each card from the bank into the matching category box below, or cut and sort.',
       sequence_order: 'Write the correct order number (1, 2, 3...) in the box beside each step.',
-      tiered_writing: 'Read the writing prompt carefully. Use the sentence supports and word bank as needed.'
+      tiered_writing: choiceIsCheck
+        ? 'Read the writing prompt carefully and write your response below.'
+        : 'Read the writing prompt carefully. Use the sentence supports and word bank as needed.'
     };
 
     var title = String(o.title || m.title || defaultTitles[activity]).trim() || defaultTitles[activity];
@@ -4718,7 +4769,6 @@
     var choiceGlossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
     if (choiceGlossXml) body.push(choiceGlossXml);
 
-    var choiceIsCheck = isCheckModeDocx(m, o);
     var rawChoiceEx = (!choiceIsCheck && Array.isArray(o.workedExamples || m.workedExamples))
       ? (o.workedExamples || m.workedExamples) : [];
     if (rawChoiceEx.length) {
@@ -6371,15 +6421,23 @@
       if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var key = String(rawTerm).replace(/\s+/g, ' ').trim().toLowerCase();
       if (!key) return;
-      var codes = Object.keys(map).filter(function (c) {
-        return c !== '__proto__' && c !== 'constructor' && c !== 'prototype' && typeof map[c] === 'string' && map[c].trim();
+      var normMap = Object.create(null);
+      var codes = [];
+      Object.keys(map).forEach(function (c) {
+        if (c === '__proto__' || c === 'constructor' || c === 'prototype') return;
+        if (typeof map[c] !== 'string' || !map[c].trim()) return;
+        var lc = String(c).trim().toLowerCase().split(/[-_]/)[0];
+        if (!lc || lc === '__proto__' || lc === 'constructor' || lc === 'prototype') return;
+        if (!normMap[lc]) {
+          normMap[lc] = map[c].trim();
+          codes.push(lc);
+        }
       });
       if (!codes.length) return;
       var matched = prefLangs.length ? prefLangs.filter(function (lc) { return codes.indexOf(lc) >= 0; }).slice(0, cap) : [];
       var useCodes = matched.length ? matched : codes.slice(0, cap);
-      lookup[key] = useCodes.map(function (c) {
-        var lc = String(c).trim().toLowerCase();
-        return { code: lc, val: map[c].trim(), rtl: isRtlLang(lc) };
+      lookup[key] = useCodes.map(function (lc) {
+        return { code: lc, val: normMap[lc], rtl: isRtlLang(lc) };
       });
     });
     return lookup;
@@ -6496,10 +6554,8 @@
         var lbl = String(cObj.label || cObj.text || cObj.word || '').trim();
         var fillHex = resolveAacCellFill(cObj, isMono);
         var picUri = '';
-        if (typeof cObj.imgUri === 'string' && isRasterDataUri(cObj.imgUri)) picUri = cObj.imgUri;
-        else if (typeof cObj.picture === 'string' && isRasterDataUri(cObj.picture)) picUri = cObj.picture;
-        else if (typeof cObj.pictureUri === 'string' && isRasterDataUri(cObj.pictureUri)) picUri = cObj.pictureUri;
-        else if (typeof cObj.uri === 'string' && isRasterDataUri(cObj.uri)) picUri = cObj.uri;
+        var rawAacPic = extractImageUri(cObj.imgUri) || extractImageUri(cObj.picture) || extractImageUri(cObj.pictureUri) || extractImageUri(cObj.uri);
+        if (rawAacPic && isRasterDataUri(rawAacPic)) picUri = rawAacPic;
 
         var drawXml = picUri ? imgReg.addImage(picUri, imgSizeIn, imgSizeIn, lbl || ('Symbol ' + (idx + 1))) : null;
         var cellParas = [];
@@ -6575,7 +6631,7 @@
 
     body.push(creditsFooterXml(resolveCredits(m, o), d));
     var filename = ensureDocxFilename(o.filename, slug(title, 'aac') + '-aac-board');
-    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily, isRtl: boardRtl });
   }
 
   // ---------------------------------------------------------------------------
@@ -6583,8 +6639,8 @@
   // ---------------------------------------------------------------------------
   function resolveObjImageUri(obj) {
     if (!obj || typeof obj !== 'object') return '';
-    var cand = obj.imgUri || obj.pictureUri || obj.uri || (isRasterDataUri(obj.picture) ? obj.picture : '');
-    return typeof cand === 'string' ? cand : '';
+    var cand = extractImageUri(obj.imgUri) || extractImageUri(obj.pictureUri) || extractImageUri(obj.uri) || extractImageUri(obj.picture);
+    return cand && isRasterDataUri(cand) ? cand : '';
   }
 
   function inferGeneralSectionType(sec) {
@@ -6620,32 +6676,39 @@
     var sections = Array.isArray(m.sections) ? m.sections : [];
     var imgReg = createImageRegistry();
 
+    var docIsRtl = !!(m.isRtl || o.isRtl || m.rtl || o.rtl || m.dir === 'rtl' || o.dir === 'rtl' || isRtlLang(o.lang || m.lang));
     var body = [];
     if (o.hideHeaderFields === true || m.hideHeaderFields === true) {
-      body.push(pXml([rXml(title, { bold: true, sz: d.titleHp, color: '000000' })], {
+      body.push(pXml([rXml(title, { bold: true, sz: d.titleHp, color: '000000', rtl: docIsRtl })], {
         style: 'Title',
         before: 0,
         after: subtitle ? 40 : 90,
+        bidi: docIsRtl,
+        align: docIsRtl ? 'right' : 'left',
         keepNext: true
       }));
       if (subtitle) {
-        body.push(pXml([rXml(subtitle, { italic: true, sz: d.dirHp, color: '333333' })], {
+        body.push(pXml([rXml(subtitle, { italic: true, sz: d.dirHp, color: '333333', rtl: docIsRtl })], {
           style: 'Subtitle',
           before: 0,
           after: 90,
+          bidi: docIsRtl,
+          align: docIsRtl ? 'right' : 'left',
           borders: { bottom: 'w:val="single" w:sz="10" w:space="4" w:color="000000"' },
           keepNext: true
         }));
       }
     } else {
-      body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+      body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, docIsRtl));
     }
 
     if (directions) {
-      body.push(pXml([rXml(directions, { italic: true, sz: d.dirHp, color: '222222' })], {
+      body.push(pXml([rXml(directions, { italic: true, sz: d.dirHp, color: '222222', rtl: docIsRtl })], {
         style: 'Directions',
         before: 110,
         after: 90,
+        bidi: docIsRtl,
+        align: docIsRtl ? 'right' : 'left',
         keepNext: true
       }));
     }
@@ -6708,7 +6771,7 @@
       renderedAny = true;
       var sType = inferGeneralSectionType(sec);
       var secDir = String(sec.directions || '').trim();
-      var secIsRtl = !!(sec.rtl || sec.dir === 'rtl' || /[\u0590-\u06FF\u0750-\u077F]/.test(heading) || /[\u0590-\u06FF\u0750-\u077F]/.test(secDir));
+      var secIsRtl = !!(docIsRtl || sec.rtl || sec.dir === 'rtl' || /[\u0590-\u06FF\u0750-\u077F]/.test(heading) || /[\u0590-\u06FF\u0750-\u077F]/.test(secDir));
       if (heading) {
         body.push(sectionHeadXml(heading, secDir, d, secIsRtl));
       } else if (secDir) {
@@ -6910,10 +6973,12 @@
             paras.push(pXml([drawingRunXml(drawXml)], { before: 40, after: 60, align: 'center' }));
           }
           if (lbl) {
-            paras.push(pXml([rXml(lbl, { bold: true, sz: d.headingHp + 2, color: '000000' })], { before: 40, after: det ? 40 : 60, align: 'center' }));
+            var lblRtl = secIsRtl || /[\u0590-\u06FF\u0750-\u077F]/.test(lbl);
+            paras.push(pXml([rXml(lbl, { bold: true, sz: d.headingHp + 2, color: '000000', rtl: lblRtl })], { before: 40, after: det ? 40 : 60, align: 'center', bidi: lblRtl }));
           }
           if (det) {
-            paras.push(pXml([rXml(det, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 40, align: 'center' }));
+            var detRtl = secIsRtl || /[\u0590-\u06FF\u0750-\u077F]/.test(det);
+            paras.push(pXml([rXml(det, { sz: d.bodyHp, color: '222222', rtl: detRtl })], { before: 10, after: 40, align: 'center', bidi: detRtl }));
           }
           if (!paras.length) {
             paras.push(pXml('', { before: 120, after: 60 }));
@@ -6935,7 +7000,8 @@
         body.push(tableXml(ftWidths, ftRows, {
           borders: 'w:val="single" w:sz="12" w:space="0" w:color="000000"',
           padV: d.cellPadV + 30,
-          padH: d.cellPadH + 20
+          padH: d.cellPadH + 20,
+          bidiVisual: secIsRtl
         }));
         body.push(pXml('', { before: 40, after: 40 }));
       } else if (sType === 'boxes' || sType === 'cards') {
@@ -7083,7 +7149,7 @@
 
     var fallbackBase = slug(title, m.kind ? slug(m.kind, 'handout') : 'handout') + '-handout';
     var filename = ensureDocxFilename(o.filename, fallbackBase);
-    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily, isRtl: docIsRtl });
   }
 
   // ---------------------------------------------------------------------------
@@ -7113,20 +7179,20 @@
     var pagesRaw = String(o.pages || m.pages || 'both').trim().toLowerCase();
     var pagesMode = (pagesRaw === 'cards' || pagesRaw === 'list') ? pagesRaw : 'both';
 
+    var wcIsCheck = isCheckModeDocx(m, o);
     var rawCards = Array.isArray(m.cards) ? m.cards : (Array.isArray(m.words) ? m.words : []);
     var cards = rawCards.map(function (entry) {
       if (typeof entry === 'string') return { word: entry.trim(), displayWord: entry.trim(), pictureUri: '', definition: '', example: '', pos: '' };
       if (!entry || typeof entry !== 'object') return null;
       var w = String(entry.word || '').trim();
-      var disp = String(entry.displayWord || w).trim();
-      var uri = String(entry.pictureUri || entry.uri || entry.picture || '').trim();
+      var disp = wcIsCheck ? w : String(entry.displayWord || w).trim();
+      var uri = extractImageUri(entry.pictureUri || entry.imgUri || entry.uri || entry.picture);
       var def = String(entry.definition || entry.meaning || '').trim();
       var ex = String(entry.example || '').trim();
       var pos = String(entry.pos || '').trim();
       return w ? { word: w, displayWord: disp || w, pictureUri: uri, definition: def, example: ex, pos: pos } : null;
     }).filter(Boolean);
 
-    var wcIsCheck = isCheckModeDocx(m, o);
     var wcGlossByWord = Object.create(null);
     var wcPrefLangs = [];
     if (!wcIsCheck) {
@@ -7159,15 +7225,23 @@
           if (!map || typeof map !== 'object' || Array.isArray(map)) return;
           var key = String(rawTerm).replace(/\s+/g, ' ').trim().toLowerCase();
           if (!key) return;
-          var codes = Object.keys(map).filter(function (c) {
-            return c !== '__proto__' && c !== 'constructor' && c !== 'prototype' && typeof map[c] === 'string' && map[c].trim();
+          var normMap = Object.create(null);
+          var codes = [];
+          Object.keys(map).forEach(function (c) {
+            if (c === '__proto__' || c === 'constructor' || c === 'prototype') return;
+            if (typeof map[c] !== 'string' || !map[c].trim()) return;
+            var lc = String(c).trim().toLowerCase().split(/[-_]/)[0];
+            if (!lc || lc === '__proto__' || lc === 'constructor' || lc === 'prototype') return;
+            if (!normMap[lc]) {
+              normMap[lc] = map[c].trim();
+              codes.push(lc);
+            }
           });
           if (!codes.length) return;
           var matched = wcPrefLangs.length ? wcPrefLangs.filter(function (lc) { return codes.indexOf(lc) >= 0; }).slice(0, 3) : [];
           var useCodes = matched.length ? matched : codes.slice(0, 3);
-          wcGlossByWord[key] = useCodes.map(function (c) {
-            var lc = String(c).trim().toLowerCase();
-            return { code: lc, val: map[c].trim(), rtl: isRtlLang(lc) };
+          wcGlossByWord[key] = useCodes.map(function (lc) {
+            return { code: lc, val: normMap[lc], rtl: isRtlLang(lc) };
           });
         });
       }
@@ -7323,8 +7397,9 @@
                 listRuns = listRuns.concat(wlSub);
               }
             }
+            var wlHasRtl = listRuns ? listRuns.some(function (r) { return String(r).indexOf('<w:rtl/>') >= 0; }) : false;
             lCells.push(cellXml(
-              listRuns ? pXml(listRuns, { before: 40, after: 40 }) : pXml('', { before: 0, after: 0 }),
+              listRuns ? pXml(listRuns, { before: 40, after: 40, bidi: wlHasRtl }) : pXml('', { before: 0, after: 0 }),
               lw[lc],
               { padV: 50, padH: 80 }
             ));
@@ -8762,12 +8837,15 @@
 
     // 1. Investigation Question & Prediction
     body.push(sectionHeadXml('1. Investigation Question & Prediction', '', d, false));
-    body.push(shadedBoxXml([
-      pXml([rXml(question, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 40, keepNext: true }),
-      pXml([rXml('Prediction starter: "I predict that __________________ will happen because __________________."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }),
-      writingLineXml(d, { height: 240, after: 30 }),
-      writingLineXml(d, { height: 240, after: 15 })
-    ], contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
+    var predParas = [
+      pXml([rXml(question, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 40, keepNext: true })
+    ];
+    if (!isCerProbe) {
+      predParas.push(pXml([rXml('Prediction starter: "I predict that __________________ will happen because __________________."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }));
+    }
+    predParas.push(writingLineXml(d, { height: 240, after: 30 }));
+    predParas.push(writingLineXml(d, { height: 240, after: 15 }));
+    body.push(shadedBoxXml(predParas, contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
 
     // 2. Data & Observations Table
     body.push(sectionHeadXml(
@@ -8807,29 +8885,32 @@
 
     // 3. Claim
     body.push(sectionHeadXml('3. Claim', 'Write one clear sentence answering the investigation question.', d, false));
-    body.push(shadedBoxXml([
-      pXml([rXml('Sentence starter: "Based on our investigation, I claim that..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }),
-      writingLineXml(d, { height: 240, after: 30 }),
-      writingLineXml(d, { height: 240, after: 15 })
-    ], contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
+    var claimParas = isCerProbe ? [] : [
+      pXml([rXml('Sentence starter: "Based on our investigation, I claim that..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true })
+    ];
+    claimParas.push(writingLineXml(d, { height: 240, after: 30 }));
+    claimParas.push(writingLineXml(d, { height: 240, after: 15 }));
+    body.push(shadedBoxXml(claimParas, contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
 
     // 4. Evidence
     body.push(sectionHeadXml('4. Evidence', 'Cite specific numbers, measurements, units, or observations from your data table.', d, false));
-    body.push(shadedBoxXml([
-      pXml([rXml('Sentence starter: "My data shows that..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }),
-      writingLineXml(d, { height: 240, after: 30 }),
-      writingLineXml(d, { height: 240, after: 30 }),
-      writingLineXml(d, { height: 240, after: 15 })
-    ], contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
+    var evidParas = isCerProbe ? [] : [
+      pXml([rXml('Sentence starter: "My data shows that..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true })
+    ];
+    evidParas.push(writingLineXml(d, { height: 240, after: 30 }));
+    evidParas.push(writingLineXml(d, { height: 240, after: 30 }));
+    evidParas.push(writingLineXml(d, { height: 240, after: 15 }));
+    body.push(shadedBoxXml(evidParas, contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
 
     // 5. Reasoning
     body.push(sectionHeadXml('5. Reasoning', 'Explain the science or math rule that connects your evidence to your claim.', d, false));
-    body.push(shadedBoxXml([
-      pXml([rXml('Sentence starter: "This evidence supports my claim because..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }),
-      writingLineXml(d, { height: 240, after: 30 }),
-      writingLineXml(d, { height: 240, after: 30 }),
-      writingLineXml(d, { height: 240, after: 15 })
-    ], contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
+    var reasParas = isCerProbe ? [] : [
+      pXml([rXml('Sentence starter: "This evidence supports my claim because..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true })
+    ];
+    reasParas.push(writingLineXml(d, { height: 240, after: 30 }));
+    reasParas.push(writingLineXml(d, { height: 240, after: 30 }));
+    reasParas.push(writingLineXml(d, { height: 240, after: 15 }));
+    body.push(shadedBoxXml(reasParas, contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
 
     if (resolveSelfReflection(m, o)) {
       body.push(buildSelfReflectionFooterXml(d, contentW));

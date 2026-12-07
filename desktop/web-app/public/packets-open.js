@@ -560,7 +560,8 @@
     var some = function (pattern) { return blocks.some(function (block) { return pattern.test(block.activity); }); };
     var allCheckPlaylist = isObject(lesson.playlist) && Array.isArray(lesson.playlist.stages) && lesson.playlist.stages.length > 0
       && lesson.playlist.stages.every(function (st) { return isObject(st) && (st.mode === 'probe' || st.mode === 'check'); });
-    var check = packet.mode === 'check' || packet.mode === 'probe' || lesson.mode === 'probe' || allCheckPlaylist;
+    var isHelpCheck = isObject(lesson.helpPlan) && (lesson.helpPlan.mode === 'check' || lesson.helpPlan.mode === 'probe');
+    var check = packet.mode === 'check' || packet.mode === 'probe' || lesson.mode === 'probe' || isHelpCheck || allCheckPlaylist;
     var checkMeasure = isObject(m.check) ? String(m.check.measure || '') : '';
     var builderName = isObject(m.builder) ? String(m.builder.name || '') : '';
     var isSoundCheck = isObject(lesson.soundCheck) || checkMeasure === 'sound_skills_check' || /sound_check/i.test(builderName) || every(/^sound_skills_check$/);
@@ -581,7 +582,7 @@
       : every(/^life_/) ? 'life'
       : every(/^aac_board$/) ? 'aac'
       : every(/^sel_/) ? 'sel'
-      : check ? 'check'
+      : (check && !isHelpCheck) ? 'check'
       : every(/^math_/) ? 'math'
       : 'words';
     var label = kind === 'sound_check' ? 'Adaptive Sound Skills Check'
@@ -600,7 +601,7 @@
       : kind === 'check' ? 'A check'
       : kind === 'math' ? 'Math fact practice'
       : kind === 'read' ? 'A read-along'
-      : 'Word Sounds practice';
+      : (check ? 'Word Sounds check' : 'Word Sounds practice');
     var all = blocks.reduce(function (list, block) { return list.concat(block.items); }, []);
     var items = isObject(m.check) && Number(m.check.items) > 0 ? Number(m.check.items) : all.filter(function (item) { return !(isObject(item) && item.practice); }).length;
     var title = String(m.title || lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);

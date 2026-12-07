@@ -29,6 +29,13 @@ function doc(body, title = 'Live lesson') { const value = document.implementatio
 class CaptureBlob { constructor(parts) { this.text = parts.join(''); } }
 function environment(document, extra = {}) {
   return { exportPreviewRef: { current: { contentDocument: document } }, exportConfig: {}, altExportBusy: '',
+    builderText: (key, fallback, vars) => {
+      let text = String(fallback || key || '');
+      if (vars && typeof vars === 'object') {
+        Object.entries(vars).forEach(([k, v]) => { text = text.replace(new RegExp('\\{' + k + '\\}', 'g'), String(v)); });
+      }
+      return text;
+    },
     beginAlternativeExport: vi.fn(() => true), finishAlternativeExport: vi.fn(), runBuilderPreflight: () => ({ errors: 0 }),
     _builderCleanMarkdownRoot: helpers.clean, _builderMarkdownFromRoot: helpers.markdown,
     _builderFinalizeDocumentForExport: helpers.finalize, _builderStripEditorBreakMetadata() {},

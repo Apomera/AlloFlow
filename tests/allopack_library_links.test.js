@@ -169,17 +169,14 @@ describe('complete, generated AlloPack library', () => {
     expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(1);
     d.getElementById('pack-search').value = 'lateral reading'; event();
     expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(1);
-    // Wave 5 closes all remaining K-12 x 5-subject matrix gaps (65/65 combinations covered),
-    // Wave 6 adds upper-high-school depth (>= 2 packs per core academic subject in Grades 11-12),
-    // and Wave 7 Pack 1 lifts Grades 1-2 Math to >= 2 packs each
+    // Wave 5 closes all K-12 x 5-subject matrix gaps (65/65 combinations covered),
+    // and Waves 6-8 lift EVERY Grade 1-12 cell across all 5 subjects (60/60 cells) to >= 2 packs
     d.getElementById('pack-filters').reset();
     for (const subject of ['Math', 'Science', 'English Language Arts', 'Social Studies', 'SEL / Character']) {
       d.getElementById('pack-subject').value = subject;
       for (const grade of ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']) {
         d.getElementById('pack-grade').value = grade; event();
-        const isHsCoreDepth = (grade === '11' || grade === '12') && subject !== 'SEL / Character';
-        const isElemMathDepth = (grade === '1' || grade === '2') && subject === 'Math';
-        const minCount = isHsCoreDepth || isElemMathDepth ? 2 : 1;
+        const minCount = grade === 'K' ? 1 : 2;
         expect(d.querySelectorAll('.pack-topic:not([hidden])').length, `${subject} grade ${grade}`).toBeGreaterThanOrEqual(minCount);
       }
     }

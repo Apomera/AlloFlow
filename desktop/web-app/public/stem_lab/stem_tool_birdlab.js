@@ -26207,7 +26207,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             : cleanCount === totalHabitats ? '✨ SPOTTER'
             : null;
           var html =
-            '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Spotter\'s Diary</title>' +
+            '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Spotter\'s Diary</title>' +
             '<style>' +
               ':root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; } @page { margin: 14mm; }' +
               'body { font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #0f172a; max-width: 760px; margin: 32px auto; padding: 24px; line-height: 1.55; }' +
@@ -26234,7 +26234,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               '.print-btn { padding: 8px 16px; background: #047857; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }' +
               '@media print { .print-btn { display: none; } body { margin: 0; padding: 16px; } }' +
             '</style></head><body>' +
-            '<button type="button" class="print-btn" onclick="window.print()">🖨️ Print this diary</button>' +
+            '<button type="button" class="print-btn" data-allo-print="1">🖨️ Print this diary</button>' +
             '<h1>🦅 Spotter\'s Diary</h1>' +
             '<div class="meta">Generated ' + esc(dateStr) + ' &middot; BirdLab — I-Spy Ornithology</div>' +
             (masterPill ? '<div class="master-pill">' + esc(masterPill) + '</div>' : '') +
@@ -26309,6 +26309,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return;
             }
             w.document.open(); w.document.write(html); w.document.close();
+            if (window.StemLab && typeof window.StemLab.bindSafePrintControls === 'function') window.StemLab.bindSafePrintControls(w);
+            else { try { var _pb = w.document.querySelector('[data-allo-print="1"]'); if (_pb) _pb.addEventListener('click', function () { try { w.print(); } catch (_) {} }); } catch (_) {} }
             announce(__alloT('stem.birdlab.sr_spotter_s_diary_opened_in_a_new_window', 'Spotter\'s Diary opened in a new window.'));
           } catch (e) {
             if (typeof addToast === 'function') addToast('Could not open the diary: ' + (e.message || e), 'error');
@@ -35685,7 +35687,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             });
             var csv = headers.join(',') + '\n' + rows.join('\n') + '\n';
             try {
-              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
               var url = URL.createObjectURL(blob);
               var a = document.createElement('a');
               var stamp = new Date().toISOString().slice(0, 10);

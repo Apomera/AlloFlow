@@ -239,38 +239,40 @@
     return out;
   }
   function cleanGlossaryObj(raw) {
-    var out = {};
+    var out = Object.create(null);
+    var isProto = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).slice(0, 60).forEach(function (rawTerm) {
-      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
-      var term = String(rawTerm).replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!rawTerm || isProto(rawTerm)) return;
+      var term = String(rawTerm).replace(/\s+/g, ' ').trim().slice(0, 80).trim();
       var map = raw[rawTerm];
-      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
-      var kept = {};
+      if (!term || isProto(term) || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      var kept = Object.create(null);
       Object.keys(map).slice(0, 12).forEach(function (code) {
-        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
-        var lc = String(code).trim().toLowerCase();
+        if (!code || isProto(code)) return;
+        var lc = String(code).trim().toLowerCase().split(/[-_]/)[0];
         var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
-        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+        if (!isProto(lc) && /^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
       });
       if (Object.keys(kept).length) out[term] = kept;
     });
     return out;
   }
   function parseGlossaryText(text) {
-    var out = {};
+    var out = Object.create(null);
+    var isProto = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     String(text || '').replace(/\r\n?/g, '\n').split('\n').slice(0, 60).forEach(function (rawLine) {
       var parts = rawLine.split('|').map(function (s) { return s.trim(); }).filter(Boolean);
       if (parts.length < 2) return;
-      var term = parts[0].replace(/\s+/g, ' ').trim().slice(0, 80);
-      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
-      var map = {};
+      var term = parts[0].replace(/\s+/g, ' ').trim().slice(0, 80).trim();
+      if (!term || isProto(term)) return;
+      var map = Object.create(null);
       parts.slice(1).forEach(function (pair) {
         var idx = pair.indexOf(':');
         if (idx <= 0) return;
-        var code = pair.slice(0, idx).trim().toLowerCase();
+        var code = pair.slice(0, idx).trim().toLowerCase().split(/[-_]/)[0];
         var val = pair.slice(idx + 1).replace(/\s+/g, ' ').trim().slice(0, 160);
-        if (/^[a-z]{2,8}$/.test(code) && val) map[code] = val;
+        if (!isProto(code) && /^[a-z]{2,8}$/.test(code) && val) map[code] = val;
       });
       if (Object.keys(map).length) out[term] = map;
     });
@@ -515,7 +517,11 @@
   }
   function recall() {
     var fresh = defaults(), saved = null;
-    try { saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { saved = null; }
+    try {
+      saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null', function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      });
+    } catch (_) { saved = null; }
     if (!saved || saved.v !== 1) {
       var sharedLang = readSharedUdlBilingualLang();
       if (sharedLang) fresh.homeLanguages = [sharedLang];
@@ -6754,7 +6760,9 @@
       try {
         var rawUdl = window.localStorage && typeof window.localStorage.getItem === 'function' ? window.localStorage.getItem('alloflow-packets-packs-udl/1') : '';
         if (rawUdl) {
-          var parsedUdl = JSON.parse(rawUdl);
+          var parsedUdl = JSON.parse(rawUdl, function (k, v) {
+            return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+          });
           if (parsedUdl && typeof parsedUdl === 'object') {
             var ff = typeof parsedUdl.fontFamily === 'string' ? parsedUdl.fontFamily.trim().toLowerCase() : '';
             if (ff === 'arial' || ff === 'lexend' || ff === 'atkinson' || ff === 'opendyslexic' || ff === 'andika') udl.fontFamily = ff;
@@ -6805,19 +6813,24 @@
       }
       var ext = '.html';
       var docxExt = '.docx';
+      var isWsCheckBundle = !!(wsState && (wsState.mode === 'probe' || wsState.mode === 'check')) || !!(state && state.helpMode === 'check');
       var finishZip = function (extraEntries) {
         try {
           var zip = zipKit.create();
           var bundleFiles = [
             { name: '01-Interactive-Packet' + ext, role: 'Student digital', note: 'Offline interactive Word Sounds packet (open in any browser)' },
-            { name: '02-Worksheet-Scaffolded' + ext, role: 'Student paper', note: 'Printable scaffolded worksheet (no answer key)' },
-            { name: '03-Worksheet-Independent' + ext, role: 'Student paper', note: 'Printable independent worksheet (no hints or answer key)' },
-            { name: '04-Teacher-Answer-Key' + ext, role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' },
           ];
           zip.add('01-Interactive-Packet' + ext, built.html);
-          zip.add('02-Worksheet-Scaffolded' + ext, cards.buildWordSoundsWorksheetHtml(wsState, { showPictures: true, showHints: true, showSyllables: true, includeAnswerKey: false, showListeningWords: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
+          if (!isWsCheckBundle) {
+            bundleFiles.push({ name: '02-Worksheet-Scaffolded' + ext, role: 'Student paper', note: 'Printable scaffolded worksheet (no answer key)' });
+            zip.add('02-Worksheet-Scaffolded' + ext, cards.buildWordSoundsWorksheetHtml(wsState, { showPictures: true, showHints: true, showSyllables: true, includeAnswerKey: false, showListeningWords: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
+          }
+          bundleFiles.push(
+            { name: '03-Worksheet-Independent' + ext, role: 'Student paper', note: isWsCheckBundle ? 'Printable check worksheet (no hints or answer key)' : 'Printable independent worksheet (no hints or answer key)' },
+            { name: '04-Teacher-Answer-Key' + ext, role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' }
+          );
           zip.add('03-Worksheet-Independent' + ext, cards.buildWordSoundsWorksheetHtml(wsState, { showPictures: false, showHints: false, showSyllables: false, includeAnswerKey: false, showListeningWords: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
-          zip.add('04-Teacher-Answer-Key' + ext, cards.buildWordSoundsWorksheetHtml(wsState, { showPictures: true, showHints: true, showSyllables: true, includeAnswerKey: true, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
+          zip.add('04-Teacher-Answer-Key' + ext, cards.buildWordSoundsWorksheetHtml(wsState, { showPictures: !isWsCheckBundle, showHints: !isWsCheckBundle, showSyllables: !isWsCheckBundle, includeAnswerKey: true, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
           (extraEntries || []).forEach(function (entry) {
             if (entry && entry.name && entry.data !== undefined && entry.data !== null) {
               zip.add(entry.name, entry.data);
@@ -6846,7 +6859,7 @@
               fontFamily: po.fontFamily,
               pageSize: po.pageSize,
               homeLanguages: wsState && wsState.homeLanguages && wsState.homeLanguages.length ? wsState.homeLanguages : po.bilingualLang,
-              selfReflection: !!po.selfReflection,
+              selfReflection: !isWsCheckBundle && !!po.selfReflection,
               stationMode: !!(state && state.stationMode),
               files: bundleFiles,
             }));
@@ -6906,7 +6919,9 @@
         var jobs = [];
         if (typeof docxMod.buildWordSoundsDocx === 'function' && typeof cards.normalizeWorksheetModel === 'function' && typeof cards.buildWordSoundsDocxModel === 'function') {
           try {
-            var scaffModel = cards.normalizeWorksheetModel(wsState, { pictures: true, hints: true, syllables: true, answerKey: false, showListeningWords: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection });
+            var scaffModel = !isWsCheckBundle
+              ? cards.normalizeWorksheetModel(wsState, { pictures: true, hints: true, syllables: true, answerKey: false, showListeningWords: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection })
+              : null;
             if (scaffModel && scaffModel.sections && scaffModel.sections.length) {
               var scaffDoc = cards.buildWordSoundsDocxModel(scaffModel);
               jobs.push(prep(scaffDoc).then(function (prepared) {

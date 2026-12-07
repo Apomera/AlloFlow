@@ -261,11 +261,15 @@ function csPrintHtml(title, pages, options) {
     o.disclosure ? '<p class="note">' + esc(CS_DISCLOSURE) + '</p>' : '',
     '</section>',
   ].join('')).join('');
-  return '<!DOCTYPE html><html lang="' + csPageLang() + '"' + (csPageIsRtl() ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(title || 'Communication') + '</title><style>'
+  const _bpApi = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrandProfile) || null;
+  const _bp = o.brandProfile || (_bpApi && typeof _bpApi.getActiveBrandProfile === 'function' ? _bpApi.getActiveBrandProfile() : null);
+  const _brandHeader = (_bp && _bpApi && typeof _bpApi.brandProfileToHeaderHTML === 'function') ? _bpApi.brandProfileToHeaderHTML(_bp) : '';
+  const _brandFooter = (_bp && _bpApi && typeof _bpApi.brandProfileToFooterHTML === 'function') ? _bpApi.brandProfileToFooterHTML(_bp) : '';
+  return '<!DOCTYPE html><html lang="' + csPageLang() + '"' + (csPageIsRtl() ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(title || 'Communication') + '</title><style>'
     + ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}'
     + 'body{font:12pt/1.5 Georgia,serif;background:#ffffff;color:#000;margin:0}.page{padding:0.75in;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}'
     + '.name{font-size:13pt;margin:0 0 18pt}.blank{display:inline-block;min-width:3.5in;border-bottom:1px solid #000}.label{font-size:9pt;color:#444;margin:0 0 6pt}.lang{font-weight:bold}.note{font-size:9pt;color:#444;margin-top:18pt}'
-    + '</style></head><body><main>' + body + '</main></body></html>';
+    + '</style></head><body>' + _brandHeader + '<main>' + body + '</main>' + _brandFooter + '</body></html>';
 }
 
 // The formula is unbounded (one long sentence of long words scores 37); past
@@ -495,7 +499,10 @@ function csDraftToHtml(title, draft, translation, options) {
     parts.push('<div' + csLangAttrs(o.language) + '>' + para(translation) + '</div>');
   }
   if (o.disclosure !== false) parts.push('<p><small>' + csEscapeHtml(CS_DISCLOSURE) + '</small></p>');
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + safeTitle + '</title></head><body>\n' + parts.join('\n') + '\n</body></html>';
+  const rawLang = String(o.docLang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || '').trim();
+  const safeLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(rawLang) ? rawLang : 'en';
+  const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(safeLang);
+  return '<!doctype html><html lang="' + safeLang + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>' + safeTitle + '</title></head><body>\n' + parts.join('\n') + '\n</body></html>';
 }
 
 // --- Panel -------------------------------------------------------------------

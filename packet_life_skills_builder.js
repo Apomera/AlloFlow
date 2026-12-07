@@ -55,6 +55,7 @@
     '.lt-table .is-hi-cell{background:var(--accent);color:var(--accent-ink);font-weight:800}',
     '.lt-table th:focus-visible,.lt-table td:focus-visible,.lk-seq-row:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}',
     '[data-lm-running-total][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
+    '[data-lm-running-total]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '@media (max-width:480px){.lt-table{font-size:.84rem}.lt-table th,.lt-table td{padding:7px 6px;white-space:normal}}',
     /* Shared Accessible Choices */
     '.ls-choices{display:grid;gap:8px;list-style:none;margin:0;padding:0}',
@@ -220,7 +221,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -693,7 +694,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -782,7 +783,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -1035,7 +1036,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -1295,7 +1296,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -1473,7 +1474,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -1571,6 +1572,13 @@
     return function (rawItem, ctx) {
       var item = mixChoices(rawItem);
       var handle = origRender(item, ctx) || {};
+      var exLocked = false;
+      var origReveal = typeof handle.reveal === 'function' ? handle.reveal : null;
+      var origStop = typeof handle.stop === 'function' ? handle.stop : null;
+      handle = Object.assign({}, handle, {
+        reveal: function () { exLocked = true; if (origReveal) return origReveal.apply(this, arguments); },
+        stop: function (fromNav) { if (fromNav !== false) exLocked = true; if (origStop) return origStop.apply(this, arguments); },
+      });
       if (ctx && !ctx.check && item && typeof item.workedExample === 'string' && item.workedExample.trim() && ctx.root && typeof ctx.el === 'function') {
         var exBox = ctx.el('div', { class: 'ls-example', hidden: true, 'data-ls-example': '' }, [
           ctx.el('strong', { text: 'Worked example: ' }),
@@ -1590,7 +1598,7 @@
               exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
               exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
               if (typeof ctx.announce === 'function') ctx.announce(open ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
-              if (open && !exBox._exLogged) { exBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
+              if (open && !exBox._exLogged && !exLocked) { exBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
             },
           },
         });
@@ -1720,7 +1728,10 @@
             },
           };
         }
-        var tc = Math.max(0, Math.round(Number(raw.targetCents) || 0));
+        if (raw.targetCents == null || raw.targetCents === '' || typeof raw.targetCents === 'boolean' || !isFinite(Number(raw.targetCents)) || Number(raw.targetCents) < 0) {
+          return { missing: ['targetCents'] };
+        }
+        var tc = Math.max(0, Math.round(Number(raw.targetCents)));
         var d = Math.floor(tc / 100), r = tc % 100;
         var clean = {
           id: str(raw.id, 40) || 'lm-1',
@@ -1802,7 +1813,21 @@
       prepare: function (raw) {
         var task = raw.task === 'sequence' ? 'sequence' : 'decision';
         if (task === 'sequence') {
-          var steps = Array.isArray(raw.steps) ? raw.steps.map(function (st, i) { return { id: String(st.id || ('s' + (i + 1))), text: str(st.text || st, 180) }; }) : [];
+          var plainKitchenStep = function (t) {
+            var whole = str(t, 180);
+            var cut = whole.replace(/^\s*(?:(?:step|stage|phase|part)\s*\d{1,2}\s*(?:[:.)\u2013\u2014-]+\s*|$)|\(?#?\d{1,2}[.):]\s+)/i, '');
+            return cut.replace(/\s+/g, '') ? cut : whole;
+          };
+          var itemKey = str(raw.id, 40) || 'lk-s1';
+          var seenIds = Object.create(null);
+          var steps = Array.isArray(raw.steps) ? raw.steps.map(function (st, i) {
+            var rawTxt = st && typeof st === 'object' ? (st.text != null ? st.text : '') : st;
+            var txt = plainKitchenStep(rawTxt);
+            var oid = 'k' + fnv1a(itemKey + ':' + i + ':' + txt).slice(0, 6);
+            while (seenIds[oid]) oid = 'k' + fnv1a(oid + ':' + i).slice(0, 6);
+            seenIds[oid] = true;
+            return { id: oid, text: txt };
+          }) : [];
           if (steps.length < 2) return { missing: ['steps'] };
           var ansOrder = steps.map(function (s) { return s.id; }).join('>');
           var shuf = steps.slice();
@@ -1819,7 +1844,7 @@
           }
           return {
             item: {
-              id: str(raw.id, 40) || 'lk-s1',
+              id: itemKey,
               word: str(raw.word || 'Safety steps', 60),
               area: str(raw.area || 'Kitchen & Home', 40),
               prompt: str(raw.prompt || 'Put the steps in order.', 240),
@@ -1889,9 +1914,18 @@
         }
         var garments = Array.isArray(raw.garments) ? raw.garments : [];
         if (!garments.length) return { missing: ['garments'] };
-        var ansMap = garments.map(function (g) { return g.id + '=' + g.basket; }).join(';');
-        var stripped = garments.map(function (g) {
-          return { id: str(g.id, 30), name: str(g.name, 60), color: str(g.color, 30), badges: clone(g.badges || []) };
+        var normGarments = [];
+        for (var gi = 0; gi < garments.length; gi++) {
+          var g = garments[gi];
+          if (!g || typeof g !== 'object') return { missing: ['garments'] };
+          var gid = str(g.id, 30);
+          var gBasket = str(g.basket, 30);
+          if (!gid || !gBasket) return { missing: ['garments'] };
+          normGarments.push({ id: gid, basket: gBasket, name: str(g.name, 60), color: str(g.color, 30), badges: clone(g.badges || []) });
+        }
+        var ansMap = normGarments.map(function (g) { return g.id + '=' + g.basket; }).join(';');
+        var stripped = normGarments.map(function (g) {
+          return { id: g.id, name: g.name, color: g.color, badges: g.badges };
         });
         return {
           item: {
@@ -3066,7 +3100,7 @@
       if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
       var term = str(k, 80);
       var map = raw[k];
-      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype' || !map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).forEach(function (lang) {
         if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
@@ -3109,7 +3143,9 @@
           } else if (b.activity === 'life_kitchen' && copy.task === 'sequence' && Array.isArray(copy.steps) && copy.steps.length >= 2) {
             var seenOpaque = Object.create(null);
             copy.steps = copy.steps.map(function (st, si) {
-              var txt = str(st && st.text != null ? st.text : st, 180);
+              var rawTxt = str(st && st.text != null ? st.text : st, 180);
+              var cutTxt = rawTxt.replace(/^\s*(?:(?:step|stage|phase|part)\s*\d{1,2}\s*(?:[:.)\u2013\u2014-]+\s*|$)|\(?#?\d{1,2}[.):]\s+)/i, '');
+              var txt = cutTxt.replace(/\s+/g, '') ? cutTxt : rawTxt;
               var opaqueId = 'k' + fnv1a(copy.id + ':' + si + ':' + txt).slice(0, 6);
               while (seenOpaque[opaqueId]) opaqueId = 'k' + fnv1a(opaqueId + ':' + si).slice(0, 6);
               seenOpaque[opaqueId] = true;
@@ -3320,6 +3356,12 @@
     } else if (Array.isArray(lesson.homeLanguages)) {
       homeLanguages = lesson.homeLanguages.slice();
     }
+    var isSignsOnly = blocks.length > 0 && blocks.every(function (b) { return b && b.activity === 'life_signs'; });
+    var hasRaAcc = !!((lesson.check && lesson.check.readAloudAccommodation === true) || (manifest.check && manifest.check.readAloudAccommodation === true));
+    var allowReadAloudInCheck = mode === 'probe' && (hasRaAcc || (lesson.readAloud !== false && !isSignsOnly));
+    var rawGloss = mode === 'probe' ? null
+      : ((lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object') ? lesson.bilingual.glossary
+        : (lesson.bilingualGlossary && typeof lesson.bilingualGlossary === 'object' ? lesson.bilingualGlossary : null));
     return {
       ok: true,
       kind: 'life-skills',
@@ -3330,13 +3372,17 @@
       timeLimitS: lesson.timeLimitS || null,
       blocks: clone(blocks),
       items: blocks.length === 1 ? clone(blocks[0].items) : [],
-      stretchItems: lesson.stretchItems && typeof lesson.stretchItems === 'object' ? clone(lesson.stretchItems) : {},
+      stretchItems: Array.isArray(lesson.stretchItems)
+        ? clone(lesson.stretchItems)
+        : (lesson.stretchItems && typeof lesson.stretchItems === 'object' ? clone(lesson.stretchItems) : []),
       adaptiveScaffold: !!lesson.adaptiveScaffold,
       homeLanguages: homeLanguages,
-      bilingualGlossary: lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? clone(lesson.bilingual.glossary) : {},
+      bilingualGlossary: rawGloss ? normalizeGlossary(rawGloss) : {},
       stationMode: lesson.stationMode === true || manifest.stationMode === true,
       qrPublicKey: (lesson.qr && typeof lesson.qr.k === 'string') ? lesson.qr.k : '',
       learner: codeName(manifest.learner || ''),
+      readAloud: mode === 'probe' ? allowReadAloudInCheck : (lesson.readAloud !== false),
+      allowReadAloudInCheck: allowReadAloudInCheck,
       teacherCode: teacherCode,
       notes: notes,
     };

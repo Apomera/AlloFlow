@@ -30,30 +30,60 @@ function _alloS2T(key, fallback, params) {
 
 function _mpSafeJsonReviver(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }
 function _mpCheckCrisisText(rawText) {
-  const s = String(rawText || '').trim();
+  const s = String(rawText == null ? '' : rawText).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
   if (!s) return false;
   try {
-    const checker = typeof window !== 'undefined' && (window.AlloModules?.SafetyContentChecker || window.SafetyContentChecker);
-    if (checker && typeof checker.check === 'function') {
-      const res = checker.check(s);
-      if (res && (res.blocked || res.crisis || res.level === 'critical' || res.severity === 'critical')) return true;
+    if (typeof window !== 'undefined') {
+      const rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+        || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+        || null;
+      if (rehearse) {
+        const rr = rehearse(s);
+        if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) return true;
+      }
+      if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+        const sr = window.SelHub.scanForCrisis(s);
+        if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) return true;
+      }
+      const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+        || window.SafetyContentChecker
+        || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+        || null;
+      if (checker && typeof checker.check === 'function') {
+        const res = checker.check(s);
+        if (Array.isArray(res)) {
+          if (res.some(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'))) return true;
+        } else if (res && (res.blocked || res.crisis || res.isCrisis || res.safe === false || res.level === 'critical' || res.severity === 'critical')) {
+          return true;
+        }
+      }
     }
   } catch (_) {}
-  return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|hurt\s+my\s*self|self[\s-]*harm|cut\s+my\s*self)\b/i.test(s);
+  return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)
+    || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)
+    || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
 }
 function _mpFence(tag, val) {
-  const safe = String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[^>]+>/gi, '');
+  const safe = String(val == null ? '' : val).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '');
   return '<UNTRUSTED_' + tag + '>\n' + safe + '\n</UNTRUSTED_' + tag + '>';
 }
 function _mpAiTextUsable(fn) {
   if (!fn || typeof fn !== 'function' || fn._alloQrBlocked) return false;
   if (typeof window !== 'undefined') {
-    if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
-    if (window.StudentPolicy && typeof window.StudentPolicy.isAiDisabled === 'function' && window.StudentPolicy.isAiDisabled()) return false;
-    if (window.AlloModules && window.AlloModules.StudentPolicy && typeof window.AlloModules.StudentPolicy.isAiDisabled === 'function' && window.AlloModules.StudentPolicy.isAiDisabled()) return false;
-    if (typeof window.__alloAiUsable === 'function') {
-      try { if (!window.__alloAiUsable('text', fn)) return false; } catch (_) { return false; }
-    }
+    try {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+      const qr = window.__alloQrStudentMode;
+      if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object') {
+        if (mp.enabled === false || mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === 'off') return false;
+        if (mp.version === 1 && (!Array.isArray(mp.connections) || mp.connections.length === 0)) return false;
+      }
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+      if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed('text') === false) return false;
+      if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return false;
+    } catch (_) { return false; }
   }
   return true;
 }
@@ -4375,11 +4405,12 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
       try {
         if (typeof window !== 'undefined') {
           try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) { setTtsState('idle'); return; } } catch (_) {}
-          try { if (JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') { setTtsState('idle'); return; } } catch (_) {}
+          try { if ((typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) || JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') { setTtsState('idle'); return; } } catch (_) {}
         }
         const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
         if (!synth || typeof SpeechSynthesisUtterance !== 'function') { setTtsState('idle'); return; }
         const u = new SpeechSynthesisUtterance(plain);
+        u.lang = String((typeof document !== 'undefined' && document.documentElement?.lang) || (typeof navigator !== 'undefined' && navigator.language) || 'en').trim() || 'en';
         u.rate = Math.max(0.5, Math.min(2, Number(window.__alloPlaybackRate) || 1));
         if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) {
           u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));

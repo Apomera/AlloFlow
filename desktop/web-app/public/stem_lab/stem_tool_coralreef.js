@@ -6830,7 +6830,7 @@
       try {
         if (!window.URL || typeof window.URL.createObjectURL !== 'function' || typeof window.URL.revokeObjectURL !== 'function') throw new Error('Downloads unavailable.');
         var csv = surveyLogCsv(props.log, props.nameOf);
-        item = { url: window.URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), timer: null };
+        item = { url: window.URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })), timer: null };
         downloads.current.push(item);
         link = document.createElement('a'); link.href = item.url; link.download = 'coral-reef-surveys.csv'; link.hidden = true;
         document.body.appendChild(link); link.click();
@@ -14013,7 +14013,9 @@
     return copy.outerHTML;
   }
   function pr4Document(title, body, forFile, __alloT) {
-    return '<!doctype html><html lang="' + pr4Esc(pr4Lang()) + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pr4Esc(title) + '</title><style>' +
+    var _crLang = pr4Esc(pr4Lang());
+    var _crRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_crLang);
+    return '<!doctype html><html lang="' + _crLang + '"' + (_crRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';' + (forFile ? ' script-src \'unsafe-inline\';' : '') + ' img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pr4Esc(title) + '</title><style>' +
       'html{color-scheme:light}body{margin:0;padding:16px;background:#fff;color:#000}.pr4-doc{max-width:820px;margin:0 auto;color:#000;background:#fff}' +
       '.pr4-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:820px;margin:0 auto 14px;font:15px/1.4 Arial,Helvetica,sans-serif}' +
       '.pr4-bar button{min-height:44px;padding:10px 18px;border:2px solid #0b4f48;border-radius:8px;background:#0b4f48;color:#fff;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer}' +

@@ -284,7 +284,7 @@
     function open(host, word, options) {
       var opts = options || {};
       var id = 'wp-' + (++serial);
-      var state = { entry: null, editing: false, rec: null, audio: null, seqTimer: 0, seqRun: 0, seqPlaying: false, gone: false };
+      var state = { entry: null, editing: false, rec: null, audio: null, seqTimer: 0, seqRun: 0, seqPlaying: false, picRun: 0, gone: false };
       var bankData = env.phonemeBank || (root && (root.AlloPhonemeBankData || (root.AlloModules && root.AlloModules.PhonemeBankData))) || null;
       var rememberedMode = 'ipa';
       var readLabelMode = function () {
@@ -432,12 +432,16 @@
       });
       var said = function (where, text) { where.said.textContent = ''; where.said.textContent = text || ''; };
       var put = function (patch, where, done) {
-        if (!store) { said(where, TEXT.notKeeping); return Promise.resolve(null); }
+        if (!store) { if (!state.gone) said(where, TEXT.notKeeping); return Promise.resolve(null); }
         return store.put(word, patch).then(function (entry) {
+          if (state.gone) return null;
           state.entry = entry;
           said(where, done);
           return entry;
-        }, function (error) { said(where, (error && error.message) || TEXT.notKeeping); return null; });
+        }, function (error) {
+          if (!state.gone) said(where, (error && error.message) || TEXT.notKeeping);
+          return null;
+        });
       };
 
       // --- Sounds ------------------------------------------------------------------------------------
@@ -488,7 +492,13 @@
           var back = button(dict ? TEXT.backToDictionary : TEXT.removeSounds);
           back.setAttribute('data-wp', 'remove-sounds');
           back.addEventListener('click', function () {
-            put({ sounds: null }, soundsPart, dict ? TEXT.removedSounds : TEXT.removedSoundsNone).then(function () { drawSounds('change-sounds'); });
+            if (back.disabled) return;
+            back.disabled = true;
+            put({ sounds: null }, soundsPart, dict ? TEXT.removedSounds : TEXT.removedSoundsNone).then(function () {
+              if (state.gone) return;
+              back.disabled = false;
+              drawSounds('change-sounds');
+            });
           });
           row.appendChild(back);
         }
@@ -937,6 +947,7 @@
           stopAudio();
           keep.disabled = true;
           put({ sounds: { sounds: list.slice(), spelling: spelling, confirmedBy: 'teacher', confirmedAt: new Date().toISOString() } }, soundsPart, TEXT.keptSounds).then(function (stored) {
+            if (state.gone) return;
             keep.disabled = false;
             if (!stored) return;
             state.editing = false;
@@ -1028,6 +1039,7 @@
           keepIt.addEventListener('click', function () {
             keepIt.disabled = true;
             put({ clip: { dataUri: rec.uri, source: 'teacher', made: new Date().toISOString(), ms: rec.ms } }, clipPart, TEXT.keptRecording).then(function (stored) {
+              if (state.gone) return;
               if (!stored) { keepIt.disabled = false; return; }
               state.rec = null;
               drawClip('record');
@@ -1068,7 +1080,16 @@
           if (mine) {
             var remove = button(isComputer ? TEXT.removeComputerRecording : TEXT.removeRecording);
             remove.setAttribute('data-wp', 'remove-clip');
-            remove.addEventListener('click', function () { stopAudio(); put({ clip: null }, clipPart, TEXT.removedRecording).then(function () { drawClip('record'); }); });
+            remove.addEventListener('click', function () {
+              if (remove.disabled) return;
+              remove.disabled = true;
+              stopAudio();
+              put({ clip: null }, clipPart, TEXT.removedRecording).then(function () {
+                if (state.gone) return;
+                remove.disabled = false;
+                drawClip('record');
+              });
+            });
             row.appendChild(remove);
           }
         }
@@ -1161,7 +1182,7 @@
           }, RECORD_MS);
           drawClip('stop');
         }, function (error) {
-          if (state.rec !== rec) return;
+          if (state.gone || state.rec !== rec) return;
           state.rec = null;
           var name = error && error.name;
           said(clipPart, name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError' ? TEXT.notAllowed
@@ -1195,14 +1216,17 @@
         if (!file) return;
         var helper = root.AlloPacketMyWords;
         if (!store || !helper || typeof helper.resizeToDataUri !== 'function') { said(picturePart, TEXT.notKeeping); return; }
+        var myPicRun = ++state.picRun;
         said(picturePart, TEXT.readingPicture);
         helper.resizeToDataUri(file).then(function (uri) {
-          if (state.gone) return null;
+          if (state.gone || myPicRun !== state.picRun) return null;
           return put({ picture: { dataUri: uri, credit: { own: true } } }, picturePart, TEXT.keptPicture);
         }, function (error) {
-          if (!state.gone) said(picturePart, (error && error.message) || TEXT.cannotRead);
+          if (!state.gone && myPicRun === state.picRun) said(picturePart, (error && error.message) || TEXT.cannotRead);
           return null;
-        }).then(function () { if (!state.gone) drawPicture('use-picture'); });
+        }).then(function () {
+          if (!state.gone && myPicRun === state.picRun) drawPicture('use-picture');
+        });
       });
       panel.appendChild(chooser);
       function drawPicture(focusName) {
@@ -1240,7 +1264,15 @@
         if (mine || pictureNone) {
           var remove = button(TEXT.removePicture);
           remove.setAttribute('data-wp', 'remove-picture');
-          remove.addEventListener('click', function () { put({ picture: null }, picturePart, TEXT.removedPicture).then(function () { drawPicture('use-picture'); }); });
+          remove.addEventListener('click', function () {
+            if (remove.disabled) return;
+            remove.disabled = true;
+            put({ picture: null }, picturePart, TEXT.removedPicture).then(function () {
+              if (state.gone) return;
+              remove.disabled = false;
+              drawPicture('use-picture');
+            });
+          });
           row.appendChild(remove);
         }
         body.appendChild(row);

@@ -614,8 +614,8 @@
       tsv: function () {
         return [header].concat(rows).map(function (cells) {
           return cells.map(function (v) {
-            var t = (v == null ? '' : String(v)).replace(/[\t\r\n]+/g, ' ');
-            return typeof v === 'string' && /^[=+\-@]/.test(t) ? "'" + t : t;
+            var t = (v == null ? '' : String(v)).replace(/[\t\r\n]+/g, ' ').trim();
+            return typeof v === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(t) ? "'" + t : t;
           }).join('\t');
         }).join('\n');
       },

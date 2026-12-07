@@ -395,7 +395,7 @@
         var entry = rawGloss[term];
         if (!isObject(entry)) return;
         var tClean = String(term || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-        if (!tClean) return;
+        if (!tClean || tClean === '__proto__' || tClean === 'constructor' || tClean === 'prototype') return;
         var map = {};
         Object.keys(entry).forEach(function (lc) {
           var code = String(lc || '').trim().toLowerCase();
@@ -652,19 +652,40 @@
       out.title = back.title || '';
       out.learner = back.learner || '';
       out.teacherCode = !!back.teacherCode;
+      out.stationMode = back.stationMode === true;
+      out.homeLanguages = Array.isArray(back.homeLanguages) ? back.homeLanguages.slice() : [];
+      out.bilingualGlossary = back.mode === 'check' ? {} : (isObject(back.bilingualGlossary) ? back.bilingualGlossary : {});
+      if (back.wordsSealed) {
+        out.notes.push('Word list is sealed in this Check file (' + (Number(back.wordCount) || 0) + ' words). Re-enter or load your list to edit.');
+      }
       return out;
     }
+    var v = isObject(got.manifest.vocab) ? got.manifest.vocab : null;
     var seen = Object.create(null), words = [], types = [];
+    var wordsSealed = !!(v && v.wordsSealed === true);
     got.blocks.forEach(function (b) {
       var t = String(b.activity || '').replace(/^vocab_/, '');
       if (t && types.indexOf(t) < 0) types.push(t);
-      list(b.items).forEach(function (it) {
-        var w = isObject(it) ? String(it.word || '').trim() : '';
-        var k = w.toLowerCase();
-        if (w && !seen[k]) { seen[k] = true; words.push(w); }
-      });
     });
-    var v = isObject(got.manifest.vocab) ? got.manifest.vocab : null;
+    if (wordsSealed) {
+      out.notes.push('Word list is sealed in this Check file (' + (Number(v.wordCount) || 0) + ' words). Re-enter or load your list to edit.');
+    } else if (v && Array.isArray(v.words) && v.words.length) {
+      v.words.forEach(function (w) {
+        var raw = isObject(w) ? String(w.word || '').trim() : (typeof w === 'string' ? w.trim() : '');
+        var k = raw.toLowerCase();
+        if (raw && !seen[k]) { seen[k] = true; words.push(raw); }
+      });
+    } else {
+      got.blocks.forEach(function (b) {
+        list(b.items).forEach(function (it) {
+          if (isObject(it) && it.practice === true) return;
+          var w = isObject(it) ? String(it.word || '').trim() : '';
+          var k = w.toLowerCase();
+          if (w && !seen[k]) { seen[k] = true; words.push(w); }
+        });
+      });
+    }
+    var wordCount = (v && typeof v.wordCount === 'number' && isFinite(v.wordCount) && v.wordCount >= 0) ? Math.floor(v.wordCount) : words.length;
     var mode = (v && v.mode === 'check') || (isObject(got.manifest.packet) && got.manifest.packet.mode === 'check') || got.lesson.mode === 'probe' ? 'check' : 'practice';
     var hasReadOn = got.blocks.some(function (b) { return list(b.items).some(function (it) { return isObject(it) && it.read === true; }); });
     var hasReadOff = got.blocks.some(function (b) { return list(b.items).some(function (it) { return isObject(it) && it.read === false; }); });
@@ -687,7 +708,7 @@
     out.stationMode = vocUdl.stationMode;
     out.homeLanguages = vocUdl.homeLanguages.slice();
     out.bilingualGlossary = mode === 'check' ? {} : vocUdl.bilingualGlossary;
-    out.vocab = { ok: true, words: words, types: types, mode: mode, title: out.title, learner: out.learner, teacherCode: out.teacherCode,
+    out.vocab = { ok: true, words: words, wordsSealed: wordsSealed, wordCount: wordCount, types: types, mode: mode, title: out.title, learner: out.learner, teacherCode: out.teacherCode,
       readAloud: readAloud, allowReadAloudInCheck: allowReadAloudInCheck, voices: voices, diagrams: diagrams, repeatMissed: repeatMissed,
       order: order, orderSeed: orderSeed, noPicture: noPicture, stationMode: vocUdl.stationMode,
       homeLanguages: vocUdl.homeLanguages.slice(), bilingualGlossary: mode === 'check' ? {} : vocUdl.bilingualGlossary };

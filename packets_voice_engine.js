@@ -23,27 +23,36 @@
     if (added[src] === true) { if (!ok || ok()) return Promise.resolve(); delete added[src]; }
     if (added[src]) return added[src];
     if (!doc || typeof doc.createElement !== 'function') return Promise.reject(new Error('A part of the page did not arrive: ' + src + '.'));
+    var settled = false;
     var p = new Promise(function (resolve, reject) {
-      var s = doc.createElement('script'), done = false;
-      s.src = src;
+      var s = null, done = false, timer = null;
       var fail = function (msg) {
         if (done) return;
-        done = true; clrT(timer); s.onload = s.onerror = null; delete added[src];
-        try { if (s.parentNode) s.parentNode.removeChild(s); } catch (_) {}
+        done = true; settled = true;
+        if (timer !== null) { clrT(timer); timer = null; }
+        if (s) s.onload = s.onerror = null;
+        delete added[src];
+        try { if (s && s.parentNode) s.parentNode.removeChild(s); } catch (_) {}
         reject(new Error(msg));
       };
-      var timer = setT(function () { fail('A part of the page timed out: ' + src + '.'); }, 15000);
-      s.onload = function () {
-        if (done) return;
-        if (ok && !ok()) { fail(src === LOADER && win.__kokoroTTSUnavailableReason ? 'The voice cannot run in this browser.' : 'A part of the page did not start: ' + src + '.'); return; }
-        done = true; clrT(timer); s.onload = s.onerror = null; added[src] = true; resolve();
-      };
-      s.onerror = function () { fail('A part of the page did not arrive: ' + src + '.'); };
-      var host = doc && (doc.head || doc.documentElement);
-      if (!host) { fail('A part of the page did not arrive: ' + src + '.'); return; }
-      host.appendChild(s);
+      try {
+        s = doc.createElement('script');
+        s.src = src;
+        timer = setT(function () { fail('A part of the page timed out: ' + src + '.'); }, 15000);
+        s.onload = function () {
+          if (done) return;
+          if (ok && !ok()) { fail(src === LOADER && win.__kokoroTTSUnavailableReason ? 'The voice cannot run in this browser.' : 'A part of the page did not start: ' + src + '.'); return; }
+          done = true; settled = true; clrT(timer); timer = null; s.onload = s.onerror = null; added[src] = true; resolve();
+        };
+        s.onerror = function () { fail('A part of the page did not arrive: ' + src + '.'); };
+        var host = doc && (doc.head || doc.documentElement);
+        if (!host) { fail('A part of the page did not arrive: ' + src + '.'); return; }
+        host.appendChild(s);
+      } catch (_) {
+        fail('A part of the page did not arrive: ' + src + '.');
+      }
     });
-    added[src] = p;
+    if (!settled) added[src] = p;
     return p;
   }
 

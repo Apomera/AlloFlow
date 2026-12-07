@@ -230,6 +230,11 @@ what is legible and add a specific manual-review note. Never guess.
   rules the file is rebuilt with the identifier withheld
   (`pdfUaValidation.identifierWithheld: true`), and a missing-identification
   failure in `failedRules` then reflects that withholding, not an extra defect.
+- For PDF/UA-2 (ISO 14289-2:2024 with PDF 2.0 `/Version /2.0`,
+  `http://iso.org/pdf2/ssn` standard structure namespace, `/SD` structure
+  destinations on outlines and internal links, and MathML `/AF` Associated
+  Files), invoke `scripts/render_tagged_pdf.cjs` directly with `--pdfua-id 2`
+  and validate with `veraPDF --flavour ua2`.
 - Never say "WCAG compliant," "PDF/UA compliant," "Section 508 compliant," or
   "legally compliant" from this workflow alone.
 

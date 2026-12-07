@@ -323,9 +323,10 @@ function adventureOfflineSettings(props, language) {
 function parseOfflineStoryResponse(text) {
   if (text && typeof text === 'object') return text;
   var raw = String(text || '').replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim();
-  try { return JSON.parse(raw); } catch (_) {}
+  var reviver = function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
+  try { return JSON.parse(raw, reviver); } catch (_) {}
   var a = raw.indexOf('{'), b = raw.lastIndexOf('}');
-  if (a >= 0 && b > a) { try { return JSON.parse(raw.slice(a, b + 1)); } catch (_) {} }
+  if (a >= 0 && b > a) { try { return JSON.parse(raw.slice(a, b + 1), reviver); } catch (_) {} }
   return null;
 }
 

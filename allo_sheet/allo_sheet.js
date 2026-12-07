@@ -1219,7 +1219,7 @@
     }
   }
 
-  function acceptArtifact() {
+  async function acceptArtifact() {
     var artifact = state.pendingArtifact;
     if (!artifact) return;
     var mode = state.pendingArtifactMode;
@@ -1232,7 +1232,7 @@
       byId('artifactReviewStatus').hidden = false;
       return;
     }
-    if (!confirmLocalReplacement()) return;
+    if (!(await confirmLocalReplacement())) return;
     var sourceLabel = artifact.source.label;
     var transferId = state.pendingTransferId;
     try {
@@ -1406,11 +1406,69 @@
     );
   }
 
+  function openInlineConfirmDialog(message) {
+    return new Promise(function (resolve) {
+      if (typeof document === 'undefined' || !document.body) { resolve(false); return; }
+      var opener = document.activeElement;
+      var overlay = document.createElement('div');
+      overlay.setAttribute('data-allosheet-confirm-dialog', 'true');
+      overlay.setAttribute('role', 'alertdialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'allosheet-confirm-title');
+      overlay.setAttribute('aria-describedby', 'allosheet-confirm-desc');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,0.68);display:flex;align-items:center;justify-content:center;padding:16px;';
+      var card = document.createElement('div');
+      card.style.cssText = 'background:#ffffff;color:#0f172a;border-radius:14px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.35);border:2px solid #cbd5e1;font-family:system-ui,sans-serif;';
+      var title = document.createElement('h2');
+      title.id = 'allosheet-confirm-title';
+      title.textContent = 'Replace current local work?';
+      title.style.cssText = 'margin:0 0 8px 0;font-size:17px;font-weight:800;color:#0f172a;';
+      var desc = document.createElement('p');
+      desc.id = 'allosheet-confirm-desc';
+      desc.textContent = String(message || '');
+      desc.style.cssText = 'margin:0 0 16px 0;font-size:14px;line-height:1.5;color:#334155;';
+      var actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;';
+      var cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.style.cssText = 'min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #94a3b8;background:#f8fafc;color:#0f172a;font-weight:700;cursor:pointer;';
+      var confirmBtn = document.createElement('button');
+      confirmBtn.type = 'button';
+      confirmBtn.textContent = 'Replace work';
+      confirmBtn.style.cssText = 'min-height:44px;padding:8px 16px;border-radius:8px;border:none;background:#b91c1c;color:#ffffff;font-weight:700;cursor:pointer;';
+      var settled = false;
+      function finish(answer) {
+        if (settled) return;
+        settled = true;
+        document.removeEventListener('keydown', onKey, true);
+        try { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); } catch (_) {}
+        try { if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus(); } catch (_) {}
+        resolve(Boolean(answer));
+      }
+      function onKey(ev) {
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(false); }
+      }
+      cancelBtn.addEventListener('click', function () { finish(false); });
+      confirmBtn.addEventListener('click', function () { finish(true); });
+      overlay.addEventListener('click', function (ev) { if (ev.target === overlay) finish(false); });
+      actions.appendChild(cancelBtn);
+      actions.appendChild(confirmBtn);
+      card.appendChild(title);
+      card.appendChild(desc);
+      card.appendChild(actions);
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+      document.addEventListener('keydown', onKey, true);
+      try { cancelBtn.focus(); } catch (_) {}
+    });
+  }
+
   function confirmLocalReplacement() {
     refreshLocalDirtyState();
     var pendingCasebookEdits = hasPendingCasebookEdits();
-    if (!state.canvasDirty && !pendingCasebookEdits) return true;
-    return window.confirm(
+    if (!state.canvasDirty && !pendingCasebookEdits) return Promise.resolve(true);
+    return openInlineConfirmDialog(
       'This will replace local AlloSheet work that has not been downloaded as CSV or an AlloSheet workspace.'
         + (pendingCasebookEdits ? ' This includes case context that is still being edited.' : '')
         + ' Continue?'
@@ -1948,7 +2006,7 @@
     }
   }
 
-  function createBlankSheet(event) {
+  async function createBlankSheet(event) {
     if (event) event.preventDefault();
     clearNewSheetError();
     var nameControl = byId('newSheetName');
@@ -1982,7 +2040,7 @@
       setNewSheetError(String(error && error.message || error).replace(/Header/g, 'Column').replace(/CSV/g, 'sheet'), columnsControl);
       return;
     }
-    if (!confirmLocalReplacement()) return;
+    if (!(await confirmLocalReplacement())) return;
     var blankRows = Array.from({ length: rowCount }, function () {
       return columns.map(function () { return ''; });
     });
@@ -2028,7 +2086,7 @@
       var columns = canvasColumns(rows[0]);
       if (!columns.length) throw new Error('The CSV does not have a header row.');
       var records = canvasRecords(rows.slice(1), columns);
-      if (!confirmLocalReplacement()) {
+      if (!(await confirmLocalReplacement())) {
         text(byId('canvasFileStatus'), 'CSV import canceled. The current local tables were not changed.');
         announce('CSV import canceled. The current local tables were not changed.');
         return;
@@ -2132,7 +2190,7 @@
       : String(currentTableId() || 'allosheet');
     var base = sanitizeUnicodeFileStem(original, 'allosheet');
     var csvText = canvasCsvText();
-    var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+    var blob = new Blob(['\uFEFF' + csvText], { type: 'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var link = document.createElement('a');
     link.href = url;
@@ -2143,7 +2201,7 @@
       link.click();
     } finally {
       if (link && link.parentNode) link.remove();
-      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
     }
     var table = currentLocalTable();
     if (table) {

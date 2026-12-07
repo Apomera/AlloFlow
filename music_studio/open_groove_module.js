@@ -3231,15 +3231,19 @@
         if (!doc || !doc.body || !UrlApi || typeof UrlApi.createObjectURL !== 'function' || !BlobCtor) {
           throw new Error('Download is unavailable in this environment');
         }
-        var blob = new BlobCtor([text], { type: type || 'text/plain' });
+        var mime = String(type || 'text/plain');
+        if (/^(?:text\/|application\/(?:json|xml|vnd\.recordare\.musicxml\+xml))/i.test(mime) && !/charset=/i.test(mime)) {
+          mime += ';charset=utf-8';
+        }
+        var blob = new BlobCtor([text], { type: mime });
         url = UrlApi.createObjectURL(blob);
         a = doc.createElement('a');
         a.href = url;
         a.download = filename;
+        if (a.style) a.style.display = 'none';
         doc.body.appendChild(a);
-        a.click();
-        a.remove();
-        _ogSetTimeout(function () { try { UrlApi.revokeObjectURL(url); } catch (_) {} }, 500);
+        try { a.click(); } finally { if (a.parentNode) a.remove(); }
+        _ogSetTimeout(function () { try { UrlApi.revokeObjectURL(url); } catch (_) {} }, 1500);
       } catch (err) {
         if (a && a.parentNode) { try { a.remove(); } catch (_) {} }
         if (url) { try { ((root && root.URL) || URL).revokeObjectURL(url); } catch (_) {} }
@@ -3262,10 +3266,10 @@
         a = doc.createElement('a');
         a.href = url;
         a.download = filename;
+        if (a.style) a.style.display = 'none';
         doc.body.appendChild(a);
-        a.click();
-        a.remove();
-        _ogSetTimeout(function () { try { UrlApi.revokeObjectURL(url); } catch (_) {} }, 500);
+        try { a.click(); } finally { if (a.parentNode) a.remove(); }
+        _ogSetTimeout(function () { try { UrlApi.revokeObjectURL(url); } catch (_) {} }, 1500);
       } catch (err) {
         if (a && a.parentNode) { try { a.remove(); } catch (_) {} }
         if (url) { try { ((root && root.URL) || URL).revokeObjectURL(url); } catch (_) {} }
@@ -3396,6 +3400,103 @@
         addToast('Song MIDI exported.', 'success');
       } catch (err) {
         addToast('Song MIDI export failed: ' + (err && err.message || 'unknown error'), 'error');
+      }
+    }
+
+    function _ogEscHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      });
+    }
+
+    function _ogExtractSafeScoreSvg() {
+      try {
+        var doc = (typeof document === 'object' && document) ? document : (root && root.document);
+        if (!doc || typeof doc.querySelector !== 'function') return '';
+        var svg = doc.querySelector('[aria-label="VexFlow engraved score preview"] svg')
+          || doc.querySelector('[data-og-staff-svg] svg')
+          || doc.querySelector('svg[aria-label*="staff" i]');
+        if (!svg || typeof XMLSerializer !== 'function') return '';
+        var cloneNode = svg.cloneNode(true);
+        if (cloneNode.querySelectorAll) {
+          cloneNode.querySelectorAll('script,foreignObject').forEach(function (el) { el.remove(); });
+          cloneNode.querySelectorAll('*').forEach(function (el) {
+            if (!el.attributes) return;
+            Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+              if (/^on/i.test(attr.name) || (/^(?:href|xlink:href)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) {
+                el.removeAttribute(attr.name);
+              }
+            });
+          });
+        }
+        return new XMLSerializer().serializeToString(cloneNode);
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function buildPrintableSheetMusicHtml() {
+      var doc = (typeof document === 'object' && document) ? document : (root && root.document);
+      var rawLang = String((doc && doc.documentElement && doc.documentElement.lang) || 'en').trim();
+      var safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+      var isRtl = (doc && doc.documentElement && doc.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+      var title = (project && project.title) || 'Open Groove Score';
+      var bpm = (project && project.bpm) || 110;
+      var ts = (project && project.timeSignature && project.timeSignature.length >= 2) ? (project.timeSignature[0] + '/' + project.timeSignature[1]) : '4/4';
+      var keyText = compositionNames && compositionNames.keyName ? compositionNames.keyName : ((project && project.key && project.key.tonic || 'C') + ' ' + (project && project.key && project.key.mode || 'major'));
+      var svgMarkup = _ogExtractSafeScoreSvg();
+      var measuresList = (compositionNames && Array.isArray(compositionNames.measures) && compositionNames.measures.length)
+        ? compositionNames.measures
+        : ((notation && Array.isArray(notation.measures)) ? notation.measures : []);
+      var tableRows = measuresList.map(function (m, idx) {
+        var noteList = (m && Array.isArray(m.notes) ? m.notes : []).map(function (n) {
+          return typeof n === 'string' ? n : ((n && (n.pitch || n.note || n.name)) ? String(n.pitch || n.note || n.name) : '');
+        }).filter(Boolean).join(', ') || 'Rest';
+        var drumList = (m && Array.isArray(m.drumHits) ? m.drumHits : []).map(function (d) {
+          return typeof d === 'string' ? d : (d && (d.name || d.id) || '');
+        }).filter(Boolean).join(', ') || '—';
+        return '<tr><th scope="row">Bar ' + (idx + 1) + '</th><td>' + _ogEscHtml(noteList) + '</td><td>' + _ogEscHtml(drumList) + '</td></tr>';
+      }).join('');
+      return '<!DOCTYPE html><html lang="' + safeLang + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
+        + '<meta name="referrer" content="no-referrer">'
+        + '<title>' + _ogEscHtml(title) + ' — Sheet Music</title>'
+        + '<style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}*{box-sizing:border-box}'
+        + 'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:20px auto;padding:0 16px;background:#ffffff;color:#0f172a;line-height:1.5}'
+        + 'h1{margin:0 0 6px;font-size:1.5rem;border-bottom:2px solid #0f172a;padding-bottom:6px}'
+        + '.meta{color:#475569;font-size:0.9rem;margin:0 0 16px}.score-svg{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:0 0 18px;background:#ffffff;break-inside:avoid}'
+        + '.score-svg svg{max-width:100%;height:auto;display:block}table{width:100%;border-collapse:collapse;font-size:0.9rem;margin-top:8px}'
+        + 'th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}th{background:#f1f5f9}'
+        + 'footer{margin-top:24px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:0.75rem;color:#64748b}'
+        + '@media print{body{margin:0;padding:0}}</style></head><body><main>'
+        + '<h1>' + _ogEscHtml(title) + '</h1>'
+        + '<p class="meta">Tempo: ' + _ogEscHtml(bpm) + ' BPM · Time Signature: ' + _ogEscHtml(ts) + ' · Key: ' + _ogEscHtml(keyText) + ' · Clef: ' + _ogEscHtml(staffClef || 'treble') + '</p>'
+        + (svgMarkup ? '<section class="score-svg" aria-label="Engraved musical staff">' + svgMarkup + '</section>' : '')
+        + '<section><h2>Measure Summary</h2><table><thead><tr><th scope="col">Measure</th><th scope="col">Melody / Pitched Notes</th><th scope="col">Rhythm / Drums</th></tr></thead><tbody>'
+        + (tableRows || '<tr><td colspan="3">No notes in the active pattern.</td></tr>')
+        + '</tbody></table></section></main><footer>Generated with AlloFlow Music Studio (Open Groove).</footer></body></html>';
+    }
+
+    function printSheetMusic() {
+      try {
+        var html = buildPrintableSheetMusicHtml();
+        var win = null;
+        try { win = root && typeof root.open === 'function' ? root.open('', '_blank') : (typeof window !== 'undefined' && typeof window.open === 'function' ? window.open('', '_blank') : null); } catch (_) { win = null; }
+        if (win && win.document) {
+          try { win.opener = null; } catch (_) {}
+          if (typeof win.document.open === 'function') win.document.open();
+          win.document.write(html);
+          win.document.close();
+          try { win.focus(); } catch (_) {}
+          _ogSetTimeout(function () { try { win.print(); } catch (_) {} }, 300);
+          addToast('Sheet music opened for printing.', 'success');
+        } else {
+          downloadText(safeProjectFilename('-sheet-music.html'), html, 'text/html;charset=utf-8');
+          addToast('Pop-up blocked — downloaded printable sheet music HTML instead.', 'info');
+        }
+      } catch (err) {
+        addToast('Sheet music export failed: ' + (err && err.message || 'unknown error'), 'error');
       }
     }
 
@@ -5170,8 +5271,9 @@
                 onChange: function (ev) { importMusicXmlFile(ev.target.files && ev.target.files[0]); },
                 'aria-label': 'Import MusicXML notation file'
               }),
-              h('button', { style: styles.smallButton, onClick: downloadMidi }, 'Pattern MIDI'),
-              h('button', { style: styles.smallButton, onClick: downloadSongMidi }, 'Song MIDI')),
+              h('button', { type: 'button', style: styles.smallButton, onClick: downloadMidi }, 'Pattern MIDI'),
+              h('button', { type: 'button', style: styles.smallButton, onClick: downloadSongMidi }, 'Song MIDI'),
+              h('button', { type: 'button', style: styles.smallButton, onClick: printSheetMusic, 'aria-label': 'Print or export sheet music as HTML' }, 'Print Sheet Music')),
             h('div', { style: styles.sampleRegion, role: 'status', 'aria-live': 'polite' }, draftStatusLabel()),
             h('textarea', {
               ref: jsonRef,

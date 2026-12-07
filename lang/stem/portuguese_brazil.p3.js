@@ -47396,7 +47396,7 @@
       "box": "📏 Caixa: ",
       "bradbury_mountain_hawkwatch_maine_rapt": "Dados de migração de rapinantes do Maine em Bradbury Mountain (primavera, desde 2007) e Cadillac Mountain (outono, desde 1994).",
       "bradbury_mountain_pownal_is_maine_s_pr": "Bradbury Mountain (Pownal) registra a passagem primaveril de gaviões no Maine; Cadillac Mountain (Acadia) registra a passagem de outono. Ciência cidadã e observação.",
-      "bradbury_mountain_sandy_point": "Montanhas Bradbury + Cadillac",
+      "bradbury_mountain_sandy_point": "Bradbury + Monte Cadillac",
       "bradbury_mountain_trends": "Contagens de Bradbury + Cadillac",
       "breeders_summer": "Reprodutoras (verão)",
       "breeding": "🪺 Reprodução: ",

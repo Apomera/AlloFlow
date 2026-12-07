@@ -43,8 +43,8 @@
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function (win, hasModuleExports) {
   'use strict';
 
-  var LEAF_ROLES = ['H1','H2','H3','H4','H5','H6','P','Figure','Formula','Caption','BlockQuote','Lbl','LBody','TH','TD','Span','Link','Note','Code'];
-  var CONTAINER_ROLES = ['Document','Part','Article','Sect','Section','Div','NonStruct','Private','Table','TR','TBody','THead','TFoot','L','LI'];
+  var LEAF_ROLES = ['H1','H2','H3','H4','H5','H6','Title','P','Figure','Formula','Caption','BlockQuote','Lbl','LBody','TH','TD','Span','Link','Note','FENote','Code','Sub','Em','Strong'];
+  var CONTAINER_ROLES = ['Document','DocumentFragment','Part','Article','Sect','Section','Aside','Div','NonStruct','Private','Artifact','Table','TR','TBody','THead','TFoot','L','LI'];
 
   // ── Walk the StructTreeRoot once, collecting per-element facts ──
   function walkStructTree(stRoot, ctx, PDFLib, pageIndex) {
@@ -69,10 +69,65 @@
         return s.replace(/^\(|\)$/g, '');
       } catch (_) { return ''; }
     };
+    // Resolve /RoleMap so custom author roles (e.g. /Heading1 -> /H1) validate accurately.
+    var STANDARD_ROLE_SET = Object.create(null);
+    for (var sri = 0; sri < LEAF_ROLES.length; sri++) STANDARD_ROLE_SET[LEAF_ROLES[sri]] = 1;
+    for (var sci = 0; sci < CONTAINER_ROLES.length; sci++) STANDARD_ROLE_SET[CONTAINER_ROLES[sci]] = 1;
+    var roleMap = Object.create(null);
+    try {
+      var rmDict = stRoot.get ? resolve(stRoot.get(nm('RoleMap'))) : null;
+      if (rmDict && rmDict.entries) {
+        var rmCount = 0;
+        for (var rmp of rmDict.entries()) {
+          if (++rmCount > 512) break;
+          var rKey = String(rmp[0] || '').replace(/^\//, '');
+          var rVal = String(resolve(rmp[1]) || '').replace(/^\//, '');
+          if (rKey && rVal && rKey !== '__proto__' && rKey !== 'constructor' && rKey !== 'prototype') {
+            roleMap[rKey] = rVal;
+          }
+        }
+      }
+    } catch (_) {}
+    var mapRole = function (rawRole) {
+      var cur = rawRole;
+      for (var hop = 0; hop < 4; hop++) {
+        if (!cur || STANDARD_ROLE_SET[cur] || !roleMap[cur]) break;
+        cur = roleMap[cur];
+      }
+      return cur;
+    };
+    var hasMathMlAssociatedFile = function (afRaw) {
+      if (!afRaw) return false;
+      var afResolved = resolve(afRaw);
+      if (!afResolved) return false;
+      var specs = [];
+      if (afResolved instanceof PDFArray) {
+        var afLen = Math.min(afResolved.size(), 32);
+        for (var afi = 0; afi < afLen; afi++) specs.push(resolve(afResolved.get(afi)));
+      } else {
+        specs.push(afResolved);
+      }
+      for (var si = 0; si < specs.length; si++) {
+        var fsDict = specs[si];
+        if (!(fsDict instanceof PDFDict)) continue;
+        var efDict = resolve(fsDict.get(nm('EF')));
+        if (efDict instanceof PDFDict) {
+          var efStream = resolve(efDict.get(nm('UF'))) || resolve(efDict.get(nm('F')));
+          var efMeta = efStream && efStream.dict ? efStream.dict : (efStream instanceof PDFDict ? efStream : null);
+          if (efMeta && efMeta.get) {
+            var subStr = String(resolve(efMeta.get(nm('Subtype'))) || '').toLowerCase();
+            if (subStr.indexOf('mathml') >= 0) return true;
+          }
+        }
+        var fname = decodePdfString(fsDict.get(nm('UF')) || fsDict.get(nm('F'))).toLowerCase();
+        if (/\.(?:mml|mathml)$/.test(fname)) return true;
+      }
+      return false;
+    };
     var elems = [];
     var activeRefs = new Set();
-    var MAX_STRUCT_ELEMS = 50000;
-    var MAX_VISITS = 200000;
+    var MAX_STRUCT_ELEMS = 200000;
+    var MAX_VISITS = 800000;
     var visits = 0;
 
     function walk(objIn, depth, parentRole) {
@@ -101,7 +156,8 @@
           if (k0 != null) return walk(k0, depth + 1, parentRole);
           return false;
         }
-        var role = String(S).replace(/^\//, '');
+        var rawRole = String(S).replace(/^\//, '');
+        var role = mapRole(rawRole);
         var K = obj.get(nm('K'));
         var hasContent = false, hasChild = false, pgRef = null;
         if (K != null) {
@@ -149,8 +205,10 @@
         var altText = decodePdfString(altObj);
         var _pgKey = String(pgRef || obj.get(nm('Pg')) || '');
         var elemLang = decodePdfString(obj.get(nm('Lang'))).trim();
+        var afObj = obj.get(nm('AF'));
         elems.push({
           role: role,
+          rawRole: rawRole,
           parentRole: parentRole || '',
           hasK: K != null,
           hasContent: hasContent,
@@ -164,6 +222,8 @@
           hasScope: hasScope,
           hasLang: elemLang.length > 0,
           hasID: !!resolve(obj.get(nm('ID'))),
+          hasAf: !!afObj,
+          hasMathMlAf: hasMathMlAssociatedFile(afObj),
         });
         if (K != null) { var _sub = walk(K, depth + 1, role); if (_sub) elems[_myIdx].hasDescContent = true; }
         return hasContent || !!elems[_myIdx].hasDescContent;
@@ -220,10 +280,24 @@
       var pgs = ph.map(function (e) { return e.page; }).filter(function (p, n, a) { return typeof p === 'number' && Number.isFinite(p) && a.indexOf(p) === n; });
       notes.push({ id: 'placeholder-alt', count: ph.length, detail: ph.length + (ph.length === 1 ? ' picture' : ' pictures') + ' in the tagged PDF ' + (ph.length === 1 ? 'has' : 'have') + ' no description and ' + (ph.length === 1 ? 'reads' : 'read') + ' "' + PLACEHOLDER_ALT + '"' + (pgs.length ? ' (page' + (pgs.length === 1 ? ' ' : 's ') + pgs.slice(0, 6).join(', ') + (pgs.length > 6 ? ', …' : '') + ')' : '') + '.' });
     }
+    var headingSkips = [];
+    var prevHeadingLevel = 0;
+    for (var hi = 0; hi < safeElems.length; hi++) {
+      var hm = /^H([1-6])$/.exec(String(safeElems[hi].role || ''));
+      if (!hm) continue;
+      var hLvl = Number(hm[1]);
+      if (prevHeadingLevel > 0 && hLvl > prevHeadingLevel + 1) {
+        headingSkips.push('H' + prevHeadingLevel + ' -> H' + hLvl);
+      }
+      prevHeadingLevel = hLvl;
+    }
+    if (headingSkips.length) {
+      notes.push({ id: 'heading-skip', count: headingSkips.length, detail: 'The tagged PDF skips heading levels ' + headingSkips.length + (headingSkips.length === 1 ? ' time' : ' times') + ' (' + headingSkips.slice(0, 4).join(', ') + (headingSkips.length > 4 ? ', …' : '') + '). Sequential heading levels help screen reader users navigate the outline.' });
+    }
     return notes;
   }
 
-  var MAX_PDF_BYTES = 100 * 1024 * 1024;
+  var MAX_PDF_BYTES = 200 * 1024 * 1024;
   var MAX_XMP_BYTES = 1024 * 1024;
 
   function resolvePdfLib(options) {
@@ -319,6 +393,16 @@
     var stRoot = resolve(catalog.get(nm('StructTreeRoot')));
     var markInfo = resolve(catalog.get(nm('MarkInfo')));
     var markedRaw = markInfo && markInfo.get ? resolve(markInfo.get(nm('Marked'))) : null;
+    var suspectsRaw = markInfo && markInfo.get ? resolve(markInfo.get(nm('Suspects'))) : null;
+    var catalogVersionRaw = resolve(catalog.get(nm('Version')));
+    var pdfVersion = catalogVersionRaw ? String(catalogVersionRaw).replace(/^\//, '').trim() : '';
+    if (!pdfVersion) {
+      try {
+        var hdr = new TextDecoder('latin1').decode(pdfBytes.subarray(0, Math.min(32, pdfBytes.byteLength)));
+        var vmHdr = /%PDF-(\d+\.\d+)/.exec(hdr);
+        if (vmHdr) pdfVersion = vmHdr[1];
+      } catch (_) {}
+    }
     var langRaw = decodeCatalogStr(catalog.get(nm('Lang'))).replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 64);
     var pages = doc.getPages();
     var viewerPrefs = resolve(catalog.get(nm('ViewerPreferences')));
@@ -388,9 +472,21 @@
 
     // Link annotations (PDF/UA-1 §7.18.5 + §7.18): each needs /Contents (the
     // alternate description) and /StructParent (reachability from the tree).
+    // Link & Widget annotations (PDF/UA-1 §7.18.1, §7.18.5 + §7.18): Links need /Contents
+    // and /StructParent; Widgets need /TU (tooltip, on widget or /Parent field) and /StructParent.
     // Annotated pages also need /Tabs /S (§7.18.3) so keyboard tab order follows structure.
     var linkAnnotsTotal = 0, linkAnnotsWithContents = 0, linkAnnotsWithStructParent = 0;
+    var internalLinksTotal = 0, internalLinksWithSd = 0;
+    var widgetAnnotsTotal = 0, widgetAnnotsWithTu = 0, widgetAnnotsWithStructParent = 0;
     var pagesWithAnnots = 0, pagesWithAnnotsTabsS = 0;
+    var _hasValidSd = function (actionObj) {
+      if (!actionObj || !actionObj.get) return false;
+      if (String(resolve(actionObj.get(nm('S'))) || '') !== '/GoTo') return false;
+      var sd = resolve(actionObj.get(nm('SD')));
+      if (!(sd instanceof PDFLib.PDFArray) || sd.size() < 2) return false;
+      var target = resolve(sd.get(0));
+      return !!(target && target.get && (String(resolve(target.get(nm('Type'))) || '') === '/StructElem' || target.get(nm('S')) != null));
+    };
     try {
       for (var lp = 0; lp < pages.length; lp++) {
         var lAnnots = resolve(pages[lp].node.get(nm('Annots')));
@@ -401,30 +497,139 @@
         for (var la = 0; la < lAnnotsLen; la++) {
           var annot = resolve(lAnnots.get(la));
           if (!annot || !annot.get) continue;
-          if (String(resolve(annot.get(nm('Subtype'))) || '') !== '/Link') continue;
-          linkAnnotsTotal++;
-          if (decodeCatalogStr(annot.get(nm('Contents'))).trim().length > 0) linkAnnotsWithContents++;
-          if (annot.get(nm('StructParent')) != null) linkAnnotsWithStructParent++;
+          var annotSub = String(resolve(annot.get(nm('Subtype'))) || '');
+          if (annotSub === '/Link') {
+            linkAnnotsTotal++;
+            if (decodeCatalogStr(annot.get(nm('Contents'))).trim().length > 0) linkAnnotsWithContents++;
+            if (annot.get(nm('StructParent')) != null) linkAnnotsWithStructParent++;
+            var linkDest = annot.get(nm('Dest'));
+            var linkAct = resolve(annot.get(nm('A')));
+            var isGoToAct = !!(linkAct && linkAct.get && String(resolve(linkAct.get(nm('S'))) || '') === '/GoTo');
+            if (linkDest != null || isGoToAct) {
+              internalLinksTotal++;
+              if (linkDest == null && _hasValidSd(linkAct)) internalLinksWithSd++;
+            }
+          } else if (annotSub === '/Widget') {
+            widgetAnnotsTotal++;
+            var tuText = decodeCatalogStr(annot.get(nm('TU'))).trim();
+            if (!tuText) {
+              var wParent = resolve(annot.get(nm('Parent')));
+              if (wParent && wParent.get) tuText = decodeCatalogStr(wParent.get(nm('TU'))).trim();
+            }
+            if (tuText.length > 0) widgetAnnotsWithTu++;
+            if (annot.get(nm('StructParent')) != null) widgetAnnotsWithStructParent++;
+          }
         }
       }
     } catch (_) { /* best-effort */ }
 
+    // PDF/UA-2 Clause 8.2.5.2 (standard structure namespace) & Clause 8.8 (outline /SD destinations).
+    var hasPdf2SsnNamespace = false;
+    var rootDocumentHasPdf2Namespace = false;
+    var _isPdf2SsnDict = function (nsObj) {
+      var d = resolve(nsObj);
+      if (!d || !d.get) return false;
+      return decodeCatalogStr(d.get(nm('NS'))).trim() === 'http://iso.org/pdf2/ssn';
+    };
+    try {
+      if (stRoot && stRoot.get) {
+        var nsArr = resolve(stRoot.get(nm('Namespaces')));
+        if (nsArr instanceof PDFLib.PDFArray) {
+          for (var nsi = 0; nsi < Math.min(nsArr.size(), 128); nsi++) {
+            if (_isPdf2SsnDict(nsArr.get(nsi))) { hasPdf2SsnNamespace = true; break; }
+          }
+        }
+        var rootK = resolve(stRoot.get(nm('K')));
+        var topCandidates = [];
+        if (rootK instanceof PDFLib.PDFArray) {
+          for (var rki = 0; rki < Math.min(rootK.size(), 64); rki++) topCandidates.push(resolve(rootK.get(rki)));
+        } else if (rootK) {
+          topCandidates.push(rootK);
+        }
+        for (var tci = 0; tci < topCandidates.length; tci++) {
+          var cand = topCandidates[tci];
+          if (cand && cand.get && String(resolve(cand.get(nm('S'))) || '') === '/Document') {
+            if (_isPdf2SsnDict(cand.get(nm('NS')))) { rootDocumentHasPdf2Namespace = true; break; }
+          }
+        }
+      }
+    } catch (_) { /* best-effort */ }
+
+    var outlineItemsTotal = 0, outlineItemsWithSd = 0;
+    try {
+      if (outlines && outlines.get) {
+        var _seenOutlines = (typeof WeakSet === 'function') ? new WeakSet() : null;
+        var _outlineWalkCount = 0;
+        var _walkOutline = function (itemRef, depth) {
+          if (depth > 32) return;
+          var cur = resolve(itemRef);
+          while (cur && cur.get && ++_outlineWalkCount <= 5000) {
+            if (_seenOutlines) { if (_seenOutlines.has(cur)) break; _seenOutlines.add(cur); }
+            var oDest = cur.get(nm('Dest'));
+            var oAct = resolve(cur.get(nm('A')));
+            var oIsGoTo = !!(oAct && oAct.get && String(resolve(oAct.get(nm('S'))) || '') === '/GoTo');
+            if (oDest != null || oIsGoTo) {
+              outlineItemsTotal++;
+              if (oDest == null && _hasValidSd(oAct)) outlineItemsWithSd++;
+            }
+            var firstChild = cur.get(nm('First'));
+            if (firstChild) _walkOutline(firstChild, depth + 1);
+            cur = resolve(cur.get(nm('Next')));
+          }
+        };
+        var oFirst = outlines.get(nm('First'));
+        if (oFirst) _walkOutline(oFirst, 0);
+      }
+    } catch (_) { /* best-effort */ }
+
     // XMP metadata text — for the declaration-consistency rule + §7.1 t8/t10 checks.
-    // The pipeline writes its XMP uncompressed; a filtered stream (foreign PDFs) is
-    // reported honestly as unreadable rather than guessed at.
-    var xmpText = '', xmpUnreadable = false, hasMetadataStream = false;
+    // Supports uncompressed XMP as well as bounded FlateDecode XMP (via pdf-lib's
+    // built-in FlateStream so browser UMD and Node CLI stay 100% identical).
+    var xmpText = '', xmpUnreadable = false, xmpCompressed = false, hasMetadataStream = false;
     try {
       var metaStream = resolve(catalog.get(nm('Metadata')));
       if (metaStream) {
         hasMetadataStream = true;
-        var metaFilter = metaStream.dict && metaStream.dict.get ? metaStream.dict.get(nm('Filter')) : null;
+        var metaFilter = metaStream.dict && metaStream.dict.get ? resolve(metaStream.dict.get(nm('Filter'))) : null;
         var metaBytes = metaStream.contents || (metaStream.getContents && metaStream.getContents());
-        if (metaFilter) xmpUnreadable = true;
-        else if (metaBytes && metaBytes.byteLength > MAX_XMP_BYTES) xmpUnreadable = true;
-        else if (metaBytes) xmpText = new TextDecoder('utf-8').decode(metaBytes);
+        if (metaFilter) {
+          var isSingleFlate = String(metaFilter) === '/FlateDecode'
+            || (metaFilter instanceof PDFLib.PDFArray && metaFilter.size() === 1 && String(resolve(metaFilter.get(0))) === '/FlateDecode');
+          if (isSingleFlate && typeof PDFLib.decodePDFRawStream === 'function' && metaBytes && metaBytes.byteLength > 0 && metaBytes.byteLength <= MAX_XMP_BYTES) {
+            try {
+              var decodedStream = PDFLib.decodePDFRawStream(metaStream);
+              var inflated = typeof decodedStream.getBytes === 'function'
+                ? decodedStream.getBytes(MAX_XMP_BYTES + 1)
+                : decodedStream.decode();
+              if (inflated && inflated.byteLength > 0 && inflated.byteLength <= MAX_XMP_BYTES) {
+                var candidateXmp = new TextDecoder('utf-8').decode(inflated);
+                if (/<(?:x:xmpmeta|rdf:RDF|dc:|pdfuaid:|\?xpacket)/i.test(candidateXmp)) {
+                  xmpText = candidateXmp;
+                  xmpCompressed = true;
+                } else {
+                  xmpUnreadable = true;
+                }
+              } else {
+                xmpUnreadable = true;
+              }
+            } catch (_) {
+              xmpUnreadable = true;
+            }
+          } else {
+            xmpUnreadable = true;
+          }
+        } else if (metaBytes && metaBytes.byteLength > MAX_XMP_BYTES) {
+          xmpUnreadable = true;
+        } else if (metaBytes) {
+          xmpText = new TextDecoder('utf-8').decode(metaBytes);
+        }
       }
     } catch (_) { xmpUnreadable = true; }
-    var uaDeclaredInXmp = /<pdfuaid:part>\s*1\s*<\/pdfuaid:part>|\bpdfuaid:part\s*=\s*["']1["']/i.test(xmpText);
+    var uaPartMatch = xmpText.match(/<pdfuaid:part>\s*([12])\s*<\/pdfuaid:part>|\bpdfuaid:part\s*=\s*["']([12])["']/i);
+    var pdfuaPart = uaPartMatch ? Number(uaPartMatch[1] || uaPartMatch[2]) : null;
+    var uaRevMatch = xmpText.match(/<pdfuaid:rev>\s*([^<\s]+)\s*<\/pdfuaid:rev>|\bpdfuaid:rev\s*=\s*["']([^"']+)["']/i);
+    var pdfuaRev = uaRevMatch ? String(uaRevMatch[1] || uaRevMatch[2]) : null;
+    var uaDeclaredInXmp = pdfuaPart === 1 || pdfuaPart === 2;
     var xmpDcTitleMatch = xmpText.match(/<dc:title\b[^>]*>([\s\S]*?)<\/dc:title>/i);
     var xmpDcTitleText = xmpDcTitleMatch ? xmpDcTitleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
     var hasParentTree = !!(stRoot && stRoot.get && resolve(stRoot.get(nm('ParentTree'))));
@@ -479,6 +684,9 @@
     pass('StructTreeRoot present', !!stRoot);
     pass('StructTreeRoot has /ParentTree', hasParentTree, hasParentTree ? 'present' : '(missing)');
     pass('MarkInfo /Marked true', String(markedRaw) === 'true');
+    if (String(suspectsRaw) === 'true') {
+      pass('MarkInfo /Suspects is not true', false, '/MarkInfo /Suspects=true flags an untrusted structure tree');
+    }
     pass('Primary language set (/Lang)', !!langRaw, langRaw ? String(langRaw) : '');
     pass('Structure tree has content (rootK not null)', elems.length > 0, elems.length + ' elements');
     // A page with no printed heading (a one-page letter) has none to tag: AlloFlow's tagger marks that
@@ -511,6 +719,14 @@
     pass('Link annotations reachable from the tag tree (/StructParent)',
       linkAnnotsTotal === 0 || linkAnnotsWithStructParent === linkAnnotsTotal,
       linkAnnotsTotal === 0 ? '0 link annotations' : linkAnnotsWithStructParent + '/' + linkAnnotsTotal + ' with /StructParent');
+    if (widgetAnnotsTotal > 0) {
+      pass('Widget annotations have /TU tooltip (PDF/UA 7.18.1)',
+        widgetAnnotsWithTu === widgetAnnotsTotal,
+        widgetAnnotsWithTu + '/' + widgetAnnotsTotal + ' with /TU');
+      pass('Widget annotations reachable from the tag tree (/StructParent)',
+        widgetAnnotsWithStructParent === widgetAnnotsTotal,
+        widgetAnnotsWithStructParent + '/' + widgetAnnotsTotal + ' with /StructParent');
+    }
     pass('Pages with annotations set /Tabs /S (PDF/UA 7.18.3)',
       pagesWithAnnots === 0 || pagesWithAnnotsTabsS === pagesWithAnnots,
       pagesWithAnnots === 0 ? '0 annotated pages' : pagesWithAnnotsTabsS + '/' + pagesWithAnnots + ' annotated pages with /Tabs /S');
@@ -519,7 +735,7 @@
       containment.checked === 0 ? 'no table/list structure' : (containment.bad.length === 0 ? containment.checked + ' containment edges OK' : 'bad: ' + containment.bad.join('; ')));
     pass('XMP metadata stream present (/Metadata, PDF/UA 7.1)',
       hasMetadataStream,
-      hasMetadataStream ? (xmpUnreadable ? 'present (compressed)' : 'present') : '(missing)');
+      hasMetadataStream ? (xmpUnreadable ? 'present (compressed)' : (xmpCompressed ? 'present (FlateDecode)' : 'present')) : '(missing)');
     if (xmpUnreadable) {
       checks.push({ rule: 'XMP dc:title non-empty (PDF/UA 7.1)', status: 'warn', detail: 'XMP stream is compressed/unreadable — checked externally via veraPDF instead' });
       checks.push({ rule: 'PDF/UA declaration is evidence-backed (XMP ↔ content linkage)', status: 'warn', detail: 'XMP stream is compressed/unreadable — checked externally via veraPDF instead' });
@@ -527,13 +743,26 @@
       pass('XMP dc:title non-empty (PDF/UA 7.1)',
         hasMetadataStream && !!xmpDcTitleText,
         xmpDcTitleText ? xmpDcTitleText.slice(0, 80) : '(missing/empty)');
-      // The evidence-based declaration contract: a pdfuaid:part=1 claim in the
+      if (pdfuaPart === 2) {
+        pass('PDF/UA-2 requires PDF 2.0 (/Version 2.0)',
+          pdfVersion === '2.0',
+          pdfVersion ? 'PDF ' + pdfVersion : '(unknown version)');
+        pass('PDF/UA-2 standard structure namespace (ISO 14289-2 8.2.5.2)',
+          hasPdf2SsnNamespace && rootDocumentHasPdf2Namespace,
+          hasPdf2SsnNamespace
+            ? (rootDocumentHasPdf2Namespace ? 'http://iso.org/pdf2/ssn bound on StructTreeRoot and root Document' : 'http://iso.org/pdf2/ssn present on StructTreeRoot, missing /NS on root Document')
+            : 'missing http://iso.org/pdf2/ssn in StructTreeRoot /Namespaces');
+        pass('PDF/UA-2 structure destinations /SD on outlines & internal links (ISO 14289-2 8.8)',
+          (outlineItemsTotal === outlineItemsWithSd) && (internalLinksTotal === internalLinksWithSd),
+          'outlines: ' + outlineItemsWithSd + '/' + outlineItemsTotal + ' with /SD; internal links: ' + internalLinksWithSd + '/' + internalLinksTotal + ' with /SD');
+      }
+      // The evidence-based declaration contract: a pdfuaid:part=1|2 claim in the
       // XMP must be backed by zero orphaned content leaves. A WITHHELD claim is
       // a PASS (that's the honesty design working) — the detail says why.
       pass('PDF/UA declaration is evidence-backed (XMP ↔ content linkage)',
         !uaDeclaredInXmp || orphanedLeaves.length === 0,
         uaDeclaredInXmp
-          ? 'declared, ' + orphanedLeaves.length + ' orphaned leaves' + (orphanedLeaves.length > 0 ? ' — CLAIM NOT BACKED' : ' (backed)')
+          ? 'declared (PDF/UA-' + pdfuaPart + '), ' + orphanedLeaves.length + ' orphaned leaves' + (orphanedLeaves.length > 0 ? ' — CLAIM NOT BACKED' : ' (backed)')
           : 'declaration withheld (' + orphanedLeaves.length + ' orphaned leaves) — honest posture');
     }
     // §7.1/§7.2 coverage honesty (2026-06-19 parity): this self-check validates the STRUCTURE TREE +
@@ -562,6 +791,8 @@
         hasMetadataStream: hasMetadataStream,
         xmpDcTitle: xmpDcTitleText || null,
         marked: String(markedRaw),
+        suspects: suspectsRaw != null ? String(suspectsRaw) : null,
+        pdfVersion: pdfVersion || null,
         lang: langRaw ? String(langRaw) : null,
         docTitle: docTitle ? String(docTitle).slice(0, 200) : null,
         displayDocTitle: displayDocTitle ? String(displayDocTitle) : null,
@@ -584,10 +815,29 @@
         total: linkAnnotsTotal,
         withContents: linkAnnotsWithContents,
         withStructParent: linkAnnotsWithStructParent,
+        internalTotal: internalLinksTotal,
+        internalWithSd: internalLinksWithSd,
+      },
+      pdfUa2Checks: {
+        hasPdf2SsnNamespace: hasPdf2SsnNamespace,
+        rootDocumentHasPdf2Namespace: rootDocumentHasPdf2Namespace,
+        outlineItemsTotal: outlineItemsTotal,
+        outlineItemsWithSd: outlineItemsWithSd,
+        internalLinksTotal: internalLinksTotal,
+        internalLinksWithSd: internalLinksWithSd,
+      },
+      widgetAnnots: {
+        total: widgetAnnotsTotal,
+        withTu: widgetAnnotsWithTu,
+        withStructParent: widgetAnnotsWithStructParent,
       },
       uaClaim: {
         declaredInXmp: uaDeclaredInXmp,
+        pdfuaPart: pdfuaPart,
+        pdfuaRev: pdfuaRev,
+        pdfVersion: pdfVersion || null,
         xmpUnreadable: xmpUnreadable,
+        xmpCompressed: xmpCompressed,
         evidenceBacked: xmpUnreadable ? null : (!uaDeclaredInXmp || orphanedLeaves.length === 0),
       },
       cellChecks: {
@@ -600,6 +850,7 @@
         figuresLinked: figures.filter(function (e) { return e.hasContent; }).length,
         formulaCount: formulas.length,
         formulasWithAlt: formulas.filter(function (e) { return e.hasAlt || e.hasActualText; }).length,
+        formulasWithMathMlAf: formulas.filter(function (e) { return e.hasMathMlAf; }).length,
       },
       readingNotes: _readingNotes,
       checks: checks,

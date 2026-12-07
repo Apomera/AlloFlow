@@ -4591,6 +4591,216 @@
       "nativeQaUrl": "./test_prep/arrt_radiography_foundation_pilot_qa.json",
       "learningLibrarySha256": "fcb044a36effb6ff18dec4310ce343e7938d1e4aecae936181416fd5a0ae2635",
       "nativeQaSha256": "d327c09bb89694c6722f99cc98136aef7d44eb2ed155d6c4c37ec96a4e2e32ed"
+    },
+    {
+      "id": "nasaa-series-65-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NASAA Series 65 (Uniform Investment Adviser Law Examination) Comprehensive Preparation Suite",
+      "shortTitle": "NASAA Series 65",
+      "description": "Independent 300-item NASAA Series 65 (Uniform Investment Adviser Law Examination) practice bank and native study library covering Economic Factors, Business Information & Quantitative Methods (business cycles, GDP/CPI/PPI, leading/coincident/lagging indicators, yield curves, Federal Reserve monetary policy vs. fiscal policy, balance of payments, exchange rates, financial statements, current/quick/debt-to-equity and valuation ratios, TVM, NPV, IRR, total and inflation-adjusted real return, mean/median/standard deviation, beta, correlation, Sharpe ratio, alpha, and sole proprietorship/partnership/LLC/S-Corp/C-Corp structures), Investment Vehicle Characteristics (T-Bills, commercial paper, CDs, bankers' acceptances, money market funds, Treasuries, agencies, corporates, municipals, bond pricing, YTM/YTC, duration, tax-equivalent yield, common/preferred stock, ADRs, rights/warrants, dividends/splits, fundamental vs. technical analysis, open-end mutual funds NAV/POP/share classes/breakpoints, closed-end funds, ETFs, UITs, REITs, hedge funds, options calls/puts/spreads/straddles, forwards/futures, annuities, and life insurance), Client Investment Recommendations & Strategies (client financial profile, IPS, risk tolerance, liquidity/time horizon, tax bracket, fiduciary suitability, MPT, efficient frontier, CAPM, strategic vs. tactical allocation, rebalancing, DCA, Traditional/Roth IRA, 401(k)/403(b)/457, SEP/SIMPLE, ERISA fiduciary duties, RMDs, early-withdrawal exceptions, 529 plans, Coverdell ESA, UTMA/UGMA, trusts, step-up in basis, gift/estate taxes, order types, market makers/ECNs, margin risks, and time-weighted vs. dollar-weighted returns), and Laws, Regulations, Uniform Securities Act & Fiduciary Guidelines (Federal Covered vs. State IA registration thresholds $110M/$100M/$90M buffer, de minimis 5-client rule, snowbird exemption, BD/agent/security registration by coordination/qualification/notice filing, exempt securities/transactions, Form ADV Parts 1/2A/2B, Brochure Rule 48-hr/5-day/120-day rules, custody rules, Qualified Client performance fee thresholds, prohibited practices, Section 28(e) soft dollars, marketing rule, State Administrator authority, subpoenas, cease-and-desist, civil/criminal penalties, 5-year recordkeeping, and privacy/cybersecurity).",
+      "disclaimer": "Independent, unofficial NASAA Series 65 (Uniform Investment Adviser Law Examination) exam preparation. Not affiliated with, endorsed by, or sponsored by the North American Securities Administrators Association (NASAA), FINRA, or the U.S. Securities and Exchange Commission (SEC). Series 65 and NASAA are trademarks of their respective owners. Practice scores are not official NASAA examination results or investment adviser representative (IAR) registration credentials.",
+      "credentialOwner": "NASAA — Independent Unofficial Preparation",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NASAA Series 65 Uniform Investment Adviser Law Examination (4-Domain Blueprint)",
+      "blueprintEffective": "NASAA Series 65 Content Outline & Uniform Securities Act / Investment Advisers Act of 1940",
+      "officialBlueprintUrl": "https://www.nasaa.org/exams/study-guides/series-65-study-guide/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "fiduciary-advisory-case-scenario"
+      ],
+      "packUrl": "./test_prep/nasaa_series_65_foundation_pilot.json",
+      "sha256": "66d3a880fb0386899fe293517b917cb51091ee8dc8101318a811fbd602ed65c9",
+      "learningLibraryUrl": "./test_prep/nasaa_series_65_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nasaa_series_65_foundation_pilot_qa.json",
+      "learningLibrarySha256": "96d0dfb821b30a92f7d3653267075e9bbc3ca9319f06b977dea68802523029af",
+      "nativeQaSha256": "771bbf6a04e3488fc1b6d86069bb63249bce15a03bc275391b284d2512a5dfb1"
+    },
+    {
+      "id": "aws-soa-c02-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "AWS Certified SysOps Administrator — Associate (SOA-C02) — Monitoring, High Availability, Provisioning & Cloud Operations Suite",
+      "shortTitle": "AWS SysOps SOA-C02",
+      "description": "Independent 300-item AWS Certified SysOps Administrator — Associate (SOA-C02) exam preparation bank and native study library covering Monitoring, Logging & Automated Remediation; Reliability, High Availability & Business Continuity; Deployment, Provisioning, Storage & Networking Operations; and Security, Compliance & Cost / Performance Optimization.",
+      "disclaimer": "Independent, unofficial AWS Certified SysOps Administrator — Associate (SOA-C02) exam preparation. Not affiliated with, endorsed by, or sponsored by Amazon Web Services (AWS) or Amazon.com, Inc. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "Amazon Web Services (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AWS Certified SysOps Administrator — Associate (SOA-C02) Cloud Operations & Remediation Blueprint",
+      "blueprintEffective": "AWS Certified SysOps Administrator — Associate (SOA-C02) Exam Guide (6 Operational Domains Integrated into 4 Study Units)",
+      "officialBlueprintUrl": "https://aws.amazon.com/certification/certified-sysops-admin-associate/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "aws-sysops-operations-remediation-scenario"
+      ],
+      "packUrl": "./test_prep/aws_soa_c02_foundation_pilot.json",
+      "sha256": "7a4a58170eb0efdd9f60690fbca5b5f6862d383479ff8a052177303cc037009d",
+      "learningLibraryUrl": "./test_prep/aws_soa_c02_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/aws_soa_c02_foundation_pilot_qa.json",
+      "learningLibrarySha256": "17a3693d84267addf7e5edfa1aba6d845741051baec97e22e4044d07b8e2175f",
+      "nativeQaSha256": "f616294fc73e0637677151efc94275186f3a58eedb3f2e6c25fe5b2c1655b458"
+    },
+    {
+      "id": "nha-cmaa-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NHA CMAA — Certified Medical Administrative Assistant Practice & Study Suite",
+      "shortTitle": "NHA CMAA",
+      "description": "Independent 300-item NHA CMAA practice bank and native study library covering Foundational Healthcare Knowledge & Patient Communication, Patient Scheduling, Intake & Front-Office Flow, Medical Records, EHR, Compliance & Office Operations, and Front-Office Revenue Cycle, Eligibility & Financial Operations.",
+      "disclaimer": "Independent, unofficial NHA CMAA exam preparation. Not affiliated with or endorsed by the National Healthcareer Association (NHA), Assessment Technologies Institute (ATI), HHS, CMS, CDC, OSHA, ADA, or The Joint Commission. Practice results are not official certification scores or legal/billing advice.",
+      "credentialOwner": "National Healthcareer Association — NHA (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NHA CMAA 4-Domain Core Blueprint — Foundational Healthcare Knowledge & Patient Communication, Patient Scheduling, Intake & Front-Office Flow, Medical Records, EHR, Compliance & Office Operations, Front-Office Revenue Cycle, Eligibility & Financial Operations",
+      "blueprintEffective": "NHA Certified Medical Administrative Assistant (CMAA) Test Plan, HHS HIPAA Privacy/Security/HITECH Rules (45 CFR Parts 160 & 164), CMS Medicare/Medicaid, No Surprises Act Good Faith Estimate & ABN (CMS-R-131) Guidance, ADA Effective Communication Standards, CDC Outpatient Infection Control Guidelines, OSHA Hazard Communication & Emergency Action Standards, and The Joint Commission Do-Not-Use Abbreviations List",
+      "officialBlueprintUrl": "https://www.nhanow.com/certification/nha-certifications/certified-medical-administrative-assistant-(cmaa)",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "nha-cmaa-front-office-scenario"
+      ],
+      "packUrl": "./test_prep/nha_cmaa_foundation_pilot.json",
+      "sha256": "bb1c51c4b74fd351119246c286b76b9409d3301fa31312378d51eb45af762156",
+      "learningLibraryUrl": "./test_prep/nha_cmaa_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nha_cmaa_foundation_pilot_qa.json",
+      "learningLibrarySha256": "5468d5cdc3af03f2385dc999b95bad0aedfdb3539371bad1337671ac6232bd0c",
+      "nativeQaSha256": "b8fa5e388111d36773d5750506ba19080a7b7c1a7995c9c4cc58ed6ff3b840ff"
+    },
+    {
+      "id": "cfp-financial-planner-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CFP (Certified Financial Planner — Core Foundations) Comprehensive Preparation Suite",
+      "shortTitle": "CFP Core Foundations",
+      "description": "Independent 300-item CFP (Certified Financial Planner — Core Foundations) practice bank and native study library covering Professional Conduct, Fiduciary Standards & General Principles (CFP Board Code of Ethics, Fiduciary Duty at All Times, Material Conflicts of Interest & Disciplinary Process, 7-Step Financial Planning Process from Understanding Circumstances through Monitoring, Personal Financial Statements including Net Worth, Cash Flow, Emergency Fund 3-6 Months, Housing 28%/36% Debt Ratios & Savings Rate, Education Funding via 529 Plans, Coverdell ESA, UTMA/UGMA, FAFSA Student Aid Index & AOTC/LLC Tax Credits, Cash/Debt Management, Consumer Protection Laws, Bankruptcy Chapters 7/13 & Psychology of Financial Planning), Risk Management, Insurance & Income Tax Planning (Risk Management Matrix & Life Insurance Needs Analysis via Human Life Value and Needs Approach, Term vs. Permanent & MEC 7-Pay Test, Disability Income Own-Occupation vs. Any-Occupation, Elimination Period & Benefit Taxation, Long-Term Care & Health/HSA/COBRA, Property & Liability Planning including Homeowners 80% Coinsurance, Auto Split Limits & Personal Umbrella SIR, Individual Income Tax Fundamentals covering Filing Status, Gross Income, Above-the-Line Adjustments, Standard vs. Itemized, Marginal vs. Effective Rate & AMT, and Investment/Business Tax Planning including Capital Gains Netting, Wash Sales, QBI Section 199A 20%, Passive Losses & Charitable AGI Caps 60%/30%), Investment Planning & Retirement Savings / Income Planning (Asset Allocation, Modern Portfolio Theory, Systematic vs. Unsystematic Risk, Beta, Standard Deviation, Sharpe, Treynor, Jensen's Alpha & Duration, Tax-Efficient Investing via Asset Location, Tax-Loss Harvesting, Bond Laddering & Exact Real Return, Employer Qualified Plans 401(k)/403(b)/457(b), Defined Benefit/Cash Balance, Top-Heavy/ADP-ACP Testing, Vesting & SEP/SIMPLE, Individual Retirement Accounts Traditional Deductibility, Roth Contributions/Conversions, 5-Year Rules, Pro-Rata Aggregation & NUA, and Retirement Income Distribution including Social Security FRA, Early Reduction 5/9%-5/12%, Delayed Credits +8%/yr, Provisional Income Taxation 50%/85%, RMDs & Safe Withdrawal Strategies), and Estate Planning & Integrated Financial Plan Synthesis (Property Titling & Transfer Methods including Fee Simple, Tenants in Common, JTWROS, Tenancy by the Entirety, Community Property & POD/TOD, Probate Process, Intestacy, Wills, Durable Powers of Attorney, Healthcare Proxy & Living Wills, Trust Planning including Revocable Living Trusts, ILIT, Marital QTIP/Bypass, GRAT/QPRT & Charitable CRAT/CRUT, Transfer Taxation including Annual Gift Tax Exclusion, Gift-Splitting, Lifetime Exemption, Portability DSUE, Step-Up vs. Carryover Basis & GSTT, and Special Circumstances & Holistic Plan Integration covering Buy-Sell Cross-Purchase vs. Entity-Purchase, Divorce QDRO, Special Needs Trusts & Behavioral Bias Mitigation).",
+      "disclaimer": "Independent, unofficial CFP (Certified Financial Planner — Core Foundations) exam preparation. Not affiliated with, endorsed by, or sponsored by Certified Financial Planner Board of Standards, Inc. (CFP Board). CFP, CERTIFIED FINANCIAL PLANNER, and CFP Board are trademarks owned by Certified Financial Planner Board of Standards, Inc. Practice scores are not official CFP exam results or CFP certification credentials.",
+      "credentialOwner": "CFP Board — Independent Unofficial Preparation",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CFP Board Principal Knowledge Topics (4-Domain Core Foundations Blueprint)",
+      "blueprintEffective": "CFP Board Code of Ethics, Standards of Conduct & Principal Knowledge Topics",
+      "officialBlueprintUrl": "https://www.cfp.net/get-certified/certification-process/exam-requirement/about-the-cfp-exam/what-youll-be-tested-on",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "holistic-financial-planning-case-scenario"
+      ],
+      "packUrl": "./test_prep/cfp_financial_planner_foundation_pilot.json",
+      "sha256": "4e087bfcf8dd365ba5f6363ee47ec2626181714fa05f51088e0a366c72916170",
+      "learningLibraryUrl": "./test_prep/cfp_financial_planner_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/cfp_financial_planner_foundation_pilot_qa.json",
+      "learningLibrarySha256": "e83e56ce456ee9ce5c2f447a208a5c503108a1ee3a06bbe00926857bde1cfda1",
+      "nativeQaSha256": "5094630b96f51c669401187e2d8df595695877d516f95e5c73cae878983ecc04"
+    },
+    {
+      "id": "comptia-server-plus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CompTIA Server+ (SK0-005) — Server Hardware, Administration, Security & Troubleshooting Suite",
+      "shortTitle": "CompTIA Server+ SK0-005",
+      "description": "Independent 300-item CompTIA Server+ (SK0-005) exam preparation bank and native study library covering Server Hardware Installation, Power, Cooling & Storage; Server Administration, Virtualization & High Availability; Server Security, Hardening & Disaster Recovery; and Server Troubleshooting & Performance Diagnostics.",
+      "disclaimer": "Independent, unofficial CompTIA Server+ (SK0-005) exam preparation. Not affiliated with, endorsed by, or sponsored by CompTIA, Inc. Practice results are not official certification scores, psychometric scaled scores, or exam pass guarantees.",
+      "credentialOwner": "CompTIA (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CompTIA Server+ (SK0-005) Datacenter & Server Administration Blueprint",
+      "blueprintEffective": "CompTIA Server+ (SK0-005) Exam Objectives (4 Official Domains)",
+      "officialBlueprintUrl": "https://www.comptia.org/certifications/server",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "datacenter-server-operations-scenario"
+      ],
+      "packUrl": "./test_prep/comptia_server_plus_foundation_pilot.json",
+      "sha256": "8b368b5dc51b5dfd590c34f6f0bffe6b71d1c6706d75ceeab941dcc6bcc8676e",
+      "learningLibraryUrl": "./test_prep/comptia_server_plus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/comptia_server_plus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "baa2237eb967817fba1f0fee19c631eef7ecd1f399d2c5b648c3ba55a8cdce14",
+      "nativeQaSha256": "27d371a6c7caf632e53aed03b2fbb8f0dadf99abf6f42fc5cd796a6c58473a7d"
+    },
+    {
+      "id": "nbrc-rrt-respiratory-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "NBRC TMC / RRT — Respiratory Therapist Core Foundations Practice & Study Suite",
+      "shortTitle": "NBRC TMC / RRT",
+      "description": "Independent 300-item NBRC TMC / RRT practice bank and native study library covering Patient Data Evaluation & Cardiopulmonary Diagnostics, Medical Gases, Oxygen Therapy, Humidity & Airway Management, Cardiopulmonary Therapeutics, Pharmacology & Disease Management, and Mechanical Ventilation Initiation, Management & Weaning.",
+      "disclaimer": "Independent, unofficial NBRC TMC / RRT exam preparation. Not affiliated with or endorsed by the National Board for Respiratory Care (NBRC), American Association for Respiratory Care (AARC), NHLBI/NIH, CDC, FDA, or OSHA. Practice results are not official credentialing scores or clinical medical advice.",
+      "credentialOwner": "National Board for Respiratory Care — NBRC (Independent Unofficial Preparation)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "NBRC TMC / RRT 4-Domain Core Blueprint — Patient Data Evaluation & Cardiopulmonary Diagnostics, Medical Gases, Oxygen Therapy, Humidity & Airway Management, Cardiopulmonary Therapeutics, Pharmacology & Disease Management, Mechanical Ventilation Initiation, Management & Weaning",
+      "blueprintEffective": "NBRC Therapist Multiple-Choice (TMC) & Clinical Simulation Examination (CSE) Detailed Content Outlines, AARC Clinical Practice Guidelines (Oxygen Therapy, Endotracheal Suctioning, Humidification, Capillary/Arterial Blood Gas, Spirometry & Ventilator Management), NHLBI ARDSNet & Asthma/COPD Clinical Guidance, CDC Healthcare Infection Control & Ventilator-Associated Event Prevention, FDA Medical Device & Respiratory Drug Safety Standards, and OSHA Compressed Gas & Airborne Isolation Standards",
+      "officialBlueprintUrl": "https://www.nbrc.org/examinations/rrt/",
+      "itemCount": 300,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "computer-delivered-selected-response",
+        "nbrc-tmc-rrt-clinical-scenario"
+      ],
+      "packUrl": "./test_prep/nbrc_rrt_respiratory_foundation_pilot.json",
+      "sha256": "22340063b53a616749b36316bbdca1912e0ca10fdde724b248bbc583002c9527",
+      "learningLibraryUrl": "./test_prep/nbrc_rrt_respiratory_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/nbrc_rrt_respiratory_foundation_pilot_qa.json",
+      "learningLibrarySha256": "490ffd7ff7ad3543bf333c0d29f8777397bf8a3bbf9c792d644f34ebd5750401",
+      "nativeQaSha256": "d961c4a34a86213fb5fe9afeb55e4bbbb1cd91b46f2c61628bea35253888943f"
     }
   ]
 }

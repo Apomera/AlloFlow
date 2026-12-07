@@ -1155,12 +1155,13 @@
       form: form,
       formBadge: wsFormBadgeLabel(form),
       formSeed: formSeed,
-      easier: easier,
+      isCheck: isCheckMode,
+      easier: isCheckMode ? false : easier,
       fontId: fontId,
       font: wsFontEntry(fontId),
       pageSize: pageSize,
       answerKey: answerKey,
-      selfReflection: selfReflection,
+      selfReflection: isCheckMode ? false : selfReflection,
       density: density,
       bilingualLangs: bilingualLangs,
       bilingualPacks: bilingualPacks,
@@ -1287,7 +1288,7 @@
         choices: Array.isArray(q.choices) ? q.choices.slice() : []
       };
     });
-    var wordBank = opts.form !== 'A' ? shuffleForForm(rawBank, opts.form, seedTag + ':bank') : rawBank;
+    var wordBank = opts.isCheck ? [] : (opts.form !== 'A' ? shuffleForForm(rawBank, opts.form, seedTag + ':bank') : rawBank);
     var questions = opts.form !== 'A' ? shuffleForForm(rawQs, opts.form, seedTag + ':qs') : rawQs;
     questions = questions.map(function (q, qi) {
       var ans0 = q.answers[0] || '';
@@ -1315,17 +1316,18 @@
 
   function prepareWritingData(data, opts, seedTag) {
     if (!data) return null;
-    var bank = Array.isArray(data.wordBank) ? data.wordBank.slice() : [];
-    var starters = Array.isArray(data.starters) ? data.starters.slice() : [];
+    var bank = opts.isCheck ? [] : (Array.isArray(data.wordBank) ? data.wordBank.slice() : []);
+    var starters = opts.isCheck ? [] : (Array.isArray(data.starters) ? data.starters.slice() : []);
     return {
+      isCheck: !!opts.isCheck,
       prompt: data.prompt || '',
       passageTitle: data.passageTitle || '',
       passage: data.passage || '',
       minWords: data.minWords || 0,
       wordBank: opts.form !== 'A' ? shuffleForForm(bank, opts.form, seedTag + ':wbank') : bank,
-      frames: Array.isArray(data.frames) ? data.frames.slice() : [],
+      frames: opts.isCheck ? [] : (Array.isArray(data.frames) ? data.frames.slice() : []),
       starters: opts.form !== 'A' ? shuffleForForm(starters, opts.form, seedTag + ':starters') : starters,
-      checklist: Array.isArray(data.checklist) ? data.checklist.slice() : []
+      checklist: opts.isCheck ? [] : (Array.isArray(data.checklist) ? data.checklist.slice() : [])
     };
   }
 
@@ -1482,7 +1484,7 @@
       host.appendChild(pBox);
     }
     if (data.prompt) host.appendChild(el('p', 'paper-choice-prompt', data.prompt));
-    if (data.minWords) host.appendChild(el('p', 'paper-choice-note', 'Aim for at least ' + data.minWords + ' words. Use the word bank, sentence frames, or your own words.'));
+    if (data.minWords) host.appendChild(el('p', 'paper-choice-note', data.isCheck ? ('Aim for at least ' + data.minWords + ' words. Write your own response.') : ('Aim for at least ' + data.minWords + ' words. Use the word bank, sentence frames, or your own words.')));
     var bankWords = Array.isArray(data.wordBank) ? data.wordBank : [];
     if (bankWords.length) {
       var bank = el('div', 'paper-choice-bank');
@@ -1811,7 +1813,7 @@
         out.push(wsEsc(d.passage) + '</div>');
       }
       if (d.prompt) out.push('<p class="ws-prompt">' + wsEsc(d.prompt) + '</p>');
-      if (d.minWords) out.push('<p class="ws-note">Aim for at least ' + wsEsc(d.minWords) + ' words. Use the word bank, sentence frames, or your own words.</p>');
+      if (d.minWords) out.push('<p class="ws-note">Aim for at least ' + wsEsc(d.minWords) + ' words. ' + (d.isCheck ? 'Write your own response.' : 'Use the word bank, sentence frames, or your own words.') + '</p>');
       if (d.wordBank.length) {
         out.push('<div class="ws-bank"><p class="ws-sub">Academic Word Bank</p><ul class="ws-chips">');
         d.wordBank.forEach(function (w) { out.push('<li>' + wsEsc(w) + '</li>'); });
@@ -1905,9 +1907,11 @@
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
       var sc = null;
+      var timer = 0;
       var finish = function () {
         if (settled) return;
         settled = true;
+        if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; }
         var ok = !!isReady();
         if (!ok) {
           delete lazyScriptPromises[file];
@@ -1921,7 +1925,7 @@
           sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
-          if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
+          if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 4000);
           return;
         }
         sc = document.createElement('script');
@@ -1931,7 +1935,9 @@
         sc.onload = finish;
         sc.onerror = finish;
         (document.head || document.documentElement || document.body).appendChild(sc);
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 12000);
       } catch (_) {
+        if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; }
         delete lazyScriptPromises[file];
         resolve(false);
       }

@@ -12703,7 +12703,7 @@
             _exportedAt: new Date().toISOString()
           });
           var json = JSON.stringify(payload, null, 2);
-          var blob = new Blob([json], { type: "application/json" });
+          var blob = new Blob([json], { type: "application/json;charset=utf-8" });
           var safeName = String(source.studentNickname || "anonymous").replace(/[^A-Za-z0-9_-]/g, "_") || "anonymous";
           var dateStr = new Date(source.dateCompleted || source.dateStarted || Date.now())
             .toISOString().slice(0, 10);
@@ -12731,7 +12731,7 @@
       daAssertOperation();
       workspace.assertCanExport("encrypted-backup");
       var json = JSON.stringify(value, null, 2);
-      var blob = new Blob([json], { type: "application/json" });
+      var blob = new Blob([json], { type: "application/json;charset=utf-8" });
       return daDownloadBlob(blob, fileName);
     }
 

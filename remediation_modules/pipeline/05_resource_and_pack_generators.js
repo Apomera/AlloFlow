@@ -115,7 +115,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
   const _renderChartBlock = (rawJson) => {
       const escAttr = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       let spec = null;
-      try { spec = JSON.parse(rawJson); } catch (_) { spec = null; }
+      try { spec = JSON.parse(rawJson, _dpSafeJsonReviver); } catch (_) { spec = null; }
       if (!spec || typeof spec !== 'object') {
           return '<div class="alloflow-inline-chart-fallback" style="border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;margin:14px 0;background:#f8fafc;font-size:0.9em;color:#475569;">' + escAttr(rawJson) + '</div>';
       }
@@ -1235,7 +1235,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           // empty entry) used to throw here and fail the whole lesson's export.
           item = { ...item, data: (() => {
               let list = item.data;
-              if (typeof list === 'string') { try { list = JSON.parse(list); } catch (_) { list = []; } }
+              if (typeof list === 'string') { try { list = JSON.parse(list, _dpSafeJsonReviver); } catch (_) { list = []; } }
               if (list && typeof list === 'object' && !Array.isArray(list)) {
                   list = list.terms || list.items || list.entries || list.words || list.cards || [];
               }
@@ -7539,7 +7539,7 @@ function projectStudentGuideData(data, mode) {
               if (!s) return [];
               if (s.startsWith('[') || s.startsWith('{')) {
                   try {
-                      const parsed = JSON.parse(s);
+                      const parsed = JSON.parse(s, _dpSafeJsonReviver);
                       if (Array.isArray(parsed)) return parsed;
                       if (parsed && Array.isArray(parsed.words)) return parsed.words;
                       if (parsed && Array.isArray(parsed.data)) return parsed.data;
@@ -8107,6 +8107,64 @@ function projectStudentGuideData(data, mode) {
       const teacherContent = _teacherEntries.map((entry, i) => _wrapSection(entry.item, i, _teacherEntries.length, entry.html, true)).join('');
       const studentTOC = _buildTOC(_studentEntries.map(entry => entry.item), false);
       const teacherTOC = _buildTOC(_teacherEntries.map(entry => entry.item), true);
+      // Optional 1-page Lesson Map Pacing Cover (Phase 5 / Track 4, opt-in via cfg.includeLessonMapCover or cfg.lessonMapCover)
+      const _lessonMapCoverHTML = (() => {
+        if (!cfg || (cfg.includeLessonMapCover !== true && !cfg.lessonMapCover)) return '';
+        const meta = (cfg.lessonMapCover && typeof cfg.lessonMapCover === 'object') ? cfg.lessonMapCover : {};
+        const coverTitle = String(meta.title || lessonTopic || 'Lesson Pacing Overview').trim();
+        const coverGrade = String(meta.gradeLevel || cfg.gradeLevel || '').trim();
+        const coverObjective = String(meta.objective || meta.goal || '').trim();
+        const defaultStepMinutes = { simplified: 10, glossary: 8, outline: 10, quiz: 10, flashcards: 8, 'sentence-frames': 8, 'concept-sort': 10, timeline: 10, math: 12, dbq: 15, brainstorm: 8 };
+        const rawSteps = Array.isArray(meta.steps) && meta.steps.length
+          ? meta.steps
+          : (Array.isArray(cfg.lessonMapSteps) && cfg.lessonMapSteps.length
+            ? cfg.lessonMapSteps
+            : _studentEntries.map((entry, idx) => ({
+                phase: 'Step ' + (idx + 1),
+                title: (entry.item && (entry.item.title || getDefaultTitle(entry.item.type))) || ('Activity ' + (idx + 1)),
+                minutes: (entry.item && defaultStepMinutes[entry.item.type]) || 10,
+                support: (entry.item && entry.item.type) ? String(entry.item.type).replace(/-/g, ' ') : 'UDL resource',
+              })));
+        const totalMin = rawSteps.reduce((acc, st) => acc + (Math.max(0, Number(st && st.minutes) || 0)), 0);
+        const stepRows = rawSteps.map((st, idx) =>
+          '<tr>'
+          + '<th scope="row" style="padding:8px 10px;border:1px solid #cbd5e1;background:#f8fafc;text-align:start;font-weight:700;">' + _escTxt((st && st.phase) || ('Step ' + (idx + 1))) + '</th>'
+          + '<td style="padding:8px 10px;border:1px solid #cbd5e1;text-align:start;">' + _escTxt((st && st.title) || '') + '</td>'
+          + '<td style="padding:8px 10px;border:1px solid #cbd5e1;text-align:start;">' + _escTxt((st && st.minutes) ? (st.minutes + ' min') : '—') + '</td>'
+          + '<td style="padding:8px 10px;border:1px solid #cbd5e1;text-align:start;">' + _escTxt((st && st.support) || '') + '</td>'
+          + '</tr>'
+        ).join('');
+        const udlSupports = Array.isArray(meta.supports) && meta.supports.length
+          ? meta.supports
+          : ['Multiple means of representation', 'Scaffolded vocabulary & guided structure', 'Print & screen-reader accessible packet'];
+        return '<section class="alloflow-lesson-map-cover" aria-label="Lesson Pacing Overview" style="margin:0 0 28px;padding:24px 28px;background:#ffffff;color:#0f172a;border:2px solid #cbd5e1;border-radius:14px;break-after:page;page-break-after:always;">'
+          + '<p style="margin:0 0 4px;font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#4338ca;">Lesson Map · Pacing Overview</p>'
+          + '<h2 style="margin:0 0 10px;font-size:1.45rem;color:#0f172a;">' + _escTxt(coverTitle) + '</h2>'
+          + (coverGrade || totalMin ? '<p style="margin:0 0 12px;font-size:0.9rem;color:#334155;">' + (coverGrade ? '<strong>Grade / Level:</strong> ' + _escTxt(coverGrade) + (totalMin ? ' · ' : '') : '') + (totalMin ? '<strong>Estimated Time:</strong> ' + totalMin + ' min' : '') + '</p>' : '')
+          + (coverObjective ? '<p style="margin:0 0 14px;padding:10px 14px;background:#f8fafc;border-inline-start:4px solid #4338ca;border-radius:6px;font-size:0.95rem;"><strong>Learning Goal:</strong> ' + _escTxt(coverObjective) + '</p>' : '')
+          + '<table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin:0 0 14px;">'
+          + '<thead><tr><th scope="col" style="padding:8px 10px;border:1px solid #cbd5e1;background:#eef2ff;color:#1e1b4b;text-align:start;">Phase</th><th scope="col" style="padding:8px 10px;border:1px solid #cbd5e1;background:#eef2ff;color:#1e1b4b;text-align:start;">Activity</th><th scope="col" style="padding:8px 10px;border:1px solid #cbd5e1;background:#eef2ff;color:#1e1b4b;text-align:start;">Pacing</th><th scope="col" style="padding:8px 10px;border:1px solid #cbd5e1;background:#eef2ff;color:#1e1b4b;text-align:start;">UDL Support</th></tr></thead>'
+          + '<tbody>' + stepRows + '</tbody></table>'
+          + '<p style="margin:0;font-size:0.84rem;color:#334155;"><strong>Included Supports:</strong> ' + udlSupports.map(_escTxt).join(' · ') + '</p>'
+          + '</section>';
+      })();
+      // Optional Paper-to-Digital Audio QR Bridge (Phase 5 / Track 4, opt-in via validated cfg.audioBridgeUrl)
+      const _audioQrBridgeHTML = (() => {
+        const rawUrl = String((cfg && cfg.audioBridgeUrl) || '').trim();
+        if (!rawUrl || !/^(?:https:\/\/|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/)/i.test(rawUrl)) return '';
+        const rawQrSvg = String((cfg && cfg.audioBridgeQrSvg) || '').trim();
+        const safeQrSvg = /^<svg\b[\s\S]*<\/svg>$/i.test(rawQrSvg)
+          ? rawQrSvg.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<foreignObject\b[\s\S]*?<\/foreignObject>/gi, '').replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+          : '';
+        const bridgeTitle = String((cfg && cfg.audioBridgeLabel) || 'Listen to this packet on your device').trim();
+        return '<section class="alloflow-audio-qr-bridge" role="complementary" aria-label="Read-aloud audio link" style="margin:24px 0;padding:16px 20px;background:#f8fafc;color:#0f172a;border:1.5px solid #94a3b8;border-radius:12px;display:flex;align-items:center;gap:16px;break-inside:avoid;page-break-inside:avoid;">'
+          + (safeQrSvg ? '<div class="alloflow-audio-qr-code" style="width:88px;height:88px;flex-shrink:0;background:#ffffff;padding:6px;border:1px solid #cbd5e1;border-radius:8px;">' + safeQrSvg + '</div>' : '')
+          + '<div style="min-width:0;flex:1;">'
+          + '<p style="margin:0 0 4px;font-weight:800;font-size:0.98rem;color:#0f172a;">&#128266; ' + _escTxt(bridgeTitle) + '</p>'
+          + '<p style="margin:0 0 6px;font-size:0.86rem;color:#334155;">Scan the QR code or open the hosted link below for synchronized read-aloud audio and accessible supports:</p>'
+          + '<p style="margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.82rem;word-break:break-all;"><a href="' + _escAttr(rawUrl) + '" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">' + _escTxt(rawUrl) + '</a></p>'
+          + '</div></section>';
+      })();
       const isRtl = isRtlLang(leveledTextLanguage);
       const direction = isRtl ? 'rtl' : 'ltr';
       const textAlign = isRtl ? 'right' : 'left';
@@ -8533,10 +8591,10 @@ function projectStudentGuideData(data, mode) {
       // Visible CTA inserted right before the footer.
       const _submissionSaveButton = _hasSubmission ? `
         <div id="alloflow-save-cta" style="margin:32px auto 16px;text-align:center;padding:18px 20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;max-width:600px;break-inside:avoid;page-break-inside:avoid;">
-          <p style="margin:0 0 12px 0;font-size:1.05rem;color:#166534;font-weight:700;">${_runtimeCopy.doneTitle}</p>
-          <p style="margin:0 0 16px 0;font-size:0.9rem;color:#475569;">${_mailboxTarget ? _runtimeCopy.encryptedMailboxDescription : _runtimeCopy.encryptedFileDescription}</p>
-          <button type="button" id="alloflow-save-submission-btn" style="padding:10px 22px;background:#15803d;color:white;border:none;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;box-shadow:0 1px 4px rgba(21,128,61,0.22);">📝 ${_runtimeCopy.saveMyWork}</button>
-          <p style="margin:12px 0 0 0;font-size:max(12px, 0.75rem);color:#475569;">🔐 ${_runtimeCopy.encryptionHelp}</p>
+          <p style="margin:0 0 12px 0;font-size:1.05rem;color:#166534;font-weight:700;">${_rt('doneTitle')}</p>
+          <p style="margin:0 0 16px 0;font-size:0.9rem;color:#475569;">${_rt(_mailboxTarget ? 'encryptedMailboxDescription' : 'encryptedFileDescription')}</p>
+          <button type="button" id="alloflow-save-submission-btn" style="padding:10px 22px;background:#15803d;color:white;border:none;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;box-shadow:0 1px 4px rgba(21,128,61,0.22);">📝 ${_rt('saveMyWork')}</button>
+          <p style="margin:12px 0 0 0;font-size:max(12px, 0.75rem);color:#475569;">🔐 ${_rt('encryptionHelp')}</p>
         </div>
       ` : '';
       // Click handler — appended inside the existing DOMContentLoaded block.
@@ -8830,11 +8888,11 @@ function projectStudentGuideData(data, mode) {
           <button type="button" id="alloflow-hud-save-jump" class="alloflow-hud-btn alloflow-hud-primary" hidden>${_rtSafe('hudSaveJump', 'Save')}</button>
         </div>`;
       const _readingToolsShellHtml = isWorksheet ? '' : `
-        <aside class="alloflow-reading-tools-shell" aria-label="${_runtimeCopy.readingToolsLabel}">
+        <aside class="alloflow-reading-tools-shell" aria-label="${_rt('readingToolsLabel')}">
         <noscript><style>.alloflow-reading-tools-shell{display:none !important;}</style></noscript>
         <div class="alloflow-tools-topbar">
         <button type="button" class="alloflow-tools-toggle" aria-expanded="false" aria-controls="alloflow-tools-panel">
-          <span>${_runtimeCopy.toolsLabel}</span><span class="alloflow-tools-toggle-pill"><span class="alloflow-tools-toggle-state" data-open-label="${_rtSafe('toolsHide', 'Hide tools')}" data-closed-label="${_rtSafe('toolsShow', 'Show tools')}">${_rtSafe('toolsShow', 'Show tools')}</span><span class="alloflow-tools-toggle-icon" aria-hidden="true">▾</span></span>
+          <span>${_rt('toolsLabel')}</span><span class="alloflow-tools-toggle-pill"><span class="alloflow-tools-toggle-state" data-open-label="${_rtSafe('toolsHide', 'Hide tools')}" data-closed-label="${_rtSafe('toolsShow', 'Show tools')}">${_rtSafe('toolsShow', 'Show tools')}</span><span class="alloflow-tools-toggle-icon" aria-hidden="true">▾</span></span>
         </button>
         ${_hudBarHtml}
         </div>
@@ -10560,7 +10618,7 @@ function projectStudentGuideData(data, mode) {
         </style>
       </head>
       <body${isWorksheet ? ' data-alloflow-output="worksheet"' : ''}${_teacherGuideOnly ? ' data-alloflow-teacher-print="compact"' : ''}${_wordWallEconomy ? ' data-alloflow-word-wall-print="economical"' : ''}>
-        <a href="#main-export-content" class="sr-only" style="position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;z-index:100;">${_runtimeCopy.skipToContent}</a>
+        <a href="#main-export-content" class="sr-only" style="position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;z-index:100;">${_rt('skipToContent')}</a>
         ${_brandHeaderHTML}
         ${_readingToolsShellHtml}
         <div id="alloflow-reader-line" aria-hidden="true"></div>
@@ -13405,6 +13463,7 @@ function projectStudentGuideData(data, mode) {
         </div>
         ${_standaloneSourceLinks}
         ${worksheetHeader}
+        ${_lessonMapCoverHTML}
         ${studentTOC}
         ${studentContent || `<p>${noStudentMsg}</p>`}
         ${cfg.includeTeacherKey ? `
@@ -13416,22 +13475,23 @@ function projectStudentGuideData(data, mode) {
             ${teacherTOC}
             ${teacherContent || `<p>${noTeacherMsg}</p>`}
         </div>` : ''}
-        <section id="alloflow-print-link-reference" class="alloflow-print-link-reference" aria-label="${_runtimeCopy.printLinksTitle}">
-          <h2>${_runtimeCopy.printLinksTitle}</h2><ol></ol>
+        <section id="alloflow-print-link-reference" class="alloflow-print-link-reference" aria-label="${_rt('printLinksTitle')}">
+          <h2>${_rt('printLinksTitle')}</h2><ol></ol>
         </section>
-        <div class="a11y-badge" role="note" aria-label="${_runtimeCopy.accessibilityInfoLabel}">
-          <details><summary><strong>♿ ${_runtimeCopy.accessibilityTitle}</strong></summary>
-          ${_runtimeCopy.accessibilityDescription}
+        ${_audioQrBridgeHTML}
+        <div class="a11y-badge" role="note" aria-label="${_rt('accessibilityInfoLabel')}">
+          <details><summary><strong>♿ ${_rt('accessibilityTitle')}</strong></summary>
+          ${_rt('accessibilityDescription')}
           </details>
         </div>
         </main>
-        <aside class="alloflow-export-save-tools" aria-label="${_runtimeCopy.saveToolsLabel}">
+        <aside class="alloflow-export-save-tools" aria-label="${_rt('saveToolsLabel')}">
         ${_submissionSaveButton}
         <div id="alloflow-savejson-cta" style="display:none;margin:32px auto 16px;text-align:center;padding:18px 20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;max-width:600px;break-inside:avoid;page-break-inside:avoid;">
-          <p style="margin:0 0 12px 0;font-size:1.05rem;color:#3730a3;font-weight:700;">${_runtimeCopy.doneTitle}</p>
-          <p style="margin:0 0 16px 0;font-size:0.9rem;color:#475569;">${_runtimeCopy.answerFileDescription}</p>
-          <button type="button" id="alloflow-savejson-btn" style="padding:10px 22px;background:#4f46e5;color:white;border:none;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;box-shadow:0 1px 4px rgba(79,70,229,0.22);">&#128190; ${_runtimeCopy.saveMyAnswers}</button>
-          <p style="margin:12px 0 0 0;font-size:max(12px, 0.75rem);color:#475569;">${_runtimeCopy.answerFileHelp}</p>
+          <p style="margin:0 0 12px 0;font-size:1.05rem;color:#3730a3;font-weight:700;">${_rt('doneTitle')}</p>
+          <p style="margin:0 0 16px 0;font-size:0.9rem;color:#475569;">${_rt('answerFileDescription')}</p>
+          <button type="button" id="alloflow-savejson-btn" style="padding:10px 22px;background:#4f46e5;color:white;border:none;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;box-shadow:0 1px 4px rgba(79,70,229,0.22);">&#128190; ${_rt('saveMyAnswers')}</button>
+          <p style="margin:12px 0 0 0;font-size:max(12px, 0.75rem);color:#475569;">${_rt('answerFileHelp')}</p>
         </div>
         </aside>
         ${cfg.includeAttribution !== false ? `<footer class="alloflow-export-footer" data-af-credit role="contentinfo" style="text-align:center;color:#475569;font-size:0.8rem;margin-top:3rem;padding:24px 0;border-top:1px solid #e2e8f0;">

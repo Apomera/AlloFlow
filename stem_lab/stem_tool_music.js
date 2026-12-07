@@ -2114,7 +2114,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       holder.remove();
       var title = count > 1 ? t('stem.music.rg_print_title_many', 'Rhythm Reading') : t('stem.music.rg_print_title_one', 'Rhythm');
       var spec = [opts.levelName, opts.meterText, opts.lengthText].filter(Boolean).join(' · ');
-      var html = '<!doctype html><html lang="' + vsrEsc(opts.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + vsrEsc(title + ' · ' + codes[0]) + '</title><style>' +
+      var _mLang = vsrEsc(opts.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en');
+      var _mRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_mLang);
+      var html = '<!doctype html><html lang="' + _mLang + '"' + (_mRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + vsrEsc(title + ' · ' + codes[0]) + '</title><style>' +
         '@page{margin:0}html,body{margin:0;background:#fff;color:#111}body{font-family:Georgia,"Times New Roman",serif}' +
         '.sheet{padding:0.5in;-webkit-box-decoration-break:clone;box-decoration-break:clone}h1{font-size:20pt;margin:0 0 6pt}' +
         '.name{font-size:12pt;margin:0 0 6pt}.spec{font-size:9.5pt;color:#333;margin:0 0 10pt}.item{break-inside:avoid;page-break-inside:avoid;margin:0 0 4pt}' +
@@ -2123,9 +2125,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
         '</style></head><body><div class="sheet"><h1>' + vsrEsc(title) + '</h1><p class="name">' + vsrEsc(t('stem.music.rg_print_name', 'Name ______________________   Date ____________')) + '</p><p class="spec">' + vsrEsc(spec) + '</p>' +
         items.map(function (it) { return '<div class="item"><p class="cap">' + vsrEsc(it.cap) + '</p>' + it.svg + '</div>'; }).join('') +
         '<p class="foot">' + vsrEsc(t('stem.music.rg_print_foot', 'To hear one: open Rhythm Clap-Back in the AlloFlow Music Lab, choose the same level, time signature and length, and type its exercise code.')) + '</p>' +
-        '</div><script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>';
+        '</div></body></html>';
       if (w && !w.closed) {
         w.document.open(); w.document.write(html); w.document.close();
+        setTimeout(function () { try { if (w && !w.closed) w.print(); } catch (_) {} }, 250);
         return 'opened';
       }
       var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));

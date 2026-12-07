@@ -147,7 +147,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .qr-tag-warn {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-tag-warn {
     border-color: #fb923c;
     background: #2f1a0c;
     color: #ffedd5;
@@ -181,7 +181,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .qr-cam-toast {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-cam-toast {
     border-color: #4ade80;
     background: #0d2b1c;
     color: #dcfce7;
@@ -389,12 +389,12 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .qr-status-ok {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-status-ok {
     border-color: #4ade80;
     background: #0d2b1c;
     color: #dcfce7;
   }
-  .qr-status-warn {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-status-warn {
     border-color: #fb923c;
     background: #2f1a0c;
     color: #ffedd5;
@@ -429,7 +429,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .qr-seal-err {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-seal-err {
     color: #fdba74;
   }
 }
@@ -534,7 +534,8 @@
 }
 
 @media (forced-colors: active) {
-  .qr-badge {
+  .qr-badge,
+  .qr-dup-tag {
     border: 2px solid CanvasText;
   }
   .qr-status,
@@ -582,6 +583,107 @@
 }
 .qr-cam-box.is-dup .qr-video {
   outline: 4px solid #e0a800;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-dup-tag {
+    background: #422006;
+    color: #fef08a;
+    border: 1px solid #facc15;
+  }
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-cam-box.is-dup .qr-video {
+    outline-color: #facc15;
+  }
+}
+
+html[data-theme="dark"] .qr-tag-warn,
+html[data-reading-theme="dark"] .qr-tag-warn,
+html.theme-dark .qr-tag-warn,
+html[data-theme="dark"] .qr-status-warn,
+html[data-reading-theme="dark"] .qr-status-warn,
+html.theme-dark .qr-status-warn {
+  border-color: #fb923c;
+  background: #2f1a0c;
+  color: #ffedd5;
+}
+html[data-theme="dark"] .qr-cam-toast,
+html[data-reading-theme="dark"] .qr-cam-toast,
+html.theme-dark .qr-cam-toast,
+html[data-theme="dark"] .qr-status-ok,
+html[data-reading-theme="dark"] .qr-status-ok,
+html.theme-dark .qr-status-ok {
+  border-color: #4ade80;
+  background: #0d2b1c;
+  color: #dcfce7;
+}
+html[data-theme="dark"] .qr-seal-err,
+html[data-reading-theme="dark"] .qr-seal-err,
+html.theme-dark .qr-seal-err {
+  color: #fdba74;
+}
+html[data-theme="dark"] .qr-dup-tag,
+html[data-reading-theme="dark"] .qr-dup-tag,
+html.theme-dark .qr-dup-tag {
+  background: #422006;
+  color: #fef08a;
+  border: 1px solid #facc15;
+}
+html[data-theme="dark"] .qr-cam-box.is-dup .qr-video,
+html[data-reading-theme="dark"] .qr-cam-box.is-dup .qr-video,
+html.theme-dark .qr-cam-box.is-dup .qr-video {
+  outline-color: #facc15;
+}
+
+html[data-theme="contrast"] .qr-status-ok,
+html[data-reading-theme="highContrast"] .qr-status-ok,
+html.theme-contrast .qr-status-ok,
+html[data-theme="contrast"] .qr-status-warn,
+html[data-reading-theme="highContrast"] .qr-status-warn,
+html.theme-contrast .qr-status-warn,
+html[data-theme="contrast"] .qr-tag-warn,
+html[data-reading-theme="highContrast"] .qr-tag-warn,
+html.theme-contrast .qr-tag-warn,
+html[data-theme="contrast"] .qr-cam-toast,
+html[data-reading-theme="highContrast"] .qr-cam-toast,
+html.theme-contrast .qr-cam-toast,
+html[data-theme="contrast"] .qr-dup-tag,
+html[data-reading-theme="highContrast"] .qr-dup-tag,
+html.theme-contrast .qr-dup-tag {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffff00;
+}
+html[data-theme="contrast"] .qr-seal-err,
+html[data-reading-theme="highContrast"] .qr-seal-err,
+html.theme-contrast .qr-seal-err {
+  color: #ffff00;
+}
+html[data-theme="contrast"] .qr-cam-box.is-dup .qr-video,
+html[data-reading-theme="highContrast"] .qr-cam-box.is-dup .qr-video,
+html.theme-contrast .qr-cam-box.is-dup .qr-video,
+html[data-theme="contrast"] .qr-cam-box.is-hit .qr-video,
+html[data-reading-theme="highContrast"] .qr-cam-box.is-hit .qr-video,
+html.theme-contrast .qr-cam-box.is-hit .qr-video {
+  outline-color: #ffff00;
+}
+
+@media (prefers-contrast: more) {
+  .qr-status-ok,
+  .qr-status-warn,
+  .qr-tag-warn,
+  .qr-cam-toast,
+  .qr-dup-tag {
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #ffff00;
+  }
+  .qr-seal-err {
+    color: #ffff00;
+  }
+  .qr-cam-box.is-dup .qr-video,
+  .qr-cam-box.is-hit .qr-video {
+    outline-color: #ffff00;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

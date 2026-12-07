@@ -454,12 +454,12 @@ window.StemLab = window.StemLab || {
       'h1{margin:0 0 2px;font-size:26px} .sub{color:#64748b;font-size:13px;margin-bottom:14px}',
       'img.snap{max-width:100%;border-radius:12px;border:1px solid #cbd5e1;margin:8px 0 16px}',
       '.group{break-inside:avoid;border:1px solid #e2e8f0;border-radius:10px;padding:8px 14px;margin-bottom:10px}',
-      '.group h3{margin:2px 0 6px;font-size:15px;color:#6d28d9} .group ul{margin:0;padding-left:20px}',
+      '.group h3{margin:2px 0 6px;font-size:15px;color:#6d28d9} .group ul{margin:0;padding-inline-start:20px}',
       '.note{color:#64748b;font-size:12px;font-style:italic} .empty{color:#94a3b8;font-size:12px}',
       '.tag{font-size:10px;background:#ede9fe;color:#6d28d9;border-radius:6px;padding:1px 5px;vertical-align:middle}',
       'h2{font-size:16px;margin:18px 0 6px} .coach{display:flex;gap:12px;flex-wrap:wrap} .coach-col{flex:1;min-width:180px;border:1px solid #e2e8f0;border-radius:10px;padding:6px 12px}',
-      '.coach-col h4{margin:4px 0;font-size:13px} .coach-col ul{margin:0;padding-left:18px;font-size:12px}',
-      '.recall{font-size:13px} .printbtn{position:fixed;top:12px;right:12px;padding:8px 14px;font-weight:700;border-radius:8px;border:1px solid #6d28d9;background:#7c3aed;color:#fff;cursor:pointer}',
+      '.coach-col h4{margin:4px 0;font-size:13px} .coach-col ul{margin:0;padding-inline-start:18px;font-size:12px}',
+      '.recall{font-size:13px} .printbtn{position:fixed;top:12px;inset-inline-end:12px;padding:8px 14px;font-weight:700;border-radius:8px;border:1px solid #6d28d9;background:#7c3aed;color:#fff;cursor:pointer}',
       '@media print{.printbtn{display:none}}',
       '</style></head><body>',
       '<button type="button" class="printbtn" onclick="window.print()">Print</button>',
@@ -1025,7 +1025,7 @@ window.StemLab = window.StemLab || {
         try { snap = handleRef.current && handleRef.current.snapshot ? handleRef.current.snapshot() : null; } catch (e) {}
         try {
           var html = ffBuildPrintableHtml(doc, { snapshotDataUrl: snap, generatedAt: new Date().toLocaleDateString() });
-          var blob = new Blob([html], { type: 'text/html' });
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           var slug = String(doc.title || 'free-forms').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'free-forms';

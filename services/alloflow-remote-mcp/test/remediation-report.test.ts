@@ -459,4 +459,50 @@ describe("sanitizeRemediationReport", () => {
       reason: "disabled_for_institution_pilot",
     });
   });
+
+  it("validates bound PDF/UA-2 reports when pdfuaPart is 2 and rejects mismatched profiles", () => {
+    const ua2Report = legacyReport();
+    ua2Report.options = {
+      ...(ua2Report.options as Record<string, unknown>),
+      pdfuaPart: 2,
+    };
+    ua2Report.pdfUaValidation = {
+      status: "compliant",
+      validator: "veraPDF",
+      profile: "ua2",
+      validatorVersion: "1.30.2",
+      passedRules: 1727,
+      failedRules: 0,
+      passedChecks: 552,
+      failedChecks: 0,
+      inputSha256: expected.resultSha256,
+      inputBytes: expected.resultSizeBytes,
+      validatedAt: "2026-12-06T00:00:00.000Z",
+      validationDurationMs: 500,
+    };
+    const sanitized = sanitizeRemediationReport(ua2Report, { ...expected, pdfuaPart: 2 });
+    expect(sanitized.options.pdfuaPart).toBe(2);
+    expect(sanitized.pdfUaValidation).toMatchObject({
+      status: "compliant",
+      profile: "ua2",
+    });
+    expect(sanitized.summary.taggedPdfDelivery).toBe("verified");
+
+    // Default PDF/UA-1 expectation must fail closed when report claims pdfuaPart: 2.
+    expectCode(
+      () => sanitizeRemediationReport(ua2Report, expected),
+      "remediation_report_job_state_mismatch",
+    );
+
+    // Invalid pdfuaPart value must fail closed as malformed.
+    const badPart = legacyReport();
+    badPart.options = {
+      ...(badPart.options as Record<string, unknown>),
+      pdfuaPart: 3,
+    };
+    expectCode(
+      () => sanitizeRemediationReport(badPart, expected),
+      "remediation_report_malformed",
+    );
+  });
 });

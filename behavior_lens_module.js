@@ -11118,11 +11118,11 @@ Keep language warm and age-appropriate.`;
             const dateSuffix = blLocalDateKey(new Date());
             const safeName = (studentName || 'student').replace(/\s/g, '_');
             const filename = `alloflow_snapshot_${safeName}_${role}_${dateSuffix}.json`;
-            const blob = new Blob([content], { type: 'application/json' });
+            const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = blCreateDownloadLink();
-            a.href = url; a.download = filename; if (a.click() === false) return;
-            URL.revokeObjectURL(url);
+            a.href = url; a.download = filename; if (a.click() === false) { setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); return; }
+            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             addToast && addToast(tt('behavior_lens.toast.snapshot_exported_as_n_v2', 'Snapshot exported as {filename}', { filename }), 'success');
         };
 
@@ -11555,12 +11555,12 @@ Rewrite each section to be warmer, more accessible, and family-friendly. Keep ev
                 teacherName: teacherName || null,
                 sections,
             };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = blCreateDownloadLink();
             const dateSuffix = blLocalDateKey(new Date());
-            a.href = url; a.download = `alloflow_consent_template_${dateSuffix}.json`; if (a.click() === false) return;
-            URL.revokeObjectURL(url);
+            a.href = url; a.download = `alloflow_consent_template_${dateSuffix}.json`; if (a.click() === false) { setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); return; }
+            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             addToast && addToast(tt('behavior_lens.toast.consent_template_exported', 'Consent template exported'), 'success');
         };
 

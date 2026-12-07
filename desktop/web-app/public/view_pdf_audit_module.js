@@ -3028,7 +3028,8 @@ function _htmlToDocxSpec(html) {
       if (tag === "MATH") {
         const mText = _mathReadableText(n);
         const mLatex = _cleanXml(n.getAttribute && n.getAttribute("data-allo-latex") || "").trim();
-        if (mText || mLatex) out.push({ text: " " + (mText || mLatex) + " ", ...mLatex ? { latex: mLatex } : {}, bold: !!fmt.bold, italic: false, underline: false, code: false, lang: fmt.lang || null, link: null });
+        const mXml = n.outerHTML && String(n.outerHTML).trim() || "";
+        if (mText || mLatex) out.push({ text: " " + (mText || mLatex) + " ", ...mLatex ? { latex: mLatex } : {}, ...mXml ? { mathml: mXml } : {}, bold: !!fmt.bold, italic: false, underline: false, code: false, lang: fmt.lang || null, link: null });
         continue;
       }
       if (tag === "SPAN" && n.classList && n.classList.contains("math-symbol") && n.getAttribute && n.getAttribute("data-allo-latex")) {
@@ -3109,7 +3110,7 @@ function _htmlToDocxSpec(html) {
   const _runsText = (runs) => runs.map((r) => r.text || "").join("").trim();
   const pushParagraph = (runs, opts2) => {
     if (_runsText(runs)) {
-      blocks.push({ type: "paragraph", runs, ...opts2 && opts2.hanging ? { hanging: true } : {}, ...opts2 && opts2.centered ? { centered: true } : {}, ...opts2 && opts2.indented ? { indented: true } : {}, ...opts2 && opts2.caption ? { caption: true } : {} });
+      blocks.push({ type: "paragraph", runs, ...opts2 && opts2.hanging ? { hanging: true } : {}, ...opts2 && opts2.centered ? { centered: true } : {}, ...opts2 && opts2.indented ? { indented: true } : {}, ...opts2 && opts2.quote ? { quote: true } : {}, ...opts2 && opts2.caption ? { caption: true } : {} });
       counts.paragraphs++;
     }
   };
@@ -3254,6 +3255,57 @@ function _htmlToDocxSpec(html) {
         if (label) pushParagraph([{ text: label + " \u2014 " + (placed || "_".repeat(12)) }]);
         continue;
       }
+      if (n.classList && n.classList.contains("alloflow-bilingual-split")) {
+        const splitCols = Array.from(n.children || []).filter((ch) => ch && ch.nodeType === 1 && !_isControlEl(ch));
+        if (splitCols.length === 2) {
+          const buildColRuns = (colEl) => {
+            const colLang = colEl.getAttribute("lang") || null;
+            const outRuns = [];
+            const colKids = Array.from(colEl.children || []).filter((ch) => ch && ch.nodeType === 1 && !_isControlEl(ch));
+            if (colKids.length) {
+              colKids.forEach((childEl) => {
+                const seg = inlineRuns(childEl, colLang ? { lang: colLang } : {});
+                if (seg.length) {
+                  if (outRuns.length) outRuns.push({ br: true });
+                  outRuns.push(...seg);
+                }
+              });
+            }
+            if (!outRuns.length) {
+              outRuns.push(...inlineRuns(colEl, colLang ? { lang: colLang } : {}));
+            }
+            return outRuns;
+          };
+          const colA = buildColRuns(splitCols[0]);
+          const colB = buildColRuns(splitCols[1]);
+          if (_runsText(colA) || _runsText(colB)) {
+            const labelA = _cleanXml(splitCols[0].getAttribute("data-lang-label") || splitCols[0].getAttribute("lang") || "Column 1").trim() || "Column 1";
+            const labelB = _cleanXml(splitCols[1].getAttribute("data-lang-label") || splitCols[1].getAttribute("lang") || "Column 2").trim() || "Column 2";
+            blocks.push({
+              type: "table",
+              bilingualSplit: true,
+              rows: [
+                {
+                  header: true,
+                  cells: [
+                    { runs: [{ text: labelA, bold: true }], header: true, scope: "col", colSpan: 1, rowSpan: 1 },
+                    { runs: [{ text: labelB, bold: true }], header: true, scope: "col", colSpan: 1, rowSpan: 1 }
+                  ]
+                },
+                {
+                  header: false,
+                  cells: [
+                    { runs: colA.length ? colA : [{ text: "" }], header: false, scope: "", colSpan: 1, rowSpan: 1 },
+                    { runs: colB.length ? colB : [{ text: "" }], header: false, scope: "", colSpan: 1, rowSpan: 1 }
+                  ]
+                }
+              ]
+            });
+            counts.tables++;
+            continue;
+          }
+        }
+      }
       if (n.classList && n.classList.contains("alloflow-venn-print-only") && n.closest && n.closest(".alloflow-venn-activity") && n.closest(".alloflow-venn-activity").querySelector(".alloflow-venn-card")) continue;
       const _inTitlePage = n.closest && n.closest(".allo-titlepage");
       const h = /^H([1-6])$/.exec(tag);
@@ -3282,9 +3334,10 @@ function _htmlToDocxSpec(html) {
           continue;
         }
         const isRef = n.classList && n.classList.contains("allo-ref-entry") || n.closest && n.closest('.allo-references, [data-allo-bibliography="1"]');
-        const isIndented = !isRef && (tag === "BLOCKQUOTE" || tag === "DD" || !!(n.closest && (n.closest("blockquote") || n.closest("dd"))));
-        if (tag === "P" && n.querySelector && n.querySelector("img")) pushMixedParagraph(n, { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented });
-        else pushParagraph(inlineRuns(n, tag === "DT" ? { bold: true } : {}), { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented });
+        const isQuote = !isRef && (tag === "BLOCKQUOTE" || !!(n.closest && n.closest("blockquote")));
+        const isIndented = !isRef && (isQuote || tag === "DD" || !!(n.closest && n.closest("dd")));
+        if (tag === "P" && n.querySelector && n.querySelector("img")) pushMixedParagraph(n, { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented, ...isQuote ? { quote: true } : {} });
+        else pushParagraph(inlineRuns(n, tag === "DT" ? { bold: true } : {}), { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented, ...isQuote ? { quote: true } : {} });
         continue;
       }
       if (tag === "UL" || tag === "OL") {
@@ -3412,7 +3465,11 @@ function _htmlToDocxSpec(html) {
         walk(n);
         continue;
       }
-      if (tag === "HR") continue;
+      if (tag === "HR") {
+        _flushInline();
+        blocks.push({ type: "hr" });
+        continue;
+      }
       if (tag === "DIV" || tag === "MAIN" || tag === "SECTION" || tag === "ARTICLE" || tag === "HEADER" || tag === "FOOTER" || tag === "NAV" || tag === "ASIDE" || tag === "FORM" || tag === "FIELDSET") {
         if (n.querySelector && n.querySelector("h1,h2,h3,h4,h5,h6,p,ul,ol,table,figure,img,blockquote,dl,dt,dd,pre,div,section,article,fieldset,legend,textarea,input,select,math,[data-allo-page-break],.alloflow-venn-card,.alloflow-cs-strip")) walk(n);
         else pushParagraph(inlineRuns(n, {}));
@@ -3495,11 +3552,13 @@ function _odtRuns(runs, footnotes) {
     }
     if (r.br) return "<text:line-break/>";
     if (r.img) return r.img.alt ? _expXmlEsc("[Image: " + r.img.alt + "]") : "";
-    if (typeof r.text !== "string") return "";
-    let t = _expXmlEsc(r.text);
+    const _rawText = typeof r.text === "string" && r.text ? r.text : r.latex ? String(r.latex) : r.mathml ? String(r.mathml).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : null;
+    if (typeof _rawText !== "string") return "";
+    let t = _expXmlEsc(_rawText);
     if (r.sub) t = '<text:span text:style-name="T_Sub">' + t + "</text:span>";
     if (r.sup) t = '<text:span text:style-name="T_Sup">' + t + "</text:span>";
     if (r.code) t = '<text:span text:style-name="T_Code">' + t + "</text:span>";
+    if (r.mathml || r.latex) t = '<text:span text:style-name="T_Math">' + t + "</text:span>";
     if (r.strike) t = '<text:span text:style-name="T_Strike">' + t + "</text:span>";
     if (r.highlight) t = '<text:span text:style-name="T_Highlight">' + t + "</text:span>";
     if (r.underline) t = '<text:span text:style-name="T_Underline">' + t + "</text:span>";
@@ -3666,8 +3725,16 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
   const _prevFnSeen = _odtRuns._fnSeen;
   _odtRuns._fnSeen = /* @__PURE__ */ new Map();
   let tableSeq = 0, imageFrameSeq = 0;
+  let _anyCellRtl = false;
+  const _odtIsRtlLang = (lang) => !!(lang && /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(String(lang)));
   const _pStyle = _isRtl ? "Standard_RTL" : "Standard";
   const _pIndentStyle = _isRtl ? "P_Indent_RTL" : "P_Indent";
+  const _odtBrand = opts && opts.brand && !opts.academic && typeof opts.brand === "object" ? opts.brand : null;
+  const _odtBrandHdr = _odtBrand ? String(_odtBrand.headerText || _odtBrand.name || "").trim() : "";
+  const _odtBrandFtr = _odtBrand ? String(_odtBrand.footerText || "").trim() : "";
+  if (_odtBrandHdr) {
+    body.push('<text:p text:style-name="' + (_isRtl ? "P_TableHeader_RTL" : "P_TableHeader") + '">' + _expXmlEsc(_odtBrandHdr) + "</text:p>");
+  }
   try {
     for (const b of spec.blocks || []) {
       if (b.type === "heading") {
@@ -3675,7 +3742,10 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
         const _hStyle = _isRtl ? "Heading_20_" + lvl + "_RTL" : "Heading_20_" + lvl;
         body.push('<text:h text:style-name="' + _hStyle + '" text:outline-level="' + lvl + '">' + _odtRuns(b.runs, spec.footnotes) + "</text:h>");
       } else if (b.type === "paragraph") {
-        body.push('<text:p text:style-name="' + (b.indented ? _pIndentStyle : _pStyle) + '">' + _odtRuns(b.runs, spec.footnotes) + "</text:p>");
+        const _paraStyleName = b.quote ? _isRtl ? "P_Quote_RTL" : "P_Quote" : b.indented ? _pIndentStyle : _pStyle;
+        body.push('<text:p text:style-name="' + _paraStyleName + '">' + _odtRuns(b.runs, spec.footnotes) + "</text:p>");
+      } else if (b.type === "hr") {
+        body.push('<text:p text:style-name="P_Hr"/>');
       } else if (b.type === "list") {
         body.push(_buildNestedListXml(
           b.items,
@@ -3728,7 +3798,9 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
             if (!c) break;
             const cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
             const _cellStyle = c.header ? "TableHeaderCell" : "TableCell";
-            const _paraStyle = _isRtl ? c.header ? "P_TableHeader_RTL" : "Standard_RTL" : c.header ? "P_TableHeader" : "Standard";
+            const _cellRtl = _isRtl || Array.isArray(c.runs) && c.runs.some((run) => run && _odtIsRtlLang(run.lang));
+            if (_cellRtl) _anyCellRtl = true;
+            const _paraStyle = _cellRtl ? c.header ? "P_TableHeader_RTL" : "Standard_RTL" : c.header ? "P_TableHeader" : "Standard";
             out += '<table:table-cell table:style-name="' + _cellStyle + '" office:value-type="string"' + (cs > 1 ? ' table:number-columns-spanned="' + cs + '"' : "") + (rs > 1 ? ' table:number-rows-spanned="' + rs + '"' : "") + '><text:p text:style-name="' + _paraStyle + '">' + _odtRuns(c.runs, spec.footnotes) + "</text:p></table:table-cell>";
             if (cs > 1) out += Array(cs - 1).fill("<table:covered-table-cell/>").join("");
             if (rs > 1) for (let k = 0; k < cs; k++) _pend[col + k] = (_pend[col + k] || 0) + (rs - 1);
@@ -3767,8 +3839,11 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
   } finally {
     _odtRuns._fnSeen = _prevFnSeen;
   }
-  const _odtRtlStyles = _isRtl ? '<style:style style:name="Standard_RTL" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' + [1, 2, 3, 4, 5, 6].map((n) => '<style:style style:name="Heading_20_' + n + '_RTL" style:family="paragraph" style:parent-style-name="Heading_20_' + n + '"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/></style:style>').join("") + '<style:style style:name="P_TableHeader_RTL" style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="Table_RTL" style:family="table"><style:table-properties style:writing-mode="rl-tb"/></style:style>' : "";
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.2">\n<office:automatic-styles><style:style style:name="T_Bold" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="T_Italic" style:family="text"><style:text-properties fo:font-style="italic"/></style:style><style:style style:name="T_Sub" style:family="text"><style:text-properties style:text-position="sub 58%"/></style:style><style:style style:name="T_Sup" style:family="text"><style:text-properties style:text-position="super 58%"/></style:style><style:style style:name="T_Code" style:family="text"><style:text-properties style:font-name="Liberation Mono"/></style:style><style:style style:name="T_Strike" style:family="text"><style:text-properties style:text-line-through-style="solid"/></style:style><style:style style:name="T_Highlight" style:family="text"><style:text-properties fo:background-color="#FFF59D"/></style:style><style:style style:name="T_Underline" style:family="text"><style:text-properties style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style>' + _odtLangStyles + '<style:style style:name="P_TableHeader" style:family="paragraph"><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="P_Indent" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.5in"/></style:style>' + (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' : "") + _odtRtlStyles + '<style:style style:name="TableCell" style:family="table-cell"><style:table-cell-properties fo:border="0.75pt solid #94A3B8" fo:padding="0.06in"/></style:style><style:style style:name="TableHeaderCell" style:family="table-cell"><style:table-cell-properties fo:background-color="#E2E8F0" fo:border="0.75pt solid #64748B" fo:padding="0.06in"/></style:style><style:style style:name="P_PageBreak" style:family="paragraph"><style:paragraph-properties fo:break-before="page"/></style:style><text:list-style style:name="L_Bullet">' + ["\u2022", "\u25E6", "\u25AA", "\u2022", "\u25E6"].map((ch, idx) => '<text:list-level-style-bullet text:level="' + (idx + 1) + '" text:bullet-char="' + ch + '"><style:list-level-properties text:space-before="' + ((idx + 1) * 0.25).toFixed(2) + 'in" text:min-label-width="0.25in"/></text:list-level-style-bullet>').join("") + '</text:list-style><text:list-style style:name="L_Number">' + [1, 2, 3, 4, 5].map((lvl) => '<text:list-level-style-number text:level="' + lvl + '" style:num-format="1" text:num-suffix="."><style:list-level-properties text:space-before="' + (lvl * 0.25).toFixed(2) + 'in" text:min-label-width="0.25in"/></text:list-level-style-number>').join("") + "</text:list-style></office:automatic-styles>\n<office:body><office:text>" + body.join("\n") + "</office:text></office:body>\n</office:document-content>";
+  if (_odtBrandFtr) {
+    body.push('<text:p text:style-name="' + _pStyle + '">' + _expXmlEsc(_odtBrandFtr) + "</text:p>");
+  }
+  const _odtRtlStyles = _isRtl || _anyCellRtl ? '<style:style style:name="Standard_RTL" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' + [1, 2, 3, 4, 5, 6].map((n) => '<style:style style:name="Heading_20_' + n + '_RTL" style:family="paragraph" style:parent-style-name="Heading_20_' + n + '"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/></style:style>').join("") + '<style:style style:name="P_TableHeader_RTL" style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="Table_RTL" style:family="table"><style:table-properties style:writing-mode="rl-tb"/></style:style>' : "";
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.2">\n<office:automatic-styles><style:style style:name="T_Bold" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="T_Italic" style:family="text"><style:text-properties fo:font-style="italic"/></style:style><style:style style:name="T_Sub" style:family="text"><style:text-properties style:text-position="sub 58%"/></style:style><style:style style:name="T_Sup" style:family="text"><style:text-properties style:text-position="super 58%"/></style:style><style:style style:name="T_Code" style:family="text"><style:text-properties style:font-name="Liberation Mono"/></style:style><style:style style:name="T_Math" style:family="text"><style:text-properties style:font-name="Cambria Math" fo:font-style="italic"/></style:style><style:style style:name="T_Strike" style:family="text"><style:text-properties style:text-line-through-style="solid"/></style:style><style:style style:name="T_Highlight" style:family="text"><style:text-properties fo:background-color="#FFF59D"/></style:style><style:style style:name="T_Underline" style:family="text"><style:text-properties style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style>' + _odtLangStyles + '<style:style style:name="P_TableHeader" style:family="paragraph"><style:text-properties fo:font-weight="bold"/></style:style><style:style style:name="P_Indent" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.5in"/></style:style><style:style style:name="P_Quote" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.4in" fo:padding-left="0.12in" fo:border-left="2.5pt solid #6366F1" fo:margin-top="0.06in" fo:margin-bottom="0.06in"/></style:style><style:style style:name="P_Hr" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:border-bottom="0.75pt solid #CBD5E1" fo:margin-top="0.08in" fo:margin-bottom="0.08in"/></style:style>' + (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style><style:style style:name="P_Quote_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.4in" fo:padding-right="0.12in" fo:border-right="2.5pt solid #6366F1" style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' : "") + _odtRtlStyles + '<style:style style:name="TableCell" style:family="table-cell"><style:table-cell-properties fo:border="0.75pt solid #94A3B8" fo:padding="0.06in"/></style:style><style:style style:name="TableHeaderCell" style:family="table-cell"><style:table-cell-properties fo:background-color="#E2E8F0" fo:border="0.75pt solid #64748B" fo:padding="0.06in"/></style:style><style:style style:name="P_PageBreak" style:family="paragraph"><style:paragraph-properties fo:break-before="page"/></style:style><text:list-style style:name="L_Bullet">' + ["\u2022", "\u25E6", "\u25AA", "\u2022", "\u25E6"].map((ch, idx) => '<text:list-level-style-bullet text:level="' + (idx + 1) + '" text:bullet-char="' + ch + '"><style:list-level-properties text:space-before="' + ((idx + 1) * 0.25).toFixed(2) + 'in" text:min-label-width="0.25in"/></text:list-level-style-bullet>').join("") + '</text:list-style><text:list-style style:name="L_Number">' + [1, 2, 3, 4, 5].map((lvl) => '<text:list-level-style-number text:level="' + lvl + '" style:num-format="1" text:num-suffix="."><style:list-level-properties text:space-before="' + (lvl * 0.25).toFixed(2) + 'in" text:min-label-width="0.25in"/></text:list-level-style-number>').join("") + "</text:list-style></office:automatic-styles>\n<office:body><office:text>" + body.join("\n") + "</office:text></office:body>\n</office:document-content>";
 }
 function _htmlToOdtPackageParts(html, opts) {
   const spec = _htmlToDocxSpec(html, opts);
@@ -3959,7 +4034,7 @@ function _htmlToDaisySmil(html, uid) {
   // seq@id; generator is a Schematron recommendation). (zedval-2026-07-17)
   '"/><meta name="dtb:generator" content="AlloFlow"/><meta name="dtb:totalElapsedTime" content="0:00:00"/></head><body><seq id="seq1" dur="0:00:00">' + pars + "</seq></body></smil>";
 }
-const _DAISY_OPF_XML = (title, lang, uid) => '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE package PUBLIC "+//ISBN 0-9673008-1-9//DTD OEB 1.2 Package//EN" "http://openebook.org/dtds/oeb-1.2/oebpkg12.dtd">\n<package xmlns="http://openebook.org/namespaces/oeb-package/1.0/" unique-identifier="uid">\n<metadata><dc-metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:Title>' + _expXmlEsc(title) + "</dc:Title><dc:Date>" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + "</dc:Date><dc:Language>" + _expXmlEsc(lang || "en") + '</dc:Language><dc:Format>ANSI/NISO Z39.86-2005</dc:Format><dc:Identifier id="uid">' + _expXmlEsc(uid || "alloflow-daisy") + '</dc:Identifier><dc:Publisher>AlloFlow</dc:Publisher></dc-metadata><x-metadata><meta name="dtb:multimediaType" content="textNCX"/><meta name="dtb:multimediaContent" content="text"/><meta name="dtb:totalTime" content="0:00:00"/></x-metadata></metadata>\n<manifest><item id="opf" href="package.opf" media-type="text/xml"/><item id="dtbook" href="dtbook.xml" media-type="application/x-dtbook+xml"/><item id="ncx" href="navigation.ncx" media-type="application/x-dtbncx+xml"/><item id="smil" href="book.smil" media-type="application/smil"/></manifest>\n<spine><itemref idref="smil"/></spine>\n</package>';
+const _DAISY_OPF_XML = (title, lang, uid, publisher) => '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE package PUBLIC "+//ISBN 0-9673008-1-9//DTD OEB 1.2 Package//EN" "http://openebook.org/dtds/oeb-1.2/oebpkg12.dtd">\n<package xmlns="http://openebook.org/namespaces/oeb-package/1.0/" unique-identifier="uid">\n<metadata><dc-metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:Title>' + _expXmlEsc(title) + "</dc:Title><dc:Date>" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + "</dc:Date><dc:Language>" + _expXmlEsc(lang || "en") + '</dc:Language><dc:Format>ANSI/NISO Z39.86-2005</dc:Format><dc:Identifier id="uid">' + _expXmlEsc(uid || "alloflow-daisy") + "</dc:Identifier><dc:Publisher>" + _expXmlEsc(publisher || "AlloFlow") + '</dc:Publisher></dc-metadata><x-metadata><meta name="dtb:multimediaType" content="textNCX"/><meta name="dtb:multimediaContent" content="text"/><meta name="dtb:totalTime" content="0:00:00"/></x-metadata></metadata>\n<manifest><item id="opf" href="package.opf" media-type="text/xml"/><item id="dtbook" href="dtbook.xml" media-type="application/x-dtbook+xml"/><item id="ncx" href="navigation.ncx" media-type="application/x-dtbncx+xml"/><item id="smil" href="book.smil" media-type="application/smil"/></manifest>\n<spine><itemref idref="smil"/></spine>\n</package>';
 function _wavDurationFromBytes(u8) {
   try {
     if (!u8 || u8.length <= 44) return 0;
@@ -4785,12 +4860,14 @@ function _buildDaisyPackageFiles(html, opts) {
   const title = String(o.title || "document");
   const lang = o.lang || _altFmtHtmlLang(cleanHtml);
   const uid = o.uid || _altFmtUid("urn:uuid:");
+  const _daisyBrand = typeof _resolveActiveBrandForOffice === "function" ? _resolveActiveBrandForOffice(o.brand) : null;
+  const _daisyPublisher = _daisyBrand && _daisyBrand.name ? _daisyBrand.name + " (via AlloFlow)" : "AlloFlow";
   return {
     files: {
       "dtbook.xml": _htmlToDtbookXml(cleanHtml, lang, uid),
       "navigation.ncx": _htmlToDaisyNcx(cleanHtml, title, uid, lang),
       "book.smil": _htmlToDaisySmil(cleanHtml, uid),
-      "package.opf": _DAISY_OPF_XML(title, lang, uid)
+      "package.opf": _DAISY_OPF_XML(title, lang, uid, _daisyPublisher)
     },
     title,
     lang,
@@ -5137,6 +5214,209 @@ function _buildBrailleBrf(html, opts) {
   const r = _altFmtToBRF(text, Object.assign({ withMeta: true }, opts || {}));
   return { brf: r.brf, dropped: r.dropped, text, grade: 1, code: "North American Braille Computer Code (uncontracted)" };
 }
+function _ommlEsc(s) {
+  return String(s == null ? "" : s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function _mathmlToOmmlXml(mathmlStr) {
+  if (!mathmlStr || typeof mathmlStr !== "string") return "";
+  if (typeof DOMParser !== "function") return "";
+  try {
+    const doc = new DOMParser().parseFromString(mathmlStr, "text/html");
+    const mathEl = doc.querySelector("math");
+    if (!mathEl) return "";
+    const emitRun = (text, plain) => {
+      const cleaned = String(text == null ? "" : text).replace(/\s+/g, " ");
+      if (!cleaned.trim()) return "";
+      const rPr = plain ? "<m:rPr><m:nor/></m:rPr>" : "";
+      return "<m:r>" + rPr + '<m:t xml:space="preserve">' + _ommlEsc(cleaned) + "</m:t></m:r>";
+    };
+    const convert = (node) => {
+      if (!node) return "";
+      if (node.nodeType === 3) return emitRun(node.nodeValue || "", false);
+      if (node.nodeType !== 1) return "";
+      const tag = String(node.localName || node.tagName || "").toLowerCase();
+      if (tag === "annotation" || tag === "annotation-xml") return "";
+      const elKids = Array.from(node.children || []).filter((c) => {
+        const ct = String(c.localName || c.tagName || "").toLowerCase();
+        return ct !== "annotation" && ct !== "annotation-xml";
+      });
+      if (tag === "mi" || tag === "mn" || tag === "mo" || tag === "ms") return emitRun(node.textContent || "", false);
+      if (tag === "mtext") return emitRun(node.textContent || "", true);
+      if (tag === "mspace") return emitRun(" ", true);
+      if (tag === "mfrac" && elKids.length >= 2) {
+        return "<m:f><m:num>" + convert(elKids[0]) + "</m:num><m:den>" + convert(elKids[1]) + "</m:den></m:f>";
+      }
+      if (tag === "msup" && elKids.length >= 2) {
+        return "<m:sSup><m:e>" + convert(elKids[0]) + "</m:e><m:sup>" + convert(elKids[1]) + "</m:sup></m:sSup>";
+      }
+      if (tag === "msub" && elKids.length >= 2) {
+        return "<m:sSub><m:e>" + convert(elKids[0]) + "</m:e><m:sub>" + convert(elKids[1]) + "</m:sub></m:sSub>";
+      }
+      if (tag === "msubsup" && elKids.length >= 3) {
+        return "<m:sSubSup><m:e>" + convert(elKids[0]) + "</m:e><m:sub>" + convert(elKids[1]) + "</m:sub><m:sup>" + convert(elKids[2]) + "</m:sup></m:sSubSup>";
+      }
+      if (tag === "msqrt") {
+        const inner = elKids.length ? elKids.map(convert).join("") : emitRun(node.textContent || "", false);
+        return '<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>' + inner + "</m:e></m:rad>";
+      }
+      if (tag === "mroot" && elKids.length >= 2) {
+        return "<m:rad><m:deg>" + convert(elKids[1]) + "</m:deg><m:e>" + convert(elKids[0]) + "</m:e></m:rad>";
+      }
+      if (tag === "mfenced") {
+        const open = node.getAttribute("open") != null ? node.getAttribute("open") : "(";
+        const close = node.getAttribute("close") != null ? node.getAttribute("close") : ")";
+        return '<m:d><m:dPr><m:begChr m:val="' + _ommlEsc(open) + '"/><m:endChr m:val="' + _ommlEsc(close) + '"/></m:dPr><m:e>' + elKids.map(convert).join("") + "</m:e></m:d>";
+      }
+      if (tag === "munder" && elKids.length >= 2) {
+        return "<m:limLow><m:e>" + convert(elKids[0]) + "</m:e><m:lim>" + convert(elKids[1]) + "</m:lim></m:limLow>";
+      }
+      if (tag === "mover" && elKids.length >= 2) {
+        return "<m:limUpp><m:e>" + convert(elKids[0]) + "</m:e><m:lim>" + convert(elKids[1]) + "</m:lim></m:limUpp>";
+      }
+      if (tag === "munderover" && elKids.length >= 3) {
+        return "<m:limUpp><m:e><m:limLow><m:e>" + convert(elKids[0]) + "</m:e><m:lim>" + convert(elKids[1]) + "</m:lim></m:limLow></m:e><m:lim>" + convert(elKids[2]) + "</m:lim></m:limUpp>";
+      }
+      if (tag === "mtable") {
+        const rows = elKids.filter((c) => String(c.localName || c.tagName || "").toLowerCase() === "mtr" || String(c.localName || c.tagName || "").toLowerCase() === "mlabeledtr");
+        const mrXml = rows.map((rowEl) => {
+          const cells = Array.from(rowEl.children || []).filter((c) => String(c.localName || c.tagName || "").toLowerCase() === "mtd");
+          return "<m:mr>" + cells.map((cellEl) => "<m:e>" + convert(cellEl) + "</m:e>").join("") + "</m:mr>";
+        }).join("");
+        if (mrXml) return "<m:m>" + mrXml + "</m:m>";
+      }
+      return Array.from(node.childNodes || []).map(convert).join("");
+    };
+    const body = convert(mathEl);
+    if (!body) return "";
+    return '<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">' + body + "</m:oMath>";
+  } catch (_) {
+    return "";
+  }
+}
+async function _rasterizeSvgToPngDataUrl(svgMarkup, opts) {
+  if (!svgMarkup || typeof svgMarkup !== "string") return null;
+  if (typeof document === "undefined" || typeof Image === "undefined" || typeof Blob === "undefined" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return null;
+  const scale = Math.max(1, Math.min(3, Number(opts && opts.scale) || 2));
+  try {
+    const cleanSvg = svgMarkup.replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/<foreignObject\b[\s\S]*?<\/foreignObject>/gi, "").replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/(?:xlink:)?href\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, "");
+    if (!/<svg\b/i.test(cleanSvg)) return null;
+    const vbMatch = cleanSvg.match(/viewBox\s*=\s*["']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+    const wMatch = cleanSvg.match(/\bwidth\s*=\s*["']\s*([\d.]+)/i);
+    const hMatch = cleanSvg.match(/\bheight\s*=\s*["']\s*([\d.]+)/i);
+    const width = Math.max(40, Math.min(1600, Math.round(Number(opts && opts.width || wMatch && wMatch[1] || vbMatch && vbMatch[1] || 640))));
+    const height = Math.max(40, Math.min(1200, Math.round(Number(opts && opts.height || hMatch && hMatch[1] || vbMatch && vbMatch[2] || 360))));
+    const withXmlns = /xmlns=/.test(cleanSvg) ? cleanSvg : cleanSvg.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+    const url = URL.createObjectURL(new Blob([withXmlns], { type: "image/svg+xml;charset=utf-8" }));
+    try {
+      const png = await new Promise((resolve) => {
+        const img = new Image();
+        const timer = setTimeout(() => resolve(null), 2e3);
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round(height * scale);
+            const ctx = canvas.getContext && canvas.getContext("2d");
+            if (!ctx) {
+              resolve(null);
+              return;
+            }
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/png");
+            resolve(/^data:image\/png;base64,/.test(dataUrl) ? dataUrl : null);
+          } catch (_) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = url;
+      });
+      return png;
+    } finally {
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
+    }
+  } catch (_) {
+    return null;
+  }
+}
+async function _rasterizeInlineSvgsInHtmlForOffice(html) {
+  if (!html || typeof html !== "string" || !/<svg\b/i.test(html) || typeof DOMParser !== "function") return html;
+  try {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const svgs = Array.from(doc.querySelectorAll("svg")).filter((svg) => {
+      if (svg.getAttribute("aria-hidden") === "true") return false;
+      const role = String(svg.getAttribute("role") || "").toLowerCase();
+      if (role === "presentation" || role === "none") return false;
+      return !!(svg.getAttribute("aria-label") || svg.querySelector("title, desc") || svg.closest("figure, .alloflow-inline-chart, .alloflow-diagram"));
+    });
+    if (!svgs.length) return html;
+    let changed = false;
+    for (const svg of svgs.slice(0, 12)) {
+      const alt = String(svg.getAttribute("aria-label") || svg.querySelector("title") && svg.querySelector("title").textContent || "Diagram").replace(/\s+/g, " ").trim();
+      const png = await _rasterizeSvgToPngDataUrl(svg.outerHTML, { scale: 2 });
+      if (!png) continue;
+      const img = doc.createElement("img");
+      img.setAttribute("src", png);
+      img.setAttribute("alt", alt);
+      const w = svg.getAttribute("width");
+      const h = svg.getAttribute("height");
+      if (w && /^\d+(?:\.\d+)?$/.test(w)) img.setAttribute("width", w);
+      if (h && /^\d+(?:\.\d+)?$/.test(h)) img.setAttribute("height", h);
+      svg.replaceWith(img);
+      changed = true;
+    }
+    return changed ? "<!DOCTYPE html>" + doc.documentElement.outerHTML : html;
+  } catch (_) {
+    return html;
+  }
+}
+function _resolveActiveBrandForOffice(explicitBrand) {
+  let profile = explicitBrand || null;
+  if (!profile && typeof window !== "undefined" && window.AlloModules && window.AlloModules.BrandProfile && typeof window.AlloModules.BrandProfile.getActiveBrandProfile === "function") {
+    try {
+      profile = window.AlloModules.BrandProfile.getActiveBrandProfile();
+    } catch (_) {
+      profile = null;
+    }
+  }
+  if (!profile || typeof profile !== "object") return null;
+  const cleanHex = (v, fb) => {
+    const h = String(v || "").trim().replace(/^#/, "");
+    if (/^[0-9a-f]{6}$/i.test(h)) return h.toUpperCase();
+    if (/^[0-9a-f]{3}$/i.test(h)) return h.replace(/./g, (c) => c + c).toUpperCase();
+    return fb;
+  };
+  const colors = profile.colors || {};
+  const name = String(profile.name || "").trim();
+  const headerText = String(profile.headerText || profile.tagline || name || "").trim();
+  const footerText = String(profile.footerText || (name ? "Prepared by " + name : "")).trim();
+  if (!name && !headerText && !footerText) return null;
+  const rawLogo = String(profile.logoDataUrl || "").trim();
+  const safeLogo = /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=\s]+$/i.test(rawLogo) ? rawLogo : "";
+  return {
+    name,
+    headerText,
+    footerText,
+    headingHex: cleanHex(colors.heading, "1E3A8A"),
+    bodyHex: cleanHex(colors.body, "1E293B"),
+    bgHex: cleanHex(colors.bg, "FFFFFF"),
+    borderHex: cleanHex(colors.cardBorder, "CBD5E1"),
+    font: String(profile.fonts && profile.fonts.body || "").split(",")[0].replace(/['"]/g, "").trim() || "Calibri",
+    logoDataUrl: safeLogo
+  };
+}
 async function _buildDocxBlobFromSpec(spec, d, mode) {
   const academic = !!(mode && mode.academic);
   const _rtl = !!spec.rtl;
@@ -5168,6 +5448,13 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
       } catch (_) {
       }
     }
+    if (r.mathml && typeof _mathmlToOmmlXml === "function" && d.ImportedXmlComponent && typeof d.ImportedXmlComponent.fromXmlString === "function") {
+      try {
+        const directOmml = _mathmlToOmmlXml(r.mathml);
+        if (directOmml) return d.ImportedXmlComponent.fromXmlString(directOmml);
+      } catch (_) {
+      }
+    }
     if (r.img) {
       const info = _dataImageInfo(r.img.src);
       const _inlineDeco = r.img.decorative === true || r.img.alt === "";
@@ -5185,10 +5472,12 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
       return typeof d.FootnoteReferenceRun === "function" ? new d.FootnoteReferenceRun(r.footnoteId) : new d.TextRun({ text: String(r.footnoteId), superScript: true });
     }
     const isExternalLink = !!(r.link && /^(?:https?:|mailto:|tel:)/i.test(String(r.link).trim()));
-    const tr = new d.TextRun({ text: r.text, bold: !!r.bold, italics: !!r.italic, underline: r.underline ? {} : void 0, strike: !!r.strike, highlight: r.highlight ? d.HighlightColor && d.HighlightColor.YELLOW || "yellow" : void 0, font: r.code ? "Courier New" : void 0, language: r.lang ? { value: r.lang } : void 0, superScript: !!r.sup, subScript: !!r.sub, style: isExternalLink ? "Hyperlink" : void 0, ..._rtl ? { rightToLeft: true } : {} });
+    const _runRtl = _rtl || !!(r.lang && /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(String(r.lang)));
+    const tr = new d.TextRun({ text: r.text, bold: !!r.bold, italics: !!r.italic, underline: r.underline ? {} : void 0, strike: !!r.strike, highlight: r.highlight ? d.HighlightColor && d.HighlightColor.YELLOW || "yellow" : void 0, font: r.code ? "Courier New" : void 0, language: r.lang ? { value: r.lang } : void 0, superScript: !!r.sup, subScript: !!r.sub, style: isExternalLink ? "Hyperlink" : void 0, ..._runRtl ? { rightToLeft: true } : {} });
     return isExternalLink ? new d.ExternalHyperlink({ link: r.link, children: [tr] }) : tr;
   });
   const _P = (opts) => new d.Paragraph(_rtl ? { bidirectional: true, ...opts } : opts);
+  const _officeBrand = typeof _resolveActiveBrandForOffice === "function" ? _resolveActiveBrandForOffice(spec && spec.brand) : null;
   const children = [];
   const _lang = spec.lang || "en";
   let _olCount = 0;
@@ -5198,10 +5487,20 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
       if ((academic && b.level === 1 || b.centered) && d.AlignmentType) hp.alignment = d.AlignmentType.CENTER;
       children.push(_P(hp));
     } else if (b.type === "pagebreak") children.push(_P({ children: [new d.PageBreak()] }));
-    else if (b.type === "paragraph") {
+    else if (b.type === "hr") {
+      children.push(_P({
+        border: { bottom: { style: d.BorderStyle && d.BorderStyle.SINGLE || "single", size: 6, space: 1, color: "CBD5E1" } },
+        spacing: { before: 120, after: 120 },
+        children: []
+      }));
+    } else if (b.type === "paragraph") {
       const pp = { children: runsTo(b.runs) };
       if (b.hanging) pp.indent = { left: 720, hanging: 720 };
       else if (b.indented) pp.indent = { left: 720 };
+      if (b.quote && !academic) {
+        const _qSide = _rtl ? "right" : "left";
+        pp.border = { [_qSide]: { style: d.BorderStyle && d.BorderStyle.SINGLE || "single", size: 18, space: 8, color: _officeBrand && _officeBrand.headingHex || "6366F1" } };
+      }
       if (b.centered && d.AlignmentType) pp.alignment = d.AlignmentType.CENTER;
       if (b.caption) {
         pp.style = "Caption";
@@ -5247,6 +5546,7 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
           children: row.cells.map((c, ci) => {
             const isRowHdr = c.scope === "row" || !row.header && ci === 0 && !!c.header;
             const isHeaderCell = !!c.header || isRowHdr;
+            const _cellRtl = _rtl || Array.isArray(c.runs) && c.runs.some((run) => run && run.lang && /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(String(run.lang)));
             return new d.TableCell({
               width: { size: _tw.cellWidth(row, ci), type: d.WidthType.DXA },
               // Merged cells (A5): columnSpan → OOXML gridSpan; rowSpan → vMerge chain.
@@ -5254,7 +5554,7 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
               ...c.colSpan > 1 ? { columnSpan: c.colSpan } : {},
               ...c.rowSpan > 1 ? { rowSpan: c.rowSpan } : {},
               ...isRowHdr ? { rowHeader: true, shading: { fill: "F1F5F9", type: d.ShadingType && d.ShadingType.CLEAR || "clear" } } : {},
-              children: [_P({ children: runsTo(isHeaderCell ? c.runs.map((run) => ({ ...run, bold: true })) : c.runs) })]
+              children: [new d.Paragraph({ ..._cellRtl ? { bidirectional: true } : {}, children: runsTo(isHeaderCell ? c.runs.map((run) => ({ ...run, bold: true })) : c.runs) })]
             });
           })
         }))
@@ -5286,9 +5586,54 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
       }
     }
   }
+  const _brandSectionChrome = {};
+  if (_officeBrand && !academic) {
+    if ((_officeBrand.headerText || _officeBrand.logoDataUrl) && typeof d.Header === "function") {
+      const _hdrRuns = [];
+      if (_officeBrand.logoDataUrl && typeof _dataImageInfo === "function" && typeof d.ImageRun === "function") {
+        try {
+          const _logoInfo = _dataImageInfo(_officeBrand.logoDataUrl);
+          if (_logoInfo && _logoInfo.bytes) {
+            const _rawW = _logoInfo.width > 0 ? _logoInfo.width : 84;
+            const _rawH = _logoInfo.height > 0 ? _logoInfo.height : 28;
+            const _logoScale = Math.min(140 / Math.max(1, _rawW), 28 / Math.max(1, _rawH), 1);
+            const _lw = Math.max(16, Math.round(_rawW * _logoScale));
+            const _lh = Math.max(14, Math.round(_rawH * _logoScale));
+            const _logoAlt = String(_officeBrand.name || "School logo").slice(0, 60);
+            _hdrRuns.push(new d.ImageRun({
+              data: _logoInfo.bytes,
+              transformation: { width: _lw, height: _lh },
+              altText: { title: _logoAlt, description: _logoAlt, name: _logoAlt }
+            }));
+            if (_officeBrand.headerText) _hdrRuns.push(new d.TextRun({ text: "   ", size: 18 }));
+          }
+        } catch (_) {
+        }
+      }
+      if (_officeBrand.headerText) {
+        _hdrRuns.push(new d.TextRun({ text: _officeBrand.headerText, bold: true, size: 18, color: _officeBrand.headingHex, ..._rtl ? { rightToLeft: true } : {} }));
+      }
+      if (_hdrRuns.length) {
+        _brandSectionChrome.headers = {
+          default: new d.Header({
+            children: [_P({ children: _hdrRuns })]
+          })
+        };
+      }
+    }
+    if (_officeBrand.footerText && typeof d.Footer === "function") {
+      _brandSectionChrome.footers = {
+        default: new d.Footer({
+          children: [_P({
+            children: [new d.TextRun({ text: _officeBrand.footerText, size: 16, color: "475569", ..._rtl ? { rightToLeft: true } : {} })]
+          })]
+        })
+      };
+    }
+  }
   const _docOpts = {
     title: spec.title,
-    creator: "AlloFlow",
+    creator: _officeBrand && _officeBrand.name ? _officeBrand.name + " (via AlloFlow)" : "AlloFlow",
     // One numbering definition per ordered list so each <ol> restarts (see _olCount
     // above); falls back to a single unused definition when there are no <ol>s.
     numbering: { config: Array.from({ length: Math.max(_olCount, 1) }, (_v, _i) => ({ reference: "allo-ol-" + _i, levels: [0, 1, 2, 3, 4].map((l) => ({ level: l, format: d.LevelFormat.DECIMAL, text: "%" + (l + 1) + ".", alignment: d.AlignmentType.START })) })) },
@@ -5299,6 +5644,7 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
     sections: [{
       // Academic modes: 1-inch margins (1440 twips) — APA/MLA/Chicago standard.
       ...academic ? { properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } } } : {},
+      ..._brandSectionChrome,
       children: children.length ? children : [new d.Paragraph({ children: [new d.TextRun({ text: " " })] })]
     }]
   };
@@ -5598,13 +5944,21 @@ function _sanitizePptxTheme(raw) {
   return t;
 }
 async function _buildPptxBlobFromSlides(deck, P, theme) {
-  const th = _sanitizePptxTheme(theme);
+  const _pptxBrand = typeof _resolveActiveBrandForOffice === "function" ? _resolveActiveBrandForOffice(deck && deck.brand) : null;
+  const _effectiveTheme = theme || (_pptxBrand ? {
+    bg: _pptxBrand.bgHex,
+    title: _pptxBrand.headingHex,
+    body: _pptxBrand.bodyHex,
+    tableBorder: _pptxBrand.borderHex,
+    font: _pptxBrand.font
+  } : void 0);
+  const th = _sanitizePptxTheme(_effectiveTheme);
   const p = new P();
   try {
     p.title = deck.title || "Accessible deck";
     p.subject = "Slide deck prepared with AlloFlow accessibility tools; not a certification of conformance";
-    p.author = "AlloFlow";
-    p.company = "AlloFlow";
+    p.author = _pptxBrand && _pptxBrand.name ? _pptxBrand.name : "AlloFlow";
+    p.company = _pptxBrand && _pptxBrand.name ? _pptxBrand.name : "AlloFlow";
   } catch (_) {
   }
   try {
@@ -5616,6 +5970,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
     p.rtlMode = !!deck.rtl;
   } catch (_) {
   }
+  const _pptxFooterLabel = _pptxBrand && (_pptxBrand.footerText || _pptxBrand.headerText || _pptxBrand.name) ? (deck.title || "Accessible deck") + " \xB7 " + (_pptxBrand.footerText || _pptxBrand.headerText || _pptxBrand.name) : deck.title || "Accessible deck";
   let hasTitleMaster = false;
   try {
     if (typeof p.defineSlideMaster === "function") {
@@ -5626,7 +5981,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
         objects: [
           { placeholder: { options: { name: "slideTitle", type: "title", x: 0.5, y: 0.22, w: 8.65, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: "shrink", margin: 0.02, valign: "mid", align: deck.rtl ? "right" : "left" }, text: "" } },
           { line: { x: 0.5, y: 1.02, w: 9, h: 0, line: { color: th.tableBorder, pt: 1 } } },
-          { text: { text: deck.title || "Accessible deck", options: { x: 0.5, y: 5.28, w: 7.7, h: 0.18, fontSize: 8, color: th.body, transparency: 28, margin: 0, fit: "shrink" } } },
+          { text: { text: _pptxFooterLabel, options: { x: 0.5, y: 5.28, w: 7.7, h: 0.18, fontSize: 8, color: th.body, transparency: 28, margin: 0, fit: "shrink" } } },
           { slideNumber: { x: 9, y: 5.25, w: 0.45, h: 0.2, fontSize: 9, color: th.body, align: "right" } }
         ]
       });
@@ -6116,16 +6471,18 @@ const DOC_MODES = {
   mla: { id: "mla", label: "MLA 9", icon: "\u{1F4DD}", blurb: "MLA 9th edition: Times New Roman 12pt, double-spaced, centered Works Cited heading, hanging indent.", academic: true, refHeading: "Works Cited", citation: "(Author 12)", css: _DOC_MODE_CSS_BASE + "main h1{text-align:center;font-weight:normal}.allo-references h2{text-align:center;font-weight:normal}" },
   chicago: { id: "chicago", label: "Chicago", icon: "\u{1F4DA}", blurb: "Chicago (notes\u2013bibliography): Times New Roman 12pt, double-spaced, footnotes, hanging-indent Bibliography.", academic: true, refHeading: "Bibliography", citation: "\xB9", css: _DOC_MODE_CSS_BASE + "main h1{text-align:center}.allo-references h2{text-align:center}" }
 };
-async function _buildAccessibleOfficeExport({ html, title, format, includeTeacherOnly }) {
+async function _buildAccessibleOfficeExport({ html, title, format, includeTeacherOnly, brand }) {
   if (!html || typeof html !== "string") throw new Error("No document content is available.");
   const specOpts = includeTeacherOnly === false ? { includeTeacherOnly: false } : void 0;
   const safeTitle = String(title || "AlloFlow Document").replace(/[\\/:*?"<>|]+/g, "-").trim().substring(0, 100) || "AlloFlow Document";
   if (format === "pptx") {
     const P = await _ensurePptxLib();
     if (!P) throw new Error("The PowerPoint library could not load. Check the connection and try again.");
-    const spec = _htmlToDocxSpec(html, specOpts);
+    const preparedHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === "function" ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;
+    const spec = _htmlToDocxSpec(preparedHtml, specOpts);
     if (title) spec.title = String(title);
     const deck = _docxSpecToSlides(spec);
+    if (brand) deck.brand = brand;
     if (!deck.slides.length) throw new Error("The document has no content that can be exported to slides.");
     const blob2 = await _buildPptxBlobFromSlides(deck, P);
     return {
@@ -6138,7 +6495,9 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
   if (format === "docx") {
     const d = await _ensureDocxLib();
     if (!d) throw new Error("The Word export library could not load. Check the connection and try again.");
-    const spec = _htmlToDocxSpec(html, specOpts);
+    const preparedHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === "function" ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;
+    const spec = _htmlToDocxSpec(preparedHtml, specOpts);
+    if (brand) spec.brand = brand;
     const blob2 = await _buildDocxBlobFromSpec(spec, d, DOC_MODES.standard);
     return {
       blob: blob2,
@@ -6150,7 +6509,10 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
   if (format !== "odt") throw new Error("Unsupported Office export format.");
   if (!window.JSZip) throw new Error("The compression library is still loading.");
   const zip = new window.JSZip();
-  const odtParts = _htmlToOdtPackageParts(html, specOpts);
+  const preparedOdtHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === "function" ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;
+  const resolvedOdtBrand = typeof _resolveActiveBrandForOffice === "function" ? _resolveActiveBrandForOffice(brand) : brand || null;
+  const odtOpts = Object.assign({}, specOpts || {}, resolvedOdtBrand ? { brand: resolvedOdtBrand } : {});
+  const odtParts = _htmlToOdtPackageParts(preparedOdtHtml, Object.keys(odtOpts).length ? odtOpts : void 0);
   zip.file("mimetype", "application/vnd.oasis.opendocument.text", { compression: "STORE" });
   zip.file("META-INF/manifest.xml", _buildOdtManifestXml(odtParts.images));
   zip.file("content.xml", odtParts.contentXml);
@@ -9532,7 +9894,12 @@ function PdfAuditView(props) {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(dlUrl);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(dlUrl);
+        } catch (_) {
+        }
+      }, 1500);
       if (_partial) _toastForRemediationOperation(ticket, "\u{1F3A7} " + (t("toasts.audio_partial_dl") || "Partial audio downloaded") + " (" + j.blobs.length + "/" + j.segments.length + " sections \u2014 the filename says which part). " + (t("toasts.audio_partial_resume") || "Resume to finish the rest."), auto ? "error" : "info");
       else _toastForRemediationOperation(ticket, (t("toasts.audio_downloaded") || "\u{1F3A7} Audio downloaded: ") + j.blobs.length + "/" + j.segments.length + " sections", "success");
     } finally {
@@ -9618,13 +9985,19 @@ function PdfAuditView(props) {
       zip.file("styles.xml", _odtStyles);
       zip.file("meta.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:title>' + _expXmlEsc(title) + "</dc:title><dc:language>" + _expXmlEsc(_odtLang) + "</dc:language></office:meta></office:document-meta>");
       const blob = await zip.generateAsync({ type: "blob", mimeType: "application/vnd.oasis.opendocument.text" });
+      const _odtUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = _odtUrl;
       a.download = title + ".odt";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(_odtUrl);
+        } catch (_) {
+        }
+      }, 1500);
       addToast(t("toasts.odt_downloaded") || "\u{1F4C4} OpenDocument (.odt) downloaded \u2014 opens in LibreOffice, Google Docs, or Word.", "success");
     } catch (e) {
       addToast(__t("pdf_audit.ui.odt_export_failed", "ODT export failed:") + " " + (e?.message || __t("pdf_audit.ui.unknown_error", "unknown error")), "error");
@@ -9643,13 +10016,19 @@ function PdfAuditView(props) {
       const _pkg = _buildDaisyPackageFiles(html, { title });
       Object.keys(_pkg.files).forEach((p) => zip.file(p, _pkg.files[p]));
       const blob = await zip.generateAsync({ type: "blob" });
+      const _daisyUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = _daisyUrl;
       a.download = title + "-daisy.zip";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(_daisyUrl);
+        } catch (_) {
+        }
+      }, 1500);
       addToast(t("toasts.daisy_downloaded") || "\u{1F50A} DAISY talking-book package (.zip) downloaded \u2014 open in a DAISY reader.", "success");
     } catch (e) {
       addToast(__t("pdf_audit.ui.daisy_export_failed", "DAISY export failed:") + " " + (e?.message || __t("pdf_audit.ui.unknown_error", "unknown error")), "error");
@@ -9843,13 +10222,19 @@ function PdfAuditView(props) {
         _cancelRemediationOperation(_moOperation);
         return;
       }
+      const _moUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = _moUrl;
       a.download = title + "-readalong.epub";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(_moUrl);
+        } catch (_) {
+        }
+      }, 1500);
       setMoExport({ total: segments.length, done: segments.length, status: "done" });
       if (withAudio === 0) _toastForRemediationOperation(_moOperation, (t("toasts.mo_no_audio") || "\u26A0 Read-along ebook saved, but no audio could be generated (voice service unavailable). The text + sync structure are intact.") + _epubSelfCheckNote, "error");
       else _toastForRemediationOperation(_moOperation, "\u{1F4D6}\u{1F50A} " + (t("toasts.mo_done") || "Read-along ebook downloaded") + " \u2014 " + withAudio + "/" + segments.length + " audio portions narrated." + _epubSelfCheckNote, _epubSelfCheckNote ? "error" : "success");
@@ -12836,21 +13221,10 @@ This is a rough estimate \u2014 actual cost varies with file complexity (scanned
         });
       });
       const topViolations = Object.entries(allViolations).sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const win = window.open("", "_blank");
-      if (win) {
-        try {
-          win.opener = null;
-        } catch (_) {
-        }
-      }
-      if (!win) {
-        addToast(t("toasts.pop_up_blocked"), "error");
-        return;
-      }
       const _dashLangRaw = typeof document !== "undefined" && document.documentElement && document.documentElement.lang ? String(document.documentElement.lang).trim() : "en";
       const _dashLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_dashLangRaw) ? _dashLangRaw : "en";
       const _dashRtl = typeof document !== "undefined" && document.documentElement && document.documentElement.dir === "rtl" || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_dashLang);
-      const _dashHtml = `<!DOCTYPE html><html lang="${_dashLang}" dir="${_dashRtl ? "rtl" : "ltr"}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Review Dashboard</title>
+      const _dashHtml = `<!DOCTYPE html><html lang="${_dashLang}" dir="${_dashRtl ? "rtl" : "ltr"}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Review Dashboard</title>
 <style>
 :root{color-scheme:dark;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 @page{margin:12mm}
@@ -12880,7 +13254,7 @@ tr:hover{background:#1e293b50}
 .chart-bar{flex:1;border-radius:3px 3px 0 0;min-width:8px;transition:height 0.5s}
 .violation-row{display:flex;justify-content:space-between;padding:8px 12px;background:#1e293b;border-radius:8px;margin-bottom:4px;font-size:12px}
 .footer{padding:24px 32px;text-align:center;font-size:11px;color:#cbd5e1;border-top:1px solid #334155}
-@media print{:root{color-scheme:light}body{background:white;color:#1e293b}.header{background:#3730a3;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1}.card-title,.card-sub,.footer{color:#475569}th{background:#f1f5f9;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}.violation-row{background:#f8fafc;color:#1e293b}}
+@media print{:root{color-scheme:light}body{background:white;color:#1e293b}.header{background:#3730a3;-webkit-print-color-adjust:exact;print-color-adjust:exact}[data-pdf-audit-print-btn]{display:none !important}.card{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1}.card-title,.card-sub,.footer{color:#475569}th{background:#f1f5f9;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}.violation-row{background:#f8fafc;color:#1e293b}}
 </style></head><body>
 <header class="header">
   <div><h1>\u267F Accessibility Review Dashboard</h1><div class="date">${date} \xB7 ${queue.length} documents analyzed \xB7 AlloFlow Pipeline \xB7 automated checks only, not a certification of conformance</div></div>
@@ -12965,20 +13339,62 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
   Generated by AlloFlow Accessibility Pipeline \xB7 ${esc(date)} \xB7 <a href="https://github.com/Apomera/AlloFlow" rel="noopener noreferrer" style="color:#a5b4fc">AlloFlow</a>
 </footer>
 </body></html>`;
-      const _dashParsed = new DOMParser().parseFromString(_dashHtml, "text/html");
-      _dashParsed.querySelectorAll("script").forEach((s) => s.remove());
-      const _dashImported = win.document.importNode(_dashParsed.documentElement, true);
-      win.document.replaceChild(_dashImported, win.document.documentElement);
+      let win = null;
       try {
-        const pBtn = win.document.querySelector('[data-pdf-audit-print-btn="true"]');
-        if (pBtn) pBtn.addEventListener("click", () => {
+        win = window.open("", "_blank");
+        if (win) {
           try {
-            win.focus();
-            win.print();
+            win.opener = null;
           } catch (_) {
           }
-        });
+        }
       } catch (_) {
+        win = null;
+      }
+      let _dashOpened = false;
+      if (win && win.document) {
+        try {
+          const _dashParsed = new DOMParser().parseFromString(_dashHtml, "text/html");
+          _dashParsed.querySelectorAll("script").forEach((s) => s.remove());
+          const _dashImported = win.document.importNode(_dashParsed.documentElement, true);
+          win.document.replaceChild(_dashImported, win.document.documentElement);
+          try {
+            const pBtn = win.document.querySelector('[data-pdf-audit-print-btn="true"]');
+            if (pBtn) pBtn.addEventListener("click", () => {
+              try {
+                win.focus();
+                win.print();
+              } catch (_) {
+              }
+            });
+          } catch (_) {
+          }
+          _dashOpened = true;
+        } catch (_) {
+          _dashOpened = false;
+        }
+      }
+      if (!_dashOpened) {
+        try {
+          const _dashBlob = new Blob([_dashHtml], { type: "text/html;charset=utf-8" });
+          const _dashUrl = URL.createObjectURL(_dashBlob);
+          const _dashA = document.createElement("a");
+          _dashA.href = _dashUrl;
+          _dashA.download = "batch-remediation-dashboard.html";
+          document.body.appendChild(_dashA);
+          _dashA.click();
+          _dashA.remove();
+          setTimeout(() => {
+            try {
+              URL.revokeObjectURL(_dashUrl);
+            } catch (_) {
+            }
+          }, 1500);
+          addToast(t("toasts.pop_up_blocked_downloaded") || "Pop-up blocked \u2014 downloaded batch-remediation-dashboard.html so you can open and print it.", "info");
+        } catch (_) {
+          addToast(t("toasts.pop_up_blocked"), "error");
+        }
+        return;
       }
       addToast(t("toasts.dashboard_opened"), "success");
     }, "data-help-key": "pdf_audit_view_batch_dashboard_btn", className: "px-4 py-3 bg-gradient-to-r from-violet-700 to-indigo-700 text-white rounded-xl text-sm font-bold hover:from-violet-700 hover:to-indigo-700 transition-all shadow-lg flex items-center gap-2" }, __t("pdf_audit.ui.dashboard", "\u{1F4CA} Dashboard"))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-4" }, _inputIsImage ? "\u{1F5BC}\uFE0F" : "\u{1F4C4}"), /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-slate-800 mb-2" }, _inputIsImage ? __t("pdf_audit.imgreview.heading", "Image") : __t("pdf_audit.ui.document_2", "Document"), " ", __t("pdf_audit.ui.uploaded", "Uploaded:"), " ", pdfAuditResult.fileName), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mb-1" }, (pdfAuditResult.fileSize / (1024 * 1024)).toFixed(1), " MB"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mb-4" }, _inputIsImage ? "Choose how to process this image:" : t("pdf_audit.choose_how") || "Choose how to process this document:"), pdfAuditResult._mediaPending && (() => {
@@ -15147,7 +15563,7 @@ Return ONLY JSON:
       if (addToast) addToast(t("toasts.html_report_downloaded"), "success");
     }, className: "w-full px-4 py-2.5 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2" }, __t("pdf_audit.ui.html_report", "\u{1F310} HTML Report")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       const reportData = { ...pdfAuditResult, fileName: pendingPdfFile?.name || "document.pdf", auditDate: (/* @__PURE__ */ new Date()).toISOString(), tool: "AlloFlow PDF Accessibility Auditor", standard: "WCAG 2.2 AA" };
-      const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -15155,7 +15571,12 @@ Return ONLY JSON:
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
       if (addToast) addToast(t("toasts.json_data_exported"), "success");
     }, className: "w-full px-4 py-2.5 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2 border-t border-slate-100" }, __t("pdf_audit.ui.json_data_research", "\u{1F4CA} JSON Data (research)")))), !_remediationMode && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: _modalDismissBusy, onClick: () => {
       if (_modalHasActiveWork() || pdfAuditLoading) return;
@@ -16755,12 +17176,15 @@ Return ONLY JSON:
                               var d = iframe.contentDocument;
                               if (!d) return;
                               var html = '<!DOCTYPE html>\\n' + d.documentElement.outerHTML;
-                              var blob = new Blob([html], {type: 'text/html'});
+                              var blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+                              var _dlHref = URL.createObjectURL(blob);
                               var a = document.createElement('a');
-                              a.href = URL.createObjectURL(blob);
+                              a.href = _dlHref;
                               a.download = 'remediated-document.html';
+                              document.body.appendChild(a);
                               a.click();
-                              URL.revokeObjectURL(a.href);
+                              document.body.removeChild(a);
+                              setTimeout(function() { try { URL.revokeObjectURL(_dlHref); } catch (_) {} }, 1500);
                             }
                             function printHtml() {
                               iframe.contentWindow.print();
@@ -17104,7 +17528,7 @@ Return ONLY JSON:
         addToast((t("toasts.export_security_unavailable") || "The accessible HTML could not be exported safely. Please retry after the security module finishes loading.") + (error?.message ? " " + error.message : ""), "error");
         return;
       }
-      const blob = new Blob([_wrapAsReaderApp(_readerHtml)], { type: "text/html" });
+      const blob = new Blob([_wrapAsReaderApp(_readerHtml)], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -17112,7 +17536,12 @@ Return ONLY JSON:
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
       addToast(t("toasts.accessible_html_downloaded"), "success");
     }, className: "px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl font-bold text-sm hover:bg-emerald-100 transition-colors flex items-center gap-1.5" }, "\u{1F4C4} HTML"), /* @__PURE__ */ React.createElement("div", { className: "relative group" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-haspopup": "menu", "data-help-key": "pdf_audit_view_report_menu_btn", className: "px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors motion-reduce:transition-none flex items-center gap-1.5" }, __t("pdf_audit.ui.report_2", "\u{1F4CA} Report \u25BE")), /* @__PURE__ */ React.createElement("div", { className: "hidden group-hover:block group-focus-within:block absolute bottom-full left-0 mb-1 bg-white border border-slate-400 rounded-xl shadow-xl z-10 min-w-[220px] overflow-hidden" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: async () => {
       try {
@@ -17132,7 +17561,7 @@ Return ONLY JSON:
           { fileName: pendingPdfFile?.name || "document.pdf", postExportValidator, roundTrip, veraPdf }
         );
         const html = _viewSanitizeMarkupForExport(rawReportHtml, _docPipeline);
-        const blob = new Blob([html], { type: "text/html" });
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -17140,7 +17569,12 @@ Return ONLY JSON:
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {
+          }
+        }, 1500);
         if (!checks) {
           addToast(t("toasts.report_downloaded_no_validation") || "Report downloaded \u2014 generate a Tagged PDF first for PDF/UA-1 compliance checks", "info");
         } else {
@@ -17233,7 +17667,12 @@ Return ONLY JSON:
               document.body.appendChild(_a);
               _a.click();
               document.body.removeChild(_a);
-              URL.revokeObjectURL(_url);
+              setTimeout(() => {
+                try {
+                  URL.revokeObjectURL(_url);
+                } catch (_) {
+                }
+              }, 1500);
               addToast(
                 _rem.compliant ? __t("pdf_audit.verapdf.fixed_checks_pass", "Applied veraPDF auto-fixes; the fixed file had no failures in veraPDF's automated checks. Downloaded it.") : __t("pdf_audit.verapdf.fixed_partial", "Applied veraPDF auto-fixes (some rules need richer repair) \u2014 downloaded the improved file."),
                 _rem.compliant ? "success" : "warning"
@@ -17422,7 +17861,7 @@ Return ONLY JSON:
         addToast((t("toasts.export_security_unavailable") || "The report could not be downloaded safely. Please retry after the security module finishes loading.") + (error?.message ? " " + error.message : ""), "error");
         return;
       }
-      const blob = new Blob([html], { type: "text/html" });
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -17430,7 +17869,12 @@ Return ONLY JSON:
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
       addToast(t("toasts.html_report_downloaded"), "success");
     }, "data-help-key": "pdf_audit_view_html_report_btn", className: "w-full px-4 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100" }, __t("pdf_audit.ui.html_report", "\u{1F310} HTML Report")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       const _jsonAi = pdfFixResult.afterScore;
@@ -17441,7 +17885,7 @@ Return ONLY JSON:
         const _p = pdfAuditResult && (pdfAuditResult.auditorCount || pdfAuditResult.scores && pdfAuditResult.scores.length);
         return ["AI (Gemini" + (_p ? ", " + _p + "-pass self-consistency" : "") + ")"].concat(pdfFixResult.axeAudit && typeof pdfFixResult.axeAudit.score === "number" ? ["axe-core (Deque WCAG 2.2 AA)"] : []).concat(pdfFixResult.secondEngineAudit ? ["IBM Equal Access (WCAG 2.2 AA)"] : []);
       })(), issueResolution: pdfFixResult.issueResolution || null, fidelityNotes: pdfFixResult.fidelityNotes || [], fidelityLimited: !!pdfFixResult.fidelityLimited, expertReview: { needed: !!pdfFixResult.needsExpertReview, reason: pdfFixResult.expertReviewReason || null }, ocrAccuracy: pdfFixResult.ocrAccuracy || null, groundTruth: { charCount: pdfFixResult.groundTruthCharCount || null, method: pdfFixResult.groundTruthMethod || null }, remainingIssues: pdfFixResult.remainingIssues ?? null, preservationReview: { ...window.AlloModules.RemediationReview.evidence(pdfFixResult), acknowledgments: window.AlloModules.RemediationReview.acknowledgments(pdfFixResult.preservationAcknowledgments) } };
-      const blob = new Blob([JSON.stringify(full, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(full, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -17449,7 +17893,12 @@ Return ONLY JSON:
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
       addToast(t("toasts.json_data_exported"), "success");
     }, "data-help-key": "pdf_audit_view_json_data_btn", className: "w-full px-4 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100" }, __t("pdf_audit.ui.json_data_research", "\u{1F4CA} JSON Data (research)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: async () => {
       try {
@@ -17649,7 +18098,7 @@ Return ONLY JSON:
   })();
 <\/script>`;
         const withTrail = baseReport.replace(/<\/body>/i, () => trailFooter + "</body>");
-        const blob = new Blob([withTrail], { type: "text/html" });
+        const blob = new Blob([withTrail], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -17657,7 +18106,12 @@ Return ONLY JSON:
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {
+          }
+        }, 1500);
         addToast(t("toasts.audit_trail_downloaded_open_any"), "success");
       } catch (err) {
         addToast(t("toasts.audit_trail_generation_failed") + (err?.message || __t("pdf_audit.ui.unknown", "unknown")), "error");
@@ -17776,7 +18230,7 @@ Return ONLY JSON:
         localStorage.setItem("alloflow_templates", JSON.stringify(saved));
       } catch (e) {
       }
-      const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -17784,7 +18238,12 @@ Return ONLY JSON:
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
       addToast(t("toasts.template_2") + templateName + __t("pdf_audit.ui.saved_use_it_in_document_builder", '" saved! Use it in Document Builder to create pre-structured accessible documents.'), "success");
     }, "data-help-key": "pdf_audit_view_save_template_btn", className: "w-full px-3 py-2 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-600 rounded-xl text-xs font-bold text-amber-700 hover:from-amber-100 hover:to-orange-100 transition-all flex items-center justify-center gap-2" }, __t("pdf_audit.ui.save_structure_as_template_for_future", "\u{1F4D0} Save Structure as Template (for future documents)")), /* @__PURE__ */ React.createElement("details", { "data-help-key": "pdf_audit_alt_formats_summary", className: "group w-full" }, /* @__PURE__ */ React.createElement("summary", { className: "inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-xl font-bold text-sm cursor-pointer hover:from-teal-700 hover:to-cyan-700 transition-colors list-none" }, "\u2B07 ", t("pdf_audit.export_menu.button") || "Export / Download", " ", /* @__PURE__ */ React.createElement("span", { className: "text-xs opacity-90 group-open:rotate-180 transition-transform" }, "\u25BE")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-gradient-to-r from-teal-50 to-cyan-50 border border-teal-600 rounded-xl p-3 space-y-1", role: "group", "aria-label": t("pdf_audit.export_menu.aria") || "Export formats" }, /* @__PURE__ */ React.createElement("p", { id: "allo-sec-downloads", className: "text-[11px] text-slate-600 mb-1" }, t("pdf_audit.export_menu.intro") || "Download the remediated document in any format \u2014 pick the one that fits how it\u2019ll be used."), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1 mb-0.5" }, t("pdf_audit.export_menu.group_docs") || "Documents"), _inputIsPdf && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
       const b = document.getElementById("allo-tagged-pdf-btn");
@@ -17805,13 +18264,19 @@ Return ONLY JSON:
         return;
       }
       const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const _htmlUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = _htmlUrl;
       a.download = (pendingPdfFile?.name || "document").replace(/\.\w+$/, "") + ".html";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(_htmlUrl);
+        } catch (_) {
+        }
+      }, 1500);
       if (addToast) addToast(t("toasts.html_downloaded") || "\u{1F310} HTML downloaded \u2014 opens in any browser.", "success");
     }, className: "w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" }, "\u{1F310} ", t("pdf_audit.export_menu.html") || "HTML (opens anywhere, no software)"), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-2 mb-0.5" }, t("pdf_audit.export_menu.group_access") || "Accessible formats"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       let html = pdfFixResult?.accessibleHtml;
@@ -17848,7 +18313,12 @@ Return ONLY JSON:
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {
+          }
+        }, 1500);
         if (_epubErrs.length) addToast(_epubErrs.length + (" " + __t("pdf_audit.ui.structural_issue_s_flagged_by_the", "structural issue(s) flagged by the EPUB self-check (see console) - the file may not open in all readers.")), "error");
         else addToast(t("toasts.epub_downloaded_open_any_reader"), "success");
       });
@@ -17866,7 +18336,12 @@ Return ONLY JSON:
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {
+          }
+        }, 1500);
       };
       const _ensureBrailleLoader = window.AlloBraille && typeof window.AlloBraille.toUEB === "function" ? Promise.resolve(true) : window.__alloLoadPlugin ? window.__alloLoadPlugin("liblouis_braille_loader.js") : Promise.resolve(false);
       Promise.resolve(_ensureBrailleLoader).catch(() => false).then(() => {
@@ -17917,7 +18392,12 @@ Return ONLY JSON:
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
       addToast(t("toasts.plain_text_downloaded"), "success");
     }, "data-help-key": "pdf_audit_alt_formats_text_btn", className: "w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" }, __t("pdf_audit.ui.plain_text_screen_readers_large_print", "\u{1F4DD} Plain Text (screen readers, large print)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       const html = pdfFixResult?.accessibleHtml;
@@ -17931,7 +18411,12 @@ Return ONLY JSON:
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
       addToast(t("toasts.markdown_downloaded"), "success");
     }, "data-help-key": "pdf_audit_alt_formats_markdown_btn", className: "w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" }, __t("pdf_audit.ui.markdown_lms_wiki_docs", "\u{1F4CB} Markdown (LMS, wiki, docs)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
       _dlOdt();
@@ -18763,7 +19248,7 @@ Return ONLY the plain-language summary.`, false));
           const _safeLang = _escSum(lang);
           const _safeGradeLabel = _escSum(gradeLabel);
           const _safeName = _escSum(pendingPdfFile?.name || "document");
-          const _summaryDocHtml = `<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Plain Language Summary: ${_safeLang}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;background:#ffffff;color:#1e293b;font-size:${level === "3" ? "18" : "16"}px;direction:${dir}}h1{color:#4338ca;font-size:1.4rem;border-bottom:3px solid #4338ca;padding-bottom:0.5rem}h2{color:#4338ca;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#3730a3;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:12px;color:#475569}@media print{body{font-size:14px;max-width:100%}.no-print{display:none!important}}</style></head><body><main><div class="badge">\u{1F4D6} ${_safeLang} \xB7 ${_safeGradeLabel}</div><h1>${lang === "English" ? "Easy-to-Read Summary" : "Summary"}</h1>${_summaryHtml}</main><footer class="footer"><p>Source: ${_safeName} \xB7 Generated ${(/* @__PURE__ */ new Date()).toLocaleDateString()} by AlloFlow</p><button type="button" class="no-print" data-pdf-summary-print-btn="true" title="Print (Ctrl+P / Cmd+P)" style="margin-top:8px;padding:8px 16px;background:#4338ca;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">\u{1F5A8}\uFE0F Print</button></footer></body></html>`;
+          const _summaryDocHtml = `<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Plain Language Summary: ${_safeLang}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;background:#ffffff;color:#1e293b;font-size:${level === "3" ? "18" : "16"}px;direction:${dir}}h1{color:#4338ca;font-size:1.4rem;border-bottom:3px solid #4338ca;padding-bottom:0.5rem}h2{color:#4338ca;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#3730a3;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:12px;color:#475569}@media print{body{font-size:14px;max-width:100%}.no-print{display:none!important}}</style></head><body><main><div class="badge">\u{1F4D6} ${_safeLang} \xB7 ${_safeGradeLabel}</div><h1>${lang === "English" ? "Easy-to-Read Summary" : "Summary"}</h1>${_summaryHtml}</main><footer class="footer"><p>Source: ${_safeName} \xB7 Generated ${(/* @__PURE__ */ new Date()).toLocaleDateString()} by AlloFlow</p><button type="button" class="no-print" data-pdf-summary-print-btn="true" title="Print (Ctrl+P / Cmd+P)" style="margin-top:8px;padding:8px 16px;background:#4338ca;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">\u{1F5A8}\uFE0F Print</button></footer></body></html>`;
           const win = window.open("", "_blank");
           if (win) {
             try {
@@ -21989,7 +22474,7 @@ Return ONLY JSON:
           const safeName = _viewEscapeGeneratedText(tmpl.name || "Accessible Template");
           const safeFont = _viewSafeCssFontFamily(tmpl.styles?.fontFamily, "system-ui, sans-serif");
           const safeHeadingColor = _viewSafeCssColor(tmpl.styles?.headingColor, "#1e293b");
-          let html = `<!DOCTYPE html><html lang="${safeLang}" dir="${safeDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${safeName}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:${safeFont};max-width:800px;margin:0 auto;padding:2rem;line-height:1.7;background:#ffffff;color:#1e293b}h1,h2,h3{color:${safeHeadingColor}}table{width:100%;border-collapse:collapse;margin:1rem 0}th{background:#f1f5f9;padding:8px 12px;text-align:start;font-weight:700;border:1px solid #e2e8f0}td{padding:8px 12px;border:1px solid #e2e8f0}@media print{body{max-width:100%}}</style></head><body>`;
+          let html = `<!DOCTYPE html><html lang="${safeLang}" dir="${safeDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${safeName}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:${safeFont};max-width:800px;margin:0 auto;padding:2rem;line-height:1.7;background:#ffffff;color:#1e293b}h1,h2,h3{color:${safeHeadingColor}}table{width:100%;border-collapse:collapse;margin:1rem 0}th{background:#f1f5f9;padding:8px 12px;text-align:start;font-weight:700;border:1px solid #e2e8f0}td{padding:8px 12px;border:1px solid #e2e8f0}@media print{body{max-width:100%}}</style></head><body>`;
           html += '<a href="#main-content" class="sr-only" style="position:absolute;inset-inline-start:-9999px">Skip to main content</a>';
           html += '<main id="main-content" role="main">';
           (Array.isArray(tmpl.structure) ? tmpl.structure : []).forEach((s) => {
@@ -22470,7 +22955,12 @@ Return ONLY JSON:
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(dlUrl);
+        setTimeout(() => {
+          try {
+            URL.revokeObjectURL(dlUrl);
+          } catch (_) {
+          }
+        }, 1500);
         const _incomplete = stoppedEarly || blobs.length < segments.length;
         if (_incomplete) {
           addToast(__t("pdf_audit.ui.audio_incomplete_only", "\u26A0 Audio incomplete \u2014 only") + " " + blobs.length + (" " + __t("pdf_audit.ui.of", "of") + " ") + segments.length + (" " + __t("pdf_audit.ui.sections_were_generated", "sections were generated")) + (stoppedEarly ? " " + __t("pdf_audit.ui.before_the_tts_service_rate_limited", "before the TTS service rate-limited (retry in ~60s for the rest)") : "") + __t("pdf_audit.ui.the_downloaded_file_is_partial", ". The downloaded file is partial."), "error");
@@ -22605,7 +23095,7 @@ Return ONLY JSON:
           addToast((t("toasts.export_security_unavailable") || "The edited HTML could not be exported safely. Please retry after the security module finishes loading.") + (error?.message ? " " + error.message : ""), "error");
           return;
         }
-        const blob = new Blob([_wrapAsReaderApp(_editedReaderHtml)], { type: "text/html" });
+        const blob = new Blob([_wrapAsReaderApp(_editedReaderHtml)], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -22613,7 +23103,12 @@ Return ONLY JSON:
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {
+          }
+        }, 1500);
         addToast(t("toasts.saved_edited_html"), "success");
       }, className: "w-full px-3 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold border border-emerald-600 hover:bg-emerald-100 transition-colors flex items-center justify-center gap-2" }, __t("pdf_audit.ui.save_as_html", "\u{1F4C4} Save as HTML")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
         _cancelRemediationOperationPrefix("preview-");
@@ -23224,7 +23719,13 @@ window.AlloModules.PdfAuditVerificationReasons = _PdfAuditVerificationReasons;
 window.AlloModules.PdfReviewAttestations = _viewWithReviewAttestations;
 window.AlloModules.PdfHtmlFoundationMatrix = (typeof _PdfHtmlFoundationMatrix !== 'undefined') ? _PdfHtmlFoundationMatrix : null;
 window.AlloModules.PdfFoundationEvidence = (typeof _viewFoundationEvidence !== 'undefined') ? _viewFoundationEvidence : null;
-window.AlloModules.AccessibleOfficeExport = { build: _buildAccessibleOfficeExport };
+window.AlloModules.AccessibleOfficeExport = {
+  build: _buildAccessibleOfficeExport,
+  mathmlToOmml: _mathmlToOmmlXml,
+  rasterizeSvgToPng: _rasterizeSvgToPngDataUrl,
+  resolveBrand: _resolveActiveBrandForOffice,
+  htmlToDocxSpec: _htmlToDocxSpec,
+};
 // Alternative-format builders (2026-07-29). These were reachable only by clicking a
 // button inside PdfAuditView, which put ePub / DAISY / braille out of reach of the MCP
 // connector. Each takes an HTML string and returns a { path: contents } map; the caller

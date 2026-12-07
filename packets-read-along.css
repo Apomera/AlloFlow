@@ -157,7 +157,7 @@
   overflow-wrap: anywhere;
 }
 @media (prefers-color-scheme: dark) {
-  .ra-preview-card {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .ra-preview-card {
     --ra-ok: #4ade80;
     --ra-warn: #fbbf24;
   }
@@ -465,6 +465,61 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.ra-preview-card, .ra-pic-act, .ra-sup-pick-btn, .ra-preset-row select, .ra-preset-row input[type="text"], #chk-evidence-list) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.ra-page-sep, .ra-stats, .ra-support-card, .ra-preview, .ra-preview-pic-chip, .ra-sup-picker, .ra-subpanel, .ra-readability) {
+  background: var(--note);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .ra-preview-card {
+  --ra-ok: #4ade80;
+  --ra-warn: #fbbf24;
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .ra-preview-pos-p { border-bottom-color: #c4b5fd; }
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .ra-preview-pos-r { border-bottom-color: #67e8f9; }
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .ra-preview-pos-c { border-bottom-color: #f9a8d4; }
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.ra-page-sep, .ra-stats, .ra-support-card, .ra-preview, .ra-preview-card, .ra-preview-pic-chip, .ra-pic-act, .ra-sup-picker, .ra-sup-pick-btn, .ra-subpanel, .ra-readability, #chk-evidence-list, #chk-drafts, .ra-preset-row select, .ra-preset-row input[type="text"]) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .ra-preview-card {
+  --ra-ok: #00ff66;
+  --ra-warn: #ffff00;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .ra-preview-pos-p { border-bottom-color: #ffff00; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .ra-preview-pos-r { border-bottom-color: #00ffff; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .ra-preview-pos-c { border-bottom-color: #ff85bc; }
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.ra-support-card.is-on, #chk-drafts) {
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.ra-page-sep, .ra-stats, .ra-support-card, .ra-preview, .ra-preview-card, .ra-preview-pic-chip, .ra-pic-act, .ra-sup-picker, .ra-sup-pick-btn, .ra-subpanel, .ra-readability, #chk-evidence-list, #chk-drafts) {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) .ra-preview-card {
+    --ra-ok: #00ff66;
+    --ra-warn: #ffff00;
   }
 }
 

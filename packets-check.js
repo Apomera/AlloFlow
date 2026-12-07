@@ -992,6 +992,7 @@
     try {
       var zip = window.AlloPacketZip.create(), encoder = new TextEncoder();
       var formKeyRows = [['Student', 'Form', 'File']];
+      var usedFileNames = Object.create(null);
       list.names.forEach(function (name, i) {
         var version = versions[i];
         if (!bases[version]) {
@@ -1003,6 +1004,17 @@
           }
         }
         var outFileName = withName(bases[version].name, name);
+        var lowOut = outFileName.toLowerCase();
+        if (usedFileNames[lowOut]) {
+          var dupN = usedFileNames[lowOut] + 1;
+          var dotAt = outFileName.lastIndexOf('.');
+          var basePart = dotAt > 0 ? outFileName.slice(0, dotAt) : outFileName;
+          var extPart = dotAt > 0 ? outFileName.slice(dotAt) : '';
+          while (usedFileNames[(basePart + '-' + dupN + extPart).toLowerCase()]) dupN += 1;
+          usedFileNames[lowOut] = dupN;
+          outFileName = basePart + '-' + dupN + extPart;
+        }
+        usedFileNames[outFileName.toLowerCase()] = 1;
         zip.add(outFileName, encoder.encode(builder.withCodeName(bases[version].html, name)));
         if (rotating) formKeyRows.push([name, version || versionNow(), outFileName]);
       });
@@ -1448,7 +1460,8 @@
   function paperScoreValues() {
     var paper = currentPaper;
     var totalItems = paper && Array.isArray(paper.items) ? paper.items.length : 0;
-    var learner = String(($('f-ps-learner') && $('f-ps-learner').value) || (state && state.learner) || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Student';
+    var rawLearner = String(($('f-ps-learner') && $('f-ps-learner').value) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    var displayLearner = rawLearner || 'Student';
     var correct = Math.max(0, Math.floor(Number(($('f-ps-correct') && $('f-ps-correct').value) || 0) || 0));
     var rawAtt = Math.max(0, Math.floor(Number(($('f-ps-attempted') && $('f-ps-attempted').value) || 0) || 0));
     var attempted = Math.max(correct, rawAtt);
@@ -1459,7 +1472,11 @@
     var rawDig = String(($('f-ps-digits') && $('f-ps-digits').value) || '').trim();
     var digitsCorrect = rawDig !== '' ? Math.max(0, Math.floor(Number(rawDig) || 0)) : null;
     var limitS = paper && paper.limit ? Number(paper.limit) : null;
-    var elapsedS = Math.max(1, Math.floor(Number(($('f-ps-seconds') && $('f-ps-seconds').value) || limitS || 120) || 120));
+    var rawSecStr = String(($('f-ps-seconds') && $('f-ps-seconds').value) || '').trim();
+    var rawSecNum = rawSecStr === '' ? NaN : Number(rawSecStr);
+    var elapsedS = rawSecStr === ''
+      ? Math.max(1, Math.floor(Number(limitS) || 120))
+      : Math.max(1, Math.floor(isFinite(rawSecNum) ? rawSecNum : (Number(limitS) || 120)));
     var familyLang = String(($('f-ps-lang') && $('f-ps-lang').value) || '').trim().toLowerCase();
     var accPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
     var kind = (paper && paper.kind) || 'math_computation';
@@ -1477,7 +1494,8 @@
           ? Math.round(digitsCorrect / Math.max(1 / 60, elapsedS / 60))
           : correct);
     return {
-      learner: learner,
+      learner: rawLearner,
+      displayLearner: displayLearner,
       title: (paper && paper.title) || (built && built.title) || 'Timed Math Check',
       kind: kind,
       measure: measure,
@@ -1511,7 +1529,7 @@
       ? (' \u00b7 ' + v.digitsCorrect + ' digits correct' + rateNote)
       : (v.noScoreReason ? (' \u00b7' + rateNote) : '');
     var timePart = v.limitS ? (v.elapsedS + 's of ' + v.limitS + 's limit') : (v.elapsedS + 's (untimed)');
-    setText('ps-preview', v.learner + ': ' + v.correct + ' of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + digPart + ' \u00b7 ' + timePart + '.');
+    setText('ps-preview', (v.displayLearner || v.learner || 'Student') + ': ' + v.correct + ' of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + digPart + ' \u00b7 ' + timePart + '.');
   }
   function paperFnv1a(source) {
     var h = 2166136261 >>> 0;
@@ -1576,6 +1594,9 @@
     var prefix = [packet.id, packet.version, packet.form, sessionId].join('|').slice(0, 600);
     var integrityValue = paperFnv1a(prefix + '\n' + rowLine);
     var completion = v.completion || (v.limitS && v.elapsedS >= v.limitS ? 'time' : 'complete');
+    var scoreFlags = ['paper_examiner'];
+    if (v.tooFast) scoreFlags.push('too_fast');
+    if (v.prorated) scoreFlags.push('finished_early');
     var payload = {
       kind: 'alloflow-take-home-result',
       schemaVersion: 3,
@@ -1606,7 +1627,7 @@
         scoringVersion: 3,
         formVersion: String(v.form || '1'),
         attempt: 1,
-        flags: ['paper_examiner'],
+        flags: scoreFlags,
         untimed: !v.limitS,
       },
       integrity: {
@@ -1615,6 +1636,7 @@
         note: 'detects accidental edits, not deliberate ones',
       },
     };
+    if (v.noScoreReason) payload.score.noScoreReason = v.noScoreReason;
     return {
       payload: payload,
       json: JSON.stringify(payload, null, 2),
@@ -1628,7 +1650,7 @@
     var v = builtRes.meta;
     var lines = [
       'Timed Math Check (Paper) — ' + v.title,
-      'Student: ' + v.learner + ' · Date: ' + builtRes.todayIso + ' · Form: ' + v.form,
+      'Student: ' + (v.displayLearner || v.learner || 'Student') + ' · Date: ' + builtRes.todayIso + ' · Form: ' + v.form,
       'Score: ' + v.correct + ' correct of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + (v.digitsCorrect !== null ? (' · ' + v.digitsCorrect + ' digits correct') : ''),
       'Time: ' + v.elapsedS + 's' + (v.limitS ? (' (limit ' + v.limitS + 's)') : ' (untimed)'),
       'Note: Paper administration — compare against the student\'s own earlier paper checks.',
@@ -1706,18 +1728,19 @@
     }
     var builtRes = buildMathPaperResultPayload();
     var v = builtRes.meta;
+    var who = v.displayLearner || v.learner || 'Student';
     var pOpts = paperPrintOpts();
     var model = {
-      title: v.learner + ' \u2014 Timed Math Check Conference Handout',
+      title: who + ' \u2014 Timed Math Check Conference Handout',
       subtitle: v.title + ' (Paper Form ' + v.form + ') \u00b7 ' + v.correct + ' of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + (v.digitsCorrect !== null ? (' \u00b7 ' + v.digitsCorrect + ' digits correct') : '') + '.',
       singleStudent: true,
-      studentName: v.learner,
-      learner: v.learner,
+      studentName: who,
+      learner: who,
       generatedDate: builtRes.todayIso,
       conferenceDate: builtRes.todayIso,
       familyLang: v.familyLang,
       rows: [{
-        learner: v.learner,
+        learner: who,
         title: v.title + ' (Paper ' + v.form + ')',
         activity: v.title + ' (Paper ' + v.form + ')',
         date: builtRes.todayIso,
@@ -1730,7 +1753,7 @@
         timeText: v.elapsedS + 's' + (v.limitS ? (' / ' + v.limitS + 's') : ' (untimed)'),
       }],
       studentFocus: [{
-        learner: v.learner,
+        learner: who,
         strengths: v.accPct >= 85 ? ['Strong accuracy (' + v.accPct + '%) on ' + v.title] : [],
         missedItems: [],
         supports: [],
@@ -2595,7 +2618,7 @@
       kind: fd.kind,
       items: fd.items,
       missedMap: litLive.missedMap,
-      lastAttemptedIndex: litLive.lastAttemptedIndex,
+      lastAttemptedIndex: litLive.lastAttemptedIndex >= 0 ? litLive.lastAttemptedIndex : undefined,
       elapsedSec: secForScore,
     });
   }
@@ -2643,7 +2666,8 @@
     if (pauseBtn) pauseBtn.disabled = !litLive.running;
     syncLitUndoButton();
   }
-  function syncLitLiveToInputs(scoreObj) {
+  var lastSyncedLitMiscueSum = 0;
+  function syncLitLiveToInputs(scoreObj, isReset) {
     if (!scoreObj) return;
     var fd = litLive.formData;
     var setVal = function (id, val) {
@@ -2652,16 +2676,22 @@
     };
     setVal('f-lit-attempted', scoreObj.attempted);
     setVal('f-lit-errors', scoreObj.errors);
-    var secVal = litLive.elapsedSec > 0 ? litLive.elapsedSec : ((fd && fd.timeLimitS) || 60);
-    setVal('f-lit-seconds', secVal);
+    if (litLive.elapsedSec > 0) {
+      setVal('f-lit-seconds', litLive.elapsedSec);
+    } else if (fd && fd.timeLimitS) {
+      setVal('f-lit-seconds', fd.timeLimitS);
+    } else if (isReset) {
+      setVal('f-lit-seconds', '');
+    }
     setVal('f-lit-sub', scoreObj.miscues.sub);
     setVal('f-lit-om', scoreObj.miscues.om);
     setVal('f-lit-ins', scoreObj.miscues.ins);
     setVal('f-lit-sc', scoreObj.miscues.sc);
     setVal('f-lit-told', scoreObj.miscues.told);
+    lastSyncedLitMiscueSum = (scoreObj.miscues.sub || 0) + (scoreObj.miscues.om || 0) + (scoreObj.miscues.ins || 0) + (scoreObj.miscues.told || 0);
     updateLitScorePreview();
   }
-  function drawLitLiveSummary(syncInputs) {
+  function drawLitLiveSummary(syncInputs, isReset) {
     var fd = litLive.formData;
     var host = $('lit-cbm-live-summary');
     var scored = currentLitLiveScore();
@@ -2669,7 +2699,7 @@
       if (host) host.textContent = '';
       return;
     }
-    if (syncInputs) syncLitLiveToInputs(scored);
+    if (syncInputs) syncLitLiveToInputs(scored, !!isReset);
     if (!host) return;
     host.textContent = '';
     var rateText = scored.rate != null ? (scored.rate + ' ' + scored.unitLabel) : 'No score (under 20 seconds)';
@@ -2887,9 +2917,9 @@
     drawLitTimerDisplay();
     drawLitModeBar();
     drawLitLiveGrid();
-    drawLitLiveSummary(!!syncInputs);
+    drawLitLiveSummary(!!syncInputs, !!syncInputs);
   }
-  function loadLitLiveForm() {
+  function loadLitLiveForm(resetInputs) {
     if (!builder || typeof builder.getLiteracyCbmFormData !== 'function') return;
     var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
     if (!grade || !form) { litLive.formData = null; return; }
@@ -2898,7 +2928,7 @@
     } catch (_) {
       litLive.formData = null;
     }
-    resetLitLiveCompanion(false);
+    resetLitLiveCompanion(!!resetInputs);
   }
   function onLitClockStep() {
     if (!litLive.running) return;
@@ -3006,35 +3036,62 @@
     if (!entry || !Array.isArray(entry.forms)) return [];
     return entry.forms.filter(function (f) { return f.grade === grade; });
   }
+  function readLitElapsedSeconds(kind) {
+    var raw = String(($('f-lit-seconds') && $('f-lit-seconds').value) || '').trim();
+    if (kind === 'RAN') {
+      var n = raw === '' ? NaN : Number(raw);
+      if (!isFinite(n) || n <= 0) throw new Error('Enter completion seconds to score RAN.');
+      return n;
+    }
+    if (raw === '') return 60;
+    var t = Number(raw);
+    return isFinite(t) && t >= 0 ? t : 60;
+  }
+  function buildCurrentLitResultJson() {
+    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+    var liveMatches = !!(litLive.formData && litLive.formData.kind === kind && litLive.formData.grade === grade && litLive.formData.form === form);
+    var liveScore = liveMatches ? currentLitLiveScore() : null;
+    var isOrf = kind === 'ORF';
+    var subVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-sub') && $('f-lit-sub').value) || 0) || 0)) : 0;
+    var omVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-om') && $('f-lit-om').value) || 0) || 0)) : 0;
+    var insVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-ins') && $('f-lit-ins').value) || 0) || 0)) : 0;
+    var scVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-sc') && $('f-lit-sc').value) || 0) || 0)) : 0;
+    var toldVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-told') && $('f-lit-told').value) || 0) || 0)) : 0;
+    var miscueSum = isOrf ? (subVal + omVal + insVal + toldVal) : 0;
+    var typedErrors = Math.max(0, Math.round(Number(($('f-lit-errors') && $('f-lit-errors').value) || 0) || 0));
+    var elapsedS = readLitElapsedSeconds(kind);
+    return builder.buildLiteracyCbmResultJson({
+      kind: kind,
+      grade: grade,
+      form: form,
+      learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+      examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+      date: ($('f-lit-date') && $('f-lit-date').value) || '',
+      attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
+      errors: Math.max(typedErrors, miscueSum),
+      elapsedS: elapsedS,
+      substitutions: subVal,
+      omissions: omVal,
+      insertions: insVal,
+      selfCorrections: scVal,
+      told: toldVal,
+      wwr: liveScore && kind === 'NWF' ? liveScore.wwr : undefined,
+      missedItems: liveScore ? liveScore.missedItems : [],
+    });
+  }
   function updateLitScorePreview() {
     if (!builder || typeof builder.buildLiteracyCbmResultJson !== 'function') return;
-    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
-    if (!grade || !form) { setText('lit-cbm-score-preview', ''); return; }
+    if (!litGradeNow() || !litFormNow()) { setText('lit-cbm-score-preview', ''); return; }
     try {
-      var res = builder.buildLiteracyCbmResultJson({
-        kind: kind,
-        grade: grade,
-        form: form,
-        learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
-        examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
-        date: ($('f-lit-date') && $('f-lit-date').value) || '',
-        attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
-        errors: Number(($('f-lit-errors') && $('f-lit-errors').value) || 0),
-        elapsedS: Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60),
-        substitutions: Number(($('f-lit-sub') && $('f-lit-sub').value) || 0),
-        omissions: Number(($('f-lit-om') && $('f-lit-om').value) || 0),
-        insertions: Number(($('f-lit-ins') && $('f-lit-ins').value) || 0),
-        selfCorrections: Number(($('f-lit-sc') && $('f-lit-sc').value) || 0),
-        told: Number(($('f-lit-told') && $('f-lit-told').value) || 0),
-      });
+      var res = buildCurrentLitResultJson();
       var sm = res.summary;
       var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
       setText('lit-cbm-score-preview', 'Score: ' + scoreText + ' · ' + sm.correct + ' correct of ' + sm.attempted + ' (' + sm.accuracyPct + '% accuracy)' + (sm.prorated ? ' · prorated' : '') + '.');
-    } catch (_) {
-      setText('lit-cbm-score-preview', '');
+    } catch (err) {
+      setText('lit-cbm-score-preview', err && err.message === 'Enter completion seconds to score RAN.' ? err.message : '');
     }
   }
-  function syncLitCbmControls(keepGrade) {
+  function syncLitCbmControls(keepGrade, resetInputs) {
     if (!litCatalog) return;
     var kind = litKindNow();
     var entry = litCatalog[kind];
@@ -3058,7 +3115,7 @@
     }
     setText('lit-cbm-problem', '');
     syncLitDocxButton();
-    loadLitLiveForm();
+    loadLitLiveForm(!!resetInputs);
     updateLitScorePreview();
   }
   function downloadLitExaminerSheet() {
@@ -3092,27 +3149,7 @@
       return;
     }
     try {
-      var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
-      var liveMatches = !!(litLive.formData && litLive.formData.kind === kind && litLive.formData.grade === grade && litLive.formData.form === form);
-      var liveScore = liveMatches ? currentLitLiveScore() : null;
-      var exported = builder.buildLiteracyCbmResultJson({
-        kind: kind,
-        grade: grade,
-        form: form,
-        learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
-        examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
-        date: ($('f-lit-date') && $('f-lit-date').value) || '',
-        attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
-        errors: Number(($('f-lit-errors') && $('f-lit-errors').value) || 0),
-        elapsedS: Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60),
-        substitutions: Number(($('f-lit-sub') && $('f-lit-sub').value) || 0),
-        omissions: Number(($('f-lit-om') && $('f-lit-om').value) || 0),
-        insertions: Number(($('f-lit-ins') && $('f-lit-ins').value) || 0),
-        selfCorrections: Number(($('f-lit-sc') && $('f-lit-sc').value) || 0),
-        told: Number(($('f-lit-told') && $('f-lit-told').value) || 0),
-        wwr: liveScore && kind === 'NWF' ? liveScore.wwr : undefined,
-        missedItems: liveScore ? liveScore.missedItems : [],
-      });
+      var exported = buildCurrentLitResultJson();
       var url = URL.createObjectURL(new Blob([exported.json], { type: 'application/json' }));
       download(url, exported.filename);
       window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
@@ -3128,9 +3165,9 @@
     show('literacy-cbm-sheets', any);
     if (!any) return;
     syncLitCbmControls(false);
-    if ($('f-lit-kind')) $('f-lit-kind').addEventListener('change', function () { syncLitCbmControls(false); });
-    if ($('f-lit-grade')) $('f-lit-grade').addEventListener('change', function () { syncLitCbmControls(true); });
-    if ($('f-lit-form')) $('f-lit-form').addEventListener('change', function () { syncLitCbmControls(true); });
+    if ($('f-lit-kind')) $('f-lit-kind').addEventListener('change', function () { syncLitCbmControls(false, true); });
+    if ($('f-lit-grade')) $('f-lit-grade').addEventListener('change', function () { syncLitCbmControls(true, true); });
+    if ($('f-lit-form')) $('f-lit-form').addEventListener('change', function () { syncLitCbmControls(true, true); });
     if ($('lit-cbm-download')) $('lit-cbm-download').addEventListener('click', downloadLitExaminerSheet);
     if ($('lit-cbm-download-docx')) $('lit-cbm-download-docx').addEventListener('click', downloadLitExaminerDocx);
     if ($('lit-cbm-timer-start')) $('lit-cbm-timer-start').addEventListener('click', startLitTimer);
@@ -3139,7 +3176,25 @@
     if ($('lit-cbm-timer-stop-mark')) $('lit-cbm-timer-stop-mark').addEventListener('click', stopAndMarkLitLast);
     if ($('lit-cbm-undo')) $('lit-cbm-undo').addEventListener('click', undoLitTap);
     if ($('lit-cbm-export-json')) $('lit-cbm-export-json').addEventListener('click', exportLitResultJson);
-    ['f-lit-learner', 'f-lit-examiner', 'f-lit-attempted', 'f-lit-errors', 'f-lit-seconds', 'f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-sc', 'f-lit-told'].forEach(function (id) {
+    var syncLitErrorsFromMiscues = function () {
+      var subV = Math.max(0, Math.round(Number(($('f-lit-sub') && $('f-lit-sub').value) || 0) || 0));
+      var omV = Math.max(0, Math.round(Number(($('f-lit-om') && $('f-lit-om').value) || 0) || 0));
+      var insV = Math.max(0, Math.round(Number(($('f-lit-ins') && $('f-lit-ins').value) || 0) || 0));
+      var toldV = Math.max(0, Math.round(Number(($('f-lit-told') && $('f-lit-told').value) || 0) || 0));
+      var mSum = subV + omV + insV + toldV;
+      var errEl = $('f-lit-errors');
+      if (errEl) {
+        var curErr = Math.max(0, Math.round(Number(errEl.value || 0) || 0));
+        if (mSum > curErr || curErr === lastSyncedLitMiscueSum) errEl.value = String(mSum);
+      }
+      lastSyncedLitMiscueSum = mSum;
+      updateLitScorePreview();
+    };
+    ['f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-told'].forEach(function (id) {
+      var node = $(id);
+      if (node) node.addEventListener('input', syncLitErrorsFromMiscues);
+    });
+    ['f-lit-learner', 'f-lit-examiner', 'f-lit-date', 'f-lit-attempted', 'f-lit-errors', 'f-lit-seconds', 'f-lit-sc'].forEach(function (id) {
       var node = $(id);
       if (node) node.addEventListener('input', updateLitScorePreview);
     });

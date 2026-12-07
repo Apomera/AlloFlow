@@ -329,6 +329,14 @@ const createTTS = deps => {
     return owners;
   };
   try {
+    window.__alloIsTtsOff = () => {
+      try {
+        const cfg = typeof getAiUserConfig === 'function' ? getAiUserConfig() : null;
+        return !!(cfg && cfg.ttsProvider === 'off');
+      } catch (_) {
+        return false;
+      }
+    };
     window.__alloTtsCacheOwnsUrl = url => {
       if (!url) return false;
       for (const cached of state.urlCache.values()) {
@@ -1201,6 +1209,13 @@ const createTTS = deps => {
     if (text == null || !String(text).trim()) {
       console.warn('[TTS] Skipped: empty text (a caller passed a missing field)');
       _ttsTrace('calltts:empty-text', null);
+      return null;
+    }
+    const _topTtsConfig = getAiUserConfig();
+    if (_topTtsConfig && _topTtsConfig.ttsProvider === 'off') {
+      _ttsTrace('calltts:provider-off', {
+        chars: String(text || '').length
+      });
       return null;
     }
     if (_studentCloudTtsOff()) {
@@ -2115,6 +2130,8 @@ const createTTS = deps => {
       console.warn('[TTS] Skipped: empty text');
       return null;
     }
+    const _topDirectConfig = getAiUserConfig();
+    if (_topDirectConfig && _topDirectConfig.ttsProvider === 'off') return null;
     if (_studentCloudTtsOff()) {
       const studentOpts = maxRetries && typeof maxRetries === 'object' ? maxRetries : {};
       const studentVoice = _resolveRequestedVoice(voiceName);
@@ -2354,10 +2371,13 @@ const createTTS = deps => {
     const _isLocalAIBot = _usesLocalTtsBackend(_aiUserConfig);
     if (_ttsOvrBot === 'local' || _ttsOvrBot === 'browser' || _ttsOvrBot === 'off' || _ttsOvrBot === 'auto' && _isLocalAIBot) {
       try {
+        const _directProviderProfile = _normalizeTtsSpeechProfile(_directLanguage, _directOpts.locale, _directOpts.dialect);
         return await _ai.textToSpeech(text, {
           voice: voiceName,
           speed,
-          language: _directLanguage,
+          language: _directProviderProfile.baseLanguage || _directLanguage,
+          locale: _directProviderProfile.locale,
+          dialect: _directProviderProfile.dialect,
           signal: _directSignal
         });
       } catch (e) {

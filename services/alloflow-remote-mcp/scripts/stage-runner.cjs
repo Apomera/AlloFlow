@@ -50,6 +50,25 @@ const validatorSourceFiles = [
   'verapdf/verapdf-cli.jar',
   'verapdf/THIRD_PARTY_NOTICES.md',
 ];
+const substituteFontSourceFiles = [
+  'vendor/fonts/substitutes/DejaVuSansMono-Bold.ttf',
+  'vendor/fonts/substitutes/DejaVuSansMono-BoldOblique.ttf',
+  'vendor/fonts/substitutes/DejaVuSansMono-Oblique.ttf',
+  'vendor/fonts/substitutes/DejaVuSansMono.ttf',
+  'vendor/fonts/substitutes/DejaVuSerif-Bold.ttf',
+  'vendor/fonts/substitutes/DejaVuSerif-BoldItalic.ttf',
+  'vendor/fonts/substitutes/DejaVuSerif-Italic.ttf',
+  'vendor/fonts/substitutes/DejaVuSerif.ttf',
+  'vendor/fonts/substitutes/LiberationSans-Bold.ttf',
+  'vendor/fonts/substitutes/LiberationSans-BoldItalic.ttf',
+  'vendor/fonts/substitutes/LiberationSans-Italic.ttf',
+  'vendor/fonts/substitutes/LiberationSans-Regular.ttf',
+  'vendor/fonts/substitutes/THIRD_PARTY_NOTICES.md',
+  'vendor/fonts/substitutes/Tinos_400Regular.ttf',
+  'vendor/fonts/substitutes/Tinos_400Regular_Italic.ttf',
+  'vendor/fonts/substitutes/Tinos_700Bold.ttf',
+  'vendor/fonts/substitutes/Tinos_700Bold_Italic.ttf',
+];
 const vendorManifestSource = 'desktop/mcp/vendor/manifest.json';
 const vendorManifestPath = assertRegularSourceFile(repoRoot, vendorManifestSource);
 let vendorManifest;
@@ -80,7 +99,7 @@ const vendorFiles = vendorManifest.files.map((entry) => {
   return relative;
 });
 const documentRuntime = readDocumentRuntime(repoRoot);
-const sourceFiles = [...baseSourceFiles, ...validatorSourceFiles, vendorManifestSource, ...vendorFiles, ...documentRuntime.sourceFiles];
+const sourceFiles = [...baseSourceFiles, ...validatorSourceFiles, ...substituteFontSourceFiles, vendorManifestSource, ...vendorFiles, ...documentRuntime.sourceFiles];
 
 const args = process.argv.slice(2);
 if (args.some((arg) => arg !== '--check') || args.filter((arg) => arg === '--check').length > 1) {

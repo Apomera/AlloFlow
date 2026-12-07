@@ -96,9 +96,10 @@
   var vocabBank = root.AlloVocabBank || null, symbols = root.AlloModules && root.AlloModules.WordSoundsSymbols ? root.AlloModules.WordSoundsSymbols : null;
   var loader = root.AlloWordSoundsTakeHome || null, media = root.AlloVocabMedia || null, myWords = root.AlloPacketMyWords || null;
   var wp = root.AlloModules && root.AlloModules.WordPractice ? root.AlloModules.WordPractice : null;
-  var phonemeBank = Object.create(null), symbolPngCache = Object.create(null), controller = null, lastPack = null, lastPackItemsByWord = Object.create(null), pptxPromise = null, symbolsLoadPromise = null;
+  var phonemeBank = Object.create(null), symbolPngCache = Object.create(null), controller = null, lastPack = null, lastPackItemsByWord = Object.create(null), pptxPromise = null, symbolsLoadPromise = null, matchRun = 0;
 
   function setControllerPack(packConfig) {
+    matchRun += 1;
     lastPack = packConfig || null; lastPackItemsByWord = Object.create(null);
     (packConfig && Array.isArray(packConfig.words) ? packConfig.words : []).forEach(function (it) { if (it && it.word) lastPackItemsByWord[String(it.word).toLowerCase()] = it; });
     if (controller && isFn(controller.setPack)) controller.setPack(packConfig);
@@ -255,9 +256,11 @@
       return rec;
     });
   }
+  var sourceLoadRun = 0;
   function applyStarter(id) {
     var starter = hasOwn(STARTERS, id) ? STARTERS[id] : null;
     if (!starter || !controller) return;
+    sourceLoadRun++;
     var words = enrichItems(starter.title, starter.words);
     setControllerPack({ title: starter.title, language: 'en', words: words, options: { mode: 'vocabulary', includePictures: true } });
     syncWordSource('starter:' + id);
@@ -280,8 +283,11 @@
     if ((!symbols && !(matcher && isFn(matcher.matchWord))) || !wp || !isFn(wp.rasterizeImage) || !controller) { if (!quiet) say('Built-in picture matching is unavailable here.'); return Promise.resolve(); }
     var list = currentHostWords();
     if (!list.length) { if (!quiet) say('Type at least one word below before matching pictures.'); return Promise.resolve(); }
+    var mine = ++matchRun;
+    var listKey = list.join('\n').toLowerCase();
     if (!quiet) say('Loading built-in pictures...');
     return Promise.all([ensureSymbolsLoaded().catch(function () { return null; }), ensureVocabBankFor(list), mergeMyWordsEntries(list)]).then(function (results) {
+      if (mine !== matchRun) return;
       var savedByWord = results[2] || {}, matched = 0;
       return Promise.all(list.map(function (word) {
         var key = word.toLowerCase(), saved = savedByWord[word] || savedByWord[key];
@@ -301,6 +307,8 @@
           matched++;
         }).catch(function () { return null; });
       })).then(function () {
+        if (mine !== matchRun) return;
+        if (currentHostWords().join('\n').toLowerCase() !== listKey) return;
         var existingPack = isFn(controller.getPack) ? controller.getPack() : lastPack, byWord = Object.create(null);
         ((existingPack && (Array.isArray(existingPack.items) ? existingPack.items : existingPack.words)) || []).forEach(function (it) { if (it && it.word) byWord[String(it.word).toLowerCase()] = it; });
         var words = list.map(function (word) {
@@ -356,53 +364,59 @@
     return !((myWords && isFn(myWords.svgRefusal)) ? myWords.svgRefusal : svgRefusalFallback)(s);
   }
   function cleanPresentGlossary(raw) {
-    var out = {};
+    var out = Object.create(null);
+    var isProto = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     if (typeof raw === 'string' && raw.trim()) {
       raw.split(/\r?\n/).forEach(function (line) {
         var trimmed = line.trim();
         if (!trimmed) return;
-        var term = '', map = {};
+        var term = '', map = Object.create(null);
         if (trimmed.indexOf('|') > 0) {
           var cols = trimmed.split('|').map(function (s) { return s.trim(); }).filter(Boolean);
           if (cols.length < 2) return;
-          term = cols[0].slice(0, 80);
+          term = cols[0].slice(0, 80).trim();
           cols.slice(1).forEach(function (pair) {
-            var m = /^([a-z]{2})\s*[:=]\s*(.+)$/i.exec(pair);
-            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/i.test(m[1])) {
+            var m = /^([a-z]{2,3}(?:[-_][a-z0-9]{2,8})?)\s*[:=]\s*(.+)$/i.exec(pair);
+            var code = m ? m[1].toLowerCase().split(/[-_]/)[0] : '';
+            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code)) {
               var val = m[2].trim().slice(0, 180);
-              if (val) map[m[1].toLowerCase()] = val;
+              if (val) map[code] = val;
             }
           });
         } else {
           var idx = trimmed.indexOf(':');
           if (idx <= 0) return;
-          term = trimmed.slice(0, idx).trim().slice(0, 80);
+          term = trimmed.slice(0, idx).trim().slice(0, 80).trim();
           trimmed.slice(idx + 1).split(/[;,]+/).forEach(function (seg) {
-            var m = /^([a-z]{2})\s*[:=]\s*(.+)$/i.exec(seg.trim());
-            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/i.test(m[1])) {
+            var m = /^([a-z]{2,3}(?:[-_][a-z0-9]{2,8})?)\s*[:=]\s*(.+)$/i.exec(seg.trim());
+            var code = m ? m[1].toLowerCase().split(/[-_]/)[0] : '';
+            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code)) {
               var val = m[2].trim().slice(0, 180);
-              if (val) map[m[1].toLowerCase()] = val;
+              if (val) map[code] = val;
             }
           });
         }
-        if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+        if (!term || isProto(term)) return;
         if (Object.keys(map).length) out[term] = map;
       });
       return out;
     }
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-    Object.keys(raw).slice(0, 80).forEach(function (term) {
-      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
-      var map = raw[term];
+    Object.keys(raw).slice(0, 80).forEach(function (rawTerm) {
+      if (!rawTerm || isProto(rawTerm)) return;
+      var term = String(rawTerm).trim().slice(0, 80).trim();
+      if (!term || isProto(term)) return;
+      var map = raw[rawTerm];
       if (!map || typeof map !== 'object' || Array.isArray(map)) return;
-      var kept = {};
+      var kept = Object.create(null);
       Object.keys(map).forEach(function (code) {
-        var c = String(code || '').trim().toLowerCase();
-        if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c) && typeof map[code] === 'string' && map[code].trim()) {
+        if (!code || isProto(code)) return;
+        var c = String(code || '').trim().toLowerCase().split(/[-_]/)[0];
+        if (!isProto(c) && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c) && typeof map[code] === 'string' && map[code].trim()) {
           kept[c] = map[code].trim().slice(0, 180);
         }
       });
-      if (Object.keys(kept).length) out[String(term).trim().slice(0, 80)] = kept;
+      if (Object.keys(kept).length) out[term] = kept;
     });
     return out;
   }
@@ -410,7 +424,7 @@
     if (!Array.isArray(raw)) return [];
     var seen = Object.create(null), out = [];
     raw.forEach(function (code) {
-      var c = String(code || '').trim().toLowerCase();
+      var c = String(code || '').trim().toLowerCase().split(/[-_]/)[0];
       if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c) && !seen[c]) { seen[c] = true; out.push(c); }
     });
     return out;
@@ -522,7 +536,13 @@
   }
   function applyVocabMakerWords(opts) {
     var quiet = !!(opts && opts.quiet);
-    return ensureVocabBankLoaded().then(function () { var f = readVocabMakerSaved(); return ensureVocabBankFor(f && f.words ? f.words : []); }).then(function () {
+    var myRun = ++sourceLoadRun;
+    return ensureVocabBankLoaded().then(function () {
+      if (myRun !== sourceLoadRun) return false;
+      var f = readVocabMakerSaved();
+      return ensureVocabBankFor(f && f.words ? f.words : []);
+    }).then(function () {
+      if (myRun !== sourceLoadRun) return false;
       var data = readVocabMakerSaved();
       if (!data || !data.words || !data.words.length) { if (!quiet) say('No saved Vocabulary maker words found in this browser yet.'); return false; }
       var enriched = enrichItems(data.title, data.words);
@@ -536,7 +556,7 @@
         options: { mode: 'vocabulary', packetMode: data.packetMode || 'practice', includePictures: true, bilingualGlossary: data.bilingualGlossary, homeLanguages: data.homeLanguages },
       });
       syncWordSource('saved:vocab'); say('Loaded ' + enriched.length + ' words from Vocabulary maker.');
-      return matchBuiltInPictures({ quiet: true }).then(function () { return true; });
+      return matchBuiltInPictures({ quiet: true }).then(function () { return myRun === sourceLoadRun; });
     });
   }
   function readWordSoundsMakerSaved() {
@@ -561,10 +581,17 @@
   }
   function applyWordSoundsMakerWords(opts) {
     var quiet = !!(opts && opts.quiet);
-    return ensureVocabBankLoaded().then(function () { var f = readWordSoundsMakerSaved(); return ensureVocabBankFor(f && f.words ? f.words : []); }).then(function () {
+    var myRun = ++sourceLoadRun;
+    return ensureVocabBankLoaded().then(function () {
+      if (myRun !== sourceLoadRun) return false;
+      var f = readWordSoundsMakerSaved();
+      return ensureVocabBankFor(f && f.words ? f.words : []);
+    }).then(function () {
+      if (myRun !== sourceLoadRun) return false;
       var data = readWordSoundsMakerSaved();
       if (!data || !data.words || !data.words.length) { if (!quiet) say('No saved Word Sounds maker words found in this browser yet.'); return false; }
       return mergeMyWordsEntries(data.words.map(function (w) { return w.word; })).then(function (savedByWord) {
+        if (myRun !== sourceLoadRun) return false;
         var list = data.words.map(function (item) {
           var e = (savedByWord && (savedByWord[item.word] || savedByWord[item.word.toLowerCase()])) || null, rec = { word: item.word };
           if (e && e.sounds && Array.isArray(e.sounds.sounds)) rec.phonemes = e.sounds.sounds;
@@ -584,7 +611,7 @@
           options: { mode: 'vocabulary', packetMode: data.packetMode || 'practice', includePictures: true, wsActivities: data.activities || null, wsTracing: data.tracing || 'both', bilingualGlossary: data.bilingualGlossary, homeLanguages: data.homeLanguages },
         });
         syncWordSource('saved:word-sounds'); say('Loaded ' + enriched.length + ' words from Word Sounds maker.');
-        return matchBuiltInPictures({ quiet: true }).then(function () { return true; });
+        return matchBuiltInPictures({ quiet: true }).then(function () { return myRun === sourceLoadRun; });
       });
     });
   }
@@ -731,10 +758,26 @@
     }
     return applyPresentHtmlUdl(html, pack, extraOpts);
   }
+  function stripCheckPackItems(pack, clearDefs) {
+    var base = activePack(pack);
+    var srcList = Array.isArray(base.items) ? base.items : (Array.isArray(base.words) ? base.words : []);
+    var stripped = srcList.map(function (it) {
+      var copy = typeof it === 'string' ? { word: it } : Object.assign({}, it);
+      copy.sounds = [];
+      copy.phonemes = [];
+      if (clearDefs) {
+        copy.definition = '';
+        copy.example = '';
+      }
+      return copy;
+    });
+    return Object.assign({}, base, { items: stripped, words: stripped, bilingualGlossary: undefined });
+  }
   function buildFrayerHtml(p, extraOpts) {
     var pack = activePack(p);
-    var html = bSheet(p, 'Frayer Study Sheets', 'buildFrayerHtml');
-    if (!isPresentCheckMode(pack, extraOpts)) {
+    var isCheck = isPresentCheckMode(pack, extraOpts);
+    var html = bSheet(isCheck ? stripCheckPackItems(pack, true) : p, 'Frayer Study Sheets', 'buildFrayerHtml');
+    if (!isCheck) {
       var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
       var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
       html = injectPresentGlossaryHtml(html, gloss, langs);
@@ -756,8 +799,11 @@
   }
   function buildWorksheetHtml(p, extraOpts) {
     var pack = activePack(p);
-    var html = bSheet(p, 'Vocabulary Study Worksheet', 'buildWorksheetHtml');
-    if (!isPresentCheckMode(pack, extraOpts)) {
+    var isCheck = isPresentCheckMode(pack, extraOpts);
+    var html = bSheet(isCheck ? stripCheckPackItems(pack, false) : p, 'Vocabulary Study Worksheet', 'buildWorksheetHtml');
+    if (isCheck) {
+      html = String(html || '').replace(/<section class="ws-word-bank">[\s\S]*?<\/section>/gi, '');
+    } else {
       var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
       var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
       html = injectPresentGlossaryHtml(html, gloss, langs);
@@ -771,13 +817,15 @@
   function buildWordSoundsWorksheetHtml(packArg, extraOpts) {
     var a = sheetInput(packArg, 'Word Sounds Activity Worksheet'), p = activePack(packArg);
     var isCheck = isPresentCheckMode(p, extraOpts);
-    var html = root.AlloWordPracticeMedia.buildWordSoundsWorksheetHtml(a[0], Object.assign({
-      pictures: true, answerKey: true, hints: !isCheck, syllables: sheetReadingOpts().syllables, symbols: symbols,
+    var wsBuildOpts = Object.assign({
+      pictures: true, answerKey: true, hints: !isCheck, syllables: !isCheck && sheetReadingOpts().syllables, symbols: symbols,
       matcher: root.AlloWordPictureMatcher || (root.AlloModules && root.AlloModules.WordPictureMatcher) || null,
       core: wsCore, dictionary: dictionary,
       activities: (p && p.options && Array.isArray(p.options.wsActivities) && p.options.wsActivities.length) ? p.options.wsActivities : undefined,
       tracing: (p && p.options && p.options.wsTracing) || 'both',
-    }, extraOpts || {}));
+    }, extraOpts || {});
+    if (isCheck) { wsBuildOpts.hints = false; wsBuildOpts.syllables = false; }
+    var html = root.AlloWordPracticeMedia.buildWordSoundsWorksheetHtml(a[0], wsBuildOpts);
     if (!isCheck) {
       var gloss = (extraOpts && extraOpts.bilingualGlossary) || (p && p.bilingualGlossary) || (p && p.options && p.options.bilingualGlossary);
       var langs = (extraOpts && extraOpts.homeLanguages) || (p && p.homeLanguages) || (p && p.options && p.options.homeLanguages);
@@ -987,10 +1035,13 @@
 
     function applyMyWords() {
       if (!myWords || !isFn(myWords.list)) { say('No saved My words found in this browser yet.'); return Promise.resolve(false); }
+      var myRun = ++sourceLoadRun;
       return myWords.list().then(function (rows) {
+        if (myRun !== sourceLoadRun) return false;
         if (!rows || !rows.length) { say('No saved My words found in this browser yet.'); return false; }
         var words = rows.map(function (r) { return r.word; });
         return Promise.all([myWords.getMany(words), ensureVocabBankFor(words)]).then(function (res) {
+          if (myRun !== sourceLoadRun) return false;
           var entries = res[0] || {};
           var list = words.map(function (w) {
             var e = entries[w] || {}, rec = { word: w, phonemes: e.sounds && Array.isArray(e.sounds.sounds) ? e.sounds.sounds : undefined, wordAudio: e.clip && isAudioUri(e.clip.dataUri) ? e.clip.dataUri : undefined };
@@ -1000,7 +1051,7 @@
           });
           setControllerPack({ title: 'My saved words', language: 'en', words: enrichItems('My saved words', list), options: { mode: 'vocabulary', includePictures: true } });
           syncWordSource('saved:my-words'); say('Loaded ' + list.length + ' words from My words.');
-          return matchBuiltInPictures({ quiet: true }).then(function () { return true; });
+          return matchBuiltInPictures({ quiet: true }).then(function () { return myRun === sourceLoadRun; });
         });
       }).catch(function () { return false; });
     }
@@ -1039,13 +1090,14 @@
         var key = sheetTypeSelect.value, spec = hasOwn(SHEET_SPECS, key) ? SHEET_SPECS[key] : SHEET_SPECS.flashcards, pack = activePack(), items = packItemsOf(pack);
         if (!items.length) { say('Add at least one word below before downloading a printable sheet.'); return; }
         if (key === 'loop-cards' && items.length < 2) { say('Add at least 2 words to make an I Have, Who Has loop.'); return; }
-        var opts = sheetReadingOpts();
+        var isCheck = isPresentCheckMode(pack);
+        var opts = isCheck ? { syllables: false, bold: false } : sheetReadingOpts();
         var go = function () {
           var fname = slugTitle(pack.title) + spec.suffix, rawHtml = spec.build(pack), supOpts = key === 'word-sounds-worksheet' ? { syllables: false, bold: opts.bold } : opts;
-          downloadHtmlFile(mSup && mSup.applySheetReadingSupports ? mSup.applySheetReadingSupports(rawHtml, supOpts) : rawHtml, fname);
+          downloadHtmlFile(!isCheck && mSup && mSup.applySheetReadingSupports ? mSup.applySheetReadingSupports(rawHtml, supOpts) : rawHtml, fname);
           say(key === 'bingo' && items.length < 8 ? 'Saved ' + spec.label + ' (' + fname + '). Fewer than 8 words, so words repeat on each 3x3 board — add 8 or more words for unique squares.' : 'Saved ' + spec.label + ' (' + fname + ').');
         };
-        if (opts.syllables && !(root.AlloModules && root.AlloModules.SyllableTableEn) && mSup && mSup.ensureSyllableTableLoaded) mSup.ensureSyllableTableLoaded(doc).then(go, go); else go();
+        if (!isCheck && opts.syllables && !(root.AlloModules && root.AlloModules.SyllableTableEn) && mSup && mSup.ensureSyllableTableLoaded) mSup.ensureSyllableTableLoaded(doc).then(go, go); else go();
       });
       if (!$('pe-sheet-download-docx') && sheetDownloadBtn.parentNode) {
         var docxBtn = doc.createElement('button');
@@ -1115,21 +1167,23 @@
   function loadLocalPresentScript(file, isReady) {
     if (isReady()) return Promise.resolve(true);
     return new Promise(function (resolve) {
+      var settled = false, timer = 0, sc = null;
+      var finish = function (ok) {
+        if (settled) return;
+        settled = true;
+        if (timer) { try { root.clearTimeout(timer); } catch (_) {} timer = 0; }
+        if (!ok) { try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+        resolve(!!ok);
+      };
       try {
-        var sc = doc.createElement('script');
+        sc = doc.createElement('script');
         sc.src = file;
         sc.async = true;
-        sc.onload = function () {
-          var ok = !!isReady();
-          if (!ok) { try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
-          resolve(ok);
-        };
-        sc.onerror = function () {
-          try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
-          resolve(false);
-        };
+        sc.onload = function () { finish(!!isReady()); };
+        sc.onerror = function () { finish(false); };
+        if (isFn(root.setTimeout)) timer = root.setTimeout(function () { finish(!!isReady()); }, 12000);
         (doc.head || doc.body || doc.documentElement).appendChild(sc);
-      } catch (_) { resolve(false); }
+      } catch (_) { finish(false); }
     });
   }
   function ensurePresentDocxTools() {
@@ -1183,7 +1237,7 @@
     var pageSize = eo.pageSize === 'a4' ? 'a4' : (eo.pageSize === 'letter' ? 'letter' : udl.pageSize);
     var isCheck = isPresentCheckMode(pack, eo);
     var readOpts = sheetReadingOpts();
-    var syllablesOn = eo.syllables !== undefined ? !!eo.syllables : !!readOpts.syllables;
+    var syllablesOn = isCheck ? false : (eo.syllables !== undefined ? !!eo.syllables : !!readOpts.syllables);
     var gloss = isCheck ? undefined : ((eo.bilingualGlossary) || (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary));
     var langs = isCheck ? undefined : ((eo.homeLanguages) || (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages));
     var biLang = isCheck ? '' : (eo.bilingualLang !== undefined ? String(eo.bilingualLang || '') : (udl.bilingualLang || (Array.isArray(langs) && langs[0] ? String(langs[0]) : '')));

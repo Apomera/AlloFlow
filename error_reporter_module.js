@@ -1518,7 +1518,7 @@ function _alloS2T(key, fallback, params) {
 
   function testCompatDownload() {
     try {
-      var blob = new Blob(['AlloFlow compatibility check: if you can read this file, downloads work.\n'], { type: 'text/plain' });
+      var blob = new Blob(['AlloFlow compatibility check: if you can read this file, downloads work.\n'], { type: 'text/plain;charset=utf-8' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'alloflow-compat-check.txt';

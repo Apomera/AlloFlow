@@ -453,7 +453,8 @@ function _htmlToDocxSpec(html) {
       if (tag === 'MATH') {
         const mText = _mathReadableText(n);
         const mLatex = _cleanXml(n.getAttribute && n.getAttribute('data-allo-latex') || '').trim();
-        if (mText || mLatex) out.push({ text: ' ' + (mText || mLatex) + ' ', ...(mLatex ? { latex: mLatex } : {}), bold: !!fmt.bold, italic: false, underline: false, code: false, lang: fmt.lang || null, link: null });
+        const mXml = (n.outerHTML && String(n.outerHTML).trim()) || '';
+        if (mText || mLatex) out.push({ text: ' ' + (mText || mLatex) + ' ', ...(mLatex ? { latex: mLatex } : {}), ...(mXml ? { mathml: mXml } : {}), bold: !!fmt.bold, italic: false, underline: false, code: false, lang: fmt.lang || null, link: null });
         continue;
       }
       if (tag === 'SPAN' && n.classList && n.classList.contains('math-symbol') && n.getAttribute && n.getAttribute('data-allo-latex')) {
@@ -533,7 +534,7 @@ function _htmlToDocxSpec(html) {
     return out;
   };
   const _runsText = (runs) => runs.map((r) => r.text || '').join('').trim();
-  const pushParagraph = (runs, opts) => { if (_runsText(runs)) { blocks.push({ type: 'paragraph', runs, ...(opts && opts.hanging ? { hanging: true } : {}), ...(opts && opts.centered ? { centered: true } : {}), ...(opts && opts.indented ? { indented: true } : {}), ...(opts && opts.caption ? { caption: true } : {}) }); counts.paragraphs++; } };
+  const pushParagraph = (runs, opts) => { if (_runsText(runs)) { blocks.push({ type: 'paragraph', runs, ...(opts && opts.hanging ? { hanging: true } : {}), ...(opts && opts.centered ? { centered: true } : {}), ...(opts && opts.indented ? { indented: true } : {}), ...(opts && opts.quote ? { quote: true } : {}), ...(opts && opts.caption ? { caption: true } : {}) }); counts.paragraphs++; } };
   const pushMixedParagraph = (el, opts) => {
     let pending = [];
     const flush = () => { if (pending.length) { pushParagraph(inlineRuns({ childNodes: pending }, {}), opts); pending = []; } };
@@ -658,6 +659,57 @@ function _htmlToDocxSpec(html) {
         if (label) pushParagraph([{ text: label + ' — ' + (placed || '_'.repeat(12)) }]);
         continue;
       }
+      if (n.classList && n.classList.contains('alloflow-bilingual-split')) {
+        const splitCols = Array.from(n.children || []).filter((ch) => ch && ch.nodeType === 1 && !_isControlEl(ch));
+        if (splitCols.length === 2) {
+          const buildColRuns = (colEl) => {
+            const colLang = colEl.getAttribute('lang') || null;
+            const outRuns = [];
+            const colKids = Array.from(colEl.children || []).filter((ch) => ch && ch.nodeType === 1 && !_isControlEl(ch));
+            if (colKids.length) {
+              colKids.forEach((childEl) => {
+                const seg = inlineRuns(childEl, colLang ? { lang: colLang } : {});
+                if (seg.length) {
+                  if (outRuns.length) outRuns.push({ br: true });
+                  outRuns.push(...seg);
+                }
+              });
+            }
+            if (!outRuns.length) {
+              outRuns.push(...inlineRuns(colEl, colLang ? { lang: colLang } : {}));
+            }
+            return outRuns;
+          };
+          const colA = buildColRuns(splitCols[0]);
+          const colB = buildColRuns(splitCols[1]);
+          if (_runsText(colA) || _runsText(colB)) {
+            const labelA = _cleanXml(splitCols[0].getAttribute('data-lang-label') || splitCols[0].getAttribute('lang') || 'Column 1').trim() || 'Column 1';
+            const labelB = _cleanXml(splitCols[1].getAttribute('data-lang-label') || splitCols[1].getAttribute('lang') || 'Column 2').trim() || 'Column 2';
+            blocks.push({
+              type: 'table',
+              bilingualSplit: true,
+              rows: [
+                {
+                  header: true,
+                  cells: [
+                    { runs: [{ text: labelA, bold: true }], header: true, scope: 'col', colSpan: 1, rowSpan: 1 },
+                    { runs: [{ text: labelB, bold: true }], header: true, scope: 'col', colSpan: 1, rowSpan: 1 },
+                  ],
+                },
+                {
+                  header: false,
+                  cells: [
+                    { runs: colA.length ? colA : [{ text: '' }], header: false, scope: '', colSpan: 1, rowSpan: 1 },
+                    { runs: colB.length ? colB : [{ text: '' }], header: false, scope: '', colSpan: 1, rowSpan: 1 },
+                  ],
+                },
+              ],
+            });
+            counts.tables++;
+            continue;
+          }
+        }
+      }
       if (n.classList && n.classList.contains('alloflow-venn-print-only') && n.closest && n.closest('.alloflow-venn-activity') && n.closest('.alloflow-venn-activity').querySelector('.alloflow-venn-card')) continue;
       const _inTitlePage = n.closest && n.closest('.allo-titlepage');
       const h = /^H([1-6])$/.exec(tag);
@@ -682,9 +734,10 @@ function _htmlToDocxSpec(html) {
           continue;
         }
         const isRef = (n.classList && n.classList.contains('allo-ref-entry')) || (n.closest && n.closest('.allo-references, [data-allo-bibliography="1"]'));
-        const isIndented = !isRef && (tag === 'BLOCKQUOTE' || tag === 'DD' || !!(n.closest && (n.closest('blockquote') || n.closest('dd'))));
-        if (tag === 'P' && n.querySelector && n.querySelector('img')) pushMixedParagraph(n, { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented });
-        else pushParagraph(inlineRuns(n, tag === 'DT' ? { bold: true } : {}), { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented });
+        const isQuote = !isRef && (tag === 'BLOCKQUOTE' || !!(n.closest && n.closest('blockquote')));
+        const isIndented = !isRef && (isQuote || tag === 'DD' || !!(n.closest && n.closest('dd')));
+        if (tag === 'P' && n.querySelector && n.querySelector('img')) pushMixedParagraph(n, { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented, ...(isQuote ? { quote: true } : {}) });
+        else pushParagraph(inlineRuns(n, tag === 'DT' ? { bold: true } : {}), { hanging: !!isRef, centered: !!_inTitlePage, indented: isIndented, ...(isQuote ? { quote: true } : {}) });
         continue;
       }
       if (tag === 'UL' || tag === 'OL') { const items = []; listItems(n, 0, items, tag === 'OL'); if (items.length) { blocks.push({ type: 'list', ordered: tag === 'OL', items }); counts.lists++; } continue; }
@@ -788,7 +841,7 @@ function _htmlToDocxSpec(html) {
       }
       if (upperTag === 'LEGEND') { pushParagraph(inlineRuns(n, { bold: true })); continue; }
       if (upperTag === 'DL') { walk(n); continue; }
-      if (tag === 'HR') continue;
+      if (tag === 'HR') { _flushInline(); blocks.push({ type: 'hr' }); continue; }
       if (tag === 'DIV' || tag === 'MAIN' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'HEADER' || tag === 'FOOTER' || tag === 'NAV' || tag === 'ASIDE' || tag === 'FORM' || tag === 'FIELDSET') {
         if (n.querySelector && n.querySelector('h1,h2,h3,h4,h5,h6,p,ul,ol,table,figure,img,blockquote,dl,dt,dd,pre,div,section,article,fieldset,legend,textarea,input,select,math,[data-allo-page-break],.alloflow-venn-card,.alloflow-cs-strip')) walk(n);
         else pushParagraph(inlineRuns(n, {}));
@@ -891,11 +944,15 @@ function _odtRuns(runs, footnotes) {
     }
     if (r.br) return '<text:line-break/>';
     if (r.img) return r.img.alt ? _expXmlEsc('[Image: ' + r.img.alt + ']') : '';
-    if (typeof r.text !== 'string') return '';
-    let t = _expXmlEsc(r.text);
+    const _rawText = typeof r.text === 'string' && r.text
+      ? r.text
+      : (r.latex ? String(r.latex) : (r.mathml ? String(r.mathml).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null));
+    if (typeof _rawText !== 'string') return '';
+    let t = _expXmlEsc(_rawText);
     if (r.sub) t = '<text:span text:style-name="T_Sub">' + t + '</text:span>';
     if (r.sup) t = '<text:span text:style-name="T_Sup">' + t + '</text:span>';
     if (r.code) t = '<text:span text:style-name="T_Code">' + t + '</text:span>';
+    if (r.mathml || r.latex) t = '<text:span text:style-name="T_Math">' + t + '</text:span>';
     if (r.strike) t = '<text:span text:style-name="T_Strike">' + t + '</text:span>';
     if (r.highlight) t = '<text:span text:style-name="T_Highlight">' + t + '</text:span>';
     if (r.underline) t = '<text:span text:style-name="T_Underline">' + t + '</text:span>';
@@ -1064,8 +1121,16 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
   const _prevFnSeen = _odtRuns._fnSeen;
   _odtRuns._fnSeen = new Map();
   let tableSeq = 0, imageFrameSeq = 0;
+  let _anyCellRtl = false;
+  const _odtIsRtlLang = (lang) => !!(lang && /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(String(lang)));
   const _pStyle = _isRtl ? 'Standard_RTL' : 'Standard';
   const _pIndentStyle = _isRtl ? 'P_Indent_RTL' : 'P_Indent';
+  const _odtBrand = (opts && opts.brand && !opts.academic && typeof opts.brand === 'object') ? opts.brand : null;
+  const _odtBrandHdr = _odtBrand ? String(_odtBrand.headerText || _odtBrand.name || '').trim() : '';
+  const _odtBrandFtr = _odtBrand ? String(_odtBrand.footerText || '').trim() : '';
+  if (_odtBrandHdr) {
+    body.push('<text:p text:style-name="' + (_isRtl ? 'P_TableHeader_RTL' : 'P_TableHeader') + '">' + _expXmlEsc(_odtBrandHdr) + '</text:p>');
+  }
   try {
   for (const b of (spec.blocks || [])) {
     if (b.type === 'heading') {
@@ -1073,7 +1138,10 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
       const _hStyle = _isRtl ? ('Heading_20_' + lvl + '_RTL') : ('Heading_20_' + lvl);
       body.push('<text:h text:style-name="' + _hStyle + '" text:outline-level="' + lvl + '">' + _odtRuns(b.runs, spec.footnotes) + '</text:h>');
     } else if (b.type === 'paragraph') {
-      body.push('<text:p text:style-name="' + (b.indented ? _pIndentStyle : _pStyle) + '">' + _odtRuns(b.runs, spec.footnotes) + '</text:p>');
+      const _paraStyleName = b.quote ? (_isRtl ? 'P_Quote_RTL' : 'P_Quote') : (b.indented ? _pIndentStyle : _pStyle);
+      body.push('<text:p text:style-name="' + _paraStyleName + '">' + _odtRuns(b.runs, spec.footnotes) + '</text:p>');
+    } else if (b.type === 'hr') {
+      body.push('<text:p text:style-name="P_Hr"/>');
     } else if (b.type === 'list') {
       body.push(_buildNestedListXml(b.items,
         (it) => '<text:list text:style-name="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'L_Number' : 'L_Bullet') + '">',
@@ -1113,7 +1181,9 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
           if (!c) break;
           const cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
           const _cellStyle = c.header ? 'TableHeaderCell' : 'TableCell';
-          const _paraStyle = _isRtl ? (c.header ? 'P_TableHeader_RTL' : 'Standard_RTL') : (c.header ? 'P_TableHeader' : 'Standard');
+          const _cellRtl = _isRtl || (Array.isArray(c.runs) && c.runs.some((run) => run && _odtIsRtlLang(run.lang)));
+          if (_cellRtl) _anyCellRtl = true;
+          const _paraStyle = _cellRtl ? (c.header ? 'P_TableHeader_RTL' : 'Standard_RTL') : (c.header ? 'P_TableHeader' : 'Standard');
           out += '<table:table-cell table:style-name="' + _cellStyle + '" office:value-type="string"'
             + (cs > 1 ? ' table:number-columns-spanned="' + cs + '"' : '')
             + (rs > 1 ? ' table:number-rows-spanned="' + rs + '"' : '')
@@ -1163,7 +1233,10 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     }
   }
   } finally { _odtRuns._fnSeen = _prevFnSeen; }
-  const _odtRtlStyles = _isRtl
+  if (_odtBrandFtr) {
+    body.push('<text:p text:style-name="' + _pStyle + '">' + _expXmlEsc(_odtBrandFtr) + '</text:p>');
+  }
+  const _odtRtlStyles = (_isRtl || _anyCellRtl)
     ? '<style:style style:name="Standard_RTL" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/></style:style>'
       + [1, 2, 3, 4, 5, 6].map((n) => '<style:style style:name="Heading_20_' + n + '_RTL" style:family="paragraph" style:parent-style-name="Heading_20_' + n + '"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/></style:style>').join('')
       + '<style:style style:name="P_TableHeader_RTL" style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb" fo:text-align="end"/><style:text-properties fo:font-weight="bold"/></style:style>'
@@ -1177,13 +1250,16 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     '<style:style style:name="T_Sub" style:family="text"><style:text-properties style:text-position="sub 58%"/></style:style>' +
     '<style:style style:name="T_Sup" style:family="text"><style:text-properties style:text-position="super 58%"/></style:style>' +
     '<style:style style:name="T_Code" style:family="text"><style:text-properties style:font-name="Liberation Mono"/></style:style>' +
+    '<style:style style:name="T_Math" style:family="text"><style:text-properties style:font-name="Cambria Math" fo:font-style="italic"/></style:style>' +
     '<style:style style:name="T_Strike" style:family="text"><style:text-properties style:text-line-through-style="solid"/></style:style>' +
     '<style:style style:name="T_Highlight" style:family="text"><style:text-properties fo:background-color="#FFF59D"/></style:style>' +
     '<style:style style:name="T_Underline" style:family="text"><style:text-properties style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style>' +
     _odtLangStyles +
     '<style:style style:name="P_TableHeader" style:family="paragraph"><style:text-properties fo:font-weight="bold"/></style:style>' +
     '<style:style style:name="P_Indent" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.5in"/></style:style>' +
-    (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' : '') +
+    '<style:style style:name="P_Quote" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.4in" fo:padding-left="0.12in" fo:border-left="2.5pt solid #6366F1" fo:margin-top="0.06in" fo:margin-bottom="0.06in"/></style:style>' +
+    '<style:style style:name="P_Hr" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:border-bottom="0.75pt solid #CBD5E1" fo:margin-top="0.08in" fo:margin-bottom="0.08in"/></style:style>' +
+    (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style><style:style style:name="P_Quote_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.4in" fo:padding-right="0.12in" fo:border-right="2.5pt solid #6366F1" style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' : '') +
     _odtRtlStyles +
     '<style:style style:name="TableCell" style:family="table-cell"><style:table-cell-properties fo:border="0.75pt solid #94A3B8" fo:padding="0.06in"/></style:style>' +
     '<style:style style:name="TableHeaderCell" style:family="table-cell"><style:table-cell-properties fo:background-color="#E2E8F0" fo:border="0.75pt solid #64748B" fo:padding="0.06in"/></style:style>' +

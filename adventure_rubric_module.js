@@ -1140,10 +1140,44 @@
     };
   }
 
+  function _arSegmentWords(text, lang) {
+    var raw = cleanStr(text, 6000);
+    if (!raw) return [];
+    var locale = (typeof lang === 'string' && lang.trim())
+      || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang)
+      || 'und';
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      try {
+        var seg = new Intl.Segmenter(locale, { granularity: 'word' });
+        var out = [];
+        for (var part of seg.segment(raw)) {
+          if (part && part.isWordLike) {
+            var tok = String(part.segment || '').trim();
+            if (tok) out.push(tok);
+          }
+        }
+        if (out.length > 0) return out;
+      } catch (_) {}
+    }
+    var parts = raw.split(/\s+/).filter(Boolean);
+    var result = [];
+    var noSpaceRe = /[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF]/u;
+    for (var i = 0; i < parts.length; i++) {
+      var token = parts[i];
+      if (noSpaceRe.test(token) && token.length > 3) {
+        var chars = Array.from(token);
+        for (var j = 0; j < chars.length; j += 2) result.push(chars.slice(j, j + 2).join(''));
+      } else {
+        result.push(token);
+      }
+    }
+    return result;
+  }
+
   function checkPreflightEffort(studentText, opts) {
     var o = isObj(opts) ? opts : {};
     var text = cleanStr(studentText, 6000);
-    var words = text ? text.split(/\s+/).filter(Boolean) : [];
+    var words = _arSegmentWords(text, o.language || o.lang);
     var wordCount = words.length;
     var rigorMode = o.rigorMode || 'standards';
     if (!text) {
@@ -2248,7 +2282,7 @@
     }
 
     var wordCounts = pairs.map(function (p) {
-      var wc = p.text ? p.text.split(/\s+/).filter(Boolean).length : 0;
+      var wc = p.text ? _arSegmentWords(p.text).length : 0;
       return wc;
     }).filter(function (n) { return n > 0; });
     var minWc = wordCounts.length ? Math.min.apply(null, wordCounts) : 0;
@@ -2296,7 +2330,7 @@
     if (!optimalTexts.length || !distractorTexts.length) return empty;
 
     var avgWords = function (arr) {
-      var sum = arr.reduce(function (acc, t) { return acc + t.split(/\s+/).filter(Boolean).length; }, 0);
+      var sum = arr.reduce(function (acc, t) { return acc + _arSegmentWords(t).length; }, 0);
       return arr.length ? sum / arr.length : 0;
     };
     var optAvg = avgWords(optimalTexts);

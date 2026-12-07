@@ -883,12 +883,22 @@
   }
 
   // ── Storage helpers ───────────────────────────────────────────────────────
-  function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { try { console.warn('[SymbolStudio] storage write failed for ' + key + ' (' + (e && e.name) + ')'); } catch (_) {} return false; } }
+  function _symIsSharedStudent() {
+    return typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true);
+  }
+  function _symStorage() {
+    try {
+      if (_symIsSharedStudent()) return window.sessionStorage;
+      return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (_) { return null; }
+  }
+  function store(key, val) { try { var st = _symStorage(); if (!st) return false; st.setItem(key, JSON.stringify(val)); return true; } catch (e) { try { console.warn('[SymbolStudio] storage write failed for ' + key + ' (' + (e && e.name) + ')'); } catch (_) {} return false; } }
   function notifyVisualSupportsUpdated() { try { window.dispatchEvent(new Event('allo-visual-supports-updated')); } catch (e) {} }
   function isStoredRecord(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
   function load(key, def) {
     try {
-      var value = JSON.parse(localStorage.getItem(key) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var st = _symStorage();
+      var value = JSON.parse((st ? st.getItem(key) : null) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (value == null) return def;
       if (Array.isArray(def)) return Array.isArray(value) ? value.filter(isStoredRecord).filter(function (row) { return key !== 'alloGardenWishSeeds' || typeof row.label === 'string'; }) : def;
       if (isStoredRecord(def)) return isStoredRecord(value) ? value : def;
@@ -930,6 +940,7 @@
   // migration moves any pre-existing GLOBAL data onto the active profile's namespaced key.
   function profKey(base, pid) { return base + '__' + (pid || 'default'); }
   function migrateGlobalKey(base, pid) {
+    if (_symIsSharedStudent()) return;
     try {
       var scoped = profKey(base, pid);
       if (localStorage.getItem(scoped) == null) {
@@ -1476,9 +1487,12 @@
       if (window.speechSynthesis) window.speechSynthesis.cancel();
     }
     function browserSpeak(text, done) {
-      if (!text || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') { if (done) done(); return; }
+      var ttsOff = typeof window !== 'undefined' && ((typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) || (function () { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off'; } catch (_) { return false; } })());
+      if (!text || ttsOff || _ssGlobalMuted() || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') { if (done) done(); return; }
       var utterance = new window.SpeechSynthesisUtterance(text), finished = false;
-      utterance.lang = pack.board.locale || 'en';
+      utterance.lang = pack.board.locale || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+      if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) utterance.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+      if (typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate)) utterance.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
       function finish() { if (!finished) { finished = true; if (done) done(); } }
       utterance.onend = finish;
       utterance.onerror = finish;
@@ -5461,10 +5475,14 @@
     }
 
     function fallbackBrowserSpeech(text, onDone) {
-      if (_ssGlobalMuted() || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') { if (onDone) onDone(); return null; }
+      var ttsOff = typeof window !== 'undefined' && ((typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) || (function () { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off'; } catch (_) { return false; } })());
+      if (_ssGlobalMuted() || ttsOff || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') { if (onDone) onDone(); return null; }
       try {
         var utterance = new window.SpeechSynthesisUtterance(text);
         applyVoice(utterance);
+        if (!utterance.lang) utterance.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+        if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) utterance.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+        if (typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate)) utterance.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
         if (onDone) { utterance.onend = onDone; utterance.onerror = onDone; }
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(utterance);
@@ -8433,21 +8451,28 @@
           setSrchSpeaking(false);
         }).catch(function () {
           // Fallback to browser TTS
-          if (window.speechSynthesis) {
+          var _srchOff = _ssGlobalMuted() || (typeof window !== 'undefined' && ((typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) || (function () { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off'; } catch (_) { return false; } })()));
+          if (!_srchOff && window.speechSynthesis) {
             window.speechSynthesis.cancel();
             var utt = new SpeechSynthesisUtterance(label);
             applyVoice(utt);
-            utt.rate = rate;
+            if (!utt.lang) utt.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+            utt.rate = Math.max(0.5, Math.min(2, Number(rate) || 1));
+            if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) utt.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
             utt.onend = function () { setSrchSpeaking(false); };
+            utt.onerror = function () { setSrchSpeaking(false); };
             window.speechSynthesis.speak(utt);
           } else { setSrchSpeaking(false); }
         });
-      } else if (window.speechSynthesis) {
+      } else if (!_ssGlobalMuted() && !(typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) && window.speechSynthesis) {
         window.speechSynthesis.cancel();
         var utt = new SpeechSynthesisUtterance(label);
         applyVoice(utt);
-        utt.rate = rate;
+        if (!utt.lang) utt.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+        utt.rate = Math.max(0.5, Math.min(2, Number(rate) || 1));
+        if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) utt.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
         utt.onend = function () { setSrchSpeaking(false); };
+        utt.onerror = function () { setSrchSpeaking(false); };
         window.speechSynthesis.speak(utt);
       } else { setSrchSpeaking(false); }
     }
@@ -10300,8 +10325,8 @@
               return bg - ag;
             });
             var wordList = sorted.slice(0, 10).map(function (w) { return w.displayLabel; });
-            // Store to localStorage so Word Sounds can pick it up
-            try { localStorage.setItem('alloGardenPhonicsWords', JSON.stringify(wordList)); } catch (e2) {}
+            // Store to tab-isolated sessionStorage on shared student devices, else localStorage so Word Sounds can pick it up
+            try { var _phSt = _symStorage(); if (_phSt) _phSt.setItem('alloGardenPhonicsWords', JSON.stringify(wordList)); } catch (e2) {}
             // Also expose on GardenBridge
             if (window.AlloModules && window.AlloModules.GardenBridge) {
               window.AlloModules.GardenBridge._lastPhonicsLesson = wordList;
@@ -10518,7 +10543,7 @@
         + '.word-cloud{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}'
         + '.word-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;font-family:system-ui,sans-serif}'
         + 'table{width:100%;border-collapse:collapse;font-size:12px;font-family:system-ui,sans-serif;margin:8px 0}'
-        + 'th{text-align:left;padding:6px 8px;background:#f9fafb;border-bottom:2px solid #e5e7eb;font-weight:700}'
+        + 'th{text-align:start;padding:6px 8px;background:#f9fafb;border-bottom:2px solid #e5e7eb;font-weight:700}'
         + 'td{padding:5px 8px;border-bottom:1px solid #f3f4f6}'
         + '.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600}'
         + '.narrative{font-size:14px;color:#374151;margin:12px 0;line-height:1.7}'

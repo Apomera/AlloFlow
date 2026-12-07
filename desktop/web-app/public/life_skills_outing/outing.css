@@ -255,3 +255,13 @@
   :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) .next-guide{background:#000000;color:#ffffff;border:2px solid #fbbf24}
   :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) .primary-button{background:#fbbf24;color:#000000;border:2px solid #fbbf24}
 }
+
+@media print {
+  @page { margin: 14mm; }
+  :root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html, body { background: #ffffff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; }
+  .skip-link, a-scene, .a-enter-vr, .a-enter-ar, [data-print-hide="true"] { display: none !important; }
+  main, section, article, .card, .panel, .tutor, .coach { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; border-color: #cbd5e1 !important; overflow: visible !important; }
+  .card, section, tr, figure { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}

@@ -53,7 +53,9 @@
   }
 
   function clone(v) {
-    return JSON.parse(JSON.stringify(v));
+    return JSON.parse(JSON.stringify(v), function (k, x) {
+      return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : x;
+    });
   }
 
   function str(v, max) {
@@ -1288,7 +1290,7 @@
           hintBox.hidden = !hintVisible;
           hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
           hintBtn.textContent = hintVisible ? (L.cir_hint_hide || 'Hide hint') : (L.cir_hint_show || 'Show hint');
-          if (hintVisible && ctx.support) ctx.support('hint_shown');
+          if (hintVisible && !locked && ctx.support) ctx.support('hint_shown');
         },
       },
       text: L.cir_hint_show || 'Show hint',
@@ -1308,7 +1310,7 @@
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? (L.cir_ex_hide || 'Hide worked example') : (L.cir_ex_show || 'See worked example');
           if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
-          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
+          if (exVisible && !exBox._exLogged && !locked) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: L.cir_ex_show || 'See worked example',
@@ -1323,7 +1325,8 @@
       var g = Number(String(gotStr || '').trim());
       var w = Number(String(wantStr || '').trim());
       if (!isFinite(g) || !isFinite(w)) return String(gotStr || '').trim().toLowerCase() === String(wantStr || '').trim().toLowerCase();
-      var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.05;
+      var rawTol = item && item.tolerance;
+      var tol = (rawTol !== null && rawTol !== '' && rawTol !== undefined && typeof rawTol !== 'boolean' && isFinite(Number(rawTol)) && Number(rawTol) >= 0) ? Number(rawTol) : 0.05;
       return Math.abs(g - w) <= tol;
     };
 
@@ -1473,7 +1476,8 @@
     if (item && item.questionKind !== 'mc') {
       var g = Number(got), w = Number(want);
       if (isFinite(g) && isFinite(w)) {
-        var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.05;
+        var rawTol = item.tolerance;
+        var tol = (rawTol !== null && rawTol !== '' && rawTol !== undefined && typeof rawTol !== 'boolean' && isFinite(Number(rawTol)) && Number(rawTol) >= 0) ? Number(rawTol) : 0.05;
         return { correct: Math.abs(g - w) <= tol, digitsCorrect: null, digitsPossible: null };
       }
     }
@@ -1564,10 +1568,12 @@
       var fBtns = filterBar.querySelectorAll('button');
       for (var i = 0; i < fBtns.length; i++) {
         fBtns[i].setAttribute('aria-pressed', fBtns[i].getAttribute('data-dat-filter') === activeGroup ? 'true' : 'false');
+        fBtns[i].disabled = !!locked;
       }
       var cBtns = chartBar.querySelectorAll('button');
       for (var j = 0; j < cBtns.length; j++) {
         cBtns[j].setAttribute('aria-pressed', cBtns[j].getAttribute('data-dat-chart') === chartKind ? 'true' : 'false');
+        cBtns[j].disabled = !!locked;
       }
 
       chartStage.textContent = '';
@@ -1674,6 +1680,7 @@
         'aria-pressed': g === activeGroup ? 'true' : 'false',
         on: {
           click: function () {
+            if (locked) return;
             activeGroup = g;
             if (ctx.support) ctx.support('lab_data_filter');
             paintExplorer();
@@ -1692,6 +1699,7 @@
         'aria-pressed': pair[0] === chartKind ? 'true' : 'false',
         on: {
           click: function () {
+            if (locked) return;
             chartKind = pair[0];
             if (ctx.support) ctx.support('lab_chart_switch');
             paintExplorer();
@@ -1715,7 +1723,7 @@
           hintBox.hidden = !hintVisible;
           hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
           hintBtn.textContent = hintVisible ? (L.dat_hint_hide || 'Hide hint') : (L.dat_hint_show || 'Show hint');
-          if (hintVisible && ctx.support) ctx.support('hint_shown');
+          if (hintVisible && !locked && ctx.support) ctx.support('hint_shown');
         },
       },
       text: L.dat_hint_show || 'Show hint',
@@ -1735,7 +1743,7 @@
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? (L.dat_ex_hide || 'Hide worked example') : (L.dat_ex_show || 'See worked example');
           if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
-          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
+          if (exVisible && !exBox._exLogged && !locked) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: L.dat_ex_show || 'See worked example',
@@ -1774,6 +1782,7 @@
                 var r = ctx.answer(subVal);
                 if (r === 'recorded' || r === 'correct' || r === 'missed') {
                   locked = true; mcButtons.forEach(function (x) { x.disabled = true; });
+                  paintExplorer();
                 }
                 return;
               }
@@ -1789,6 +1798,7 @@
                   x.disabled = true;
                   if (String(choices[xi]).trim().toLowerCase() === String(item.answer || '').trim().toLowerCase()) x.className = 'stem-mc-btn is-right';
                 });
+                paintExplorer();
               } else {
                 triedMc[ci] = true;
                 b.className = 'stem-mc-btn is-tried';
@@ -1834,11 +1844,13 @@
               var r = ctx.answer(raw);
               if (r === 'recorded' || r === 'correct' || r === 'missed') {
                 locked = true; submitBtn.disabled = true; numInput.readOnly = true;
+                paintExplorer();
               }
               return;
             }
             var g = Number(raw), w = Number(String(item.answer || '').trim());
-            var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.1;
+            var rawTol = item && item.tolerance;
+            var tol = (rawTol !== null && rawTol !== '' && rawTol !== undefined && typeof rawTol !== 'boolean' && isFinite(Number(rawTol)) && Number(rawTol) >= 0) ? Number(rawTol) : 0.1;
             var ok = isFinite(g) && isFinite(w) ? Math.abs(g - w) <= tol : raw.toLowerCase() === String(item.answer || '').trim().toLowerCase();
             var firstCheck = !statsOpen;
             statsOpen = true;
@@ -1849,8 +1861,10 @@
             });
             if (out === 'correct' || out === 'missed') {
               locked = true; submitBtn.disabled = true; numInput.readOnly = true;
+              paintExplorer();
+            } else if (firstCheck) {
+              paintExplorer();
             }
-            if (firstCheck) paintExplorer();
           },
         },
         text: isCheck ? (L.dat_submit || 'Submit answer') : (L.dat_check || 'Check answer'),
@@ -1883,7 +1897,8 @@
         if (submitBtn) submitBtn.disabled = true;
         if (numInput) numInput.readOnly = true;
         mcButtons.forEach(function (b) { b.disabled = true; });
-        if (!isCheck && !statsOpen) { statsOpen = true; paintExplorer(); }
+        if (!isCheck && !statsOpen) statsOpen = true;
+        paintExplorer();
       },
     };
   }
@@ -1895,7 +1910,8 @@
     if (item && item.questionKind !== 'mc') {
       var g = Number(got), w = Number(want);
       if (isFinite(g) && isFinite(w)) {
-        var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.1;
+        var rawTol = item.tolerance;
+        var tol = (rawTol !== null && rawTol !== '' && rawTol !== undefined && typeof rawTol !== 'boolean' && isFinite(Number(rawTol)) && Number(rawTol) >= 0) ? Number(rawTol) : 0.1;
         return { correct: Math.abs(g - w) <= tol, digitsCorrect: null, digitsPossible: null };
       }
     }
@@ -1947,7 +1963,7 @@
           hintBox.hidden = !hintVisible;
           hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
           hintBtn.textContent = hintVisible ? (L.geo_hint_hide || 'Hide hint') : (L.geo_hint_show || 'Show hint');
-          if (hintVisible && ctx.support) ctx.support('hint_shown');
+          if (hintVisible && !locked && ctx.support) ctx.support('hint_shown');
         },
       },
       text: L.geo_hint_show || 'Show hint',
@@ -1967,7 +1983,7 @@
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? (L.geo_ex_hide || 'Hide worked example') : (L.geo_ex_show || 'See worked example');
           if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
-          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
+          if (exVisible && !exBox._exLogged && !locked) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: L.geo_ex_show || 'See worked example',
@@ -2515,7 +2531,7 @@
           hintBox.hidden = !hintVisible;
           hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
           hintBtn.textContent = hintVisible ? (L.frc_hint_hide || 'Hide hint') : (L.frc_hint_show || 'Show hint');
-          if (hintVisible && ctx.support) ctx.support('hint_shown');
+          if (hintVisible && !locked && ctx.support) ctx.support('hint_shown');
         },
       },
       text: L.frc_hint_show || 'Show hint',
@@ -2535,7 +2551,7 @@
           exBtn.setAttribute('aria-expanded', exVisible ? 'true' : 'false');
           exBtn.textContent = exVisible ? (L.frc_ex_hide || 'Hide worked example') : (L.frc_ex_show || 'See worked example');
           if (typeof ctx.announce === 'function') ctx.announce(exVisible ? ('Worked example shown. ' + exBox.textContent) : 'Worked example hidden.');
-          if (exVisible && !exBox._exLogged) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
+          if (exVisible && !exBox._exLogged && !locked) { exBox._exLogged = true; if (ctx.support) ctx.support('workedExample'); }
         },
       },
       text: L.frc_ex_show || 'See worked example',
@@ -2944,7 +2960,8 @@
               }
               var g = Number(raw);
               var w = Number(String(item.answer || '').trim());
-              var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.05;
+              var rawTol = item && item.tolerance;
+              var tol = (rawTol !== null && rawTol !== '' && rawTol !== undefined && typeof rawTol !== 'boolean' && isFinite(Number(rawTol)) && Number(rawTol) >= 0) ? Number(rawTol) : 0.05;
               var ok = isFinite(g) && isFinite(w) ? Math.abs(g - w) <= tol : raw.toLowerCase() === String(item.answer || '').trim().toLowerCase();
               var out = ctx.answer(raw, ok, {
                 correctText: L.frc_right || 'Correct calculation.',
@@ -3007,7 +3024,8 @@
       var g = Number(got);
       var w = Number(want);
       if (isFinite(g) && isFinite(w)) {
-        var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.05;
+        var rawTol = item.tolerance;
+        var tol = (rawTol !== null && rawTol !== '' && rawTol !== undefined && typeof rawTol !== 'boolean' && isFinite(Number(rawTol)) && Number(rawTol) >= 0) ? Number(rawTol) : 0.05;
         return { correct: Math.abs(g - w) <= tol, digitsCorrect: null, digitsPossible: null };
       }
     }
@@ -3043,7 +3061,7 @@
         questionKind: r.questionKind === 'mc' ? 'mc' : 'numeric',
         unit: str(r.unit, 20),
         choices: shuffleStemChoices(r.choices, (str(r.id, 40) || 'cir-1') + ':cir-check'),
-        tolerance: Number(r.tolerance) >= 0 ? Number(r.tolerance) : 0.05,
+        tolerance: (r.tolerance !== null && r.tolerance !== '' && r.tolerance !== undefined && typeof r.tolerance !== 'boolean' && isFinite(Number(r.tolerance)) && Number(r.tolerance) >= 0) ? Number(r.tolerance) : 0.05,
         answer: ans,
       },
     };
@@ -3060,12 +3078,13 @@
         prompt: str(r.prompt, 240),
         datasetTitle: str(r.datasetTitle, 80),
         groupCol: str(r.groupCol, 36),
+        labelCol: str(r.labelCol, 36) || 'Trial',
         valueCol: str(r.valueCol, 36),
         unit: str(r.unit, 20),
         rows: clone(Array.isArray(r.rows) ? r.rows : []),
         questionKind: r.questionKind === 'mc' ? 'mc' : 'numeric',
         choices: shuffleStemChoices(r.choices, (str(r.id, 40) || 'dat-1') + ':dat-check'),
-        tolerance: Number(r.tolerance) >= 0 ? Number(r.tolerance) : 0.1,
+        tolerance: (r.tolerance !== null && r.tolerance !== '' && r.tolerance !== undefined && typeof r.tolerance !== 'boolean' && isFinite(Number(r.tolerance)) && Number(r.tolerance) >= 0) ? Number(r.tolerance) : 0.1,
         answer: ans,
       },
     };
@@ -3157,7 +3176,7 @@
         questionKind: r.questionKind === 'mc' ? 'mc' : 'numeric',
         unit: str(r.unit, 20),
         choices: shuffleStemChoices(r.choices, (str(r.id, 40) || 'frc-r1') + ':frc-check'),
-        tolerance: Number(r.tolerance) >= 0 ? Number(r.tolerance) : 0.05,
+        tolerance: (r.tolerance !== null && r.tolerance !== '' && r.tolerance !== undefined && typeof r.tolerance !== 'boolean' && isFinite(Number(r.tolerance)) && Number(r.tolerance) >= 0) ? Number(r.tolerance) : 0.05,
         answer: ans,
       },
     };
@@ -3280,7 +3299,7 @@
     '.frc-ramp-dims{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-weight:700;font-size:.9rem}',
     '.frc-ramp-ctrls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}',
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}.frc-beam,.frc-ramp-tri{transition:none}}',
-    '@media (forced-colors:active){.geo-tile.is-shaded,.dat-bar-fill,.cir-sw.is-closed,.stem-btn-sm[aria-pressed=true],[data-read-aloud-btn][aria-pressed=true],.frc-weight,.frc-crate,.frc-fulcrum{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}}',
+    '@media (forced-colors:active){.geo-tile.is-shaded,.dat-bar-fill,.cir-sw.is-closed,.stem-btn-sm[aria-pressed=true],[data-read-aloud-btn][aria-pressed=true],.stem-mc-btn.is-right,.frc-weight,.frc-crate,.frc-fulcrum{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}.stem-mc-btn.is-tried{border:2px dashed CanvasText}}',
     '@media print{.stem-tools-row,.stem-actions,[data-read-aloud-btn]{display:none!important}}',
   ].join('\n');
 
@@ -3395,6 +3414,7 @@
       if (parsed && parsed.rows.length) {
         copy.rows = clone(parsed.rows);
         copy.groupCol = parsed.groupCol;
+        copy.labelCol = parsed.labelCol;
         copy.valueCol = parsed.valueCol;
       }
       if (datasetTitle && !copy.datasetTitle) copy.datasetTitle = str(datasetTitle, 80);
@@ -3632,11 +3652,20 @@
     if (activity === 'stem_data_explorer' && items[0] && Array.isArray(items[0].rows)) {
       datasetCsv = formatCsvDataset({
         groupCol: items[0].groupCol,
-        labelCol: 'Trial',
+        labelCol: items[0].labelCol || 'Trial',
         valueCol: items[0].valueCol,
         rows: items[0].rows,
       });
     }
+    var allowReadAloudInCheck = mode === 'probe'
+      ? (lesson.readAloud !== false && !(lesson.check && lesson.check.readAloudAccommodation === false))
+      : !!(lesson.check && lesson.check.readAloudAccommodation === true);
+    var readAloud = mode === 'probe' ? allowReadAloudInCheck : (lesson.readAloud !== false);
+    var bilingualGlossary = mode === 'probe'
+      ? {}
+      : (lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object'
+        ? clone(lesson.bilingual.glossary)
+        : (lesson.bilingualGlossary && typeof lesson.bilingualGlossary === 'object' ? clone(lesson.bilingualGlossary) : {}));
     return {
       ok: true,
       kind: 'stem_lab',
@@ -3651,8 +3680,11 @@
         : (lesson.stretchItems && Array.isArray(lesson.stretchItems[activity]) ? clone(lesson.stretchItems[activity]) : []),
       datasetCsv: datasetCsv,
       adaptiveScaffold: !!lesson.adaptiveScaffold,
+      readAloud: readAloud,
+      allowReadAloudInCheck: allowReadAloudInCheck,
       homeLanguages: homeLanguages,
-      bilingualGlossary: lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? clone(lesson.bilingual.glossary) : {},
+      bilingualGlossary: bilingualGlossary,
+      goDeeper: lesson.goDeeper && typeof lesson.goDeeper === 'object' ? clone(lesson.goDeeper) : null,
       stationMode: lesson.stationMode === true || manifest.stationMode === true,
       qrPublicKey: (lesson.qr && typeof lesson.qr.k === 'string') ? lesson.qr.k : '',
       learner: codeName(manifest.learner || ''),

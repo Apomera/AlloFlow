@@ -1386,8 +1386,11 @@ function renderPhysicsPitExperiment(){
   panel.querySelector('[data-pit-download]').onclick = () => {
     const blob = new Blob([physicsPitNotebookText(item, physicsPit.stops[item.id].notebook)], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob), link = document.createElement('a');
-    link.href = url; link.download = 'coasterlab-' + item.id + '-investigation.txt';
-    link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const safeId = String(item && item.id || 'pit').replace(/[^a-z0-9_-]/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'pit';
+    link.href = url; link.download = 'coasterlab-' + safeId + '-investigation.txt';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    try { link.click(); } finally { link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
   };
   panel.querySelector('[data-pit-return]').onclick = () => { physicsPit.active = item.id; savePhysicsPit(); renderPhysicsPit(); openPhysicsPit(); };
   panel.querySelector('[data-pit-dismiss]').onclick = () => { physicsPit.experiment = null; savePhysicsPit(); renderPhysicsPitExperiment(); __clabGet('clab-btnPhysicsPit').focus(); };
@@ -5327,7 +5330,7 @@ function guidedHistoryEntries(){
 }
 function csvCell(value){
   var s = String(value == null ? '' : value);
-  if (typeof value !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
+  if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
   return '"' + s.replace(/"/g, '""') + '"';
 }
 function guidedCsvNumber(value, digits){
@@ -5381,12 +5384,14 @@ function buildGuidedHistoryCsv(){
   const button = body && body.querySelector('[data-clab-history-csv]');
   if(!button) return;
   button.addEventListener('click', () => {
-    const blob = new Blob([buildGuidedHistoryCsv()], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\uFEFF' + buildGuidedHistoryCsv()], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.download = 'coaster_lab_guided_history.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    try { link.click(); } finally { link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000); }
   });
 }
 
@@ -5410,8 +5415,11 @@ function buildGuidedTeacherReport(history, fromIndex, toIndex, conclusionText, s
   const latestCoach = safeHistory.length ? (safeHistory[safeHistory.length - 1].predictionCoach || '') : '';
   const adaptivePath = adaptiveProgress.items.map(item => guidedHtmlEscape(guidedGoalLabel(item.goal)) + ': ' + (item.evidence ? 'validated comparison' : item.passed ? 'goal met' : item.runs ? 'practice in progress' : 'queued')).join(' · ');
   const rows = safeHistory.map(entry => '<tr><td>' + guidedHtmlEscape('Attempt ' + (Number(entry.attempt) || '?') + ' / revision ' + (Number(entry.revision) || 0)) + '</td><td>' + guidedHtmlEscape(guidedGoalLabel(entry.goal)) + '</td><td>' + guidedHtmlEscape(guidedGoalValueText(entry)) + '</td><td>' + guidedHtmlEscape(fmt((Number(entry.maxSpeed) || 0) * 3.6, 1) + ' km/h') + '</td><td>' + guidedHtmlEscape(fmt(Number(entry.maxGV) || 0, 1) + ' g') + '</td><td>' + (entry.goalPassed ? 'Met' : 'In progress') + '</td></tr>').join('');
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coaster Lab experiment report</title><style>' +
-    ':root{--ink:#18212b;--ink2:#425466;--ink3:#687887;--line:#d9e1e8;--line2:#aebdca;--card2:#f5f8fa;--accent:#2878c8;--good:#198754;--warn:#a15c00}*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:900px;margin:0 auto;padding:28px;background:#fff;min-height:100vh}h1{margin:0 0 4px;font-size:28px}h2{font-size:17px;margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}.meta,.note,.chnote{color:var(--ink2);font-size:12px}.panel{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;background:var(--card2)}.conclusion{white-space:pre-wrap;border-left:4px solid var(--accent);padding:10px 12px;background:#f7fbff}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}th{background:var(--card2);color:var(--ink2)}svg{max-width:100%;height:auto}@media print{body{background:#fff}main{max-width:none;padding:0}.no-print{display:none}.panel{break-inside:avoid}}' +
+  const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+  const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+  const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+  return '<!doctype html><html lang="' + safeLang + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>Coaster Lab experiment report</title><style>' +
+    ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact;--ink:#18212b;--ink2:#425466;--ink3:#687887;--line:#d9e1e8;--line2:#aebdca;--card2:#f5f8fa;--accent:#2878c8;--good:#198754;--warn:#a15c00}@page{margin:14mm}*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:900px;margin:0 auto;padding:28px;background:#fff;min-height:100vh}h1{margin:0 0 4px;font-size:28px}h2{font-size:17px;margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}.meta,.note,.chnote{color:var(--ink2);font-size:12px}.panel{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;background:var(--card2)}.conclusion{white-space:pre-wrap;border-inline-start:4px solid var(--accent);padding:10px 12px;background:#f7fbff}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:start;border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}th{background:var(--card2);color:var(--ink2)}svg{max-width:100%;height:auto}@media print{body{background:#fff}main{max-width:none;padding:0}.no-print{display:none}.panel{break-inside:avoid}}' +
     '</style></head><body><main><h1>Coaster Lab experiment report</h1><p class="meta">Generated ' + guidedHtmlEscape(new Date().toLocaleString()) + '</p>' +
     '<section class="panel"><h2>Experiment setup</h2><p><b>Controlled conditions:</b> ' + guidedHtmlEscape(conditionText) + '</p><p><b>Saved attempts:</b> ' + safeHistory.length + '</p></section>' +
     '<section class="panel" data-clab-adaptive-plan="true"><h2>Adaptive pathway</h2><p><b>Milestones met:</b> ' + adaptiveProgress.goalsMet + '/3</p><p><b>Validated comparisons:</b> ' + adaptiveProgress.evidenceReady + '/3</p><p><b>Current recommendation:</b> ' + guidedHtmlEscape(adaptiveProgress.recommendation.title) + '</p><p class="meta">' + adaptivePath + '</p><p class="meta">' + guidedHtmlEscape(adaptiveProgress.recommendation.reason) + '</p><p class="meta"><b>Action plan - Change:</b> ' + guidedHtmlEscape(adaptivePlan.change) + '</p><p class="meta"><b>Action plan - Why:</b> ' + guidedHtmlEscape(adaptivePlan.why) + '</p><p class="meta"><b>Action plan - Test:</b> ' + guidedHtmlEscape(adaptivePlan.test) + '</p><p class="meta"><b>Done when:</b> ' + guidedHtmlEscape(adaptivePlan.success) + '</p><p class="meta"><b>Next move:</b> ' + guidedHtmlEscape(adaptiveProgress.recommendation.action) + '</p><p class="meta"><b>Evidence focus:</b> ' + guidedHtmlEscape(adaptiveProgress.recommendation.focus) + '</p></section>' +
@@ -5438,11 +5446,13 @@ function downloadGuidedTeacherReport(){
   const distance = board && board.querySelector('[data-clab-trace-distance]');
   const html = buildGuidedTeacherReport(history, fromIndex, toIndex, conclusion ? conclusion.value : undefined, distance ? Number(distance.value) : 0);
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
+  link.href = url;
   link.download = 'coaster_lab_experiment_report.html';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  try { link.click(); } finally { link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000); }
 }
 function bindGuidedTeacherReport(){
   const body = __clabGet('clab-reportBody');
@@ -6626,12 +6636,14 @@ function renderReport(tele){
     const dl = __clabGet('csvDl');
     if(dl) dl.addEventListener('click', e => {
       e.preventDefault();
-      const blob = new Blob([buildCsv(tele)], { type: 'text/csv' });
+      const blob = new Blob(['\uFEFF' + buildCsv(tele)], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = 'coaster_lab_telemetry.csv';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000); }
     });
   }
   updateDesignChallenge(tele);

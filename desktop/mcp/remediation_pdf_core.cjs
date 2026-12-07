@@ -1395,6 +1395,141 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
   const effectivePdfuaPart = pdfuaPart === 'auto'
     ? (attachedMathSpecs.length > 0 ? 2 : 1)
     : (pdfuaPart === 2 || pdfuaPart === '2' ? 2 : (pdfuaPart === 1 || pdfuaPart === '1' ? 1 : null));
+
+  // PDF/UA-2 (ISO 14289-2:2024) structural conformance when effectivePdfuaPart === 2:
+  // 1) Clause 8.2.5.2: root /Document StructElem carries the PDF 2.0 standard namespace
+  //    (http://iso.org/pdf2/ssn), registered in StructTreeRoot /Namespaces.
+  // 2) Clause 8.8: internal document destinations (Outlines & GoTo links) carry PDF 2.0
+  //    structure destinations (/SD [<structElemRef> /Fit]) alongside their /D fallback.
+  let pdf2NamespaceAdded = false;
+  let structDestinationsConverted = 0;
+  if (effectivePdfuaPart === 2 && structNum !== null) {
+    const pdf2NsNum = nextObjectNumber++;
+    setReplacement(pdf2NsNum, Buffer.from(
+      `${pdf2NsNum} 0 obj\n<</Type /Namespace\n/NS (http://iso.org/pdf2/ssn)>>\nendobj\n`,
+      'latin1',
+    ));
+    const curStructSrc = getObjectText(structNum);
+    if (curStructSrc) {
+      let nextStructSrc = curStructSrc;
+      if (!/\/Namespaces\b/.test(nextStructSrc)) {
+        nextStructSrc = nextStructSrc.replace('/Type /StructTreeRoot', `/Type /StructTreeRoot\n/Namespaces [${pdf2NsNum} 0 R]`);
+      } else {
+        nextStructSrc = nextStructSrc.replace(/\/Namespaces\s*\[([^\]]*)\]/, (_, inner) => `/Namespaces [${inner.trim()} ${pdf2NsNum} 0 R]`);
+      }
+      setReplacement(structNum, Buffer.from(nextStructSrc + '\n', 'latin1'));
+      const rootKMatch = /\/K\s+(?:\[([^\]]*)\]|(\d+)\s+0\s+R)/.exec(curStructSrc);
+      const rootKidNums = [];
+      if (rootKMatch) {
+        if (rootKMatch[2]) rootKidNums.push(Number(rootKMatch[2]));
+        else if (rootKMatch[1]) {
+          for (const m of rootKMatch[1].matchAll(/(\d+)\s+0\s+R/g)) rootKidNums.push(Number(m[1]));
+        }
+      }
+      let docElemNum = null;
+      for (const kidNum of rootKidNums) {
+        const kidSrc = getObjectText(kidNum);
+        if (kidSrc && /\/S\s*\/Document\b/.test(kidSrc)) {
+          docElemNum = kidNum;
+          if (!/\/NS\b/.test(kidSrc)) {
+            setReplacement(kidNum, Buffer.from(
+              kidSrc.replace('/S /Document', `/S /Document\n/NS ${pdf2NsNum} 0 R`) + '\n',
+              'latin1',
+            ));
+          }
+          pdf2NamespaceAdded = true;
+          break;
+        }
+      }
+      // Collect outline /SE anchors (pageNum, y -> structElemNum) and Catalog /Dests map
+      // so both Outline items AND internal anchor /Link annotations (/Dest /id) get PDF 2.0
+      // structure destinations (/SD [structRef /Fit]) per ISO 14289-2:2024 Clause 8.8.
+      const seAnchors = [];
+      const namedDests = new Map();
+      const destsRefMatch = /\/Dests\s+(\d+)\s+0\s+R\b/.exec(catalogSource);
+      const destsObjNum = destsRefMatch ? Number(destsRefMatch[1]) : null;
+      if (destsObjNum !== null) {
+        const destsSrc = getObjectText(destsObjNum) || '';
+        for (const dm of destsSrc.matchAll(/\/([^\s/\[\]()<>]+)\s*(\[[^\]]+\])/g)) {
+          namedDests.set(dm[1], dm[2]);
+        }
+      }
+      for (const [objNum] of objectSpans) {
+        const objSrc = getObjectText(objNum);
+        if (!objSrc) continue;
+        const seMatch = /\/SE\s+(\d+)\s+0\s+R\b/.exec(objSrc);
+        const destMatch = /\/Dest\s*\[(\d+)\s+0\s+R\s+\/XYZ\s+[-\d.]+\s+([-\d.]+)/.exec(objSrc);
+        if (seMatch && destMatch) {
+          seAnchors.push({ pageNum: Number(destMatch[1]), y: Number(destMatch[2]), structNum: Number(seMatch[1]) });
+        }
+      }
+      const matchStructForDestArray = (destArray) => {
+        const dm = /\[(\d+)\s+0\s+R(?:\s+\/XYZ\s+[-\d.]+\s+([-\d.]+))?/.exec(destArray || '');
+        if (dm && seAnchors.length) {
+          const pg = Number(dm[1]);
+          const y = dm[2] !== undefined ? Number(dm[2]) : null;
+          let best = null;
+          let bestDist = Infinity;
+          for (const a of seAnchors) {
+            if (a.pageNum !== pg) continue;
+            const d = y !== null ? Math.abs(a.y - y) : 0;
+            if (d < bestDist) { bestDist = d; best = a.structNum; }
+          }
+          if (best !== null && bestDist <= 48) return best;
+        }
+        return docElemNum;
+      };
+      // Convert internal /Dest [...] outline items, named /Dest /name links, and GoTo links
+      // to ISO 32000-2 structure destinations (/SD [structRef /Fit]).
+      let convertedNamedDestLink = false;
+      for (const [objNum] of objectSpans) {
+        const objSrc = getObjectText(objNum);
+        if (!objSrc) continue;
+        if (/\/Dest\s*\[[^\]]+\]/.test(objSrc) && !/\/SD\s*\[/.test(objSrc)) {
+          const seMatch = /\/SE\s+(\d+)\s+0\s+R\b/.exec(objSrc);
+          const destMatch = /\/Dest\s*(\[[^\]]+\])/.exec(objSrc);
+          const targetStruct = seMatch ? Number(seMatch[1]) : matchStructForDestArray(destMatch && destMatch[1]);
+          if (targetStruct !== null && destMatch) {
+            const updatedObj = objSrc.replace(
+              /\/Dest\s*\[[^\]]+\]/,
+              `/A <</S /GoTo /D ${destMatch[1]} /SD [${targetStruct} 0 R /Fit]>>`,
+            );
+            setReplacement(objNum, Buffer.from(updatedObj + '\n', 'latin1'));
+            structDestinationsConverted += 1;
+          }
+        } else if (/\/Subtype\s*\/Link\b/.test(objSrc) && /\/Dest\s+\/([^\s/\[\]()<>]+)/.test(objSrc) && !/\/SD\s*\[/.test(objSrc)) {
+          const nameMatch = /\/Dest\s+\/([^\s/\[\]()<>]+)/.exec(objSrc);
+          const destArr = nameMatch ? namedDests.get(nameMatch[1]) : null;
+          const targetStruct = matchStructForDestArray(destArr);
+          if (targetStruct !== null) {
+            const dPart = destArr ? `/D ${destArr} ` : '';
+            const updatedObj = objSrc.replace(
+              /\/Dest\s+\/[^\s/\[\]()<>]+/,
+              `/A <</S /GoTo ${dPart}/SD [${targetStruct} 0 R /Fit]>>`,
+            );
+            setReplacement(objNum, Buffer.from(updatedObj + '\n', 'latin1'));
+            structDestinationsConverted += 1;
+            convertedNamedDestLink = true;
+          }
+        } else if (/\/S\s*\/GoTo\b/.test(objSrc) && /\/D\s*\[[^\]]+\]/.test(objSrc) && !/\/SD\s*\[/.test(objSrc)) {
+          const seMatch = /\/SE\s+(\d+)\s+0\s+R\b/.exec(objSrc);
+          const dMatch = /\/D\s*(\[[^\]]+\])/.exec(objSrc);
+          const targetStruct = seMatch ? Number(seMatch[1]) : matchStructForDestArray(dMatch && dMatch[1]);
+          if (targetStruct !== null) {
+            const updatedObj = objSrc.replace(
+              /(\/S\s*\/GoTo\b)/,
+              `$1 /SD [${targetStruct} 0 R /Fit]`,
+            );
+            setReplacement(objNum, Buffer.from(updatedObj + '\n', 'latin1'));
+            structDestinationsConverted += 1;
+          }
+        }
+      }
+      if (convertedNamedDestLink && destsObjNum !== null) {
+        setReplacement(destsObjNum, Buffer.from(`${destsObjNum} 0 obj\n<<>>\nendobj\n`, 'latin1'));
+      }
+    }
+  }
   const metadataNum = nextObjectNumber++;
   const xmp = buildXmpPacket(title, effectivePdfuaPart);
   setReplacement(metadataNum, Buffer.concat([
@@ -1487,6 +1622,8 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       linkContentsAdded,
       figureWrappersNormalized,
       mathMlAfAttached,
+      pdf2NamespaceAdded,
+      structDestinationsConverted,
       pdfuaIdentifierClaimed: Boolean(effectivePdfuaPart),
       pdfuaPart: effectivePdfuaPart,
     },

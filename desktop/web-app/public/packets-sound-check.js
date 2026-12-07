@@ -794,13 +794,15 @@
           includeAttribution: !$('sc-include-attribution') || !!$('sc-include-attribution').checked,
         });
         var fname = built.filename;
-        if (usedFiles[fname]) {
+        var fnameKey = String(fname).toLowerCase();
+        if (usedFiles[fnameKey]) {
           var k = 2;
           var base = fname.replace(/\.html$/i, '');
-          while (usedFiles[base + '-' + k + '.html']) k++;
+          while (usedFiles[(base + '-' + k + '.html').toLowerCase()]) k++;
           fname = base + '-' + k + '.html';
+          fnameKey = fname.toLowerCase();
         }
-        usedFiles[fname] = true;
+        usedFiles[fnameKey] = true;
         usedForms[assignedForm] = true;
         zip.add(fname, built.html);
         csvRows.push([
@@ -1379,24 +1381,36 @@
         if (existing && typeof existing.buildProgressReportDocx === 'function') return Promise.resolve(existing);
         if (scDocxPromise) return scDocxPromise;
         scDocxPromise = new Promise(function (resolve) {
+          var settled = false;
+          var sc = null;
+          var timer = 0;
+          var clearT = function () { if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; } };
+          var finish = function () {
+            if (settled) return;
+            settled = true;
+            clearT();
+            var mod = window.AlloPacketDocx || window.AlloPacketsDocx || null;
+            if (!mod) { scDocxPromise = null; try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+            resolve(mod);
+          };
+          var onFail = function () {
+            if (settled) return;
+            settled = true;
+            clearT();
+            scDocxPromise = null;
+            try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+            resolve(null);
+          };
           try {
-            var sc = document.createElement('script');
+            sc = document.createElement('script');
             sc.src = 'packets_docx.js';
             sc.async = true;
-            sc.onload = function () {
-              var mod = window.AlloPacketDocx || window.AlloPacketsDocx || null;
-              if (!mod) { scDocxPromise = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
-              resolve(mod);
-            };
-            sc.onerror = function () {
-              scDocxPromise = null;
-              try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
-              resolve(null);
-            };
+            sc.onload = finish;
+            sc.onerror = onFail;
             (document.head || document.body || document.documentElement).appendChild(sc);
+            if (typeof window.setTimeout === 'function') timer = window.setTimeout(onFail, 12000);
           } catch (_) {
-            scDocxPromise = null;
-            resolve(null);
+            onFail();
           }
         });
         return scDocxPromise;

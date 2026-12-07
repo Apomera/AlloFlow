@@ -234,7 +234,7 @@
     if (busy || linkContext || !result || missingNames || !$('confirm-new-class').checked) return;
     let url = null, anchor = null;
     try {
-      url = URL.createObjectURL(new Blob([result.json], { type: 'application/json' }));
+      url = URL.createObjectURL(new Blob([result.json], { type: 'application/json;charset=utf-8' }));
       downloadUrls.add(url);
       anchor = document.createElement('a');
       anchor.href = url; anchor.download = 'alloflow-classroom-roster.json';

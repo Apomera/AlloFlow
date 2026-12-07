@@ -7658,9 +7658,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ids.forEach(function (id) { (HT_SECTION_WORDS[id] || []).forEach(function (w) { words[w] = true; }); });
         var pageLang = htEsc(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en');
         var pageDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') ? ' dir="rtl"' : '';
-        var out = ['<!doctype html><html lang="' + pageLang + '"' + pageDir + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + htEsc(t('stem.heatlab.ws_title', 'Heat Lab worksheet')) + '</title>',
-          '<style>body{font:14px/1.5 system-ui,sans-serif;color:#111;max-width:46rem;margin:1.5rem auto;padding:0 1rem}h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:1.4rem;border-bottom:1px solid #999}li{margin:.3rem 0}.line{border-bottom:1px solid #777;height:1.6rem}@media print{button{display:none}}</style></head><body>',
-          '<button type="button" onclick="window.print()">' + htEsc(t('stem.heatlab.ws_print', 'Print this worksheet')) + '</button>',
+        var out = ['<!doctype html><html lang="' + pageLang + '"' + pageDir + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + htEsc(t('stem.heatlab.ws_title', 'Heat Lab worksheet')) + '</title>',
+          '<style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font:14px/1.5 system-ui,sans-serif;background:#ffffff;color:#111;max-width:46rem;margin:1.5rem auto;padding:0 1rem}h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:1.4rem;border-bottom:1px solid #999}li{margin:.3rem 0}.line{border-bottom:1px solid #777;height:1.6rem}@media print{button{display:none}}</style></head><body>',
+          '<button type="button" data-allo-print="1">' + htEsc(t('stem.heatlab.ws_print', 'Print this worksheet')) + '</button>',
           '<h1>' + htEsc(t('stem.heatlab.ws_title', 'Heat Lab worksheet')) + '</h1>',
           '<p>' + htEsc(t('stem.heatlab.ws_name', 'Name')) + ': ________________ &nbsp; ' + htEsc(t('stem.heatlab.ws_date', 'Date')) + ': __________</p>',
           '<h2>' + htEsc(t('stem.heatlab.ws_sections', 'Sections to explore')) + '</h2><ol>'];
@@ -7695,7 +7695,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         try { w = window.open('', '_blank'); } catch (e) { w = null; }
         try { if (w) w.opener = null; } catch (_) {}
         if (w && w.document) {
-          try { w.document.open(); w.document.write(html); w.document.close(); msg = t('stem.heatlab.ws_opened', 'Worksheet opened in a new tab. Use its Print button.'); }
+          try {
+            if (typeof w.document.open === 'function') w.document.open();
+            w.document.write(html); w.document.close();
+            if (window.StemLab && typeof window.StemLab.bindSafePrintControls === 'function') window.StemLab.bindSafePrintControls(w);
+            else { try { var _hb = w.document.querySelector('[data-allo-print="1"]'); if (_hb) _hb.addEventListener('click', function () { try { w.print(); } catch (_) {} }); } catch (_) {} }
+            msg = t('stem.heatlab.ws_opened', 'Worksheet opened in a new tab. Use its Print button.');
+          }
           catch (e2) { w = null; }
         }
         if (!w) {
@@ -7704,10 +7710,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
             var link = document.createElement('a');
             link.href = url; link.download = 'heat-lab-worksheet.html';
-            document.body.appendChild(link); link.click(); link.remove();
+            document.body.appendChild(link);
+            try { link.click(); } finally { link.remove(); }
             msg = t('stem.heatlab.ws_downloaded', 'Pop-ups are blocked here, so the worksheet was downloaded as a web page. Open it to print.');
           } catch (e3) { msg = t('stem.heatlab.ws_failed', 'This page cannot open or download the worksheet.'); }
-          finally { if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e4) {} }, 1000); }
+          finally { if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e4) {} }, 1500); }
         }
         setTeacherMsg(msg);
         if (typeof announceToSR === 'function') announceToSR(msg);

@@ -42,6 +42,33 @@
   .kn { flex: 0 0 10mm; font-weight: 700; color: var(--muted); }
   .kw { flex: 1 1 auto; }
   .ka { flex: 0 0 auto; font-weight: 700; }
+
+  html[data-theme] body.paper-on,
+  html[data-reading-theme] body.paper-on,
+  html[class~="theme-dark"] body.paper-on,
+  html[class~="theme-contrast"] body.paper-on {
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+
+/* Screen-preview reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) #paper:not([hidden]) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) #paper:not([hidden]) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line-strong);
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) #paper:not([hidden]) {
+    border: 2px solid var(--line-strong);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

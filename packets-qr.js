@@ -739,6 +739,26 @@
       return clean + '__qr.html';
     }
 
+    function dedupeSealedEntries(list) {
+      var usedSealNames = Object.create(null);
+      return list.map(function (entry) {
+        if (!entry || !entry.ok || !entry.name) return entry;
+        var outName = entry.name;
+        var low = outName.toLowerCase();
+        if (usedSealNames[low]) {
+          var dupN = usedSealNames[low] + 1;
+          var suff = /__qr\.html$/i.test(outName) ? '__qr.html' : (/\.html?$/i.test(outName) ? outName.slice(outName.lastIndexOf('.')) : '');
+          var stem = suff ? outName.slice(0, outName.length - suff.length) : outName;
+          while (usedSealNames[(stem + '-' + dupN + suff).toLowerCase()]) dupN += 1;
+          usedSealNames[low] = dupN;
+          outName = stem + '-' + dupN + suff;
+        }
+        usedSealNames[outName.toLowerCase()] = 1;
+        entry.name = outName;
+        return entry;
+      });
+    }
+
     function renderSealedList(entries) {
       clearNode(sealList);
       sealedBatch = entries.filter(function (e) { return e.ok; });
@@ -775,6 +795,11 @@
         if (clearKeyBtn) clearKeyBtn.focus();
         return;
       }
+      var keySnap = {
+        publicKey: activeKey.publicKey,
+        fingerprint: activeKey.fingerprint,
+        readOnly: !!activeKey.readOnly,
+      };
       var attachOpts = sealStationChk && sealStationChk.checked ? { stationMode: true } : undefined;
       var tasks = files.map(function (file) {
         var name = String(file.name || 'packet.html');
@@ -788,7 +813,7 @@
                 if (!u.ok) {
                   return { ok: false, name: u.name, message: u.error === 'no_deflate' ? 'This browser cannot unpack compressed .zip files. Unzip the folder and drop the .html files directly.' : 'Could not unpack this entry from the .zip.' };
                 }
-                var res = TH.attachQrKey(decodeUtf8(u.bytes), activeKey.publicKey, attachOpts);
+                var res = TH.attachQrKey(decodeUtf8(u.bytes), keySnap.publicKey, attachOpts);
                 return res.ok
                   ? { ok: true, name: sealedNameFor(u.name), html: res.html, title: res.title, fingerprint: res.fingerprint, stationMode: !!res.stationMode }
                   : { ok: false, name: u.name, message: res.message || 'Not an AlloFlow practice file or check.' };
@@ -799,7 +824,7 @@
           });
         }
         return readAsText(file).then(function (text) {
-          var res = TH.attachQrKey(text, activeKey.publicKey, attachOpts);
+          var res = TH.attachQrKey(text, keySnap.publicKey, attachOpts);
           return [res.ok
             ? { ok: true, name: sealedNameFor(name), html: res.html, title: res.title, fingerprint: res.fingerprint, stationMode: !!res.stationMode }
             : { ok: false, name: name, message: res.message || 'Not an AlloFlow practice file or check.' }];
@@ -811,10 +836,11 @@
       Promise.all(tasks).then(function (groups) {
         var all = [];
         groups.forEach(function (g) { all = all.concat(g); });
+        dedupeSealedEntries(all);
         renderSealedList(all);
         var okCount = all.filter(function (e) { return e.ok; }).length;
         var errCount = all.length - okCount;
-        if (okCount && activeKey && !activeKey.readOnly && !keySaved) {
+        if (okCount && !keySnap.readOnly && activeKey && activeKey.fingerprint === keySnap.fingerprint && !keySaved) {
           sealedWithUnsavedKey = true;
           updateSaveNudge();
         }
@@ -857,7 +883,7 @@
         return;
       }
       var zip = ZIP.create();
-      sealedBatch.forEach(function (entry) { zip.add(entry.name, entry.html); });
+      dedupeSealedEntries(sealedBatch).forEach(function (entry) { zip.add(entry.name, entry.html); });
       var fp = activeKey ? activeKey.fingerprint : sealedBatch[0].fingerprint;
       var zipName = 'sealed-packets__' + fp + '.zip';
       downloadBlob(zipName, zip.finish(), 'application/zip');
@@ -1227,24 +1253,27 @@
       if (existing && typeof existing.buildProgressReportDocx === 'function') return Promise.resolve(existing);
       if (qrDocxPromise) return qrDocxPromise;
       qrDocxPromise = new Promise(function (resolve) {
+        var settled = false, timer = 0, sc = null;
+        var finish = function (mod) {
+          if (settled) return;
+          settled = true;
+          if (timer) { try { root.clearTimeout(timer); } catch (_) {} timer = 0; }
+          if (!mod) {
+            qrDocxPromise = null;
+            try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          }
+          resolve(mod || null);
+        };
         try {
-          var sc = doc.createElement('script');
+          sc = doc.createElement('script');
           sc.src = 'packets_docx.js';
           sc.async = true;
-          sc.onload = function () {
-            var mod = root.AlloPacketDocx || root.AlloPacketsDocx || null;
-            if (!mod) { qrDocxPromise = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
-            resolve(mod);
-          };
-          sc.onerror = function () {
-            qrDocxPromise = null;
-            try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
-            resolve(null);
-          };
+          sc.onload = function () { finish(root.AlloPacketDocx || root.AlloPacketsDocx || null); };
+          sc.onerror = function () { finish(null); };
+          if (typeof root.setTimeout === 'function') timer = root.setTimeout(function () { finish(null); }, 12000);
           (doc.head || doc.body || doc.documentElement).appendChild(sc);
         } catch (_) {
-          qrDocxPromise = null;
-          resolve(null);
+          finish(null);
         }
       });
       return qrDocxPromise;
@@ -1868,8 +1897,12 @@
     }
 
     codeAddBtn.addEventListener('click', function () {
-      ingestText(codeInput.value, false).done.then(function (stats) {
-        if (stats.added > 0 && !stats.errors) codeInput.value = '';
+      if (codeAddBtn.disabled) return;
+      codeAddBtn.disabled = true;
+      Promise.resolve(ingestText(codeInput.value, false).done).then(function (stats) {
+        if (stats && stats.added > 0 && !stats.errors) codeInput.value = '';
+      }, function () {}).then(function () {
+        codeAddBtn.disabled = false;
       });
     });
     codeClearBtn.addEventListener('click', function () {
@@ -2187,6 +2220,8 @@
             setStatus(collectStatus, 'Sent ' + collected.length + ' student result' + (collected.length === 1 ? '' : 's') + ' straight to your open Add up results tab — switch back to that tab to view them, or keep scanning.', 'ok');
             return;
           }
+          redirectToResults(bytes);
+        }).catch(function () {
           redirectToResults(bytes);
         });
         return;

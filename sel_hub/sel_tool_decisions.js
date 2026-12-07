@@ -4967,15 +4967,17 @@
             fallbackFn();
       };
       var _decDownload = function() {
+        var url = '';
         try {
           var blob = new Blob([_decBuildSummary()], { type: 'text/plain;charset=utf-8' });
-          var url = URL.createObjectURL(blob);
+          url = URL.createObjectURL(blob);
           var link = document.createElement('a');
-          link.href = url; link.download = 'sel-decisions-summary.txt';
-          document.body.appendChild(link); link.click(); document.body.removeChild(link);
-          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          link.href = url; link.download = 'sel-decisions-summary.txt'; link.style.display = 'none';
+          document.body.appendChild(link);
+          try { link.click(); } finally { if (link.parentNode) link.parentNode.removeChild(link); }
           _decToast('Downloaded sel-decisions-summary.txt', 'success'); _decAnn('Decision summary downloaded.');
         } catch (_) { _decToast('Could not download file', 'warning'); }
+        finally { if (url) setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
       };
       var _decUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _decBd('#475569'), background: _decBg('#1e293b'), color: _decFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { 'data-sel-tool-shell': 'decisions', style: { display: 'flex', flexDirection: 'column', height: '100%' } },

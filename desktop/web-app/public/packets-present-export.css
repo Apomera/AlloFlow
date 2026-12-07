@@ -141,10 +141,9 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  /* WordPractice mounts an intentionally light slide/card editor (.awp, color-scheme: light).
-     Reset inherited packets.css dark custom properties inside the host so headings, legends,
-     and links keep full contrast against the light .awp canvas. */
-  #present-export-host {
+  /* When OS dark mode is active without an explicit site theme attribute/class,
+     WordPractice mounts a light .awp canvas; keep host tokens aligned to light. */
+  :root:not([data-theme]):not([data-reading-theme]):not(.dark):not(.theme-dark):not(.theme-contrast) #present-export-host {
     color-scheme: light;
     --ink: #0f172a;
     --text: #1e293b;
@@ -159,6 +158,31 @@
     --on-accent: #ffffff;
     --note: #f1f5f9;
     color: var(--text);
+  }
+}
+
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.pe-starters, .pe-control select) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.pe-starters, .pe-control select) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line-strong);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) #present-export-host .awp-inline-dialog {
+  border: 2px solid var(--line-strong);
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.pe-starters, .pe-control select, #present-export-host .awp-inline-dialog) {
+    border-width: 2px;
+    border-color: var(--line-strong);
   }
 }
 

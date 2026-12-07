@@ -12,25 +12,38 @@ function _alloE2T(key, fallback, params) {
   return out;
 }
 /* AlloFlow Test Prep Hub - reusable exam-pack workspace */
+function _testPrepExecCopyFallback(s) {
+  try {
+    if (typeof document === 'undefined' || !document.body || typeof document.execCommand !== 'function') return false;
+    const ta = document.createElement('textarea');
+    ta.value = s;
+    ta.readOnly = true;
+    ta.setAttribute('aria-hidden', 'true');
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+    document.body.appendChild(ta);
+    try { ta.select(); return !!document.execCommand('copy'); } finally { ta.remove(); }
+  } catch (_) {
+    return false;
+  }
+}
 function _testPrepCopyToClipboard(val) {
   const s = String(val == null ? '' : val);
+  const tryExec = () => (_testPrepExecCopyFallback(s) ? Promise.resolve() : Promise.reject(new Error('Clipboard unavailable')));
+  const tryNav = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return Promise.resolve(navigator.clipboard.writeText(s)).catch(tryExec);
+    }
+    return tryExec();
+  };
   if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
-    return Promise.resolve(window.alloCopyText(s)).then((ok) => {
-      if (ok) return;
-      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        return navigator.clipboard.writeText(s);
-      }
-      return Promise.reject(new Error('Clipboard unavailable'));
-    });
+    return Promise.resolve(window.alloCopyText(s)).then((ok) => (ok ? undefined : tryNav()), tryNav);
   }
-  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    return navigator.clipboard.writeText(s);
-  }
-  return Promise.reject(new Error('Clipboard unavailable'));
+  return tryNav();
 }
 function _testPrepCanCopy() {
   return (typeof window !== 'undefined' && typeof window.alloCopyText === 'function')
-    || (typeof navigator !== 'undefined' && !!navigator.clipboard && typeof navigator.clipboard.writeText === 'function');
+    || (typeof navigator !== 'undefined' && !!navigator.clipboard && typeof navigator.clipboard.writeText === 'function')
+    || (typeof document !== 'undefined' && typeof document.execCommand === 'function');
 }
 function _tpHandleSearchEscape(event, value, onClear) {
   if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -5575,7 +5588,7 @@ function TestPrepNativeGlossaryLibrary({ glossary, chapters, libraryTitle, query
             document.body.appendChild(link);
             link.click();
             link.remove();
-            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             if (typeof onExportAnnounce === 'function') onExportAnnounce();
           } catch (_) {}
         }} className="rounded-lg border border-cyan-500 bg-white px-3 py-2 text-xs font-black text-cyan-950 hover:bg-cyan-50 focus:ring-2 focus:ring-cyan-600">{_alloE2T("test_prep.ui.export_glossary_md", "Export glossary (.md)")}</button>}
@@ -7291,7 +7304,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
       document.body.appendChild(link);
       link.click();
       link.remove();
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
       announce('Exported study notes as printable HTML.', 'success');
     } catch (_) {
       announce(_alloE2T("test_prep.ui.could_not_download_the_notes_file", "Could not download the notes file in this browser."), 'warning');
@@ -7315,7 +7328,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
       document.body.appendChild(link);
       link.click();
       link.remove();
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
       announce((_alloE2T("test_prep.ui.exported", "Exported") + " ") + list.length + ' ' + (list.length === 1 ? _alloE2T("test_prep.ui.annotation", "annotation") : _alloE2T("test_prep.ui.annotations", "annotations")) + (" " + _alloE2T("test_prep.ui.as_markdown", "as Markdown.")), 'info');
     } catch (_) {
       announce(_alloE2T("test_prep.ui.could_not_download_the_notes_file", "Could not download the notes file in this browser."), 'warning');
@@ -7533,15 +7546,17 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
     try {
       const payload = testPrepExportProgress(progress, reviewItems, Date.now(), { annotations, studyPlans, flashcardStores: readAllTestPrepFlashcardStores(packs.map((pack) => pack.id)), chapterProgress: nativeChapterProgressStore, studyChecklists, workshopDrafts });
       if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') throw new Error('File export is unavailable in this browser.');
-      url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }));
       const anchor = document.createElement('a');
       anchor.href = url;
       anchor.download = 'alloflow-test-prep-progress.json';
-      anchor.click();
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      try { anchor.click(); } finally { anchor.remove(); }
       announce(_alloE2T("test_prep.ui.test_prep_progress_backup_created", "Test-prep progress backup created."), 'success');
     } catch (error) { announce(error && error.message ? error.message : _alloE2T("test_prep.ui.progress_export_failed", "Progress export failed."), 'warning'); }
     finally {
-      if (url) setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      if (url) setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
     }
   }
 
@@ -9415,8 +9430,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   { id: 'college-admissions', title: 'College Admissions', subtitle: 'Digital SAT, ACT Enhanced, PSAT/NMSQT, GED Complete & CLEP Credit', category: 'k12-college-readiness', matches: (c) => /^(?:digital-sat|act-|psat-|ged-|clep-)/i.test(String((c && c.id) || '')) },
                   { id: 'graduate-professional', title: 'Graduate & Professional', subtitle: 'MCAT, LSAT, GRE General, GMAT Focus & DAT', category: 'k12-college-readiness', matches: (c) => /^(?:gre-|mcat-|lsat-|gmat-|dat-)/i.test(String((c && c.id) || '')) },
                   { id: 'educators-school', title: 'Educators & School Specialists', subtitle: 'Praxis Core, Subject Tests, SPED, PLT, ParaPro & EPPP', category: 'professional-school-personnel', matches: (c) => c && c.portfolioCategory === 'professional-school-personnel' },
-                  { id: 'workforce-it', title: 'IT, Cloud, Business & Trades', subtitle: 'CompTIA (A+/Net+/Sec+/CySA+/PenTest+/Project+/Linux+/Cloud+/Data+), Cisco, ISC2 (CISSP/CCSP), ISACA (CISM/CISA), Kubernetes CKA, Terraform, AWS (CLF/SAA/DVA), Azure (AZ-900/AZ-104), GCP (CDL/ACE), PMI, ASQ Six Sigma, SHRM, CFA Level I, CPA, IRS EA, Real Estate, NMLS SAFE MLO, Insurance Producer, FINRA SIE/Series 7, NCEES FE Engineering, OSHA 30, EPA 608, NEC Electrician, ASE Automotive, FAA Part 107 Drone, CDL, ServSafe & ASVAB', category: 'workforce-vocational', matches: (c) => Boolean(c && (c.portfolioCategory === 'workforce-vocational' || /^(?:comptia-|cisco-|isc2-|isaca-|cncf-|hashicorp-|aws-|azure-|gcp-|pmi-|asq-|shrm-|cfa-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/i.test(String(c.id || ''))) && !/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(String(c.id || ''))) },
-                  { id: 'healthcare-clinical', title: 'Healthcare & Clinical Licensure', subtitle: 'NCLEX-RN/PN, ATI TEAS 7, HESI A2, NREMT EMT/Paramedic, CNA, PTCB PTCE, NHA CCMA/CPT/CET/CBCS, AAPC CPC, NASM CPT, BACB RBT, DANB Dental, ASCP MLT/MLS, ARDMS SPI & ARRT Radiography', category: 'workforce-vocational', matches: (c) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(String((c && c.id) || '')) },
+                  { id: 'workforce-it', title: 'IT, Cloud, Business & Trades', subtitle: 'CompTIA (A+/Net+/Sec+/CySA+/PenTest+/Project+/Linux+/Cloud+/Data+/Server+), Cisco, ISC2 (CISSP/CCSP), ISACA (CISM/CISA), Kubernetes CKA, Terraform, AWS (CLF/SAA/DVA/SOA), Azure (AZ-900/AZ-104), GCP (CDL/ACE), PMI, ASQ Six Sigma, SHRM, CFA Level I, CFP, CPA, IRS EA, Real Estate, NMLS SAFE MLO, Insurance Producer, FINRA SIE/Series 7, NASAA Series 65, NCEES FE Engineering, OSHA 30, EPA 608, NEC Electrician, ASE Automotive, FAA Part 107 Drone, CDL, ServSafe & ASVAB', category: 'workforce-vocational', matches: (c) => Boolean(c && (c.portfolioCategory === 'workforce-vocational' || /^(?:comptia-|cisco-|isc2-|isaca-|cncf-|hashicorp-|aws-|azure-|gcp-|pmi-|asq-|shrm-|cfa-|cfp-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|nasaa-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/i.test(String(c.id || ''))) && !/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/i.test(String(c.id || ''))) },
+                  { id: 'healthcare-clinical', title: 'Healthcare & Clinical Licensure', subtitle: 'NCLEX-RN/PN, ATI TEAS 7, HESI A2, NREMT EMT/Paramedic, CNA, PTCB PTCE, NHA CCMA/CPT/CET/CBCS/CMAA, AAPC CPC, NASM CPT, BACB RBT, DANB Dental, ASCP MLT/MLS, ARDMS SPI, ARRT Radiography & NBRC TMC/RRT', category: 'workforce-vocational', matches: (c) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/i.test(String((c && c.id) || '')) },
                 ];
                 const activeAudienceDef = audiencePathwayDefs.find((aud) => aud.id === catalogAudience) || null;
                 const audienceCountFor = (aud) => catalogCards.filter((c) => aud.matches(c)).length;
@@ -9473,8 +9488,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   if (/^(?:aws-|azure-|gcp-|comptia-cloud-plus|cncf-|hashicorp-)/.test(id)) return 'cloud-computing';
                   if (/^(?:comptia-project-plus)/.test(id)) return 'project-business';
                   if (/^(?:comptia-|cisco-|isc2-|isaca-)/.test(id)) return 'cybersecurity-it';
-                  if (/^(?:pmi-|asq-|shrm-|cfa-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/.test(id)) return 'project-business';
-                  if (/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/.test(id)) return 'healthcare-clinical';
+                  if (/^(?:pmi-|asq-|shrm-|cfa-|cfp-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|nasaa-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/.test(id)) return 'project-business';
+                  if (/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/.test(id)) return 'healthcare-clinical';
                   return '';
                 };
                 const workforceCardsInScope = catalogCards.filter((card) => (
@@ -10606,7 +10621,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               document.body.appendChild(link);
                               link.click();
                               link.remove();
-                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               announce('Exported saved questions study sheet as Markdown.', 'success');
                             } catch (_) { announce('Could not download the saved questions study sheet in this browser.', 'warning'); }
                           }} className="min-h-11 rounded-lg border border-emerald-600 bg-white px-3 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-700">Export saved (.md)</button>
@@ -10625,7 +10640,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               document.body.appendChild(link);
                               link.click();
                               link.remove();
-                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               announce('Exported saved questions study sheet as printable HTML.', 'success');
                             } catch (_) { announce('Could not download the saved questions study sheet in this browser.', 'warning'); }
                           }} className="min-h-11 rounded-lg border border-emerald-600 bg-white px-3 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-700">Export saved (HTML)</button>
@@ -10743,7 +10758,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                       document.body.appendChild(link);
                                       link.click();
                                       link.remove();
-                                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                                       announce('Saved questions exported.', 'info');
                                     } catch (_) {
                                       announce('Could not download saved questions in this browser.', 'warning');
@@ -10973,7 +10988,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             document.body.appendChild(link);
                             link.click();
                             link.remove();
-                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                             announce(_alloE2T("test_prep.ui.exported_missed_questions_study_sheet_as", "Exported missed questions study sheet as Markdown."), 'info');
                           } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_study_sheet", "Could not download the study sheet in this browser."), 'warning'); }
                         }} className="min-h-11 rounded-xl border border-indigo-400 bg-white px-4 py-3 text-sm font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_missed_md", "Export missed (.md)")}</button>}
@@ -11034,12 +11049,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     const pid = String((selectedPack && selectedPack.id) || '');
                     const cats = Array.isArray(selectedPack && selectedPack.portfolioCategories) ? selectedPack.portfolioCategories : [];
                     if (!cats.includes('workforce-vocational')) return null;
-                    if (!/^(?:comptia-|cisco-|isc2-|isaca-|cncf-|hashicorp-|aws-|azure-|gcp-|pmi-|asq-|shrm-|cfa-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(pid)) return null;
+                    if (!/^(?:comptia-|cisco-|isc2-|isaca-|cncf-|hashicorp-|aws-|azure-|gcp-|pmi-|asq-|shrm-|cfa-|cfp-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|nasaa-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/i.test(pid)) return null;
                     const pct = Number(result.percent || 0);
                     let wBand = null;
                     if (/^comptia-cloud/i.test(pid)) {
                       const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
                       wBand = { exam: 'CompTIA Cloud+ CV0-004', scale: '100–900', target: '750', bandSpec: '100–900 · 750 Scaled Passing Score', estimate: est, readiness: est >= 750 ? 'Ready' : est >= 675 ? 'Approaching' : 'Building' };
+                    } else if (/^comptia-server/i.test(pid)) {
+                      const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
+                      wBand = { exam: 'CompTIA Server+ SK0-005', scale: '100–900', target: '750', bandSpec: '100–900 · 750 Scaled Passing Score', estimate: est, readiness: est >= 750 ? 'Ready' : est >= 675 ? 'Approaching' : 'Building' };
                     } else if (/^comptia-pentest/i.test(pid)) {
                       const est = Math.min(900, Math.max(100, Math.round(100 + (pct / 100) * 800)));
                       wBand = { exam: 'CompTIA PenTest+ PT0-003', scale: '100–900', target: '750', bandSpec: '100–900 · 750 Scaled Passing Score', estimate: est, readiness: est >= 750 ? 'Ready' : est >= 675 ? 'Approaching' : 'Building' };
@@ -11081,6 +11099,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       wBand = { exam: 'CNCF Kubernetes Administrator (CKA)', scale: '0–100%', target: '66%', bandSpec: '0–100% · 66% Passing Standard', estimate: null, readiness: pct >= 66 ? 'Ready' : pct >= 56 ? 'Approaching' : 'Building' };
                     } else if (/^hashicorp-terraform/i.test(pid)) {
                       wBand = { exam: 'HashiCorp Terraform Associate (003)', scale: '0–100%', target: '70%', bandSpec: '0–100% · 70% Passing Standard', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^aws-soa-c02/i.test(pid)) {
+                      const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
+                      wBand = { exam: 'AWS SysOps Administrator Associate (SOA-C02)', scale: '100–1000', target: '720', bandSpec: '100–1000 · 720 Scaled Passing Target', estimate: est, readiness: est >= 720 ? 'Ready' : est >= 640 ? 'Approaching' : 'Building' };
                     } else if (/^aws-dva-c02/i.test(pid)) {
                       const est = Math.min(1000, Math.max(100, Math.round(100 + (pct / 100) * 900)));
                       wBand = { exam: 'AWS Developer Associate (DVA-C02)', scale: '100–1000', target: '720', bandSpec: '100–1000 · 720 Scaled Passing Target', estimate: est, readiness: est >= 720 ? 'Ready' : est >= 640 ? 'Approaching' : 'Building' };
@@ -11110,6 +11131,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       wBand = { exam: 'SHRM-CP', scale: '120–200', target: '200', bandSpec: '120–200 · 200 Scaled Passing Standard', estimate: est, readiness: est >= 200 ? 'Ready' : est >= 175 ? 'Approaching' : 'Building' };
                     } else if (/^cfa-level-1/i.test(pid)) {
                       wBand = { exam: 'CFA Level I', scale: '0–100%', target: '70%+', bandSpec: '0–100% · Target ~70%+ Minimum Passing Score Benchmark', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^cfp-financial-planner/i.test(pid)) {
+                      wBand = { exam: 'CFP Certified Financial Planner', scale: '0–100%', target: '70%+', bandSpec: '0–100% · Target ~70%+ Scaled Pass Benchmark', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
                     } else if (/^cpa-/i.test(pid)) {
                       const est = Math.min(99, Math.max(0, Math.round((pct / 100) * 99)));
                       wBand = { exam: 'CPA Core Foundations', scale: '0–99', target: '75', bandSpec: '0–99 · 75 Scaled Passing Score', estimate: est, readiness: est >= 75 ? 'Ready' : est >= 65 ? 'Approaching' : 'Building' };
@@ -11126,6 +11149,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       wBand = { exam: 'FINRA Series 7 Top-Off', scale: '0–100%', target: '72%', bandSpec: '0–100% · 72% Passing Score', estimate: null, readiness: pct >= 72 ? 'Ready' : pct >= 62 ? 'Approaching' : 'Building' };
                     } else if (/^finra-/i.test(pid)) {
                       wBand = { exam: 'FINRA SIE (70% target)', scale: '', target: '70%', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
+                    } else if (/^nasaa-series-65/i.test(pid)) {
+                      wBand = { exam: 'NASAA Series 65 (IAR)', scale: '0–100%', target: '70.8% (92/130)', bandSpec: '0–100% · 70.8% (92/130) Passing Standard', estimate: null, readiness: pct >= 71 ? 'Ready' : pct >= 62 ? 'Approaching' : 'Building' };
                     } else if (/^osha-/i.test(pid)) {
                       wBand = { exam: 'OSHA 30 Safety (70% target)', scale: '', target: '70%', estimate: null, readiness: pct >= 70 ? 'Ready' : pct >= 60 ? 'Approaching' : 'Building' };
                     } else if (/^epa-608/i.test(pid)) {
@@ -11163,6 +11188,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       wBand = { exam: 'PTCB PTCE', scale: '1000–1600', target: '1400', estimate: est, readiness: est >= 1400 ? 'Ready' : est >= 1250 ? 'Approaching' : 'Building' };
                     } else if (/^hesi-/i.test(pid)) {
                       wBand = { exam: 'HESI A2', scale: '0–100%', target: '75–80%+', bandSpec: '0–100% · Typical Nursing Program Target 75–80%+', estimate: null, readiness: pct >= 80 ? 'Ready' : pct >= 70 ? 'Approaching' : 'Building' };
+                    } else if (/^nha-cmaa/i.test(pid)) {
+                      const est = Math.min(500, Math.max(200, Math.round(200 + (pct / 100) * 300)));
+                      wBand = { exam: 'NHA CMAA (Medical Admin Assistant)', scale: '200–500', target: '390', bandSpec: '200–500 · 390 Scaled Passing Score', estimate: est, readiness: est >= 390 ? 'Ready' : est >= 340 ? 'Approaching' : 'Building' };
                     } else if (/^nha-cbcs/i.test(pid)) {
                       const est = Math.min(500, Math.max(200, Math.round(200 + (pct / 100) * 300)));
                       wBand = { exam: 'NHA CBCS (Billing & Coding)', scale: '200–500', target: '390', bandSpec: '200–500 · 390 Scaled Passing Score', estimate: est, readiness: est >= 390 ? 'Ready' : est >= 340 ? 'Approaching' : 'Building' };
@@ -11189,6 +11217,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       wBand = { exam: 'ARDMS SPI (Ultrasound Physics)', scale: '300–700', target: '555 (~75%+ raw)', bandSpec: '300–700 · 555 Scaled Passing Standard (~75%+ raw target)', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
                     } else if (/^arrt-radiography/i.test(pid)) {
                       wBand = { exam: 'ARRT Radiography (R)', scale: '1–99', target: '75 (~75%+ raw)', bandSpec: '1–99 · 75 Scaled Passing Standard (~75%+ raw target)', estimate: null, readiness: pct >= 75 ? 'Ready' : pct >= 65 ? 'Approaching' : 'Building' };
+                    } else if (/^nbrc-rrt/i.test(pid)) {
+                      wBand = { exam: 'NBRC TMC / RRT Respiratory Therapist', scale: '0–100%', target: '66%+ (High Cut)', bandSpec: '0–100% · High Cut Score Target ~66%+ (RRT Eligible)', estimate: null, readiness: pct >= 66 ? 'Ready' : pct >= 58 ? 'Approaching' : 'Building' };
                     }
                     if (!wBand) return null;
                     return (
@@ -11394,7 +11424,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         document.body.appendChild(link);
                         link.click();
                         link.remove();
-                        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                         announce(_alloE2T("test_prep.ui.exported_missed_questions_study_sheet_as", "Missed questions exported."), 'info');
                       } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_study_sheet", "Could not download the study sheet in this browser."), 'warning'); }
                     }} className="min-h-11 rounded-xl border border-indigo-400 bg-white px-4 py-3 font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_missed_md", "Export missed (.md)")}</button>}
@@ -11815,7 +11845,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       document.body.appendChild(link);
                       link.click();
                       link.remove();
-                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                       announce('Full study guide exported.', 'info');
                     } catch (_) { announce('Could not download the full study guide in this browser.', 'warning'); }
                   }} className="rounded-lg border border-indigo-400 bg-white px-3 py-2 text-xs font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export full study guide (.md)</button>}
@@ -11921,7 +11951,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     <label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.domain", "Domain")}<select value={libraryDomain} onChange={(event) => setLibraryDomain(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-indigo-600"><option value="all">{_alloE2T("test_prep.ui.all_domains", "All domains")}</option>{domains.map((domain) => <option key={domain} value={domain}>{domain}</option>)}</select></label>
                     <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-slate-800 sm:col-span-2"><input type="checkbox" data-test-prep-hide-completed-chapters="true" checked={hideCompletedChapters} onChange={(event) => setHideCompletedChapters(event.target.checked)} className="h-4 w-4 rounded border-slate-400 text-emerald-700 focus:ring-emerald-600" /><span>Hide completed chapters{completedChaptersCount > 0 ? ' (' + completedChaptersCount + ')' : ''}</span></label>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-700"><p role="status">{_alloE2T("test_prep.ui.showing", "Showing")} {visible.length} {_alloE2T("test_prep.ui.of", "of")} {learningLibrary.chapters.length} {_alloE2T("test_prep.ui.chapters", "chapters")}</p><div className="flex flex-wrap items-center gap-2">{nextIncompleteChapter && <button type="button" data-test-prep-chapters-next-incomplete="true" onClick={() => { setLibraryChapterId(nextIncompleteChapter.id); announce('Opened next incomplete chapter: ' + nextIncompleteChapter.title + '.', 'info'); }} className="rounded-lg border border-emerald-600 bg-emerald-700 px-3 py-1.5 text-xs font-black text-white hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-600">Continue next incomplete chapter</button>}{allLibraryDiagrams.length > 0 && <button type="button" data-test-prep-diagrams-export-md="true" onClick={() => { const md = testPrepBuildDiagramsMarkdown(selectedPack.shortTitle || selectedPack.title, learningLibrary); try { const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = testPrepSlug((selectedPack.id || 'pack') + '-diagrams', 'study-diagrams') + '.md'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); announce('Diagrams exported.', 'info'); } catch (_) { announce('Could not download the diagrams in this browser.', 'warning'); } }} className="rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export diagrams (.md)</button>}{(librarySearch || libraryDomain !== 'all' || hideCompletedChapters) && <button type="button" data-test-prep-clear-chapters-filter="true" onClick={() => { setLibrarySearch(''); setLibraryDomain('all'); setHideCompletedChapters(false); }} className="rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.clear_filter", "Clear filter")}</button>}{completedChapterSectionsCount > 0 && (!confirmResetAllChapters ? <button type="button" data-test-prep-chapters-reset-all="true" onClick={() => setConfirmResetAllChapters(true)} className="rounded-lg border border-rose-400 bg-white px-3 py-1.5 text-xs font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">Reset all chapters</button> : <span className="inline-flex flex-wrap items-center gap-1.5"><button type="button" data-test-prep-chapters-confirm-reset="true" onClick={() => { setNativeChapterProgressStore((previousStore) => writeTestPrepNativeChapterProgressStore(testPrepSetNativeChapterProgressForPack(previousStore, selectedPackContextId, selectedLearnerDataIdentity, {}))); setConfirmResetAllChapters(false); setHideCompletedChapters(false); announce('Chapter progress reset for this pack.', 'info'); }} className="rounded-lg border border-rose-700 bg-rose-700 px-3 py-1.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm reset</button><button type="button" data-test-prep-chapters-cancel-reset="true" onClick={() => setConfirmResetAllChapters(false)} className="rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}</div></div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-700"><p role="status">{_alloE2T("test_prep.ui.showing", "Showing")} {visible.length} {_alloE2T("test_prep.ui.of", "of")} {learningLibrary.chapters.length} {_alloE2T("test_prep.ui.chapters", "chapters")}</p><div className="flex flex-wrap items-center gap-2">{nextIncompleteChapter && <button type="button" data-test-prep-chapters-next-incomplete="true" onClick={() => { setLibraryChapterId(nextIncompleteChapter.id); announce('Opened next incomplete chapter: ' + nextIncompleteChapter.title + '.', 'info'); }} className="rounded-lg border border-emerald-600 bg-emerald-700 px-3 py-1.5 text-xs font-black text-white hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-600">Continue next incomplete chapter</button>}{allLibraryDiagrams.length > 0 && <button type="button" data-test-prep-diagrams-export-md="true" onClick={() => { const md = testPrepBuildDiagramsMarkdown(selectedPack.shortTitle || selectedPack.title, learningLibrary); try { const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = testPrepSlug((selectedPack.id || 'pack') + '-diagrams', 'study-diagrams') + '.md'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); announce('Diagrams exported.', 'info'); } catch (_) { announce('Could not download the diagrams in this browser.', 'warning'); } }} className="rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export diagrams (.md)</button>}{(librarySearch || libraryDomain !== 'all' || hideCompletedChapters) && <button type="button" data-test-prep-clear-chapters-filter="true" onClick={() => { setLibrarySearch(''); setLibraryDomain('all'); setHideCompletedChapters(false); }} className="rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.clear_filter", "Clear filter")}</button>}{completedChapterSectionsCount > 0 && (!confirmResetAllChapters ? <button type="button" data-test-prep-chapters-reset-all="true" onClick={() => setConfirmResetAllChapters(true)} className="rounded-lg border border-rose-400 bg-white px-3 py-1.5 text-xs font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">Reset all chapters</button> : <span className="inline-flex flex-wrap items-center gap-1.5"><button type="button" data-test-prep-chapters-confirm-reset="true" onClick={() => { setNativeChapterProgressStore((previousStore) => writeTestPrepNativeChapterProgressStore(testPrepSetNativeChapterProgressForPack(previousStore, selectedPackContextId, selectedLearnerDataIdentity, {}))); setConfirmResetAllChapters(false); setHideCompletedChapters(false); announce('Chapter progress reset for this pack.', 'info'); }} className="rounded-lg border border-rose-700 bg-rose-700 px-3 py-1.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm reset</button><button type="button" data-test-prep-chapters-cancel-reset="true" onClick={() => setConfirmResetAllChapters(false)} className="rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}</div></div>
                   <div className="grid gap-4 md:grid-cols-2">
                     {visible.map((chapter) => {
                       const chSections = Array.isArray(chapter.sections) ? chapter.sections : [];
@@ -12182,7 +12212,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           document.body.appendChild(link);
                           link.click();
                           link.remove();
-                          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                           announce(_alloE2T("test_prep.ui.exported_misconception_playbooks_as_markdown", "Playbooks exported."), 'info');
                         } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_playbooks_in", "Could not download the playbooks in this browser."), 'warning'); }
                       }} className="min-h-11 rounded-lg border border-rose-500 bg-white px-3 py-2 text-xs font-black text-rose-950 hover:bg-rose-100 focus:ring-2 focus:ring-rose-600">{_alloE2T("test_prep.ui.export_playbooks_md", "Export playbooks (.md)")}</button>}
@@ -12265,7 +12295,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           document.body.appendChild(link);
                           link.click();
                           link.remove();
-                          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                           announce('Study sessions exported.', 'info');
                         } catch (_) { announce('Could not download the study plan in this browser.', 'warning'); }
                       }} className="min-h-11 rounded-lg border border-emerald-500 bg-white px-3 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-600">Export plan (.md)</button>}
@@ -12403,7 +12433,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               document.body.appendChild(link);
                               link.click();
                               link.remove();
-                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               announce('Spaced review plan exported.', 'info');
                             } catch (_) { announce('Could not download the spaced review plan in this browser.', 'warning'); }
                           }} className="min-h-9 rounded-lg border border-emerald-500 bg-white px-2.5 py-1 text-xs font-black text-emerald-950 hover:bg-emerald-50 focus:ring-2 focus:ring-emerald-600">Export review plan (.md)</button>
@@ -12522,7 +12552,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         document.body.appendChild(link);
                         link.click();
                         link.remove();
-                        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                         announce(_alloE2T("test_prep.ui.exported_quick_reference_study_sheet_as", "Exported quick reference study sheet as Markdown."), 'info');
                       } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_quick_reference", "Could not download the quick reference sheet in this browser."), 'warning'); }
                     }} className="min-h-11 rounded-lg border border-amber-600 bg-white px-3 py-1.5 text-xs font-black text-amber-950 hover:bg-amber-50 focus:ring-2 focus:ring-amber-700">{_alloE2T("test_prep.ui.export_sheet_md", "Export sheet (.md)")}</button></div>}
@@ -12697,7 +12727,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       document.body.appendChild(link);
                       link.click();
                       link.remove();
-                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                       announce(_alloE2T("test_prep.ui.exported_flashcard_deck_as_markdown", "Exported flashcard deck as Markdown."), 'info');
                     } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_flashcard_deck", "Could not download the flashcard deck in this browser."), 'warning'); }
                   }} className="min-h-9 rounded-lg border border-indigo-400 bg-white px-2.5 py-1 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_deck_md", "Export deck (.md)")}</button>}{Object.keys(flashcardRatings).length > 0 && (!confirmResetFlashcardSchedule ? <button type="button" data-test-prep-flashcards-reset-schedule="true" onClick={() => setConfirmResetFlashcardSchedule(true)} className="min-h-9 rounded-lg border border-slate-400 bg-white px-2.5 py-1 text-xs font-black text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Reset schedule</button> : <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-black text-rose-950"><button type="button" data-test-prep-flashcards-confirm-reset="true" onClick={() => { const nextStore = testPrepSetFlashcardScheduleForPack(flashcardStore, selectedPack.id, selectedLearnerDataIdentity, {}); setFlashcardStore(writeTestPrepFlashcardStore(selectedPack.id, nextStore)); setConfirmResetFlashcardSchedule(false); setFlashcardIndex(0); setFlashcardRevealed(false); announce('Flashcard schedule reset for this pack.', 'info'); }} className="rounded bg-rose-700 px-2 py-0.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm reset</button><button type="button" data-test-prep-flashcards-cancel-reset="true" onClick={() => setConfirmResetFlashcardSchedule(false)} className="rounded border border-slate-400 bg-white px-2 py-0.5 text-xs font-black text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}</div></div>
@@ -12772,7 +12802,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       document.body.appendChild(link);
                       link.click();
                       link.remove();
-                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                       announce('Memory aids exported.', 'info');
                     } catch (_) { announce('Could not download the memory aids in this browser.', 'warning'); }
                   }} className="min-h-9 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export memory aids (.md)</button>}</div></div>
@@ -12899,7 +12929,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       </label>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-700"><p role="status" data-test-prep-workshops-filter-status="true">{_alloE2T("test_prep.ui.showing", "Showing")} {visibleWorkshops.length} {_alloE2T("test_prep.ui.of", "of")} {workshops.length} {_alloE2T("test_prep.ui.written_response_workshops_2", "written-response workshops")}{query ? (" " + _alloE2T("test_prep.ui.matching_this_route", "matching this route")) : ''}</p><div className="flex flex-wrap items-center gap-2">{hasActiveWorkshopFilter && <button type="button" data-test-prep-clear-workshops-filter="true" data-test-prep-workshops-clear-filter="true" onClick={() => { setLibrarySearch(''); setWorkshopsStatusFilter('all'); announce('Workshops filter cleared.', 'info'); }} className="rounded-lg border border-sky-500 bg-white px-3 py-1.5 text-xs font-black text-sky-950 hover:bg-sky-50 focus:ring-2 focus:ring-sky-600">{_alloE2T("test_prep.ui.clear_filter", "Clear filter")}</button>}{savedWorkshopDraftCount > 0 && <button type="button" data-test-prep-workshops-copy-all="true" onClick={() => { const draftBlocks = workshops.filter((w) => String(workshopDrafts[w.id] || '').trim().length > 0).map((w) => { const wCheckMap = workshopChecks[w.id] || {}; const wIsChecked = (key) => (selectedPack && selectedPack.id) ? packStudyChecks['ws:' + w.id + ':' + key] === true : Boolean(wCheckMap[key]); const wCritMet = (w.successCriteria || []).filter((_, idx) => wIsChecked('c-' + idx)).length; const wCritLine = (w.successCriteria || []).length > 0 ? ['_Self-check: ' + wCritMet + ' / ' + w.successCriteria.length + ' criteria met (unscored)_'] : []; return ['## ' + w.title, '', '**Prompt:** ' + w.prompt, '', String(workshopDrafts[w.id] || '').trim(), ...wCritLine].join('\n'); }); const md = ['# ' + (selectedPack.shortTitle || selectedPack.title) + ' — Workshop Drafts (Unscored)', '', ...draftBlocks.flatMap((b) => [b, ''])].join('\n'); if (_testPrepCanCopy()) { Promise.resolve(_testPrepCopyToClipboard(md)).then(() => announce('All workshop drafts copied.', 'success')).catch(() => announce('Could not copy workshop drafts in this browser.', 'warning')); } else { announce('Clipboard copy is unavailable in this browser.', 'info'); } }} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">Copy all drafts</button>}{savedWorkshopDraftCount > 0 && <button type="button" data-test-prep-workshops-export-md="true" onClick={() => { const draftBlocks = workshops.filter((w) => String(workshopDrafts[w.id] || '').trim().length > 0).map((w) => { const wCheckMap = workshopChecks[w.id] || {}; const wIsChecked = (key) => (selectedPack && selectedPack.id) ? packStudyChecks['ws:' + w.id + ':' + key] === true : Boolean(wCheckMap[key]); const wCritMet = (w.successCriteria || []).filter((_, idx) => wIsChecked('c-' + idx)).length; const wCritLine = (w.successCriteria || []).length > 0 ? ['_Self-check: ' + wCritMet + ' / ' + w.successCriteria.length + ' criteria met (unscored)_'] : []; return ['## ' + w.title, '', '**Prompt:** ' + w.prompt, '', String(workshopDrafts[w.id] || '').trim(), ...wCritLine].join('\n'); }); const md = ['# ' + (selectedPack.shortTitle || selectedPack.title) + ' — Workshop Drafts (Unscored)', '', ...draftBlocks.flatMap((b) => [b, ''])].join('\n'); try { const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = testPrepSlug((selectedPack.id || 'pack') + '-workshop-drafts', 'workshop-drafts') + '.md'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); announce('Workshop drafts exported.', 'info'); } catch (_) { announce('Could not download workshop drafts in this browser.', 'warning'); } }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export drafts (.md)</button>}{savedWorkshopDraftCount > 0 && (!confirmClearWorkshopDrafts ? <button type="button" data-test-prep-workshops-clear-all="true" onClick={() => setConfirmClearWorkshopDrafts(true)} className="min-h-11 rounded-lg border border-rose-400 bg-white px-3 py-1.5 text-xs font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">Clear all drafts ({savedWorkshopDraftCount})</button> : <span className="inline-flex flex-wrap items-center gap-1.5"><button type="button" data-test-prep-workshops-confirm-clear="true" onClick={() => { setWorkshopDrafts((current) => { const next = Object.assign({}, current); packWorkshopIds.forEach((id) => { delete next[id]; }); return writeTestPrepWorkshopDrafts(next); }); setConfirmClearWorkshopDrafts(false); announce('Workshop drafts cleared for this pack.', 'info'); }} className="min-h-11 rounded-lg border border-rose-700 bg-rose-700 px-3 py-1.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm clear</button><button type="button" data-test-prep-workshops-cancel-clear="true" onClick={() => setConfirmClearWorkshopDrafts(false)} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}</div></div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-700"><p role="status" data-test-prep-workshops-filter-status="true">{_alloE2T("test_prep.ui.showing", "Showing")} {visibleWorkshops.length} {_alloE2T("test_prep.ui.of", "of")} {workshops.length} {_alloE2T("test_prep.ui.written_response_workshops_2", "written-response workshops")}{query ? (" " + _alloE2T("test_prep.ui.matching_this_route", "matching this route")) : ''}</p><div className="flex flex-wrap items-center gap-2">{hasActiveWorkshopFilter && <button type="button" data-test-prep-clear-workshops-filter="true" data-test-prep-workshops-clear-filter="true" onClick={() => { setLibrarySearch(''); setWorkshopsStatusFilter('all'); announce('Workshops filter cleared.', 'info'); }} className="rounded-lg border border-sky-500 bg-white px-3 py-1.5 text-xs font-black text-sky-950 hover:bg-sky-50 focus:ring-2 focus:ring-sky-600">{_alloE2T("test_prep.ui.clear_filter", "Clear filter")}</button>}{savedWorkshopDraftCount > 0 && <button type="button" data-test-prep-workshops-copy-all="true" onClick={() => { const draftBlocks = workshops.filter((w) => String(workshopDrafts[w.id] || '').trim().length > 0).map((w) => { const wCheckMap = workshopChecks[w.id] || {}; const wIsChecked = (key) => (selectedPack && selectedPack.id) ? packStudyChecks['ws:' + w.id + ':' + key] === true : Boolean(wCheckMap[key]); const wCritMet = (w.successCriteria || []).filter((_, idx) => wIsChecked('c-' + idx)).length; const wCritLine = (w.successCriteria || []).length > 0 ? ['_Self-check: ' + wCritMet + ' / ' + w.successCriteria.length + ' criteria met (unscored)_'] : []; return ['## ' + w.title, '', '**Prompt:** ' + w.prompt, '', String(workshopDrafts[w.id] || '').trim(), ...wCritLine].join('\n'); }); const md = ['# ' + (selectedPack.shortTitle || selectedPack.title) + ' — Workshop Drafts (Unscored)', '', ...draftBlocks.flatMap((b) => [b, ''])].join('\n'); if (_testPrepCanCopy()) { Promise.resolve(_testPrepCopyToClipboard(md)).then(() => announce('All workshop drafts copied.', 'success')).catch(() => announce('Could not copy workshop drafts in this browser.', 'warning')); } else { announce('Clipboard copy is unavailable in this browser.', 'info'); } }} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">Copy all drafts</button>}{savedWorkshopDraftCount > 0 && <button type="button" data-test-prep-workshops-export-md="true" onClick={() => { const draftBlocks = workshops.filter((w) => String(workshopDrafts[w.id] || '').trim().length > 0).map((w) => { const wCheckMap = workshopChecks[w.id] || {}; const wIsChecked = (key) => (selectedPack && selectedPack.id) ? packStudyChecks['ws:' + w.id + ':' + key] === true : Boolean(wCheckMap[key]); const wCritMet = (w.successCriteria || []).filter((_, idx) => wIsChecked('c-' + idx)).length; const wCritLine = (w.successCriteria || []).length > 0 ? ['_Self-check: ' + wCritMet + ' / ' + w.successCriteria.length + ' criteria met (unscored)_'] : []; return ['## ' + w.title, '', '**Prompt:** ' + w.prompt, '', String(workshopDrafts[w.id] || '').trim(), ...wCritLine].join('\n'); }); const md = ['# ' + (selectedPack.shortTitle || selectedPack.title) + ' — Workshop Drafts (Unscored)', '', ...draftBlocks.flatMap((b) => [b, ''])].join('\n'); try { const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = testPrepSlug((selectedPack.id || 'pack') + '-workshop-drafts', 'workshop-drafts') + '.md'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); announce('Workshop drafts exported.', 'info'); } catch (_) { announce('Could not download workshop drafts in this browser.', 'warning'); } }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">Export drafts (.md)</button>}{savedWorkshopDraftCount > 0 && (!confirmClearWorkshopDrafts ? <button type="button" data-test-prep-workshops-clear-all="true" onClick={() => setConfirmClearWorkshopDrafts(true)} className="min-h-11 rounded-lg border border-rose-400 bg-white px-3 py-1.5 text-xs font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600">Clear all drafts ({savedWorkshopDraftCount})</button> : <span className="inline-flex flex-wrap items-center gap-1.5"><button type="button" data-test-prep-workshops-confirm-clear="true" onClick={() => { setWorkshopDrafts((current) => { const next = Object.assign({}, current); packWorkshopIds.forEach((id) => { delete next[id]; }); return writeTestPrepWorkshopDrafts(next); }); setConfirmClearWorkshopDrafts(false); announce('Workshop drafts cleared for this pack.', 'info'); }} className="min-h-11 rounded-lg border border-rose-700 bg-rose-700 px-3 py-1.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">Confirm clear</button><button type="button" data-test-prep-workshops-cancel-clear="true" onClick={() => setConfirmClearWorkshopDrafts(false)} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">Cancel</button></span>)}</div></div>
                   <div className="space-y-5">
                     {visibleWorkshops.length === 0 && (
                       <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-700">
@@ -12970,7 +13000,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                     document.body.appendChild(link);
                                     link.click();
                                     link.remove();
-                                    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                                    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                                     announce(_alloE2T("test_prep.ui.exported_workshop_draft_as_markdown", "Exported workshop draft as Markdown."), 'info');
                                   } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_draft_in", "Could not download the draft in this browser."), 'warning'); }
                                 }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-black text-indigo-950 disabled:opacity-50 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_draft_md", "Export draft (.md)")}</button>
@@ -13175,7 +13205,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           document.body.appendChild(link);
                           link.click();
                           link.remove();
-                          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                           announce(_alloE2T("test_prep.ui.exported_chapter_study_sheet_as_markdown", "Exported chapter study sheet as Markdown."), 'info');
                         } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_chapter_study", "Could not download the chapter study sheet in this browser."), 'warning'); }
                       }} className="min-h-11 rounded-lg border border-indigo-400 bg-white px-4 py-2 font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_study_sheet_md", "Export study sheet (.md)")}</button>
@@ -13442,7 +13472,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
 
           {tab === 'notes' && selectedPack && (
             <div className="mx-auto max-w-6xl space-y-5">
-              <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wider text-amber-800">{_alloE2T("test_prep.ui.portable_study_workspace", "Portable study workspace")}</p><h3 className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.notes_highlights", "Notes & highlights")}</h3><p className="mt-1 max-w-3xl text-sm text-slate-700">{_alloE2T("test_prep.ui.records_are_scoped_to_a_test", "Records are scoped to a test pack, searchable with available pack content, and included in progress backup files. Avoid storing sensitive personal or client information.")}</p></div><label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.test_pack", "Test pack")}<select value={selectedPackContextId} onChange={(event) => setSelectedPackId(event.target.value)} className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-amber-600">{packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.shortTitle}</option>)}</select></label></div>
+              <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wider text-amber-800">{_alloE2T("test_prep.ui.portable_study_workspace", "Portable study workspace")}</p><h3 className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.notes_highlights", "Notes & highlights")}</h3><p className="mt-1 max-w-3xl text-sm text-slate-700">{_alloE2T("test_prep.ui.records_are_scoped_to_a_test", "Records are scoped to a test pack, searchable with available pack content, and included in progress backup files. Avoid storing sensitive personal or client information.")}</p></div><div className="flex flex-wrap items-end gap-2"><label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.test_pack", "Test pack")}<select value={selectedPackContextId} onChange={(event) => setSelectedPackId(event.target.value)} className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-amber-600">{packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.shortTitle}</option>)}</select></label>{(() => { const isPinned = starredPacks.includes(selectedPack.id); const packLabel = selectedPack.shortTitle || selectedPack.title || selectedPack.id; return <button type="button" data-test-prep-notes-pack-pin={selectedPack.id} aria-pressed={isPinned} aria-label={(isPinned ? 'Unpin ' : 'Pin ') + packLabel + ' exam pack'} onClick={() => { const next = isPinned ? starredPacks.filter((id) => id !== selectedPack.id) : [selectedPack.id, ...starredPacks.filter((id) => id !== selectedPack.id)].slice(0, 50); setStarredPacks(next); writeTestPrepStarredPacks(next); if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false); announce(isPinned ? `Removed ${packLabel} from pinned exam packs.` : `Pinned ${packLabel} to favorite exam packs.`, 'info'); }} className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}>{isPinned ? '\u2605 Pinned' : '\u2606 Pin pack'}</button>; })()}</div></div>
               {retainedAnnotationCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedAnnotationCount} {_alloE2T("test_prep.ui.annotation", "annotation")}{retainedAnnotationCount === 1 ? '' : 's'} {_alloE2T("test_prep.ui.retained_from_earlier_or_unidentified_learni", "retained from earlier or unidentified learning-content revisions.")}</strong> {_alloE2T("test_prep.ui.they_remain_in_backups_but_are_2", "They remain in backups but are not attached to the current material.")}</p>}
               <section className="rounded-2xl border border-amber-300 bg-white p-5 shadow-sm" aria-labelledby="annotation-editor-title">
                 <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wide text-amber-800">{_alloE2T("test_prep.ui.attached_to", "Attached to")} {annotationTarget.targetType.replace(/-/g, ' ')}</p><h4 id="annotation-editor-title" className="mt-1 font-black text-slate-900">{annotationTarget.targetLabel}</h4></div>{annotationTarget.targetType !== 'general' && <button type="button" onClick={() => { setAnnotationTarget({ targetType: 'general', targetId: '', targetLabel: 'General pack note' }); setAnnotationEditingId(''); }} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-600">{_alloE2T("test_prep.ui.use_general_pack_note", "Use general pack note")}</button>}</div>
@@ -13497,7 +13527,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             document.body.appendChild(link);
                             link.click();
                             link.remove();
-                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                             announce('Visible study notes exported.', 'info');
                           } catch (_) {
                             announce('Could not download visible notes in this browser.', 'warning');
@@ -13519,6 +13549,30 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 <div><h3 className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.practice_progress", "Practice progress")}</h3><p className="mt-1 text-sm text-slate-700">{_alloE2T("test_prep.ui.stored_only_in_this_browser_results", "Stored only in this browser. Results describe practice activity, not credential readiness, an official score, or a pass prediction.")}</p></div>
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.test_pack", "Test pack")}<select value={selectedPackContextId} onChange={(event) => setSelectedPackId(event.target.value)} className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-indigo-600">{packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.shortTitle}</option>)}</select></label>
+                  {selectedPack && (() => {
+                    const isPinned = starredPacks.includes(selectedPack.id);
+                    const packLabel = selectedPack.shortTitle || selectedPack.title || selectedPack.id;
+                    return (
+                      <button
+                        type="button"
+                        data-test-prep-progress-pack-pin={selectedPack.id}
+                        aria-pressed={isPinned}
+                        aria-label={(isPinned ? 'Unpin ' : 'Pin ') + packLabel + ' exam pack'}
+                        onClick={() => {
+                          const next = isPinned
+                            ? starredPacks.filter((id) => id !== selectedPack.id)
+                            : [selectedPack.id, ...starredPacks.filter((id) => id !== selectedPack.id)].slice(0, 50);
+                          setStarredPacks(next);
+                          writeTestPrepStarredPacks(next);
+                          if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false);
+                          announce(isPinned ? `Removed ${packLabel} from pinned exam packs.` : `Pinned ${packLabel} to favorite exam packs.`, 'info');
+                        }}
+                        className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}
+                      >
+                        {isPinned ? '\u2605 Pinned' : '\u2606 Pin pack'}
+                      </button>
+                    );
+                  })()}
                   <button type="button" data-test-prep-progress-read="true" aria-pressed={readAloudActive} onClick={() => readAloudActive ? stopReadAloud() : speakTestPrepText(testPrepProgressSummarySpeechText(selectedPack ? (selectedPack.shortTitle || selectedPack.title) : '', progressAnalytics, domainById, studyPlanStatus))} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{readAloudActive ? _alloE2T("test_prep.ui.stop_audio", "⏹ Stop audio") : _alloE2T("test_prep.ui.read_summary", "🔊 Read summary")}</button>
                   <button type="button" data-test-prep-progress-copy="true" onClick={() => {
                     const text = testPrepProgressSummarySpeechText(selectedPack ? (selectedPack.shortTitle || selectedPack.title) : '', progressAnalytics, domainById, studyPlanStatus);
@@ -13573,7 +13627,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       document.body.appendChild(link);
                       link.click();
                       link.remove();
-                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                       announce('Progress report exported.', 'info');
                     } catch (_) {
                       announce('Could not download the progress report in this browser.', 'warning');
@@ -13631,7 +13685,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               document.body.appendChild(link);
                               link.click();
                               link.remove();
-                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               announce(_alloE2T("test_prep.ui.exported_unresolved_missed_questions_study_s", "Exported unresolved missed questions study sheet as Markdown."), 'info');
                             } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_study_sheet", "Could not download the study sheet in this browser."), 'warning'); }
                           }} className="shrink-0 rounded-xl border border-rose-500 bg-white px-3.5 py-2 text-xs font-black text-rose-950 shadow-sm hover:bg-rose-50 focus:ring-2 focus:ring-rose-700">{_alloE2T("test_prep.ui.export_missed_md", "Export missed (.md)")}</button>

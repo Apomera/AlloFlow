@@ -429,21 +429,25 @@ function meetdocsMeetingHtml(meeting, template) {
   const rawLang = String((meeting && meeting.lang) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
   const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
   const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
+  const _bpApi = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrandProfile) || null;
+  const _bp = (meeting && meeting.brandProfile) || (_bpApi && typeof _bpApi.getActiveBrandProfile === 'function' ? _bpApi.getActiveBrandProfile() : null);
+  const _brandHeader = (_bp && _bpApi && typeof _bpApi.brandProfileToHeaderHTML === 'function') ? _bpApi.brandProfileToHeaderHTML(_bp) : '';
+  const _brandFooter = (_bp && _bpApi && typeof _bpApi.brandProfileToFooterHTML === 'function') ? _bpApi.brandProfileToFooterHTML(_bp) : '';
   return '<!DOCTYPE html>\n<html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n'
     + '<meta name="referrer" content="no-referrer">\n'
     + '<title>' + esc(meeting.title || 'Meeting record') + ' — ' + esc(meeting.date || '') + '</title>\n'
     + '<style>\n:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}\n@page{margin:14mm}\nbody{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;background:#ffffff;color:#1e293b;line-height:1.5}\n'
     + 'h1{font-size:1.35rem;border-bottom:2px solid #0f766e;padding-bottom:.4rem}\nh2{font-size:1.05rem;margin-top:1.3rem}\n'
     + '.meta{color:#475569;font-size:.9rem}\n.body{white-space:pre-wrap}\nul{padding-inline-start:1.2rem}\nli{margin:.3rem 0}\n.chk{font-family:monospace;font-weight:700;margin-inline-end:.25rem}li.done{color:#475569}\n'
-    + 'footer{margin-top:2rem;border-top:1px solid #cbd5e1;padding-top:.6rem;font-size:.75rem;color:#475569}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n<main>\n'
+    + 'footer{margin-top:2rem;border-top:1px solid #cbd5e1;padding-top:.6rem;font-size:.75rem;color:#475569}\n@media print{body{margin:.5rem auto}}\n</style>\n</head>\n<body>\n' + _brandHeader + '<main>\n'
     + '<h1>' + esc(meeting.title || 'Meeting record') + '</h1>\n'
     + '<p class="meta">' + esc(meeting.templateName || '') + ' · ' + esc(meeting.date || '') + '</p>\n'
     + secs + '\n'
     + (decisions ? ('<h2>Decisions</h2>\n<ul>\n' + decisions + '\n</ul>\n') : '')
     + (actions ? ('<h2>Action items</h2>\n<ul>\n' + actions + '\n</ul>\n') : '')
-    + '</main>\n<footer>Prepared with AlloFlow Meeting Documentation. Content was reviewed and certified by the preparer; automated formatting never adds information that is not in the meeting notes.</footer>\n'
+    + '</main>\n' + _brandFooter + '<footer>Prepared with AlloFlow Meeting Documentation. Content was reviewed and certified by the preparer; automated formatting never adds information that is not in the meeting notes.</footer>\n'
     + '</body>\n</html>\n';
 }
 

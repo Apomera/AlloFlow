@@ -244,10 +244,12 @@ function validateRunPayload(value, allowedHosts) {
   ];
   const hasModelRetryBudget = isPlainObject(value.options) &&
     Object.hasOwn(value.options, 'modelRetryBudget');
-  if (!hasExactKeys(
-    value.options,
-    hasModelRetryBudget ? [...optionKeys, 'modelRetryBudget'] : optionKeys,
-  )) {
+  const hasPdfuaPart = isPlainObject(value.options) &&
+    Object.hasOwn(value.options, 'pdfuaPart');
+  const allowedOptionKeys = optionKeys.slice();
+  if (hasModelRetryBudget) allowedOptionKeys.push('modelRetryBudget');
+  if (hasPdfuaPart) allowedOptionKeys.push('pdfuaPart');
+  if (!hasExactKeys(value.options, allowedOptionKeys)) {
     throw new RunnerError('invalid_options', 400);
   }
 
@@ -273,7 +275,8 @@ function validateRunPayload(value, allowedHosts) {
     value.options.validateUa !== false ||
     !integerInRange(value.options.maxRunMinutes, 1, MAX_RUN_MINUTES) ||
     (hasModelRetryBudget &&
-      !integerInRange(value.options.modelRetryBudget, 0, MAX_MODEL_RETRY_BUDGET))
+      !integerInRange(value.options.modelRetryBudget, 0, MAX_MODEL_RETRY_BUDGET)) ||
+    (hasPdfuaPart && value.options.pdfuaPart !== 1 && value.options.pdfuaPart !== 2)
   ) {
     throw new RunnerError('unsupported_options', 400);
   }
@@ -335,6 +338,9 @@ function validateRunPayload(value, allowedHosts) {
       ...(hasModelRetryBudget
         ? { modelRetryBudget: value.options.modelRetryBudget }
         : {}),
+      ...(hasPdfuaPart
+        ? { pdfuaPart: value.options.pdfuaPart }
+        : {}),
     },
     ...(checkpoint ? { checkpoint } : {}),
   };
@@ -374,6 +380,7 @@ function checkpointOptionsDigest(options) {
     autoContinueRounds: options.autoContinueRounds,
     validateUa: options.validateUa,
     maxRunMinutes: options.maxRunMinutes,
+    ...(options.pdfuaPart === 2 ? { pdfuaPart: 2 } : {}),
   };
   return sha256(Buffer.from(JSON.stringify(normalized), 'utf8'));
 }
@@ -2269,17 +2276,18 @@ function getVerificationPolicy() {
   return require(fs.existsSync(source) ? source : path.join(path.dirname(resolveDriverPath()), 'remediation_verification.cjs'));
 }
 
-function normalizePdfUaValidation(value, artifact) {
+function normalizePdfUaValidation(value, artifact, profile = 'ua1') {
   const verification = getVerificationPolicy();
-  try { return verification.normalizePdfUaValidation(value, artifact); }
+  try { return verification.normalizePdfUaValidation(value, artifact, { profile }); }
   catch (_) { return { status: 'unavailable', reason: 'validator_error' }; }
 }
 function buildReport(spec, inputMetadata, result, taggedMetadata, quality, pdfUaValidation, htmlMetadata = null) {
   const roundsRun = autoContinueRoundsRun(spec, result);
   const { pdfWithheld, ...publicQuality } = quality;
   const hasPdf = Boolean(taggedMetadata) && !pdfWithheld;
+  const uaProfile = spec && spec.options && spec.options.pdfuaPart === 2 ? 'ua2' : 'ua1';
   const validation = hasPdf
-    ? normalizePdfUaValidation(pdfUaValidation, taggedMetadata)
+    ? normalizePdfUaValidation(pdfUaValidation, taggedMetadata, uaProfile)
     : { status: 'not_run', reason: 'tagged_pdf_withheld_for_review' };
   const verification = getVerificationPolicy();
   const delivery = verification.pdfDeliveryState({
@@ -2619,6 +2627,7 @@ function createRunnerServer(options = {}) {
             autoContinueRounds: spec.options.autoContinueRounds,
             ocrLanguage: spec.options.ocrLanguage,
             validateUa: false,
+            ...(spec.options.pdfuaPart === 2 ? { pdfuaPart: 2 } : {}),
             maxRunMinutes: spec.options.maxRunMinutes,
             modelRetryBudget: spec.options.modelRetryBudget ?? DEFAULT_MODEL_RETRY_BUDGET,
             deadlineAt: context.remediationDeadlineAt,
@@ -2712,6 +2721,7 @@ function createRunnerServer(options = {}) {
             try {
               pdfUaValidation = await driver.validatePdfUaCli({
                 filePath: files.taggedPdf,
+                profile: spec.options.pdfuaPart === 2 ? 'ua2' : 'ua1',
                 signal: context.abort.signal,
                 timeoutMs: Math.floor(validatorBudgetMs),
                 maxBytes: maxResultBytes,

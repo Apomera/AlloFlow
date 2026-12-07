@@ -1263,7 +1263,7 @@ describe('14. Wave 3: Symbol Runner bimodal audio anchors, confusion pairs, Resu
     // 2026-11-23 (owner, front-door review): the cards lost their feet ("Three steps. Works offline."); the one line of
     // file sizes says it for every file, Symbol Runner's by name. The check is the "Check" button of the Quick naming box.
     expect(hubHtml).toContain('Math and Symbol Runner files are about 150 to 400 KB. Works with no internet.');
-    expect(hubHtml).toContain('<a class="btn btn-primary" href="packets-symbol-runner.html#check-mode" aria-label="Make a 1-minute naming check">Check</a>');
+    expect(hubHtml).toContain('<a class="goal-pack" href="packets-symbol-runner.html#check-mode">Open 1-minute naming check</a>');
   });
 });
 

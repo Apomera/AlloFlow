@@ -1022,19 +1022,30 @@ function appliedChallengeDetectCopyOverlap(value, sourceExcerptOverride) {
     ...(Array.isArray(data.brief.lockedLessonFacts) ? data.brief.lockedLessonFacts : []),
   ].filter((part) => typeof part === 'string' && part.trim());
   const rawSource = sourceParts.join(' ').trim();
-  const norm = (s) => String(s || '')
-    .toLowerCase()
-    .replace(/[\u2018\u2019\u2032]/g, "'")
-    .replace(/[^a-z0-9'\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const _apsWordTokens = (s) => {
+    const raw = String(s || '').normalize('NFKC').replace(/[\u2018\u2019\u2032]/g, "'").trim();
+    if (!raw) return [];
+    try {
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        const out = [];
+        for (const seg of new Intl.Segmenter(undefined, { granularity: 'word' }).segment(raw)) {
+          if (seg.isWordLike) {
+            const tok = seg.segment.toLowerCase().replace(/^'+|'+$/g, '');
+            if (tok) out.push(tok);
+          }
+        }
+        return out;
+      }
+    } catch (_) {}
+    return (raw.toLowerCase().match(/[\p{L}\p{M}\p{N}']+/gu) || []).map(w => w.replace(/^'+|'+$/g, '')).filter(Boolean);
+  };
   if (!rawDraft || !rawSource) {
-    return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0, unquotedWords: rawDraft ? rawDraft.split(/\s+/).filter(Boolean).length : 0 };
+    return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0, unquotedWords: rawDraft ? _apsWordTokens(rawDraft).length : 0 };
   }
   // Strip properly quoted evidence ("..." or “...”) so UDL quoted citations are never penalized.
   const unquoted = rawDraft.replace(/["“][^"”]{4,600}["”]/g, ' ');
-  const draftWords = norm(unquoted).split(' ').filter(Boolean);
-  const srcWords = norm(rawSource).split(' ').filter(Boolean);
+  const draftWords = _apsWordTokens(unquoted);
+  const srcWords = _apsWordTokens(rawSource);
   if (draftWords.length < 10 || srcWords.length < 5) {
     return { isExcessiveCopy: false, overlapRatio: 0, maxConsecutiveCopied: 0, unquotedWords: draftWords.length };
   }
@@ -1959,16 +1970,31 @@ function appliedChallengeAiDoor(kind, t) {
 }
 
 function appliedChallengeAiUsable(kind, fn) {
-  if (typeof fn !== 'function' || fn._alloQrBlocked) return false;
-  if (typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true)) return false;
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
+    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
+      const qr = window.__alloQrStudentMode;
+      if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object') {
+        if (mp.enabled === false || mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === 'off') return false;
+        if (mp.version === 1) {
+          if (!Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+          if ((kind || 'text') !== 'text') return false;
+        }
+      }
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+      if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
+    }
+    return true;
   } catch (_) { return false; }
-  return true;
 }
 
 function appliedChallengeSanitizeUntrusted(value, maxLen = 1200) {
-  return _apsString(value, maxLen).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
+  return _apsString(value, maxLen).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '');
 }
 
 
@@ -2685,23 +2711,65 @@ function AppliedChallengeView(props) {
     if (data.coachHint) commitField('coachHint', '');
   }, [commitField, data.supports, data.family, data.coachHint]);
 
-  // Safety gate: check only the student's own workspace text (never the lesson
-  // brief or source excerpt) for self-harm disclosures before calling AI.
+  // Safety gate: check ALL student workspace text fields (never the lesson
+  // brief or source excerpt) for self-harm, abuse disclosure, or harm to others before calling AI.
   const checkAppliedChallengeSelfHarm = (val, surface) => {
-    if (!val || typeof window === 'undefined') return false;
+    if (!val) return false;
     const ws = val.workspace || {};
-    const msg = [ws.workingQuestion, ws.possibilities, ws.evidence, ws.assumptions, ws.tradeoffs, ws.response]
-      .filter(v => typeof v === 'string' && v.trim()).join(' ').trim();
+    const cycleTexts = Array.isArray(ws.validationCycles)
+      ? ws.validationCycles.flatMap(c => c && typeof c === 'object' ? [c.check, c.observation, c.change] : [])
+      : [];
+    const rawMsg = [
+      ws.workingQuestion, ws.stakeholders, ws.possibilities, ws.evidence,
+      ws.assumptions, ws.tradeoffs, ws.response, ws.artifactDescription,
+      ws.testReflection, ws.revision, ws.transferReflection, ...cycleTexts
+    ].filter(v => typeof v === 'string' && v.trim()).join(' ').trim();
+    const msg = rawMsg.normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
     if (!msg) return false;
-    const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
-    let flags = null;
-    try { flags = (checker && typeof checker.check === 'function') ? checker.check(msg) : null; } catch (_) { flags = null; }
-    const hit = Array.isArray(flags) && flags.find(f => f && f.category === 'self_harm' && f.severity === 'critical');
+    let hit = null;
+    if (typeof window !== 'undefined') {
+      try {
+        const rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+          || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+          || null;
+        if (rehearse) {
+          const rr = rehearse(msg);
+          if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) hit = { category: rr.category || 'self_harm', severity: 'critical' };
+        }
+        if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          const sr = window.SelHub.scanForCrisis(msg);
+          if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) hit = { category: sr.category || 'self_harm', severity: 'critical' };
+        }
+        if (!hit) {
+          const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+            || window.SafetyContentChecker
+            || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+            || null;
+          if (checker && typeof checker.check === 'function') {
+            const flags = checker.check(msg);
+            if (Array.isArray(flags)) {
+              hit = flags.find(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others')) || null;
+            } else if (flags && (flags.blocked || flags.crisis || flags.isCrisis || flags.safe === false || flags.severity === 'critical')) {
+              hit = { category: flags.category || 'self_harm', severity: 'critical' };
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    if (!hit) {
+      if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(msg)) {
+        hit = { category: 'self_harm', severity: 'critical', matchedFallback: true };
+      } else if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(msg)) {
+        hit = { category: 'abuse_disclosure', severity: 'critical', matchedFallback: true };
+      } else if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(msg)) {
+        hit = { category: 'harm_to_others', severity: 'critical', matchedFallback: true };
+      }
+    }
     if (!hit) return false;
     const onFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
     if (onFlag) { try { onFlag(Object.assign({}, hit, { source: 'applied_challenge_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {} }
     addToast(tx('applied_challenge.toast.self_harm_pause', 'We paused AI coaching for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone.'), 'warn');
-    if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+    if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
       try { window.SelHub.showCrisisModal({ toolName: 'Applied Challenge Studio', contentSnippet: msg.slice(0, 200) }); } catch (_) {}
     }
     return true;
@@ -3338,7 +3406,8 @@ function AppliedChallengeView(props) {
     const dir = (document.documentElement.dir === 'rtl' || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(langToken)) ? 'rtl' : 'ltr';
     const title = [tx('applied_challenge.product_name', 'Applied Problem Solving'), data.title].filter(Boolean).join(': ').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
     const html = '<!doctype html><html lang="' + langToken + '" dir="' + dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + title + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#0f172a;margin:24px}</style></head><body>' + renderAppliedChallengePreset(data, preset, t) + '</body></html>';
-    const popup = window.open('', '_blank');
+    let popup = null;
+    try { popup = window.open('', '_blank'); } catch (_) { popup = null; }
     if (!popup) {
       try {
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -3531,7 +3600,21 @@ function auditAppliedChallengeWork(rawData) {
   const fields = ['workingQuestion', 'stakeholders', 'possibilities', 'evidence', 'assumptions', 'tradeoffs', 'response', 'testReflection', 'revision', 'transferReflection'];
   const completedFields = fields.filter(k => String(w[k] || '').trim().length > 0);
   const responseText = String(w.response || '').trim();
-  const totalWords = fields.map(k => String(w[k] || '').trim()).filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
+  const _apsCountWords = (s) => {
+    const raw = String(s || '').normalize('NFKC').trim();
+    if (!raw) return 0;
+    try {
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        let c = 0;
+        for (const seg of new Intl.Segmenter(undefined, { granularity: 'word' }).segment(raw)) {
+          if (seg.isWordLike) c += 1;
+        }
+        return c;
+      }
+    } catch (_) {}
+    return (raw.match(/[\p{L}\p{M}\p{N}]+/gu) || []).length;
+  };
+  const totalWords = _apsCountWords(fields.map(k => String(w[k] || '').trim()).filter(Boolean).join(' '));
   const ledgerRows = Array.isArray(data.evidenceLedger) ? data.evidenceLedger.filter(r => r && (String(r.claim || '').trim() || String(r.evidence || '').trim())) : [];
   const checks = Array.isArray(data.validationCycles) ? data.validationCycles.length : 0;
   return {

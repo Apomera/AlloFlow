@@ -70,6 +70,7 @@
     :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}
     @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
     @media (forced-colors: active){body,.boot{background:Canvas;color:CanvasText}.boot,.boot h1{color:CanvasText}.boot a{color:LinkText}:focus-visible,.skip-link:focus{outline:3px solid Highlight!important;outline-offset:2px!important}}
+    @media print{:root{color-scheme:light}@page{margin:14mm}body,main,section,article{background:#ffffff!important;color:#0f172a!important;box-shadow:none!important}.skip-link,nav,button,.no-print{display:none!important}section,article,table{break-inside:avoid;page-break-inside:avoid}}
   </style>
 </head>
 <body>

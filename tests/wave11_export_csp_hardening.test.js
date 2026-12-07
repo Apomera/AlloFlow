@@ -7,7 +7,8 @@ import { loadAlloModule } from './setup.js';
 const require = createRequire(import.meta.url);
 const md = resolve(process.cwd(), 'desktop/web-app/node_modules');
 
-const STRICT_STATIC_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';";
+const STRICT_STATIC_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';";
+const STRICT_STATIC_IMG_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';";
 
 beforeAll(() => {
   const React = require(resolve(md, 'react'));
@@ -28,7 +29,7 @@ describe('Wave 11: Strict CSP and no-referrer hardening across educator & studen
       [{ label: 'Note', text: 'Great growth <img src=x onerror=alert(1)>' }],
       { nameLine: true, disclosure: true },
     );
-    expect(html).toContain(`content="${STRICT_STATIC_CSP}"`);
+    expect(html).toContain(`content="${STRICT_STATIC_IMG_CSP}"`);
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
     expect(html).toContain('<meta name="viewport" content="width=device-width,initial-scale=1">');
     expect(html).not.toMatch(/<script\b/i);
@@ -67,7 +68,7 @@ describe('Wave 11: Strict CSP and no-referrer hardening across educator & studen
       },
       { sections: [{ id: 'summary', title: 'Summary' }] },
     );
-    expect(html).toContain(`content="${STRICT_STATIC_CSP}"`);
+    expect(html).toContain(`content="${STRICT_STATIC_IMG_CSP}"`);
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
     expect(html).not.toMatch(/<script\b/i);
     expect(html).not.toMatch(/\bonclick\s*=/i);
@@ -101,7 +102,7 @@ describe('Wave 11: Strict CSP and no-referrer hardening across educator & studen
       {},
     );
     expect(html).toContain(
-      "content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none';\""
+      "content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-CTOG6GhkyPl93PhdKjdWZJAnokSMLDJ73DYk1Fwoh/w='; base-uri 'none'; form-action 'none'; object-src 'none';\""
     );
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
     expect(html).toContain('O&#39;Connor &lt;Elementary&gt;');
@@ -109,19 +110,19 @@ describe('Wave 11: Strict CSP and no-referrer hardening across educator & studen
 
   it('hardens built Seating Chart, Games print sheet, and StoryForge print exports without inline print onclick handlers', () => {
     const seatingBuilt = readFileSync(resolve(process.cwd(), 'seating_chart_module.js'), 'utf8');
-    expect(seatingBuilt).toContain("default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';");
+    expect(seatingBuilt).toContain("default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';");
     expect(seatingBuilt).toContain('<meta name="referrer" content="no-referrer">');
 
     const gamesBuilt = readFileSync(resolve(process.cwd(), 'games_module.js'), 'utf8');
-    expect(gamesBuilt).toContain("default-src 'none'; style-src 'self' 'unsafe-inline' https: blob:; img-src data: blob:; font-src 'self' data: https:; base-uri 'none'; form-action 'none';");
+    expect(gamesBuilt).toContain("default-src 'none'; style-src 'self' 'unsafe-inline' https: blob:; img-src data: blob:; font-src 'self' data: https:; base-uri 'none'; form-action 'none'; object-src 'none';");
     expect(gamesBuilt).toContain('<meta name="referrer" content="no-referrer">');
-    expect(gamesBuilt).toContain('data-allo-print-trigger="true"');
+    expect(gamesBuilt).toMatch(/data-allo-print-trigger["'],\s*["']true["']|data-allo-print-trigger="true"/);
     expect(gamesBuilt).not.toContain('onclick="window.print()"');
 
     const sfBuilt = readFileSync(resolve(process.cwd(), 'story_forge_module.js'), 'utf8');
-    expect(sfBuilt).toContain("default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; base-uri 'none'; form-action 'none';");
-    expect(sfBuilt).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';");
-    expect(sfBuilt).toContain("default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; base-uri 'none'; form-action 'none';");
+    expect(sfBuilt).toContain("default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; base-uri 'none'; form-action 'none'; object-src 'none';");
+    expect(sfBuilt).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';");
+    expect(sfBuilt).toContain("default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none';");
     expect(sfBuilt).toContain('data-sf-print-btn="true"');
     expect(sfBuilt).not.toContain('onclick="window.print()"');
   });

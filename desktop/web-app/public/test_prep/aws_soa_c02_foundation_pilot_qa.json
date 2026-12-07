@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "packId": "aws-soa-c02-foundation-pilot",
+  "libraryId": "aws-soa-c02-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "summary": {
+    "itemCount": 300,
+    "unitCount": 4,
+    "unitCounts": {
+      "soa-d1-monitoring-logging-remediation": 75,
+      "soa-d2-reliability-bcdr-ha": 75,
+      "soa-d3-deployment-storage-networking": 75,
+      "soa-d4-security-compliance-cost": 75
+    },
+    "officialTopicCount": 20,
+    "coveredTopicCount": 20,
+    "bankCount": 60,
+    "chapterCount": 4,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "kcAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "kcTiedOrLongerCount": 0,
+    "kcTiedOrLongerRate": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "verifiedQuantitativeRoutineCount": 192,
+    "crossPackOverlapCount": 0,
+    "checkedPeers": [
+      "AWS SAA-C03(300):0",
+      "AWS DVA-C02(300):0",
+      "AWS Cloud Practitioner(320):0",
+      "Azure AZ-104(300):0",
+      "GCP ACE(300):0",
+      "CompTIA Cloud+(300):0"
+    ],
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "hardFindingCount": 0,
+    "totalFindingCount": 0
+  },
+  "assets": {
+    "packSha256": "7a4a58170eb0efdd9f60690fbca5b5f6862d383479ff8a052177303cc037009d",
+    "librarySha256": "17a3693d84267addf7e5edfa1aba6d845741051baec97e22e4044d07b8e2175f"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "7a4a58170eb0efdd9f60690fbca5b5f6862d383479ff8a052177303cc037009d",
+      "deploySha256": "7a4a58170eb0efdd9f60690fbca5b5f6862d383479ff8a052177303cc037009d"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "17a3693d84267addf7e5edfa1aba6d845741051baec97e22e4044d07b8e2175f",
+      "deploySha256": "17a3693d84267addf7e5edfa1aba6d845741051baec97e22e4044d07b8e2175f"
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 4 AWS SOA-C02 domains (75 each; 300 items), 60 banks, 20 topics, and 4 practices are covered.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and practice.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (4 ch, 20 sec, 20 KCs, 20 cards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and 4 unscored AWS SOA-C02 workshops meet structural, accessibility, and uniqueness invariants.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (aws.amazon.com, docs.aws.amazon.com, csrc.nist.gov, www.rfc-editor.org) and native-original provenance markers are complete.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Non-official AWS SOA-C02 disclaimer, zero official exam items, and release gates remain closed pending review.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, handsFreeContentCompatible=true, and essentialVisual=false gates are declared.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "Programmatic Node verification of >= 150 AWS SOA-C02 VPC CIDR, ASG scaling, EBS gp3/io2, Route 53 weighted, CloudWatch M-of-N/retention, composite SLA, S3 lifecycle, and Savings Plans routines passes 100%.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within AWS SOA-C02 AND zero overlaps with AWS SAA-C03, AWS DVA-C02, AWS Cloud Practitioner, Azure AZ-104, GCP ACE, and CompTIA Cloud+ sibling packs.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass",
+      "findingCount": 0
+    }
+  ],
+  "findings": []
+}

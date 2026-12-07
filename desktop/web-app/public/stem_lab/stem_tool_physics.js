@@ -5648,7 +5648,7 @@ window.StemLab = window.StemLab || {
               var href = '';
               var revoke = null;
               if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-                var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+                var blob = new Blob(['\uFEFF' + csvText], { type: 'text/csv;charset=utf-8;' });
                 href = URL.createObjectURL(blob);
                 revoke = function() { try { URL.revokeObjectURL(href); } catch (e) {} };
               } else {

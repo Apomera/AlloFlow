@@ -1135,9 +1135,12 @@ function _alloE2T(key, fallback, params) {
   // ───────────────────────────────────────────────────────────────────────
   function safeLocal(key, value) {
     try {
-      if (value === undefined) return window.localStorage.getItem(key);
-      if (value === null) { window.localStorage.removeItem(key); return true; }
-      window.localStorage.setItem(key, value);
+      var useSession = typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true);
+      var storage = useSession ? window.sessionStorage : window.localStorage;
+      if (!storage) return value === undefined ? null : false;
+      if (value === undefined) return storage.getItem(key);
+      if (value === null) { storage.removeItem(key); return true; }
+      storage.setItem(key, value);
       return true;
     } catch (_) {
       return value === undefined ? null : false;
@@ -2287,9 +2290,27 @@ function _alloE2T(key, fallback, params) {
   // structures; rejects entries that fail. Returns the cleaned object plus
   // a count of rejected entries for telemetry.
   var CAUSAL_CONCLUSION_RE = /\b(because|therefore|since|thus|hence)\b/i;
+  function _rhUnicodeWordTokens(s) {
+    var raw = String(s || '').normalize('NFKC').trim();
+    if (!raw) return [];
+    try {
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        var seg = new Intl.Segmenter(undefined, { granularity: 'word' });
+        var out = [];
+        for (var part of seg.segment(raw)) {
+          if (part.isWordLike) {
+            var tok = part.segment.toLowerCase().replace(/^'+|'+$/g, '');
+            if (tok) out.push(tok);
+          }
+        }
+        return out;
+      }
+    } catch (_) {}
+    return (raw.toLowerCase().match(/[\p{L}\p{M}\p{N}']+/gu) || []).map(function (w) { return w.replace(/^'+|'+$/g, ''); }).filter(Boolean);
+  }
   function wordCount(s) {
     if (!s || typeof s !== 'string') return 0;
-    return s.trim().split(/\s+/).filter(Boolean).length;
+    return _rhUnicodeWordTokens(s).length;
   }
   function enforceQuestionFormat(obj, depth, telemetry) {
     if (!telemetry) telemetry = { rejected: 0, fixedKeys: [] };
@@ -2423,19 +2444,25 @@ function _alloE2T(key, fallback, params) {
     var slotAText = swapOrder ? weakExample : strongExample;
     var slotBText = swapOrder ? strongExample : weakExample;
     var trimmedReasoning = reasoning.trim();
-    var reasoningTokens = trimmedReasoning.toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+    var reasoningTokens = _rhUnicodeWordTokens(trimmedReasoning);
     var rhFiller = { idk: 1, dunno: 1, none: 1, nothing: 1, na: 1, yes: 1, no: 1, ok: 1, okay: 1, better: 1, good: 1, bad: 1, whatever: 1, stuff: 1, things: 1, blah: 1, test: 1, asdf: 1, qwerty: 1 };
+    var _rhHasCjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(trimmedReasoning);
     var uniqueMeaningful = {};
     var meaningfulCount = 0;
     reasoningTokens.forEach(function (w) {
       var clean = w.replace(/'/g, '');
-      if (clean.length >= 3 && !rhFiller[clean] && !uniqueMeaningful[clean]) { uniqueMeaningful[clean] = true; meaningfulCount += 1; }
+      var isCjkTok = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(clean);
+      var isAsciiTok = /^[a-z0-9]+$/i.test(clean);
+      var minLen = isCjkTok ? 1 : (isAsciiTok ? 3 : 2);
+      if (clean.length >= minLen && !rhFiller[clean] && !uniqueMeaningful[clean]) { uniqueMeaningful[clean] = true; meaningfulCount += 1; }
     });
+    var minChars = _rhHasCjk ? 4 : 12;
+    var minTokens = _rhHasCjk ? 2 : 4;
     var isNonEffortReasoning = !trimmedReasoning
-      || trimmedReasoning.length < 12
-      || /(.)\1{5,}/.test(trimmedReasoning)
-      || /^(?:i\s+don'?t\s+know|idk|none|nothing|n\/?a|asdf+|qwerty+|example\s+[ab]\s+is\s+(?:better|good)|\W)+[.!?]*$/i.test(trimmedReasoning)
-      || reasoningTokens.length < 4
+      || trimmedReasoning.length < minChars
+      || /(.)\1{5,}/u.test(trimmedReasoning)
+      || /^(?:i\s+don'?t\s+know|idk|none|nothing|n\/?a|asdf+|qwerty+|example\s+[ab]\s+is\s+(?:better|good)|[^\p{L}\p{N}_])+[.!?。！？؟]*$/iu.test(trimmedReasoning)
+      || reasoningTokens.length < minTokens
       || meaningfulCount < 2;
     var canSubmit = !!choice && !isNonEffortReasoning;
 
@@ -3012,13 +3039,27 @@ function _alloE2T(key, fallback, params) {
 
       // Backend gate
       var _isUsableAiFn = function (kind, fn) {
-        if (typeof fn !== 'function') return false;
-        if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') {
-          try { return !!window.__alloAiUsable(kind, fn); } catch (_) { return false; }
-        }
-        if (fn._alloQrBlocked) return false;
-        if (typeof window !== 'undefined' && window.__alloStudentAiDisabled === true) return false;
-        return true;
+        try {
+          if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+          if (typeof window !== 'undefined') {
+            if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
+            var qr = window.__alloQrStudentMode;
+            if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+            var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+            if (mp && typeof mp === 'object') {
+              if (mp.enabled === false || mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === 'off') return false;
+              if (mp.version === 1) {
+                if (!Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+                if ((kind || 'text') !== 'text') return false;
+              }
+            }
+            var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+            if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+            if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+            if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
+          }
+          return true;
+        } catch (_) { return false; }
       };
       var rawAiTextFn = (ai && typeof ai.generateText === 'function') ? ai.generateText : null;
       var aiText = _isUsableAiFn('text', rawAiTextFn) ? rawAiTextFn.bind(ai) : null;
@@ -3096,29 +3137,67 @@ function _alloE2T(key, fallback, params) {
         return { ok: false, blocked: true, blockedReason: 'no_prompt', traceId: traceId, latencyMs: 0 };
       }
 
-      // Crisis self-harm safety gate: run on the FULL prompt BEFORE truncation so
+      // Crisis safety gate: run on the FULL prompt BEFORE truncation so
       // long portfolios never hide a crisis signal past INPUT_HARD_CAP * 6.
-      // Scoped to self_harm only so academic research on war, history, medicine,
-      // or literature is never blocked.
-      if (typeof window !== 'undefined' && window.SafetyContentChecker && typeof window.SafetyContentChecker.check === 'function') {
+      // Screens self_harm, abuse_disclosure, and harm_to_others via SafetyChecker,
+      // SelHub, and a Unicode-normalized 3-category inline fallback.
+      var _rhNormPrompt = String(prompt).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '');
+      var _rhCrisisHit = null;
+      if (typeof window !== 'undefined') {
         try {
-          var _rhFlags = window.SafetyContentChecker.check(prompt);
-          var _rhSafe = Array.isArray(_rhFlags) && _rhFlags.find(function (f) { return f && f.category === 'self_harm'; });
-          if (_rhSafe) {
-            if (onSafetyFlag) {
-              try { onSafetyFlag({ tool: 'research_hub_' + (tpId || 'ai'), severity: 'critical', category: 'self_harm', timestamp: Date.now() }); } catch (_) {}
+          var _rhRehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+            || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+            || null;
+          if (_rhRehearse) {
+            var _rhRr = _rhRehearse(_rhNormPrompt);
+            if (_rhRr && (_rhRr.blocked || _rhRr.crisis || _rhRr.isCrisis || _rhRr.safe === false)) {
+              _rhCrisisHit = { category: _rhRr.category || 'self_harm', severity: 'critical' };
             }
-            try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal(); } catch (_) {}
-            return {
-              ok: false,
-              blocked: true,
-              blockedReason: 'safety_self_harm',
-              detail: _alloE2T("research_hub.ui.safety_self_harm", "We paused AI feedback here. Your wellbeing matters more than any project — please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line)."),
-              traceId: traceId,
-              latencyMs: 0,
-            };
+          }
+          if (!_rhCrisisHit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+            var _rhSr = window.SelHub.scanForCrisis(_rhNormPrompt);
+            if (_rhSr && (_rhSr.flagged || _rhSr.crisis || _rhSr.isCrisis || _rhSr.severity === 'critical')) {
+              _rhCrisisHit = { category: _rhSr.category || 'self_harm', severity: 'critical' };
+            }
+          }
+          if (!_rhCrisisHit) {
+            var _rhChecker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+              || window.SafetyContentChecker
+              || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+              || null;
+            if (_rhChecker && typeof _rhChecker.check === 'function') {
+              var _rhFlags = _rhChecker.check(_rhNormPrompt);
+              if (Array.isArray(_rhFlags)) {
+                _rhCrisisHit = _rhFlags.find(function (f) { return f && (f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others' || f.severity === 'critical'); }) || null;
+              } else if (_rhFlags && (_rhFlags.blocked || _rhFlags.crisis || _rhFlags.isCrisis || _rhFlags.safe === false || _rhFlags.severity === 'critical')) {
+                _rhCrisisHit = { category: _rhFlags.category || 'self_harm', severity: 'critical' };
+              }
+            }
           }
         } catch (_) {}
+      }
+      if (!_rhCrisisHit) {
+        if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(_rhNormPrompt)) {
+          _rhCrisisHit = { category: 'self_harm', severity: 'critical', matchedFallback: true };
+        } else if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(_rhNormPrompt)) {
+          _rhCrisisHit = { category: 'abuse_disclosure', severity: 'critical', matchedFallback: true };
+        } else if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(_rhNormPrompt)) {
+          _rhCrisisHit = { category: 'harm_to_others', severity: 'critical', matchedFallback: true };
+        }
+      }
+      if (_rhCrisisHit) {
+        if (onSafetyFlag) {
+          try { onSafetyFlag({ tool: 'research_hub_' + (tpId || 'ai'), severity: 'critical', category: _rhCrisisHit.category || 'self_harm', timestamp: Date.now() }); } catch (_) {}
+        }
+        try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Research Hub', contentSnippet: _rhNormPrompt.slice(0, 200) }); } catch (_) {}
+        return {
+          ok: false,
+          blocked: true,
+          blockedReason: _rhCrisisHit.category === 'self_harm' ? 'safety_self_harm' : 'safety_crisis',
+          detail: _alloE2T("research_hub.ui.safety_self_harm", "We paused AI feedback here. Your wellbeing matters more than any project — please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line)."),
+          traceId: traceId,
+          latencyMs: 0,
+        };
       }
 
       // Scrub direct identifiers / API secrets before capping & sending to any LLM
@@ -3844,12 +3923,12 @@ function _alloE2T(key, fallback, params) {
               ? _alloE2T("research_hub.ui.next_move_claim", "Connect evidence to a claim or design decision")
               : _alloE2T("research_hub.ui.next_move_revisit", "Revisit an earlier stage and strengthen your reasoning");
     var researchQuestionText = (journal.questionTitle || '').trim();
-    var researchQuestionWords = researchQuestionText ? researchQuestionText.split(/\s+/).filter(Boolean).length : 0;
+    var researchQuestionWords = researchQuestionText ? wordCount(researchQuestionText) : 0;
     var researchQuestionSignals = [
       { label: _alloE2T("research_hub.ui.in_your_own_words", "In your own words"), met: researchQuestionWords >= 4 },
-      { label: _alloE2T("research_hub.ui.open_to_investigation", "Open to investigation"), met: /^(how|why|what|which|when|where|to what extent|in what ways|whose)\b/i.test(researchQuestionText) },
+      { label: _alloE2T("research_hub.ui.open_to_investigation", "Open to investigation"), met: /^(how|why|what|which|when|where|to what extent|in what ways|whose)\b/i.test(researchQuestionText) || (!/^[A-Za-z]/.test(researchQuestionText) && /[?؟？]$/.test(researchQuestionText) && researchQuestionWords >= 4) },
       { label: _alloE2T("research_hub.ui.focused_enough_to_explore", "Focused enough to explore"), met: researchQuestionWords >= 7 && researchQuestionWords <= 28 },
-      { label: _alloE2T("research_hub.ui.written_as_a_question", "Written as a question"), met: /\?$/.test(researchQuestionText) },
+      { label: _alloE2T("research_hub.ui.written_as_a_question", "Written as a question"), met: /[?؟？]$/.test(researchQuestionText) },
     ];
     var researchQuestionReady = researchQuestionSignals.filter(function (signal) { return signal.met; }).length;
     var researchMethodMatch = matchMethodPackForQuestion(researchQuestionText);
@@ -4280,6 +4359,13 @@ function _alloE2T(key, fallback, params) {
       speakingRef.current = true;
       setIsSpeaking(true);
       try {
+        var isMuted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted));
+        var isTtsOff = typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && !!window.__alloIsTtsOff();
+        if (isMuted || isTtsOff) {
+          speakingRef.current = false;
+          setIsSpeaking(false);
+          return;
+        }
         if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
           var p = window.AlloSpeechPlayer.speak(text, {
             onEnd: function () { speakingRef.current = false; setIsSpeaking(false); },
@@ -4291,8 +4377,18 @@ function _alloE2T(key, fallback, params) {
           return;
         }
         if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+          var safeVol = Math.max(0, Math.min(1, Number.isFinite(Number(window.__alloVoiceVolume)) ? Number(window.__alloVoiceVolume) : 1));
+          if (safeVol <= 0) {
+            speakingRef.current = false;
+            setIsSpeaking(false);
+            return;
+          }
           window.speechSynthesis.cancel();
           var u = new window.SpeechSynthesisUtterance(text);
+          u.volume = safeVol;
+          u.rate = Math.max(0.5, Math.min(2, Number.isFinite(Number(window.__alloPlaybackRate)) ? Number(window.__alloPlaybackRate) : 1));
+          var bcp47 = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
+          if (bcp47) u.lang = bcp47;
           u.onend = function () { speakingRef.current = false; setIsSpeaking(false); };
           u.onerror = function () { speakingRef.current = false; setIsSpeaking(false); };
           window.speechSynthesis.speak(u);

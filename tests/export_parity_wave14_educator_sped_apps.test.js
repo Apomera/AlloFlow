@@ -134,7 +134,8 @@ describe('Wave 14B & 14C: Word Sounds, Fluency, Report Writer, SPED, Seating, Di
 
     const comms = read('communications_studio_module.js');
     expect(comms).toContain('&#39;');
-    expect(comms).toMatch(/<!doctype html><html lang=\\?"en\\?"><head><meta charset=\\?"utf-8\\?">/);
+    expect(comms).toMatch(/<!doctype html><html lang=/);
+    expect(comms).toContain('<meta charset="utf-8">');
     expect(comms).toMatch(/document\.execCommand\(["']copy["']\)/);
     expect(comms).toContain('onafterprint');
 

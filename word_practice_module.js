@@ -6103,7 +6103,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '.directions{font-size:13px;color:#334155;margin:0 0 14px}',
       '.fc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:2px solid #0f172a;margin-bottom:14px;page-break-inside:avoid;break-inside:avoid}',
       '.fc-side{padding:14px;min-height:140px;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}',
-      '.fc-front{border-right:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
+      '.fc-front{border-inline-end:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
       '.fc-back{display:flex;gap:12px;align-items:center}',
       '.side-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:6px}',
       '.word{font-size:28px;font-weight:800;margin-bottom:10px}',
@@ -6901,7 +6901,7 @@ const getCore = () => root.AlloWordPracticeCore;
     '.ws-line{width:100%;max-width:380px;height:36px;margin-top:8px;border-bottom:2px solid #000000;border-top:1px dashed #808080}',
     '.ws-build-lines{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:10px;font-size:18px;font-weight:700}',
     '.ws-build-slot{display:inline-flex;align-items:baseline}',
-    '.ws-build-blank{display:inline-block;width:52px;border-bottom:2px solid #000000;margin-right:2px}',
+    '.ws-build-blank{display:inline-block;width:52px;border-bottom:2px solid #000000;margin-inline-end:2px}',
     '.ws-sort-bank{border:1.5px solid #000000;border-radius:6px;padding:8px 10px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#ffffff}',
     '.ws-sort-cols{display:grid;gap:10px;margin-top:8px}',
     '.ws-sort-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}',
@@ -6926,7 +6926,7 @@ const getCore = () => root.AlloWordPracticeCore;
     '.ws-key{break-before:page;page-break-before:always;margin-top:24px;padding-top:12px;border-top:2px solid #000000}',
     '.ws-key-banner{margin:0 0 12px;padding:8px 12px;border:2px solid #000000;font-size:14px;font-weight:700;background:#ffffff}',
     '.ws-key h2{margin:0 0 8px;font-size:18px}.ws-key h3{margin:12px 0 4px;font-size:15px}',
-    '.ws-key-list{margin:4px 0 10px;padding-left:24px;font-size:14px;line-height:1.55}',
+    '.ws-key-list{margin:4px 0 10px;padding-inline-start:24px;font-size:14px;line-height:1.55}',
     '.ws-key-list li{margin:4px 0;break-inside:avoid;page-break-inside:avoid}',
     '@media print{body{margin:0;max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ws-noprint{display:none}.ws-key{break-before:page;page-break-before:always;margin-top:0;border-top:none}}',
   ].join('');
@@ -7024,20 +7024,42 @@ const getCore = () => root.AlloWordPracticeCore;
   }
   function _wsFmtSyl(text, useSyl) {
     const str = String(text == null ? '' : text);
-    if (!useSyl) return escHtml(str);
-    return str.replace(/[A-Za-z]+/g, tok => {
+    const escaped = escHtml(str);
+    if (!useSyl) return escaped;
+    return escaped.replace(/&[a-zA-Z0-9#]+;|[A-Za-z]+/g, tok => {
+      if (tok.charCodeAt(0) === 38) return tok; // preserve HTML entities verbatim
       const parts = tok.length >= 4 ? _splitSheetSyllables(tok) : null;
-      if (!parts || parts.length < 2) return escHtml(tok);
-      return parts.map(escHtml).join('<span class="pc-dot" aria-hidden="true">\u00b7</span>');
+      if (!parts || parts.length < 2) return tok;
+      return parts.join('<span class="pc-dot" aria-hidden="true">\u00b7</span>');
     });
   }
+  function _wsGraphemes(text) {
+    const s = String(text || '');
+    if (!s) return [];
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      try {
+        const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        const out = [];
+        for (const part of seg.segment(s)) {
+          if (part && part.segment) out.push(part.segment);
+        }
+        return out;
+      } catch (_) {}
+    }
+    return Array.from(s);
+  }
   function _wsRimeOf(word) {
-    const s = String(word || '').toLowerCase();
-    const m = /[aeiouy][a-z]*$/.exec(s);
-    return m ? m[0] : s.slice(-2);
+    let s = String(word || '').toLowerCase();
+    try { s = s.normalize('NFC'); } catch (_) {}
+    const m = /[aeiouy\u00e0-\u00f6\u00f8-\u00ff][a-z\u00e0-\u00f6\u00f8-\u00ff]*$/i.exec(s);
+    if (m) return m[0];
+    const clusters = _wsGraphemes(s).filter(ch => /[\p{L}\p{N}]/u.test(ch));
+    return clusters.slice(-2).join('');
   }
   function _wsScramble(word) {
-    const letters = String(word || '').toLowerCase().split('').filter(ch => /[a-z0-9]/i.test(ch));
+    let s = String(word || '').toLowerCase();
+    try { s = s.normalize('NFC'); } catch (_) {}
+    const letters = _wsGraphemes(s).filter(ch => /[\p{L}\p{N}]/u.test(ch));
     if (letters.length < 2) return letters;
     const out = _wsShuffle(letters, 'scramble|' + word);
     if (out.join('') === letters.join('')) {
@@ -8647,7 +8669,7 @@ const getCore = () => root.AlloWordPracticeCore;
       if (fromEnd) stage.focus();
     }
     function finishRound() {
-      if (finished) return;
+      if (finished) { running = false; updateTimer(); schedule(); return; }
       running = false; updateTimer(); schedule(); stopAudio();
       if (options.autoAdvance && hooks.onBack) { setLabel(status, 'round_complete', 'Round complete. Start a new round or review the words you marked.'); return; }
       finished = true; next.disabled = true;
@@ -8668,6 +8690,10 @@ const getCore = () => root.AlloWordPracticeCore;
       if (event.target.closest && event.target.closest('.allo-anno-scope')) return;
       if (!current()) return;
       const lower = typeof event.key === 'string' ? event.key.toLowerCase() : '';
+      if (finished) {
+        if (lower === 'f' && !fullscreen.hidden && !fullscreen.disabled) { event.preventDefault(); fullscreen.click(); }
+        return;
+      }
       if (event.key === 'ArrowRight') { event.preventDefault(); move(host.dir === 'rtl' ? -1 : 1); }
       else if (event.key === 'ArrowLeft') { event.preventDefault(); move(host.dir === 'rtl' ? 1 : -1); }
       else if (event.key === ' ' && event.target.tagName !== 'BUTTON') { event.preventDefault(); if (options.autoAdvance) { running = !running; updateTimer(); schedule(); } else move(1); }
@@ -8691,7 +8717,7 @@ const getCore = () => root.AlloWordPracticeCore;
     function pointerDown(event) { touchStart = event.isPrimary === false || annotateOpen || stage.dataset.awpAnnotating === 'true' || event.target.closest?.('.allo-anno-scope') ? null : { x: event.clientX, y: event.clientY, at: Date.now() }; }
     function pointerUp(event) {
       const start = touchStart; touchStart = null;
-      if (!start || dead || !current() || event.pointerType === 'mouse') return;
+      if (!start || dead || finished || !current() || event.pointerType === 'mouse') return;
       if (event.target && event.target.closest && event.target.closest('button,a,input,select,textarea,[role="button"]')) return;
       const dx = event.clientX - start.x, dy = event.clientY - start.y;
       if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - start.at < 1000) { move((dx < 0) !== (host.dir === 'rtl') ? 1 : -1); return; }
@@ -8746,7 +8772,7 @@ const getCore = () => root.AlloWordPracticeCore;
     const annotationRuntime = (assets.runtime || '').replace(/<\/script/gi, '<\\/script');
     const annotationLabels = { ...(assets.labels || {}), ...(playerLabels.__annotations || {}) };
     const annotationCss = cssText(assets.css);
-    return '<!doctype html><html lang="' + core.escapeHtml(language) + '" dir="' + uiLanguage.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data: blob:; img-src data:' + (webPictures ? ' https:' : '') + (fontCss ? '; font-src data:' : '') + '; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + core.escapeHtml(pack.title) + '</title><style>body{margin:0;background:#f5f7fb}' + CSS + annotationCss + (fontCss || readerCss ? '\n' + fontCss + '\n' + readerCss : '') + '</style></head><body><main id="practice" aria-label="' + core.escapeHtml(playerLabels.practice_label || 'Word practice') + '"></main><script>\n' + annotationRuntime + '\n(function(){"use strict";window.__alloWordPracticeReader=' + core.safeJson(reader && reader.settings || null) + ';const trackWordSetEdits=' + trackWordSetEdits.toString() + ';const confirmWordSetDownload=' + confirmWordSetDownload.toString() + ';const allowWordSetOpen=' + allowWordSetOpen.toString() + ';const readWordSetFile=' + readWordSetFile.toString() + ';const styleCardSurface=' + styleCardSurface.toString() + ';const watchCardReading=' + watchCardReading.toString() + ';const appearanceControls=' + appearanceControls.toString() + ';const translationControls=' + translationControls.toString() + ';const core=(' + core.createCore.toString() + ')();const pack=core.normalizeInput(' + core.safeJson(pack) + ');const options=core.normalizeOptions(' + core.safeJson(options) + ');(' + mountPlayer.toString() + ')(document.getElementById("practice"),pack,options,' + core.safeJson(sequence) + ',core,{labels:' + core.safeJson(playerLabels) + ',uiLanguage:' + core.safeJson(uiName) + ',audioIssues:' + core.safeJson(audioIssues) + ',allowWebPictures:' + core.safeJson(webPictures) + ',annotationLabels:' + core.safeJson(annotationLabels) + '});})();\n</script></body></html>';
+    return '<!doctype html><html lang="' + core.escapeHtml(language) + '" dir="' + uiLanguage.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data: blob:; img-src data:' + (webPictures ? ' https:' : '') + (fontCss ? '; font-src data:' : '') + '; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + core.escapeHtml(pack.title) + '</title><style>body{margin:0;background:#f5f7fb}' + CSS + annotationCss + (fontCss || readerCss ? '\n' + fontCss + '\n' + readerCss : '') + '</style></head><body><main id="practice" aria-label="' + core.escapeHtml(playerLabels.practice_label || 'Word practice') + '"></main><script>\n' + annotationRuntime + '\n(function(){"use strict";window.__alloWordPracticeReader=' + core.safeJson(reader && reader.settings || null) + ';const trackWordSetEdits=' + trackWordSetEdits.toString() + ';const confirmWordSetDownload=' + confirmWordSetDownload.toString() + ';const allowWordSetOpen=' + allowWordSetOpen.toString() + ';const readWordSetFile=' + readWordSetFile.toString() + ';const styleCardSurface=' + styleCardSurface.toString() + ';const watchCardReading=' + watchCardReading.toString() + ';const appearanceControls=' + appearanceControls.toString() + ';const translationControls=' + translationControls.toString() + ';const core=(' + core.createCore.toString() + ')();const pack=core.normalizeInput(' + core.safeJson(pack) + ');const options=core.normalizeOptions(' + core.safeJson(options) + ');(' + mountPlayer.toString() + ')(document.getElementById("practice"),pack,options,' + core.safeJson(sequence) + ',core,{labels:' + core.safeJson(playerLabels) + ',uiLanguage:' + core.safeJson(uiName) + ',audioIssues:' + core.safeJson(audioIssues) + ',allowWebPictures:' + core.safeJson(webPictures) + ',annotationLabels:' + core.safeJson(annotationLabels) + '});})();\n</script></body></html>';
   }
 
   // The player's strings, translated once per dialog and handed to the player (and
@@ -8865,7 +8891,20 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       const comma = raw.indexOf(',');
       const payload = comma >= 0 ? raw.slice(comma + 1) : '';
       let decoded = '';
-      try { decoded = /;base64/i.test(raw.slice(0, comma)) ? root.atob(payload) : decodeURIComponent(payload); }
+      try {
+        if (/;base64/i.test(raw.slice(0, comma))) {
+          const bin = root.atob(payload);
+          if (typeof root.TextDecoder === 'function') {
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            decoded = new root.TextDecoder('utf-8').decode(bytes);
+          } else {
+            decoded = decodeURIComponent(escape(bin));
+          }
+        } else {
+          decoded = decodeURIComponent(payload);
+        }
+      }
       catch (_) { throw new Error('That SVG image could not be decoded.'); }
       svgText = sanitizeSvgMarkup(decoded);
       if (!svgText) throw new Error('That SVG image contains unsupported markup.');

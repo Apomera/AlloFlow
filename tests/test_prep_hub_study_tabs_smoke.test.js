@@ -1487,16 +1487,28 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     expect(localStorage.getItem('alloflow_test_prep_workshop_drafts_v1')).toContain('Persisted draft outline');
     expect(host.querySelector('[data-test-prep-workshop-copy-draft]').disabled).toBe(false);
     expect(host.querySelector('[data-test-prep-workshop-export-draft]').disabled).toBe(false);
-    // Wave-46 Interactive Zero-AI Workshop Rubric Self-Check pill & checkboxes
+    // Wave-46 Interactive Zero-AI Workshop Rubric Self-Check pill & checkboxes (with 8+ word drafting gate)
     const rubricChecks = Array.from(host.querySelectorAll('[data-test-prep-workshop-rubric-check="true"]'));
     if (rubricChecks.length > 0) {
       const rubricScoreEl = host.querySelector('[data-test-prep-workshop-rubric-score="true"]');
       expect(rubricScoreEl).toBeTruthy();
       expect(rubricScoreEl.textContent).toMatch(/^Self-check: 0 \/ \d+ criteria met$/);
+      expect(rubricChecks[0].disabled).toBe(true);
+      await act(async () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+        setter.call(wsTextarea, 'Persisted draft outline for clinical review with two clear evidence steps.');
+        wsTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      expect(rubricChecks[0].disabled).toBe(false);
       await click(rubricChecks[0]);
       expect(host.querySelector('[data-test-prep-workshop-rubric-score="true"]')?.textContent).toMatch(/^Self-check: 1 \/ \d+ criteria met$/);
       await click(rubricChecks[0]);
       expect(host.querySelector('[data-test-prep-workshop-rubric-score="true"]')?.textContent).toMatch(/^Self-check: 0 \/ \d+ criteria met$/);
+      await act(async () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+        setter.call(wsTextarea, 'Persisted draft outline for clinical review.');
+        wsTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+      });
     }
     // Wave-30 Workshops two-step Clear all drafts + Wave-32 Export drafts (.md)
     expect(host.querySelector('[data-test-prep-workshops-export-md="true"]')).toBeTruthy();
@@ -2266,11 +2278,11 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(host.querySelector('[data-test-prep-workforce-track="project-business"]'));
     const pmIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(pmIds.length).toBeGreaterThanOrEqual(1);
-    expect(pmIds.every((id) => /^(?:comptia-project-plus|pmi-|asq-|shrm-|cfa-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/i.test(id))).toBe(true);
+    expect(pmIds.every((id) => /^(?:comptia-project-plus|pmi-|asq-|shrm-|cfa-|cfp-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|nasaa-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/i.test(id))).toBe(true);
     await click(host.querySelector('[data-test-prep-workforce-track="healthcare-clinical"]'));
     const healthIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(healthIds.length).toBeGreaterThanOrEqual(2);
-    expect(healthIds.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(id))).toBe(true);
+    expect(healthIds.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/i.test(id))).toBe(true);
     await click(host.querySelector('[data-test-prep-workforce-track="all"]'));
     expect(host.querySelectorAll('[data-test-prep-pack-id]').length).toBe(wfIds.length);
     await click(host.querySelector('[data-test-prep-catalog-category="all"]'));
@@ -2372,7 +2384,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       expect(host.querySelector('[data-test-prep-explore-grouped-view="true"]')).toBeFalsy();
       const healthCards = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
       expect(healthCards.length).toBeGreaterThanOrEqual(3);
-      expect(healthCards.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(id))).toBe(true);
+      expect(healthCards.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/i.test(id))).toBe(true);
 
       // Wave-46 Pin as default persists to localStorage and opens directly into pinned audience on fresh mount
       const pinBtn = host.querySelector('[data-test-prep-audience-pin="true"]');
@@ -2717,6 +2729,8 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(findButton(apLib.workshopLabel || 'Written-response workshops'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-workshop-rubric-check="true"]')), 'Workshop rubric checkboxes');
     expect(host.querySelector('[data-test-prep-workshop-rubric-reset="true"]')).toBeFalsy();
+    const paperAttest = host.querySelector('[data-test-prep-workshop-paper-attest="true"]');
+    if (paperAttest && !paperAttest.checked) await click(paperAttest);
     await click(host.querySelector('[data-test-prep-workshop-rubric-check="true"]'));
     expect(host.querySelector('[data-test-prep-workshop-rubric-score="true"]').textContent).toMatch(/^Self-check: 1 \/ \d+ criteria met$/);
     const resetRubricBtn = host.querySelector('[data-test-prep-workshop-rubric-reset="true"]');
@@ -4139,7 +4153,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       await click(host.querySelector('[data-test-prep-audience-pathway="healthcare-clinical"]'));
       const healthCards = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
       expect(healthCards.length).toBe(6);
-      expect(healthCards.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-)/i.test(id))).toBe(true);
+      expect(healthCards.every((id) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/i.test(id))).toBe(true);
       const trackPill = host.querySelector('[data-test-prep-workforce-track="healthcare-clinical"]');
       expect(trackPill).toBeTruthy();
       expect(trackPill.textContent).toContain('(6)');

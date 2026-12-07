@@ -1,0 +1,74 @@
+{
+  "nwe-term-need": {
+    "file": "nwe-term-need.webp",
+    "alt": "A glowing green circle framing four daily survival essentials: a cozy house, a clear glass of water, a red apple, and a puffy hooded blue winter coat.",
+    "altSource": "vision",
+    "altHash": "img-bt7-45031bb7"
+  },
+  "nwe-term-want": {
+    "file": "nwe-term-want.webp",
+    "alt": "A warm coral circle framing four optional toys and treats: a striped skateboard, a wind-up toy robot, a pink swirl ice-cream cone, and a purple game controller.",
+    "altSource": "vision",
+    "altHash": "img-9lj-49539106"
+  },
+  "nwe-term-goods": {
+    "file": "nwe-term-goods.webp",
+    "alt": "A woven wicker basket filled with tangible everyday items you can hold: two red apples, a golden loaf of bread, a yellow spiral notebook, and a pair of blue sneakers.",
+    "altSource": "vision",
+    "altHash": "img-c2f-ccbc3ec4"
+  },
+  "nwe-term-services": {
+    "file": "nwe-term-services.webp",
+    "alt": "Three smiling community helpers performing useful jobs: a hairstylist cutting hair with scissors and comb, a firefighter aiming a water hose, and a mechanic fixing a bicycle wheel.",
+    "altSource": "vision",
+    "altHash": "img-f3b-94a25a53"
+  },
+  "nwe-term-producer": {
+    "file": "nwe-term-producer.webp",
+    "alt": "A cheerful baker wearing a tall white chef hat and blue apron sliding two freshly baked golden loaves of bread on a wooden peel out of a glowing brick oven.",
+    "altSource": "vision",
+    "altHash": "img-9j7-f7554209"
+  },
+  "nwe-term-consumer": {
+    "file": "nwe-term-consumer.webp",
+    "alt": "A smiling parent carrying a brown paper grocery bag filled with a fresh baguette and leafy greens while walking hand-in-hand with a cheerful child.",
+    "altSource": "vision",
+    "altHash": "img-8bn-4828a0ab"
+  },
+  "nwe-term-scarcity": {
+    "file": "nwe-term-scarcity.webp",
+    "alt": "An open hand holding three blank golden coins at the base of a Y-shaped green path that branches left to a red bicycle and right to a cute plush green dinosaur.",
+    "altSource": "vision",
+    "altHash": "img-8dr-5cacd50f"
+  },
+  "nwe-term-savings": {
+    "file": "nwe-term-savings.webp",
+    "alt": "A clear glass jar filling with shiny blank gold coins as another coin drops into its open top, resting beside a smiling emerald-green piggy bank.",
+    "altSource": "vision",
+    "altHash": "img-b0b-7be965d4"
+  },
+  "nwe-panel-needs-vs-wants": {
+    "file": "nwe-panel-needs-vs-wants.webp",
+    "alt": "Split comparison: left mint circle holds a brick house, water glass, apple, broccoli, carrot, and winter coat; right coral circle holds a skateboard, toy robot, ice-cream cone, and game controller.",
+    "altSource": "vision",
+    "altHash": "img-h5f-6849b25c"
+  },
+  "nwe-panel-goods-vs-services": {
+    "file": "nwe-panel-goods-vs-services.webp",
+    "alt": "Split comparison: left striped market table displays bread, red sneakers, a blue backpack, and apples; right shows a hairstylist cutting hair, a librarian handing a book to a child, and a firefighter spraying water.",
+    "altSource": "vision",
+    "altHash": "img-mnz-1bf2d5fa"
+  },
+  "nwe-panel-producer-to-consumer": {
+    "file": "nwe-panel-producer-to-consumer.webp",
+    "alt": "Three-step sequence linked by curved green arrows: a baker removes loaves from a brick oven, fresh bread sits in a basket beside a blank cash register on a counter, and a parent and child carry a loaf home.",
+    "altSource": "vision",
+    "altHash": "img-c2v-f9806ca3"
+  },
+  "nwe-panel-opportunity-cost-jars": {
+    "file": "nwe-panel-opportunity-cost-jars.webp",
+    "alt": "Split comparison: left shows a child holding gold coins at a forked path between a red bike and plush dinosaur; right shows three glass coin jars on a shelf labeled with apple, bicycle, and heart icons.",
+    "altSource": "vision",
+    "altHash": "img-ku3-6e990182"
+  }
+}

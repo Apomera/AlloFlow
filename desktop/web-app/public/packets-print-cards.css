@@ -636,6 +636,60 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-audio-ceiling { margin: 0; padding: 0.6rem 0.85rem; border-radius: 8px; background: var(--note, #ffffff); border: 1.5px solid var(--accent, #000000); border-left: 4px solid var(--accent, #000000); color: var(--ink, #000000); font-weight: 600; font-size: 0.92rem; }
 .pc-audio-ceiling[hidden] { display: none; }
 
+/* Reading-theme, dark, and high-contrast parity for on-screen customizer & audio companion (token-driven, inherited from packets.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.pc-cust-group, .pc-cust-item-row, .pc-cust-chip, .pc-cust-input, .pc-cust-select, .pc-ra-opt-select, .pc-audio-stage, .pc-audio-controls, .pc-audio-ctrl select, .pc-audio-sec, .pc-audio-num, .pc-audio-score-input, .pc-audio-score-note) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.pc, .pc-cust-sec-card, .pc-audio-item) {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.pc-cust-badge, .pc-audio-badge, .pc-cust-edit-btn.is-edited, .pc-audio-item.is-active) {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.pc, .pc-cust-group, .pc-cust-sec-card, .pc-cust-sec-card.is-hidden, .pc-cust-item-row, .pc-cust-item-row.is-hidden, .pc-cust-chip, .pc-cust-chip.is-hidden, .pc-cust-input, .pc-cust-select, .pc-ra-opt-select, .pc-audio-stage, .pc-audio-answer, .pc-audio-controls, .pc-audio-ctrl select, .pc-audio-sec, .pc-audio-item, .pc-audio-num, .pc-audio-score-input, .pc-audio-score-note, .pc-audio-score-pill, .pc-audio-ceiling) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.pc-preset-btn[aria-pressed="true"], .pc-audio-score-btn[aria-pressed="true"], .pc-audio-item.is-played .pc-audio-num) {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.pc-cust-badge, .pc-audio-badge, .pc-cust-edit-btn.is-edited, .pc-audio-item.is-active, .pc-audio-stage, .pc-audio-ceiling) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .pc-cust-sec-card.is-hidden .pc-cust-sec-fields {
+  opacity: 1;
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.pc-cust-group, .pc-cust-sec-card, .pc-cust-item-row, .pc-cust-chip, .pc-audio-stage, .pc-audio-controls, .pc-audio-sec, .pc-audio-item, .pc-audio-ceiling) {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.pc-preset-btn[aria-pressed="true"], .pc-audio-score-btn[aria-pressed="true"]) {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+}
+
 /* Printable monochrome CTOPP-style teacher scoring sheet (shown only on print) */
 .pc-score-sheet { display: none; font: 11pt/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
 .pc-score-head { border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 10px; }

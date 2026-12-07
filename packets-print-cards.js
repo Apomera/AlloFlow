@@ -292,19 +292,20 @@
   }
   function wsCleanGlossary(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-    var out = {};
+    var out = Object.create(null);
+    var isProto = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     var count = 0;
     Object.keys(raw).slice(0, 24).forEach(function (rawTerm) {
-      if (!rawTerm || rawTerm === '__proto__' || rawTerm === 'constructor' || rawTerm === 'prototype') return;
+      if (!rawTerm || isProto(rawTerm)) return;
       var term = String(rawTerm).replace(/\s+/g, ' ').trim();
       var map = raw[rawTerm];
-      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
-      var kept = {};
+      if (!term || isProto(term) || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      var kept = Object.create(null);
       Object.keys(map).slice(0, 10).forEach(function (code) {
-        if (!code || code === '__proto__' || code === 'constructor' || code === 'prototype') return;
-        var lc = String(code).trim().toLowerCase();
+        if (!code || isProto(code)) return;
+        var lc = String(code).trim().toLowerCase().split(/[-_]/)[0];
         var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim() : '';
-        if (/^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
+        if (!isProto(lc) && /^[a-z]{2,8}$/.test(lc) && val) kept[lc] = val;
       });
       if (Object.keys(kept).length) { out[term] = kept; count++; }
     });
@@ -2141,7 +2142,7 @@
       : (src.teacherReadAloud !== undefined ? !!src.teacherReadAloud : true);
     var form = custom.form;
     var formSeed = custom.formSeed || title;
-    var easier = !!custom.easier;
+    var easier = isWsCheck ? false : !!custom.easier;
     var fontFamily = custom.fontFamily;
     var pageSize = custom.pageSize;
     var bilingualLang = custom.bilingualLang;
@@ -4410,7 +4411,12 @@
     var acFontCss = wsFontCssStack(acFontId);
     var acPageSize = wsNormalizePageSize(ao.pageSize || p.pageSize || '');
     var safeJson = function (obj) {
-      return JSON.stringify(obj).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+      return JSON.stringify(obj)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
     };
     var planLang = raCleanLang(p.lang || 'en');
     var planRtl = p.isRtl !== undefined ? !!p.isRtl : raIsRtlLang(planLang);
@@ -4694,7 +4700,7 @@
 
     var form = custom.form;
     var formSeed = custom.formSeed || title;
-    var easier = !!custom.easier;
+    var easier = isVocCheck ? false : !!custom.easier;
     var fontFamily = custom.fontFamily;
     var pageSize = custom.pageSize;
     var bilingualLang = custom.bilingualLang;
@@ -5180,7 +5186,8 @@
       pictures: opts.pictures !== false,
       answerKey: false
     }, opts));
-    var prefill = !!opts.prefill;
+    var isFrayerCheck = opts.workedExamples === false || model.mode === 'probe' || model.mode === 'check' || opts.mode === 'probe' || opts.mode === 'check' || (rawState && (rawState.mode === 'probe' || rawState.mode === 'check' || rawState.helpMode === 'check' || (rawState.helpPlan && rawState.helpPlan.mode === 'check')));
+    var prefill = !isFrayerCheck && !!opts.prefill;
     var fmt = function (text) {
       return wsFormatSyllableText(text, model.syllablesOn, model.syllablesSrc);
     };
@@ -5199,7 +5206,6 @@
       for (var k = 0; k < n; k++) out += '<div class="frayer-line"></div>';
       return out + '</div>';
     };
-    var isFrayerCheck = opts.workedExamples === false || model.mode === 'probe' || model.mode === 'check' || opts.mode === 'probe' || opts.mode === 'check' || (rawState && (rawState.mode === 'probe' || rawState.mode === 'check'));
     var frayerGloss = isFrayerCheck ? null : wsMatchTermLookup(model);
     var renderCard = function (entry) {
       var wordKey = String(entry.word || '').toLowerCase();
@@ -6265,9 +6271,13 @@
         failSyllables();
       }
     }
+    function isCardCheck(st) {
+      if (!st || typeof st !== 'object') return false;
+      return st.mode === 'probe' || st.mode === 'check' || st.helpMode === 'check' || !!(st.helpPlan && st.helpPlan.mode === 'check');
+    }
     function wordNode(tag, className, word) {
       var text = String(word == null ? '' : word);
-      if (!options.syllables) return el(tag, className, text);
+      if (!options.syllables || isCardCheck(state)) return el(tag, className, text);
       var node = el(tag, className);
       var re = /[A-Za-z]+/g, m, last = 0, splitAny = false;
       while ((m = re.exec(text))) {
@@ -6606,7 +6616,7 @@
       return wrap;
     }
     function cardGlossaryPairs(word) {
-      if (!state || state.mode === 'probe' || state.mode === 'check' || state.helpMode === 'check') return [];
+      if (!state || isCardCheck(state)) return [];
       var clean = wsCleanGlossary(state.bilingualGlossary);
       if (!clean) return [];
       var target = String(word || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -6799,9 +6809,10 @@
         loadPictures: s.loadPictures || null, own: s.own || null,
         mode: s.mode || '',
         helpMode: s.helpMode || '',
+        helpPlan: s.helpPlan && typeof s.helpPlan === 'object' ? s.helpPlan : null,
         bilingualLang: typeof s.bilingualLang === 'string' ? s.bilingualLang.trim() : '',
         homeLanguages: Array.isArray(s.homeLanguages) ? s.homeLanguages.slice() : [],
-        bilingualGlossary: (s.mode === 'probe' || s.mode === 'check' || s.helpMode === 'check') ? null : wsCleanGlossary(s.bilingualGlossary),
+        bilingualGlossary: isCardCheck(s) ? null : wsCleanGlossary(s.bilingualGlossary),
         creditLine: typeof s.creditLine === 'function' ? s.creditLine : root && root.AlloPacketMyWords && root.AlloPacketMyWords.creditLine };
       cardsOwn = typeof s.own === 'object' && typeof s.own !== 'function' ? s.own : null;
       pictures = Object.create(null); busy = false; note = ''; syllableNote = '';
@@ -6840,7 +6851,7 @@
       if (busy || !state || !state.words || !state.words.length) return Promise.resolve(false);
       var shows = cardsShow();
       var shownPics = shows === 'word' ? Object.create(null) : pictures;
-      var wcIsCheck = state.mode === 'probe' || state.mode === 'check' || state.helpMode === 'check';
+      var wcIsCheck = isCardCheck(state);
       var formatCardWord = function (word) {
         if (wcIsCheck || !options.syllables) return word;
         return String(word).replace(/[A-Za-z]+/g, function (tok) {
@@ -11302,11 +11313,15 @@
           var rec = audioScores.items[String(it.index)] || {};
           var tr = el('tr');
           tr.appendChild(el('td', 'pc-score-num', it.numLabel ? String(it.numLabel) : String(it.numInSection)));
-          tr.appendChild(el('td', '', it.script));
+          var tdScript = el('td', '', it.script);
+          if (audioPlan && audioPlan.isRtl) { tdScript.dir = 'rtl'; if (audioPlan.lang) tdScript.lang = audioPlan.lang; }
+          tr.appendChild(tdScript);
           if (sc) {
             var val = (rec.score === 1 || rec.score === 0) ? rec.score : null;
             if (val !== null) { secMk++; if (val === 1) secOk++; }
-            tr.appendChild(el('td', '', it.answer));
+            var tdAns = el('td', '', it.answer);
+            if (audioPlan && audioPlan.isRtl) { tdAns.dir = 'rtl'; if (audioPlan.lang) tdAns.lang = audioPlan.lang; }
+            tr.appendChild(tdAns);
             var tdS = el('td', 'pc-score-sc');
             tdS.appendChild(el('span', 'pc-score-bub' + (val === 1 ? ' is-picked' : ''), '1'));
             tdS.appendChild(doc.createTextNode(' '));
@@ -11897,8 +11912,26 @@
       audioState = given || {};
       audioPlan = plan || { kind: 'word-sounds', title: 'Worksheet', sections: [], items: [], audio: {}, clipCount: 0, hasSoundGap: true, hasDirections: true };
       audioOpts.mode = (audioPlan.mode === 'probe' || audioPlan.mode === 'check') ? 'probe' : 'practice';
+      audioOpts.showAns = false;
+      if (audioOpts.mode === 'probe') audioOpts.slow = false;
       var modeSelEl = doc.getElementById ? doc.getElementById('pc-audio-mode') : null;
       if (modeSelEl) modeSelEl.value = audioOpts.mode;
+      var showAnsChk = doc.getElementById ? doc.getElementById('pc-audio-show-ans') : null;
+      if (showAnsChk) showAnsChk.checked = false;
+      var slowChk = doc.getElementById ? doc.getElementById('pc-audio-slow') : null;
+      if (slowChk) slowChk.checked = !!audioOpts.slow;
+      var applyPlanDir = function (node) {
+        if (!node) return;
+        if (audioPlan.isRtl) {
+          node.dir = 'rtl';
+          if (audioPlan.lang) node.lang = audioPlan.lang;
+        } else {
+          node.removeAttribute('dir');
+          node.removeAttribute('lang');
+        }
+      };
+      applyPlanDir(audioNodes.script);
+      applyPlanDir(audioNodes.ans);
       audioIdx = 0;
       audioPlayed = Object.create(null);
       audioScores = { studentName: '', examiner: '', items: Object.create(null), notes: '', startedAt: null };
@@ -11911,7 +11944,7 @@
       audioNodes.heading.textContent = (audioPlan.title || 'Worksheet') + ' \u2014 Worksheet audio player';
       var secWord = audioPlan.kind === 'word-sounds' ? 'activity' : 'section';
       var secWordMany = audioPlan.kind === 'word-sounds' ? 'activities' : 'sections';
-      audioNodes.said.textContent = count(audioPlan.sections.length, secWord, secWordMany) + ', ' + count(audioPlan.items.length, 'item') + ' (' + count(audioPlan.clipCount, 'recording') + ' ready offline).';
+      audioNodes.said.textContent = count(audioPlan.sections.length, secWord, secWordMany) + ', ' + count(audioPlan.items.length, 'item') + ' (' + count(audioPlan.clipCount, 'recording') + ' ready offline).' + (audioOpts.mode === 'probe' ? ' Check mode: teacher answers stay hidden until turned on.' : '');
       audioNodes.status.textContent = 'Press Play item or Space to begin with #1.';
       while (audioNodes.listHost.firstChild) audioNodes.listHost.removeChild(audioNodes.listHost.firstChild);
       audioNodes.rows = [];
@@ -11927,8 +11960,11 @@
           var num = el('span', 'pc-audio-num', tag);
           var body = el('div', 'pc-audio-item-body');
           body.appendChild(el('span', 'pc-audio-item-label', it.sectionLabel + ' ' + tag + (it.hasAudio ? '' : ' (read aloud)')));
-          body.appendChild(el('span', 'pc-audio-item-sub', it.script));
+          var subNode = el('span', 'pc-audio-item-sub', it.script);
+          applyPlanDir(subNode);
+          body.appendChild(subNode);
           var ans = el('span', 'pc-audio-item-ans', 'Answer: ' + it.answer);
+          applyPlanDir(ans);
           ans.hidden = !audioOpts.showAns;
           body.appendChild(ans);
           var scoreTag = el('span', 'pc-audio-item-score', '');

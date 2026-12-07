@@ -2778,10 +2778,20 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 + '───────────────────────────────\n\n'
                 + chatHistory.map(function(m) { return (m.role === 'user' ? 'Student' : aiScenario.peerName) + ': ' + m.text; }).join('\n\n')
                 + (chatFeedback && typeof chatFeedback === 'object' ? '\n\n───────────────────────────────\nFeedback: ' + chatFeedback.overallNote + '\nRating: ' + chatFeedback.rating : '');
-              var blob = new Blob([text], { type: 'text/plain' });
-              var url = URL.createObjectURL(blob);
-              var a = document.createElement('a'); a.href = url; a.download = 'sociallab_transcript_' + aiScenario.id + '.txt'; a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-              addToast && addToast('Transcript saved!', 'success');
+              var url = '';
+              try {
+                var safeScenId = String(aiScenario && aiScenario.id || 'scenario').replace(/[^a-z0-9_-]/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'scenario';
+                var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                url = URL.createObjectURL(blob);
+                var a = document.createElement('a'); a.href = url; a.download = 'sociallab_transcript_' + safeScenId + '.txt'; a.style.display = 'none';
+                document.body.appendChild(a);
+                try { a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
+                addToast && addToast('Transcript saved!', 'success');
+              } catch (_) {
+                addToast && addToast('Could not download transcript', 'error');
+              } finally {
+                if (url) setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+              }
             }, style: { fontSize: '12px', color: _slC('#475569'), background: 'none', border: '1px dashed ' + _slC('#e5e7eb'), borderRadius: '8px', padding: '6px 14px', cursor: 'pointer' } }, '📄 Save Transcript')
           ),
           // Also show export after feedback
@@ -2800,10 +2810,20 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 + 'Strengths: ' + cfStrengths.join('; ') + '\n'
                 + 'Try Next Time: ' + cfImprovements.join('; ') + '\n'
                 + 'Skill Tip: ' + (chatFeedback.skillTip || '');
-              var blob = new Blob([text], { type: 'text/plain' });
-              var url = URL.createObjectURL(blob);
-              var a = document.createElement('a'); a.href = url; a.download = 'sociallab_transcript_' + aiScenario.id + '.txt'; a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-              addToast && addToast('Transcript with feedback saved!', 'success');
+              var url = '';
+              try {
+                var safeScenId = String(aiScenario && aiScenario.id || 'scenario').replace(/[^a-z0-9_-]/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'scenario';
+                var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                url = URL.createObjectURL(blob);
+                var a = document.createElement('a'); a.href = url; a.download = 'sociallab_transcript_' + safeScenId + '.txt'; a.style.display = 'none';
+                document.body.appendChild(a);
+                try { a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
+                addToast && addToast('Transcript with feedback saved!', 'success');
+              } catch (_) {
+                addToast && addToast('Could not download transcript', 'error');
+              } finally {
+                if (url) setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+              }
             }, style: btn(_slC('#f1f5f9'), _slC('#374151'), false) }, '📄 Save Transcript')
           )
         );

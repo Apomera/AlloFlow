@@ -6636,7 +6636,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         opts.setState({ exportStatus: 'downloaded' });
         say(tr('downloaded', 'Notebook download requested. The text is also available below.'));
       } catch (e) { opts.setState({ exportStatus: 'manual' }); say(tr('manual', 'Automatic copying is unavailable. Select the notebook text below and copy it.')); }
-      finally { if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
+      finally { if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
     };
     var buttonClass = 'min-h-[44px] px-3 py-2 rounded-lg border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800';
     var cardStyle = { background: '#fff', color: '#1e293b', border: '1px solid #cbd5e1', borderRadius: 14, padding: 16, minWidth: 0 };
@@ -6827,7 +6827,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         document.body.appendChild(a); a.click();
         say(label('download_ready', 'Comparison notebook download requested.'));
       } catch (e) { o.setState({ exportText: text, message: label('download_fallback', 'Download is unavailable. Select and copy the notebook text below.') }); }
-      finally { if (a && a.parentNode) a.remove(); if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
+      finally { if (a && a.parentNode) a.remove(); if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
     };
     // Round 5: the "Tell them apart" challenge leads; the desk (pickers,
     // property table, notes, search) sits in one disclosure, opened by
@@ -7373,7 +7373,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           focusShare('rk-nb-share-text');
         } else o.setState({ exportText: text, message: tr('manual', 'Download unavailable. Select and copy the text below, or save it to a file.') });
       }
-      finally { if (link && link.parentNode) link.remove(); if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
+      finally { if (link && link.parentNode) link.remove(); if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
     };
     var prepareImport = function (text) {
       try { var restored = rkNotebookDecode(text, o.config); o.setState({ pending: restored, reading: false, importError: false, message: tr('review_import', 'File checked. Review the saved work below before replacing your notebook.') }); }
@@ -7751,7 +7751,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       } else {
         var url;
         try { url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); var link = document.createElement('a'); link.href = url; link.download = 'mineral-density-investigation.txt'; document.body.appendChild(link); try { link.click(); } finally { link.remove(); } opts.setState({ exportStatus: 'downloaded' }); say(tr('downloaded', 'Download requested. The notebook text is also available below.')); } catch (e) { fallback(); }
-        finally { if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
+        finally { if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
       }
     };
     var ink = '#18343b', muted = '#496068', blue = '#0e6572';
@@ -17000,7 +17000,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   wbSay(__alloT('stem.rocks.wb_archive_download_failed', 'Download unavailable. Your report is ready in the text box for manual copying.'));
                 } finally {
                   if (anchor && anchor.parentNode) anchor.parentNode.removeChild(anchor);
-                  if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                  if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                 }
               };
               var wbRenderArchive = function () {

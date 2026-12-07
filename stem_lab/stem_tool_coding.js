@@ -5121,12 +5121,13 @@
           function handleExportJSON() {
             if (blocks.length === 0) { if (addToast) addToast(t('stem.coding.toast_add_blocks_first', 'Add some blocks first!'), 'info'); return; }
             var data = JSON.stringify({ projectName: projectName, title: projectName, blocks: blocks, version: 2, skin: turtleSkin }, null, 2);
-            var blob = new Blob([data], { type: 'application/json' });
+            var blob = new Blob([data], { type: 'application/json;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
             var link = document.createElement('a');
             link.download = slugifyName(projectName) + '_' + Date.now() + '.json';
-            link.href = URL.createObjectURL(blob);
+            link.href = url;
             document.body.appendChild(link); link.click(); document.body.removeChild(link);
-            URL.revokeObjectURL(link.href);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             if (addToast) addToast(t('stem.coding.toast_json_exported', '📥 Program exported as JSON!'), 'success');
           }
 

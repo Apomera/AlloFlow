@@ -19835,8 +19835,8 @@ var CLASSIFY_CASES = [
           '@media print{body{background:#fff;padding:0}.no-print{display:none}.card{border:1px solid #cbd5e1;box-shadow:none}}';
         var dlLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
         var dlDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(dlLang) ? 'rtl' : 'ltr';
-        var html = '<!doctype html><html lang="' + dlLang + '" dir="' + dlDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + esc(dn.common) + ' — Dino Lab card</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + 'button{touch-action:manipulation}</style></head><body>' +
-          '<div class="bar no-print"><button type="button" onclick="window.print()">🖨️ Print this card</button><button type="button" onclick="window.close()">Close</button></div>' +
+        var html = '<!doctype html><html lang="' + dlLang + '" dir="' + dlDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + esc(dn.common) + ' — Dino Lab card</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + 'button{touch-action:manipulation}</style></head><body>' +
+          '<div class="bar no-print"><button type="button" data-allo-print="1">🖨️ Print this card</button><button type="button" data-allo-close="1">Close</button></div>' +
           '<div class="card">' +
           '<div><span class="per">' + esc(periodName(dn.period)) + '</span><div class="nm">' + esc(dn.common) + '</div></div>' +
           '<div class="sci">' + esc(dn.name) + '</div>' +
@@ -19863,6 +19863,7 @@ var CLASSIFY_CASES = [
             try { if (w) w.opener = null; } catch (_) {}
             if (!w) { announceToSR(__alloT('stem.dinolab.sr_pop_up_blocked_allow_pop_ups_to_print_the_card', 'Pop-up blocked. Allow pop-ups to print the card.')); return; }
             w.document.open(); w.document.write(html); w.document.close();
+            if (window.StemLab && typeof window.StemLab.bindSafePrintControls === 'function') window.StemLab.bindSafePrintControls(w);
             announceToSR('Trading card for ' + dn.common + ' opened in a new window.');
           }
         } catch (e) { announceToSR(__alloT('stem.dinolab.sr_could_not_open_the_trading_card', 'Could not open the trading card.')); }
@@ -19884,6 +19885,7 @@ var CLASSIFY_CASES = [
           try { if (w) w.opener = null; } catch (_) {}
           if (!w) { announceToSR('Pop-up blocked. Allow pop-ups to print ' + (what || 'this') + '.'); return; }
           w.document.open(); w.document.write(html); w.document.close();
+          if (window.StemLab && typeof window.StemLab.bindSafePrintControls === 'function') window.StemLab.bindSafePrintControls(w);
           announceToSR(okMsg);
         } catch (e) { announceToSR(__alloT('stem.dinolab.sr_could_not_open_the_print_view', 'Could not open the print view.')); }
       }
@@ -19911,8 +19913,8 @@ var CLASSIFY_CASES = [
           '@media print{.no-print{display:none}}';
         var dlDeckLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
         var dlDeckDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(dlDeckLang) ? 'rtl' : 'ltr';
-        var html = '<!doctype html><html lang="' + dlDeckLang + '" dir="' + dlDeckDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Dino Lab — species card deck</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + 'button{touch-action:manipulation}</style></head><body>' +
-          '<div class="bar no-print"><button type="button" onclick="window.print()">🖨️ Print</button><button type="button" onclick="window.close()">Close</button> ' + list.length + ' cards · ' + esc(label) + ' · cut along the dashed lines, then sort by period, diet, or group.</div>' +
+        var html = '<!doctype html><html lang="' + dlDeckLang + '" dir="' + dlDeckDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Dino Lab — species card deck</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + 'button{touch-action:manipulation}</style></head><body>' +
+          '<div class="bar no-print"><button type="button" data-allo-print="1">🖨️ Print</button><button type="button" data-allo-close="1">Close</button> ' + list.length + ' cards · ' + esc(label) + ' · cut along the dashed lines, then sort by period, diet, or group.</div>' +
           '<div class="grid">' + cards + '</div></body></html>';
         openPrint(html, list.length + ' species cards opened for printing.', 'the card deck');
       }
@@ -19934,8 +19936,8 @@ var CLASSIFY_CASES = [
           '@media print{.no-print{display:none}}';
         var dlQuizLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
         var dlQuizDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(dlQuizLang) ? 'rtl' : 'ltr';
-        var html = '<!doctype html><html lang="' + dlQuizLang + '" dir="' + dlQuizDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Dino Lab — quiz worksheet</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + 'button{touch-action:manipulation}</style></head><body>' +
-          '<div class="bar no-print">' + '<button type="button" onclick="document.body.classList.add(&quot;hide-key&quot;);window.print();document.body.classList.remove(&quot;hide-key&quot;)">🖨️ Print worksheet only</button>' + '<button type="button" onclick="window.print()">🖨️ Print with answer key</button>' + '<button type="button" onclick="window.close()">Close</button></div>' +
+        var html = '<!doctype html><html lang="' + dlQuizLang + '" dir="' + dlQuizDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Dino Lab — quiz worksheet</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + 'button{touch-action:manipulation}</style></head><body>' +
+          '<div class="bar no-print">' + '<button type="button" data-allo-print-no-key="1">🖨️ Print worksheet only</button>' + '<button type="button" data-allo-print="1">🖨️ Print with answer key</button>' + '<button type="button" data-allo-close="1">Close</button></div>' +
           '<h1>Dino Lab quiz</h1><div class="meta">Name: ____________________&nbsp;&nbsp;&nbsp;Date: __________&nbsp;&nbsp;&nbsp;(' + QUIZ.length + ' questions)</div>' +
           qhtml + '<h2>Answer key</h2>' + khtml + '</body></html>';
         openPrint(html, 'Quiz worksheet and answer key opened for printing.', 'the quiz worksheet');
@@ -27777,7 +27779,7 @@ var evidenceRoute = [
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url);
+            setTimeout(function () { try { if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             announceToSR(__alloT('stem.dinolab.sr_investigation_summary_downloaded', 'Investigation summary downloaded.'));
           } catch (e) {
             announceToSR(__alloT('stem.dinolab.sr_summary_download_failed_the_investigation_summary', 'Summary download failed. The investigation summary remains visible in the share panel.'));

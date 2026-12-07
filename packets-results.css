@@ -513,16 +513,61 @@ html[class~="theme-contrast"] .open-mark-group .btn.is-on {
   .drop, .results-subtabs .btn, .open-mark-group .btn { transition: none; }
 }
 
+.rti-badge {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  vertical-align: baseline;
+}
+.rti-badge-ok { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.rti-badge-warning { background: var(--note); color: var(--ink); border-width: 2px; border-style: dashed; border-color: var(--accent-dark); }
+.rti-badge-critical { background: var(--ink); color: var(--bg); border-width: 2px; border-color: var(--ink); }
+.rti-badge-insufficient { background: var(--bg); color: var(--muted); border-style: dotted; border-color: var(--line-strong); }
+
+html[data-theme="contrast"] .rti-badge, html[data-reading-theme="highContrast"] .rti-badge, html[class~="theme-contrast"] .rti-badge { background: var(--surface); color: var(--ink); border-width: 2px; border-color: var(--accent); }
+html[data-theme="contrast"] .rti-badge-critical, html[data-reading-theme="highContrast"] .rti-badge-critical, html[class~="theme-contrast"] .rti-badge-critical { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
 @media (prefers-contrast: more) {
   .drop, .followup-card, .udl-group-card, .udl-group-block, .mtss-huddle-card, .mtss-tier-block, .mtss-suggested, .progress-sheet, .progress-block, .help-needed-section, .help-chart-wrap, .table-scroll {
     border-width: 2px;
     border-color: var(--line-strong);
+  }
+  .rti-badge {
+    background: var(--surface);
+    color: var(--ink);
+    border-width: 2px;
+    border-color: var(--accent);
+  }
+  .rti-badge-critical {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
   }
   .results-subtabs .btn[aria-selected="true"],
   .open-mark-group .btn.is-on {
     background: var(--accent);
     color: var(--on-accent);
     border-color: var(--accent);
+  }
+}
+
+@media (forced-colors: active) {
+  .rti-badge { border: 2px solid CanvasText; }
+  .rti-badge-critical,
+  .results-subtabs .btn[aria-selected="true"],
+  .open-mark-group .btn.is-on,
+  .session-controls .btn.is-on,
+  .mtss-tier-filter-btn[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border: 2px solid Highlight;
+    forced-color-adjust: none;
   }
 }
 

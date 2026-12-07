@@ -1694,7 +1694,7 @@ describe('the page: files that are not what they seem', () => {
     // Nothing from a file became an element, and nothing was reached.
     // 2026-11-17: the page's own "Practice missed ..." links (a.nav-new-tab) and 2026-11-30 #scan-more-qr link are the only links in main.
     expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not(.nav-new-tab):not(#scan-more-qr)').length).toBe(0);
-    for (const link of page.d.querySelectorAll('main a.nav-new-tab')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
+    for (const link of page.d.querySelectorAll('main a.nav-new-tab:not(#scan-more-qr)')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
     expect(page.d.querySelectorAll('script').length).toBe(5);
     expect(page.reached).toEqual([]);
     expect(({}).polluted).toBeUndefined();

@@ -898,7 +898,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             externalCBMScores: measures.externalCBMScores,
             interventionLogs: measures.interventionLogs,
         };
-        const blob = new Blob([_safeExportStringify(researchBundle, 2)], { type: 'application/json' });
+        const blob = new Blob([_safeExportStringify(researchBundle, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         try {
             const a = document.createElement('a');
@@ -908,7 +908,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             a.click();
             document.body.removeChild(a);
         } finally {
-            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
         }
         if (addToast) addToast(_alloW2T("export.ui.research_data_exported_to_json", "Research data exported to JSON"), 'success');
     };
@@ -3019,7 +3019,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none';">
+                    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
                     <meta name="referrer" content="no-referrer">
                     <title>${titleXml}</title>
                     <script type="application/json" id="alloflow-interactive-object-profile">${_jsonForHtmlScript(resourceProfile)}</script>
@@ -3231,7 +3231,23 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         try {
             const pptx = new window.PptxGenJS();
             pptx.layout = 'LAYOUT_16x9';
-            const themeColor = "4F46E5";
+            const _activeSlideBrand = (() => {
+                try {
+                    const bp = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrandProfile;
+                    return bp && typeof bp.getActiveBrandProfile === 'function' ? bp.getActiveBrandProfile() : null;
+                } catch (_) { return null; }
+            })();
+            const _brandHex = (() => {
+                const raw = String((_activeSlideBrand && _activeSlideBrand.colors && _activeSlideBrand.colors.heading) || '').trim().replace(/^#/, '');
+                if (/^[0-9a-f]{6}$/i.test(raw)) return raw.toUpperCase();
+                if (/^[0-9a-f]{3}$/i.test(raw)) return raw.replace(/./g, (c) => c + c).toUpperCase();
+                return '';
+            })();
+            const _brandName = String((_activeSlideBrand && _activeSlideBrand.name) || '').trim();
+            const _brandFooter = String((_activeSlideBrand && (_activeSlideBrand.footerText || _activeSlideBrand.headerText || _activeSlideBrand.name)) || '').trim();
+            const _brandLogo = String((_activeSlideBrand && _activeSlideBrand.logoDataUrl) || '').trim();
+            const _safeBrandLogo = /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=\s]+$/i.test(_brandLogo) ? _brandLogo : '';
+            const themeColor = _brandHex || "4F46E5";
             const lightBg = "F8FAFC";
             const darkText = "1E293B";
             const lightText = "FFFFFF";
@@ -3248,7 +3264,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     { rect: { x: 0, y: 0, w: "100%", h: 0.75, fill: { color: themeColor } } },
                     { placeholder: { options: { name: "slideTitle", type: "title", x: 0.5, y: 0.15, w: 9, h: 0.5, fontSize: 20, bold: true, color: lightText }, text: "" } },
                     { rect: { x: 0, y: 5.25, w: "100%", h: 0.375, fill: { color: "E2E8F0" } } },
-                    { text: { text: t('export.slides_master_footer'), options: { x: 0.5, y: 5.3, w: 4, h: 0.3, fontSize: 11, color: "334155" } } },
+                    { text: { text: _brandFooter || t('export.slides_master_footer'), options: { x: 0.5, y: 5.3, w: 6.5, h: 0.3, fontSize: 11, color: "334155" } } },
                     { slideNumber: { x: 9.0, y: 5.3, fontSize: 11, color: "334155" } }
                 ]
             });
@@ -3259,7 +3275,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             });
             pptx.title = sourceTopic || t('export.slides_title_default');
             pptx.subject = t('export.slides_subject');
-            pptx.author = "AlloFlow";
+            pptx.author = _brandName || "AlloFlow";
+            pptx.company = _brandName || "AlloFlow";
             const _pptxContentLangName = options.language || exportConfig?.language || (history.find(h => h && typeof h.language === 'string' && h.language && h.language !== 'English')?.language) || '';
             const _pptxContentLang = (_pptxContentLangName && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function') ? window.languageToTTSCode(_pptxContentLangName) : '';
             pptx.lang = _pptxContentLang || (document.documentElement && document.documentElement.lang) || 'en';
@@ -3270,9 +3287,12 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const addSlideTitle = (slide, text) => slide.addText(text, { placeholder: 'slideTitle' });
             const titleSlide = pptx.addSlide({ masterName: "MASTER_TITLE" });
             titleSlide.background = { color: themeColor };
-            addA11yNotes(titleSlide, 'Title: ' + (sourceTopic || 'Lesson'), 'Grade level: ' + gradeLevel);
+            addA11yNotes(titleSlide, 'Title: ' + (sourceTopic || 'Lesson'), 'Grade level: ' + gradeLevel + (_brandName ? ' | ' + _brandName : ''));
+            if (_safeBrandLogo) {
+                try { titleSlide.addImage({ data: _safeBrandLogo, x: 4.4, y: 0.45, w: 1.2, h: 0.85, sizing: { type: 'contain', w: 1.2, h: 0.85 }, altText: _brandName ? (_brandName + ' logo') : 'School logo' }); } catch (_) {}
+            }
             titleSlide.addText(sourceTopic || t('export.slides_title_default'), { placeholder: 'deckTitle' });
-            titleSlide.addText(`${t('export.ppt_grade_level')}: ${gradeLevel} | ${t('export.ppt_generated')}: ${new Date().toLocaleDateString()}`, {
+            titleSlide.addText(`${_brandName ? (_brandName + ' | ') : ''}${t('export.ppt_grade_level')}: ${gradeLevel} | ${t('export.ppt_generated')}: ${new Date().toLocaleDateString()}`, {
                 x: 0.5, y: 3.5, w: 9, h: 0.5,
                 fontSize: 18, fontFace: 'Arial', color: 'E0E7FF',
                 align: 'center',
@@ -3351,6 +3371,59 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const heading = (text, color) => ({ text, options: { fontSize: 13, bold: true, color: color || themeColor, breakLine: true, bullet: false, paraSpaceBefore: 6 } });
             const body = (text, size) => ({ text, options: { fontSize: size || 14, color: darkText, breakLine: true, bullet: false } });
             const bullet = (text) => ({ text, options: { fontSize: 13, color: darkText, breakLine: true, bullet: { code: '2022', color: "94A3B8" }, indentLevel: 1 } });
+            const _slideReadableMath = (input) => {
+                let s = String(input == null ? '' : input);
+                if (!/<math\b/i.test(s)) return s;
+                return s.replace(/<math\b[^>]*>([\s\S]*?)<\/math>/gi, (_, inner) => {
+                    let m = String(inner || '')
+                        .replace(/<annotation(?:-xml)?\b[^>]*>[\s\S]*?<\/annotation(?:-xml)?>/gi, '')
+                        .replace(/<mfrac\b[^>]*>\s*<[^>]+>([\s\S]*?)<\/[^>]+>\s*<[^>]+>([\s\S]*?)<\/[^>]+>\s*<\/mfrac>/gi, '($1)/($2)')
+                        .replace(/<msup\b[^>]*>\s*<[^>]+>([\s\S]*?)<\/[^>]+>\s*<[^>]+>([\s\S]*?)<\/[^>]+>\s*<\/msup>/gi, '$1^$2')
+                        .replace(/<msub\b[^>]*>\s*<[^>]+>([\s\S]*?)<\/[^>]+>\s*<[^>]+>([\s\S]*?)<\/[^>]+>\s*<\/msub>/gi, '$1_$2')
+                        .replace(/<msqrt\b[^>]*>([\s\S]*?)<\/msqrt>/gi, '√($1)')
+                        .replace(/<mroot\b[^>]*>\s*<[^>]+>([\s\S]*?)<\/[^>]+>\s*<[^>]+>([\s\S]*?)<\/[^>]+>\s*<\/mroot>/gi, '$2√($1)')
+                        .replace(/<[^>]+>/g, ' ')
+                        .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                    return m ? (' ' + m + ' ') : '';
+                });
+            };
+            const _rasterizedSvgMap = new Map();
+            const _rasterizeSvgFn = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AccessibleOfficeExport && typeof window.AlloModules.AccessibleOfficeExport.rasterizeSvgToPng === 'function')
+                ? window.AlloModules.AccessibleOfficeExport.rasterizeSvgToPng
+                : null;
+            if (_rasterizeSvgFn) {
+                for (let _hi = 0; _hi < history.length; _hi++) {
+                    const _hItem = history[_hi];
+                    if (!_hItem) continue;
+                    const _svgCandidates = [];
+                    if (typeof _hItem.data === 'string' && /<svg\b/i.test(_hItem.data)) {
+                        const _matches = _hItem.data.match(/<svg\b[\s\S]*?<\/svg>/gi) || [];
+                        _matches.slice(0, 3).forEach((m) => _svgCandidates.push(m));
+                    } else if (_hItem.data && typeof _hItem.data === 'object') {
+                        if (typeof _hItem.data.svg === 'string' && /<svg\b/i.test(_hItem.data.svg)) _svgCandidates.push(_hItem.data.svg);
+                        if (typeof _hItem.data.imageUrl === 'string' && /^data:image\/svg\+xml/i.test(_hItem.data.imageUrl)) {
+                            try {
+                                const _svgBody = _hItem.data.imageUrl.includes(';base64,')
+                                    ? atob(_hItem.data.imageUrl.split(';base64,')[1])
+                                    : decodeURIComponent(_hItem.data.imageUrl.split(',').slice(1).join(','));
+                                if (/<svg\b/i.test(_svgBody)) _svgCandidates.push(_svgBody);
+                            } catch (_) {}
+                        }
+                    }
+                    if (_svgCandidates.length) {
+                        const _pngs = [];
+                        for (const _svgStr of _svgCandidates) {
+                            try {
+                                const _png = await _rasterizeSvgFn(_svgStr, { scale: 2 });
+                                if (_png) _pngs.push(_png);
+                            } catch (_) {}
+                        }
+                        if (_pngs.length) _rasterizedSvgMap.set(_hItem, _pngs);
+                    }
+                }
+            }
             history.forEach(item => {
                 const type = item.type;
                 const readingContract = window.AlloModules?.InstructionalContext;
@@ -3379,10 +3452,20 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const supports = readingContract.validateReadingSupports(item, item.readingSupports);
                     if (supports.annotations.length) addTextSlides('Word help: ' + itemTitle, supports.annotations.map(annotation => annotation.quote + ': ' + annotation.text).join('\n\n'));
                 } else if (type === 'simplified') {
-                    const _rawSlideStr = typeof item.data === 'string' ? item.data : '';
-                    const _slideFilterReading = (txt) => {
+                    const _rawSlideStr = typeof item.data === 'string'
+                        ? item.data
+                        : (item.data && typeof item.data === 'object' ? String(item.data.translation || item.data.translatedText || item.data.text || item.data.english || item.data.originalText || '') : '');
+                    const _wantBilingualCols = Boolean(
+                        options.bilingualSideBySide === true
+                        || exportConfig?.bilingualSideBySide === true
+                        || exportConfig?.bilingualMode === true
+                        || item.bilingualSideBySide === true
+                        || (item.data && typeof item.data === 'object' && (item.data.english || item.data.originalText) && (item.data.translation || item.data.translatedText))
+                    );
+                    const _engSepMatch = typeof item.data === 'string' ? item.data.match(/\r?\n---\s*ENGLISH TRANSLATION\s*---\r?\n([\s\S]+)$/i) : null;
+                    const _slideFilterReading = (txt, keepEnglish) => {
                         if (typeof txt !== 'string') return txt;
-                        let out = txt.replace(/\r?\n---\s*ENGLISH TRANSLATION\s*---\r?\n[\s\S]*$/i, '');
+                        let out = keepEnglish ? txt : txt.replace(/\r?\n---\s*ENGLISH TRANSLATION\s*---\r?\n[\s\S]*$/i, '');
                         if (!showSlideAnswerKey) {
                             const srcs = (typeof window !== 'undefined') && (window.AlloModules?.StudentSources || window.AlloModules?.TextPipelineHelpers?.studentSources);
                             out = typeof srcs?.publicText === 'function'
@@ -3390,9 +3473,44 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                                 : out.replace(/\n*^#{1,6}[ \t]+(?:Your Document References|Research Review)[ \t]*:?[ \t]*[\s\S]*$/mi, '').trim();
                             out = out.replace(/\[\[([^\]]+)\]\]/g, '________').replace(/\{\{([^}]+)\}\}/g, '________');
                         }
-                        return out;
+                        return _slideReadableMath(out).replace(/<svg\b[\s\S]*?<\/svg>/gi, '').trim();
                     };
-                    const rawTextData = _slideFilterReading(_rawSlideStr);
+                    if (_wantBilingualCols && (_engSepMatch || (item.data && typeof item.data === 'object' && (item.data.english || item.data.originalText) && (item.data.translation || item.data.translatedText)))) {
+                        const _primaryCol = _slideFilterReading(
+                            _engSepMatch ? item.data.slice(0, _engSepMatch.index) : String(item.data.translation || item.data.translatedText || ''),
+                            false
+                        );
+                        const _secondaryCol = _slideFilterReading(
+                            _engSepMatch ? _engSepMatch[1] : String(item.data.english || item.data.originalText || ''),
+                            true
+                        );
+                        const _colA = chunkText(_primaryCol || '', 420);
+                        const _colB = chunkText(_secondaryCol || '', 420);
+                        const _pairCount = Math.max(_colA.length, _colB.length, 1);
+                        const _isRtlText = (txt) => /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(txt || ''));
+                        const _labelA = String(item.config?.language || item.language || 'Translated').trim() || 'Translated';
+                        const _labelB = String(item.secondaryLanguage || 'English').trim() || 'English';
+                        for (let _pi = 0; _pi < _pairCount; _pi++) {
+                            const _bSlide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+                            const _pLeft = (_colA[_pi] || '').replace(/\[(.*?)\]\(.*?\)/g, '$1').replace(/\*\*/g, '').replace(/\*/g, '');
+                            const _pRight = (_colB[_pi] || '').replace(/\[(.*?)\]\(.*?\)/g, '$1').replace(/\*\*/g, '').replace(/\*/g, '');
+                            addSlideTitle(_bSlide, itemTitle + (_pi > 0 ? ' (Cont.)' : ''));
+                            addA11yNotes(_bSlide, itemTitle, (_pLeft + ' | ' + _pRight).substring(0, 300));
+                            _bSlide.addText(_labelA, { x: 0.45, y: 0.92, w: 4.35, h: 0.32, fontSize: 11, bold: true, color: themeColor, align: _isRtlText(_pLeft) ? 'right' : 'left' });
+                            _bSlide.addText(_pLeft || ' ', { x: 0.45, y: 1.26, w: 4.35, h: 3.75, fontSize: 13, color: darkText, valign: 'top', align: _isRtlText(_pLeft) ? 'right' : 'left', lineSpacing: 17, fit: 'shrink', margin: 0.05 });
+                            _bSlide.addText(_labelB, { x: 5.15, y: 0.92, w: 4.35, h: 0.32, fontSize: 11, bold: true, color: themeColor, align: _isRtlText(_pRight) ? 'right' : 'left' });
+                            _bSlide.addText(_pRight || ' ', { x: 5.15, y: 1.26, w: 4.35, h: 3.75, fontSize: 13, color: darkText, valign: 'top', align: _isRtlText(_pRight) ? 'right' : 'left', lineSpacing: 17, fit: 'shrink', margin: 0.05 });
+                        }
+                        const _bSvgs = _rasterizedSvgMap.get(item) || [];
+                        _bSvgs.forEach((pngUrl, sIdx) => {
+                            const _svgSlide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+                            addSlideTitle(_svgSlide, itemTitle + ' — Visual' + (_bSvgs.length > 1 ? ` (${sIdx + 1})` : ''));
+                            _svgSlide.addImage({ data: pngUrl, x: 'center', y: 1.0, w: 8, h: 3.6, sizing: { type: 'contain', w: 8.5, h: 3.6 }, altText: itemTitle + ' diagram' });
+                            addA11yNotes(_svgSlide, itemTitle, 'Rasterized diagram from ' + itemTitle);
+                        });
+                        return;
+                    }
+                    const rawTextData = _slideFilterReading(_rawSlideStr, false);
                     const textData = rawTextData.replace(/\[\[CHART:\s*(\{[\s\S]*?\})\s*\]\]/gi, (_, jsonBody) => {
                         try {
                             const spec = JSON.parse(jsonBody);
@@ -3474,6 +3592,13 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             lineSpacing: 18, fit: 'shrink', margin: 0.05
                         });
                     }
+                    const _simpSvgs = _rasterizedSvgMap.get(item) || [];
+                    _simpSvgs.forEach((pngUrl, sIdx) => {
+                        const _svgSlide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+                        addSlideTitle(_svgSlide, itemTitle + ' — Visual' + (_simpSvgs.length > 1 ? ` (${sIdx + 1})` : ''));
+                        _svgSlide.addImage({ data: pngUrl, x: 'center', y: 1.0, w: 8, h: 3.6, sizing: { type: 'contain', w: 8.5, h: 3.6 }, altText: itemTitle + ' diagram' });
+                        addA11yNotes(_svgSlide, itemTitle, 'Rasterized diagram from ' + itemTitle);
+                    });
                 } else if (type === 'glossary') {
                     const rawEntries = Array.isArray(item.data)
                         ? item.data
@@ -3785,11 +3910,12 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             }
                             addA11yNotes(slide, slideHeading, pptAlt ? ('Image: ' + pptAlt) : 'Decorative image');
                         });
-                    } else if (imgData && imgData.imageUrl) {
+                    } else if (imgData && (imgData.imageUrl || (_rasterizedSvgMap.get(item) && _rasterizedSvgMap.get(item).length))) {
                         const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
                         addSlideTitle(slide, itemTitle);
                         const pptAlt = imgData.decorative ? '' : (imgData.altText || imgData.alt || imgData.description || item.title || 'Visual support image');
-                        slide.addImage(Object.assign(_pptxImageSrcOpt(imgData.imageUrl), {
+                        const _resolvedImgSrc = (_rasterizedSvgMap.get(item) && _rasterizedSvgMap.get(item)[0]) || imgData.imageUrl;
+                        slide.addImage(Object.assign(_pptxImageSrcOpt(_resolvedImgSrc), {
                             x: 'center', y: 1.0,
                             w: 8, h: 3.5,
                             sizing: { type: 'contain', w: 9, h: 3.5 },
@@ -5248,7 +5374,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
               <head>
                   <meta charset="UTF-8">
                   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none';">
+                  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
                   <meta name="referrer" content="no-referrer">
                   <title>${safePageTitle}</title>
                   <style>
@@ -6102,7 +6228,7 @@ function flashcardExportImageAlt(item) {
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; base-uri 'none'; form-action 'none';">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
                 <meta name="referrer" content="no-referrer">
                 ${titleText ? `<title ${titleAttrs}>${titleText}</title>` : `<title${titleLabel.attrs}>${_escapeExportText(titleLabel.text)} - ${_escapeExportText(new Date().toLocaleDateString())}</title>`}
                 <style>
@@ -6637,7 +6763,7 @@ function flashcardExportImageAlt(item) {
             </html>
         `;
         const download = (html) => {
-            const blob = new Blob([html], { type: 'text/html' });
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             try {
                 const link = document.createElement('a');
@@ -6648,7 +6774,7 @@ function flashcardExportImageAlt(item) {
                 document.body.removeChild(link);
             } finally {
                 // Revoking in the same tick can cancel the download in some browsers.
-                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             }
             try { if (typeof window.alloAnnounce === 'function') window.alloAnnounce(uiText('flashcards.export_done', 'Flashcards downloaded.')); } catch (_) {}
             if (audioOptions.includeAudio !== false && audioIndex.staleLanguageClips.size && typeof addToast === 'function') addToast(audioIndex.staleLanguageClips.size === 1

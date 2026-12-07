@@ -54,7 +54,7 @@ describe('Gemini Bridge printed message', () => {
         expect(langAttrs('Dari')).toBe(' lang="fa-AF" dir="rtl"');
         expect(langAttrs('Klingon')).toBe('');
         for (const file of ['view_gemini_bridge_source.jsx', 'view_gemini_bridge_module.js', 'desktop/web-app/public/view_gemini_bridge_module.js']) {
-            expect(read(file), file).toMatch(/<div class="text-block"' \+ _bridgeLangAttrs\(bridgeMessage\.language\) \+ ['"]>/);
+            expect(read(file), file).toMatch(/<div class="text-block"' \+ _bridgeLangAttrs\((?:bridgeMessage|m)\.language\) \+ ['"]>/);
         }
     });
 });
@@ -92,7 +92,7 @@ describe('print and preview shells declare a language', () => {
         it(file + ' matches all desktop mirrors and injects page language/rtl safely', () => {
             const sourceText = read(file);
             expect(sourceText).toMatch(/pageLang/);
-            expect(sourceText).toMatch(/dir="rtl"/);
+            expect(sourceText).toMatch(/dir="rtl"|pageDir\s*=[\s\S]{0,200}'rtl'\s*:\s*'ltr'/);
             for (const prefix of ['desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/']) {
                 const mirror = prefix + file;
                 if (fs.existsSync(path.join(ROOT, mirror))) {

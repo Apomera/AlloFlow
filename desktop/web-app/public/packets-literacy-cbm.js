@@ -536,6 +536,17 @@
     if (!entry || !Array.isArray(entry.forms)) return [];
     return entry.forms.filter(function (f) { return f.grade === grade; });
   }
+  function readLitElapsedSeconds(kind) {
+    var raw = String(($('f-lit-seconds') && $('f-lit-seconds').value) || '').trim();
+    if (kind === 'RAN') {
+      var n = raw === '' ? NaN : Number(raw);
+      if (!isFinite(n) || n <= 0) throw new Error('Enter completion seconds to score RAN.');
+      return n;
+    }
+    if (raw === '') return 60;
+    var t = Number(raw);
+    return isFinite(t) && t >= 0 ? t : 60;
+  }
   function buildCurrentResultJson() {
     var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
     var liveMatches = !!(litLive.formData && litLive.formData.kind === kind && litLive.formData.grade === grade && litLive.formData.form === form);
@@ -548,6 +559,7 @@
     var toldVal = isOrf ? Math.max(0, Math.round(Number(($('f-lit-told') && $('f-lit-told').value) || 0) || 0)) : 0;
     var miscueSum = isOrf ? (subVal + omVal + insVal + toldVal) : 0;
     var typedErrors = Math.max(0, Math.round(Number(($('f-lit-errors') && $('f-lit-errors').value) || 0) || 0));
+    var elapsedS = readLitElapsedSeconds(kind);
     return builder.buildLiteracyCbmResultJson({
       kind: kind,
       grade: grade,
@@ -557,7 +569,7 @@
       date: ($('f-lit-date') && $('f-lit-date').value) || '',
       attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
       errors: Math.max(typedErrors, miscueSum),
-      elapsedS: Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60),
+      elapsedS: elapsedS,
       substitutions: subVal,
       omissions: omVal,
       insertions: insVal,
@@ -575,8 +587,8 @@
       var sm = res.summary;
       var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
       setText('lit-cbm-score-preview', 'Score: ' + scoreText + ' \u00b7 ' + sm.correct + ' correct of ' + sm.attempted + ' (' + sm.accuracyPct + '% accuracy)' + (sm.prorated ? ' \u00b7 prorated' : '') + '.');
-    } catch (_) {
-      setText('lit-cbm-score-preview', '');
+    } catch (err) {
+      setText('lit-cbm-score-preview', err && err.message === 'Enter completion seconds to score RAN.' ? err.message : '');
     }
   }
   function syncLitCbmControls(keepGrade, resetInputs) {
@@ -623,7 +635,7 @@
         date: ($('f-lit-date') && $('f-lit-date').value) || '',
       });
       var styledHtml = applyLitHtmlFont(sheet.html, fontEntry.id);
-      var url = URL.createObjectURL(new Blob([styledHtml], { type: 'text/html' }));
+      var url = URL.createObjectURL(new Blob([styledHtml], { type: 'text/html;charset=utf-8' }));
       downloadUrl(url, sheet.filename);
       window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
       setText('lit-cbm-info', 'Downloaded ' + sheet.filename + ' (' + sheet.lines.length + ' lines, max ' + sheet.totalCount + ' ' + sheet.unitLabel + ').');
@@ -663,7 +675,7 @@
     setText('lit-cbm-problem', '');
     try {
       var exported = buildCurrentResultJson();
-      var url = URL.createObjectURL(new Blob([exported.json], { type: 'application/json' }));
+      var url = URL.createObjectURL(new Blob([exported.json], { type: 'application/json;charset=utf-8' }));
       downloadUrl(url, exported.filename);
       window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
       setText('lit-cbm-score-preview', 'Saved ' + exported.filename + '. Drop it into Add up results.');
@@ -768,7 +780,9 @@
     if (dt) meta.push('Date: ' + dt);
     if (meta.length) lines.push(meta.join(' \u00b7 '));
     var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
-    var elapsedS = Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60);
+    var elapsedS = (res && res.payload && res.payload.score && res.payload.score.elapsedS != null)
+      ? res.payload.score.elapsedS
+      : (sm.elapsedS != null ? sm.elapsedS : readLitElapsedSeconds(kind));
     lines.push('Score: ' + scoreText + ' \u00b7 ' + sm.correct + ' of ' + sm.attempted + ' correct (' + sm.accuracyPct + '% accuracy) \u00b7 ' + elapsedS + 's' + (sm.prorated ? ' (prorated)' : ''));
     if (kind === 'ORF') {
       lines.push('Miscues: Sub ' + Number(($('f-lit-sub') && $('f-lit-sub').value) || 0)
@@ -844,7 +858,9 @@
     var examiner = String(($('f-lit-examiner') && $('f-lit-examiner').value) || '').trim();
     var dt = String(($('f-lit-date') && $('f-lit-date').value) || '').trim() || new Date().toISOString().slice(0, 10);
     var familyLang = ($('f-lit-family-lang') && $('f-lit-family-lang').value) ? String($('f-lit-family-lang').value).trim().toLowerCase() : '';
-    var elapsedS = Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60);
+    var elapsedS = (res && res.payload && res.payload.score && res.payload.score.elapsedS != null)
+      ? res.payload.score.elapsedS
+      : (sm.elapsedS != null ? sm.elapsedS : readLitElapsedSeconds(kind));
     var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
     var measureTitle = ((fd && fd.name) || kind) + ' \u2014 ' + ((fd && fd.title) || ('Grade ' + grade)) + ' (Form ' + form + ')';
     var rowNotes = [];

@@ -422,6 +422,15 @@
     button, input, select, textarea, a { forced-color-adjust: auto; }
     :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }
   }
+  @media print {
+    @page { margin: 14mm; }
+    :root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    html, body { background: #ffffff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; }
+    .skip-link, a-scene, .a-enter-vr, .a-enter-ar, [data-print-hide="true"] { display: none !important; }
+    main, section, article, .card, .panel, .tutor, .coach { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; border-color: #cbd5e1 !important; overflow: visible !important; }
+    .card, section, tr, figure { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -3965,7 +3974,7 @@ window.addEventListener('load', function () {
     if(transferTimer)window.clearTimeout(transferTimer);transferPending=false;transferApplied=data.ok===true;transferStatus.textContent=String(data.message||'').slice(0,500);updateTransferPreview();
   });
   downloadSandbox.addEventListener('click',function(){var state=currentTransferState();if(!state)return;
-    var blob=new Blob([JSON.stringify({schema:'geometry-stretch-companion-v1',state:state,unit:SANDBOX_BRIDGE?SANDBOX_BRIDGE.unit:'unit'},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='stretch-lab-model.json';a.click();window.setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},1500);transferStatus.textContent='Model downloaded. In Sandbox, choose Dimensional Stretch → Learn → Import project or Stretch Lab model.';
+    var blob=new Blob([JSON.stringify({schema:'geometry-stretch-companion-v1',state:state,unit:SANDBOX_BRIDGE?SANDBOX_BRIDGE.unit:'unit'},null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='stretch-lab-model.json';a.style.display='none';document.body.appendChild(a);try{a.click();}finally{a.remove();window.setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},1500);}transferStatus.textContent='Model downloaded. In Sandbox, choose Dimensional Stretch → Learn → Import project or Stretch Lab model.';
   });
   figure.addEventListener('statechange',updateTransferPreview);
   updateTransferPreview();

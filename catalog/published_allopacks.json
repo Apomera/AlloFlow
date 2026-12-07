@@ -793,5 +793,35 @@
     "path": "allopacks/current/time_money_measurement_grade1_3.allopack.json",
     "slug": "time_money_measurement_grade1_3",
     "submitted_at": "2026-12-06T09:45:00.000Z"
+  },
+  {
+    "path": "allopacks/current/informational_text_features_grade1_3.allopack.json",
+    "slug": "informational_text_features_grade1_3",
+    "submitted_at": "2026-12-06T09:50:00.000Z"
+  },
+  {
+    "path": "allopacks/current/needs_wants_economics_grade1_3.allopack.json",
+    "slug": "needs_wants_economics_grade1_3",
+    "submitted_at": "2026-12-06T09:55:00.000Z"
+  },
+  {
+    "path": "allopacks/current/sel_healthy_boundaries_conflict_grade9_12.allopack.json",
+    "slug": "sel_healthy_boundaries_conflict_grade9_12",
+    "submitted_at": "2026-12-06T10:00:00.000Z"
+  },
+  {
+    "path": "allopacks/current/silk_road_trade_networks_grade6_8.allopack.json",
+    "slug": "silk_road_trade_networks_grade6_8",
+    "submitted_at": "2026-12-06T19:05:00.000Z"
+  },
+  {
+    "path": "allopacks/current/theme_plot_character_grade6.allopack.json",
+    "slug": "theme_plot_character_grade6",
+    "submitted_at": "2026-12-06T19:10:00.000Z"
+  },
+  {
+    "path": "allopacks/current/us_regions_geography_grade4_5.allopack.json",
+    "slug": "us_regions_geography_grade4_5",
+    "submitted_at": "2026-12-06T19:00:00.000Z"
   }
 ]

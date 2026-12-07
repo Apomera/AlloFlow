@@ -1,0 +1,74 @@
+{
+  "itf-term-main-idea": {
+    "file": "itf-term-main-idea.webp",
+    "alt": "A wide indigo open umbrella canopy sheltering three hanging circular badges—a green leaf, a blue water drop, and a golden sun—beneath its spokes.",
+    "altSource": "vision",
+    "altHash": "img-62v-36209fe6"
+  },
+  "itf-term-key-detail": {
+    "file": "itf-term-key-detail.webp",
+    "alt": "A silver-and-teal magnifying glass focusing on three glowing gold-and-green puzzle blocks stacked cleanly beneath a wide blue umbrella roof.",
+    "altSource": "vision",
+    "altHash": "img-5wb-7cd12517"
+  },
+  "itf-term-heading": {
+    "file": "itf-term-heading.webp",
+    "alt": "A tilted white book page showing one bright glowing blue horizontal top stripe above four thin pale-gray uniform lines underneath.",
+    "altSource": "vision",
+    "altHash": "img-3xr-2e829d90"
+  },
+  "itf-term-caption": {
+    "file": "itf-term-caption.webp",
+    "alt": "A white picture card framing a smiling green sea turtle in blue water with a single glowing amber-gold bar tucked neatly inside dotted brackets right underneath the frame.",
+    "altSource": "vision",
+    "altHash": "img-4of-03791b93"
+  },
+  "itf-term-diagram": {
+    "file": "itf-term-diagram.webp",
+    "alt": "A friendly side-view green sea turtle with three neat dashed slate pointer lines linking its domed shell, yellow beak, and spotted flipper to green, amber, and blue circular dots.",
+    "altSource": "vision",
+    "altHash": "img-6lb-847cd03d"
+  },
+  "itf-term-glossary": {
+    "file": "itf-term-glossary.webp",
+    "alt": "An open orange hardcover book showing blank cream pages, rainbow edge tabs on the right, and three floating picture tiles—a sprout, a sea turtle, and a magnifying glass—above.",
+    "altSource": "vision",
+    "altHash": "img-4e3-8ec736d3"
+  },
+  "itf-term-fact": {
+    "file": "itf-term-fact.webp",
+    "alt": "A silver magnifying glass centered over a bright green circle containing a crisp white checkmark, placed beside a blank wooden measuring strip with neat tick marks.",
+    "altSource": "vision",
+    "altHash": "img-5d3-b10c610a"
+  },
+  "itf-term-opinion": {
+    "file": "itf-term-opinion.webp",
+    "alt": "A fluffy coral-and-gold thought cloud floating above an open hand holding a bright gold star ribbon beside a warm coral heart.",
+    "altSource": "vision",
+    "altHash": "img-4f7-6985a855"
+  },
+  "itf-panel-umbrella-main-idea": {
+    "file": "itf-panel-umbrella-main-idea.webp",
+    "alt": "A wide indigo-and-teal open umbrella connected by three brass spokes down to three circular badges showing a paddling sea-turtle flipper, a domed hexagonal shell, and a turtle nibbling seagrass.",
+    "altSource": "vision",
+    "altHash": "img-epz-50acde4e"
+  },
+  "itf-panel-nonfiction-page-tour": {
+    "file": "itf-panel-nonfiction-page-tour.webp",
+    "alt": "An open wildlife book spread: left page displays a glowing blue top bar, a sea-turtle picture with a gold lower bar, and gray stripes; right page displays a butterfly with three dotted color dots and a gold diamond box.",
+    "altSource": "vision",
+    "altHash": "img-blv-22f1da8e"
+  },
+  "itf-panel-fact-vs-opinion": {
+    "file": "itf-panel-fact-vs-opinion.webp",
+    "alt": "Split comparison: left shows a monarch butterfly inspected with a magnifying glass, green checkmark, and blank wooden ruler; right shows the same butterfly beside a smiling child picturing a heart and gold ribbon.",
+    "altSource": "vision",
+    "altHash": "img-pdz-d79d3fdb"
+  },
+  "itf-panel-finding-info-fast": {
+    "file": "itf-panel-finding-info-fast.webp",
+    "alt": "Three stations: an open orange book with colored chapter bars dotted to square markers, a green tabbed book with floating leaf/turtle/volcano icons, and a blue tabbed book with a magnifying glass zooming on a highlighted entry.",
+    "altSource": "vision",
+    "altHash": "img-coz-bbd1d38d"
+  }
+}

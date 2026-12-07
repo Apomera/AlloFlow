@@ -236,7 +236,7 @@
         text(byId('casebookPrivacyHint'), 'Learner-support mode adds reminders to use coded identifiers, observable evidence, and approved storage.');
       }
 
-      function createCasebook(event) {
+      async function createCasebook(event) {
         if (event) event.preventDefault();
         clearError('casebookSetupError', [
           'casebookTitleInput', 'casebookCaseLabelInput', 'casebookCasesInput'
@@ -250,7 +250,7 @@
             cases: byId('casebookCasesInput').value,
             parameters: builderParameters
           });
-          if (typeof host.confirmReplacement === 'function' && !host.confirmReplacement()) return;
+          if (typeof host.confirmReplacement === 'function' && !(await host.confirmReplacement())) return;
           var tables = Model.buildTables(definition, new Date().toISOString());
           draft = null;
           renderedDraft = null;

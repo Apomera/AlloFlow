@@ -582,6 +582,7 @@
     var plain = s.replace(/&#x([0-9a-f]+);?/gi, function (_, hex) { return String.fromCharCode(parseInt(hex, 16) & 0xFFFF); })
       .replace(/&#(\d+);?/g, function (_, dec) { return String.fromCharCode(Number(dec) & 0xFFFF); })
       .replace(/&(colon|newline|tab);/gi, function (_, name) { return name.toLowerCase() === 'colon' ? ':' : ''; });
+    if (plain.indexOf('\\') >= 0) return 'an escape character';
     var packed = plain.replace(/[\x00-\x20]+/g, '');
     var bare = function (value) { return String(value || '').replace(/[\x00-\x20]+/g, ''); };
     if (/<\s*(?:[^\s<>"'=/:]+:)?script\b/i.test(plain)) return 'a script';
@@ -1284,7 +1285,7 @@
     });
     if (o.learner) html = withCodeName(html, o.learner);
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
-    return { html: html, manifest: block ? JSON.parse(block[1]) : null, sha256: loader.sha256(html).hex, lesson: lesson };
+    return { html: html, manifest: block ? JSON.parse(block[1], function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; }) : null, sha256: loader.sha256(html).hex, lesson: lesson };
   }
 
   // Reconstructs passage, title, voice, code name, layout mode, language, optional tools and existing sentence MP3/WAV clips from AlloPacketVerify.readParts().
@@ -1340,7 +1341,9 @@
             var qUri = audio[qCid];
             if (typeof qUri === 'string' && qUri.length <= MAX_CLIP_CHARS && CLIP.test(qUri)) {
               var qSrc = supTeacherClipIds ? (supTeacherClipIds.indexOf(qCid) >= 0 ? 'teacher' : 'computer') : (teacherOnly ? 'teacher' : 'computer');
-              questionClips[qItem.prompt] = { uri: qUri, source: qSrc };
+              if (qItem.prompt && qItem.prompt !== '__proto__' && qItem.prompt !== 'constructor' && qItem.prompt !== 'prototype') {
+                questionClips[qItem.prompt] = { uri: qUri, source: qSrc };
+              }
             }
           }
           savedQuestions.push(qItem);
@@ -1357,7 +1360,9 @@
             var gaUri = audio[ge.a];
             if (typeof gaUri === 'string' && gaUri.length <= MAX_CLIP_CHARS && CLIP.test(gaUri)) {
               var gaSrc = supTeacherClipIds ? (supTeacherClipIds.indexOf(ge.a) >= 0 ? 'teacher' : 'computer') : 'computer';
-              glossaryAudio[gk] = { uri: gaUri, source: gaSrc };
+              if (gk && gk !== '__proto__' && gk !== 'constructor' && gk !== 'prototype') {
+                glossaryAudio[gk] = { uri: gaUri, source: gaSrc };
+              }
             }
           }
         });

@@ -1,4 +1,5 @@
 var _alloW2PropT = null;
+const _dpSafeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
 function _alloW2T(key, fallback, params) {
   var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
   var val = null;
@@ -486,7 +487,7 @@ function _alloParseTriageReply(text) {
   var a = raw.indexOf('{'), b = raw.lastIndexOf('}');
   if (a < 0 || b <= a) return null;
   var parsed = null;
-  try { parsed = JSON.parse(raw.slice(a, b + 1)); } catch (_) { return null; }
+  try { parsed = JSON.parse(raw.slice(a, b + 1), _dpSafeJsonReviver); } catch (_) { return null; }
   var items = parsed && Array.isArray(parsed.items) ? parsed.items : null;
   if (!items) return null;
   var ACTIONS = { fix: true, 'not-an-issue': true, 'needs-person': true };
@@ -1882,10 +1883,22 @@ var _alloOcrBlockLayout = function (text, pageH) {
   var lh = lines.length ? Math.max(6, Math.min(16, (H - 72) / lines.length)) : 0;
   var size = lines.length ? Math.max(1, Math.min(lh * 0.85, 12)) : 0;
   var out = [];
-  for (var i = 0; i < lines.length; i++) {
-    var yy = (H - 36) - i * lh;
-    if (yy < 24) break; // overflowed the page bottom — omit the tail (only on extremely long pages)
-    out.push({ text: lines[i], y: yy, size: size });
+  if (lines.length) {
+    var maxSlots = Math.max(1, Math.floor(((H - 36) - 24) / lh) + 1);
+    if (lines.length <= maxSlots) {
+      for (var i = 0; i < lines.length; i++) {
+        out.push({ text: lines[i], y: (H - 36) - i * lh, size: size });
+      }
+    } else {
+      // Dense scanned page (>~123 lines on Letter): pack consecutive lines proportionally
+      // across the vertical slots so bottom-of-page OCR text is never silently truncated.
+      for (var s = 0; s < maxSlots; s++) {
+        var startIdx = Math.floor((s * lines.length) / maxSlots);
+        var endIdx = Math.floor(((s + 1) * lines.length) / maxSlots);
+        if (endIdx <= startIdx) continue;
+        out.push({ text: lines.slice(startIdx, endIdx).join(' '), y: (H - 36) - s * lh, size: size });
+      }
+    }
   }
   // Build the result in a var (NOT a 2-space `return {…}`): the pre-commit pipeline-integrity check
   // treats the first `\n  return {` as the factory export block, so a top-level helper must not use one.
@@ -2022,7 +2035,7 @@ var _alloFigureCrop = function (img) {
     n = a.trim().split(/\s+/).map(Number);
     if (n.length === 5 && n.every(isFinite)) c = { page: n[0], x0: n[1], y0: n[2], x1: n[3], y1: n[4] };
   } else if ((a = fig.getAttribute('data-crop'))) {
-    try { n = JSON.parse(a); } catch (_) { n = null; }
+    try { n = JSON.parse(a, _dpSafeJsonReviver); } catch (_) { n = null; }
     if (n && n.canvasW > 0 && n.canvasH > 0) c = { page: n.page, x0: n.x / n.canvasW, y0: n.y / n.canvasH, x1: (n.x + n.w) / n.canvasW, y1: (n.y + n.h) / n.canvasH };
   }
   if (!c || !(c.page >= 1) || !(c.x1 > c.x0) || !(c.y1 > c.y0) || c.x0 < -0.01 || c.y0 < -0.01 || c.x1 > 1.01 || c.y1 > 1.01) return null;
@@ -7767,7 +7780,7 @@ function _stripGeneratedImageEditorControls(html, stripFileHandlers) {
       if (!container || container.id !== imageId + '-container' || container.closest('figure') !== figure) return;
       var validCrop = false;
       try {
-        var crop = JSON.parse(figure.getAttribute('data-crop') || 'null');
+        var crop = JSON.parse(figure.getAttribute('data-crop') || 'null', _dpSafeJsonReviver);
         validCrop = !!crop && ['page','x','y','w','h','canvasW','canvasH'].every(function(key) { return typeof crop[key] === 'number' && isFinite(crop[key]); })
           && crop.page >= 1 && crop.page % 1 === 0 && crop.x >= 0 && crop.y >= 0
           && crop.w > 0 && crop.h > 0 && crop.canvasW > 0 && crop.canvasH > 0;
@@ -8509,7 +8522,7 @@ function _stripExecutableScripts(html, opts) {
   // Builder's crop UI): the tagged PDF links each crop of one
   // source picture to its own part of it (2026-11-03, _alloFigureCrop).
   html = html.replace(/\sdata-crop="([^"<>]*)"/g, function (_, v) {
-    var j = null; try { j = JSON.parse(v.replace(/&quot;/g, '"')); } catch (_e) { j = null; }
+    var j = null; try { j = JSON.parse(v.replace(/&quot;/g, '"'), _dpSafeJsonReviver); } catch (_e) { j = null; }
     if (!j || !(j.page >= 1) || !(j.canvasW > 0) || !(j.canvasH > 0) || [j.x, j.y, j.w, j.h].some(function (n) { return typeof n !== 'number' || !isFinite(n); })) return '';
     var f = function (n) { return String(Math.round(n * 10000) / 10000); };
     return ' data-allo-source-crop="' + [j.page, f(j.x / j.canvasW), f(j.y / j.canvasH), f((j.x + j.w) / j.canvasW), f((j.y + j.h) / j.canvasH)].join(' ') + '"';
@@ -10551,7 +10564,7 @@ var _alloRelatedClozeGlossary = function(historyItems, item) {
   var match = (family && (inUnit.find(function(g) { return familyOf(g) === family; }) || glossaries.find(function(g) { return familyOf(g) === family; })))
     || inUnit[0] || (unit || family ? null : glossaries[0]) || null;
   var data = match ? match.data : null;
-  if (typeof data === 'string') { try { data = JSON.parse(data); } catch (_) { data = null; } }
+  if (typeof data === 'string') { try { data = JSON.parse(data, _dpSafeJsonReviver); } catch (_) { data = null; } }
   return Array.isArray(data) ? data : [];
 };
 

@@ -324,14 +324,26 @@ function cmdDoctor(opts) {
   const detectedHosts = detectInstalledHosts(homeDir);
   const configured = inspectConfiguredHosts(homeDir, opts.workspace || process.cwd());
 
+  let substituteFonts = { present: false, ttfCount: 0 };
+  if (cached && cached.bundleDir) {
+    const fontsDir = path.join(cached.bundleDir, 'assets', 'vendor', 'fonts', 'substitutes');
+    try {
+      if (fs.existsSync(fontsDir)) {
+        const ttfCount = fs.readdirSync(fontsDir).filter((f) => /\.ttf$/i.test(f)).length;
+        substituteFonts = { present: ttfCount > 0, ttfCount };
+      }
+    } catch (_) {}
+  }
+
   const report = {
     launcherVersion: PKG.version,
     node: { version: process.version, supported: isNodeSupported() },
     java,
     cacheRoot,
     cachedBundle: cached
-      ? { present: true, version: cached.version, bundleDir: cached.bundleDir, sha256: cached.sha256 }
+      ? { present: true, version: cached.version, bundleDir: cached.bundleDir, sha256: cached.sha256, substituteFonts }
       : { present: false, expectedDir: versionDir },
+    pdfUaProfiles: ['ua1', 'ua2'],
     detectedHosts,
     configured,
   };
@@ -343,8 +355,8 @@ function cmdDoctor(opts) {
 
   process.stdout.write(`AlloFlow Remediation MCP Doctor (launcher v${PKG.version})\n`);
   process.stdout.write(`- Node.js: ${report.node.version} (${report.node.supported ? 'OK' : 'UPGRADE REQUIRED: >=22.12.0'})\n`);
-  process.stdout.write(`- Java (veraPDF / EPUBCheck): ${java.available ? 'OK (' + java.detail + ')' : 'NOT FOUND (' + java.detail + ')'}\n`);
-  process.stdout.write(`- Cached bundle v${opts.version}: ${cached ? 'OK (' + cached.bundleDir + ')' : 'not cached yet (will fetch on first run/setup)'}\n`);
+  process.stdout.write(`- Java (veraPDF PDF/UA-1 & PDF/UA-2 / EPUBCheck): ${java.available ? 'OK (' + java.detail + ')' : 'NOT FOUND (' + java.detail + ')'}\n`);
+  process.stdout.write(`- Cached bundle v${opts.version}: ${cached ? 'OK (' + cached.bundleDir + '; offline substitute fonts: ' + substituteFonts.ttfCount + ' TTFs)' : 'not cached yet (will fetch on first run/setup)'}\n`);
   process.stdout.write(`- Detected hosts: ${detectedHosts.length ? detectedHosts.join(', ') : 'none auto-detected'}\n`);
   process.stdout.write(`- Configured: ${Object.entries(configured).map(([k, v]) => `${k}=${v}`).join(', ')}\n`);
 }

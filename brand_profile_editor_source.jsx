@@ -470,7 +470,7 @@ function BrandProfileEditor(props) {
     const json = api.exportBrandProfile(id);
     if (!json) { addToast(t('brand.export_failed', 'Nothing to export'), 'error'); return; }
     try {
-      const blob = new Blob([json], { type: 'application/json' });
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -478,7 +478,7 @@ function BrandProfileEditor(props) {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
     } catch (e) { addToast(t('brand.export_failed_error', 'Export failed: ') + e.message, 'error'); }
   }
 

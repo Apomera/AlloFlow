@@ -8772,7 +8772,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var css = '@page{size:letter portrait;margin:.55in}*{box-sizing:border-box}body{margin:0;background:#e8eced;color:#172a2c;font:11pt/1.42 Arial,sans-serif}.print-actions{position:sticky;top:0;background:#173c37;padding:12px;text-align:center;color:white;z-index:1}.print-actions button{padding:10px 18px;font:700 14px Arial;background:white;border:1px solid #b5c8c1;border-radius:5px;cursor:pointer}.print-actions p{margin:5px 0 0;font-size:12px}.sheet-page{width:7.4in;min-height:9.7in;margin:20px auto;padding:0;background:#fff;box-shadow:0 2px 15px #0002;break-after:page;page-break-after:always}.sheet-page:last-child{break-after:auto;page-break-after:auto}header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #527369;padding:8px 0;font-size:8pt;font-weight:700;letter-spacing:.04em}header span:last-child{text-align:right}h1{font-size:21pt;line-height:1.2;margin:20px 0 12px;color:#173c37}h2{font-size:12pt;line-height:1.3;margin:13px 0 5px}p{margin:7px 0;white-space:pre-line}li{margin:3px 0}ol{padding-left:25px}.lead{font-size:15pt;font-weight:bold}.identity{font-size:10pt;margin:18px 0}.notice{padding:12px;border-left:3px solid #527369;background:#f1f5f3;margin:15px 0}.context{font-size:9pt;color:#415951;line-height:1.4;margin-bottom:14px}.question{break-inside:avoid;page-break-inside:avoid;margin-bottom:16px}.question-text{font-weight:700}.choices{display:flex;flex-wrap:wrap;gap:3px 30px;padding-left:23px;margin:8px 0;font-size:10pt}.choices li{padding-left:1px;margin:0 8px 0 0}.work-space{position:relative;border:1px solid #9aa9a4;margin:8px 0;padding:7px;break-inside:avoid;page-break-inside:avoid}.work-label{font-size:8.5pt;color:#40524c}.ruled{background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#e1e6e3 26px,transparent 27px)}.sketch{background:#fff}.answer-line{font-size:10pt;margin:10px 0}.answer{padding:7px;border-left:3px solid #56756b;background:#f2f5f3}.moment{width:100%;max-height:4.7in;object-fit:contain;border:1px solid #8da49a}footer{margin-top:18px;border-top:1px solid #bdc9c4;padding-top:7px;font-size:8pt;display:flex;justify-content:space-between}@media screen{.sheet-page{padding:25px;width:8in}}@media print{body{background:white}.print-actions{display:none}.sheet-page{width:auto;min-height:0;margin:0;box-shadow:none}h1,h2{break-after:avoid;page-break-after:avoid}p{orphans:3;widows:3}.ruled{background:none}.work-space{border-color:#89988f}a{color:inherit}}';
     var gwLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
     var gwDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(gwLang) ? 'rtl' : 'ltr';
-    return '<!DOCTYPE html><html lang="' + gwLang + '" dir="' + gwDir + '"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(model.title) + ' — ' + title + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + '</style></head><body><nav class="print-actions" aria-label="Print worksheet"><button type="button" onclick="window.print()">Print / save PDF</button><p>' + esc(title) + ' · ' + pages.length + ' sections · Letter or A4 portrait</p></nav>' + pages.map(function(p, i) { return p.replace('</article>', '<footer><span>AlloFlow Geometry World · ' + esc(title) + '</span><span>' + (i + 1) + ' / ' + pages.length + '</span></footer></article>'); }).join('') + '</body></html>';
+    return '<!DOCTYPE html><html lang="' + gwLang + '" dir="' + gwDir + '"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(model.title) + ' — ' + title + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + css + '</style></head><body><nav class="print-actions" aria-label="Print worksheet"><button type="button" data-allo-print="1">Print / save PDF</button><p>' + esc(title) + ' · ' + pages.length + ' sections · Letter or A4 portrait</p></nav>' + pages.map(function(p, i) { return p.replace('</article>', '<footer><span>AlloFlow Geometry World · ' + esc(title) + '</span><span>' + (i + 1) + ' / ' + pages.length + '</span></footer></article>'); }).join('') + '</body></html>';
   }
 
   // ── Physical Manipulative Bridge Card ──
@@ -16615,12 +16615,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         engine.exportProgressReport = function() {
           var report = engine.generateProgressReport();
           var json = JSON.stringify(report, null, 2);
-          var blob = new Blob([json], { type: 'application/json' });
+          var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+          var _pUrl = URL.createObjectURL(blob);
           var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
+          a.href = _pUrl;
           a.download = 'geometry_progress_' + geometryLocalDay(new Date()) + '.json';
           document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          URL.revokeObjectURL(a.href);
+          setTimeout(function () { try { URL.revokeObjectURL(_pUrl); } catch (_) {} }, 1500);
 
           // Also open printable MTSS report for teacher's RTI binder
           var r = report;
@@ -17553,10 +17554,24 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }
         }
         var win = window.open('', '_blank');
-        if (!win) { if (addToast) addToast('Allow pop-ups to open the print preview, then try again.', 'info'); return false; }
+        if (!win) {
+          try {
+            var _gwUrl = URL.createObjectURL(new Blob([wsHtml], { type: 'text/html;charset=utf-8' }));
+            var _gwA = document.createElement('a'); _gwA.href = _gwUrl; _gwA.download = 'geometry-world-worksheet.html'; _gwA.style.display = 'none';
+            document.body.appendChild(_gwA);
+            try { _gwA.click(); } finally { _gwA.remove(); setTimeout(function () { try { URL.revokeObjectURL(_gwUrl); } catch (_) {} }, 1500); }
+            if (addToast) addToast('Pop-up blocked — downloaded printable worksheet HTML instead.', 'info');
+            return true;
+          } catch (_) {
+            if (addToast) addToast('Allow pop-ups to open the print preview, then try again.', 'info');
+            return false;
+          }
+        }
         win.opener = null;
         try {
           win.document.open(); win.document.write(wsHtml); win.document.close();
+          if (window.StemLab && typeof window.StemLab.bindSafePrintControls === 'function') window.StemLab.bindSafePrintControls(win);
+          else { try { var _gwb = win.document.querySelector('[data-allo-print="1"]'); if (_gwb) _gwb.addEventListener('click', function () { try { win.print(); } catch (_) {} }); } catch (_) {} }
           if (eng && eng.logEvent) eng.logEvent('worksheet_preview', {lesson:target.title, format:mode || 'student'});
           if (addToast) addToast('Print preview opened. Choose Print / save PDF in the new tab.', 'success');
           return true;
@@ -18538,11 +18553,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               var worldData = checkedWorld.value;
               worldData.title = __alloT('stem.geometryworld.student_build', 'Student Build');
               var json = JSON.stringify(worldData, null, 2);
-              var blob = new Blob([json], { type: 'application/json' });
+              var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+              var _wUrl = URL.createObjectURL(blob);
               var a = document.createElement('a');
-              a.href = URL.createObjectURL(blob); a.download = 'geometry_world_' + geometryLocalDay(new Date()) + '.json';
+              a.href = _wUrl; a.download = 'geometry_world_' + geometryLocalDay(new Date()) + '.json';
               document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              URL.revokeObjectURL(a.href);
+              setTimeout(function () { try { URL.revokeObjectURL(_wUrl); } catch (_) {} }, 1500);
               if (addToast) addToast('\uD83D\uDCBE Saved ' + checkedWorld.summary.blockCount + ' editable student blocks', 'success');
             },
             style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
@@ -18642,11 +18658,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               });
 
               var blob = new Blob([buffer], { type: 'application/octet-stream' });
+              var _stlUrl = URL.createObjectURL(blob);
               var a = document.createElement('a');
-              a.href = URL.createObjectURL(blob);
+              a.href = _stlUrl;
               a.download = 'geometry_world_' + geometryLocalDay(new Date()) + '.stl';
               document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              URL.revokeObjectURL(a.href);
+              setTimeout(function () { try { URL.revokeObjectURL(_stlUrl); } catch (_) {} }, 1500);
               if (addToast) addToast('\uD83E\uDE78 STL exported! ' + blockKeys.length + ' blocks \u2192 ' + numTriangles + ' triangles'
                 + (shapedCount ? ' (incl. ' + shapedCount + ' half/wedge block' + (shapedCount === 1 ? '' : 's') + ' at true volume)' : '')
                 + '. Ready for 3D printing!', 'success');
@@ -18791,11 +18808,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               if (!eng) return;
               eng.logEvent('data_export', { eventCount: eng.sessionLog.length });
               var csv = eng.exportSessionCSV();
-              var blob = new Blob([csv], { type: 'text/csv' });
+              var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+              var _csvUrl = URL.createObjectURL(blob);
               var a = document.createElement('a');
-              a.href = URL.createObjectURL(blob); a.download = 'geometry_session_' + geometryLocalStamp(new Date()) + '.csv';
+              a.href = _csvUrl; a.download = 'geometry_session_' + geometryLocalStamp(new Date()) + '.csv';
               document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              URL.revokeObjectURL(a.href);
+              setTimeout(function () { try { URL.revokeObjectURL(_csvUrl); } catch (_) {} }, 1500);
               if (addToast) addToast('\uD83D\uDCCA Session data exported (' + eng.sessionLog.length + ' events)', 'success');
             },
             title: __alloT('stem.geometryworld.export_session_analytics_as_csv_for_re', 'Export session analytics as CSV for research'),

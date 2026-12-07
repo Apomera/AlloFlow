@@ -42,12 +42,23 @@ const t = function () {
 const _AC_COMPLETION_XP = 30;
 function _ac_aiUsable(kind, fn) {
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
-    if (typeof fn !== 'function' || fn._alloQrBlocked) return false;
+    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
     if (typeof window !== 'undefined') {
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
       const qr = window.__alloQrStudentMode;
-      if (qr === true || (qr && typeof qr === 'object' && qr.active === true && qr.allowAi === false)) return false;
+      if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object') {
+        if (mp.enabled === false || mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === 'off') return false;
+        if (mp.version === 1) {
+          if (!Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+          if ((kind || 'text') !== 'text') return false;
+        }
+      }
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+      if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
     }
     return true;
   } catch (_) {
@@ -61,8 +72,50 @@ function _ac_isSafeIconUrl(url) {
   if (/^blob:/i.test(trimmed)) return true;
   return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed);
 }
-const _ac_sanitizeUntrusted = (val) => String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
+const _ac_sanitizeUntrusted = (val) => String(val == null ? '' : val).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '');
 const _ac_fenceUntrusted = (tag, val) => '<UNTRUSTED_' + tag + '>\n' + _ac_sanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
+function _ac_checkCrisis(rawText) {
+  const s = String(rawText == null ? '' : rawText).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
+  if (!s) return null;
+  try {
+    if (typeof window !== 'undefined') {
+      const rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+        || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+        || null;
+      if (rehearse) {
+        const rr = rehearse(s);
+        if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) return { category: rr.category || 'self_harm', severity: 'critical' };
+      }
+      if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+        const sr = window.SelHub.scanForCrisis(s);
+        if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) return { category: sr.category || 'self_harm', severity: 'critical' };
+      }
+      const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+        || window.SafetyContentChecker
+        || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+        || null;
+      if (checker && typeof checker.check === 'function') {
+        const flags = checker.check(s);
+        if (Array.isArray(flags)) {
+          const hit = flags.find(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'));
+          if (hit) return hit;
+        } else if (flags && (flags.blocked || flags.crisis || flags.isCrisis || flags.safe === false || flags.severity === 'critical')) {
+          return { category: flags.category || 'self_harm', severity: 'critical' };
+        }
+      }
+    }
+  } catch (_) {}
+  if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)) {
+    return { category: 'self_harm', severity: 'critical', matchedFallback: true };
+  }
+  if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)) {
+    return { category: 'abuse_disclosure', severity: 'critical', matchedFallback: true };
+  }
+  if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s)) {
+    return { category: 'harm_to_others', severity: 'critical', matchedFallback: true };
+  }
+  return null;
+}
 const _ac_genId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 // A new picture drops the old picture's reviewed description.
 const _ac_withIcon = (section, iconUrl) => {
@@ -573,6 +626,9 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
     const done = () => { clearSecSpeechListener(); speakingSecRef.current = false; if (sectionMountedRef.current) setSpeakingSec(false); };
     clearSecSpeechListener();
     try {
+      const isMuted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted));
+      const isTtsOff = typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && !!window.__alloIsTtsOff();
+      if (isMuted || isTtsOff) return;
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
         let ourId = null;
         const onState = (e) => {
@@ -590,9 +646,14 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
         setSpeakingSec(true);
         Promise.resolve(window.callTTS(spoken)).then(done, done);
       } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-        if (!(typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) {
+        const vol = Math.max(0, Math.min(1, Number.isFinite(Number(window.__alloVoiceVolume)) ? Number(window.__alloVoiceVolume) : 1));
+        if (vol > 0) {
           window.speechSynthesis.cancel();
           const utt = new window.SpeechSynthesisUtterance(spoken);
+          utt.volume = vol;
+          utt.rate = Math.max(0.5, Math.min(2, Number.isFinite(Number(window.__alloPlaybackRate)) ? Number(window.__alloPlaybackRate) : 1));
+          const bcp47 = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
+          if (bcp47) utt.lang = bcp47;
           utt.onend = done;
           utt.onerror = done;
           speakingSecRef.current = true;
@@ -1186,6 +1247,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
   const gradingIsEarlier = _ac_feedbackIsEarlier(gradingResult, studentAnswers);
   const awardedXp = Number(data.prevFeedbackScore) || 0;
   const [gradingState, setGradingState] = React.useState('idle');
+  const [crisisPause, setCrisisPause] = React.useState(false);
   const finishAwardRef = React.useRef(null);
   const callGeminiProp = allowRuntimeAi ? (props.callGemini === undefined ? (typeof window !== 'undefined' && window.callGemini) : props.callGemini) : null;
   const studentGradingOn = _ac_aiUsable('text', callGeminiProp);
@@ -1208,7 +1270,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
       }
     };
   }, []);
-  React.useEffect(() => { setGradingState('idle'); setIsEditing(!!props.startEditing); setShowInteractiveDialog(false); setRegenKeys({}); }, [generatedContent?.id, isTeacherMode]);
+  React.useEffect(() => { setGradingState('idle'); setCrisisPause(false); setIsEditing(!!props.startEditing); setShowInteractiveDialog(false); setRegenKeys({}); }, [generatedContent?.id, isTeacherMode]);
 
   // ── Shared Karaoke TTS / Retained & Editable Read-Aloud (same engine as Adapted Reading & FAQ) ──
   const handleSpeakProp = typeof props.handleSpeak === 'function' ? props.handleSpeak : null;
@@ -1677,6 +1739,17 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
       return;
     }
     const allAnswersText = ans.flatMap(a => a.answers).join(' ');
+    const crisisHit = _ac_checkCrisis(allAnswersText);
+    if (crisisHit) {
+      setCrisisPause(true);
+      if (typeof props.onSafetyFlag === 'function') {
+        try { props.onSafetyFlag(Object.assign({}, crisisHit, { source: 'anchor_chart_grading', context: allAnswersText.slice(0, 100), aiGenerated: false })); } catch (_) {}
+      }
+      addToastProp(tx('anchor_chart.crisis_pause', 'We paused feedback because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. You are not alone.'), 'warn');
+      try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Anchor Chart', contentSnippet: allAnswersText.slice(0, 200) }); } catch (_) {}
+      return;
+    }
+    setCrisisPause(false);
     if (_ac_isNonEffort(allAnswersText)) {
       addToastProp(tx('anchor_chart.non_effort', 'Add real ideas from the lesson in your own words before asking for feedback.'));
       return;
@@ -1752,6 +1825,17 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
     });
     if (!prompts.length || prompts.some((text) => !text)) {
       addToastProp(tx('anchor_chart.finish_incomplete', 'Fill in every answer to finish your chart.'));
+      return;
+    }
+    const finishText = prompts.join(' ');
+    const finishCrisisHit = _ac_checkCrisis(finishText);
+    if (finishCrisisHit) {
+      setCrisisPause(true);
+      if (typeof props.onSafetyFlag === 'function') {
+        try { props.onSafetyFlag(Object.assign({}, finishCrisisHit, { source: 'anchor_chart_finish', context: finishText.slice(0, 100), aiGenerated: false })); } catch (_) {}
+      }
+      addToastProp(tx('anchor_chart.crisis_pause', 'We paused for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. You are not alone.'), 'warn');
+      try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Anchor Chart', contentSnippet: finishText.slice(0, 200) }); } catch (_) {}
       return;
     }
     if (prompts.every((text) => _ac_isNonEffort(text))) {
@@ -2166,8 +2250,16 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
           </div>
         ) : null}
         {/* Student submit panel — visible only when interactive armed + viewer is student */}
-        {interactive.armed && !isTeacherMode ? (
+        {interactive.armed && !isTeacherMode ? (() => {
+          const allStudentText = Object.values(studentAnswers || {}).flatMap(sec => (sec && typeof sec === 'object') ? Object.values(sec) : []).filter(v => typeof v === 'string').join(' ');
+          const showAnchorCrisisBanner = crisisPause || !!_ac_checkCrisis(allStudentText);
+          return (
           <div data-help-key="anchor_chart_student_feedback" className="mt-6 ac-no-print rounded-xl border-2 border-fuchsia-300 bg-gradient-to-br from-fuchsia-50 to-purple-50 p-4">
+            {showAnchorCrisisBanner ? (
+              <div role="alert" data-anchor-crisis-banner="true" className="mb-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900">
+                {tx('anchor_chart.crisis_banner', 'You matter, and help is available right now. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.')}
+              </div>
+            ) : null}
             <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
               <div>
                 <div className="text-sm font-bold text-fuchsia-900">🎯 {tx('anchor_chart.interactive_title', 'Interactive Anchor Chart')}</div>
@@ -2225,7 +2317,8 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
               <div className="mt-2 text-xs text-red-700" role="alert">{tx('anchor_chart.grading_error', "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")}</div>
             ) : null}
           </div>
-        ) : null}
+          );
+        })() : null}
       </div>
       {/* Interactive-mode rubric dialog (teacher only) */}
       {showInteractiveDialog ? (

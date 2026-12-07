@@ -82,7 +82,7 @@
   }
   function _stFenceUntrusted(tag, text, maxLen) {
     var clean = String(text == null ? '' : text)
-      .replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '')
+      .replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '')
       .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
       .trim()
       .slice(0, maxLen || 600);
@@ -91,42 +91,67 @@
   function _stAiUsable(kind, fn) {
     if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
     if (typeof window !== 'undefined') {
-      var qrMode = window.__alloQrStudentMode;
-      var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && (qrMode.aiDisabled === true || qrMode.aiPolicy === 'off'));
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
-      var managedPolicy = window.ALLOFLOW_MANAGED_AI_POLICY;
-      if (managedPolicy && typeof managedPolicy === 'object' && (managedPolicy.disabled === true || managedPolicy.aiDisabled === true || managedPolicy.allowAi === false || managedPolicy.aiPolicy === 'off')) return false;
-      var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
-      if (sp && typeof sp.isAiAllowed === 'function') {
-        try { if (sp.isAiAllowed(kind || 'text') === false) return false; } catch (_) { return false; }
-      }
-      if (typeof window.__alloAiUsable === 'function') {
-        try { return !!window.__alloAiUsable(kind, fn); } catch (_) { return false; }
-      }
+      try {
+        var qrMode = window.__alloQrStudentMode;
+        var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && !(qrMode.allowAi === true && qrMode.aiDisabled !== true && qrMode.aiPolicy === 'student-byok'));
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
+        var managedPolicy = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (managedPolicy && typeof managedPolicy === 'object') {
+          if (managedPolicy.enabled === false || managedPolicy.disabled === true || managedPolicy.aiDisabled === true || managedPolicy.allowAi === false || managedPolicy.aiPolicy === 'off') return false;
+          if (managedPolicy.version === 1) {
+            if (!Array.isArray(managedPolicy.connections) || managedPolicy.connections.length === 0) return false;
+            if ((kind || 'text') !== 'text') return false;
+          }
+        }
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+        if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+        if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
+      } catch (_) { return false; }
     }
     return true;
   }
   function _stCrisisBlocked(text) {
-    var s = String(text == null ? '' : text).trim();
+    var s = String(text == null ? '' : text).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
     if (!s) return false;
     try {
-      if (typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function') {
-        var r = window.safeRehearseCheck(s);
-        if (r && (r.blocked || r.crisis || r.isCrisis || r.safe === false)) return true;
-      }
-      var checker = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.SafetyContentChecker;
-      if (checker && typeof checker.check === 'function') {
-        var cr = checker.check(s);
-        if (cr && (cr.blocked || cr.crisis || cr.isCrisis || cr.safe === false)) return true;
+      if (typeof window !== 'undefined') {
+        var rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+          || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+          || null;
+        if (rehearse) {
+          var r = rehearse(s);
+          if (r && (r.blocked || r.crisis || r.isCrisis || r.safe === false)) return true;
+        }
+        if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          var sr = window.SelHub.scanForCrisis(s);
+          if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) return true;
+        }
+        var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+          || window.SafetyContentChecker
+          || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+          || null;
+        if (checker && typeof checker.check === 'function') {
+          var cr = checker.check(s);
+          if (Array.isArray(cr)) {
+            if (cr.some(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); })) return true;
+          } else if (cr && (cr.blocked || cr.crisis || cr.isCrisis || cr.safe === false || cr.level === 'critical' || cr.severity === 'critical')) {
+            return true;
+          }
+        }
       }
     } catch (_) {}
-    return /\b(kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|self[\s-]?harm|hurt\s+myself|shoot\s+up\s+the\s+school)\b/i.test(s);
+    return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)
+      || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)
+      || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
   }
   function _stInjectExportCsp(html) {
     var csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">';
+    var ref = '<meta name="referrer" content="no-referrer">';
     var src = String(html || '');
-    if (src.indexOf('http-equiv="Content-Security-Policy"') >= 0) return src;
-    return src.replace('<meta charset="utf-8">', function () { return '<meta charset="utf-8">\n' + csp; });
+    var inject = (src.indexOf('http-equiv="Content-Security-Policy"') < 0 ? '\n' + csp : '') + (src.indexOf('name="referrer"') < 0 ? '\n' + ref : '');
+    if (!inject) return src;
+    return src.replace('<meta charset="utf-8">', function () { return '<meta charset="utf-8">' + inject; });
   }
   var ST_DOC_VERSION = 1;
   var ST_CHECKPOINT_EVERY = 50;
@@ -1426,7 +1451,7 @@
       parts.push('</ol>');
     }
     var a4 = stA4Kind(doc && doc.canvas);
-    return '<!DOCTYPE html>\n<html lang="' + stEscapeHtml(lang) + '"' + (langInfo.dir === 'rtl' ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';">\n<meta name="referrer" content="no-referrer">\n<title>' + stEscapeHtml(data.title) + '</title>\n<style>\n' + (a4 ? '  @page { size: A4 ' + (a4 === 'a4-landscape' ? 'landscape' : 'portrait') + '; }\n' : '') + (langInfo.dir === 'rtl' ? '  html[dir="rtl"] .st-ws-questions { padding-left: 0; padding-right: 28px; }\n' : '') + '  :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  body { font-family: system-ui, sans-serif; background: #ffffff; color: #111827; max-width: 720px; margin: 32px auto; padding: 0 24px; line-height: 1.5; }\n  h1 { font-size: 28px; }\n  .st-ws-instructions { background: #fef9c3; padding: 10px 12px; border-radius: 8px; }\n  .st-ws-questions { padding-left: 28px; }\n  .st-ws-questions > li { margin: 18px 0; }\n  .st-ws-prompt { font-weight: 600; margin: 0 0 6px; }\n  .st-ws-support { color: #374151; margin: 0 0 8px; }\n  .st-ws-answer { min-height: 96px; border: 1px solid #cbd5e1; border-radius: 8px; }\n  @media print { .st-ws-answer { min-height: 120px; } }\n</style>\n</head>\n<body>\n<main>\n' + parts.join('\n') + '\n</main>\n</body>\n</html>';
+    return '<!DOCTYPE html>\n<html lang="' + stEscapeHtml(lang) + '"' + (langInfo.dir === 'rtl' ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n<meta name="referrer" content="no-referrer">\n<title>' + stEscapeHtml(data.title) + '</title>\n<style>\n' + (a4 ? '  @page { size: A4 ' + (a4 === 'a4-landscape' ? 'landscape' : 'portrait') + '; }\n' : '') + '  :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  body { font-family: system-ui, sans-serif; background: #ffffff; color: #111827; max-width: 720px; margin: 32px auto; padding: 0 24px; line-height: 1.5; }\n  h1 { font-size: 28px; }\n  .st-ws-instructions { background: #fef9c3; padding: 10px 12px; border-radius: 8px; }\n  .st-ws-questions { padding-inline-start: 28px; }\n  .st-ws-questions > li { margin: 18px 0; }\n  .st-ws-prompt { font-weight: 600; margin: 0 0 6px; }\n  .st-ws-support { color: #374151; margin: 0 0 8px; }\n  .st-ws-answer { min-height: 96px; border: 1px solid #cbd5e1; border-radius: 8px; }\n  @media print { .st-ws-answer { min-height: 120px; } }\n</style>\n</head>\n<body>\n<main>\n' + parts.join('\n') + '\n</main>\n</body>\n</html>';
   }
 
   function stBuildResourceCues(history, options) {
@@ -4006,7 +4031,7 @@
           return '<section class="st-page" aria-label="' + stEscapeHtml(label) + '">\n' + block + '\n</section>';
         }).join('\n') + '\n</main>';
     var a4 = stA4Kind(doc && doc.canvas);
-    return '<!DOCTYPE html>\n<html lang="' + stEscapeHtml(lang) + '"' + (langInfo.dir === 'rtl' ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';">\n<meta name="referrer" content="no-referrer">\n<title>' + stEscapeHtml(doc.title) + '</title>\n<style>\n' + (a4 ? '  @page { size: A4 ' + (a4 === 'a4-landscape' ? 'landscape' : 'portrait') + '; margin: 0; }\n' : '') + '  :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  body { margin: 0; background: #f1f5f9; font-family: system-ui, sans-serif; }\n  .st-page { position: relative; width: ' + canvas.w + 'px; height: ' + canvas.h + 'px; background: ' + canvas.background.fill + '; margin: 24px auto; box-shadow: 0 2px 12px rgba(15,23,42,0.15); overflow: hidden; }\n  @media print { body { background: none; } .st-page { margin: 0; box-shadow: none; page-break-after: always; } }\n</style>\n</head>\n<body>\n' + stBody + '\n</body>\n</html>';
+    return '<!DOCTYPE html>\n<html lang="' + stEscapeHtml(lang) + '"' + (langInfo.dir === 'rtl' ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n<meta name="referrer" content="no-referrer">\n<title>' + stEscapeHtml(doc.title) + '</title>\n<style>\n' + (a4 ? '  @page { size: A4 ' + (a4 === 'a4-landscape' ? 'landscape' : 'portrait') + '; margin: 0; }\n' : '') + '  :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  body { margin: 0; background: #f1f5f9; font-family: system-ui, sans-serif; }\n  .st-page { position: relative; width: ' + canvas.w + 'px; height: ' + canvas.h + 'px; background: ' + canvas.background.fill + '; margin: 24px auto; box-shadow: 0 2px 12px rgba(15,23,42,0.15); overflow: hidden; }\n  @media print { body { background: none; } .st-page { margin: 0; box-shadow: none; page-break-after: always; } }\n</style>\n</head>\n<body>\n' + stBody + '\n</body>\n</html>';
   }
 
   // ── PPTX export ─────────────────────────────────────────────────────────────
@@ -4655,9 +4680,19 @@
 
   // ═══════════════════════════ [ST_PURE_END] ═══════════════════════════
 
+  function _stStudentStorage() {
+    try {
+      if (typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true)) {
+        return window.sessionStorage;
+      }
+      return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (_) { return null; }
+  }
+
   function stReadRecentProjects() {
     try {
-      var raw = localStorage.getItem(ST_RECENT_PROJECTS_KEY);
+      var st = _stStudentStorage();
+      var raw = st ? st.getItem(ST_RECENT_PROJECTS_KEY) : null;
       if (!raw) return [];
       var parsed = _stSafeJsonParse(raw);
       return Array.isArray(parsed) ? parsed.filter(function (entry) { return entry && typeof entry === 'object' && !Array.isArray(entry) && typeof entry.id === 'string' && entry.id; }) : [];
@@ -4675,7 +4710,9 @@
     });
     var next = [entry].concat(existing).slice(0, ST_RECENT_PROJECT_LIMIT);
     try {
-      localStorage.setItem(ST_RECENT_PROJECTS_KEY, JSON.stringify(next));
+      var st = _stStudentStorage();
+      if (!st) throw new Error('storage unavailable');
+      st.setItem(ST_RECENT_PROJECTS_KEY, JSON.stringify(next));
       return { ok: true, entry: entry, projects: next };
     } catch (e) {
       return { ok: false, entry: entry, projects: existing, error: e && e.message || 'localStorage unavailable' };
@@ -4683,12 +4720,13 @@
   }
 
   // ── Autosave (crash recovery): one debounced full-doc snapshot per device.
-  // Same localStorage idiom as recents; restore only after stValidateDoc. ──
+  // Same storage idiom as recents; restore only after stValidateDoc. ──
   var ST_AUTOSAVE_KEY = 'alloStudioAutosave_v1';
   var ST_AUTOSAVE_MAX_CHARS = 3800000; // stay clear of the ~5MB localStorage cap
   function stReadAutosave() {
     try {
-      var raw = localStorage.getItem(ST_AUTOSAVE_KEY);
+      var st = _stStudentStorage();
+      var raw = st ? st.getItem(ST_AUTOSAVE_KEY) : null;
       if (!raw) return null;
       var parsed = _stSafeJsonParse(raw);
       if (!stAutosaveValid(parsed)) return null;
@@ -4700,11 +4738,13 @@
     try {
       var json = JSON.stringify(stAutosavePayload(doc, now));
       if (json.length > ST_AUTOSAVE_MAX_CHARS) return { ok: false, reason: 'too-large' };
-      localStorage.setItem(ST_AUTOSAVE_KEY, json);
+      var st = _stStudentStorage();
+      if (!st) return { ok: false, reason: 'storage' };
+      st.setItem(ST_AUTOSAVE_KEY, json);
       return { ok: true };
     } catch (e) { return { ok: false, reason: e && e.message || 'storage' }; }
   }
-  function stClearAutosave() { try { localStorage.removeItem(ST_AUTOSAVE_KEY); } catch (_) {} }
+  function stClearAutosave() { try { var st = _stStudentStorage(); if (st) st.removeItem(ST_AUTOSAVE_KEY); } catch (_) {} }
 
   function stEnsureStudentArtifactStore() {
     if (typeof window === 'undefined') return null;
@@ -4715,7 +4755,8 @@
     function read() {
       try {
         if (Array.isArray(window.__alloflowStudentArtifacts)) return window.__alloflowStudentArtifacts;
-        var raw = localStorage.getItem(KEY);
+        var st = _stStudentStorage();
+        var raw = st ? st.getItem(KEY) : null;
         if (!raw) return [];
         var parsed = _stSafeJsonParse(raw);
         return Array.isArray(parsed) ? parsed : [];
@@ -4755,7 +4796,7 @@
         return Date.parse((b && (b.updatedAt || b.createdAt)) || 0) - Date.parse((a && (a.updatedAt || a.createdAt)) || 0);
       }).slice(0, options.limit || LIMIT);
       try { window.__alloflowStudentArtifacts = next; } catch (_) {}
-      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (_) {}
+      try { var st = _stStudentStorage(); if (st) st.setItem(KEY, JSON.stringify(next)); } catch (_) {}
       try {
         window.dispatchEvent(new CustomEvent('alloflow-student-artifacts-changed', {
           detail: { source: normalized.source, sourceLabel: normalized.sourceLabel, kindLabel: normalized.kindLabel, privacy: normalized.privacy, title: normalized.title, action: replaced ? 'updated' : 'saved', artifact: normalized, count: next.length }
@@ -5952,7 +5993,7 @@
       var prompt = String(aiGenPrompt || '').trim();
       if (!prompt) { addToast(TT('studio.ai_need_prompt', 'Describe the image you want first.'), 'info'); return; }
       if (!_stAiUsable('images', props.onGenerateImage) || aiBusy) return;
-      if (_stCrisisBlocked(prompt)) { addToast('If you or someone you know is in crisis, call or text 988 (or 911) or talk to a trusted adult right away.', 'error'); return; }
+      if (_stCrisisBlocked(prompt)) { addToast('If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away.', 'error'); try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'AlloStudio', contentSnippet: prompt.slice(0, 200) }); } catch (_) {} return; }
       var startDoc = _docRef.current;
       setAiBusy('generate');
       Promise.resolve(props.onGenerateImage(prompt)).then(function (dataUrl) {
@@ -5999,7 +6040,7 @@
     var requestAgentPlan = function (promptText, refineOf, scopeOverride) {
       var liveDoc = _docRef.current;
       if (!liveDoc || !_stAiUsable('text', props.onAgentEdit) || role === 'student' || aiBusy) return;
-      if (_stCrisisBlocked(promptText)) { addToast('If you or someone you know is in crisis, call or text 988 (or 911) or talk to a trusted adult right away.', 'error'); return; }
+      if (_stCrisisBlocked(promptText)) { addToast('If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away.', 'error'); try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'AlloStudio', contentSnippet: String(promptText || '').slice(0, 200) }); } catch (_) {} return; }
       clearAgentPreview();
       var scope = stBuildAgentScope(liveDoc, scopeOverride || agentEffectiveScope, scopeOverride ? [] : selectionIds);
       var fencedPrompt = String(promptText || '').indexOf('<UNTRUSTED_') >= 0 ? promptText : _stFenceUntrusted('USER_REQUEST', promptText, 1200);
@@ -6131,7 +6172,7 @@
       if (!selected || selected.type !== 'image' || !selected.src || !_stAiUsable('images', props.onEditImage) || role === 'student' || aiBusy) return;
       var instruction = String(imgEditPrompt || '').trim();
       if (!instruction) { addToast(TT('studio.ai_edit_need_prompt', 'Describe how the image should change first.'), 'info'); return; }
-      if (_stCrisisBlocked(instruction)) { addToast('If you or someone you know is in crisis, call or text 988 (or 911) or talk to a trusted adult right away.', 'error'); return; }
+      if (_stCrisisBlocked(instruction)) { addToast('If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away.', 'error'); try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'AlloStudio', contentSnippet: instruction.slice(0, 200) }); } catch (_) {} return; }
       var id = selected.id;
       var startDoc = _docRef.current;
       var priorOrigin = (selected.provenance && selected.provenance.origin) || 'unknown';
@@ -6253,7 +6294,7 @@
       var text = String(composePrompt || '').trim();
       if (!text) { addToast(TT('studio.compose_need_prompt', 'Describe the page you want first.'), 'info'); return; }
       if (!_stAiUsable('text', props.onAgentEdit) || role === 'student' || aiBusy) return;
-      if (_stCrisisBlocked(text)) { addToast('If you or someone you know is in crisis, call or text 988 (or 911) or talk to a trusted adult right away.', 'error'); return; }
+      if (_stCrisisBlocked(text)) { addToast('If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away.', 'error'); try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'AlloStudio', contentSnippet: text.slice(0, 200) }); } catch (_) {} return; }
       var blank = stTemplates().filter(function (tpl) { return tpl.key === 'blank'; })[0];
       _docRef.current = blank ? blank.make(Date.now(), composePreset) : stCreateDoc(composePreset, 'Untitled', Date.now());
       setPageIndex(0);

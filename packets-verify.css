@@ -142,10 +142,22 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
   .drop, .part > summary::before { transition: none !important; }
 }
 
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"]) :is(.drop, .report, .hashes, .grid, .facts-table, .decision, .copy-text) {
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.drop, .report, .hashes, .grid, .facts-table, .decision, .copy-text) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.limits, .part-it) {
+  background: var(--note);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .report[data-result="look"] .part-count {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.drop, .limits, .report, .part-it, .hashes, .grid, .facts-table, .decision, .copy-text) {

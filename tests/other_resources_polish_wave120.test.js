@@ -194,7 +194,7 @@ describe('Other Resources Polish — Wave 120 (8 clean STEM Lab interactive tool
 
     const weld = readRepoFile('stem_lab/stem_tool_weldlab.js');
     expect(weld).toContain('<meta name="referrer" content="no-referrer"><title>\' + esc(REPORT_TITLE)');
-    expect(weld).toContain('<p class="np"><button type="button" onclick="window.print()">');
+    expect(weld).toContain('<p class="np"><button type="button" id="wl-print-now">');
     // Both form submit buttons must stay type: 'submit'
     expect(weld).toContain("h('button', { type: 'submit', className: 'px-4 py-2 rounded-lg bg-fuchsia-700");
     expect(weld).toContain("type: 'submit',\n                    'data-weld-coach-submit': 'true'");

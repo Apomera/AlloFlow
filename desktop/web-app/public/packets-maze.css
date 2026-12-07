@@ -93,6 +93,71 @@
 .ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
 .ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid var(--line-strong); }
 
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.band-pill, .template-card, .check-opts, .maze-preview, .maze-target-row, .paper-maze-fold, .paper-maze-sheet, .paper-maze-bilingual, .ws-self-reflect) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .template-tag {
+  background: var(--bg);
+  color: var(--accent);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .template-grid {
+  background: var(--bg);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.band-pill, .template-grid, .template-card, .check-opts, .maze-preview, .maze-target-row, .paper-maze-fold, .paper-maze-sheet, .paper-maze-warmup, .paper-maze-tally, .paper-maze-bilingual, .ws-self-reflect) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.band-pill[aria-pressed="true"], .maze-pill) {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card[aria-pressed="true"], .maze-target-row.is-active) {
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card:hover, .band-pill:hover) {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-tag, .template-form-tag, .paper-maze-dir, .paper-maze-blank) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.band-pill[aria-pressed="true"], .maze-pill) {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.template-card[aria-pressed="true"], .maze-target-row.is-active) {
+    border: 3px solid var(--accent);
+    box-shadow: none;
+  }
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.band-pill, .template-card, .check-opts, .maze-preview, .maze-target-row, .paper-maze-fold, .paper-maze-sheet, .paper-maze-blank, .paper-maze-bilingual, .ws-self-reflect) {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+}
+
 @media (forced-colors: active) {
   .band-pill[aria-pressed="true"] { forced-color-adjust: none; border: 2px solid Highlight; background: Highlight; color: HighlightText; }
   .template-card[aria-pressed="true"],

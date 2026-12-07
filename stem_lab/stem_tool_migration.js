@@ -8053,9 +8053,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function row(key, record) { return '<tr><th scope="row">' + escape(studyRecordTitle(key)) + '</th><td>' + escape(record.note) + '</td><td>' + escape(studyRecordView(record)) + '</td></tr>'; }
           var heading = t('stem.migration.study_notebook_title', 'Migration shape and motion notebook');
           var saved = studyObservations.comparison.saved;
+          var _mgLang1 = escape(document.documentElement.lang || 'en');
+          var _mgRtl1 = (document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_mgLang1);
           var content = [
-            '<!doctype html><html lang="' + escape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(heading) + '</title>',
-            '<style>body{font-family:system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#102334;background:white}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #94a3b8;padding:.65rem;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#edf2f7}p{white-space:pre-wrap;overflow-wrap:anywhere}caption{font-weight:700;text-align:left;margin-bottom:.5rem}@media print{body{max-width:none;margin:0}table{font-size:9pt}th,td{padding:.3rem}tr{break-inside:avoid}}</style></head><body>',
+            '<!doctype html><html lang="' + _mgLang1 + '"' + (_mgRtl1 ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(heading) + '</title>',
+            '<style>body{font-family:system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#102334;background:white}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #94a3b8;padding:.65rem;text-align:start;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#edf2f7}p{white-space:pre-wrap;overflow-wrap:anywhere}caption{font-weight:700;text-align:start;margin-bottom:.5rem}@media print{body{max-width:none;margin:0}table{font-size:9pt}th,td{padding:.3rem}tr{break-inside:avoid}}</style></head><body>',
             '<h1>' + escape(heading) + '</h1><p>' + escape(t('stem.migration.study_notebook_recorded_only', 'This notebook contains explicitly recorded observations and the saved comparison. Unrecorded drafts are excluded.')) + '</p>',
             '<div class="table-wrap"><table><caption>' + escape(t('stem.migration.study_recorded_notes', 'Recorded observations')) + '</caption><thead><tr><th scope="col">' + escape(t('stem.migration.study_species_part', 'Species and part')) + '</th><th scope="col">' + escape(t('stem.migration.study_observation_note', 'My observation')) + '</th><th scope="col">' + escape(t('stem.migration.recorded_view', 'Recorded view')) + '</th></tr></thead><tbody>',
             Object.keys(studyObservations.records).map(function(key) { return row(key, studyObservations.records[key]); }).join(''), '</tbody></table></div>'
@@ -10272,10 +10274,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             return '<tr>' + notebookColumns.map(function(column) { return '<td>' + notebookEscape(row[column.key]) + '</td>'; }).join('') + '</tr>';
           }).join('\n');
           var heading = t('stem.migration.flight_notebook_title', 'Migration flight investigation');
+          var _mgLang2 = notebookEscape(document.documentElement.lang || 'en');
+          var _mgRtl2 = (document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_mgLang2);
           var content = [
-            '<!doctype html><html lang="' + notebookEscape(document.documentElement.lang || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">',
+            '<!doctype html><html lang="' + _mgLang2 + '"' + (_mgRtl2 ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">',
             '<title>' + notebookEscape(heading) + '</title>',
-            '<style>body{font-family:system-ui,sans-serif;max-width:90rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#0f172a;background:#fff}h1{font-size:1.6rem}h2{font-size:1.1rem;margin-top:1.6rem}p,td{white-space:pre-wrap;overflow-wrap:anywhere}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid #94a3b8;padding:.5rem;text-align:left;vertical-align:top}th{background:#e2e8f0}caption{text-align:left;font-weight:700;margin-bottom:.5rem}.note{color:#334155}@media print{body{max-width:none;margin:0}table{font-size:8pt}th,td{padding:.25rem}}</style></head><body>',
+            '<style>body{font-family:system-ui,sans-serif;max-width:90rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#0f172a;background:#fff}h1{font-size:1.6rem}h2{font-size:1.1rem;margin-top:1.6rem}p,td{white-space:pre-wrap;overflow-wrap:anywhere}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid #94a3b8;padding:.5rem;text-align:start;vertical-align:top}th{background:#e2e8f0}caption{text-align:start;font-weight:700;margin-bottom:.5rem}.note{color:#334155}@media print{body{max-width:none;margin:0}table{font-size:8pt}th,td{padding:.25rem}}</style></head><body>',
             '<h1>' + notebookEscape(heading) + '</h1>',
             '<h2>' + notebookEscape(t('stem.migration.notebook_current_prediction', 'Current prediction')) + '</h2><p>' + notebookEscape(study.prediction) + '</p>',
             '<div class="table-wrap"><table><caption>' + notebookEscape(t('stem.migration.flight_notebook_caption', 'Current baseline and every saved baseline–trial pair. Comparisons use effective flight conditions.')) + '</caption>',
@@ -15291,7 +15295,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             a.href = url;
             a.download = 'migration-energy-investigation-' + iqStamp() + '.' + ext;
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             if (addToast) addToast(t('stem.migration.notebook_downloaded', 'Investigation notebook downloaded'), 'success');
           } catch (e) {
             if (addToast) addToast(t('stem.migration.download_failed', 'Download was blocked by this browser.'), 'error');
@@ -15337,14 +15341,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var rows = iqTrials.map(function(x) {
             return '<tr>' + IQ_COLS.map(function(c) { return '<td>' + iqEsc(x[c.key]) + '</td>'; }).join('') + '</tr>';
           }).join('\n');
+          var _mgLang3 = iqEsc((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en');
+          var _mgRtl3 = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_mgLang3);
           var doc = [
             '<!doctype html>',
-            '<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">',
+            '<html lang="' + _mgLang3 + '"' + (_mgRtl3 ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">',
             '<meta name="viewport" content="width=device-width,initial-scale=1">',
             '<title>' + iqEsc(t('stem.migration.notebook_title', 'Migration energy investigation')) + ' \u2014 ' + iqStamp() + '</title>',
             '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#0f172a;background:#fff}',
-            'table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #94a3b8;padding:.35rem .5rem;text-align:left;font-size:.85rem}',
-            'th{background:#e2e8f0}caption{text-align:left;font-weight:700;margin-bottom:.4rem}',
+            'table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #94a3b8;padding:.35rem .5rem;text-align:start;font-size:.85rem}',
+            'th{background:#e2e8f0}caption{text-align:start;font-weight:700;margin-bottom:.4rem}',
             'h1{font-size:1.4rem}h2{font-size:1.05rem;margin-top:1.6rem}.note{font-size:.8rem;color:#334155;font-style:italic}',
             '@media (prefers-color-scheme:dark){body{background:#0f172a;color:#e2e8f0}th{background:#1e293b}th,td{border-color:#475569}.note{color:#cbd5e1}}</style>',
             '</head><body>',

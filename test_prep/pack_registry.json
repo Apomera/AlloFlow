@@ -1386,6 +1386,66 @@
       "portfolioCategories": [
         "workforce-vocational"
       ]
+    },
+    {
+      "id": "nasaa-series-65-foundation-pilot",
+      "sourcePath": "test_prep/nasaa_series_65_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "aws-soa-c02-foundation-pilot",
+      "sourcePath": "test_prep/aws_soa_c02_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nha-cmaa-foundation-pilot",
+      "sourcePath": "test_prep/nha_cmaa_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "cfp-financial-planner-foundation-pilot",
+      "sourcePath": "test_prep/cfp_financial_planner_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "comptia-server-plus-foundation-pilot",
+      "sourcePath": "test_prep/comptia_server_plus_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "nbrc-rrt-respiratory-foundation-pilot",
+      "sourcePath": "test_prep/nbrc_rrt_respiratory_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
     }
   ]
 }

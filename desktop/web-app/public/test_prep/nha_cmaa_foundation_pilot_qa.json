@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "packId": "nha-cmaa-foundation-pilot",
+  "libraryId": "nha-cmaa-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "summary": {
+    "itemCount": 300,
+    "unitCount": 4,
+    "unitCounts": {
+      "cmaa-d1-foundations-communication": 75,
+      "cmaa-d2-scheduling-patient-intake": 75,
+      "cmaa-d3-records-ehr-compliance-safety": 75,
+      "cmaa-d4-revenue-cycle-front-office": 75
+    },
+    "officialTopicCount": 20,
+    "coveredTopicCount": 20,
+    "bankCount": 60,
+    "chapterCount": 4,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "kcAnswerDistribution": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "kcTiedOrLongerCount": 0,
+    "kcTiedOrLongerRate": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "verifiedQuantitativeRoutineCount": 214,
+    "crossPackOverlapCount": 0,
+    "checkedPeers": [
+      "NHA CCMA(300):0",
+      "NHA CBCS(300):0",
+      "NHA CPT(300):0",
+      "NHA CET EKG(300):0",
+      "AAPC CPC(300):0",
+      "CNA Nursing Assistant(300):0"
+    ],
+    "answerDistribution": [
+      75,
+      75,
+      75,
+      75
+    ],
+    "hardFindingCount": 0,
+    "totalFindingCount": 0
+  },
+  "assets": {
+    "packSha256": "bb1c51c4b74fd351119246c286b76b9409d3301fa31312378d51eb45af762156",
+    "librarySha256": "5468d5cdc3af03f2385dc999b95bad0aedfdb3539371bad1337671ac6232bd0c"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "bb1c51c4b74fd351119246c286b76b9409d3301fa31312378d51eb45af762156",
+      "deploySha256": "bb1c51c4b74fd351119246c286b76b9409d3301fa31312378d51eb45af762156"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "5468d5cdc3af03f2385dc999b95bad0aedfdb3539371bad1337671ac6232bd0c",
+      "deploySha256": "5468d5cdc3af03f2385dc999b95bad0aedfdb3539371bad1337671ac6232bd0c"
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, workforce-vocational category, batchSize=5, version, and companion cross-links are consistent.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 4 NHA CMAA domains (75 each; 300 items), 60 banks, 20 topics, and 4 practices are covered.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [75,75,75,75] item & [5,5,5,5] KC A-D balance, 0% KC tied rate, 0 warningCodes on items & KCs, and < 1.25x choice-length parity.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and practice.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (4 ch, 20 sec, 20 KCs, 20 cards, 4 aids, 4 diagrams, 4 quickRef, 30 glossary, 6 playbooks, 4 workshops, 20 routes, 10 sessions, 4 spaced, 4 unit routes, 3 ladders, 3 forms) match exact counts.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and 4 unscored NHA CMAA workshops meet structural, accessibility, and uniqueness invariants.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (www.nhanow.com, www.hhs.gov, www.cms.gov, www.cdc.gov, www.osha.gov, www.ada.gov, www.jointcommission.org) and native-original provenance markers are complete.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Non-official NHA CMAA disclaimer, zero official exam items, and release gates remain closed pending review.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, handsFreeContentCompatible=true, and essentialVisual=false gates are declared.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "Programmatic Node verification of >= 150 NHA CMAA scheduling, utilization, wait-time, POS collection, day-sheet, petty cash, HIPAA deadline, reorder-point, and A/R aging quantitative routines passes 100%.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within NHA CMAA AND zero overlaps with NHA CCMA, NHA CBCS, NHA CPT, NHA CET EKG, AAPC CPC, and CNA sibling packs.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass",
+      "findingCount": 0
+    }
+  ],
+  "findings": []
+}

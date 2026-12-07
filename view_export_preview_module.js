@@ -164,7 +164,7 @@ try {
 } catch (_) {
 }
 function _builderSuggestionPreviewSrcDoc(fragment) {
-  return '<!doctype html><html lang="' + String(document.documentElement.lang || "en").replace(/[^\w-]/g, "") + '"' + (document.documentElement.dir === "rtl" ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Suggestion preview</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}html,body{margin:0;padding:0;background:#fff;color:#0f172a;font:14px/1.55 system-ui,sans-serif}body{padding:12px}blockquote{margin:0;padding:.65em .8em;border-left:4px solid #6366f1;background:#eef2ff}ul,ol{padding-left:1.35em}h1,h2,h3,h4,h5,h6{margin:.1em 0 .45em;color:#312e81}a{color:#3730a3;text-decoration:underline}</style></head><body><main>` + String(fragment || "") + "</main></body></html>";
+  return '<!doctype html><html lang="' + String(document.documentElement.lang || "en").replace(/[^\w-]/g, "") + '"' + (document.documentElement.dir === "rtl" ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Suggestion preview</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}html,body{margin:0;padding:0;background:#fff;color:#0f172a;font:14px/1.55 system-ui,sans-serif}body{padding:12px}blockquote{margin:0;padding:.65em .8em;border-inline-start:4px solid #6366f1;background:#eef2ff}ul,ol{padding-inline-start:1.35em}h1,h2,h3,h4,h5,h6{margin:.1em 0 .45em;color:#312e81}a{color:#3730a3;text-decoration:underline}</style></head><body><main>` + String(fragment || "") + "</main></body></html>";
 }
 function _builderFindUniqueSuggestionTarget(doc, original) {
   if (!doc?.body || !original) return { ok: false, reason: "not-found" };
@@ -4716,7 +4716,11 @@ function _builderReadBackup(html, purifier) {
   const title = _builderVisibleDocumentTitle(doc, "Imported document");
   const policy = doc.createElement("meta");
   policy.httpEquiv = "Content-Security-Policy";
-  policy.content = "default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
+  policy.content = "default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'";
+  const refMeta = doc.createElement("meta");
+  refMeta.name = "referrer";
+  refMeta.content = "no-referrer";
+  doc.head.prepend(refMeta);
   doc.head.prepend(policy);
   const output = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
   return {
@@ -5760,7 +5764,11 @@ function _guidedStudentDocumentSnapshot(clean, route, config) {
   root.querySelectorAll("a[href]").forEach((node) => node.removeAttribute("href"));
   const policy = clean.doc.createElement("meta");
   policy.httpEquiv = "Content-Security-Policy";
-  policy.content = "default-src 'none'; img-src data: blob: http: https:; style-src 'unsafe-inline'; font-src data:; form-action 'none'";
+  policy.content = "default-src 'none'; img-src data: blob: http: https:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'";
+  const refMeta = clean.doc.createElement("meta");
+  refMeta.name = "referrer";
+  refMeta.content = "no-referrer";
+  root.querySelector("head")?.prepend(refMeta);
   root.querySelector("head")?.prepend(policy);
   return { html: "<!DOCTYPE html>\n" + root.outerHTML, hasKey };
 }
@@ -10391,7 +10399,16 @@ ${_builderEditorZoomCss(zoom)}`;
       const studentOnly = _shouldExportStudentOnlyHtml(exportConfig, builderViewFilter);
       const clean = getCleanBuilderDocument({ forExport: true, includeTeacherKey: !studentOnly, assessmentMode: exportConfig?.assessmentMode === true });
       if (!clean) throw new Error("The editable preview is not ready.");
-      const result = await api.build({ html: clean.html, title: clean.title, format, includeTeacherOnly: !studentOnly });
+      const selectedOfficeBrand = (() => {
+        try {
+          const bp = window.AlloModules && window.AlloModules.BrandProfile;
+          const byTheme = bp && typeof bp.getBrandProfile === "function" && exportTheme ? bp.getBrandProfile(exportTheme) : null;
+          return byTheme || (bp && typeof bp.getActiveBrandProfile === "function" ? bp.getActiveBrandProfile() : null) || null;
+        } catch (_) {
+          return null;
+        }
+      })();
+      const result = await api.build({ html: clean.html, title: clean.title, format, includeTeacherOnly: !studentOnly, brand: selectedOfficeBrand });
       if (typeof sink === "function") {
         await sink(result);
       } else {
@@ -10403,7 +10420,7 @@ ${_builderEditorZoomCss(zoom)}`;
     } finally {
       finishAlternativeExport();
     }
-  }, [beginAlternativeExport, finishAlternativeExport, altExportBusy, exportPreviewRef, runBuilderPreflight, addToast, getCleanBuilderDocument, downloadBuilderBlob, builderViewFilter, exportConfig]);
+  }, [beginAlternativeExport, finishAlternativeExport, altExportBusy, exportPreviewRef, runBuilderPreflight, addToast, getCleanBuilderDocument, downloadBuilderBlob, builderViewFilter, exportConfig, exportTheme]);
   const [driveDeliveryBusy, setDriveDeliveryBusy] = React.useState("");
   const [driveDeliveryLink, setDriveDeliveryLink] = React.useState(null);
   const [selectedFormQuizKey, setSelectedFormQuizKey] = React.useState("");
@@ -12598,8 +12615,27 @@ ${_builderEditorZoomCss(zoom)}`;
           if (_clone.querySelector("math")) _a11yFeatures.push("MathML");
         } catch (_) {
         }
+        const _epubBrandApi = typeof window !== "undefined" && window.AlloModules && window.AlloModules.BrandProfile || null;
+        const _epubBrand = _epubBrandApi ? (exportTheme && typeof _epubBrandApi.getBrandProfile === "function" ? _epubBrandApi.getBrandProfile(exportTheme) : null) || (typeof _epubBrandApi.getActiveBrandProfile === "function" ? _epubBrandApi.getActiveBrandProfile() : null) : null;
+        const _epubBrandName = _epubBrand && _epubBrand.name ? _escXml(String(_epubBrand.name).trim()) : "";
+        const _epubBrandMeta = _epubBrandName ? `<dc:creator>${_epubBrandName}</dc:creator><dc:publisher>${_epubBrandName} (via AlloFlow)</dc:publisher>` : `<dc:publisher>AlloFlow</dc:publisher>`;
+        const _epubNavMap = {
+          es: { toc: "Contenido", landmarks: "Referencias", tocLink: "Tabla de contenido" },
+          fr: { toc: "Table des mati\xE8res", landmarks: "Rep\xE8res", tocLink: "Table des mati\xE8res" },
+          de: { toc: "Inhaltsverzeichnis", landmarks: "Orientierungspunkte", tocLink: "Inhaltsverzeichnis" },
+          pt: { toc: "Sum\xE1rio", landmarks: "Marcadores", tocLink: "Sum\xE1rio" },
+          it: { toc: "Indice", landmarks: "Punti di riferimento", tocLink: "Indice" },
+          ar: { toc: "\u0627\u0644\u0645\u062D\u062A\u0648\u064A\u0627\u062A", landmarks: "\u0627\u0644\u0645\u0639\u0627\u0644\u0645", tocLink: "\u062C\u062F\u0648\u0644 \u0627\u0644\u0645\u062D\u062A\u0648\u064A\u0627\u062A" },
+          he: { toc: "\u05EA\u05D5\u05DB\u05DF \u05E2\u05E0\u05D9\u05D9\u05E0\u05D9\u05DD", landmarks: "\u05E0\u05E7\u05D5\u05D3\u05D5\u05EA \u05E6\u05D9\u05D5\u05DF", tocLink: "\u05EA\u05D5\u05DB\u05DF \u05E2\u05E0\u05D9\u05D9\u05E0\u05D9\u05DD" },
+          zh: { toc: "\u76EE\u5F55", landmarks: "\u5BFC\u822A\u5730\u6807", tocLink: "\u76EE\u5F55" },
+          ja: { toc: "\u76EE\u6B21", landmarks: "\u30E9\u30F3\u30C9\u30DE\u30FC\u30AF", tocLink: "\u76EE\u6B21" },
+          ko: { toc: "\uBAA9\uCC28", landmarks: "\uB79C\uB4DC\uB9C8\uD06C", tocLink: "\uBAA9\uCC28" },
+          ru: { toc: "\u0421\u043E\u0434\u0435\u0440\u0436\u0430\u043D\u0438\u0435", landmarks: "\u041E\u0440\u0438\u0435\u043D\u0442\u0438\u0440\u044B", tocLink: "\u0421\u043E\u0434\u0435\u0440\u0436\u0430\u043D\u0438\u0435" }
+        };
+        const _epubBaseLang = String(lang || "en").toLowerCase().split(/[-_]/)[0];
+        const _epubNavLbl = _epubNavMap[_epubBaseLang] || { toc: "Contents", landmarks: "Landmarks", tocLink: "Table of Contents" };
         const _a11yMeta = `<meta property="schema:accessMode">textual</meta>${_images.length ? '<meta property="schema:accessMode">visual</meta>' : ""}<meta property="schema:accessModeSufficient">textual</meta>${_a11yFeatures.map((f) => `<meta property="schema:accessibilityFeature">${f}</meta>`).join("")}<meta property="schema:accessibilityHazard">none</meta><meta property="schema:accessibilitySummary">Structured XHTML with navigable headings, reading order, and reflowable text exported from AlloFlow.</meta>`;
-        const _opfXml = `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"${_isRtl ? ' dir="rtl"' : ""}><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${_uid}</dc:identifier><dc:title>${xmlTitle}</dc:title><dc:language>${_escXml(lang)}</dc:language><meta property="dcterms:modified">${(/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "Z")}</meta>${_a11yMeta}</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"${_contentPropAttr}/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${_imageManifest.join("")}</manifest><spine${_isRtl ? ' page-progression-direction="rtl"' : ""}><itemref idref="content"/></spine></package>`;
+        const _opfXml = `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ""}><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${_uid}</dc:identifier><dc:title>${xmlTitle}</dc:title><dc:language>${_escXml(lang)}</dc:language>${_epubBrandMeta}<meta property="dcterms:modified">${(/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "Z")}</meta>${_a11yMeta}</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"${_contentPropAttr}/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${_imageManifest.join("")}</manifest><spine${_isRtl ? ' page-progression-direction="rtl"' : ""}><itemref idref="content"/></spine></package>`;
         zip.file("OEBPS/content.opf", _opfXml);
         let xhtml;
         try {
@@ -12610,7 +12646,7 @@ ${_builderEditorZoomCss(zoom)}`;
         if (!/^<html\b[^>]*\sxmlns=/i.test(xhtml)) xhtml = xhtml.replace(/^<html\b/i, '<html xmlns="http://www.w3.org/1999/xhtml"');
         xhtml = xhtml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
         zip.file("OEBPS/content.xhtml", xhtml);
-        const _navXml = `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${_escXml(lang)}" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ""}><head><title>${xmlTitle} \u2014 Contents</title></head><body><nav epub:type="toc"><h1>Contents</h1><ol>${_navList}</ol></nav><nav epub:type="landmarks" hidden=""><h2>Landmarks</h2><ol><li><a epub:type="toc" href="nav.xhtml">Table of Contents</a></li><li><a epub:type="bodymatter" href="content.xhtml">${xmlTitle}</a></li></ol></nav></body></html>`;
+        const _navXml = `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${_escXml(lang)}" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ""}><head><title>${xmlTitle} \u2014 ${_escXml(_epubNavLbl.toc)}</title></head><body><nav epub:type="toc" role="doc-toc"><h1>${_escXml(_epubNavLbl.toc)}</h1><ol>${_navList}</ol></nav><nav epub:type="landmarks" role="doc-landmarks" hidden=""><h2>${_escXml(_epubNavLbl.landmarks)}</h2><ol><li><a epub:type="toc" href="nav.xhtml">${_escXml(_epubNavLbl.tocLink)}</a></li><li><a epub:type="bodymatter" href="content.xhtml">${xmlTitle}</a></li></ol></nav></body></html>`;
         zip.file("OEBPS/nav.xhtml", _navXml);
         try {
           const _valEpub = window.AlloModules?.AltFormatExports?.validateEpub;
@@ -13633,7 +13669,23 @@ ${_builderEditorZoomCss(zoom)}`;
         } catch (_) {
         }
         setExportConfigAndRefresh((p) => ({ ...p, dueAt: parsed.toISOString(), dueTimeZone: zone }));
-      }, className: "w-full rounded border border-indigo-300 bg-white px-2 py-1.5 text-xs text-slate-800", "aria-describedby": "alloflow-export-due-help" }), /* @__PURE__ */ React.createElement("div", { id: "alloflow-export-due-help", className: "mt-1 text-[10px] leading-snug text-indigo-800" }, builderText("export_preview.ui.late_status_is_calculated_only_when", "Late status is calculated only when this exact instant and a submission timestamp are available. The browser records your IANA timezone; missing work is never inferred here.")), exportConfig.dueAt && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-1 text-[10px] font-semibold text-indigo-800 underline", onClick: () => setExportConfigAndRefresh((p) => ({ ...p, dueAt: "", dueTimeZone: "" })) }, builderText("export_preview.ui.clear_due_date", "Clear due date")))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5", title: builderText("export_preview.ui.for_graded_work_removes_the_hidden", "For graded work: removes the hidden self-check answers and the 'Check my answers' button from the exported file, and leaves the teacher key out even if it's checked above. Students can still fill in and save/submit their answers \u2014 they just can't look up or self-grade against the key.") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: exportConfig.assessmentMode === true, onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, assessmentMode: e.target.checked })), className: "rounded" }), builderText("export_preview.ui.assessment_mode_no_embedded_answers", "\u{1F512} Assessment mode (no embedded answers)")), exportPreviewMode === "html" && /* @__PURE__ */ React.createElement("label", { className: `flex items-center gap-2 text-xs text-slate-700 rounded px-1 py-0.5 ${exportPreviewMode === "html" && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-white"}`, title: t("export_preview.accessibility.embeds_generated_read_aloud_audio_inside_the_html_instead_of_placing_audio") || "Embeds generated read-aloud audio inside the HTML instead of placing audio files beside it." }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!exportConfig.singleFileHtml || exportPreviewMode === "html" && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false, disabled: exportPreviewMode === "html" && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false, onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, singleFileHtml: e.target.checked })), className: "rounded" }), builderText("export_preview.ui.embed_generated_audio_in_html", "\u{1F50A} Embed generated audio in HTML")))), showDisplayModes && /* @__PURE__ */ React.createElement("details", { className: "rounded-lg border border-slate-300 bg-white p-2", "data-builder-display-modes": true, hidden: !(hasGlossary && exportConfig.includeGlossary || hasTimeline && exportConfig.includeTimeline || hasBrainstorm && exportConfig.includeBrainstorm || hasVennDiagram && exportConfig.includeOutline || hasConceptSort && exportConfig.includeConceptSort || hasMemoryAid && exportConfig.includeMemoryAid !== false) }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-xs font-bold text-slate-700" }, builderText("export_preview.ui.display_modes", "Display modes")), /* @__PURE__ */ React.createElement("div", { className: "mt-2" }, hasGlossary && (() => {
+      }, className: "w-full rounded border border-indigo-300 bg-white px-2 py-1.5 text-xs text-slate-800", "aria-describedby": "alloflow-export-due-help" }), /* @__PURE__ */ React.createElement("div", { id: "alloflow-export-due-help", className: "mt-1 text-[10px] leading-snug text-indigo-800" }, builderText("export_preview.ui.late_status_is_calculated_only_when", "Late status is calculated only when this exact instant and a submission timestamp are available. The browser records your IANA timezone; missing work is never inferred here.")), exportConfig.dueAt && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-1 text-[10px] font-semibold text-indigo-800 underline", onClick: () => setExportConfigAndRefresh((p) => ({ ...p, dueAt: "", dueTimeZone: "" })) }, builderText("export_preview.ui.clear_due_date", "Clear due date")))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5", title: builderText("export_preview.ui.for_graded_work_removes_the_hidden", "For graded work: removes the hidden self-check answers and the 'Check my answers' button from the exported file, and leaves the teacher key out even if it's checked above. Students can still fill in and save/submit their answers \u2014 they just can't look up or self-grade against the key.") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: exportConfig.assessmentMode === true, onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, assessmentMode: e.target.checked })), className: "rounded" }), builderText("export_preview.ui.assessment_mode_no_embedded_answers", "\u{1F512} Assessment mode (no embedded answers)")), exportPreviewMode === "html" && /* @__PURE__ */ React.createElement("label", { className: `flex items-center gap-2 text-xs text-slate-700 rounded px-1 py-0.5 ${exportPreviewMode === "html" && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-white"}`, title: t("export_preview.accessibility.embeds_generated_read_aloud_audio_inside_the_html_instead_of_placing_audio") || "Embeds generated read-aloud audio inside the HTML instead of placing audio files beside it." }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!exportConfig.singleFileHtml || exportPreviewMode === "html" && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false, disabled: exportPreviewMode === "html" && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && exportConfig.separateTeacherStudentFiles !== false, onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, singleFileHtml: e.target.checked })), className: "rounded" }), builderText("export_preview.ui.embed_generated_audio_in_html", "\u{1F50A} Embed generated audio in HTML")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5", title: builderText("export_preview.ui.lesson_map_cover_help", "Adds a 1-page Lesson Map pacing overview table and UDL support summary before the first activity.") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: exportConfig.includeLessonMapCover === true, onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, includeLessonMapCover: e.target.checked })), className: "rounded" }), builderText("export_preview.ui.lesson_map_pacing_cover", "\u{1F5FA}\uFE0F 1-page Lesson Map pacing cover")), /* @__PURE__ */ React.createElement("details", { open: !!exportConfig.audioBridgeUrl, className: "mt-1.5 rounded-lg border border-sky-200 bg-sky-50/70 px-2 py-1.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-[11px] font-bold text-sky-900" }, builderText("export_preview.ui.audio_qr_bridge_optional", "Paper-to-digital Read-Aloud QR link (optional)")), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5" }, /* @__PURE__ */ React.createElement("label", { className: "sr-only", htmlFor: "alloflow-export-audio-bridge-url" }, builderText("export_preview.ui.audio_qr_bridge_optional", "Paper-to-digital Read-Aloud QR link (optional)")), /* @__PURE__ */ React.createElement("input", { id: "alloflow-export-audio-bridge-url", type: "url", placeholder: "https://...", value: exportConfig.audioBridgeUrl || "", onChange: (e) => {
+        const raw = String(e.target.value || "").trim();
+        let qrSvg = "";
+        if (raw && /^(?:https:\/\/|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/)/i.test(raw)) {
+          try {
+            if (typeof window !== "undefined" && typeof window.qrcode === "function") {
+              const qr = window.qrcode(0, "M");
+              qr.addData(raw);
+              qr.make();
+              qrSvg = qr.createSvgTag({ scalable: true, margin: 1 });
+            }
+          } catch (_) {
+            qrSvg = "";
+          }
+        }
+        setExportConfigAndRefresh((p) => ({ ...p, audioBridgeUrl: raw, audioBridgeQrSvg: qrSvg }));
+      }, className: "w-full rounded border border-sky-300 bg-white px-2 py-1.5 text-xs text-slate-800", "aria-describedby": "alloflow-export-audio-bridge-help" }), /* @__PURE__ */ React.createElement("div", { id: "alloflow-export-audio-bridge-help", className: "mt-1 text-[10px] leading-snug text-sky-900" }, builderText("export_preview.ui.audio_qr_bridge_help", "Paste a hosted HTTPS read-aloud or student share link to append a print-friendly scan/listen footer card.")), exportConfig.audioBridgeUrl && !/^(?:https:\/\/|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/)/i.test(exportConfig.audioBridgeUrl) && /* @__PURE__ */ React.createElement("div", { role: "status", className: "mt-1 text-[10px] font-semibold text-amber-800" }, builderText("export_preview.ui.audio_qr_https_hint", "Use an https:// URL so the print QR code can be generated.")), exportConfig.audioBridgeQrSvg && /* @__PURE__ */ React.createElement("div", { role: "status", className: "mt-1 text-[10px] font-semibold text-emerald-800" }, builderText("export_preview.ui.audio_qr_ready", "\u2713 Offline print QR code ready")), exportConfig.audioBridgeUrl && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-1 text-[10px] font-semibold text-sky-900 underline", onClick: () => setExportConfigAndRefresh((p) => ({ ...p, audioBridgeUrl: "", audioBridgeQrSvg: "" })) }, builderText("export_preview.ui.clear_audio_qr_link", "Clear audio link")))))), showDisplayModes && /* @__PURE__ */ React.createElement("details", { className: "rounded-lg border border-slate-300 bg-white p-2", "data-builder-display-modes": true, hidden: !(hasGlossary && exportConfig.includeGlossary || hasTimeline && exportConfig.includeTimeline || hasBrainstorm && exportConfig.includeBrainstorm || hasVennDiagram && exportConfig.includeOutline || hasConceptSort && exportConfig.includeConceptSort || hasMemoryAid && exportConfig.includeMemoryAid !== false) }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-xs font-bold text-slate-700" }, builderText("export_preview.ui.display_modes", "Display modes")), /* @__PURE__ */ React.createElement("div", { className: "mt-2" }, hasGlossary && (() => {
         const glText = (key, english) => {
           const value = typeof t === "function" ? t(key) : "";
           return typeof value === "string" && value && value !== key ? value : english;
@@ -15307,7 +15359,7 @@ async function updateExportPreview(deps) {
     const _errLangRaw = typeof document !== "undefined" && document.documentElement && document.documentElement.lang ? String(document.documentElement.lang).trim() : "en";
     const _errLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_errLangRaw) ? _errLangRaw : "en";
     const _errRtl = typeof document !== "undefined" && document.documentElement && document.documentElement.dir === "rtl" || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_errLang);
-    html = `<!DOCTYPE html><html lang="${_errLang}" dir="${_errRtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Preview error</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2;text-align:start"><main><h1>Preview error</h1><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></main></body></html>`;
+    html = `<!DOCTYPE html><html lang="${_errLang}" dir="${_errRtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Preview error</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2;text-align:start"><main><h1>Preview error</h1><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></main></body></html>`;
   }
   try {
     if (iframe.contentWindow) iframe.contentWindow.__alloflowBuilderPreview = true;

@@ -726,8 +726,18 @@ describe('Test Prep manifest-aware catalog UI', () => {
     const libPinBtn = host.querySelector('[data-test-prep-library-pack-pin="workplace-safety-foundations-demo"]');
     expect(libPinBtn).toBeTruthy();
     expect(libPinBtn.getAttribute('aria-pressed')).toBe('true');
-    await act(async () => { libPinBtn.click(); });
-    expect(libPinBtn.getAttribute('aria-pressed')).toBe('false');
+
+    await act(async () => { host.querySelector('[data-test-prep-tab="notes"]').click(); });
+    const notesPinBtn = host.querySelector('[data-test-prep-notes-pack-pin="workplace-safety-foundations-demo"]');
+    expect(notesPinBtn).toBeTruthy();
+    expect(notesPinBtn.getAttribute('aria-pressed')).toBe('true');
+
+    await act(async () => { host.querySelector('[data-test-prep-tab="progress"]').click(); });
+    const progressPinBtn = host.querySelector('[data-test-prep-progress-pack-pin="workplace-safety-foundations-demo"]');
+    expect(progressPinBtn).toBeTruthy();
+    expect(progressPinBtn.getAttribute('aria-pressed')).toBe('true');
+    await act(async () => { progressPinBtn.click(); });
+    expect(progressPinBtn.getAttribute('aria-pressed')).toBe('false');
     expect(window.localStorage.getItem('alloflow_test_prep_starred_packs_v1')).toBeNull();
   });
 });

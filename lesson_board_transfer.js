@@ -37,7 +37,7 @@ export async function readBoardFile(file) {
   return text.then(parseBoardFile);
 }
 export function downloadBoardFile(board, source, language, support) {
-  const text = exportBoardFile(board, source, language, support), blob = new Blob([text], { type: 'application/json' }), url = URL.createObjectURL(blob), link = document.createElement('a');
+  const text = exportBoardFile(board, source, language, support), blob = new Blob([text], { type: 'application/json;charset=utf-8' }), url = URL.createObjectURL(blob), link = document.createElement('a');
   link.href = url; link.download = boardFileName(board.title);
-  try { document.body.appendChild(link); link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  try { document.body.appendChild(link); link.click(); } finally { link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
 }

@@ -106,7 +106,7 @@ describe('Wave 10: Live Lesson privacy-safe Class Debrief export', () => {
 
     // Strict zero-script CSP
     expect(html).toContain(
-      "content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';\""
+      "content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';\""
     );
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
     expect(html).not.toMatch(/<script\b/i);
@@ -265,7 +265,7 @@ describe('Wave 10: Offline Submission Inbox gradebook search, queue triage filte
     });
 
     expect(subHtml).toContain(
-      "content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';\""
+      "content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';\""
     );
     expect(subHtml).toContain('<meta name="referrer" content="no-referrer">');
     expect(subHtml).not.toMatch(/<script\b/i);

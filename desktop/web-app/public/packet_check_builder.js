@@ -1034,7 +1034,10 @@
     var correct = Math.max(0, attempted - errors);
     var accuracyPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
     var elapsedRaw = o.elapsedSec != null && o.elapsedSec !== '' ? Number(o.elapsedSec) : NaN;
-    var elapsed = isFinite(elapsedRaw) && elapsedRaw >= 0 ? Math.round(elapsedRaw) : (meta.timeLimitS || 0);
+    var hasElapsed = isFinite(elapsedRaw) && elapsedRaw >= 0;
+    var elapsed = hasElapsed
+      ? (k === 'RAN' ? (elapsedRaw > 0 ? Math.max(0.1, Math.round(elapsedRaw * 10) / 10) : 0) : Math.round(elapsedRaw))
+      : (meta.timeLimitS || 0);
 
     var rate = 0;
     var prorated = false;
@@ -1044,12 +1047,12 @@
     } else if (attempted === 0) {
       rate = 0;
     } else {
-      var finishedAllEarly = totalPossible > 0 && attempted >= totalPossible && elapsed > 0 && elapsed < meta.timeLimitS;
-      if (finishedAllEarly && elapsed < 20) {
+      var finishedAllEarly = totalPossible > 0 && attempted >= totalPossible && hasElapsed && elapsedRaw < meta.timeLimitS;
+      if (finishedAllEarly && elapsedRaw < 20) {
         rate = null;
         noScoreReason = 'too_fast';
       } else if (finishedAllEarly) {
-        rate = Math.round((correct * meta.timeLimitS) / elapsed);
+        rate = Math.round((correct * meta.timeLimitS) / Math.max(1, elapsed));
         prorated = true;
       } else {
         rate = correct;
@@ -1297,10 +1300,11 @@
     var errors = o.errors != null && o.errors !== '' ? Math.max(0, Math.round(Number(o.errors) || 0)) : miscueSum;
     if (attempted === 0 && k === 'RAN') attempted = totalCount;
     var correct = Math.max(0, attempted - errors);
-    var elapsedRaw = Number(o.elapsedS);
-    var elapsedS = isFinite(elapsedRaw) && elapsedRaw > 0
+    var elapsedRaw = o.elapsedS != null && o.elapsedS !== '' ? Number(o.elapsedS) : NaN;
+    var hasElapsed = isFinite(elapsedRaw) && elapsedRaw >= 0;
+    var elapsedS = hasElapsed && elapsedRaw > 0
       ? (k === 'RAN' ? Math.max(0.1, Math.round(elapsedRaw * 10) / 10) : Math.max(1, Math.round(elapsedRaw)))
-      : (meta.timeLimitS || 60);
+      : (hasElapsed && elapsedRaw === 0 && k !== 'RAN' ? 0 : (meta.timeLimitS || 60));
     var accuracyPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
 
     var prorated = false;
@@ -1310,13 +1314,13 @@
     if (k === 'RAN') {
       scoreVal = elapsedS;
     } else {
-      var finishedAllEarly = attempted >= totalCount && elapsedS < meta.timeLimitS;
-      if (finishedAllEarly && elapsedS < 20) {
+      var finishedAllEarly = attempted >= totalCount && hasElapsed && elapsedRaw < meta.timeLimitS;
+      if (finishedAllEarly && elapsedRaw < 20) {
         scoreVal = null;
         noScoreReason = 'too_fast';
         flags.push('too_fast');
       } else if (finishedAllEarly) {
-        scoreVal = Math.round((correct * meta.timeLimitS) / elapsedS);
+        scoreVal = Math.round((correct * meta.timeLimitS) / Math.max(1, elapsedS));
         prorated = true;
         flags.push('finished_early');
       } else {

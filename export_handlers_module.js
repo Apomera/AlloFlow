@@ -5325,7 +5325,7 @@ function _alloE2T(key, fallback, params) {
       ? 'rtl'
       : 'ltr';
     const slideDocTitle = String((activeCfg && (activeCfg.title || activeCfg.docTitle)) || sourceTopic || (orderedHistory[0] && orderedHistory[0].title) || 'Slides Preview').trim();
-    return '<!DOCTYPE html><html lang="' + _escSlide(slideLang) + '" dir="' + slideDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + _escSlide(slideDocTitle) + '</title><style>'
+    return '<!DOCTYPE html><html lang="' + _escSlide(slideLang) + '" dir="' + slideDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + _escSlide(slideDocTitle) + '</title><style>'
       + ':root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; } @page { margin: 14mm; }'
       + '* { box-sizing: border-box; margin: 0; padding: 0; }'
       + 'body { font-family: system-ui, sans-serif; background: #1e293b; padding: 24px; display: flex; flex-direction: column; gap: 24px; align-items: center; }'

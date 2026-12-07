@@ -12857,7 +12857,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   var jsonText = JSON.stringify(P3D.normalizeRecipe(recipe), null, 2);
                   var a = document.createElement('a');
                   if (window.Blob && window.URL && typeof window.URL.createObjectURL === 'function') {
-                    objectUrl = window.URL.createObjectURL(new Blob([jsonText], { type: 'application/json' }));
+                    objectUrl = window.URL.createObjectURL(new Blob([jsonText], { type: 'application/json;charset=utf-8' }));
                     a.href = objectUrl;
                   } else {
                     a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonText);

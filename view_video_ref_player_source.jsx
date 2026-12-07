@@ -410,12 +410,12 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
       const nextVideoUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
       createdUrls.push(nextVideoUrl);
       const nextVttUrl = vttText
-        ? URL.createObjectURL(new Blob([vttText], { type: 'text/vtt' }))
+        ? URL.createObjectURL(new Blob([vttText], { type: 'text/vtt;charset=utf-8' }))
         : null;
       if (nextVttUrl) createdUrls.push(nextVttUrl);
       const descriptionsVtt = videoRefBuildDescriptionsVtt(descriptions);
       const nextDescriptionVttUrl = descriptionsVtt
-        ? URL.createObjectURL(new Blob([descriptionsVtt], { type: 'text/vtt' }))
+        ? URL.createObjectURL(new Blob([descriptionsVtt], { type: 'text/vtt;charset=utf-8' }))
         : null;
       if (nextDescriptionVttUrl) createdUrls.push(nextDescriptionVttUrl);
 

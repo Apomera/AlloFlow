@@ -193,10 +193,42 @@
       .trim();
   }
 
-  function _wordCount(value) {
+  function _segmentWords(value, lang) {
     var cleaned = _cleanStr(value, 12000);
-    if (!cleaned) return 0;
-    return cleaned.split(/\s+/).filter(Boolean).length;
+    if (!cleaned) return [];
+    var locale = (typeof lang === 'string' && lang.trim())
+      || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang)
+      || 'und';
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      try {
+        var seg = new Intl.Segmenter(locale, { granularity: 'word' });
+        var out = [];
+        for (var part of seg.segment(cleaned)) {
+          if (part && part.isWordLike) {
+            var tok = String(part.segment || '').trim();
+            if (tok) out.push(tok);
+          }
+        }
+        if (out.length > 0) return out;
+      } catch (_) {}
+    }
+    var parts = cleaned.split(/\s+/).filter(Boolean);
+    var result = [];
+    var noSpaceRe = /[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF]/u;
+    for (var i = 0; i < parts.length; i++) {
+      var token = parts[i];
+      if (noSpaceRe.test(token) && token.length > 3) {
+        var chars = Array.from(token);
+        for (var j = 0; j < chars.length; j += 2) result.push(chars.slice(j, j + 2).join(''));
+      } else {
+        result.push(token);
+      }
+    }
+    return result;
+  }
+
+  function _wordCount(value, lang) {
+    return _segmentWords(value, lang).length;
   }
 
   function normalizeRigorLevel(value) {
@@ -719,7 +751,7 @@
     ) : '';
 
     return '<!DOCTYPE html>\n<html lang="' + _escapeHtml(langInfo.lang) + '" dir="' + langInfo.dir + '">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">\n'
       + '<title>Inquiry Portfolio — ' + _escapeHtml(subject) + '</title>\n<style>\n'
       + ':root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;}\n'
       + '@page{margin:14mm;}\n'

@@ -759,6 +759,7 @@
     var plain = stripped.replace(/&#x([0-9a-f]+);?/gi, function (m, hex) { return String.fromCharCode(parseInt(hex, 16) & 0xFFFF); })
       .replace(/&#(\d+);?/g, function (m, dec) { return String.fromCharCode(Number(dec) & 0xFFFF); })
       .replace(/&(colon|newline|tab);/gi, function (m, name) { return name.toLowerCase() === 'colon' ? ':' : ''; });
+    if (plain.indexOf('\\') >= 0) return 'an escape character';
     var packed = plain.replace(/[\x00-\x20]+/g, '');
     var bare = function (value) { return String(value || '').replace(/[\x00-\x20]+/g, ''); };
     if (/<\s*(?:[^\s<>"'=/:]+:)?script\b/i.test(plain)) return 'a script';
@@ -1042,7 +1043,7 @@
       homeLanguages = stationBilingual.normalizeHomeLanguages(rawHomeLangs, isCheck ? null : (o.bilingualGlossary || lesson.bilingualGlossary));
     } else if (Array.isArray(rawHomeLangs)) {
       rawHomeLangs.forEach(function (c) {
-        var norm = text(c).trim().toLowerCase().slice(0, 8);
+        var norm = text(c).trim().toLowerCase().split(/[-_]/)[0].slice(0, 8);
         if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(norm) && homeLanguages.indexOf(norm) < 0) homeLanguages.push(norm);
       });
     }
@@ -1066,10 +1067,10 @@
         if (term === '__proto__' || term === 'constructor' || term === 'prototype') return;
         var tClean = text(term).replace(/\s+/g, ' ').trim().slice(0, 60);
         var entry = o.bilingualGlossary[term];
-        if (!tClean || !entry || typeof entry !== 'object') return;
+        if (!tClean || tClean === '__proto__' || tClean === 'constructor' || tClean === 'prototype' || !entry || typeof entry !== 'object') return;
         var langsOut = Object.create(null);
         Object.keys(entry).forEach(function (lc) {
-          var code = text(lc).trim().toLowerCase();
+          var code = text(lc).trim().toLowerCase().split(/[-_]/)[0];
           var val = text(entry[lc]).replace(/\s+/g, ' ').trim().slice(0, 120);
           if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code) && val) langsOut[code] = val;
         });
@@ -1254,7 +1255,7 @@
     out.stationMode = !!(m.stationMode === true || (sr && sr.stationMode === true) || lesson.stationMode === true);
     var backLangs = (sr && Array.isArray(sr.homeLanguages) ? sr.homeLanguages : null)
       || (lesson.bilingual && Array.isArray(lesson.bilingual.codes) ? lesson.bilingual.codes : []);
-    out.homeLanguages = backLangs.map(function (c) { return text(c).trim().toLowerCase(); })
+    out.homeLanguages = backLangs.map(function (c) { return text(c).trim().toLowerCase().split(/[-_]/)[0]; })
       .filter(function (c, idx, arr) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(c) && arr.indexOf(c) === idx; });
     var rawBackGloss = !isCheck && ((sr && sr.bilingualGlossary && typeof sr.bilingualGlossary === 'object' && !Array.isArray(sr.bilingualGlossary) && sr.bilingualGlossary)
       || (lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' && !Array.isArray(lesson.bilingual.glossary) && lesson.bilingual.glossary)
@@ -1265,10 +1266,10 @@
         var entry = rawBackGloss[term];
         if (!entry || typeof entry !== 'object') return;
         var tClean = text(term).replace(/\s+/g, ' ').trim().slice(0, 60);
-        if (!tClean) return;
-        var langsOut = {};
+        if (!tClean || tClean === '__proto__' || tClean === 'constructor' || tClean === 'prototype') return;
+        var langsOut = Object.create(null);
         Object.keys(entry).forEach(function (lc) {
-          var code = text(lc).trim().toLowerCase();
+          var code = text(lc).trim().toLowerCase().split(/[-_]/)[0];
           var val = text(entry[lc]).replace(/\s+/g, ' ').trim().slice(0, 120);
           if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(code) && val) langsOut[code] = val;
         });

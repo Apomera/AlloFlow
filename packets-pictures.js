@@ -854,11 +854,19 @@
         var useBtn = el('button', 'btn', 'Use this picture');
         useBtn.type = 'button';
         useBtn.setAttribute('aria-label', 'Use ' + title + ' for ' + word);
+        var useSaving = false;
         useBtn.addEventListener('click', function () {
+          if (useSaving || useBtn.disabled) return;
+          useSaving = true;
+          useBtn.disabled = true;
           var targetWord = state.word || word;
           store.put(targetWord, { picture: { dataUri: uri, credit: { title: title, author: 'AlloFlow', license: 'AGPL-3.0', source: 'AlloFlow Curriculum Diagrams' } } }).then(function (entry) {
+            useSaving = false;
+            useBtn.disabled = false;
             showSaved(targetWord, entry);
           }, function (error) {
+            useSaving = false;
+            useBtn.disabled = false;
             var errMsg = problemText(error, 'This picture could not be saved.');
             setText('offline-said', errMsg); say(errMsg);
           });
@@ -1314,18 +1322,26 @@
       return /^data:image\/png;base64,[A-Za-z0-9+/=]+$/i.test(uri) ? uri : FALLBACK_PNG_URI;
     }
 
+    var studioSaving = false;
     saveBtn.addEventListener('click', function () {
+      if (studioSaving || saveBtn.disabled) return;
       if (activeTab === 'crop' && !cropImg) {
         studioStatus.textContent = 'Choose an image first to crop and save.';
         say('Choose an image first to crop and save.');
         return;
       }
+      studioSaving = true;
+      saveBtn.disabled = true;
       var pngUri = exportStudioPng();
       studioStatus.textContent = 'Saving picture.';
       store.put(targetWord, { picture: { dataUri: pngUri, credit: { own: true } } }).then(function (entry) {
+        studioSaving = false;
+        saveBtn.disabled = false;
         closeStudio(false);
         showSaved(targetWord, entry);
       }, function (error) {
+        studioSaving = false;
+        saveBtn.disabled = false;
         var msg = problemText(error, 'This picture could not be saved.');
         studioStatus.textContent = msg;
         say(msg);
@@ -1448,20 +1464,27 @@
   }
 
   var picDocxPromise = null;
-  function loadScriptOnce(src) {
+  function loadScriptOnce(src, isReady) {
     return new Promise(function (resolve) {
+      var settled = false, timer = 0, sc = null;
+      var finish = function (ok) {
+        if (settled) return;
+        settled = true;
+        if (timer) { try { root.clearTimeout(timer); } catch (_) {} timer = 0; }
+        var good = !!ok && (typeof isReady !== 'function' || !!isReady());
+        if (!good) { try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+        resolve(good);
+      };
       try {
-        var sc = doc.createElement('script');
+        sc = el('script');
         sc.src = src;
         sc.async = true;
-        sc.onload = function () { resolve(true); };
-        sc.onerror = function () {
-          try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
-          resolve(false);
-        };
+        sc.onload = function () { finish(true); };
+        sc.onerror = function () { finish(false); };
+        if (typeof root.setTimeout === 'function') timer = root.setTimeout(function () { finish(false); }, 12000);
         (doc.head || doc.body || doc.documentElement).appendChild(sc);
       } catch (_) {
-        resolve(false);
+        finish(false);
       }
     });
   }
@@ -1472,8 +1495,8 @@
     if (hasZip && hasDocx) return Promise.resolve({ zip: root.AlloPacketZip, docx: docxExisting });
     if (picDocxPromise) return picDocxPromise;
     var tasks = [];
-    if (!hasZip) tasks.push(loadScriptOnce('packets_zip.js'));
-    if (!hasDocx) tasks.push(loadScriptOnce('packets_docx.js'));
+    if (!hasZip) tasks.push(loadScriptOnce('packets_zip.js', function () { return !!(root.AlloPacketZip && typeof root.AlloPacketZip.create === 'function'); }));
+    if (!hasDocx) tasks.push(loadScriptOnce('packets_docx.js', function () { var d = root.AlloPacketDocx || root.AlloPacketsDocx; return !!(d && typeof d.buildWordCardsDocx === 'function'); }));
     picDocxPromise = Promise.all(tasks).then(function () {
       var z = root.AlloPacketZip || null;
       var d = root.AlloPacketDocx || root.AlloPacketsDocx || null;

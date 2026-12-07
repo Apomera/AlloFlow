@@ -21871,7 +21871,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     function exportAll() {
       if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') { report('error', 'Automatic download is unavailable. Copy the backup JSON from the labeled field instead.'); focusById('learning-lab-toolkit-export-json', true); return; }
       try {
-        var blob = new Blob([exportJson], { type: 'application/json' }); var url = URL.createObjectURL(blob); var link = document.createElement('a');
+        var blob = new Blob([exportJson], { type: 'application/json;charset=utf-8' }); var url = URL.createObjectURL(blob); var link = document.createElement('a');
         link.href = url; link.download = 'my-toolkit-' + todayISO() + '.json'; link.style.display = 'none'; document.body.appendChild(link); link.click(); document.body.removeChild(link); setTimeout(function() { URL.revokeObjectURL(url); }, 0);
         report('success', 'Toolkit backup download started. Store the file securely and review your browser downloads.');
       } catch (error) { report('error', 'Automatic download failed. Copy the backup JSON from the labeled field instead.'); focusById('learning-lab-toolkit-export-json', true); }

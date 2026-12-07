@@ -975,6 +975,7 @@ const releaseAlloBotAudioUrl = (url) => {
 const _botSafeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
 const isAlloBotTtsOff = () => {
   try {
+    if (typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
     return JSON.parse(safeGetItem('alloflow_ai_config') || '{}', _botSafeJsonReviver).ttsProvider === 'off';
   } catch (_) { return false; }
 };
@@ -2528,7 +2529,11 @@ const AlloBot = React.memo(React.forwardRef(({ mood = 'idle', accessory = null, 
       if (positionPersistenceTimerRef.current) clearTimeout(positionPersistenceTimerRef.current);
       positionPersistenceTimerRef.current = setTimeout(() => {
           positionPersistenceTimerRef.current = null;
-          try { safeSetItem('allo_bot_pos_v2', JSON.stringify(latestPositionRef.current)); } catch(e) { warnLog('localStorage write failed', e); }
+          try {
+              const _abShared = typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true);
+              if (_abShared) { window.sessionStorage.setItem('allo_bot_pos_v2', JSON.stringify(latestPositionRef.current)); }
+              else { safeSetItem('allo_bot_pos_v2', JSON.stringify(latestPositionRef.current)); }
+          } catch(e) { warnLog('localStorage write failed', e); }
       }, 150);
       return () => {
           if (positionPersistenceTimerRef.current) clearTimeout(positionPersistenceTimerRef.current);
@@ -2538,7 +2543,11 @@ const AlloBot = React.memo(React.forwardRef(({ mood = 'idle', accessory = null, 
   useEffect(() => () => {
       if (positionPersistenceTimerRef.current) clearTimeout(positionPersistenceTimerRef.current);
       positionPersistenceTimerRef.current = null;
-      try { safeSetItem('allo_bot_pos_v2', JSON.stringify(latestPositionRef.current)); } catch(e) {}
+      try {
+          const _abShared = typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true);
+          if (_abShared) { window.sessionStorage.setItem('allo_bot_pos_v2', JSON.stringify(latestPositionRef.current)); }
+          else { safeSetItem('allo_bot_pos_v2', JSON.stringify(latestPositionRef.current)); }
+      } catch(e) {}
   }, []);
   useEffect(() => {
       let timer, innerTimer;
@@ -2966,9 +2975,12 @@ const AlloBot = React.memo(React.forwardRef(({ mood = 'idle', accessory = null, 
                   const browserOwner = { generation: myGenId, utterance: utter, started: false, cancelRequested: false, afterRelease: null };
                   let browserStarted = false;
                   browserQueued = true;
-                  utter.rate = Math.max(0.1, Math.min(10, Number(voiceSpeed) || 1));
+                  utter.rate = Math.max(0.5, Math.min(2, Number.isFinite(Number(voiceSpeed)) ? Number(voiceSpeed) : 1));
                   utter.volume = configuredVolume;
-                  const browserLanguage = document?.documentElement?.lang || navigator?.language || '';
+                  const rawLanguage = document?.documentElement?.lang || navigator?.language || '';
+                  const resolvedLang = (rawLanguage && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(rawLanguage) : '')
+                      || rawLanguage;
+                  const browserLanguage = resolvedLang;
                   if (browserLanguage) utter.lang = browserLanguage;
                   try {
                       const baseLanguage = String(browserLanguage).toLowerCase().split('-')[0];
@@ -3114,14 +3126,15 @@ const AlloBot = React.memo(React.forwardRef(({ mood = 'idle', accessory = null, 
                   }
                   if (audioUrl) {
                       lastAudioUrlRef.current = audioUrl;
+                      const safeRate = Math.max(0.5, Math.min(2, Number.isFinite(Number(voiceSpeed)) ? Number(voiceSpeed) : 1));
                       const audio = new Audio(audioUrl);
-                      audio.playbackRate = voiceSpeed;
+                      audio.playbackRate = safeRate;
                       audio.volume = configuredVolume;
                       currentAudioRef.current = audio;
                       let generatedStarted = false;
                       let generatedFailureHandled = false;
                       if (window._kokoroTTS && window._kokoroTTS.chainPlay) {
-                          ownedAudioChain = window._kokoroTTS.chainPlay(audio, voiceSpeed, voiceVolume, resetState);
+                          ownedAudioChain = window._kokoroTTS.chainPlay(audio, safeRate, configuredVolume, resetState);
                           currentAudioChainRef.current = ownedAudioChain;
                       } else {
                           audio.onended = resetState;

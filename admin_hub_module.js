@@ -990,7 +990,7 @@ function AdminHubPanel(props) {
               return;
             }
             const payload = { format: backup.format, version: backup.version, exportedAt: backup.exportedAt, keyCount: backup.keyCount, keys: backup.keys };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;

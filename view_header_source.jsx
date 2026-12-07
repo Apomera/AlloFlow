@@ -1658,14 +1658,14 @@ function HeaderBar(props) {
       : (t('header.engine_summary_title', { ai: s.ai.label, voice: s.tts.label, mic: s.stt.label }) || `AI: ${s.ai.label} · Voice: ${s.tts.label} · Mic: ${s.stt.label}`);
     const micLiveText = t('header.engine_mic_listening') || 'Microphone in use';
     const ariaLabel = `${t('header.active_engines_heading') || 'Active Engines'}: ${overallLabel}. ${summary}${micListening ? `. ${micLiveText}` : ''}`;
-    const actionClass = 'shrink-0 min-h-6 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100';
+    const actionClass = `shrink-0 min-h-9 rounded-md border px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400 hover:text-black' : theme === 'dark' ? 'border-indigo-400/50 bg-indigo-950 text-indigo-100 hover:bg-indigo-900' : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}`;
     const row = (key, Icon, heading, info, action, extra) => (
-      <div data-engine-row={key} className={`flex items-center justify-between gap-2 ${key === 'ai' ? '' : 'border-t border-slate-100 pt-2'}`}>
+      <div data-engine-row={key} className={`flex items-center justify-between gap-2 ${key === 'ai' ? '' : `border-t ${_skin.divider} pt-2`}`}>
         <div className="flex min-w-0 items-start gap-2">
-          <Icon size={14} className="mt-0.5 shrink-0 text-slate-500" aria-hidden="true" />
+          <Icon size={14} className={`mt-0.5 shrink-0 ${_skin.muted}`} aria-hidden="true" />
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-slate-600">{heading}</div>
-            <div className="font-bold text-slate-800 truncate">{info.label}</div>
+            <div className={`text-xs font-semibold ${_skin.muted}`}>{heading}</div>
+            <div className="font-bold truncate">{info.label}</div>
             {extra}
           </div>
         </div>
@@ -1713,11 +1713,11 @@ function HeaderBar(props) {
             role="dialog"
             aria-label={t('header.active_engines_aria') || 'Active AI and speech engines'}
             data-header-engine-popover
-            style={engineMenuShift ? { left: -engineMenuShift } : undefined}
-            className="absolute left-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs text-slate-800 shadow-xl normal-case tracking-normal"
+            style={engineMenuShift ? { insetInlineStart: -engineMenuShift } : undefined}
+            className={`absolute start-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border p-3 text-start text-xs shadow-xl normal-case tracking-normal ${_skin.panel}`}
           >
-            <div className="font-black text-[11px] uppercase tracking-wider text-slate-500 mb-1">{t('header.active_engines_heading') || 'Active Engines'}</div>
-            <p data-engine-overall-note className="mb-2 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-slate-700">
+            <div className={`font-black text-xs uppercase tracking-wider mb-1 ${_skin.label}`}>{t('header.active_engines_heading') || 'Active Engines'}</div>
+            <p data-engine-overall-note className={`mb-2 flex items-start gap-1.5 text-xs font-medium leading-snug ${_skin.muted}`}>
               <OverallIcon size={13} className="mt-px shrink-0" aria-hidden="true" />
               <span>{s.anyCloud ? (t('header.engine_overall_cloud_note') || 'At least one engine sends work to an online service.') : (t('header.engine_overall_local_note') || 'Every engine runs on this device.')}</span>
             </p>
@@ -1728,10 +1728,10 @@ function HeaderBar(props) {
                 typeof setShowVoiceSettings === 'function' ? <button type="button" onClick={openVoiceSettings} className={actionClass}>{t('header.engine_voice_btn') || 'Voice'}</button> : null)}
               {row('stt', Mic, t('header.engine_stt_mic') || 'Speech-to-text (Mic)', s.stt,
                 typeof setShowVoiceSettings === 'function' ? <button type="button" onClick={openVoiceSettings} className={actionClass}>{t('header.engine_mic_btn') || 'Mic'}</button> : null,
-                micListening ? <div data-engine-mic-live-row className="text-[11px] font-bold text-rose-700">{micLiveText}</div> : null)}
+                micListening ? <div data-engine-mic-live-row className={`text-xs font-bold ${theme === 'contrast' ? 'text-yellow-300' : theme === 'dark' ? 'text-rose-300' : 'text-rose-700'}`}>{micLiveText}</div> : null)}
               {s.img && row('img', ImageIcon, t('header.engine_images') || 'Images', s.img,
                 canChangeAi ? <button type="button" data-engine-images-change onClick={() => { setShowEngineStatus(false); setShowAIBackendModal(true); }} className={actionClass}>{t('header.engine_change_btn') || 'Change'}</button> : null,
-                s.img.editLabel ? <div className="text-[11px] font-medium text-slate-600 truncate">{t('header.engine_image_edits_label', { engine: s.img.editLabel }) || `Edits: ${s.img.editLabel}`}</div> : null)}
+                s.img.editLabel ? <div className={`text-xs font-medium truncate ${_skin.muted}`}>{t('header.engine_image_edits_label', { engine: s.img.editLabel }) || `Edits: ${s.img.editLabel}`}</div> : null)}
             </div>
           </div>
         )}
@@ -1752,7 +1752,7 @@ function HeaderBar(props) {
     try { const rect = event.currentTarget.getBoundingClientRect(); setHelpMenuShift(Math.max(0, Math.round(12 - (rect.right - 284)))); } catch (_) { setHelpMenuShift(0); }
     setShowHelpMenu(open => !open);
   };
-  const helpDot = (helpHasHistory && !isHelpMode) ? <span aria-hidden="true" data-help-dot="" className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white/50"></span> : null;
+  const helpDot = (helpHasHistory && !isHelpMode) ? <span aria-hidden="true" data-help-dot="" style={{ insetInlineEnd: '0.25rem' }} className="absolute top-1 w-2 h-2 bg-red-500 rounded-full border border-white/50"></span> : null;
   const helpMenuRow = 'flex w-full min-h-11 flex-col items-start justify-center gap-0.5 rounded-lg px-3 py-2 text-start transition-colors motion-reduce:transition-none ' + (theme === 'contrast' ? 'text-yellow-400 hover:bg-yellow-400/15' : theme === 'dark' ? 'text-slate-100 hover:bg-slate-800' : 'text-slate-900 hover:bg-slate-100');
   const helpMenuDescClass = 'text-xs font-medium leading-snug ' + (theme === 'contrast' ? 'text-yellow-200' : theme === 'dark' ? 'text-slate-300' : 'text-slate-600');
   const helpMenu = (showHelpMenu && helpMenuAvailable) ? (
@@ -1766,7 +1766,7 @@ function HeaderBar(props) {
       <button type="button" data-help-menu-explain="" onClick={() => { setShowHelpMenu(false); handleToggleIsHelpMode(); }} className={helpMenuRow}>
         <span className="flex w-full items-center justify-between gap-2 text-sm font-black">
           <span className="flex items-center gap-2"><CircleHelp size={16} aria-hidden="true" />{homeToolsText('help_menu.explain', 'What does this do?')}</span>
-          <kbd aria-hidden="true" className={'px-1.5 py-0.5 rounded border text-[10px] font-mono ' + (theme === 'contrast' ? 'border-yellow-400 text-yellow-300' : theme === 'dark' ? 'border-slate-600 bg-slate-800 text-slate-300' : 'border-slate-300 bg-slate-50 text-slate-600')}>?</kbd>
+          <kbd aria-hidden="true" className={'px-1.5 py-0.5 rounded border text-xs font-mono ' + (theme === 'contrast' ? 'border-yellow-400 text-yellow-300' : theme === 'dark' ? 'border-slate-600 bg-slate-800 text-slate-300' : 'border-slate-300 bg-slate-50 text-slate-600')}>?</kbd>
         </span>
         <span className={helpMenuDescClass}>{homeToolsText('help_menu.explain_desc', 'Turn this on, then click anything to see what it does.')}</span>
       </button>
@@ -1836,6 +1836,7 @@ function HeaderBar(props) {
           }
           /* Secondary compact destinations are icon-only (each keeps its aria-label and tooltip); the expanded header labels them. */
           .allo-premium-compact-cluster .allo-compact-label { display: none; }
+          .allo-premium-context-line { font-size: .75rem; }
           .allo-premium-context-line, .allo-premium-pii-text { overflow-wrap: anywhere; }
           .allo-premium-compact-nav { scrollbar-width: none; }
           .allo-premium-compact-nav::-webkit-scrollbar { display: none; }
@@ -1901,24 +1902,52 @@ function HeaderBar(props) {
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang input[type="text"]::placeholder { color: rgba(250,204,21,.75) !important; }
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang select option { background-color: #000000; color: #facc15; }
           @media screen {
+            /* Keep brand wordmark golden on dark header (global .theme-dark .from-amber-300 turns gradient dark brown). */
+            html:is(.theme-dark,.dark) .allo-premium-header:not([data-header-theme="contrast"]) .allo-premium-brand-name,
+            .theme-dark .allo-docsuite .allo-premium-header:not([data-header-theme="contrast"]) .allo-premium-brand-name {
+              background-image: linear-gradient(90deg, #fcd34d, #fdba74, #fb923c) !important;
+              background-color: transparent !important;
+              -webkit-background-clip: text !important;
+              background-clip: text !important;
+              color: transparent !important;
+            }
             /* Wave 31A: Reading-Theme High Contrast parity on header & theme parity on Settings popover */
             [data-reading-theme="highContrast"] .allo-premium-header { background: #000000 !important; background-image: none !important; border-bottom: 4px solid #ffff00 !important; color: #ffffff !important; }
             [data-reading-theme="highContrast"] .allo-premium-header::before, [data-reading-theme="highContrast"] .allo-premium-header::after { display: none !important; }
             [data-reading-theme="highContrast"] .allo-premium-header :where(.allo-expanded-utility-strip,.allo-expanded-actions,.allo-expanded-subbar,.allo-expanded-xp-pill,.allo-expanded-soft-btn,.allo-expanded-live-idle,.allo-expanded-live-active,.allo-expanded-rights-chip,.allo-expanded-pii-chip) { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
             [data-reading-theme="highContrast"] .allo-premium-header button { border-color: #ffff00 !important; color: #ffff00 !important; }
             [data-reading-theme="highContrast"] .allo-premium-header button[aria-pressed="true"] { background-color: #ffff00 !important; color: #000000 !important; }
+            [data-reading-theme="highContrast"] .allo-premium-header button[aria-pressed="true"] * { color: #000000 !important; }
             [data-reading-theme="highContrast"] .allo-premium-header :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
             :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .allo-header-settings-dialog { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }
             :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .allo-header-settings-dialog :where(h2,h3,p,span,label,strong) { color: var(--allo-rt-fg, #432714) !important; }
-            :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"])) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }
+            :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .allo-header-settings-dialog button.allo-reading-theme-swatch > span { color: var(--allo-reading-swatch-fg, #1e293b) !important; }
+            :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"]):not([role="switch"][aria-checked="true"]):not(:disabled)) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }
             :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog { background-color: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
             :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog :where(h2,h3,p,span,label,strong) { color: #f1f5f9 !important; }
-            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"])) { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog button.allo-reading-theme-swatch > span { color: var(--allo-reading-swatch-fg, #1e293b) !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"]):not([role="switch"][aria-checked="true"]):not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"])) { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog button:not(.allo-reading-theme-swatch):is([aria-pressed="true"],[role="switch"][aria-checked="true"]):not(:disabled) { background-color: #312e81 !important; border-color: #818cf8 !important; color: #ffffff !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog button:disabled { background-color: #0f172a !important; border: 1px dashed #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-settings-dialog button:disabled * { color: #94a3b8 !important; }
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; }
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :where(h2,h3,p,span,label,strong) { color: #ffffff !important; }
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :where(h2,h3) { color: #ffff00 !important; }
-            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"])) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
-            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:not(.allo-reading-theme-swatch)[aria-pressed="true"] { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button.allo-reading-theme-swatch > span { color: var(--allo-reading-swatch-fg, #1e293b) !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),button:not(.allo-reading-theme-swatch):not([aria-pressed="true"]):not([role="switch"][aria-checked="true"]):not(:disabled)) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:not(.allo-reading-theme-swatch):is([aria-pressed="true"],[role="switch"][aria-checked="true"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:not(.allo-reading-theme-swatch):is([aria-pressed="true"],[role="switch"][aria-checked="true"]):not(:disabled) :where(span,div,p,strong,svg) { color: #000000 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:not(.allo-reading-theme-swatch):is([aria-pressed="true"],[role="switch"][aria-checked="true"]):not(:disabled) [data-setting-icon-badge="true"] { background-color: #000000 !important; border: 1.5px solid #000000 !important; color: #ffff00 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:not(.allo-reading-theme-swatch):is([aria-pressed="true"],[role="switch"][aria-checked="true"]):not(:disabled) [data-setting-icon-badge="true"] svg,
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:not(.allo-reading-theme-swatch):is([aria-pressed="true"],[role="switch"][aria-checked="true"]):not(:disabled) [data-setting-icon-badge="true"] span { color: #ffff00 !important; stroke: #ffff00 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog [data-switch-track="true"] { background-color: #000000 !important; border: 2px solid #ffff00 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog [data-switch-track="true"] [data-switch-thumb="true"] { background-color: #ffff00 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:is([aria-pressed="true"],[role="switch"][aria-checked="true"]) [data-switch-track="true"] { background-color: #000000 !important; border: 2px solid #000000 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:is([aria-pressed="true"],[role="switch"][aria-checked="true"]) [data-switch-track="true"] [data-switch-thumb="true"] { background-color: #ffff00 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog label[data-overlay-active="true"] { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog label[data-overlay-active="true"] * { color: #000000 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:disabled * { color: #cbd5e1 !important; }
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
           }
           @media (min-width: 1024px) {
@@ -3065,11 +3094,11 @@ function HeaderBar(props) {
                                     <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowTextSettingsToFalse}></div>
                                     <div ref={_textSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-text-settings-title" style={popoverPos.text} className={`allo-header-settings-dialog fixed top-28 right-20 w-72 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
                                         <div className="space-y-5">
-                                            <div className={`flex justify-between items-center border-b ${_skin.divider} pb-2`}>
+                                            <div className={`flex flex-wrap justify-between items-center gap-x-2 gap-y-1.5 border-b ${_skin.divider} pb-2`}>
                                                 <h2 id="header-text-settings-title" className="font-bold text-sm">{t('settings.text.header')}</h2>
-                                                <div className="flex items-center gap-2">
-                                                    <button type="button" onClick={resetFontSize} data-help-key="header_settings_text_reset" className={`text-xs font-bold flex items-center gap-1 ${_skin.action}`}><RefreshCw size={10}/> {t('header.reset_size_spacing') || 'Reset size & spacing'}</button>
-                                                    <button type="button" onClick={handleSetShowTextSettingsToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close text settings'}>&times;</button>
+                                                <div className="flex items-center gap-1.5 ms-auto">
+                                                    <button type="button" onClick={resetFontSize} data-help-key="header_settings_text_reset" className={`shrink-0 rounded-md px-2 py-1 text-xs font-bold flex items-center gap-1 ${_skin.action}`}><RefreshCw size={12} aria-hidden="true" /> {t('header.reset_size_spacing') || 'Reset size & spacing'}</button>
+                                                    <button type="button" onClick={handleSetShowTextSettingsToFalse} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close text settings'}>&times;</button>
                                                 </div>
                                             </div>
                                             <div className="space-y-2">
@@ -3096,16 +3125,16 @@ function HeaderBar(props) {
                                                 className={`w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all motion-reduce:transition-none group ${focusMode ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className={`p-1.5 rounded-md ${focusMode ? 'bg-indigo-600 text-white' : _skin.chip}`}>
-                                                        <Eye size={16} />
+                                                    <div data-setting-icon-badge="true" className={`p-1.5 rounded-md ${focusMode ? 'bg-indigo-600 text-white' : _skin.chip}`}>
+                                                        <Eye size={16} aria-hidden="true" />
                                                     </div>
-                                                    <div className="text-left">
+                                                    <div className="text-start">
                                                         <span className="block text-xs font-bold">{t('settings.text.bionic')}</span>
                                                         <span className="block text-xs">{t('settings.text.bionic_sub')}</span>
                                                     </div>
                                                 </div>
-                                                <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${focusMode ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
-                                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${focusMode ? 'left-6' : 'left-1'}`}></div>
+                                                <div data-switch-track="true" className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${focusMode ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
+                                                    <div data-switch-thumb="true" className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${focusMode ? 'left-6' : 'left-1'}`}></div>
                                                 </div>
                                             </button>
                                             <button type="button"
@@ -3116,16 +3145,16 @@ function HeaderBar(props) {
                                                 className={`w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all motion-reduce:transition-none group ${syllablesOn ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className={`p-1.5 rounded-md min-w-[28px] text-center ${syllablesOn ? 'bg-indigo-600 text-white' : _skin.chip}`}>
-                                                        <span aria-hidden="true" className="text-[11px] font-extrabold leading-none">a·b</span>
+                                                    <div data-setting-icon-badge="true" className={`p-1.5 rounded-md min-w-[28px] text-center ${syllablesOn ? 'bg-indigo-600 text-white' : _skin.chip}`}>
+                                                        <span aria-hidden="true" className="text-xs font-extrabold leading-none">a·b</span>
                                                     </div>
-                                                    <div className="text-left">
+                                                    <div className="text-start">
                                                         <span className="block text-xs font-bold">{t('settings.text.syllables') || 'Syllable Breaks (a·b·c)'}</span>
                                                         <span className="block text-xs">{t('settings.text.syllables_sub') || 'Splits multi-syllable words offline (no AI needed)'}</span>
                                                     </div>
                                                 </div>
-                                                <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${syllablesOn ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
-                                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${syllablesOn ? 'left-6' : 'left-1'}`}></div>
+                                                <div data-switch-track="true" className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${syllablesOn ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
+                                                    <div data-switch-thumb="true" className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${syllablesOn ? 'left-6' : 'left-1'}`}></div>
                                                 </div>
                                             </button>
                                             <div
@@ -3133,10 +3162,10 @@ function HeaderBar(props) {
                                                 className={`w-full rounded-lg border-2 p-2.5 space-y-2 transition-all motion-reduce:transition-none ${readingRulerOn ? _skin.accent : `${_skin.surface} border-transparent`}`}
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className={`p-1.5 rounded-md min-w-[28px] text-center ${readingRulerOn ? 'bg-indigo-600 text-white' : _skin.chip}`}>
+                                                    <div data-setting-icon-badge="true" className={`p-1.5 rounded-md min-w-[28px] text-center ${readingRulerOn ? 'bg-indigo-600 text-white' : _skin.chip}`}>
                                                         <span aria-hidden="true" className="text-xs font-extrabold leading-none">═</span>
                                                     </div>
-                                                    <div className="text-left min-w-0">
+                                                    <div className="text-start min-w-0">
                                                         <span id="header-ruler-label" className="block text-xs font-bold">{t('reading_settings.ruler') || 'Reading ruler'}</span>
                                                         <span className="block text-xs">{t('header.reading_ruler_sub') || 'Highlights the line you are reading across any view'}</span>
                                                     </div>
@@ -3163,7 +3192,7 @@ function HeaderBar(props) {
                                                     })}
                                                 </div>
                                             </div>
-                                            <p id="header-reading-aids-scope" className={`text-[11px] leading-snug px-1 ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
+                                            <p id="header-reading-aids-scope" className={`text-xs leading-snug px-1 ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'}`}>
                                                 {t('header.bionic_scope') || 'Applies across reading passages, quizzes, glossaries, study guides, lessons, library books, and activities.'}
                                             </p>
                                             <div>
@@ -3298,7 +3327,7 @@ function HeaderBar(props) {
                                                 <p id="header-color-overlay-desc" className={`text-xs mb-2 ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'}`}>{t('reading_settings.overlay_desc') || 'Tints the whole screen, like a colored reading sheet.'}</p>
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {[['none', t('header.overlay_none') || 'None'], ['blue', t('header.reading_theme_blue') || 'Blue'], ['peach', t('header.overlay_peach') || 'Peach'], ['yellow', t('header.overlay_yellow') || 'Yellow']].map(([id, label]) => (
-                                                        <label key={id} className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold cursor-pointer ${colorOverlay === id ? _skin.accent : _skin.surface}`}>
+                                                        <label key={id} data-overlay-active={colorOverlay === id ? 'true' : undefined} className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold cursor-pointer ${colorOverlay === id ? _skin.accent : _skin.surface}`}>
                                                             <input type="radio" name="header-color-overlay" value={id} checked={colorOverlay === id}
                                                                 onChange={() => { try { window.__alloReadingSettings?.set({ colorOverlay: id }); } catch (_) {} }} />
                                                             {label}
@@ -3315,12 +3344,12 @@ function HeaderBar(props) {
                                                     data-single-key-shortcuts-toggle="true"
                                                     className={`w-full flex items-center justify-between gap-3 p-3 rounded-lg border-2 transition-all motion-reduce:transition-none ${singleKeyShortcuts ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
                                                 >
-                                                    <span className="text-left">
+                                                    <span className="text-start">
                                                         <span className="block text-xs font-bold">{t('settings.text.single_key_shortcuts') || 'Single-key shortcuts'}</span>
                                                         <span id="header-single-key-shortcuts-desc" className="block text-xs mt-0.5">{t('settings.text.single_key_shortcuts_sub') || 'Press ? to turn Help Mode on or off. Turn this off if you use speech input or often press keys by accident. The Help Mode button in the toolbar still works.'}</span>
                                                     </span>
-                                                    <span aria-hidden="true" className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${singleKeyShortcuts ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
-                                                        <span className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${singleKeyShortcuts ? 'left-6' : 'left-1'}`}></span>
+                                                    <span aria-hidden="true" data-switch-track="true" className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${singleKeyShortcuts ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
+                                                        <span data-switch-thumb="true" className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${singleKeyShortcuts ? 'left-6' : 'left-1'}`}></span>
                                                     </span>
                                                 </button>
                                             </div>

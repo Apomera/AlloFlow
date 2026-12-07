@@ -344,11 +344,29 @@
   function loadOptionalScript(src, present) {
     if (present) return Promise.resolve(true);
     return new Promise(function (resolve) {
-      var script = doc.createElement('script');
-      script.src = src;
-      script.onload = function () { resolve(true); };
-      script.onerror = function () { resolve(false); };
-      doc.head.appendChild(script);
+      var settled = false;
+      var script = null;
+      var timer = null;
+      var finish = function (ok) {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) { try { win.clearTimeout(timer); } catch (_) {} timer = null; }
+        if (script) { script.onload = null; script.onerror = null; }
+        if (!ok && script && script.parentNode) { try { script.parentNode.removeChild(script); } catch (_) {} }
+        resolve(!!ok);
+      };
+      try {
+        script = doc.createElement('script');
+        script.src = src;
+        script.onload = function () { finish(true); };
+        script.onerror = function () { finish(false); };
+        timer = typeof win.setTimeout === 'function' ? win.setTimeout(function () { finish(false); }, 12000) : null;
+        var host = doc.head || doc.documentElement || doc.body;
+        if (!host) { finish(false); return; }
+        host.appendChild(script);
+      } catch (_) {
+        finish(false);
+      }
     });
   }
   function passageWordsList() {
@@ -390,6 +408,7 @@
     var plain = s.replace(/&#x([0-9a-f]+);?/gi, function (_, hex) { return String.fromCharCode(parseInt(hex, 16) & 0xFFFF); })
       .replace(/&#(\d+);?/g, function (_, dec) { return String.fromCharCode(Number(dec) & 0xFFFF); })
       .replace(/&(colon|newline|tab);/gi, function (_, name) { return name.toLowerCase() === 'colon' ? ':' : ''; });
+    if (plain.indexOf('\\') >= 0) return 'invalid SVG';
     if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignObject|iframe|embed|object|audio|video|animate\w*|set|handler|listener)\b/i.test(plain)) return 'disallowed element';
     if (/[\s"'\/]on[a-z]+\s*=/i.test(plain) || /(?:java|vb|live)script:/i.test(plain.replace(/[\x00-\x20]+/g, ''))) return 'script handler';
     if (/xml:base\s*=/i.test(plain) || /[\s"'\/]src(?:doc)?\s*=/i.test(plain)) return 'external reference';
@@ -671,11 +690,33 @@
     if (dictLoading) return dictLoading;
     setText('dict-said', 'Loading offline dictionary...');
     var loadScript = bank ? Promise.resolve() : new Promise(function (resolve, reject) {
-      var script = doc.createElement('script');
-      script.src = 'packets_vocab_bank_en.js';
-      script.onload = function () { resolve(); };
-      script.onerror = function () { reject(new Error('Dictionary script did not arrive.')); };
-      doc.head.appendChild(script);
+      var settled = false;
+      var script = null;
+      var timer = null;
+      var done = function (err) {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) { try { win.clearTimeout(timer); } catch (_) {} timer = null; }
+        if (script) { script.onload = null; script.onerror = null; }
+        if (err) {
+          if (script && script.parentNode) { try { script.parentNode.removeChild(script); } catch (_) {} }
+          reject(err);
+        } else {
+          resolve();
+        }
+      };
+      try {
+        script = doc.createElement('script');
+        script.src = 'packets_vocab_bank_en.js';
+        script.onload = function () { done(null); };
+        script.onerror = function () { done(new Error('Dictionary script did not arrive.')); };
+        timer = typeof win.setTimeout === 'function' ? win.setTimeout(function () { done(new Error('Dictionary script timed out.')); }, 12000) : null;
+        var host = doc.head || doc.documentElement || doc.body;
+        if (!host) { done(new Error('Dictionary script did not arrive.')); return; }
+        host.appendChild(script);
+      } catch (_) {
+        done(new Error('Dictionary script did not arrive.'));
+      }
     });
     dictLoading = loadScript.then(function () {
       if (!win.AlloVocabBank || typeof win.AlloVocabBank.load !== 'function') throw new Error('Dictionary did not load.');
@@ -2964,7 +3005,7 @@
     var includeAnswerKey = o.includeAnswerKey !== false;
     var wsFontEntry = raFontEntry(o.fontFamily || o.font || 'arial');
     var wsPageSize = raNormalizePageSize(o.pageSize || 'letter');
-    var wsSelfReflection = !!o.selfReflection;
+    var wsSelfReflection = !isRaCheck && !!o.selfReflection;
     var rawRaBi = Array.isArray(o.homeLanguages) && o.homeLanguages.length
       ? o.homeLanguages
       : (o.bilingualLang ? [o.bilingualLang] : []);
@@ -3089,12 +3130,12 @@
         if (sup.quote && sup.text) addKeyWord(sup.quote, sup.text);
       });
     }
-    if (Array.isArray(o.wordMeanings)) {
+    if (!isRaCheck && Array.isArray(o.wordMeanings)) {
       o.wordMeanings.forEach(function (entry) {
         if (!entry || typeof entry !== 'object') return;
         addKeyWord(entry.word || entry.w, entry.meaning || entry.def || entry.d);
       });
-    } else if (o.wordMeanings && typeof o.wordMeanings === 'object') {
+    } else if (!isRaCheck && o.wordMeanings && typeof o.wordMeanings === 'object') {
       Object.keys(o.wordMeanings).sort().forEach(function (k) {
         var entry = o.wordMeanings[k];
         if (!entry || typeof entry !== 'object') return;
@@ -3319,13 +3360,13 @@
       fontFamily: activeUdl.fontFamily,
       pageSize: activeUdl.pageSize,
       bilingualLang: activeUdl.bilingualLang,
-      selfReflection: activeUdl.selfReflection,
+      selfReflection: !raIsCheck && !!activeUdl.selfReflection,
       showSyllables: !!($('print-syl') && $('print-syl').checked && (isSpanish() || table)),
       showBold: !!($('print-bold') && $('print-bold').checked),
       showSupports: !raIsCheck && !($('print-supports') && !$('print-supports').checked),
       customSupports: raIsCheck ? [] : activeCustomSupports(),
       questions: (state.questions || []).slice(),
-      wordMeanings: mergedGlossary,
+      wordMeanings: raIsCheck ? {} : mergedGlossary,
       bilingualGlossary: raIsCheck ? {} : cleanGlossaryObj(state.bilingualGlossary),
       homeLanguages: cleanHomeLanguages(state.homeLanguages),
       includeAnswerKey: includeAnswerKey !== false,
@@ -3349,23 +3390,26 @@
     }
     if (docxWait) return docxWait;
     docxWait = new Promise(function (resolve) {
-      try {
-        var sc = doc.createElement('script');
-        sc.src = 'packets_docx.js';
-        sc.onload = function () {
-          var mod = win.AlloPacketDocx || win.AlloPacketsDocx || null;
-          if (!mod) { docxWait = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
-          resolve(mod);
-        };
-        sc.onerror = function () {
+      var settled = false, timer = 0, sc = null;
+      var done = function (mod) {
+        if (settled) return;
+        settled = true;
+        if (timer) { try { win.clearTimeout(timer); } catch (_) {} timer = 0; }
+        if (!mod) {
           docxWait = null;
-          try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
-          resolve(null);
-        };
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
+        resolve(mod || null);
+      };
+      try {
+        sc = doc.createElement('script');
+        sc.src = 'packets_docx.js';
+        sc.onload = function () { done(win.AlloPacketDocx || win.AlloPacketsDocx || null); };
+        sc.onerror = function () { done(null); };
+        if (typeof win.setTimeout === 'function') timer = win.setTimeout(function () { done(null); }, 12000);
         (doc.head || doc.body).appendChild(sc);
       } catch (_) {
-        docxWait = null;
-        resolve(null);
+        done(null);
       }
     });
     return docxWait;
@@ -3504,9 +3548,9 @@
     var pageSize = raNormalizePageSize(o.pageSize !== undefined ? o.pageSize : cfg.pageSize);
     var homeLangs = cleanHomeLanguages(o.homeLanguages !== undefined ? o.homeLanguages : state.homeLanguages);
     var bilingualLang = raNormalizeBilingualLang(o.bilingualLang !== undefined ? o.bilingualLang : (cfg.bilingualLang || homeLangs[0] || ''));
-    var selfReflection = o.selfReflection !== undefined
+    var selfReflection = !isCheckCn && (o.selfReflection !== undefined
       ? !!o.selfReflection
-      : (cardCust ? !!cardCust.selfReflection : !!(cfg.selfReflection || (cardOpts && cardOpts.selfReflection)));
+      : (cardCust ? !!cardCust.selfReflection : !!(cfg.selfReflection || (cardOpts && cardOpts.selfReflection))));
 
     return {
       title: titleText,
@@ -3654,12 +3698,18 @@
       }
     }
 
-    var framesHtml = payload.prompts.map(function (promptText) {
-      return '<li class="cn-frame-item"><p class="cn-frame-prompt">' + wsEsc(promptText) + '</p><div class="cn-line-dark"></div><div class="cn-line-dark"></div></li>';
-    }).join('');
+    var framesSectionHtml = '';
+    if (!isCnCheck) {
+      var framesHtml = payload.prompts.map(function (promptText) {
+        return '<li class="cn-frame-item"><p class="cn-frame-prompt">' + wsEsc(promptText) + '</p><div class="cn-line-dark"></div><div class="cn-line-dark"></div></li>';
+      }).join('');
+      framesSectionHtml = '<section class="cn-section cn-frames" data-cornell-part="frames">'
+        + '<h2 class="cn-section-title">Academic Sentence Frames &amp; Reading Response</h2>'
+        + '<ul class="cn-frame-list">' + framesHtml + '</ul></section>\n';
+    }
 
     var reflectHtml = '';
-    if (payload.selfReflection) {
+    if (!isCnCheck && payload.selfReflection) {
       reflectHtml = '<section class="cn-reflect" data-self-reflection="true">'
         + '<h2 class="cn-section-title">How did this feel?</h2>'
         + '<div class="cn-reflect-row">'
@@ -3689,9 +3739,7 @@
       + '<p class="cn-hint">Cornell Notes: write key words, cues, and questions on the left; record notes and text evidence on the right.</p>'
       + '<table class="cn-table"><thead><tr><th class="cn-col-cue">Cues &amp; Key Words</th><th class="cn-col-notes">Notes &amp; Text Evidence</th></tr></thead>'
       + '<tbody>' + rows.join('') + '</tbody></table></section>\n'
-      + '<section class="cn-section cn-frames" data-cornell-part="frames">'
-      + '<h2 class="cn-section-title">Academic Sentence Frames &amp; Reading Response</h2>'
-      + '<ul class="cn-frame-list">' + framesHtml + '</ul></section>\n'
+      + framesSectionHtml
       + '<section class="cn-summary" data-cornell-part="summary">'
       + '<h2 class="cn-section-title">Summary Box</h2>'
       + '<p class="cn-hint">Summarize the passage in your own words (2 to 3 complete sentences).</p>'
@@ -3827,6 +3875,7 @@
     var lang = wsOpts.lang || 'en';
     var isRtl = !!(builder && typeof builder.isRtlLang === 'function' && builder.isRtlLang(lang));
     var showSupportsDocx = !isRaCheck && !!cfg.showSupports;
+    var dictOnDocx = !isRaCheck && !!cfg.dictOn;
     var customSupports = showSupportsDocx && Array.isArray(wsOpts.customSupports) ? wsOpts.customSupports : [];
     var keyWordItems = [];
     var seenKW = Object.create(null);
@@ -3844,7 +3893,7 @@
         if (sup && sup.quote && sup.text) addKW(sup.quote, sup.text);
       });
     }
-    if (cfg.dictOn && wsOpts.wordMeanings && typeof wsOpts.wordMeanings === 'object') {
+    if (dictOnDocx && wsOpts.wordMeanings && typeof wsOpts.wordMeanings === 'object') {
       Object.keys(wsOpts.wordMeanings).sort().forEach(function (k) {
         var entry = wsOpts.wordMeanings[k];
         if (!entry || typeof entry !== 'object') return;
@@ -3880,7 +3929,7 @@
       isRtl: isRtl,
       syllablesOn: cfg.syllablesOn,
       boldStart: cfg.boldStart,
-      dictOn: cfg.dictOn,
+      dictOn: dictOnDocx,
       showSupports: showSupportsDocx,
       customSupports: customSupports,
       matchWords: matchWords,
@@ -3893,7 +3942,7 @@
       homeLanguages: cleanHomeLanguages(state.homeLanguages),
       bilingualGlossary: isRaCheck ? undefined : cleanGlossaryObj(state.bilingualGlossary),
       workedExamples: isRaCheck ? undefined : RA_WORKED_EXAMPLES,
-      selfReflection: !!cfg.selfReflection,
+      selfReflection: !isRaCheck && !!cfg.selfReflection,
       syllableLookup: sylFn,
     };
   }
@@ -3928,13 +3977,15 @@
         var res = docxMod.buildReadAlongDocx(prepared, {
           zip: win.AlloPacketZip,
           filename: filename,
+          mode: model.mode,
           syllablesOn: cfg.syllablesOn,
           boldStart: cfg.boldStart,
-          dictOn: cfg.dictOn,
-          showSupports: cfg.showSupports,
+          dictOn: model.dictOn,
+          showSupports: model.showSupports,
           fontFamily: cfg.fontFamily,
           pageSize: cfg.pageSize,
           bilingualLang: cfg.bilingualLang,
+          selfReflection: model.selfReflection,
           syllableLookup: model.syllableLookup,
         });
         if (res && typeof docxMod.downloadDocx === 'function') {
@@ -3961,6 +4012,17 @@
     }
     if (printCardsWait) return printCardsWait;
     printCardsWait = new Promise(function (resolve) {
+      var settled = false, timer = 0, sc = null;
+      var done = function (mod) {
+        if (settled) return;
+        settled = true;
+        if (timer) { try { win.clearTimeout(timer); } catch (_) {} timer = 0; }
+        if (!mod) {
+          printCardsWait = null;
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        }
+        resolve(mod || null);
+      };
       try {
         if (doc.head && !doc.querySelector('link[href="packets-print-cards.css"]')) {
           var lk = doc.createElement('link');
@@ -3968,22 +4030,14 @@
           lk.href = 'packets-print-cards.css';
           doc.head.appendChild(lk);
         }
-        var sc = doc.createElement('script');
+        sc = doc.createElement('script');
         sc.src = 'packets-print-cards.js';
-        sc.onload = function () {
-          var mod = win.AlloPacketPrintCards || null;
-          if (!mod) { printCardsWait = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
-          resolve(mod);
-        };
-        sc.onerror = function () {
-          printCardsWait = null;
-          try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
-          resolve(null);
-        };
+        sc.onload = function () { done(win.AlloPacketPrintCards || null); };
+        sc.onerror = function () { done(null); };
+        if (typeof win.setTimeout === 'function') timer = win.setTimeout(function () { done(null); }, 12000);
         (doc.head || doc.body).appendChild(sc);
       } catch (_) {
-        printCardsWait = null;
-        resolve(null);
+        done(null);
       }
     });
     return printCardsWait;
@@ -4064,12 +4118,12 @@
                 answerKeyOn: false,
                 syllablesOn: cfg.syllablesOn,
                 boldStart: cfg.boldStart,
-                dictOn: cfg.dictOn,
+                dictOn: preparedModel.dictOn,
                 showSupports: preparedModel.showSupports,
                 fontFamily: cfg.fontFamily,
                 pageSize: cfg.pageSize,
                 bilingualLang: cfg.bilingualLang,
-                selfReflection: !!cfg.selfReflection,
+                selfReflection: !bundleIsCheck && !!cfg.selfReflection,
                 syllableLookup: preparedModel.syllableLookup,
               });
               var docxBytes = docxRes instanceof Uint8Array ? docxRes : (docxRes && docxRes.bytes ? docxRes.bytes : null);
@@ -4138,7 +4192,7 @@
               fontFamily: bundleCfg.fontFamily,
               pageSize: bundleCfg.pageSize,
               homeLanguages: cleanHomeLanguages(state.homeLanguages).length ? cleanHomeLanguages(state.homeLanguages) : bundleCfg.bilingualLang,
-              selfReflection: !!bundleCfg.selfReflection,
+              selfReflection: !bundleIsCheck && !!bundleCfg.selfReflection,
               stationMode: !!(state && state.stationMode),
               files: bundleFiles,
             }));

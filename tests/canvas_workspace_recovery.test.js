@@ -520,12 +520,14 @@ describe('Canvas workspace recovery integration contracts', () => {
     // data-attribute + top z-band, and LaunchPadView precedes OnboardingCoach.
     const recoveryGate = anti.indexOf("{isAppReady && canvasRecoveryDialogMode && (isCanvas || canvasRecoveryDialogMode === 'manage') && (");
     // The dialog itself (scrim + z-band) moved to view_canvas_recovery_dialog_source.jsx; the host keeps the gate.
-    const recoveryGateHeader = dialogSource.slice(0, dialogSource.indexOf('role="dialog"'));
+    const recoveryGateHeader = dialogSource.slice(0, dialogSource.lastIndexOf('role="dialog"'));
     // 2026-08: both landing gates additionally wait for the recovery DECISION —
     // the same invariant this test guards, now explicit in the predicate.
     // Shell deep links now suppress both landing surfaces, but do not change their
     // recovery-first ordering. Include that shared guard in the canonical anchor.
-    const launchPadGate = anti.indexOf('{isAppReady && canvasRecoveryDecisionMade && !hasSelectedMode && !shellDeepLinkTool && window.AlloModules && window.AlloModules.LaunchPadView', recoveryGate);
+    // Community catalog deep links and modal overlays also suppress the launch pad,
+    // while keeping the exact same recovery-first ordering invariant.
+    const launchPadGate = anti.indexOf('isAppReady && canvasRecoveryDecisionMade && !hasSelectedMode && !shellDeepLinkTool && window.AlloModules && window.AlloModules.LaunchPadView', recoveryGate);
     // 2026-10-16 onboarding redesign (f3c6402f3): OnboardingCoach is no longer its own
     // gate; it renders embedded as the LaunchPad's `companion`, inside the same gate.
     const launchPadEnd = anti.indexOf('\n      })}', launchPadGate);

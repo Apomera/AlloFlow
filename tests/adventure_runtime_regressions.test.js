@@ -332,6 +332,7 @@ describe('Adventure Mode runtime regressions', () => {
       setHasSavedAdventure: vi.fn(), setStudentProjectSettings: vi.fn(),
       setHistory: vi.fn(), hydrateHistory: (items) => items,
       projectFileInputRef: { current: { value: 'project.json' } },
+      preserveMode: false,
       addToast: vi.fn(), warnLog: vi.fn(), t: (key) => key,
     }, { get: (target, property) => property in target ? target[property] : vi.fn() });
 

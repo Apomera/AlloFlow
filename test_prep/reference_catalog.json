@@ -1085,6 +1085,13 @@
     "credibility": "Published directly by Amazon Web Services as the public SAA-C03 blueprint reference; AlloFlow study packs are independently authored, unofficial, and unaffiliated with AWS.",
     "metadataSource": "explicit-override"
   },
+  "https://aws.amazon.com/certification/certified-sysops-admin-associate/": {
+    "title": "AWS Certified SysOps Administrator — Associate (SOA-C02) Official Certification & Exam Guide",
+    "organization": "Amazon Web Services (AWS)",
+    "summary": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "credibility": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "metadataSource": "pack-authored"
+  },
   "https://aws.amazon.com/compliance/shared-responsibility-model/": {
     "title": "AWS Shared Responsibility Model",
     "organization": "Amazon Web Services (AWS)",
@@ -1341,7 +1348,7 @@
   "https://crisp.org.uiowa.edu/volume-5-issue-20-september-26-2000": {
     "title": "Volume 5, Issue 20, September 26, 2000",
     "organization": "crisp.org.uiowa.edu",
-    "summary": "Volume 5, Number 20Submitted: August 25, 2000Resubmitted: September 23, 2000Accepted:.............................................",
+    "summary": "Volume 5, Number 20Submitted: August 25, 2000Resubmitted: September 23, 2000Accepted:................................................",
     "credibility": "crisp.org.uiowa.edu is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -1422,6 +1429,13 @@
     "credibility": "Official public cybersecurity standard or certification reference published by National Institute of Standards and Technology (NIST CSRC).",
     "metadataSource": "pack-authored"
   },
+  "https://csrc.nist.gov/pubs/sp/800/123/final": {
+    "title": "NIST SP 800-123: Guide to General Server Security — Hardening, Patching & Service Configuration",
+    "organization": "NIST Computer Security Resource Center",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
+    "metadataSource": "pack-authored"
+  },
   "https://csrc.nist.gov/pubs/sp/800/145/final": {
     "title": "NIST SP 800-145 — The NIST Definition of Cloud Computing (Service & Deployment Models)",
     "organization": "National Institute of Standards and Technology (NIST CSRC)",
@@ -1434,6 +1448,13 @@
     "organization": "National Institute of Standards and Technology (NIST CSRC)",
     "summary": "Official public project management and IT governance reference published by National Institute of Standards and Technology (NIST CSRC).",
     "credibility": "Official public project management and IT governance reference published by National Institute of Standards and Technology (NIST CSRC).",
+    "metadataSource": "pack-authored"
+  },
+  "https://csrc.nist.gov/pubs/sp/800/193/final": {
+    "title": "NIST SP 800-193: Platform Firmware Resiliency Guidelines (UEFI Secure Boot, Root of Trust & BMC Firmware)",
+    "organization": "NIST Computer Security Resource Center",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
     "metadataSource": "pack-authored"
   },
   "https://csrc.nist.gov/pubs/sp/800/207/final": {
@@ -1450,11 +1471,18 @@
     "credibility": "Official public ISACA, GAO, NIST, CISA, or ISO IT auditing and assurance publication by NIST Computer Security Resource Center.",
     "metadataSource": "pack-authored"
   },
-  "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final": {
-    "title": "NIST SP 800-53 Rev. 5: Security and Privacy Controls for Information Systems and Organizations",
+  "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final": {
+    "title": "NIST SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems (RTO, RPO, MTD & DR Sites)",
     "organization": "NIST Computer Security Resource Center",
-    "summary": "Official public ISACA, GAO, NIST, CISA, or ISO IT auditing and assurance publication by NIST Computer Security Resource Center.",
-    "credibility": "Official public ISACA, GAO, NIST, CISA, or ISO IT auditing and assurance publication by NIST Computer Security Resource Center.",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
+    "metadataSource": "pack-authored"
+  },
+  "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final": {
+    "title": "NIST SP 800-53 Rev. 5: Security and Privacy Controls for Cloud Operations, Logging & Configuration Management",
+    "organization": "NIST Computer Security Resource Center",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
     "metadataSource": "pack-authored"
   },
   "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final": {
@@ -1469,6 +1497,13 @@
     "organization": "NIST Computer Security Resource Center",
     "summary": "Official public ISACA, GAO, NIST, CISA, or ISO IT auditing and assurance publication by NIST Computer Security Resource Center.",
     "credibility": "Official public ISACA, GAO, NIST, CISA, or ISO IT auditing and assurance publication by NIST Computer Security Resource Center.",
+    "metadataSource": "pack-authored"
+  },
+  "https://csrc.nist.gov/pubs/sp/800/88/r1/final": {
+    "title": "NIST SP 800-88 Rev. 1: Guidelines for Media Sanitization (Clear, Purge, Destroy & Cryptographic Erase)",
+    "organization": "NIST Computer Security Resource Center",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by NIST Computer Security Resource Center.",
     "metadataSource": "pack-authored"
   },
   "https://cultura.gov.it/": {
@@ -2012,6 +2047,13 @@
     "credibility": "Published and peer reviewed by the National Institute of Standards and Technology, the DLMF is the definitive public U.S. government reference for verified mathematical formulas and series identities.",
     "metadataSource": "explicit-override"
   },
+  "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html": {
+    "title": "Amazon CloudWatch User Guide — High-Resolution Metrics, Unified Agent, Alarms & Logs Insights",
+    "organization": "Amazon Web Services (AWS)",
+    "summary": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "credibility": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "metadataSource": "pack-authored"
+  },
   "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html": {
     "title": "Amazon DynamoDB Developer Guide — Read/Write Capacity, Secondary Indexes, Streams, TTL & DAX",
     "organization": "Amazon Web Services (AWS)",
@@ -2040,6 +2082,27 @@
     "credibility": "Published directly by Amazon Web Services as the authoritative public engineering reference on elastic EC2 fleet scaling and high availability.",
     "metadataSource": "explicit-override"
   },
+  "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html": {
+    "title": "Amazon RDS Multi-AZ, Route 53 Health Checks & AWS Backup Disaster Recovery Documentation",
+    "organization": "Amazon Web Services (AWS)",
+    "summary": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "credibility": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "metadataSource": "pack-authored"
+  },
+  "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html": {
+    "title": "AWS CloudTrail & AWS Config Operational Documentation — Trails, Log Integrity & Auto-Remediation",
+    "organization": "Amazon Web Services (AWS)",
+    "summary": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "credibility": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "metadataSource": "pack-authored"
+  },
+  "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html": {
+    "title": "Amazon EBS Volume Types (gp3/io2/st1/sc1) & Amazon S3 Lifecycle, Replication and Object Lock Documentation",
+    "organization": "Amazon Web Services (AWS)",
+    "summary": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "credibility": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "metadataSource": "pack-authored"
+  },
   "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html": {
     "title": "AWS Identity and Access Management (IAM) User Guide",
     "organization": "Amazon Web Services (AWS)",
@@ -2061,6 +2124,13 @@
     "credibility": "Official public AWS developer or security specification published by Amazon Web Services (AWS).",
     "metadataSource": "pack-authored"
   },
+  "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html": {
+    "title": "AWS CloudFormation & AWS Systems Manager User Guide — StackSets, Drift Detection, Session Manager & Patch Manager",
+    "organization": "Amazon Web Services (AWS)",
+    "summary": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "credibility": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "metadataSource": "pack-authored"
+  },
   "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html": {
     "title": "Amazon Virtual Private Cloud (VPC) User Guide",
     "organization": "Amazon Web Services (AWS)",
@@ -2074,6 +2144,13 @@
     "summary": "This official AWS architectural guide defines the six cloud pillars—Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability—and their design principles.",
     "credibility": "Published by AWS as the authoritative public reference for cloud architecture best practices and workload reviews.",
     "metadataSource": "explicit-override"
+  },
+  "https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html": {
+    "title": "AWS Cost Management, Savings Plans & AWS Well-Architected Operational Excellence Pillar",
+    "organization": "Amazon Web Services (AWS)",
+    "summary": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "credibility": "Official public AWS, NIST, or IETF cloud operations and technical standards publication by Amazon Web Services (AWS).",
+    "metadataSource": "pack-authored"
   },
   "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html": {
     "title": "AWS X-Ray & Amazon CloudWatch Developer Documentation — Tracing, Logs Insights & EMF",
@@ -5329,7 +5406,7 @@
   "https://openstax.org/books/biology/pages/35-2-how-neurons-communicate": {
     "title": "35.2 How Neurons Communicate - Biology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "For the nervous system to function, neurons must be able to send and receive signals. These signals are possible because each neuron has a charged cellu.............................................",
+    "summary": "For the nervous system to function, neurons must be able to send and receive signals. These signals are possible because each neuron has a charged cellu................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5358,7 +5435,7 @@
   "https://openstax.org/books/introduction-behavioral-neuroscience/pages/3-1-general-neurochemistry-principles": {
     "title": "3.1 General Neurochemistry Principles - Introduction to Behavioral Neuroscience | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Neurotransmitters are produced inside neurons. Their production depends upon the neuron obtaining an adequate supply of precursors from the blood. This .............................................",
+    "summary": "Neurotransmitters are produced inside neurons. Their production depends upon the neuron obtaining an adequate supply of precursors from the blood. This ................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5393,7 +5470,7 @@
   "https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution": {
     "title": "6.1 The Standard Normal Distribution - Introductory Statistics 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "The z-score tells you how many standard deviations the value x is above (to the right of) or below (to the left of) the mean, μ. Values of x that are la.............................................",
+    "summary": "The z-score tells you how many standard deviations the value x is above (to the right of) or below (to the left of) the mean, μ. Values of x that are la................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5422,7 +5499,7 @@
   "https://openstax.org/books/lifespan-development/pages/7-2-cognition-in-middle-childhood": {
     "title": "7.2 Cognition in Middle Childhood - Lifespan Development | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "During middle childhood, children make impressive gains in cognitive development. Their ability to think logically and flexibly and remember information.............................................",
+    "summary": "During middle childhood, children make impressive gains in cognitive development. Their ability to think logically and flexibly and remember information................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5451,7 +5528,7 @@
   "https://openstax.org/books/psychology-2e/pages/1-introduction": {
     "title": "Psychology 2e",
     "organization": "OpenStax, Rice University",
-    "summary": "Clive Wearing is an accomplished musician who lost his ability to form new memories when he became sick at the age of 46. While he can remember how to p.............................................",
+    "summary": "Clive Wearing is an accomplished musician who lost his ability to form new memories when he became sick at the age of 46. While he can remember how to p................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5481,14 +5558,14 @@
   "https://openstax.org/books/psychology-2e/pages/11-8-cultural-understandings-of-personality": {
     "title": "11.8 Cultural Understandings of Personality - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Individualist cultures and collectivist cultures place emphasis on different basic values. People who live in individualist cultures tend to believe tha.............................................",
+    "summary": "Individualist cultures and collectivist cultures place emphasis on different basic values. People who live in individualist cultures tend to believe tha................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
   "https://openstax.org/books/psychology-2e/pages/11-introduction": {
     "title": "Ch. 11 Introduction - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Three months before William Jefferson Blythe III was born, his father died in a car accident. He was raised by his mother, Virginia Dell, and grandparen.............................................",
+    "summary": "Three months before William Jefferson Blythe III was born, his father died in a car accident. He was raised by his mother, Virginia Dell, and grandparen................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5580,7 +5657,7 @@
   "https://openstax.org/books/psychology-2e/pages/2-2-approaches-to-research": {
     "title": "2.2 Approaches to Research - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "In 2011, the New York Times published a feature story on Krista and Tatiana Hogan, Canadian twin girls. These particular twins are unique because Krista.............................................",
+    "summary": "In 2011, the New York Times published a feature story on Krista and Tatiana Hogan, Canadian twin girls. These particular twins are unique because Krista................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5623,14 +5700,14 @@
   "https://openstax.org/books/psychology-2e/pages/3-introduction": {
     "title": "Ch. 3 Introduction - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Have you ever taken a device apart to find out how it works? Many of us have done so, whether to attempt a repair or simply to satisfy our curiosity. A .............................................",
+    "summary": "Have you ever taken a device apart to find out how it works? Many of us have done so, whether to attempt a repair or simply to satisfy our curiosity. A ................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
   "https://openstax.org/books/psychology-2e/pages/4-3-stages-of-sleep": {
     "title": "4.3 Stages of Sleep - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "As we begin to fall asleep, we enter NREM sleep, and brain wave patterns decrease in frequency and increase in amplitude. The first stage of NREM sleep .............................................",
+    "summary": "As we begin to fall asleep, we enter NREM sleep, and brain wave patterns decrease in frequency and increase in amplitude. The first stage of NREM sleep ................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5665,7 +5742,7 @@
   "https://openstax.org/books/psychology-2e/pages/6-4-observational-learning-modeling": {
     "title": "6.4 Observational Learning (Modeling) - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Of course, we don’t learn a behavior simply by observing a model. Bandura described specific steps in the process of modeling that must be followed if l.............................................",
+    "summary": "Of course, we don’t learn a behavior simply by observing a model. Bandura described specific steps in the process of modeling that must be followed if l................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5687,7 +5764,7 @@
   "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence": {
     "title": "7.5 Measures of Intelligence - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "It seems that the human understanding of intelligence is somewhat limited when we focus on traditional or academic-type intelligence. How then, can inte.............................................",
+    "summary": "It seems that the human understanding of intelligence is somewhat limited when we focus on traditional or academic-type intelligence. How then, can inte................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5725,7 +5802,7 @@
   "https://openstax.org/books/psychology-2e/pages/9-4-death-and-dying": {
     "title": "9.4 Death and Dying - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Every story has an ending. Death marks the end of your life story (Figure 9.21). Our culture and individual backgrounds influence how we view death. In .............................................",
+    "summary": "Every story has an ending. Death marks the end of your life story (Figure 9.21). Our culture and individual backgrounds influence how we view death. In ................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5747,7 +5824,7 @@
   "https://openstax.org/books/psychology/pages/6-3-operant-conditioning": {
     "title": "6.3 Operant Conditioning - Psychology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "The most effective way to teach a person or animal a new behavior is with positive reinforcement. In positive reinforcement, a desirable stimulus is add.............................................",
+    "summary": "The most effective way to teach a person or animal a new behavior is with positive reinforcement. In positive reinforcement, a desirable stimulus is add................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5761,7 +5838,7 @@
   "https://openstax.org/books/psychology/pages/9-1-what-is-lifespan-development": {
     "title": "9.1 What Is Lifespan Development? - Psychology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "There are many different theoretical approaches regarding human development. As we evaluate them in this chapter, recall that developmental psychology f.............................................",
+    "summary": "There are many different theoretical approaches regarding human development. As we evaluate them in this chapter, recall that developmental psychology f................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5922,7 +5999,7 @@
   "https://openstax.org/books/writing-guide/pages/13-introduction": {
     "title": "Ch. 13 Introduction - Writing Guide with Handbook | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "In every field, any claim you make about a debatable subject must be supported by evidence. To identify an unknown rock, for example, you scrape it with.............................................",
+    "summary": "In every field, any claim you make about a debatable subject must be supported by evidence. To identify an unknown rock, for example, you scrape it with................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -6230,7 +6307,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10976622/": {
     "title": "Functional analysis: what have we learned in 85 years? - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Even though the term “functional analysis” (FA) is prevalent in the current behavioral literature, the concept and process have roots in the early days of basic research in behavior analysis. Furthermore, the methodology developed in the field of FA .............................................",
+    "summary": "Even though the term “functional analysis” (FA) is prevalent in the current behavioral literature, the concept and process have roots in the early days of basic research in behavior analysis. Furthermore, the methodology developed in the field of FA ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6409,7 +6486,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2846651/": {
     "title": "Temperament-Based Intervention: Re-examining Goodness of Fit - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The purpose of this paper is to discuss how recent advances in the temperament field have contributed to the scientific foundation of temperament-based intervention. A presentation of the historical origins of temperament-based intervention is .............................................",
+    "summary": "The purpose of this paper is to discuss how recent advances in the temperament field have contributed to the scientific foundation of temperament-based intervention. A presentation of the historical origins of temperament-based intervention is ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6603,7 +6680,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4152423/": {
     "title": "The Flynn Effect: A Meta-analysis - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The “Flynn effect” refers to the observed rise in IQ scores over time, resulting in norms obsolescence. Although the Flynn effect is widely accepted, most approaches to estimating it have relied upon “scorecard” approaches that make estimates of its .............................................",
+    "summary": "The “Flynn effect” refers to the observed rise in IQ scores over time, resulting in norms obsolescence. Although the Flynn effect is widely accepted, most approaches to estimating it have relied upon “scorecard” approaches that make estimates of its ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6639,7 +6716,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4321742/": {
     "title": "THE EMERGENCE OF THE DISORGANIZED/DISORIENTED (D) ATTACHMENT CLASSIFICATION, 1979–1982 - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "This article examines the emergence of the concept of infant disorganized/disoriented attachment, drawing on published and archival texts and interviews. Since this new classification was put forward by Main and Solomon (1986), .............................................",
+    "summary": "This article examines the emergence of the concept of infant disorganized/disoriented attachment, drawing on published and archival texts and interviews. Since this new classification was put forward by Main and Solomon (1986), ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6703,7 +6780,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4795959/": {
     "title": "Flashbulb Memories - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "We review and analyze the key theories, debates, findings, and omissions of the existing literature on flashbulb memories (FBMs), including what factors affect their formation, retention, and degree of confidence. We argue that FBMs do not require .............................................",
+    "summary": "We review and analyze the key theories, debates, findings, and omissions of the existing literature on flashbulb memories (FBMs), including what factors affect their formation, retention, and degree of confidence. We argue that FBMs do not require ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6731,7 +6808,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4975285/": {
     "title": "Measures of Diagnostic Accuracy: Basic Definitions - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Diagnostic accuracy relates to the ability of a test to discriminate between the target condition and health. This discriminative potential can be quantified by the measures of diagnostic accuracy such as sensitivity and specificity, predictive .............................................",
+    "summary": "Diagnostic accuracy relates to the ability of a test to discriminate between the target condition and health. This discriminative potential can be quantified by the measures of diagnostic accuracy such as sensitivity and specificity, predictive ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
@@ -6788,7 +6865,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC5628077/": {
     "title": "Collaborative meta-analysis finds no evidence of a strong interaction between stress and 5-HTTLPR genotype contributing to the development of depression - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The hypothesis that the S allele of the 5-HTTLPR serotonin transporter promoter region is associated with increased risk of depression, but only in individuals exposed to stressful situations, has generated much interest, research, and controversy .............................................",
+    "summary": "The hypothesis that the S allele of the 5-HTTLPR serotonin transporter promoter region is associated with increased risk of depression, but only in individuals exposed to stressful situations, has generated much interest, research, and controversy ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6866,7 +6943,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC6479931/": {
     "title": "Effectiveness of Structural–Strategic Family Therapy in the Treatment of Adolescents with Mental Health Problems and Their Families - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Mental health problems during adolescence constitute a major public health concern today for both families and stakeholders. Accordingly, different family-based interventions have emerged as an effective treatment for adolescents with certain .............................................",
+    "summary": "Mental health problems during adolescence constitute a major public health concern today for both families and stakeholders. Accordingly, different family-based interventions have emerged as an effective treatment for adolescents with certain ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6965,7 +7042,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314895/": {
     "title": "Procedures and Accuracy of Discontinuous Measurement of Problem Behavior in Common Practice of Applied Behavior Analysis - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Discontinuous measurement involves dividing an observation into intervals and recording whether a behavior occurred during some or all of each interval (i.e., interval recording) or at the exact time of observation (i.e., momentary time sampling; .............................................",
+    "summary": "Discontinuous measurement involves dividing an observation into intervals and recording whether a behavior occurred during some or all of each interval (i.e., interval recording) or at the exact time of observation (i.e., momentary time sampling; ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -7105,7 +7182,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC9461296/": {
     "title": "Paper 1: a systematic synthesis of narrative therapy treatment components for the treatment of eating disorders - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "There are presently a number of eating disorder treatment interventions that have a research-evidence base to support their effectiveness. However, rates of attrition and treatment outcomes demonstrate that there is no one-size fits all for the .............................................",
+    "summary": "There are presently a number of eating disorder treatment interventions that have a research-evidence base to support their effectiveness. However, rates of attrition and treatment outcomes demonstrate that there is no one-size fits all for the ................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -8452,7 +8529,7 @@
   "https://sites.ed.gov/idea/regs/b/b/300.101/c": {
     "title": "Sec. 300.101 (c) - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "(c) Children advancing from grade to grade. (1) Each State must ensure that FAPE is available to any individual child with a disability who needs special education and related services, even though the child has not failed or been retained in a course or grade, and is advancing from grade to grade. (2) The determination.............................................",
+    "summary": "(c) Children advancing from grade to grade. (1) Each State must ensure that FAPE is available to any individual child with a disability who needs special education and related services, even though the child has not failed or been retained in a course or grade, and is advancing from grade to grade. (2) The determination................................................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -8550,7 +8627,7 @@
   "https://sites.ed.gov/idea/regs/c/f/303.521": {
     "title": "Sec. 303.521 System of payments and fees - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "303.521 System of payments and fees. (a) General. If a State elects to adopt a system of payments in §303.500(b), the State’s system of payments policies must be in writing and specify which functions or services, if any, are subject to the system of payments (including any fees charged to the family as a result.............................................",
+    "summary": "303.521 System of payments and fees. (a) General. If a State elects to adopt a system of payments in §303.500(b), the State’s system of payments policies must be in writing and specify which functions or services, if any, are subject to the system of payments (including any fees charged to the family as a result................................................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -8764,6 +8841,13 @@
     "credibility": "This peer-reviewed specialty guideline addresses retrospective evaluation of mental state at the time of an alleged offense and repeatedly anchors conclusions to the particular jurisdiction’s legal test rather than treating insanity as a diagnosis or universal rule.",
     "metadataSource": "pack-authored"
   },
+  "https://www.aarc.org/resources/clinical-resources/clinical-practice-guidelines/": {
+    "title": "AARC Clinical Practice Guidelines — Oxygen Therapy, Humidification, Endotracheal Suctioning, Blood Gas Analysis & Mechanical Ventilation",
+    "organization": "American Association for Respiratory Care (AARC)",
+    "summary": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by American Association for Respiratory Care (AARC).",
+    "credibility": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by American Association for Respiratory Care (AARC).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.academie-francaise.fr/": {
     "title": "Académie française — Dictionnaire et Questions de langue",
     "organization": "Académie française",
@@ -8826,6 +8910,13 @@
     "summary": "The text of the Americans with Disabilities Act of 1990 (ADA), including changes made by the ADA Amendments Act of 2008.",
     "credibility": "ada.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
+  },
+  "https://www.ada.gov/resources/effective-communication/": {
+    "title": "ADA Requirements: Effective Communication — Qualified Medical Interpreters, Auxiliary Aids & Service Animals",
+    "organization": "U.S. Department of Justice — ADA.gov",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Justice — ADA.gov.",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Justice — ADA.gov.",
+    "metadataSource": "pack-authored"
   },
   "https://www.ada.org/education/testing/exams/dental-admission-test-dat": {
     "title": "Dental Admission Test (DAT) Official Program Overview",
@@ -9843,6 +9934,13 @@
     "credibility": "Published by the U.S. Centers for Disease Control and Prevention as the authoritative federal healthcare infection-control reference.",
     "metadataSource": "explicit-override"
   },
+  "https://www.cdc.gov/infection-control/hcp/outpatient-settings/index.html": {
+    "title": "CDC Guide to Infection Prevention for Outpatient Settings — Respiratory Hygiene, Cough Etiquette & Waiting-Room Triage",
+    "organization": "Centers for Disease Control and Prevention (CDC)",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by Centers for Disease Control and Prevention (CDC).",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by Centers for Disease Control and Prevention (CDC).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.cdc.gov/laboratory-quality-assurance/index.html": {
     "title": "CDC Clinical Laboratory Diagnostic Guidance — Syphilis, HIV, Antimicrobial Resistance & Mycobacteria",
     "organization": "Centers for Disease Control and Prevention (CDC)",
@@ -9983,6 +10081,20 @@
     "credibility": "Authoritative public investment management, financial reporting, economic, or ethical standards reference published by CFA Institute.",
     "metadataSource": "pack-authored"
   },
+  "https://www.cfp.net/ethics/code-of-ethics-and-standards-of-conduct": {
+    "title": "CFP Board Code of Ethics and Standards of Conduct (Fiduciary Duty, 7-Step Financial Planning Practice Standards & Disciplinary Rules)",
+    "organization": "Certified Financial Planner Board of Standards, Inc. (CFP Board)",
+    "summary": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Certified Financial Planner Board of Standards, Inc. (CFP Board).",
+    "credibility": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Certified Financial Planner Board of Standards, Inc. (CFP Board).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.cfp.net/get-certified/certification-process/exam-requirement/about-the-cfp-exam/what-youll-be-tested-on": {
+    "title": "CFP Certification Examination Principal Knowledge Topics & Exam Content Blueprint",
+    "organization": "Certified Financial Planner Board of Standards, Inc. (CFP Board)",
+    "summary": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Certified Financial Planner Board of Standards, Inc. (CFP Board).",
+    "credibility": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Certified Financial Planner Board of Standards, Inc. (CFP Board).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.childwelfare.gov/pubpdfs/manda.pdf": {
     "title": "Mandatory Reporting of Child Abuse and Neglect",
     "organization": "Children's Bureau, Administration for Children and Families, U.S. Department of Health and Human Services",
@@ -10037,6 +10149,13 @@
     "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
     "summary": "Cybersecurity and Infrastructure Security Agency (CISA) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "credibility": "Cybersecurity and Infrastructure Security Agency (CISA) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.cisa.gov/stopransomware/ransomware-guide": {
+    "title": "CISA StopRansomware Guide — 3-2-1-1-0 Immutable Offline Backups, Hardening & Recovery Readiness",
+    "organization": "Cybersecurity and Infrastructure Security Agency (CISA)",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Cybersecurity and Infrastructure Security Agency (CISA).",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Cybersecurity and Infrastructure Security Agency (CISA).",
     "metadataSource": "pack-authored"
   },
   "https://www.cisa.gov/zero-trust-maturity-model": {
@@ -10095,6 +10214,13 @@
     "credibility": "Official public healthcare billing, coding, certification, or federal regulatory reference published by Centers for Medicare & Medicaid Services (CMS).",
     "metadataSource": "pack-authored"
   },
+  "https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-abn": {
+    "title": "CMS Beneficiary Notices Initiative (BNI) — Advance Beneficiary Notice of Noncoverage (ABN, Form CMS-R-131)",
+    "organization": "Centers for Medicare & Medicaid Services (CMS)",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by Centers for Medicare & Medicaid Services (CMS).",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by Centers for Medicare & Medicaid Services (CMS).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.cms.gov/medicare/health-drug-plans/medigap": {
     "title": "CMS Medigap — Standardized Medicare Supplement Insurance Plans A–N Guidance",
     "organization": "Centers for Medicare & Medicaid Services (CMS)",
@@ -10121,6 +10247,13 @@
     "organization": "Centers for Medicare & Medicaid Services (CMS)",
     "summary": "Official public clinical laboratory certification, standards, biosafety, or federal regulatory reference published by Centers for Medicare & Medicaid Services (CMS).",
     "credibility": "Official public clinical laboratory certification, standards, biosafety, or federal regulatory reference published by Centers for Medicare & Medicaid Services (CMS).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.cms.gov/nosurprises": {
+    "title": "CMS No Surprises Act — Good Faith Estimates (GFE) for Uninsured or Self-Pay Individuals & Patient-Provider Dispute Resolution",
+    "organization": "Centers for Medicare & Medicaid Services (CMS)",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by Centers for Medicare & Medicaid Services (CMS).",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by Centers for Medicare & Medicaid Services (CMS).",
     "metadataSource": "pack-authored"
   },
   "https://www.cncf.io/certification/cka/": {
@@ -10228,6 +10361,13 @@
     "credibility": "CompTIA is the industry certification body authoring the Security+ blueprint; AlloFlow items and study materials are independently authored, unofficial, and unaffiliated with CompTIA.",
     "metadataSource": "explicit-override"
   },
+  "https://www.comptia.org/certifications/server": {
+    "title": "CompTIA Server+ (SK0-005) Official Certification Overview & Exam Objectives",
+    "organization": "CompTIA",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by CompTIA.",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by CompTIA.",
+    "metadataSource": "pack-authored"
+  },
   "https://www.comptia.org/training/resources/exam-objectives": {
     "title": "CompTIA Public Exam Objectives Resource Hub",
     "organization": "CompTIA",
@@ -10248,6 +10388,13 @@
     "summary": "This official federal mortgage-compliance guide explains the 3-business-day Loan Estimate, Closing Disclosure delivery rules, fee tolerance buckets, and RESPA Section 8 anti-kickback prohibitions.",
     "credibility": "Published directly by the Consumer Financial Protection Bureau as the authoritative U.S. federal rulemaking and supervision reference for residential mortgage disclosures.",
     "metadataSource": "explicit-override"
+  },
+  "https://www.consumerfinance.gov/consumer-tools/": {
+    "title": "Consumer Financial Protection Bureau (CFPB) Consumer Credit Protection Statutes & SEC Fiduciary Investor Education",
+    "organization": "Consumer Financial Protection Bureau (CFPB)",
+    "summary": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Consumer Financial Protection Bureau (CFPB).",
+    "credibility": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Consumer Financial Protection Bureau (CFPB).",
+    "metadataSource": "pack-authored"
   },
   "https://www.consumerfinance.gov/owning-a-home/closing-disclosure/": {
     "title": "CFPB Closing Disclosure Explainer — Settlement Credits, Debits and Prorations",
@@ -10312,6 +10459,13 @@
     "credibility": "Authoritative public exercise science, nutrition, or clinical safety reference published by USDA & HHS (DietaryGuidelines.gov).",
     "metadataSource": "pack-authored"
   },
+  "https://www.dol.gov/agencies/ebsa": {
+    "title": "U.S. Department of Labor EBSA — ERISA Qualified Plans, QDRO Compliance & COBRA Continuation Health Coverage",
+    "organization": "U.S. Department of Labor (DOL)",
+    "summary": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by U.S. Department of Labor (DOL).",
+    "credibility": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by U.S. Department of Labor (DOL).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.dol.gov/agencies/whd/flsa": {
     "title": "U.S. Department of Labor (WHD) — Fair Labor Standards Act (FLSA) Wages, Exemptions and Overtime",
     "organization": "U.S. Department of Labor — Wage and Hour Division",
@@ -10331,6 +10485,13 @@
     "organization": "U.S. Department of Labor (EBSA)",
     "summary": "Official public regulatory or federal insurance reference published by U.S. Department of Labor (EBSA).",
     "credibility": "Official public regulatory or federal insurance reference published by U.S. Department of Labor (EBSA).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.dol.gov/general/topic/retirement/erisa": {
+    "title": "U.S. Department of Labor EBSA — ERISA Fiduciary Responsibilities & 404(c) Retirement Plan Standards",
+    "organization": "U.S. Department of Labor (DOL)",
+    "summary": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by U.S. Department of Labor (DOL).",
+    "credibility": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by U.S. Department of Labor (DOL).",
     "metadataSource": "pack-authored"
   },
   "https://www.duden.de/": {
@@ -10359,6 +10520,13 @@
     "organization": "Electronic Code of Federal Regulations (eCFR)",
     "summary": "Authoritative public federal aviation regulation, meteorological handbook, or safety reporting reference published by Electronic Code of Federal Regulations (eCFR).",
     "credibility": "Authoritative public federal aviation regulation, meteorological handbook, or safety reporting reference published by Electronic Code of Federal Regulations (eCFR).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.ecfr.gov/current/title-17/chapter-II/part-275": {
+    "title": "17 CFR Part 275 — Rules and Regulations, Investment Advisers Act of 1940 (Custody, Qualified Client, Recordkeeping, Marketing)",
+    "organization": "Electronic Code of Federal Regulations (eCFR)",
+    "summary": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by Electronic Code of Federal Regulations (eCFR).",
+    "credibility": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by Electronic Code of Federal Regulations (eCFR).",
     "metadataSource": "pack-authored"
   },
   "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-S": {
@@ -10746,6 +10914,13 @@
     "credibility": "The Food and Drug Administration is the United States regulator for medical devices; its Digital Health Center of Excellence publishes primary guidance on evaluating digital health technologies.",
     "metadataSource": "pack-authored"
   },
+  "https://www.fda.gov/medical-devices/safety-communications/pulse-oximeter-accuracy-and-limitations-fda-safety-communication": {
+    "title": "FDA Medical Device Safety Communications — Pulse Oximeter Limitations, Ventilator Alarms & Heated Humidifier Safety",
+    "organization": "U.S. Food and Drug Administration (FDA)",
+    "summary": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by U.S. Food and Drug Administration (FDA).",
+    "credibility": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by U.S. Food and Drug Administration (FDA).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.fda.gov/radiation-emitting-products/medical-imaging/medical-x-ray-imaging": {
     "title": "FDA Medical X-Ray Imaging — Diagnostic Radiography, Filtration, Fluoroscopy & Patient Dose Reduction",
     "organization": "U.S. Food and Drug Administration (FDA)",
@@ -10829,6 +11004,13 @@
     "summary": "This official public FINRA page details the four weighted SIE exam sections: Knowledge of Capital Markets (16%), Understanding Products and Their Risks (44%), Trading, Accounts and Prohibited Activities (31%), and Regulatory Framework (9%).",
     "credibility": "Published directly by FINRA as the primary public SIE exam blueprint; AlloFlow study packs are independently authored, unofficial, and unaffiliated with FINRA.",
     "metadataSource": "explicit-override"
+  },
+  "https://www.finra.org/registration-exams-ce/qualification-exams/series65": {
+    "title": "FINRA Series 65 Qualification Examination Administration & Market Structure Investor Guidance",
+    "organization": "Financial Industry Regulatory Authority (FINRA)",
+    "summary": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by Financial Industry Regulatory Authority (FINRA).",
+    "credibility": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by Financial Industry Regulatory Authority (FINRA).",
+    "metadataSource": "pack-authored"
   },
   "https://www.finra.org/registration-exams-ce/qualification-exams/series7": {
     "title": "FINRA Series 7 — General Securities Representative Qualification Examination Overview",
@@ -11111,6 +11293,13 @@
     "credibility": "The United States Department of Health and Human Services administers the HIPAA Privacy Rule; this official guidance distinguishes court orders from subpoenas and explains conditions governing disclosure.",
     "metadataSource": "pack-authored"
   },
+  "https://www.hhs.gov/hipaa/for-professionals/breach-notification/index.html": {
+    "title": "HHS HIPAA Breach Notification Rule — 60-Day Individual Notice & 500-Individual HHS/Media Reporting",
+    "organization": "U.S. Department of Health and Human Services (HHS)",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Health and Human Services (HHS).",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Health and Human Services (HHS).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.hhs.gov/hipaa/for-professionals/faq/2042/what-personal-health-information-do-individuals/index.html": {
     "title": "What personal health information do individuals have a right under HIPAA to access?",
     "organization": "Office for Civil Rights, U.S. Department of Health and Human Services",
@@ -11139,6 +11328,13 @@
     "credibility": "HHS Office for Civil Rights administers and enforces the federal HIPAA Privacy, Security, and Breach Notification Rules. Its official materials are the primary federal source for scope, safeguards, disclosures, and psychotherapy-note protections.",
     "metadataSource": "pack-authored"
   },
+  "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/access/index.html": {
+    "title": "HHS Individuals’ Right Under HIPAA to Access Their Health Information — 30-Day Rule & Fee Limits",
+    "organization": "U.S. Department of Health and Human Services (HHS)",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Health and Human Services (HHS).",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Health and Human Services (HHS).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/disclosures-treatment-payment-health-care-operations/index.html": {
     "title": "Guidance: Treatment, Payment, and Health Care Operations",
     "organization": "U.S. Department of Health and Human Services",
@@ -11161,11 +11357,11 @@
     "metadataSource": "explicit-override"
   },
   "https://www.hhs.gov/hipaa/for-professionals/privacy/laws-regulations/index.html": {
-    "title": "Summary of the HIPAA Privacy Rule",
-    "organization": "U.S. Department of Health and Human Services",
-    "summary": "This U.S. Department of Health and Human Services resource addresses U.S. Department Of Health And Human Services Resource. Open the source to review its complete scope, definitions, recommendations, examples, publication date, and stated limitations.",
-    "credibility": "U.S. Department of Health and Human Services is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
-    "metadataSource": "page-metadata"
+    "title": "HHS Summary of the HIPAA Privacy Rule — Minimum Necessary, NPP, Authorizations & Individual Access (45 CFR Part 164)",
+    "organization": "U.S. Department of Health and Human Services (HHS)",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Health and Human Services (HHS).",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Health and Human Services (HHS).",
+    "metadataSource": "pack-authored"
   },
   "https://www.hhs.gov/hipaa/for-professionals/security/guidance/guidance-risk-analysis/index.html": {
     "title": "Guidance on Risk Analysis",
@@ -11173,6 +11369,13 @@
     "summary": "Final guidance on risk analysis requirements under the Security Rule.",
     "credibility": "U.S. Department of Health and Human Services is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
+  },
+  "https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html": {
+    "title": "HHS Summary of the HIPAA Security Rule — Administrative, Physical & Technical Safeguards for ePHI",
+    "organization": "U.S. Department of Health and Human Services (HHS)",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Health and Human Services (HHS).",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by U.S. Department of Health and Human Services (HHS).",
+    "metadataSource": "pack-authored"
   },
   "https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html": {
     "title": "Cloud Computing",
@@ -11301,6 +11504,13 @@
     "credibility": "IPEC represents major United States health-professions education organizations; its consensus competencies address shared goals, role clarity, respectful communication, and effective teamwork.",
     "metadataSource": "pack-authored"
   },
+  "https://www.irs.gov/businesses/small-businesses-self-employed/estate-and-gift-taxes": {
+    "title": "IRS Estate and Gift Taxes Reference (Annual Gift Exclusion, Gift-Splitting, Portability DSUE, Basis Step-Up & Generation-Skipping Transfer Tax)",
+    "organization": "Internal Revenue Service (IRS)",
+    "summary": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Internal Revenue Service (IRS).",
+    "credibility": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Internal Revenue Service (IRS).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.irs.gov/forms-instructions": {
     "title": "IRS Federal Tax Forms, Schedules and Instructions Portal",
     "organization": "Internal Revenue Service (IRS)",
@@ -11309,10 +11519,10 @@
     "metadataSource": "explicit-override"
   },
   "https://www.irs.gov/publications/p17": {
-    "title": "IRS Publication 17 — Your Federal Income Tax for Individuals",
+    "title": "IRS Publication 17 & Individual Income Tax Reference (Filing Status, AGI Adjustments, Capital Gains, Section 199A QBI, Charitable AGI Caps & Education Credits)",
     "organization": "Internal Revenue Service (IRS)",
-    "summary": "Official public federal tax reference published by Internal Revenue Service (IRS).",
-    "credibility": "Official public federal tax reference published by Internal Revenue Service (IRS).",
+    "summary": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Internal Revenue Service (IRS).",
+    "credibility": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Internal Revenue Service (IRS).",
     "metadataSource": "pack-authored"
   },
   "https://www.irs.gov/publications/p334": {
@@ -11341,6 +11551,13 @@
     "organization": "Internal Revenue Service (IRS)",
     "summary": "Official public federal tax reference published by Internal Revenue Service (IRS).",
     "credibility": "Official public federal tax reference published by Internal Revenue Service (IRS).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.irs.gov/retirement-plans": {
+    "title": "IRS Retirement Plans & IRA Technical Guidance (401(k)/403(b)/457(b), Vesting, Traditional/Roth IRA Pro-Rata Rules, NUA & Required Minimum Distributions)",
+    "organization": "Internal Revenue Service (IRS)",
+    "summary": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Internal Revenue Service (IRS).",
+    "credibility": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Internal Revenue Service (IRS).",
     "metadataSource": "pack-authored"
   },
   "https://www.irs.gov/tax-professionals/circular-230-tax-professionals": {
@@ -11672,6 +11889,13 @@
     "credibility": "itl.nist.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
+  "https://www.jointcommission.org/resources/news-and-multimedia/fact-sheets/facts-about-do-not-use-list/": {
+    "title": "The Joint Commission Official \"Do Not Use\" List of Dangerous Medical Abbreviations",
+    "organization": "The Joint Commission",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by The Joint Commission.",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by The Joint Commission.",
+    "metadataSource": "pack-authored"
+  },
   "https://www.jp.ets.org/content/dam/ets-org/pdfs/gre/gre-compendium.pdf": {
     "title": "ETS GRE Compendium of Studies and Psychometric Reference",
     "organization": "Educational Testing Service (ETS)",
@@ -11706,6 +11930,13 @@
     "summary": "This authoritative upstream kernel documentation covers kernel parameters (sysctl/procfs), loadable kernel modules, block storage and LVM/MDADM subsystems, cgroups, namespaces, and network stack tuning.",
     "credibility": "Published directly by the upstream Linux Kernel Organization as the primary technical reference for Linux kernel internals and administration interfaces.",
     "metadataSource": "explicit-override"
+  },
+  "https://www.kernel.org/doc/html/latest/admin-guide/index.html": {
+    "title": "Linux Kernel Documentation — NUMA Memory Policy, Software RAID (md), Multipath I/O & Filesystem Administration",
+    "organization": "Linux Kernel Organization",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Linux Kernel Organization.",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Linux Kernel Organization.",
+    "metadataSource": "pack-authored"
   },
   "https://www.law.cornell.edu/supremecourt/text/362/402": {
     "title": "Dusky v. United States, 362 U.S. 402 (1960)",
@@ -11974,6 +12205,20 @@
     "credibility": "NAEYC is the professional association that publishes this position statement. It is an authoritative primary source for NAEYC’s framework, while users should distinguish professional guidance from a test blueprint or a single empirical study.",
     "metadataSource": "explicit-override"
   },
+  "https://www.nasaa.org/exams/study-guides/series-65-study-guide/": {
+    "title": "NASAA Series 65 Exam Study Guide & Content Outline (Uniform Investment Adviser Law Examination)",
+    "organization": "North American Securities Administrators Association (NASAA)",
+    "summary": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by North American Securities Administrators Association (NASAA).",
+    "credibility": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by North American Securities Administrators Association (NASAA).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.nasaa.org/industry-resources/uniform-securities-act/": {
+    "title": "NASAA Uniform Securities Act & Model Rules on Unethical Business Practices of Investment Advisers",
+    "organization": "North American Securities Administrators Association (NASAA)",
+    "summary": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by North American Securities Administrators Association (NASAA).",
+    "credibility": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by North American Securities Administrators Association (NASAA).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.nasm.org/become-a-personal-trainer": {
     "title": "NASM Certified Personal Trainer (CPT) Program Standards & OPT Model Overview",
     "organization": "National Academy of Sports Medicine (NASM)",
@@ -12029,6 +12274,20 @@
     "organization": "Nature Reviews Neuroscience",
     "summary": "This peer-reviewed state-of-the-field review characterizes human language as a distributed functional network and discusses localization, network selectivity, individual variability, and relationships with neighboring cognitive systems.",
     "credibility": "Nature Reviews Neuroscience publishes invited, externally reviewed syntheses by domain experts. This recent review is a strong scholarly source for interpreting classical frontal and temporal language associations without reducing language to isolated cortical points.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.nbrc.org/examinations/crt/": {
+    "title": "NBRC Therapist Multiple-Choice (TMC) Examination Detailed Content Outline & Candidate Handbook",
+    "organization": "National Board for Respiratory Care (NBRC)",
+    "summary": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Board for Respiratory Care (NBRC).",
+    "credibility": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Board for Respiratory Care (NBRC).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.nbrc.org/examinations/rrt/": {
+    "title": "NBRC Registered Respiratory Therapist (RRT) & Therapist Multiple-Choice (TMC) Examination Overview",
+    "organization": "National Board for Respiratory Care (NBRC)",
+    "summary": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Board for Respiratory Care (NBRC).",
+    "credibility": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Board for Respiratory Care (NBRC).",
     "metadataSource": "pack-authored"
   },
   "https://www.ncbi.nlm.nih.gov/books/n/nap10732/pdf/": {
@@ -12552,11 +12811,39 @@
     "credibility": "Published directly by NHA as the primary public CCMA certification reference; AlloFlow study packs are independently authored, unofficial, and unaffiliated with NHA.",
     "metadataSource": "explicit-override"
   },
+  "https://www.nhanow.com/certification/nha-certifications/certified-medical-administrative-assistant-(cmaa)": {
+    "title": "NHA Certified Medical Administrative Assistant (CMAA) Certification Overview & Test Plan",
+    "organization": "National Healthcareer Association (NHA)",
+    "summary": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by National Healthcareer Association (NHA).",
+    "credibility": "Official public healthcare administration, patient privacy, Medicare/Medicaid billing, accessibility, or workplace safety reference published by National Healthcareer Association (NHA).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.nhlbi.nih.gov/health-topics/asthma-management-guidelines-2020-updates": {
+    "title": "NHLBI National Asthma Education and Prevention Program (NAEPP) — Stepwise Bronchodilator & Anti-Inflammatory Therapy",
+    "organization": "National Heart, Lung, and Blood Institute (NHLBI / NIH)",
+    "summary": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Heart, Lung, and Blood Institute (NHLBI / NIH).",
+    "credibility": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Heart, Lung, and Blood Institute (NHLBI / NIH).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.nhlbi.nih.gov/health/ards": {
+    "title": "NHLBI Acute Respiratory Distress Syndrome (ARDS) — Lung-Protective Ventilation & PEEP/FiO2 Oxygenation Standards",
+    "organization": "National Heart, Lung, and Blood Institute (NHLBI / NIH)",
+    "summary": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Heart, Lung, and Blood Institute (NHLBI / NIH).",
+    "credibility": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Heart, Lung, and Blood Institute (NHLBI / NIH).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.nhlbi.nih.gov/health/arrhythmias": {
     "title": "NHLBI Health Topics — Arrhythmias, Conduction Disorders & Cardiac Pacemakers",
     "organization": "National Heart, Lung, and Blood Institute (NIH / NHLBI)",
     "summary": "Official public federal cardiovascular and clinical safety reference published by National Heart, Lung, and Blood Institute (NIH / NHLBI).",
     "credibility": "Official public federal cardiovascular and clinical safety reference published by National Heart, Lung, and Blood Institute (NIH / NHLBI).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.nhlbi.nih.gov/health/copd": {
+    "title": "NHLBI COPD Clinical Information — Spirometry Diagnosis, Oxygen Therapy & Acute Exacerbation Management",
+    "organization": "National Heart, Lung, and Blood Institute (NHLBI / NIH)",
+    "summary": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Heart, Lung, and Blood Institute (NHLBI / NIH).",
+    "credibility": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by National Heart, Lung, and Blood Institute (NHLBI / NIH).",
     "metadataSource": "pack-authored"
   },
   "https://www.nhlbi.nih.gov/health/electrocardiogram": {
@@ -12588,7 +12875,7 @@
     "metadataSource": "explicit-override"
   },
   "https://www.nhlbi.nih.gov/health/sleep-apnea": {
-    "title": "Sleep Apnea - What Is Sleep Apnea?",
+    "title": "NHLBI Sleep Apnea — Obstructive vs. Central Sleep Apnea & Positive Airway Pressure (CPAP/BiPAP) Therapy",
     "organization": "National Heart, Lung, and Blood Institute, National Institutes of Health",
     "summary": "This current federal condition-specific resource distinguishes obstructive and central sleep apnea, symptoms, diagnostic sleep studies, consequences, and individualized treatment options.",
     "credibility": "This current federal condition-specific resource distinguishes obstructive and central sleep apnea, symptoms, diagnostic sleep studies, consequences, and individualized treatment options.",
@@ -13008,6 +13295,13 @@
     "credibility": "nist.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
+  "https://www.nist.gov/itl": {
+    "title": "NIST Information Technology Laboratory — Datacenter Systems, Time Synchronization & Infrastructure Standards",
+    "organization": "National Institute of Standards and Technology (NIST)",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by National Institute of Standards and Technology (NIST).",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by National Institute of Standards and Technology (NIST).",
+    "metadataSource": "pack-authored"
+  },
   "https://www.nist.gov/pml": {
     "title": "NIST Physical Measurement Laboratory (Fundamental Physical Constants)",
     "organization": "National Institute of Standards and Technology (NIST)",
@@ -13230,6 +13524,13 @@
     "organization": "Occupational Safety and Health Administration (OSHA)",
     "summary": "Occupational Safety and Health Administration (OSHA) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "credibility": "Occupational Safety and Health Administration (OSHA) is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.osha.gov/respiratory-protection": {
+    "title": "OSHA Compressed Gases & Healthcare Respiratory Protection Standards (29 CFR 1910.101 & 1910.134)",
+    "organization": "Occupational Safety and Health Administration (OSHA)",
+    "summary": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by Occupational Safety and Health Administration (OSHA).",
+    "credibility": "Official public respiratory care, cardiopulmonary medicine, medical device safety, or infection-control reference published by Occupational Safety and Health Administration (OSHA).",
     "metadataSource": "pack-authored"
   },
   "https://www.osha.gov/training/outreach": {
@@ -13791,9 +14092,23 @@
   },
   "https://www.rfc-editor.org/rfc/rfc4632": {
     "title": "RFC 4632 CIDR Classless Inter-Domain Routing & NIST SP 800-53 Cloud Access Control References",
-    "organization": "IETF RFC Editor / NIST CSRC",
-    "summary": "Official public Microsoft Azure documentation or network/security specification published by IETF RFC Editor / NIST CSRC.",
-    "credibility": "Official public Microsoft Azure documentation or network/security specification published by IETF RFC Editor / NIST CSRC.",
+    "organization": "Internet Engineering Task Force (IETF)",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Internet Engineering Task Force (IETF).",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Internet Engineering Task Force (IETF).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.rfc-editor.org/rfc/rfc5905": {
+    "title": "RFC 5905: Network Time Protocol Version 4 (NTPv4) Protocol and Algorithms Specification",
+    "organization": "Internet Engineering Task Force (IETF)",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Internet Engineering Task Force (IETF).",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Internet Engineering Task Force (IETF).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7143": {
+    "title": "RFC 7143: Internet Small Computer System Interface (iSCSI) Protocol Consolidated Specification",
+    "organization": "Internet Engineering Task Force (IETF)",
+    "summary": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Internet Engineering Task Force (IETF).",
+    "credibility": "Official public CompTIA, NIST, CISA, IETF, or Linux Kernel technical standard and guidance by Internet Engineering Task Force (IETF).",
     "metadataSource": "pack-authored"
   },
   "https://www.rfc-editor.org/rfc/rfc791": {
@@ -13843,6 +14158,20 @@
     "organization": "ScienceDirect, Elsevier",
     "summary": "The referenced clinical-neurology and assessment textbook excerpts describe the battery’s quantitative scales, intended interpretations, and important psychometric limitations.",
     "credibility": "ScienceDirect is Elsevier’s scholarly publishing platform and exposes the source book titles and chapter context for the clinical descriptions, allowing the claims to be traced to named academic references.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.sec.gov/about/forms/formadv-instructions.pdf": {
+    "title": "SEC Form ADV Instructions (Parts 1A, 1B, 2A Brochure & 2B Brochure Supplement) & Marketing Rule Guidance",
+    "organization": "U.S. Securities and Exchange Commission (SEC)",
+    "summary": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by U.S. Securities and Exchange Commission (SEC).",
+    "credibility": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by U.S. Securities and Exchange Commission (SEC).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.sec.gov/about/offices/oia/oia_investman/rplaze-042012.pdf": {
+    "title": "SEC Division of Investment Management — Regulation of Investment Advisers (Investment Advisers Act of 1940)",
+    "organization": "U.S. Securities and Exchange Commission (SEC)",
+    "summary": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by U.S. Securities and Exchange Commission (SEC).",
+    "credibility": "Authoritative public securities regulation, fiduciary law, tax, or retirement reference published by U.S. Securities and Exchange Commission (SEC).",
     "metadataSource": "pack-authored"
   },
   "https://www.sec.gov/about/what-we-do": {
@@ -13949,6 +14278,13 @@
     "summary": "NCSS presents its ten thematic strands and a curriculum framework for planning social-studies instruction, learning experiences, and assessment across the school years.",
     "credibility": "NCSS is the discipline’s national professional organization and publisher of these curriculum standards. The standards are a primary professional framework, not an ETS blueprint or evidence rating for a particular intervention.",
     "metadataSource": "explicit-override"
+  },
+  "https://www.ssa.gov/benefits/retirement/planner/": {
+    "title": "Social Security Administration Retirement Benefits Reference (Full Retirement Age, Early Reduction Factors, Delayed Retirement Credits & Provisional Income Taxation)",
+    "organization": "Social Security Administration (SSA)",
+    "summary": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Social Security Administration (SSA).",
+    "credibility": "Authoritative public financial planning, federal tax, retirement, Social Security, or consumer protection reference published by Social Security Administration (SSA).",
+    "metadataSource": "pack-authored"
   },
   "https://www.stata.com/bookstore/multivariate-statistics-reference-manual/": {
     "title": "Multivariate Statistics Reference Manual",

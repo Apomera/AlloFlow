@@ -4729,7 +4729,7 @@
             mzExBtn.setAttribute('aria-expanded', mzExOpen ? 'true' : 'false');
             mzExBtn.textContent = mzExOpen ? 'Hide worked example' : 'See worked example';
             if (mzExOpen) {
-              if (!mzExLogged) {
+              if (!mzExLogged && !locked) {
                 mzExLogged = true;
                 if (typeof ctx.support === 'function') ctx.support('workedExample');
               }
@@ -4815,7 +4815,7 @@
     '.mz-example-btn{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:.9rem}',
     '.mz-example{margin:8px 0 0;padding:10px 12px;border-radius:10px;border-inline-start:4px solid var(--accent);background:var(--soft);font-size:.92rem;line-height:1.5}',
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}',
-    '@media (forced-colors:active){.mz-inline-group,.mz-opt.is-right{forced-color-adjust:none;border:2px solid Highlight}}',
+    '@media (forced-colors:active){.mz-inline-group{border:2px solid CanvasText}.mz-opt.is-right,.mz-opt[aria-pressed=true],.mz-opt[data-hearing],[data-mz-read-aloud][aria-pressed=true]{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}}',
     '@media print{.mz-hint,.progress{display:none!important}.card{border:0;box-shadow:none;padding:0}.mz-passage{border:1px solid #000;background:#fff}.mz-inline-group{border:1px solid #000}}',
   ].join('\n');
 
@@ -4960,6 +4960,8 @@
     if (hint && hint.parentNode === root) root.insertBefore(row, hint); else root.appendChild(row);
     var baseStop = typeof out.stop === 'function' ? out.stop : null;
     out.stop = function (a) { halt(); if (baseStop) { try { baseStop(a); } catch (_) {} } };
+    var baseReveal = typeof out.reveal === 'function' ? out.reveal : null;
+    out.reveal = function (a) { halt(); if (baseReveal) { try { return baseReveal(a); } catch (_) {} } };
     return out;
   }
 
@@ -5125,7 +5127,9 @@
     var optLimit = parseFiniteOpt(opts.timeLimitS);
     var timeLimitS = rawLimit !== null ? rawLimit : optLimit;
     var rawElapsed = parseFiniteOpt(sc.elapsedS);
-    var elapsedS = rawElapsed !== null ? rawElapsed : Math.round((Number(r.durationMs) || 0) / 1000);
+    var rawMs = parseFiniteOpt(r.durationMs);
+    var hasElapsed = rawElapsed !== null || (rawMs !== null && rawMs > 0);
+    var elapsedS = rawElapsed !== null ? rawElapsed : Math.round((rawMs || 0) / 1000);
     var completion = String(sc.completion || opts.completion || '').toLowerCase();
     var discontinueAfter3Errors = opts.discontinueAfter3Errors === true || sc.discontinueAfter3Errors === true || !!(r.check && r.check.discontinueAfter3Errors === true);
 
@@ -5137,7 +5141,7 @@
     var effectiveLimitS = !untimed && timeLimitS > 0 ? timeLimitS : null;
     var finishedAll = scored.length > 0 && skipped === 0 && attempted >= scored.length;
     var validCompletion = completion !== 'ended_early' && completion !== 'time_up_away';
-    var earlyFinish = !untimed && effectiveLimitS !== null && finishedAll && validCompletion && elapsedS > 0 && elapsedS < effectiveLimitS;
+    var earlyFinish = !untimed && effectiveLimitS !== null && finishedAll && validCompletion && hasElapsed && elapsedS >= 0 && elapsedS < effectiveLimitS;
     var prorated = false;
     var proratedNetScore = null;
     var proratedCorrect = null;

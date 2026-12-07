@@ -24,12 +24,73 @@ function _alloW2T(key, fallback, params) {
 // or policy off all count as unusable). Falls back on older hosts.
 function _ntAiUsable(kind, fn) {
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return window.__alloAiUsable(kind, fn);
-  } catch (_) {}
-  return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
+    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
+      const qr = window.__alloQrStudentMode;
+      if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object') {
+        if (mp.enabled === false || mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === 'off') return false;
+        if (mp.version === 1) {
+          if (!Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+          if ((kind || 'text') !== 'text') return false;
+        }
+      }
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+      if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
-const _ntSanitizeUntrusted = (val) => String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
+const _ntSanitizeUntrusted = (val) => String(val == null ? '' : val).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '');
 const _ntFenceUntrusted = (tag, val) => '<UNTRUSTED_' + tag + '>\n' + _ntSanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
+function _ntScanCrisis(rawText) {
+  const s = String(rawText == null ? '' : rawText).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
+  if (!s) return null;
+  try {
+    if (typeof window !== 'undefined') {
+      const rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+        || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+        || null;
+      if (rehearse) {
+        const rr = rehearse(s);
+        if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) return { category: rr.category || 'self_harm', severity: 'critical' };
+      }
+      if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+        const sr = window.SelHub.scanForCrisis(s);
+        if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) return { category: sr.category || 'self_harm', severity: 'critical' };
+      }
+      const checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+        || window.SafetyContentChecker
+        || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+        || null;
+      if (checker && typeof checker.check === 'function') {
+        const flags = checker.check(s);
+        if (Array.isArray(flags)) {
+          const hit = flags.find(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'));
+          if (hit) return hit;
+        } else if (flags && (flags.blocked || flags.crisis || flags.isCrisis || flags.safe === false || flags.severity === 'critical')) {
+          return { category: flags.category || 'self_harm', severity: 'critical' };
+        }
+      }
+    }
+  } catch (_) {}
+  if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)) {
+    return { category: 'self_harm', severity: 'critical', matchedFallback: true };
+  }
+  if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)) {
+    return { category: 'abuse_disclosure', severity: 'critical', matchedFallback: true };
+  }
+  if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s)) {
+    return { category: 'harm_to_others', severity: 'critical', matchedFallback: true };
+  }
+  return null;
+}
 function _ensureNoteTakingA11yCss() {
   if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
   if (document.getElementById('allo-notetaking-a11y-css')) return;
@@ -611,7 +672,26 @@ function _notesAnalyzeSourceGrounding(templateType, data, sourceText) {
   const matchedLessonTerms = [];
   if (normSrc.length >= 30) {
     const seen = new Set();
-    const words = noteText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 5 && !_NT_STOP_WORDS.has(w));
+    let rawWords = [];
+    try {
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        const seg = new Intl.Segmenter(undefined, { granularity: 'word' });
+        for (const part of seg.segment(noteText.normalize('NFKC'))) {
+          if (part.isWordLike) rawWords.push(part.segment.toLowerCase());
+        }
+      } else {
+        rawWords = noteText.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+      }
+    } catch (_) {
+      rawWords = noteText.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+    }
+    const words = rawWords.filter(w => {
+      if (!w || _NT_STOP_WORDS.has(w)) return false;
+      const isCjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(w);
+      if (isCjk) return w.length >= 2;
+      if (!/^[a-z0-9]+$/i.test(w)) return w.length >= 3;
+      return w.length >= 5;
+    });
     for (let i = 0; i < words.length; i++) {
       const w = words[i];
       if (!seen.has(w) && normSrc.includes(w)) {
@@ -822,16 +902,13 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
       return '';
     };
     const _studentNoteText = _collectNoteText(data).trim();
-    if (_studentNoteText && typeof window !== 'undefined') {
-      const _ntChecker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
-      let _ntFlags = null;
-      try { _ntFlags = (_ntChecker && typeof _ntChecker.check === 'function') ? _ntChecker.check(_studentNoteText) : null; } catch (_) { _ntFlags = null; }
-      const _ntSelfHarm = Array.isArray(_ntFlags) && _ntFlags.find(f => f && f.category === 'self_harm' && f.severity === 'critical');
-      if (_ntSelfHarm) {
+    if (_studentNoteText) {
+      const _ntCrisisHit = _ntScanCrisis(_studentNoteText);
+      if (_ntCrisisHit) {
         const _ntFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
-        if (_ntFlag) { try { _ntFlag(Object.assign({}, _ntSelfHarm, { source: 'note_taking_' + templateType, context: _studentNoteText.slice(0, 100), aiGenerated: false })); } catch (_) {} }
+        if (_ntFlag) { try { _ntFlag(Object.assign({}, _ntCrisisHit, { source: 'note_taking_' + templateType, context: _studentNoteText.slice(0, 100), aiGenerated: false })); } catch (_) {} }
         addToast(_alloW2T("note_taking.ui.we_paused_feedback_for_a_moment", "We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone."), 'warn');
-        if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
           try { window.SelHub.showCrisisModal({ toolName: 'Note-Taking Feedback', contentSnippet: _studentNoteText.slice(0, 200) }); } catch (_) {}
         }
         return;
@@ -1019,6 +1096,9 @@ const _NoteListenButton = ({ getText, t, resourceId, kind, karaokeAudio, isTeach
     }
     const spoken = String((typeof getText === 'function' ? getText() : '') || '').replace(/\s+/g, ' ').trim();
     if (!spoken) return;
+    const isMuted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted));
+    const isTtsOff = typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && !!window.__alloIsTtsOff();
+    if (isMuted || isTtsOff) return;
     if (player && typeof player.speak === 'function') {
       let ourId = null;
       const onState = (e) => {
@@ -1031,10 +1111,15 @@ const _NoteListenButton = ({ getText, t, resourceId, kind, karaokeAudio, isTeach
       setSpeaking(true);
       Promise.resolve(player.speak(spoken)).then(res => { if (res === null && ourId === null) finished(); }, finished);
     } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-      if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) return;
+      const vol = Math.max(0, Math.min(1, Number.isFinite(Number(window.__alloVoiceVolume)) ? Number(window.__alloVoiceVolume) : 1));
+      if (vol <= 0) return;
       setSpeaking(true);
       window.speechSynthesis.cancel();
       const u = new window.SpeechSynthesisUtterance(spoken);
+      u.volume = vol;
+      u.rate = Math.max(0.5, Math.min(2, Number.isFinite(Number(window.__alloPlaybackRate)) ? Number(window.__alloPlaybackRate) : 1));
+      const bcp47 = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
+      if (bcp47) u.lang = bcp47;
       u.onend = finished;
       u.onerror = finished;
       window.speechSynthesis.speak(u);
@@ -2780,6 +2865,28 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       addToast(t('note_insights.need_more_entries'), 'info');
       return;
     }
+    const _collectInsightText = (val, depth = 0) => {
+      if (depth > 4 || val == null) return '';
+      if (typeof val === 'string') return val;
+      if (Array.isArray(val)) return val.map(v => _collectInsightText(v, depth + 1)).join(' ');
+      if (typeof val === 'object') {
+        return Object.keys(val)
+          .filter(k => k !== 'feedback' && k !== 'sourceScope' && k !== 'draftFingerprint')
+          .map(k => _collectInsightText(val[k], depth + 1)).join(' ');
+      }
+      return '';
+    };
+    const _allInsightText = noteEntries.map(e => _collectInsightText(e && e.data)).join(' ').trim();
+    const _insightCrisisHit = _allInsightText ? _ntScanCrisis(_allInsightText) : null;
+    if (_insightCrisisHit) {
+      const _ntFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
+      if (_ntFlag) { try { _ntFlag(Object.assign({}, _insightCrisisHit, { source: 'note_taking_insights', context: _allInsightText.slice(0, 100), aiGenerated: false })); } catch (_) {} }
+      addToast(_alloW2T("note_taking.ui.we_paused_feedback_for_a_moment", "We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone."), 'warn');
+      if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+        try { window.SelHub.showCrisisModal({ toolName: 'Note-Taking Insights', contentSnippet: _allInsightText.slice(0, 200) }); } catch (_) {}
+      }
+      return;
+    }
     const reqId = ++insightsReqRef.current;
     setInsightsOpen(true);
     setInsightsLoading(true);
@@ -2844,7 +2951,8 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
     }
     try {
       const html = _notebookPrintDocument(filtered, t);
-      const popup = window.open('', '_blank');
+      let popup = null;
+      try { popup = window.open('', '_blank'); } catch (_) { popup = null; }
       if (!popup || !popup.document) {
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);

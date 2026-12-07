@@ -38404,7 +38404,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   };
                   try {
                     var json = JSON.stringify(payload, null, 2);
-                    var blob = new Blob([json], { type: 'application/json' });
+                    var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
                     var url = URL.createObjectURL(blob);
                     var stamp = localDayKey();
                     var a = document.createElement('a');
@@ -38450,7 +38450,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   lines.push(RR_SIM_SEEN_LINE);
                   try {
                     var md = lines.join('\n');
-                    var blob = new Blob([md], { type: 'text/markdown' });
+                    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
                     var url = URL.createObjectURL(blob);
                     var stamp = localDayKey();
                     var a = document.createElement('a');

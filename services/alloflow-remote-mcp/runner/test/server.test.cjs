@@ -1060,3 +1060,61 @@ test('delivers accessible HTML + report while withholding tagged PDF on review-r
   assert.equal(report.pdfUaValidation.status, 'not_run');
   assert.equal(report.pdfUaValidation.reason, 'tagged_pdf_withheld_for_review');
 });
+
+test('forwards optional pdfuaPart: 2 to driver and validates with veraPDF ua2 profile while rejecting invalid values', async (t) => {
+  let observedRemediate;
+  let observedValidate;
+  const outputSha = crypto.createHash('sha256').update(OUTPUT_PDF).digest('hex');
+  const runner = await startTestRunner(t, {
+    createDriver: () => ({
+      async remediate(options) {
+        observedRemediate = options;
+        return {
+          ...verifiedQuality(),
+          beforeScore: 55,
+          afterScore: 99,
+          aiVerificationIncomplete: false,
+          integrityCoverage: 100,
+          taggedPdfB64: OUTPUT_PDF.toString('base64'),
+        };
+      },
+      async validatePdfUaCli(options) {
+        observedValidate = options;
+        return {
+          status: 'compliant',
+          validator: 'veraPDF',
+          profile: options.profile,
+          validatorVersion: '1.30.2',
+          passedRules: 1727,
+          failedRules: 0,
+          passedChecks: 552,
+          failedChecks: 0,
+          inputSha256: outputSha,
+          inputBytes: OUTPUT_PDF.length,
+          validatedAt: '2026-12-06T00:00:00.000Z',
+          validationDurationMs: 420,
+        };
+      },
+      async cancelActiveRun() { return false; },
+      async close() {},
+    }),
+  });
+
+  const invalid = runRequest('job-invalid-pdfua-part');
+  invalid.options.pdfuaPart = 3;
+  const rejected = await call(runner.baseUrl, '/v1/run', { method: 'POST', body: invalid });
+  assert.equal(rejected.response.status, 400);
+  assert.equal(rejected.json.error.code, 'unsupported_options');
+
+  const req = runRequest('job-pdfua2-runner');
+  req.options.pdfuaPart = 2;
+  const ok = await call(runner.baseUrl, '/v1/run', { method: 'POST', body: req });
+  assert.equal(ok.response.status, 200);
+  assert.equal(observedRemediate.pdfuaPart, 2);
+  assert.equal(observedValidate.profile, 'ua2');
+  const report = JSON.parse(runner.uploaded.get(req.output.reportUrl).body.toString('utf8'));
+  assert.equal(report.options.pdfuaPart, 2);
+  assert.equal(report.pdfUaValidation.status, 'compliant');
+  assert.equal(report.pdfUaValidation.profile, 'ua2');
+  assert.equal(report.summary.taggedPdfDelivery, 'verified');
+});

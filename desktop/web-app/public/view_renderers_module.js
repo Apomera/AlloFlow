@@ -113,20 +113,44 @@ function _vrCopy(t, key, fallback) {
 const _vrSafeJsonReviver = (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
 const _vrIsGlobalMuted = () => typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute);
 const _vrCheckCrisisText = (rawText) => {
-  const s = String(rawText || "").trim();
+  const s = String(rawText == null ? "" : rawText).normalize("NFKC").replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, "").trim();
   if (!s) return false;
   try {
-    const checker = typeof window !== "undefined" && (window.AlloModules?.SafetyContentChecker || window.SafetyContentChecker);
-    if (checker && typeof checker.check === "function") {
-      const res = checker.check(s);
-      if (res && (res.blocked || res.crisis || res.level === "critical" || res.severity === "critical")) return true;
+    if (typeof window !== "undefined") {
+      const rehearse = window.SelHub && typeof window.SelHub.safeRehearseCheck === "function" && window.SelHub.safeRehearseCheck || typeof window.safeRehearseCheck === "function" && window.safeRehearseCheck || null;
+      if (rehearse) {
+        const rr = rehearse(s);
+        if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) return true;
+      }
+      if (window.SelHub && typeof window.SelHub.scanForCrisis === "function") {
+        const sr = window.SelHub.scanForCrisis(s);
+        if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === "critical")) return true;
+      }
+      const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker) || null;
+      if (checker && typeof checker.check === "function") {
+        const res = checker.check(s);
+        if (Array.isArray(res)) {
+          if (res.some((f) => f && (f.severity === "critical" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others"))) return true;
+        } else if (res && (res.blocked || res.crisis || res.isCrisis || res.safe === false || res.level === "critical" || res.severity === "critical")) {
+          return true;
+        }
+      }
     }
   } catch (_) {
   }
-  return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|hurt\s+my\s*self|self[\s-]*harm|cut\s+my\s*self)\b/i.test(s);
+  return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s) || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s) || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
+};
+const _vrTtsOff = () => {
+  try {
+    if (typeof window === "undefined") return true;
+    if (typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff()) return true;
+    if (JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}", _vrSafeJsonReviver).ttsProvider === "off") return true;
+  } catch (_) {
+  }
+  return false;
 };
 const _vrSpeakBranch = (spoken) => {
-  if (!spoken || _vrIsGlobalMuted() || typeof window === "undefined") return;
+  if (!spoken || _vrIsGlobalMuted() || _vrTtsOff() || typeof window === "undefined") return;
   try {
     if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
       window.AlloSpeechPlayer.speak(spoken);
@@ -134,16 +158,20 @@ const _vrSpeakBranch = (spoken) => {
       Promise.resolve(window.callTTS(spoken)).then((url) => {
         if (!url) return;
         const revoke = () => {
-          try {
-            URL.revokeObjectURL(url);
-          } catch (_) {
+          if (!window.__alloTtsCacheOwnsUrl?.(url)) {
+            try {
+              URL.revokeObjectURL(url);
+            } catch (_) {
+            }
           }
         };
-        if (_vrIsGlobalMuted()) {
+        if (_vrIsGlobalMuted() || _vrTtsOff()) {
           revoke();
           return;
         }
         const audio = new Audio(url);
+        if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) audio.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+        if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate)) audio.playbackRate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
         audio.addEventListener("ended", revoke);
         audio.addEventListener("error", revoke);
         audio.play().catch(revoke);
@@ -152,22 +180,33 @@ const _vrSpeakBranch = (spoken) => {
       });
     } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
       window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(spoken));
+      const u = new window.SpeechSynthesisUtterance(spoken);
+      u.lang = String(typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en").trim() || "en";
+      if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+      if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate)) u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+      window.speechSynthesis.speak(u);
     }
   } catch (_) {
   }
 };
 const _alloAiUsableKind = (kind, fn) => {
   if (typeof window === "undefined") return false;
-  if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
-  if (window.StudentPolicy && typeof window.StudentPolicy.isAiDisabled === "function" && window.StudentPolicy.isAiDisabled()) return false;
-  if (window.AlloModules && window.AlloModules.StudentPolicy && typeof window.AlloModules.StudentPolicy.isAiDisabled === "function" && window.AlloModules.StudentPolicy.isAiDisabled()) return false;
   try {
+    if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+    const qr = window.__alloQrStudentMode;
+    if (qr === true || qr && typeof qr === "object" && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === "student-byok")) return false;
+    const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+    if (mp && typeof mp === "object") {
+      if (mp.enabled === false || mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === "off") return false;
+      if (mp.version === 1) {
+        if (!Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+        if ((kind || "text") !== "text") return false;
+      }
+    }
+    const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+    if (sp && typeof sp.isAiDisabled === "function" && sp.isAiDisabled()) return false;
+    if (sp && typeof sp.isAiAllowed === "function" && sp.isAiAllowed(kind || "text") === false) return false;
     if (typeof window.__alloAiUsable === "function") return !!window.__alloAiUsable(kind, fn);
-  } catch (_) {
-    return false;
-  }
-  try {
     return typeof fn === "function" && !fn._alloQrBlocked;
   } catch (_) {
     return false;
@@ -780,7 +819,12 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
       const svg = buildExportSvg().replace(/^<\?xml[^>]*>\s*/, "");
       const safeTitle = String(topicTitle || "Flow Chart").replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
       const html = '<!doctype html><html lang="' + String(document.documentElement.lang || "en").replace(/[^\w-]/g, "") + '"' + (document.documentElement.dir === "rtl" ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>` + safeTitle + "</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;background:white}body{padding:20px}svg{display:block;max-width:100%;height:auto;margin:auto}@page{size:landscape;margin:.35in}</style></head><body>" + svg + "</body></html>";
-      const printWindow = window.open("", "_blank", "width=1200,height=800");
+      let printWindow = null;
+      try {
+        printWindow = window.open("", "_blank", "width=1200,height=800");
+      } catch (_) {
+        printWindow = null;
+      }
       if (printWindow) {
         try {
           printWindow.opener = null;
@@ -1161,10 +1205,21 @@ const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId
   const fieldPrefix = ORGANIZER_REFLECTION_FIELDS[type] ? type.toLowerCase().replace(/[^a-z0-9]+/g, "_") : "generic";
   const fields = organizerReflectionFields(type).map(([id, label, prompt]) => [id, tr(fieldPrefix + "_" + id + "_label", label), tr(fieldPrefix + "_" + id + "_prompt", prompt)]);
   const storageKey = organizerReflectionKey({ resourceId: resource?.id, learnerId: isTeacherMode ? "teacher-preview:" + (learnerId || "local") : learnerId, sessionCode, structureType: type });
+  const _vrDraftStorage = () => {
+    try {
+      if (!isTeacherMode && typeof window !== "undefined" && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true)) {
+        return window.sessionStorage;
+      }
+      return typeof window !== "undefined" ? window.localStorage : null;
+    } catch (_) {
+      return null;
+    }
+  };
   const empty = () => ({ key: storageKey, values: {}, submitted: null });
   const load = (key) => {
     try {
-      const value = JSON.parse(window.localStorage.getItem(key) || "null", _vrSafeJsonReviver);
+      const store = _vrDraftStorage();
+      const value = JSON.parse((store ? store.getItem(key) : null) || "null", _vrSafeJsonReviver);
       if (value && value.version === 1) return { key, values: Object.fromEntries(fields.map(([id]) => [id, String(value.values?.[id] || "").slice(0, ORGANIZER_REFLECTION_MAX_CHARS)])), submitted: value.submitted || null };
     } catch (_) {
     }
@@ -1197,9 +1252,9 @@ const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId
   let earlierKwlNotes = null;
   if (type === "KWL Chart" && !isTeacherMode && kwlNotesKey) {
     try {
-      const scopedRaw = window.localStorage.getItem(kwlNotesKey);
-      const raw = scopedRaw || (baseKwlNotesKey && baseKwlNotesKey !== kwlNotesKey ? window.localStorage.getItem(baseKwlNotesKey) : null);
-      const saved = JSON.parse(raw || "null", _vrSafeJsonReviver);
+      const store = _vrDraftStorage();
+      const scopedRaw = store ? store.getItem(kwlNotesKey) : null;
+      const saved = JSON.parse(scopedRaw || "null", _vrSafeJsonReviver);
       if (Array.isArray(saved) && saved.length === 3 && saved.some((value) => typeof value === "string" && value.trim())) earlierKwlNotes = saved.map((value) => String(value || "").slice(0, ORGANIZER_REFLECTION_MAX_CHARS));
     } catch (_) {
     }
@@ -1215,7 +1270,9 @@ const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId
   React.useEffect(() => {
     if (entry.key !== storageKey) return;
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ version: 1, values: entry.values, submitted: entry.submitted }));
+      const store = _vrDraftStorage();
+      if (!store) throw new Error("storage unavailable");
+      store.setItem(storageKey, JSON.stringify({ version: 1, values: entry.values, submitted: entry.submitted }));
       setStorageFailed(false);
     } catch (_) {
       setStorageFailed(true);
@@ -1225,19 +1282,49 @@ const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId
     if (type !== "KWL Chart" || isTeacherMode || !kwlNotesKey || entry.key !== storageKey) return;
     const notes = fields.slice(0, 3).map(([id]) => String(entry.values?.[id] || "").slice(0, ORGANIZER_REFLECTION_MAX_CHARS));
     try {
-      if (notes.some((text) => text.trim())) window.localStorage.setItem(kwlNotesKey, JSON.stringify(notes));
+      const store = _vrDraftStorage();
+      if (store && notes.some((text) => text.trim())) store.setItem(kwlNotesKey, JSON.stringify(notes));
     } catch (_) {
     }
   }, [entry, storageKey, kwlNotesKey, type, isTeacherMode]);
-  const _vrReflectTokens = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9\s']/g, " ").split(/\s+/).filter(Boolean);
+  const _vrReflectTokens = (s) => {
+    const raw = String(s || "").normalize("NFKC").trim();
+    if (!raw) return [];
+    try {
+      if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+        const seg = new Intl.Segmenter(void 0, { granularity: "word" });
+        const out = [];
+        for (const part of seg.segment(raw)) {
+          if (part.isWordLike) {
+            const tok = part.segment.toLowerCase().replace(/^'+|'+$/g, "");
+            if (tok) out.push(tok);
+          }
+        }
+        return out;
+      }
+    } catch (_) {
+    }
+    return (raw.toLowerCase().match(/[\p{L}\p{M}\p{N}']+/gu) || []).map((w) => w.replace(/^'+|'+$/g, "")).filter(Boolean);
+  };
   const _vrReflectFiller = /* @__PURE__ */ new Set(["idk", "dunno", "none", "nothing", "na", "nope", "yes", "no", "ok", "okay", "yeah", "yep", "whatever", "stuff", "things", "blah", "test", "testing", "asdf", "qwerty", "um", "uh", "lol"]);
   const _vrAuditOrganizerDraft = (fieldRows) => {
     const combined = fieldRows.map((f) => f.text).filter(Boolean).join(" ").trim();
     const tokens = _vrReflectTokens(combined);
-    const meaningful = new Set(tokens.map((w) => w.replace(/'/g, "")).filter((w) => w.length >= 3 && !_vrReflectFiller.has(w)));
-    const fillerOnly = /^(?:i\s+don'?t\s+know|idk|dunno|none|nothing|n\/?a|no\s+idea|not\s+sure|yes|no|ok|okay|nope|nah|pass|skip|whatever|stuff|things|asdf+|qwerty+|zxcv+|test(?:ing)?|blah+|\W)+[.!?]*$/i.test(combined);
-    const repeatedSpam = /(.)\1{5,}/.test(combined);
-    const hasRealWord = Array.from(meaningful).some((w) => w.length >= 4 && /[aeiouy]/.test(w));
+    const _vrIsCjk = (w) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(w);
+    const _vrIsLatinOnly = (w) => /^[a-z0-9]+$/i.test(w);
+    const meaningful = new Set(tokens.map((w) => w.replace(/'/g, "")).filter((w) => {
+      if (!w || _vrReflectFiller.has(w)) return false;
+      if (_vrIsCjk(w)) return w.length >= 1;
+      if (!_vrIsLatinOnly(w)) return w.length >= 2;
+      return w.length >= 3;
+    }));
+    const fillerOnly = /^(?:i\s+don'?t\s+know|idk|dunno|none|nothing|n\/?a|no\s+idea|not\s+sure|yes|no|ok|okay|nope|nah|pass|skip|whatever|stuff|things|asdf+|qwerty+|zxcv+|test(?:ing)?|blah+|[^\p{L}\p{N}_])+[.!?。！？؟]*$/iu.test(combined);
+    const repeatedSpam = /(.)\1{5,}/u.test(combined);
+    const hasRealWord = Array.from(meaningful).some((w) => {
+      if (_vrIsCjk(w)) return w.length >= 1;
+      if (!_vrIsLatinOnly(w)) return /\p{L}/u.test(w) && w.length >= 2;
+      return w.length >= 4 && /[aeiouy]/i.test(w);
+    });
     const isNonEffort = !combined || fillerOnly || repeatedSpam || !hasRealWord && meaningful.size < 2;
     let verbatimCopyWarning = false;
     if (!isNonEffort && tokens.length >= 15) {
@@ -5408,7 +5495,12 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
     }).join("");
     const sheetTitle = _mpEsc(palace.title || data?.main || title || "Memory Palace");
     const html = `<!doctype html><html lang="${String(document.documentElement.lang || "en").replace(/[^\w-]/g, "")}"${document.documentElement.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${sheetTitle}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:system-ui,-apple-system,sans-serif;color:#1e293b;background:#fff;max-width:760px;margin:0 auto;padding:32px 24px;line-height:1.5;}h1{font-size:24px;margin:0 0 4px;}.sub{color:#64748b;font-size:13px;margin:0 0 22px;}.room{page-break-inside:avoid;margin-bottom:20px;}.room h2{font-size:16px;border-inline-start:5px solid #6366f1;padding-inline-start:10px;margin:0 0 8px;}ol{list-style:none;padding:0;margin:0;}li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f7;page-break-inside:avoid;}.num{flex:0 0 28px;height:28px;border-radius:50%;background:#6366f1;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}.fact{font-weight:700;}.mnem{font-size:13px;color:#4338ca;margin-top:2px;}.decor{font-size:12px;color:#475569;margin-top:2px;}.method{margin-top:24px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;color:#475569;}.no-print{text-align:center;margin-bottom:22px;}button{background:#4f46e5;color:#fff;border:none;padding:10px 20px;font-size:15px;font-weight:700;border-radius:6px;cursor:pointer;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print"><button type="button" id="mp-print-btn">${_mpEsc(t("common.print") || "Print")}</button></div><h1>${sheetTitle}</h1><p class="sub">${_mpEsc(t("memory_palace.sheet_subtitle") || "Memory palace study sheet \u2014 walk the route in order and picture each image vividly.")}</p>` + roomsHtml + `<div class="method">${_mpEsc(t("memory_palace.caption") || "")}</div></body></html>`;
-    const win = window.open("", "_blank");
+    let win = null;
+    try {
+      win = window.open("", "_blank");
+    } catch (_) {
+      win = null;
+    }
     if (win) {
       try {
         win.opener = null;
@@ -5610,8 +5702,9 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
         return;
       }
       try {
+        const recLang = String(typeof document !== "undefined" && document.documentElement && document.documentElement.lang || typeof navigator !== "undefined" && navigator.language || "en-US").trim() || "en-US";
         voiceCtlRef.current = V.initWebSpeechCapture({
-          lang: "en-US",
+          lang: recLang,
           interimResults: true,
           continuous: false,
           onTranscript: (txt, isFinal) => {
@@ -5861,6 +5954,15 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
     if (!id || id === "__entry" || !persist) return;
     const MP = window.AlloModules && window.AlloModules.MemoryPalace;
     const own = String(text == null ? "" : text).trim();
+    if (own && _vrCheckCrisisText(own)) {
+      const crisisMsg = _alloW2T("renderers.ui.you_matter_and_help_is_available", "You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please talk with a trusted adult.");
+      if (addToast) addToast(crisisMsg, "error");
+      try {
+        if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.showCrisisModal === "function") window.SelHub.showCrisisModal({ toolName: "Memory Palace", contentSnippet: own.slice(0, 200) });
+      } catch (_) {
+      }
+      return;
+    }
     const next = { ...mpRef.current && mpRef.current.myMnemonics || {} };
     if (own) next[id] = own;
     else delete next[id];

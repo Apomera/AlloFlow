@@ -107,35 +107,67 @@ function _aiUsable(kind, fn) {
 function _pcHardAiPolicyBlocked(kind) {
   if (typeof window === 'undefined') return false;
   try {
-    if (window.__alloAiSecretsLocked === true || window.__alloOfflineOnly === true || window.__alloQrStudentMode === true) return true;
+    var qrMode = window.__alloQrStudentMode;
+    var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && (qrMode.active === true || qrMode.aiEnabled === false || qrMode.allowAi === false || qrMode.aiDisabled === true || qrMode.aiPolicy === 'off'));
+    if (window.__alloAiSecretsLocked === true || window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window._alloQrBlocked === true || qrBlocked) return true;
     var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
     if (mp && typeof mp === 'object') {
-      if (mp.enabled === false) return true;
+      if (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.aiDisabled === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off') return true;
       if (Array.isArray(mp.connections) && mp.connections.length === 0) return true;
       if ((kind === 'images' || kind === 'image') && mp.allowImages === false) return true;
     }
-    var sp = window.AlloModules && window.AlloModules.StudentPolicy;
-    if (sp && typeof sp === 'object' && (sp.aiDisabled === true || sp.aiEnabled === false)) return true;
+    var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+    if (sp && typeof sp === 'object') {
+      if (sp.aiDisabled === true || sp.aiEnabled === false || sp.allowAi === false) return true;
+      if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return true;
+    }
   } catch (_) {
     return true;
   }
   return false;
 }
-var _PC_CRISIS_FALLBACK_RE = /\b(?:kill\s+my\s*self|end\s+my\s+life|want\s+to\s+die|want\s+to\s+kill\s+myself|commit\s+suicide|suicidal|hurt\s+myself|harm\s+myself|self[\s-]?harm|cut\s+myself|overdose\s+on)\b/i;
+var _PC_CRISIS_FALLBACK_RE = /\b(?:kill(?:ing)?\s+my\s*self|end(?:ing)?\s+my\s+life|take\s+my\s+(?:own\s+)?life|want\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|better\s+off\s+dead|don'?t\s+want\s+to\s+(?:live|be\s+alive|be\s+here)|commit\s+suicide|suicid(?:e|al)|hurt(?:ing)?\s+my\s*self|harm(?:ing)?\s+my\s*self|self[\s-]?harm|cut(?:ting)?\s+my\s*self|slit\s+my\s+wrists?|overdos(?:e|ing)|unaliv(?:e|ing)\s+my\s*self|kms|being\s+abused|abusing\s+me|molest(?:ed|ing)?|rap(?:e|ed|ing)|not\s+safe\s+at\s+home|(?:he|she|they|dad|mom|parent|stepdad|stepmom)\s+(?:hits|beats|hurts)\s+me|shoot\s+up\s+(?:the\s+|my\s+)?school|bomb\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|weapon|knife)\s+to\s+school|kill\s+(?:everyone|everybody|someone|them|him|her))\b/i;
 var _PC_CRISIS_MESSAGE = 'If you or someone you know is going through a difficult time or having thoughts of self-harm, please pause and reach out to a trusted adult right away. You can call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
-function _pcScreenCrisis(text) {
-  var s = String(text || '').trim();
+function _pcScreenCrisis(text, opts) {
+  var raw = String(text || '');
+  try { raw = raw.normalize('NFKC'); } catch (_) {}
+  var s = raw
+    .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
+    .replace(/[\u2018\u2019\u02bc\uFF07]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!s) return null;
+  var onFlag = opts && typeof opts.onSafetyFlag === 'function' ? opts.onSafetyFlag : null;
+  var source = (opts && opts.source) || 'persona_chat';
+  function _emitCrisis(flag) {
+    var payload = Object.assign({ category: 'self_harm', severity: 'critical', source: source, context: s.slice(0, 100) }, flag || {});
+    if (onFlag) { try { onFlag(payload); } catch (_) {} }
+    try {
+      if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+        window.SelHub.showCrisisModal({ toolName: 'Persona Chat', contentSnippet: s.slice(0, 200) });
+      }
+    } catch (_) {}
+    return { blocked: true, message: _PC_CRISIS_MESSAGE, flag: payload };
+  }
   try {
-    var checker = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.SafetyContentChecker;
+    var checker = typeof window !== 'undefined' && (
+      (window.__alloShared && window.__alloShared.SafetyContentChecker)
+      || window.SafetyContentChecker
+      || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+    );
     if (checker && typeof checker.check === 'function') {
       var res = checker.check(s);
-      if (res && (res.severity === 'crisis' || res.category === 'self_harm' || res.crisis === true || res.blocked === true)) {
-        return { blocked: true, message: _PC_CRISIS_MESSAGE };
+      if (Array.isArray(res)) {
+        var crit = res.find(function (f) {
+          return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others');
+        });
+        if (crit) return _emitCrisis(crit);
+      } else if (res && (res.severity === 'crisis' || res.severity === 'critical' || res.category === 'self_harm' || res.category === 'abuse_disclosure' || res.category === 'harm_to_others' || res.crisis === true || res.blocked === true)) {
+        return _emitCrisis(res);
       }
     }
   } catch (_) {}
-  if (_PC_CRISIS_FALLBACK_RE.test(s)) return { blocked: true, message: _PC_CRISIS_MESSAGE };
+  if (_PC_CRISIS_FALLBACK_RE.test(s)) return _emitCrisis({ category: 'self_harm', severity: 'critical' });
   return null;
 }
 function _pcIsGlobalMuted() {
@@ -259,10 +291,10 @@ function PersonaRoleSwap(props) {
   var requestRoleSwapCoaching = function () {
     if (!props.aiCoachingAvailable || coachBusy || !entries.length || !rigorApi || typeof rigorApi.buildRoleSwapCoachingPrompt !== 'function') return;
     var geminiFn = typeof window !== 'undefined' ? window.callGemini : null;
-    if (typeof geminiFn !== 'function') return;
+    if (!_aiUsable('text', geminiFn)) return;
     var combined = entries.map(function (ent) { return [ent.question, ent.answer, ent.evidence].filter(Boolean).join(' '); }).join('\n');
-    var crisis = _pcScreenCrisis(combined);
-    if (crisis) { setStatus({ error: true, text: crisis.message }); return; }
+    var crisis = _pcScreenCrisis(combined, { onSafetyFlag: props.onSafetyFlag, source: 'persona_role_swap_coaching' });
+    if (crisis) { setStatus({ error: true, crisis: true, text: crisis.message }); return; }
     setCoachBusy(true);
     setCoachFeedback(null);
     var prompt = rigorApi.buildRoleSwapCoachingPrompt({
@@ -310,8 +342,8 @@ function PersonaRoleSwap(props) {
   var save = function () {
     if (busy || !entries.length) return;
     var combinedText = entries.map(function (ent) { return [ent.question, ent.answer, ent.evidence].filter(Boolean).join(' '); }).join('\n');
-    var crisis = _pcScreenCrisis(combinedText);
-    if (crisis) { setStatus({ error: true, text: crisis.message }); return; }
+    var crisis = _pcScreenCrisis(combinedText, { onSafetyFlag: props.onSafetyFlag, source: 'persona_role_swap_save' });
+    if (crisis) { setStatus({ error: true, crisis: true, text: crisis.message }); return; }
     var saveFn = typeof props.onSave === 'function' ? props.onSave
       : (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PersonaRoleSwap && typeof window.AlloModules.PersonaRoleSwap.save === 'function' ? window.AlloModules.PersonaRoleSwap.save : null);
     var failed = { error: true, text: label('save_failed', 'Could not save yet. Your answers are still here, so try again.') };
@@ -471,7 +503,7 @@ function PersonaRoleSwap(props) {
           {coachBusy ? 'Reviewing draft…' : 'Get AI coaching'}
         </button>
       )}
-      <p role="status" aria-live="polite" data-role-swap-status className={'text-xs leading-relaxed ' + (status && status.error ? 'text-red-800' : 'text-emerald-800')}>{status ? status.text : ''}</p>
+      <p role={status && status.error ? 'alert' : 'status'} aria-live={status && status.error ? 'assertive' : 'polite'} data-role-swap-status className={'text-xs leading-relaxed ' + (status && status.error ? 'text-red-800 font-semibold' : 'text-emerald-800')}>{status ? status.text : ''}</p>
     </div>
   </section>;
 }
@@ -596,6 +628,7 @@ function PersonaChatView(props) {
       targetStandards={props.targetStandards || (generatedContent && generatedContent.config && generatedContent.config.targetStandards) || []}
       dokLevel={props.dokLevel || (generatedContent && generatedContent.config && generatedContent.config.dokLevel) || ''}
       aiCoachingAvailable={!personaStudentTextAiOff}
+      onSafetyFlag={props.onSafetyFlag || props.handleAiSafetyFlag || null}
       onSave={typeof handleSavePersonaRoleSwap === 'function' ? handleSavePersonaRoleSwap : null}
       note={personaStudentTextAiOff ? renderPersonaAiOffNote() : null}
       onBack={personaStudentTextAiOff ? null : function () {

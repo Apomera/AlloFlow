@@ -45851,7 +45851,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       '@misc{unesco2010falconry,\n  author = {{UNESCO}},\n  title = {Falconry, a living human heritage. Intangible Cultural Heritage list.},\n  year = {2010},\n  url = {https://ich.unesco.org/en/RL/falconry-a-living-human-heritage-01708}\n}'
                     ].join('\n\n');
                     var downloadBib = function() {
-                      var blob = new Blob([bibtex], { type: 'text/plain' });
+                      var blob = new Blob([bibtex], { type: 'text/plain;charset=utf-8' });
                       var url = URL.createObjectURL(blob);
                       var a = document.createElement('a');
                       a.href = url; a.download = 'raptor_hunt_bibliography.bib';

@@ -60,12 +60,14 @@ _ensureLiveSessionDockA11yCss();
 
 function LiveSessionDockView(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   React.useEffect(() => { _ensureLiveSessionDockA11yCss(); }, []);
-  const { ALLOHAVEN_CLASSROOM_REWARD_REASONS, ALLOHAVEN_RECOGNITION_CAPS, CLASS_GOAL_TEMPLATES, LIVE_SIGNAL_FRESH_MS, TEACHER_ONLY_TYPES, _alloMbBridgeActive, _alloStudentSafeResources, activeSessionAppId, activeSessionCode, activeSignals, activeUnitId, activeView, addToast, adventureState, broadcastInteractiveOrganizer, checklistMarks, classGoalDraft, classifyLiveRosterPresence, clearSignal, dockCardStyle, dockGroupLabel, dockNow, evaluateClassGoalProgress, formatTime, generatedContent, getAlloHavenSessionRecognitionTokens, getDefaultTitle, getFilteredHistory, getIconForType, getWordSoundsPortableAudioCoverage, handleAwardClassGoal, handleAwardIndependentGoal, handleRecognizeStudent, handleRecognizeStudents, handleReleaseStudentResources, handleRestoreView, handleSetGroupResource, handleSetIsZenModeToTrue, handleSetShowGroupModalToTrue, handleSetShowStudyTimerModalToTrue, handleSetStudentResource, handleSetStudentsResource, handleUpdateHavenRecognitionConfig, havenConfigBusy, havenRecognitionConfig, havenRewardAmount, havenRewardBusy, havenRewardDraftsRef, havenRewardReasonId, havenRewardReceipt, history, interactiveOrganizerRetrying, interactiveOrganizerSync, isStudyTimerRunning, launchPreparedLiveInteraction, liveActivitySnapshots, liveAudioStatusNow, liveDockPanelRef, liveOrganizer, liveOrganizerSummary, livePresenterCuesByResourceId, liveSessionQaEnabled, normalizeClassGoal, normalizeClassGoals, normalizeLiveOrganizerProgress, openChecklistGoalId, openLiveActivityDashboard, recentHavenRecognition, resolveClassGoalTeamUids, resolveLiveStudentResourceTarget, resolveWordSoundsAudioDeliveryState, retryInteractiveOrganizerStudents, retryableLiveOrganizerUids, retryMailboxImagesForStudent, mailboxImageVersion, rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId, setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit, setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft, t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession } = props;
+  const { ALLOHAVEN_CLASSROOM_REWARD_REASONS, ALLOHAVEN_RECOGNITION_CAPS, CLASS_GOAL_TEMPLATES, LIVE_SIGNAL_FRESH_MS, TEACHER_ONLY_TYPES, _alloMbBridgeActive, _alloStudentSafeResources, activeSessionAppId, activeSessionCode, activeSignals, activeUnitId, activeView, addToast, adventureState, broadcastInteractiveOrganizer, checklistMarks, classGoalDraft, classifyLiveRosterPresence, clearSignal, dockCardStyle, dockGroupLabel, dockNow, evaluateClassGoalProgress, formatTime, generatedContent, getAlloHavenSessionRecognitionTokens, getDefaultTitle, getFilteredHistory, getIconForType, getWordSoundsPortableAudioCoverage, handleAssignStudent, handleAwardClassGoal, handleAwardIndependentGoal, handleCreateGroup, handleDeleteGroup, handleRecognizeStudent, handleRecognizeStudents, handleReleaseStudentResources, handleRestoreView, handleSetGroupResource, handleSetIsZenModeToTrue, handleSetShowGroupModalToTrue, handleSetShowStudyTimerModalToTrue, handleSetStudentResource, handleSetStudentsResource, handleUpdateHavenRecognitionConfig, havenConfigBusy, havenRecognitionConfig, havenRewardAmount, havenRewardBusy, havenRewardDraftsRef, havenRewardReasonId, havenRewardReceipt, history, interactiveOrganizerRetrying, interactiveOrganizerSync, isStudyTimerRunning, launchPreparedLiveInteraction, liveActivitySnapshots, liveAudioStatusNow, liveDockPanelRef, liveOrganizer, liveOrganizerSummary, livePresenterCuesByResourceId, liveSessionQaEnabled, normalizeClassGoal, normalizeClassGoals, normalizeLiveOrganizerProgress, onOpenLiveShare, openChecklistGoalId, openLiveActivityDashboard, recentHavenRecognition, resolveClassGoalTeamUids, resolveLiveStudentResourceTarget, resolveWordSoundsAudioDeliveryState, retryInteractiveOrganizerStudents, retryableLiveOrganizerUids, retryMailboxImagesForStudent, mailboxImageVersion, rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId, setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit, setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft, t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession } = props;
   const [showOrganizerReview, setShowOrganizerReview] = React.useState(false);
   const [confirmStopOrganizer, setConfirmStopOrganizer] = React.useState(false);
   const [confirmRemoveGoalId, setConfirmRemoveGoalId] = React.useState('');
   const [rosterFilter, setRosterFilter] = React.useState('all');
   const [rosterSearch, setRosterSearch] = React.useState('');
+  const [selectedGroupFilter, setSelectedGroupFilter] = React.useState('all');
+  const [quickGroupName, setQuickGroupName] = React.useState('');
   const reviewApi = typeof window !== 'undefined' ? window.AlloModules?.ViewRenderers : null;
   const reviewLabel = reviewApi?.organizerReviewText?.(props.t, 'review_title', 'Review organizer reflections') || 'Review organizer reflections';
   const imageApi = typeof window !== 'undefined' ? window.AlloModules?.LiveAac : null;
@@ -368,6 +370,169 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                     signalFreshMs: LIVE_SIGNAL_FRESH_MS,
                     t,
                   })}
+                {(() => {
+                  const rawGroups = (sessionData && sessionData.groups && typeof sessionData.groups === 'object') ? sessionData.groups : {};
+                  const activeGroupsList = Object.entries(rawGroups)
+                    .filter(([, g]) => g && typeof g === 'object')
+                    .map(([gid, g], idx) => ({
+                      id: gid,
+                      name: String(g.name || ((t('groups.group_fallback') || 'Group') + ' ' + (idx + 1))),
+                      resourceId: g.resourceId || '',
+                      memberCount: Object.values(rosterEntries || {}).filter(e => e && e.groupId === gid).length,
+                    }))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+                  const totalStudentsCount = Object.keys(rosterEntries || {}).length;
+                  const unassignedCount = Object.values(rosterEntries || {}).filter(e => !e || !e.groupId || !rawGroups[e.groupId]).length;
+                  const selectedGroupObj = activeGroupsList.find(g => g.id === selectedGroupFilter) || null;
+                  const canPushCurrentToGroup = !!(generatedContent && generatedContent.id && _alloStudentSafeResources([generatedContent]).length > 0 && typeof handleSetGroupResource === 'function');
+                  const currentTitleForGroup = generatedContent ? (generatedContent.title || getDefaultTitle(generatedContent.type)) : '';
+                  const groupResourceTitle = (resId) => {
+                    if (!resId) return '';
+                    const h = (history || []).find(x => x && x.id === resId);
+                    return h ? (h.title || getDefaultTitle(h.type)) : '';
+                  };
+                  const submitQuickGroup = () => {
+                    const clean = quickGroupName.trim();
+                    if (!clean || typeof handleCreateGroup !== 'function') return;
+                    handleCreateGroup(clean);
+                    setQuickGroupName('');
+                  };
+                  return (
+                    <section
+                      data-live-dock-groups-panel="true"
+                      aria-label={t('live_dock.groups_panel_aria') || 'Groups and group resource delivery'}
+                      style={{margin:'0.5rem 0',padding:'0.55rem 0.65rem',borderRadius:10,border:'1px solid #c7d2fe',background:'#eef2ff',display:'flex',flexDirection:'column',gap:7}}
+                    >
+                      <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:6}}>
+                        <div style={{fontSize:'0.72rem',fontWeight:900,color:'#312e81',letterSpacing:'0.02em'}}>
+                          <span aria-hidden="true">👥 </span>
+                          {(t('groups.manage_button') || 'Groups') + ' (' + activeGroupsList.length + ')'}
+                        </div>
+                        <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
+                          {typeof handleSetShowGroupModalToTrue === 'function' && (
+                            <button
+                              type="button"
+                              data-live-dock-open-group-modal="true"
+                              onClick={() => { setShowLiveDock(false); handleSetShowGroupModalToTrue(); }}
+                              style={{minHeight:32,padding:'0.2rem 0.5rem',borderRadius:7,border:'1px solid #818cf8',background:'#ffffff',color:'#3730a3',fontSize:'0.68rem',fontWeight:800,cursor:'pointer'}}
+                            >
+                              {t('live_dock.full_group_setup') || 'Full setup'}
+                            </button>
+                          )}
+                          {typeof onOpenLiveShare === 'function' && (
+                            <button
+                              type="button"
+                              data-live-dock-open-live-share="true"
+                              onClick={() => { setShowLiveDock(false); onOpenLiveShare(); }}
+                              style={{minHeight:32,padding:'0.2rem 0.5rem',borderRadius:7,border:'1px solid #10b981',background:'#ecfdf5',color:'#065f46',fontSize:'0.68rem',fontWeight:800,cursor:'pointer'}}
+                            >
+                              <span aria-hidden="true">📡 </span>{t('live_dock.open_p2p_workspaces') || 'P2P & Workspaces'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {typeof handleCreateGroup === 'function' && (
+                        <div style={{display:'flex',flexWrap:'wrap',gap:5}}>
+                          <input
+                            type="text"
+                            data-live-dock-quick-group-input="true"
+                            maxLength={36}
+                            value={quickGroupName}
+                            onChange={(event) => setQuickGroupName(event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+                              if (event.key === 'Enter') {
+                                event.preventDefault();
+                                submitQuickGroup();
+                              }
+                            }}
+                            placeholder={t('live_dock.quick_group_placeholder') || 'Quick group name…'}
+                            aria-label={t('live_dock.quick_group_aria') || 'Create a live session group'}
+                            style={{flex:'1 1 130px',minWidth:0,minHeight:36,padding:'0.25rem 0.5rem',borderRadius:7,border:'1px solid #a5b4fc',background:'#ffffff',color:'#0f172a',fontSize:'0.72rem'}}
+                          />
+                          <button
+                            type="button"
+                            data-live-dock-quick-group-add="true"
+                            disabled={!quickGroupName.trim()}
+                            onClick={submitQuickGroup}
+                            style={{minHeight:36,padding:'0.25rem 0.6rem',borderRadius:7,border:'1px solid #3730a3',background:'#3730a3',color:'#ffffff',fontSize:'0.7rem',fontWeight:800,cursor:quickGroupName.trim()?'pointer':'not-allowed',opacity:quickGroupName.trim()?1:0.55}}
+                          >
+                            + {t('live_dock.add_group_btn') || 'Add group'}
+                          </button>
+                        </div>
+                      )}
+                      {activeGroupsList.length > 0 ? (
+                        <div data-live-dock-group-chips="true" role="group" aria-label={t('live_dock.group_chips_aria') || 'Filter roster and send resources by group'} style={{display:'flex',flexWrap:'wrap',gap:4}}>
+                          <button
+                            type="button"
+                            data-live-dock-group-chip="all"
+                            aria-pressed={selectedGroupFilter === 'all'}
+                            onClick={() => setSelectedGroupFilter('all')}
+                            style={{minHeight:32,padding:'0.2rem 0.55rem',borderRadius:999,fontSize:'0.68rem',fontWeight:800,cursor:'pointer',border:selectedGroupFilter === 'all' ? '1px solid #3730a3' : '1px solid #cbd5e1',background:selectedGroupFilter === 'all' ? '#3730a3' : '#ffffff',color:selectedGroupFilter === 'all' ? '#ffffff' : '#334155'}}
+                          >
+                            {(t('live_dock.filter_all') || 'All') + ' (' + totalStudentsCount + ')'}
+                          </button>
+                          {activeGroupsList.map(grp => {
+                            const active = selectedGroupFilter === grp.id;
+                            const assignedTitle = groupResourceTitle(grp.resourceId);
+                            return (
+                              <button
+                                key={grp.id}
+                                type="button"
+                                data-live-dock-group-chip={grp.id}
+                                aria-pressed={active}
+                                onClick={() => setSelectedGroupFilter(active ? 'all' : grp.id)}
+                                style={{minHeight:32,padding:'0.2rem 0.55rem',borderRadius:999,fontSize:'0.68rem',fontWeight:800,cursor:'pointer',border:active ? '1px solid #3730a3' : '1px solid #a5b4fc',background:active ? '#3730a3' : '#ffffff',color:active ? '#ffffff' : '#312e81'}}
+                              >
+                                {grp.name + ' (' + grp.memberCount + ')' + (assignedTitle ? ' · 📄 ' + assignedTitle.slice(0, 16) : '')}
+                              </button>
+                            );
+                          })}
+                          {unassignedCount > 0 && (
+                            <button
+                              type="button"
+                              data-live-dock-group-chip="unassigned"
+                              aria-pressed={selectedGroupFilter === 'unassigned'}
+                              onClick={() => setSelectedGroupFilter(selectedGroupFilter === 'unassigned' ? 'all' : 'unassigned')}
+                              style={{minHeight:32,padding:'0.2rem 0.55rem',borderRadius:999,fontSize:'0.68rem',fontWeight:800,cursor:'pointer',border:selectedGroupFilter === 'unassigned' ? '1px solid #92400e' : '1px solid #fcd34d',background:selectedGroupFilter === 'unassigned' ? '#92400e' : '#fffbeb',color:selectedGroupFilter === 'unassigned' ? '#ffffff' : '#92400e'}}
+                            >
+                              {(t('live_dock.unassigned_students') || 'Unassigned') + ' (' + unassignedCount + ')'}
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <p style={{margin:0,fontSize:'0.66rem',color:'#475569'}}>
+                          {t('live_dock.groups_empty_hint') || 'Create a group above to assign students inline and send differentiated resources per group.'}
+                        </p>
+                      )}
+                      {selectedGroupObj && (
+                        <div data-live-dock-group-actions={selectedGroupObj.id} style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:6,padding:'0.35rem 0.45rem',borderRadius:8,background:'#ffffff',border:'1px solid #a5b4fc'}}>
+                          <button
+                            type="button"
+                            data-live-dock-send-group-current={selectedGroupObj.id}
+                            disabled={!canPushCurrentToGroup}
+                            onClick={() => canPushCurrentToGroup && handleSetGroupResource(selectedGroupObj.id, generatedContent.id)}
+                            aria-label={(t('live_dock.send_current_to_group_aria') || 'Send current resource to group') + ' ' + selectedGroupObj.name}
+                            style={{minHeight:34,flex:'1 1 160px',padding:'0.25rem 0.6rem',borderRadius:7,border:'1px solid #15803d',background:canPushCurrentToGroup?'#15803d':'#e2e8f0',color:canPushCurrentToGroup?'#ffffff':'#64748b',fontSize:'0.7rem',fontWeight:800,cursor:canPushCurrentToGroup?'pointer':'not-allowed'}}
+                          >
+                            {'→ ' + (t('live_dock.send_to_group_short') || 'Send to') + ' ' + selectedGroupObj.name + (currentTitleForGroup ? ': ' + currentTitleForGroup.slice(0, 22) : '')}
+                          </button>
+                          {selectedGroupObj.resourceId ? (
+                            <button
+                              type="button"
+                              data-live-dock-clear-group-resource={selectedGroupObj.id}
+                              onClick={() => handleSetGroupResource(selectedGroupObj.id, null)}
+                              aria-label={(t('live_dock.clear_group_resource_aria') || 'Clear assigned resource for group') + ' ' + selectedGroupObj.name}
+                              style={{minHeight:34,padding:'0.25rem 0.5rem',borderRadius:7,border:'1px solid #fca5a5',background:'#fff1f2',color:'#9f1239',fontSize:'0.68rem',fontWeight:800,cursor:'pointer'}}
+                            >
+                              {t('live_dock.clear_group_resource') || 'Clear resource'}
+                            </button>
+                          ) : null}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })()}
                 <div style={dockGroupLabel}>{t('live_dock.group_run') || 'Run'}</div>
                 <div style={{display:'flex',flexDirection:'column',gap:6}}>
                   <button type="button" style={{...dockCardStyle,border:'1px solid #a5b4fc',background:'#eef2ff',color:'#3730a3'}} onClick={() => {
@@ -478,7 +643,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                 <div style={dockGroupLabel}>{t('live_dock.group_recognize') || 'Recognize'}</div>
                 <div style={{display:'grid',gridTemplateColumns:'1fr auto',gap:6,padding:'0.45rem',background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:9}}>
                   <div style={{gridColumn:'1 / -1',display:'grid',gridTemplateColumns:havenRecognitionConfig.enabled?'1fr auto':'1fr',gap:6,padding:'0.4rem',borderRadius:7,background:'white',border:'1px solid #86efac'}}>
-                    <button type="button" role="switch" aria-checked={havenRecognitionConfig.enabled} disabled={havenConfigBusy || havenRewardBusy} onClick={() => handleUpdateHavenRecognitionConfig({ enabled: !havenRecognitionConfig.enabled })} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,border:'none',background:'transparent',padding:0,color:'#14532d',fontSize:'0.7rem',fontWeight:900,cursor:havenConfigBusy?'wait':'pointer'}}>
+                    <button type="button" role="switch" aria-checked={Boolean(havenRecognitionConfig.enabled)} disabled={havenConfigBusy || havenRewardBusy} onClick={() => handleUpdateHavenRecognitionConfig({ enabled: !havenRecognitionConfig.enabled })} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,border:'none',background:'transparent',padding:0,color:'#14532d',fontSize:'0.7rem',fontWeight:900,cursor:havenConfigBusy?'wait':'pointer'}}>
                       <span>{havenRecognitionConfig.enabled ? (t('allohaven.recognition_enabled') || 'Recognition enabled') : (t('allohaven.recognition_off') || 'Recognition off')}</span>
                       <span aria-hidden="true" style={{width:30,height:17,borderRadius:999,background:havenRecognitionConfig.enabled?'#16a34a':'#cbd5e1',padding:2,display:'flex',justifyContent:havenRecognitionConfig.enabled?'flex-end':'flex-start'}}><span style={{width:13,height:13,borderRadius:'50%',background:'white',display:'block'}}></span></span>
                     </button>
@@ -903,10 +1068,18 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                       || (organizerProgressIsCurrent && organizerProgress.status === 'failed');
                     return { uid, entry, target, targetId, targetAt, viewing, assigned, onTarget, deliveryStatus, presenceState, wsAudioState, activeOrganizer, organizerProgress, organizerProgressIsCurrent, needsAttention };
                   });
+                  const sessionGroupsObj = (sessionData && sessionData.groups && typeof sessionData.groups === 'object') ? sessionData.groups : {};
+                  const dockGroupOptions = Object.entries(sessionGroupsObj)
+                    .filter(([, g]) => g && typeof g === 'object')
+                    .map(([gid, g], idx) => ({ id: gid, name: String(g.name || ((t('groups.group_fallback') || 'Group') + ' ' + (idx + 1))) }))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+                  const effectiveGroupFilter = selectedGroupFilter === 'all' || selectedGroupFilter === 'unassigned' || (selectedGroupFilter && sessionGroupsObj[selectedGroupFilter]) ? selectedGroupFilter : 'all';
                   const attentionCount = enrichedRows.filter(r => r.needsAttention).length;
                   const effectiveRosterFilter = rosterFilter === 'attention' && attentionCount > 0 ? 'attention' : 'all';
                   const query = rosterSearch.trim().toLowerCase();
                   const visibleRows = enrichedRows.filter(r => {
+                    if (effectiveGroupFilter === 'unassigned' && r.entry.groupId && sessionGroupsObj[r.entry.groupId]) return false;
+                    if (effectiveGroupFilter !== 'all' && effectiveGroupFilter !== 'unassigned' && r.entry.groupId !== effectiveGroupFilter) return false;
                     if (effectiveRosterFilter === 'attention' && !r.needsAttention) return false;
                     if (query && !String(r.entry.name || 'Student').toLowerCase().includes(query)) return false;
                     return true;
@@ -982,7 +1155,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                             <span>{t('live_dock.no_matching_students') || 'No students match this filter.'}</span>
                             <button
                               type="button"
-                              onClick={() => { setRosterFilter('all'); setRosterSearch(''); }}
+                              onClick={() => { setRosterFilter('all'); setSelectedGroupFilter('all'); setRosterSearch(''); }}
                               className="focus-visible:ring-2 focus-visible:ring-indigo-600"
                               style={{minHeight:44,padding:'0.25rem 0.6rem',borderRadius:8,border:'1px solid #cbd5e1',background:'#ffffff',color:'#1e3a8a',fontSize:'0.72rem',fontWeight:800,cursor:'pointer'}}
                             >
@@ -1138,6 +1311,20 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                                   title={(t('live_dock.ws_probe_title') || 'Word Sounds probe result (saved to records)') + (entry.wsProbeResult.activity ? ' · ' + entry.wsProbeResult.activity : '')}
                                   style={{whiteSpace:'nowrap',fontWeight:800,fontSize:'0.68rem',color:'#9a3412',background:'#ffedd5',border:'1px solid #fed7aa',borderRadius:6,padding:'0.05rem 0.3rem'}}
                                 >📊 {entry.wsProbeResult.correct}/{entry.wsProbeResult.total}</span>
+                              ) : null}
+                              {dockGroupOptions.length > 0 && typeof handleAssignStudent === 'function' ? (
+                                <select
+                                  data-live-dock-student-group={uid}
+                                  value={entry.groupId && sessionGroupsObj[entry.groupId] ? entry.groupId : ''}
+                                  onChange={(event) => handleAssignStudent(uid, event.target.value || null)}
+                                  aria-label={(t('live_dock.assign_student_group_aria') || 'Assign group for') + ' ' + (entry.name || _alloW2T("live_dock.ui.student_2", "student"))}
+                                  style={{minHeight:28,maxWidth:112,border:'1px solid #a5b4fc',borderRadius:6,background:'#ffffff',color:'#312e81',padding:'0.1rem 0.3rem',fontSize:'0.68rem',fontWeight:800,cursor:'pointer'}}
+                                >
+                                  <option value="">{t('live_dock.no_group_option') || 'No group'}</option>
+                                  {dockGroupOptions.map(grp => (
+                                    <option key={grp.id} value={grp.id}>{grp.name}</option>
+                                  ))}
+                                </select>
                               ) : null}
                               {entry.resourceId ? (
                                 <button

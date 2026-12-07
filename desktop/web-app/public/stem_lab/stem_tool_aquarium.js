@@ -24890,7 +24890,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                   });
                   fileBody = [csvHeader.join(',')].concat(csvRows).join('\n');
                 }
-                var evidenceBlob = new Blob([fileBody], { type: safeFormat === 'json' ? 'application/json;charset=utf-8' : 'text/csv;charset=utf-8' });
+                var evidenceBlob = new Blob([safeFormat === 'json' ? fileBody : '\uFEFF' + fileBody], { type: safeFormat === 'json' ? 'application/json;charset=utf-8' : 'text/csv;charset=utf-8' });
                 var evidenceUrl = URL.createObjectURL(evidenceBlob);
                 var evidenceLink = document.createElement('a');
                 evidenceLink.href = evidenceUrl;

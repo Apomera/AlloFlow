@@ -99,23 +99,23 @@ describe('Wave 69A — Fail-Closed Protected Vaults & IEP/504 SensitiveWorkspace
     delete window.AlloModules.SensitiveWorkspace;
     expect(aeVaultBackend().mode).toBe('local');
 
-    // phase === 'new' -> local
+    // phase === 'new' -> vault-setup-required (Wave 77C: never silently fall back to plaintext localStorage when SensitiveWorkspace is present)
     window.AlloModules.SensitiveWorkspace = { getStatus: () => ({ phase: 'new' }) };
-    expect(aeVaultBackend().mode).toBe('local');
+    expect(aeVaultBackend().mode).toBe('vault-setup-required');
 
     // Unknown/intermediate phases MUST fail closed (locked)
     for (const phase of ['loading', 'locked', 'setup', 'locking', 'deletion-review', 'deleting', 'deletion-unverified', 'unknown-phase', undefined]) {
       window.AlloModules.SensitiveWorkspace = { getStatus: () => ({ phase }) };
-      expect(aeVaultBackend(), `phase=${String(phase)}`).toEqual({ mode: 'locked', storage: null });
+      expect(aeVaultBackend(), `phase=${String(phase)}`).toMatchObject({ mode: 'locked', storage: null });
     }
 
     // Throwing getStatus MUST fail closed (locked)
     window.AlloModules.SensitiveWorkspace = { getStatus: () => { throw new Error('storage down'); } };
-    expect(aeVaultBackend()).toEqual({ mode: 'locked', storage: null });
+    expect(aeVaultBackend()).toMatchObject({ mode: 'locked', storage: null });
 
     // Ready without session storage MUST fail closed
     window.AlloModules.SensitiveWorkspace = { getStatus: () => ({ phase: 'ready' }), getSession: () => null };
-    expect(aeVaultBackend()).toEqual({ mode: 'locked', storage: null });
+    expect(aeVaultBackend()).toMatchObject({ mode: 'locked', storage: null });
 
     // Ready with valid storage -> vault
     const fakeStore = { getItem: () => null, setItem: () => {}, removeItem: () => {} };

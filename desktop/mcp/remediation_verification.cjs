@@ -42,10 +42,28 @@ function pdfCounts(value, compliant) {
     || compliant !== (counts.failedRules === 0 && counts.failedChecks === 0)) invalidPdfEvidence('the rule and check counts contradict each other or the compliance flag');
   return counts;
 }
-// The CLI is invoked on exactly one immutable PDF with --flavour ua1. Missing
-// counts, extra jobs, and unsuccessful exits cannot constitute passing evidence.
+const PDF_UA_PROFILES = Object.freeze({
+  ua1: Object.freeze({
+    standard: 'PDF/UA-1 (ISO 14289-1)',
+    profileNames: Object.freeze(['PDF/UA-1 validation profile']),
+  }),
+  ua2: Object.freeze({
+    standard: 'PDF/UA-2 (ISO 14289-2)',
+    profileNames: Object.freeze(['PDF/UA-2 + Tagged PDF validation profile', 'PDF/UA-2 validation profile']),
+  }),
+});
+function resolveExpectedPdfUaProfile(options) {
+  const raw = options && options.profile;
+  if (raw === undefined || raw === 'ua1') return 'ua1';
+  if (raw === 'ua2') return 'ua2';
+  invalidPdfEvidence('unsupported PDF/UA validation profile: ' + String(raw));
+}
+// The CLI is invoked on exactly one immutable PDF with --flavour ua1 (or ua2 when explicitly requested).
+// Missing counts, extra jobs, wrong profile, and unsuccessful exits cannot constitute passing evidence.
 // veraPDF 1.30.2 exits 1 for a completed noncompliant report; retain that failure.
-function parsePdfUaCliReport(parsed, exitCode) {
+function parsePdfUaCliReport(parsed, exitCode, options) {
+  const expectedProfile = resolveExpectedPdfUaProfile(options);
+  const allowedProfileNames = PDF_UA_PROFILES[expectedProfile].profileNames;
   const report = parsed && parsed.report;
   const jobs = report && report.jobs;
   const validations = Array.isArray(jobs) && jobs.length === 1 && jobs[0] && jobs[0].validationResult;
@@ -55,21 +73,22 @@ function parsePdfUaCliReport(parsed, exitCode) {
     invalidPdfEvidence('the report does not hold exactly one validation result with a compliance flag and details');
   if (exitCode !== 0 && !(exitCode === 1 && validation.compliant === false))
     invalidPdfEvidence('veraPDF exited with code ' + exitCode + ', which does not match its report');
-  if (validation.profileName !== undefined && validation.profileName !== 'PDF/UA-1 validation profile')
-    invalidPdfEvidence('the report used a profile other than PDF/UA-1');
+  if (validation.profileName !== undefined && !allowedProfileNames.includes(validation.profileName))
+    invalidPdfEvidence('the report used a profile other than ' + (expectedProfile === 'ua2' ? 'PDF/UA-2' : 'PDF/UA-1'));
   const counts = pdfCounts(validation.details, validation.compliant);
   const summaries = validation.details.ruleSummaries;
   if (summaries !== undefined && !Array.isArray(summaries)) invalidPdfEvidence('the rule summaries are malformed');
   if (validation.compliant && (summaries || []).some(rule => rule && rule.ruleStatus === 'FAILED')) invalidPdfEvidence('a passing report lists a failed rule');
-  return { report, validation, counts };
+  return { report, validation, counts, profile: expectedProfile };
 }
 // Shared by the remote producer and public sanitizer. Every executed result is
-// bound to emitted bytes; unavailable/not-run outcomes remain explicit.
+// bound to emitted bytes and the expected profile (default ua1); unavailable/not-run outcomes remain explicit.
 function normalizePdfUaValidation(value, artifact, options) {
+  const expectedProfile = resolveExpectedPdfUaProfile(options);
   if (!value || typeof value !== 'object' || Array.isArray(value)) invalidPdfEvidence();
   if (value.status === 'not_run' && PDF_UA_NOT_RUN_REASONS.includes(value.reason)) return { status: value.status, reason: value.reason };
   if (value.status === 'unavailable' && PDF_UA_UNAVAILABLE_REASONS.includes(value.reason)) return { status: value.status, reason: value.reason };
-  if (!['compliant', 'noncompliant'].includes(value.status) || value.validator !== 'veraPDF' || value.profile !== 'ua1') invalidPdfEvidence();
+  if (!['compliant', 'noncompliant'].includes(value.status) || value.validator !== 'veraPDF' || value.profile !== expectedProfile) invalidPdfEvidence();
   const counts = pdfCounts(value, value.status === 'compliant');
   // Old public reports omitted all validator identity/time fields. Keep those
   // reports readable, but never reconstruct a passing binding from the artifact.
@@ -83,7 +102,7 @@ function normalizePdfUaValidation(value, artifact, options) {
     || (value.validatorVersion !== null && (typeof value.validatorVersion !== 'string' || value.validatorVersion.length > 32))
     || typeof value.validatedAt !== 'string' || !Number.isFinite(Date.parse(value.validatedAt))
     || !Number.isSafeInteger(value.validationDurationMs) || value.validationDurationMs < 0) invalidPdfEvidence();
-  return { status: value.status, validator: 'veraPDF', profile: 'ua1', validatorVersion: value.validatorVersion,
+  return { status: value.status, validator: 'veraPDF', profile: expectedProfile, validatorVersion: value.validatorVersion,
     ...counts, inputSha256: value.inputSha256.toLowerCase(), inputBytes: value.inputBytes,
     validatedAt: new Date(value.validatedAt).toISOString(), validationDurationMs: value.validationDurationMs };
 }
@@ -99,13 +118,13 @@ function pdfDeliveryState(input) {
 }
 // Independent PDF evidence must govern the final artifact status, never upgrade HTML evidence.
 function pdfUaEvidence(raw, options) {
-  const o=options||{}, base={standard:'PDF/UA-1 (ISO 14289-1)',profile:'ua1',scope:'machine-verifiable PDF/UA checks'};
+  const o=options||{}, expectedProfile=o.profile==='ua2'?'ua2':'ua1', base={standard:PDF_UA_PROFILES[expectedProfile].standard,profile:expectedProfile,scope:'machine-verifiable PDF/UA checks'};
   if(!o.hasPdf)return {...base,status:'not-applicable',reason:'No tagged PDF was produced.'};
   if(!o.requested)return {...base,status:'not-run',reason:'Independent PDF validation was not requested.'};
   if(!raw||raw.error)return {...base,status:'unavailable',error:String(raw?.error||'Validator returned no evidence.').slice(0,1000)};
   const shaMatch=typeof raw.inputSha256==='string'&&typeof o.sha256==='string'&&/^[a-f0-9]{64}$/i.test(raw.inputSha256)&&raw.inputSha256.toLowerCase()===o.sha256.toLowerCase();
   const bytesValid=Number.isSafeInteger(o.bytes)&&o.bytes>=5&&Number.isSafeInteger(raw.inputBytes)&&raw.inputBytes===o.bytes;
-  const bound=shaMatch&&bytesValid&&raw.profile==='ua1'&&/^veraPDF(?: CLI| browser)?$/.test(raw.validator||'');
+  const bound=shaMatch&&bytesValid&&raw.profile===expectedProfile&&/^veraPDF(?: CLI| browser)?$/.test(raw.validator||'');
   const counts=['failedChecks','failedRuleCount'];
   const badPassed=raw.passedChecks!==undefined&&(!Number.isSafeInteger(raw.passedChecks)||raw.passedChecks<0||(Number.isSafeInteger(raw.failedChecks)&&raw.passedChecks+raw.failedChecks<=0));
   const rawFailedRules=Array.isArray(raw.failedRules)?raw.failedRules.slice(0,100):[];

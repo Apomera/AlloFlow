@@ -585,14 +585,18 @@
     return '';
   }
 
+  function _lumenSafeReviver(k, v) {
+    return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+  }
+
   function parseGroundedResponse(raw) {
     if (raw && typeof raw === 'object' && !Array.isArray(raw) && (raw.claims || raw.insufficientEvidence)) return raw;
     var text = unwrapAIText(raw).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
     if (!text) throw new Error('The AI returned an empty response.');
-    try { return JSON.parse(text); } catch (_) {
+    try { return JSON.parse(text, _lumenSafeReviver); } catch (_) {
       var first = text.indexOf('{');
       var last = text.lastIndexOf('}');
-      if (first >= 0 && last > first) return JSON.parse(text.slice(first, last + 1));
+      if (first >= 0 && last > first) return JSON.parse(text.slice(first, last + 1), _lumenSafeReviver);
       throw new Error('The AI response was not valid grounded JSON.');
     }
   }
@@ -892,7 +896,7 @@
         else if (local) return { readable: true, serialized: null, snapshot: null, reason: 'unavailable' };
       } catch (_) { return { readable: false, serialized: null, snapshot: null, reason: 'unavailable' }; }
       var value = null;
-      try { value = serialized == null ? null : JSON.parse(serialized); }
+      try { value = serialized == null ? null : JSON.parse(serialized, _lumenSafeReviver); }
       catch (_) { return { readable: true, serialized: serialized, snapshot: null, reason: 'corrupt' }; }
       var snapshot = storedProjectSnapshot(value);
       return { readable: true, serialized: serialized, snapshot: snapshot, reason: snapshotProblem(value, snapshot) };

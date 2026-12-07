@@ -47496,7 +47496,7 @@
       "box": "📏 Caja: ",
       "bradbury_mountain_hawkwatch_maine_rapt": "Datos de migración de rapaces de Maine desde Bradbury Mountain (primavera, desde 2007) y Cadillac Mountain (otoño, desde 1994).",
       "bradbury_mountain_pownal_is_maine_s_pr": "Bradbury Mountain (Pownal) registra el paso primaveral de halcones y águilas en Maine; Cadillac Mountain (Acadia) registra el paso otoñal. Ciencia ciudadana y observación.",
-      "bradbury_mountain_sandy_point": "Bradbury y Cadillac Mountain",
+      "bradbury_mountain_sandy_point": "Bradbury + Monte Cadillac",
       "bradbury_mountain_trends": "Conteos de Bradbury + Cadillac",
       "breeders_summer": "Reproductoras (verano)",
       "breeding": "🪺 Reproducción: ",

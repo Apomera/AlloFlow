@@ -1490,6 +1490,9 @@
       makeClipsPortable(rawClips).then(function (portable) {
         syncMissingAudioLink(portable);
         done(phonemeAudio, letterAudio, wordAudio, portable);
+      }).catch(function () {
+        syncMissingAudioLink(rawClips);
+        done(phonemeAudio, letterAudio, wordAudio, rawClips);
       });
     };
     if (!needP && !needL && !needW && !needMy) {
@@ -1501,7 +1504,7 @@
       needL ? loadLetterAudio() : Promise.resolve(letterAudio),
       needW ? ensurePoolWordAudio(pool, resolvedMode, true) : Promise.resolve(wordAudio),
       needMy ? loadMyWordsPictures() : Promise.resolve(0),
-    ]).then(finish);
+    ]).then(finish).catch(function () { finish(); });
   }
 
   function buildCurrentPacket(pBank, lBank, wBank, portableClips) {
@@ -1612,7 +1615,10 @@
     setBatchSaid(parts.join(' '));
   }
 
+  var batchBusy = false;
+  var batchGen = 0;
   function saveBatchZip() {
+    if (batchBusy) return;
     setBatchProblem('');
     if (!builder || !loader) { setBatchProblem('The part that makes the file did not load. Load the page again.'); return; }
     var list = batchList();
@@ -1620,38 +1626,66 @@
     if (!root.AlloPacketZip || typeof root.AlloPacketZip.create !== 'function') { setBatchProblem('This page could not load the part that makes .zip files. Load the page again.'); return; }
     var pMode = packetModeValue();
     var wantAudio = pMode !== 'check' && (!includeAudioCheck || includeAudioCheck.checked);
+    var myGen = ++batchGen;
+    var startSig = currentBuildSig();
+    var btn = $('sr-batch-make');
+    batchBusy = true;
+    if (btn) btn.disabled = true;
+    var release = function () {
+      if (myGen === batchGen) {
+        batchBusy = false;
+        if (btn) btn.disabled = false;
+      }
+    };
     setBatchSaid('Making the .zip file.');
-    var finishZip = function (baseHtml) {
+    var finishZip = function (baseHtml, namesList) {
       try {
+        var useNames = Array.isArray(namesList) ? namesList : list.names;
         var zip = root.AlloPacketZip.create();
         var encoder = typeof root.TextEncoder === 'function' ? new root.TextEncoder() : null;
-        list.names.forEach(function (name) {
+        useNames.forEach(function (name) {
           var htmlOut = builder.withCodeName(baseHtml, name);
           zip.add(packetFileName(name), encoder ? encoder.encode(htmlOut) : htmlOut);
         });
         var zipParts = zip.finish();
-        var zipName = titleStem() + '__' + list.names.length + '-students.zip';
+        var zipName = titleStem() + '__' + useNames.length + '-students.zip';
         var zipBlob = new root.Blob(zipParts, { type: 'application/zip' });
         downloadBlob(zipBlob, 'application/zip', zipName);
         setBatchSaid('Saved ' + zipName + ' (' + fileSize(zip.bytes || 0) + '). Each file\'s name ends with the student\'s code name. Send each student their own file.');
       } catch (err) {
         setBatchProblem('The .zip file could not be made (' + ((err && err.message) || 'unknown problem') + ').');
         drawBatch();
+      } finally {
+        release();
       }
     };
-    if (!previewDirty && preparedBaseHtml && preparedSig === currentBuildSig()) {
-      finishZip(preparedBaseHtml);
+    if (!previewDirty && preparedBaseHtml && preparedSig === startSig) {
+      finishZip(preparedBaseHtml, list.names);
       return;
     }
-    withAudioBanks(wantAudio, function (pBank, lBank, wBank, portableClips) {
-      try {
-        var built = buildCurrentPacket(pBank, lBank, wBank, portableClips);
-        finishZip(built.html);
-      } catch (err) {
-        setBatchProblem('The .zip file could not be made (' + ((err && err.message) || 'unknown problem') + ').');
-        drawBatch();
-      }
-    });
+    try {
+      withAudioBanks(wantAudio, function (pBank, lBank, wBank, portableClips) {
+        if (myGen !== batchGen) return;
+        try {
+          var latestList = batchList();
+          if (latestList.names.length < 2) {
+            setBatchProblem('Type at least 2 code names to save a .zip file.');
+            release();
+            return;
+          }
+          var built = buildCurrentPacket(pBank, lBank, wBank, portableClips);
+          finishZip(built.html, latestList.names);
+        } catch (err) {
+          setBatchProblem('The .zip file could not be made (' + ((err && err.message) || 'unknown problem') + ').');
+          drawBatch();
+          release();
+        }
+      });
+    } catch (err) {
+      setBatchProblem('The .zip file could not be made (' + ((err && err.message) || 'unknown problem') + ').');
+      drawBatch();
+      release();
+    }
   }
 
   function loadRosterFile(file) {
@@ -2240,9 +2274,11 @@
     lazyDocxPromises[file] = new Promise(function (resolve) {
       var settled = false;
       var sc = null;
+      var timer = 0;
       var finish = function () {
         if (settled) return;
         settled = true;
+        if (timer && typeof root.clearTimeout === 'function') { root.clearTimeout(timer); timer = 0; }
         var ok = !!isReady();
         if (!ok) {
           delete lazyDocxPromises[file];
@@ -2256,7 +2292,7 @@
           sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
-          if (typeof root.setTimeout === 'function') root.setTimeout(finish, 4000);
+          if (typeof root.setTimeout === 'function') timer = root.setTimeout(finish, 4000);
           return;
         }
         sc = doc.createElement('script');
@@ -2266,7 +2302,9 @@
         sc.onload = finish;
         sc.onerror = finish;
         (doc.head || doc.documentElement || doc.body).appendChild(sc);
+        if (typeof root.setTimeout === 'function') timer = root.setTimeout(finish, 12000);
       } catch (_) {
+        if (timer && typeof root.clearTimeout === 'function') { root.clearTimeout(timer); timer = 0; }
         delete lazyDocxPromises[file];
         resolve(false);
       }

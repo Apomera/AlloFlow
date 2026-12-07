@@ -272,13 +272,40 @@
     return /^[a-z0-9][a-z0-9_-]*\.json$/i.test(fileName) ? fileName : '';
   }
 
+  var userChosePool = false;
+
+  function fetchBounded(url, ms) {
+    if (typeof window.fetch !== 'function') return Promise.reject(new Error('fetch unavailable'));
+    var limit = ms || 15000;
+    var ctrl = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+    var timer = 0;
+    return new Promise(function (resolve, reject) {
+      if (typeof window.setTimeout === 'function') {
+        timer = window.setTimeout(function () {
+          if (ctrl) { try { ctrl.abort(); } catch (_) {} }
+          reject(new Error('Request timed out'));
+        }, limit);
+      }
+      var clearT = function () { if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; } };
+      Promise.resolve().then(function () {
+        return ctrl ? window.fetch(url, { signal: ctrl.signal }) : window.fetch(url);
+      }).then(function (resp) {
+        clearT();
+        resolve(resp);
+      }, function (err) {
+        clearT();
+        reject(err);
+      });
+    });
+  }
+
   function fetchPoolSilent(poolId) {
     var cleanId = String(poolId || 'pool-01').replace(/[^a-z0-9_-]/gi, '') || 'pool-01';
     if (poolCache[cleanId]) return Promise.resolve(poolCache[cleanId]);
     if (typeof window.fetch !== 'function') return Promise.resolve(null);
     var fileName = poolFileName(cleanId);
     if (!fileName) return Promise.resolve(null);
-    return window.fetch('packets_cat_pools/' + fileName).then(function (resp) {
+    return fetchBounded('packets_cat_pools/' + fileName, 15000).then(function (resp) {
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       return resp.json();
     }).then(function (data) {
@@ -553,11 +580,11 @@
 
   function loadPoolById(poolId) {
     var cleanId = String(poolId || 'pool-01').replace(/[^a-z0-9_-]/gi, '') || 'pool-01';
+    var seq = ++loadSeq;
     if (poolCache[cleanId]) {
       setPoolReady(poolCache[cleanId]);
       return Promise.resolve(poolCache[cleanId]);
     }
-    var seq = ++loadSeq;
     setPoolReady(null, 'Loading ' + cleanId + ' audio pool before Start…');
     var fileName = cleanId + '.json';
     if (poolIndex && Array.isArray(poolIndex.pools)) {
@@ -572,7 +599,7 @@
       setPoolReady(null, 'Invalid pool file name.');
       return Promise.resolve(null);
     }
-    return window.fetch('packets_cat_pools/' + fileName).then(function (resp) {
+    return fetchBounded('packets_cat_pools/' + fileName, 15000).then(function (resp) {
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       return resp.json();
     }).then(function (data) {
@@ -595,7 +622,7 @@
       setPoolReady(null, 'Use a local pool JSON to load the words offline.');
       return;
     }
-    window.fetch(POOL_INDEX_URL).then(function (resp) {
+    fetchBounded(POOL_INDEX_URL, 15000).then(function (resp) {
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       return resp.json();
     }).then(function (idx) {
@@ -614,6 +641,7 @@
         sel.value = cur;
       }
     }).catch(function () {}).then(function () {
+      if (userChosePool || loadedPool) return;
       var target = ($('cat-pool') && $('cat-pool').value) || 'pool-01';
       loadPoolById(target);
     });
@@ -888,13 +916,15 @@
           includeAttribution: !$('cat-include-attribution') || !!$('cat-include-attribution').checked,
         });
         var fname = built.filename;
-        if (usedFiles[fname]) {
+        var fnameKey = String(fname).toLowerCase();
+        if (usedFiles[fnameKey]) {
           var k = 2;
           var base = fname.replace(/\.html$/i, '');
-          while (usedFiles[base + '-' + k + '.html']) k++;
+          while (usedFiles[(base + '-' + k + '.html').toLowerCase()]) k++;
           fname = base + '-' + k + '.html';
+          fnameKey = fname.toLowerCase();
         }
-        usedFiles[fname] = true;
+        usedFiles[fnameKey] = true;
         usedPools[assigned.poolId || targetIds[i]] = true;
         zip.add(fname, built.html);
         csvRows.push([
@@ -926,6 +956,7 @@
   function applySetup(cfg, note) {
     if (!cfg || typeof cfg !== 'object') return;
     if (cfg.poolId && $('cat-pool')) {
+      userChosePool = true;
       $('cat-pool').value = String(cfg.poolId);
       loadPoolById(cfg.poolId);
     }
@@ -1055,6 +1086,7 @@
 
     if ($('cat-pool')) {
       $('cat-pool').addEventListener('change', function () {
+        userChosePool = true;
         loadPoolById($('cat-pool').value);
       });
     }
@@ -1062,6 +1094,7 @@
       $('cat-next-pool').addEventListener('click', function () {
         var sel = $('cat-pool');
         if (!sel.options || !sel.options.length) return;
+        userChosePool = true;
         sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
         loadPoolById(sel.value);
       });
@@ -1159,6 +1192,8 @@
           if (!parsed || parsed.format !== 'alloflow-cat-pool/1' || !Array.isArray(parsed.items) || !parsed.items.length) {
             throw new Error('Not a valid CAT audio pool JSON');
           }
+          userChosePool = true;
+          loadSeq++;
           setPoolReady(parsed, 'Loaded local pool file: ' + f.name + ' (' + parsed.items.length + ' words) — works offline.');
         }).catch(function () {
           if ($('cat-setup-said')) $('cat-setup-said').textContent = 'That file is not an AlloFlow CAT audio pool (.json).';
@@ -1519,24 +1554,36 @@
         if (existing && typeof existing.buildProgressReportDocx === 'function') return Promise.resolve(existing);
         if (catDocxPromise) return catDocxPromise;
         catDocxPromise = new Promise(function (resolve) {
+          var settled = false;
+          var sc = null;
+          var timer = 0;
+          var clearT = function () { if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; } };
+          var finish = function () {
+            if (settled) return;
+            settled = true;
+            clearT();
+            var mod = window.AlloPacketDocx || window.AlloPacketsDocx || null;
+            if (!mod) { catDocxPromise = null; try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+            resolve(mod);
+          };
+          var onFail = function () {
+            if (settled) return;
+            settled = true;
+            clearT();
+            catDocxPromise = null;
+            try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+            resolve(null);
+          };
           try {
-            var sc = document.createElement('script');
+            sc = document.createElement('script');
             sc.src = 'packets_docx.js';
             sc.async = true;
-            sc.onload = function () {
-              var mod = window.AlloPacketDocx || window.AlloPacketsDocx || null;
-              if (!mod) { catDocxPromise = null; try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
-              resolve(mod);
-            };
-            sc.onerror = function () {
-              catDocxPromise = null;
-              try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
-              resolve(null);
-            };
+            sc.onload = finish;
+            sc.onerror = onFail;
             (document.head || document.body || document.documentElement).appendChild(sc);
+            if (typeof window.setTimeout === 'function') timer = window.setTimeout(onFail, 12000);
           } catch (_) {
-            catDocxPromise = null;
-            resolve(null);
+            onFail();
           }
         });
         return catDocxPromise;

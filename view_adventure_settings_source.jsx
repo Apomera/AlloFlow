@@ -59,18 +59,18 @@ function AdventureSettingsSurface({ theme, children, compact = false }) {
       [data-adventure-settings] :is(input,select,textarea,button,summary):focus-visible{outline:3px solid var(--as-accent);outline-offset:3px}
       [data-adventure-settings] details{border-bottom:1px solid var(--as-line);margin-bottom:4px}
       [data-adventure-settings] summary{min-height:48px;padding:12px 2px;cursor:pointer;font-weight:700;font-size:14px;border-radius:4px}
-      [data-adventure-settings] summary .as-help{display:inline;margin-left:10px}
+      [data-adventure-settings] summary .as-help{display:inline;margin-inline-start:10px}
       [data-adventure-settings] .as-detail{padding:4px 0 16px}
       [data-adventure-settings] .as-permissions{border:0;border-top:1px solid var(--as-line);padding:16px 0 0;margin:16px 0 0;min-width:0}
-      [data-adventure-settings] .as-permissions legend{padding-right:8px;margin:0}
+      [data-adventure-settings] .as-permissions legend{padding-inline-end:8px;margin:0}
       [data-adventure-settings] .as-resource-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;overflow-wrap:anywhere}
       [data-adventure-settings] .as-resource-actions .as-help{margin:0;min-width:0}
       [data-adventure-settings] .as-resource{padding:12px;border:1px solid var(--as-line);border-radius:8px;margin:12px 0}
       [data-adventure-settings] .as-resource .as-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:10px}
-      [data-adventure-settings] .as-notice{padding:10px 12px;border-left:3px solid var(--as-accent);background:var(--as-wash);font-size:13px;margin-bottom:16px}
+      [data-adventure-settings] .as-notice{padding:10px 12px;border-inline-start:3px solid var(--as-accent);background:var(--as-wash);font-size:13px;margin-bottom:16px}
       [data-adventure-settings] .as-summary{font-size:13px;line-height:1.7;padding:12px 0;margin-top:12px;color:var(--as-muted);overflow-wrap:anywhere}
       [data-adventure-settings] .as-summary strong{color:var(--as-ink)}
-      @media(max-width:500px){[data-adventure-settings] summary .as-help{display:block;margin-left:16px}}
+      @media(max-width:500px){[data-adventure-settings] summary .as-help{display:block;margin-inline-start:16px}}
     `}</style>
     {children}
   </div>;

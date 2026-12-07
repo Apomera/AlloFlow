@@ -43,7 +43,7 @@
     '@media (max-width:480px){.fb-part{font-size:.66rem;padding:2px 0}}',
     '.fb-part:last-child{border-inline-end:0}',
     '.fb-part[aria-pressed=true],.fb-part.fb-on{background:var(--accent);color:var(--accent-ink);outline:none}',
-    '.fb-part:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}',
+    '.fb-part:focus-visible,.fb-part[aria-pressed=true]:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}',
     '.fb-part-static{cursor:default}',
     '.fb-denoms{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
     '.fb-denoms button{min-height:44px;min-width:44px;padding:6px 12px;font-weight:700}',
@@ -135,7 +135,7 @@
     '.am-box input,.am-sum-row input{width:96px;min-height:44px;text-align:center;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}',
     '.am-sum-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:1.08rem;font-weight:700;font-variant-numeric:tabular-nums}',
     '@media (prefers-reduced-motion:reduce){.nl-marker,.bal-beam{transition:none}}',
-    '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.nl-marker,.bal-xbox,.am-cell[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.b10-col,.nl-stage,.bal-stage,.bal-pan,.clk-stage,.clk-digital,.am-stage,.am-grid,.am-box{border:2px solid CanvasText}.clk-dial{fill:Canvas;stroke:CanvasText}.clk-mark-hr,.clk-mark-min,.clk-hand-hour{stroke:CanvasText}.clk-hand-min{stroke:Highlight}.clk-num,.clk-pivot{fill:CanvasText}.nl-rail{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
+    '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.fb-denoms button[aria-pressed=true],.fb-cmp-row button[aria-pressed=true],.nl-stop[aria-pressed=true],.nl-marker,.bal-xbox,.am-cell[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.b10-col,.nl-stage,.bal-stage,.bal-pan,.clk-stage,.clk-digital,.am-stage,.am-grid,.am-box{border:2px solid CanvasText}.clk-dial{fill:Canvas;stroke:CanvasText}.clk-mark-hr,.clk-mark-min,.clk-hand-hour{stroke:CanvasText}.clk-hand-min{stroke:Highlight}.clk-num,.clk-pivot{fill:CanvasText}.nl-rail{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.mn-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '[data-read-aloud-btn]{min-height:44px;min-width:44px;padding:6px 12px;font-size:.92rem;border-radius:10px}',
     '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
@@ -334,7 +334,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -354,7 +354,7 @@
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
           if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
-          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
+          if (show && !exampleBox._exLogged && !locked) { exampleBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -564,7 +564,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -584,7 +584,7 @@
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
           if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
-          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
+          if (show && !exampleBox._exLogged && !locked) { exampleBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -903,7 +903,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -923,7 +923,7 @@
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
           if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
-          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
+          if (show && !exampleBox._exLogged && !locked) { exampleBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -1033,7 +1033,7 @@
     var initA = Math.max(1, Math.min(6, Math.floor(Number(item.a) || 1)));
     var initB = Math.max(-12, Math.min(18, Math.floor(Number(item.b) || 0)));
     var initC = Math.max(-24, Math.min(36, Math.floor(Number(item.c) || 0)));
-    var targetX = item.targetX != null ? Number(item.targetX) : (initC - initB) / initA;
+    var targetX = (initC - initB) / initA;
 
     var curA = initA, curB = initB, curC = initC;
     var history = [];
@@ -1165,7 +1165,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -1185,7 +1185,7 @@
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
           if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
-          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
+          if (show && !exampleBox._exLogged && !locked) { exampleBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -1426,6 +1426,7 @@
         'data-clk-toggle-digital': '',
         'aria-pressed': digitalHidden ? 'false' : 'true',
         on: { click: function () {
+          if (locked) return;
           digitalHidden = !digitalHidden;
           paint(true);
         } },
@@ -1532,7 +1533,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -1552,7 +1553,7 @@
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
           if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
-          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
+          if (show && !exampleBox._exLogged && !locked) { exampleBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -1686,7 +1687,7 @@
           var show = hintBox.hidden;
           hintBox.hidden = !show;
           hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-          if (show) ctx.support('hint');
+          if (show && !locked && typeof ctx.support === 'function') ctx.support('hint');
         } },
         text: 'Show hint',
       });
@@ -1706,7 +1707,7 @@
           exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
           exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
           if (typeof ctx.announce === 'function') ctx.announce(show ? ('Worked example shown. ' + exampleBox.textContent) : 'Worked example hidden.');
-          if (show && !exampleBox._exLogged) { exampleBox._exLogged = true; ctx.support('workedExample'); }
+          if (show && !exampleBox._exLogged && !locked) { exampleBox._exLogged = true; if (typeof ctx.support === 'function') ctx.support('workedExample'); }
         } },
         text: 'See worked example',
       });
@@ -2178,7 +2179,7 @@
         var exact = raw.match === 'exact';
         var ans = exact ? (tv + ':' + h + 'H' + t + 'T' + o + 'O') : String(tv);
         var clean = {
-          id: str(raw.id, 40) || ('b10-' + tv),
+          id: str(raw.id, 40) || 'b10-1',
           word: str(raw.word || 'Base-ten problem', 60),
           prompt: str(raw.prompt || ('Build ' + tv + ' with base-ten blocks.'), 220),
           match: exact ? 'exact' : 'value',
@@ -2307,7 +2308,7 @@
         var a = Math.max(1, Math.min(6, Math.floor(Number(raw.a) || 1)));
         var b = Math.max(-12, Math.min(18, Math.floor(Number(raw.b) || 0)));
         var c = Math.max(-24, Math.min(36, Math.floor(Number(raw.c) || 0)));
-        var tx = raw.targetX != null ? Number(raw.targetX) : (c - b) / a;
+        var tx = (c - b) / a;
         if (!isFinite(tx)) return { missing: ['targetX'] };
         var eq = (a === 1 ? 'x' : a + 'x') + (b > 0 ? ' + ' + b : b < 0 ? ' - ' + Math.abs(b) : '') + ' = ' + c;
         return {
@@ -2374,7 +2375,7 @@
           item: {
             id: str(raw.id, 40) || 'clk-1',
             word: str(raw.word || (task === 'elapsed' ? 'Elapsed time' : 'Set clock'), 60),
-            prompt: str(raw.prompt || ('Set the clock to ' + ans + '.'), 220),
+            prompt: str(raw.prompt || (task === 'elapsed' ? ('Start at ' + fmtMin(startM, useAmPm) + ' and find the new time.') : ('Set the clock to ' + ans + '.')), 220),
             task: task,
             startMin: startM,
             useAmPm: useAmPm,
@@ -2945,7 +2946,7 @@
           ? fmtClockTok(it.targetMin, ap)
           : (it.target != null && String(it.target).trim() !== '' ? String(it.target) : '?');
         var cols = isEl
-          ? ['elapsed', startStr, tgtStr, it.prompt || ('Start at ' + startStr + ' and move to ' + tgtStr + '.')]
+          ? ['elapsed', startStr, tgtStr, it.prompt || ('Start at ' + startStr + ' and find the new time.')]
           : ['set', tgtStr, it.prompt || ('Show ' + tgtStr + ' on the analog clock.')];
         if (!isEl && it.startMin != null && it.startMin !== 720) cols.push('start=' + startStr);
         if (it.hint) cols.push(it.hint);
@@ -3045,18 +3046,21 @@
           var denoms = [2, 3, 4, 6, 8, 12];
           if (denoms.indexOf(targetF.den) < 0) denoms.push(targetF.den);
           denoms.sort(function (a, b) { return a - b; });
+          var defaultFbPrompt = isAdd
+            ? (refBars.length ? ('Combine ' + refBars.map(function (b) { return b.num + '/' + b.den; }).join(' and ') + ' on the fraction bar.') : 'Combine the given fractions on the fraction bar.')
+            : ('Shade ' + targetF.num + '/' + targetF.den + ' on the fraction bar.');
           var fItem = {
             id: 'fb-' + (i + 1),
             skill: isAdd ? 'frac_ops' : 'equiv',
             word: targetF.num + '/' + targetF.den,
-            prompt: fbParts[2] || ('Shade ' + targetF.num + '/' + targetF.den + ' on the fraction bar.'),
+            prompt: fbParts[2] || defaultFbPrompt,
             task: isAdd ? 'add' : 'build',
             match: isExact ? 'exact' : 'equivalent',
             targetNum: targetF.num,
             targetDen: targetF.den,
             target: targetF.num + '/' + targetF.den,
             denominators: denoms,
-            startDenom: targetF.den,
+            startDenom: isAdd ? (refBars.length ? refBars[0].den : 4) : targetF.den,
           };
           if (refBars.length) {
             fItem.referenceBars = refBars;
@@ -3124,9 +3128,10 @@
         });
         var em = /^(\d*)\s*x\s*(?:([+\-\u2212])\s*(\d+))?\s*=\s*(-?\d+)$/i.exec(balParts[0] || '');
         if (!em) return;
-        var a = em[1] ? Math.max(1, Math.min(6, Math.floor(Number(em[1])))) : 1;
+        var a = em[1] ? Math.floor(Number(em[1])) : 1;
         var b = em[3] ? ((em[2] === '-' || em[2] === '\u2212') ? -Number(em[3]) : Number(em[3])) : 0;
         var c = Number(em[4]);
+        if (!isFinite(a) || !isFinite(b) || !isFinite(c) || a < 1 || a > 6 || b < -12 || b > 18 || c < -24 || c > 36) return;
         var tx = (c - b) / a;
         if (!isFinite(tx) || Math.floor(tx) !== tx) return;
         var eq = (a === 1 ? 'x' : a + 'x') + (b > 0 ? ' + ' + b : b < 0 ? ' - ' + Math.abs(b) : '') + ' = ' + c;
@@ -3280,7 +3285,7 @@
       if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
       var term = str(k, 80);
       var map = raw[k];
-      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype' || !map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).forEach(function (lang) {
         if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
@@ -3503,6 +3508,11 @@
     } else if (Array.isArray(lesson.homeLanguages)) {
       homeLanguages = lesson.homeLanguages.slice();
     }
+    var hasRaAcc = !!((lesson.check && lesson.check.readAloudAccommodation === true) || (manifest.check && manifest.check.readAloudAccommodation === true));
+    var allowReadAloudInCheck = mode === 'probe' && (hasRaAcc || lesson.readAloud !== false);
+    var rawGloss = mode === 'probe' ? null
+      : ((lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object') ? lesson.bilingual.glossary
+        : (lesson.bilingualGlossary && typeof lesson.bilingualGlossary === 'object' ? lesson.bilingualGlossary : null));
     return {
       ok: true,
       kind: 'manipulatives',
@@ -3515,10 +3525,12 @@
       adaptiveScaffold: !!lesson.adaptiveScaffold,
       stretchItems: Array.isArray(lesson.stretchItems) ? clone(lesson.stretchItems) : [],
       homeLanguages: homeLanguages,
-      bilingualGlossary: lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? clone(lesson.bilingual.glossary) : {},
+      bilingualGlossary: rawGloss ? normalizeGlossary(rawGloss) : {},
       stationMode: lesson.stationMode === true || manifest.stationMode === true,
       qrPublicKey: (lesson.qr && typeof lesson.qr.k === 'string') ? lesson.qr.k : '',
       learner: codeName(manifest.learner || ''),
+      readAloud: mode === 'probe' ? allowReadAloudInCheck : (lesson.readAloud !== false),
+      allowReadAloudInCheck: allowReadAloudInCheck,
       teacherCode: teacherCode,
       notes: notes,
     };

@@ -175,7 +175,7 @@
   var previewOmit = Object.create(null), previewSlot = Object.create(null), previewSession = null, inPreviewAction = false;
   function readJsonSafe(raw) {
     return JSON.parse(raw, function (k, v) {
-      return k === '__proto__' ? undefined : v;
+      return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
     });
   }
   function stopPreviewSession() {
@@ -3368,6 +3368,9 @@
       return {
         words: rows.map(function (r) { return r.word; }),
         title: state.title || 'Vocabulary words',
+        mode: state.mode === 'check' ? 'probe' : 'practice',
+        homeLanguages: cleanHomeLanguages(state.homeLanguages),
+        bilingualGlossary: state.mode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null,
         pictures: true,
         symbols: symbols,
         readingSymbolsExt: extSymbols,
@@ -3624,8 +3627,11 @@
         if (btn) { btn.disabled = false; btn.textContent = prevText || 'Download classroom bundle (.zip)'; }
       };
       withVocabPicturesReady(function () {
+      try {
       var wsState = vocabWorksheetState();
       var po = activeVocabPrintOpts();
+      var isVocCheckBundle = !!(wsState && (wsState.mode === 'probe' || wsState.mode === 'check')) || !!(state && state.mode === 'check');
+      var effReflect = !isVocCheckBundle && !!po.selfReflection;
       var ext = '.html';
       var docxExt = '.docx';
       var finishZip = function (extraEntries) {
@@ -3633,14 +3639,16 @@
           var zip = zipKit.create();
           var bundleFiles = [
             { name: '01-Interactive-Packet' + ext, role: 'Student digital', note: 'Offline interactive Vocabulary packet (open in any browser)' },
-            { name: '02-Worksheet-Scaffolded' + ext, role: 'Student paper', note: 'Printable scaffolded worksheet (no answer key)' },
-            { name: '03-Worksheet-Independent' + ext, role: 'Student paper', note: 'Printable independent worksheet (no word bank or answer key)' },
-            { name: '04-Teacher-Answer-Key' + ext, role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' },
           ];
           zip.add('01-Interactive-Packet' + ext, built.html);
-          zip.add('02-Worksheet-Scaffolded' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: true, showSyllables: true, includeAnswerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
-          zip.add('03-Worksheet-Independent' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: false, showSyllables: false, includeAnswerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
-          zip.add('04-Teacher-Answer-Key' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: true, showSyllables: true, includeAnswerKey: true, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection }));
+          if (!isVocCheckBundle) {
+            bundleFiles.push({ name: '02-Worksheet-Scaffolded' + ext, role: 'Student paper', note: 'Printable scaffolded worksheet (no answer key)' });
+            zip.add('02-Worksheet-Scaffolded' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: true, showSyllables: true, includeAnswerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: effReflect }));
+          }
+          bundleFiles.push({ name: '03-Worksheet-Independent' + ext, role: 'Student paper', note: 'Printable independent worksheet (no word bank or answer key)' });
+          bundleFiles.push({ name: '04-Teacher-Answer-Key' + ext, role: 'Teacher only', note: 'Printable worksheet with Teacher Answer Key' });
+          zip.add('03-Worksheet-Independent' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: false, showSyllables: false, includeAnswerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: effReflect }));
+          zip.add('04-Teacher-Answer-Key' + ext, cards.buildVocabWorksheetHtml(wsState, { showPictures: true, showWordBank: !isVocCheckBundle, showSyllables: !isVocCheckBundle, includeAnswerKey: true, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: effReflect }));
           (extraEntries || []).forEach(function (entry) {
             if (entry && entry.name && entry.data !== undefined && entry.data !== null) {
               zip.add(entry.name, entry.data);
@@ -3661,7 +3669,7 @@
               }
             } catch (_) {}
           }
-          if (typeof cards.buildVocabFrayerHtml === 'function' && wsState.entries && wsState.entries.length) {
+          if (!isVocCheckBundle && typeof cards.buildVocabFrayerHtml === 'function' && wsState.entries && wsState.entries.length) {
             try {
               var frayerHtml = cards.buildVocabFrayerHtml(wsState, {
                 pictures: true,
@@ -3671,7 +3679,7 @@
                 bilingualLang: po.bilingualLang,
                 homeLanguages: wsState.homeLanguages,
                 bilingualGlossary: wsState.bilingualGlossary,
-                selfReflection: po.selfReflection
+                selfReflection: effReflect
               });
               if (frayerHtml) {
                 zip.add('09-Frayer-Model' + ext, frayerHtml);
@@ -3679,7 +3687,7 @@
               }
             } catch (_) {}
           }
-          if (typeof cards.buildVocabDuplexFlashcardsHtml === 'function' && wsState.entries && wsState.entries.length) {
+          if (!isVocCheckBundle && typeof cards.buildVocabDuplexFlashcardsHtml === 'function' && wsState.entries && wsState.entries.length) {
             try {
               var flashHtml = cards.buildVocabDuplexFlashcardsHtml(wsState, {
                 pictures: true,
@@ -3704,7 +3712,7 @@
               fontFamily: po.fontFamily,
               pageSize: po.pageSize,
               homeLanguages: wsState && wsState.homeLanguages && wsState.homeLanguages.length ? wsState.homeLanguages : po.bilingualLang,
-              selfReflection: !!po.selfReflection,
+              selfReflection: effReflect,
               stationMode: !!(state && state.stationMode),
               files: bundleFiles,
             }));
@@ -3721,7 +3729,7 @@
         }
       };
       var loadDocx = typeof cards.ensureDocx === 'function'
-        ? cards.ensureDocx()
+        ? Promise.resolve().then(function () { return cards.ensureDocx(); })
         : Promise.resolve(window.AlloPacketDocx || window.AlloPacketsDocx || null);
       Promise.resolve(loadDocx).then(function (docxMod) {
         if (!docxMod) { finishZip([]); return; }
@@ -3735,7 +3743,9 @@
         var jobs = [];
         if (typeof docxMod.buildVocabDocx === 'function' && typeof cards.normalizeVocabWorksheetModel === 'function' && typeof cards.buildVocabDocxModel === 'function') {
           try {
-            var scaffModel = cards.normalizeVocabWorksheetModel(wsState, { wordBank: true, pictures: true, syllables: true, answerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection });
+            var scaffModel = !isVocCheckBundle
+              ? cards.normalizeVocabWorksheetModel(wsState, { wordBank: true, pictures: true, syllables: true, answerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: effReflect })
+              : null;
             if (scaffModel && scaffModel.entries && scaffModel.entries.length) {
               var scaffDoc = cards.buildVocabDocxModel(scaffModel);
               jobs.push(prep(scaffDoc).then(function (prepared) {
@@ -3743,7 +3753,7 @@
                 return res && res.bytes ? { name: '05-Worksheet-Scaffolded' + docxExt, data: res.bytes } : null;
               }).catch(function () { return null; }));
             }
-            var indepModel = cards.normalizeVocabWorksheetModel(wsState, { wordBank: false, pictures: true, syllables: false, answerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: po.selfReflection });
+            var indepModel = cards.normalizeVocabWorksheetModel(wsState, { wordBank: false, pictures: true, syllables: false, answerKey: false, fontFamily: po.fontFamily, pageSize: po.pageSize, bilingualLang: po.bilingualLang, selfReflection: effReflect });
             if (indepModel && indepModel.entries && indepModel.entries.length) {
               var indepDoc = cards.buildVocabDocxModel(indepModel);
               jobs.push(prep(indepDoc).then(function (prepared) {
@@ -3796,7 +3806,7 @@
             }
           } catch (_) {}
         }
-        if (typeof docxMod.buildVocabFrayerDocx === 'function' && wsState.entries && wsState.entries.length) {
+        if (!isVocCheckBundle && typeof docxMod.buildVocabFrayerDocx === 'function' && wsState.entries && wsState.entries.length) {
           try {
             var bundleFrayerModel = {
               title: wsState.title || state.title || 'Vocabulary Frayer Models',
@@ -3819,7 +3829,7 @@
               workedExamples: wsState.mode !== 'probe' && wsState.mode !== 'check' ? [
                 { label: 'Frayer Model Example ("Mammal")', text: 'Definition: Warm-blooded animal with hair or fur. Characteristics: Feeds milk to its young. Examples: Dog, whale, bat. Non-Examples: Frog, snake, robin.' }
               ] : undefined,
-              selfReflection: po.selfReflection
+              selfReflection: effReflect
             };
             jobs.push(prep(bundleFrayerModel).then(function (prepared) {
               var res = docxMod.buildVocabFrayerDocx(prepared || bundleFrayerModel, { zip: zipKit, filename: '10-Frayer-Model' + docxExt });
@@ -3835,6 +3845,9 @@
       }).catch(function () {
         finishZip([]);
       });
+      } catch (_) {
+        restore();
+      }
       });
     });
     if ($('print-worksheet') && $('print-cards') && $('print-cards').hidden) {

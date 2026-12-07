@@ -499,6 +499,12 @@
         var idb = factory(), request;
         if (!idb || typeof idb.open !== 'function') { reject(noStorage()); return; }
         try { request = idb.open(DB_NAME, VERSION); } catch (_) { reject(noStorage()); return; }
+        var settled = false;
+        var finishReject = function (err) {
+          if (settled) return;
+          settled = true;
+          reject(err);
+        };
         request.onupgradeneeded = function () {
           var db = request.result;
           if (!db.objectStoreNames.contains(WORDS)) db.createObjectStore(WORDS, { keyPath: 'word' });
@@ -507,13 +513,18 @@
         };
         request.onsuccess = function () {
           var db = request.result;
+          if (settled) {
+            try { db.close(); } catch (_) {}
+            return;
+          }
+          settled = true;
           var forget = function () { if (opened === attempt) opened = null; };
           db.onversionchange = function () { try { db.close(); } catch (_) {} forget(); };
           db.onclose = forget;
           resolve(db);
         };
-        request.onerror = function (event) { if (event && typeof event.preventDefault === 'function') event.preventDefault(); reject(noStorage()); };
-        request.onblocked = function () { reject(noStorage()); };
+        request.onerror = function (event) { if (event && typeof event.preventDefault === 'function') event.preventDefault(); finishReject(noStorage()); };
+        request.onblocked = function () { finishReject(noStorage()); };
       });
       opened = attempt;
       // A failed try is not remembered: the next call tries again.
@@ -603,12 +614,12 @@
     function getMany(words) {
       var keys = [];
       (Array.isArray(words) ? words : []).forEach(function (word) { var key = normalizeWord(word); if (key && keys.indexOf(key) < 0) keys.push(key); });
-      if (!keys.length) return Promise.resolve({});
+      if (!keys.length) return Promise.resolve(Object.create(null));
       return read([WORDS], function (stores, done) {
-        var found = {};
+        var found = Object.create(null);
         done(found);
         keys.forEach(function (key) { stores[WORDS].get(key).onsuccess = function (event) { if (event.target.result) found[key] = event.target.result; }; });
-      }, {});
+      }, Object.create(null));
     }
     function putOne(word, patch, silent) {
       var key = normalizeWord(word), cleaned = {}, names;
@@ -838,16 +849,16 @@
         if (wKey) { if (wordKeys.indexOf(wKey) < 0) wordKeys.push(wKey); return; }
         if (mediaKeys.indexOf(mKey) < 0) mediaKeys.push(mKey);
       });
-      if (!wordKeys.length && !mediaKeys.length) return Promise.resolve({});
+      if (!wordKeys.length && !mediaKeys.length) return Promise.resolve(Object.create(null));
       return Promise.all([
-        wordKeys.length ? getMany(wordKeys) : Promise.resolve({}),
+        wordKeys.length ? getMany(wordKeys) : Promise.resolve(Object.create(null)),
         mediaKeys.length ? read([MEDIA], function (stores, done) {
-          var found = {};
+          var found = Object.create(null);
           done(found);
           mediaKeys.forEach(function (k) { stores[MEDIA].get(k).onsuccess = function (event) { if (event.target.result) found[k] = event.target.result; }; });
-        }, {}) : Promise.resolve({}),
+        }, Object.create(null)) : Promise.resolve(Object.create(null)),
       ]).then(function (pair) {
-        var out = {};
+        var out = Object.create(null);
         Object.keys(pair[0] || {}).forEach(function (k) { out[k] = pair[0][k]; });
         Object.keys(pair[1] || {}).forEach(function (k) { out[k] = pair[1][k]; });
         return out;
@@ -904,15 +915,15 @@
     function getMeaningClips(texts) {
       var list = [];
       (Array.isArray(texts) ? texts : []).forEach(function (t) { var k = squeezeText(t); if (k && list.indexOf(k) < 0) list.push(k); });
-      if (!list.length) return Promise.resolve({});
+      if (!list.length) return Promise.resolve(Object.create(null));
       return Promise.all(list.map(meaningKey)).then(function (keys) {
         var want = keys.filter(Boolean);
-        return (want.length ? getManyMedia(want) : Promise.resolve({})).then(function (found) {
-          var out = {};
+        return (want.length ? getManyMedia(want) : Promise.resolve(Object.create(null))).then(function (found) {
+          var out = Object.create(null);
           list.forEach(function (t, i) { var e = keys[i] ? found[keys[i]] : null; if (e && e.clip) out[t] = e.clip; });
           return out;
         });
-      }).then(null, function () { return {}; });
+      }).then(null, function () { return Object.create(null); });
     }
     function putMeaningClip(text, clip) {
       return meaningKey(text).then(function (key) {

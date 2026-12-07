@@ -95,14 +95,14 @@
     var doc = _win.document;
     if (!doc || typeof doc.createElement !== 'function') return Promise.resolve(false);
     if (asked) return asked;
-    asked = new Promise(function (resolve) {
-      var settled = false;
+    var settled = false;
+    var p = new Promise(function (resolve) {
       var script = null;
       var timer = 0;
       var finish = function (ok) {
         if (settled) return;
         settled = true;
-        if (timer && typeof _win.clearTimeout === 'function') _win.clearTimeout(timer);
+        if (timer && typeof _win.clearTimeout === 'function') { _win.clearTimeout(timer); timer = 0; }
         if (script) script.onload = script.onerror = null;
         if (!ok) {
           asked = null;
@@ -125,7 +125,8 @@
         finish(false);
       }
     });
-    return asked;
+    if (!settled) asked = p;
+    return p;
   }
   // A WAV (one channel, 16-bit) as MP3 bytes, the app's recipe: one channel at the WAV's own rate. null when the encoder is
   // not here or the WAV is another kind, so the caller keeps the WAV.

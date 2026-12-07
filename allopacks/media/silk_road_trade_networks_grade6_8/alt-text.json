@@ -1,0 +1,74 @@
+{
+  "srn-term-caravan": {
+    "file": "srn-term-caravan.webp",
+    "alt": "Three sturdy camels carrying patterned crimson saddlebags and tied fabric bundles led by two robed travelers across a curving golden sand dune.",
+    "altSource": "vision",
+    "altHash": "img-bt3-3070ae7b"
+  },
+  "srn-term-caravanserai": {
+    "file": "srn-term-caravanserai.webp",
+    "alt": "An isometric cutaway square terracotta-brick walled inn with arched double gates, two resting camels beside a central turquoise fountain, and shaded arched merchant stalls.",
+    "altSource": "vision",
+    "altHash": "img-g5v-74573dc3"
+  },
+  "srn-term-cultural-diffusion": {
+    "file": "srn-term-cultural-diffusion.webp",
+    "alt": "A blank cream scroll, ornate brass magnetic compass, turquoise tiled arched dome, and wooden stringed lute linked smoothly together by glowing golden arcs.",
+    "altSource": "vision",
+    "altHash": "img-em7-23d1495e"
+  },
+  "srn-term-oasis": {
+    "file": "srn-term-oasis.webp",
+    "alt": "A lush green ring of tall date-palm trees framing a clear sparkling turquoise spring pool nestled inside curving golden desert sand dunes.",
+    "altSource": "vision",
+    "altHash": "img-iq7-20b080b5"
+  },
+  "srn-term-middleman": {
+    "file": "srn-term-middleman.webp",
+    "alt": "Three diverse historical merchants lined up left to right passing a rolled bolt of crimson silk hand-to-hand above golden coin stacks rising taller at each step.",
+    "altSource": "vision",
+    "altHash": "img-90f-372c1868"
+  },
+  "srn-term-maritime-trade": {
+    "file": "srn-term-maritime-trade.webp",
+    "alt": "A wooden sailing ship with sweeping triangular white lateen sails carrying clay jars and tied cargo sacks across curling turquoise ocean waves.",
+    "altSource": "vision",
+    "altHash": "img-exj-10ce7686"
+  },
+  "srn-term-monsoon-winds": {
+    "file": "srn-term-monsoon-winds.webp",
+    "alt": "A circular deep-teal ocean badge showing a glowing amber arrow sweeping northeast above a cool cyan return arrow sweeping southwest beside a small triangular-sail boat.",
+    "altSource": "vision",
+    "altHash": "img-7ur-a9823d28"
+  },
+  "srn-term-commodity": {
+    "file": "srn-term-commodity.webp",
+    "alt": "A still-life cluster of valuable goods: a rolled crimson-and-gold silk cloth, a blue-and-white porcelain bowl, terracotta jars of peppercorns and cinnamon quills, and a green glass goblet.",
+    "altSource": "vision",
+    "altHash": "img-gkf-2ecfbb8d"
+  },
+  "srn-panel-land-and-sea-routes": {
+    "file": "srn-panel-land-and-sea-routes.webp",
+    "alt": "An unlabeled physical map of Eurasia, East Africa, and the Indian Ocean tracing glowing golden overland camel routes across mountains and deserts alongside deep-teal sailing lanes across the sea.",
+    "altSource": "vision",
+    "altHash": "img-ukr-9fd3a32b"
+  },
+  "srn-panel-caravanserai-oasis": {
+    "file": "srn-panel-caravanserai-oasis.webp",
+    "alt": "A cutaway brick walled inn beside a palm-lined turquoise desert spring: camels drink from a central trough while robed merchants inspect crimson silk, porcelain, green glass, and scrolls under arches.",
+    "altSource": "vision",
+    "altHash": "img-upz-f8b8e55f"
+  },
+  "srn-panel-goods-and-ideas": {
+    "file": "srn-panel-goods-and-ideas.webp",
+    "alt": "Split comparison: left links crimson silk, porcelain, spices, green glass, and a golden horse with gold arrows; right links a blank scroll, brass compass, woodblock, turquoise dome, and lute with teal arcs.",
+    "altSource": "vision",
+    "altHash": "img-y2z-a3bab404"
+  },
+  "srn-panel-relay-trade-markup": {
+    "file": "srn-panel-relay-trade-markup.webp",
+    "alt": "Four merchants linked left to right by golden arrows—artisan, desert camel trader, bazaar broker, and port buyer—each holding the same crimson silk roll above rising stacks of one, two, four, and seven gold coins.",
+    "altSource": "vision",
+    "altHash": "img-lrr-e95e951b"
+  }
+}

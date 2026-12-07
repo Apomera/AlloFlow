@@ -1001,6 +1001,15 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                   {msg.blueprintSummary && <p className="mt-1 text-xs">{Array.isArray(msg.blueprintSummary) ? msg.blueprintSummary.join(' → ') : msg.blueprintSummary}</p>}
                 </div>
               )}
+              {msg.type === 'safety-pause' && (
+                <div
+                  role="alert"
+                  data-testid="udl-chat-safety-pause"
+                  className="max-w-[92%] p-3.5 rounded-xl text-sm border-2 border-red-600 bg-red-50 text-red-950 shadow-sm"
+                >
+                  {renderFormattedText(msg.text)}
+                </div>
+              )}
               {msg.type === 'chat-error' && (
                 <div role="alert" className={`max-w-[92%] p-3 rounded-xl text-sm ${chatStyles.modelBubble}`}>
                   {renderFormattedText(msg.text)}

@@ -35,7 +35,7 @@ Return ONLY JSON:
 }`;
   const parseAuditJson = (raw) => {
     const cleaned = _stripCodeFence(raw);
-    return JSON.parse(cleaned);
+    return JSON.parse(cleaned, _dpSafeJsonReviver);
   };
   // Module-level chunk constants for auditOutputAccessibility. OVERLAP doubled
   // from 400→800 because WCAG violations in tables, code blocks, and long links
@@ -67,7 +67,7 @@ Return ONLY JSON:
   const _auditMemoGet = (key, prompt) => {
     try {
       const rec = _auditChunkMemo.get(key);
-      return rec && rec.prompt === prompt && rec.json ? JSON.parse(rec.json) : null;
+      return rec && rec.prompt === prompt && rec.json ? JSON.parse(rec.json, _dpSafeJsonReviver) : null;
     } catch (_) { return null; }
   };
   const _auditMemoDelete = (key, prompt) => {
@@ -1742,7 +1742,7 @@ HTML section ${chunkNum}/${chunks.length}:
           try {
             const js = String(raw || '');
             const a = js.indexOf('{'); const b = js.lastIndexOf('}');
-            if (a >= 0 && b > a) parsed = JSON.parse(js.slice(a, b + 1));
+            if (a >= 0 && b > a) parsed = JSON.parse(js.slice(a, b + 1), _dpSafeJsonReviver);
           } catch (_) { parsed = null; }
           if (parsed && _applyImageIntel(htmlDoc2, im, parsed)) {
             changed = true;
@@ -3391,17 +3391,73 @@ HTML section ${chunkNum}/${chunks.length}:
         .replace(/\s+/g, '')
         .trim();
       if (altText || hasSvgLabel || innerText) return match; // has visible / alt / svg / title name
-      // Empty button/link with no label — add a generic fallback aria-label.
-      // For <a>, infer from href when href text is meaningful (mailto:/tel:).
-      let label = (tag.toLowerCase() === 'button') ? 'Button' : 'Link';
-      const hrefM = attrs.match(/\shref\s*=\s*["']([^"']+)["']/i);
-      if (hrefM) {
-        const h = hrefM[1].trim();
-        if (/^mailto:/i.test(h)) label = 'Email ' + h.slice(7).split('?')[0];
-        else if (/^tel:/i.test(h)) label = 'Phone ' + h.slice(4);
+      // Empty button/link with no label — infer a meaningful context-derived aria-label
+      // from href/fragment/filename or button attributes before falling back to generic Button/Link.
+      const _humanize = (raw) => {
+        let s = String(raw || '').trim();
+        try { s = decodeURIComponent(s); } catch (_) {}
+        return s
+          .replace(/^#+/, '')
+          .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+          .replace(/[-_+/]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 80);
+      };
+      const isBtn = tag.toLowerCase() === 'button';
+      let label = isBtn ? 'Button' : 'Link';
+      if (isBtn) {
+        const attrM = attrs.match(/\s(?:data-action|data-label|name|value)\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+        const rawTok = attrM ? (attrM[1] || attrM[2] || '').trim() : '';
+        const cleaned = _humanize(rawTok);
+        if (cleaned && cleaned.length >= 2 && !/^(?:btn|button|true|false|on|off|\d+)$/i.test(cleaned)) {
+          label = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+        }
+      } else {
+        const hrefM = attrs.match(/\shref\s*=\s*["']([^"']+)["']/i);
+        if (hrefM) {
+          const h = hrefM[1].trim();
+          if (/^mailto:/i.test(h)) {
+            label = 'Email ' + h.slice(7).split('?')[0];
+          } else if (/^tel:/i.test(h)) {
+            label = 'Phone ' + h.slice(4);
+          } else if (h.startsWith('#')) {
+            const frag = _humanize(h.slice(1));
+            if (frag) label = 'Jump to ' + frag;
+          } else if (/^https?:\/\//i.test(h)) {
+            try {
+              const u = new URL(h);
+              const host = String(u.hostname || '').replace(/^www\./i, '');
+              const segs = String(u.pathname || '').split('/').filter(Boolean);
+              const lastSeg = segs.length ? segs[segs.length - 1] : '';
+              const extM = lastSeg.match(/\.(pdf|docx?|xlsx?|pptx?|csv|zip)$/i);
+              const baseName = lastSeg.replace(/\.(?:html?|php|aspx?|jsp|pdf|docx?|xlsx?|pptx?|csv|zip)$/i, '');
+              const prettySeg = _humanize(baseName);
+              if (host && prettySeg) {
+                label = ('Link to ' + host + ' — ' + prettySeg + (extM ? ' (' + extM[1].toUpperCase() + ')' : '')).slice(0, 100);
+              } else if (host) {
+                label = ('Link to ' + host).slice(0, 100);
+              }
+            } catch (_) {}
+          } else if (!/^javascript:/i.test(h)) {
+            const cleanPath = h.split(/[?#]/)[0];
+            const segs = cleanPath.split('/').filter(Boolean);
+            const lastSeg = segs.length ? segs[segs.length - 1] : '';
+            const extM = lastSeg.match(/\.(pdf|docx?|xlsx?|pptx?|csv|zip)$/i);
+            const baseName = lastSeg.replace(/\.(?:html?|php|aspx?|jsp|pdf|docx?|xlsx?|pptx?|csv|zip)$/i, '');
+            const prettySeg = _humanize(baseName);
+            if (prettySeg && prettySeg.length >= 2) {
+              label = ('Link to ' + prettySeg + (extM ? ' (' + extM[1].toUpperCase() + ')' : '')).slice(0, 100);
+            }
+          }
+        }
       }
       fixCount++;
-      const escapedLabel = label.replace(/"/g, '&quot;');
+      const escapedLabel = label
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
       if (/\saria-label\s*=\s*(?:"[^"]*"|'[^']*')/i.test(attrs)) {
         const replacedAttrs = attrs.replace(/(\s)aria-label\s*=\s*(?:"[^"]*"|'[^']*')/i, (_, sp) => sp + 'aria-label="' + escapedLabel + '"');
         return '<' + tag + replacedAttrs + '>' + inner + '</' + tag + '>';

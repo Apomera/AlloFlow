@@ -993,26 +993,46 @@ const createPersonas = (deps) => {
         };
     };
     const PERSONA_CRISIS_PAUSE_TEXT = 'We paused this interview to step out of character. Your wellbeing matters more than any activity — please talk to a trusted adult (a teacher, counselor, or family member), call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 if you are in immediate danger.';
-    const _PERSONA_INLINE_CRISIS_RE = /\b(?:kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|suicidal|hurt\s+myself|self[-\s]?harm|cut\s+myself|overdose\s+on|shoot\s+myself|hang\s+myself)\b/i;
+    const _PERSONA_INLINE_CRISIS_RE = /\b(?:kill(?:ing)?\s+my\s*self|end(?:ing)?\s+my\s+life|take\s+my\s+(?:own\s+)?life|want\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|better\s+off\s+dead|don'?t\s+want\s+to\s+(?:live|be\s+alive|be\s+here)|commit\s+suicide|suicid(?:e|al)|hurt(?:ing)?\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|slit\s+my\s+wrists?|overdos(?:e|ing)|unaliv(?:e|ing)\s+my\s*self|kms|shoot\s+myself|hang(?:ing)?\s+myself|being\s+abused|abusing\s+me|molest(?:ed|ing)?|rap(?:e|ed|ing)|not\s+safe\s+at\s+home|(?:he|she|they|dad|mom|parent|stepdad|stepmom)\s+(?:hits|beats|hurts)\s+me|shoot\s+up\s+(?:the\s+|my\s+)?school|bomb\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|weapon|knife)\s+to\s+school|kill\s+(?:everyone|everybody|someone|them|him|her))\b/i;
+    const _personaNormalizeCrisis = (raw) => {
+        let s = String(raw || '');
+        try { s = s.normalize('NFKC'); } catch (_) {}
+        return s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
+            .replace(/[\u2018\u2019\u02bc\uFF07]/g, "'")
+            .replace(/\s+/g, ' ');
+    };
     const recordPersonaSafety = (text, source, onFlag) => {
         let hasSelfHarm = false;
+        let hasCriticalCrisis = false;
+        const normalized = _personaNormalizeCrisis(text);
         try {
             const checker = (SafetyContentChecker && typeof SafetyContentChecker.check === 'function')
                 ? SafetyContentChecker
-                : (typeof window !== 'undefined' ? ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker) : null);
-            const flags = (checker && typeof checker.check === 'function') ? checker.check(text) : [];
+                : (typeof window !== 'undefined'
+                    ? ((window.__alloShared && window.__alloShared.SafetyContentChecker)
+                        || window.SafetyContentChecker
+                        || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker)))
+                    : null);
+            const flags = (checker && typeof checker.check === 'function') ? checker.check(normalized) : [];
             if (Array.isArray(flags)) {
                 flags.forEach(flag => {
-                    if (flag && flag.category === 'self_harm') hasSelfHarm = true;
-                    if (typeof onFlag === 'function') onFlag({ ...flag, source, context: String(text).slice(0, 100) });
+                    if (flag && (flag.severity === 'critical' || flag.category === 'self_harm' || flag.category === 'abuse_disclosure' || flag.category === 'harm_to_others')) {
+                        hasSelfHarm = true;
+                        hasCriticalCrisis = true;
+                    }
+                    if (typeof onFlag === 'function') onFlag({ ...flag, source, context: normalized.slice(0, 100) });
                 });
             }
-            if (!hasSelfHarm && _PERSONA_INLINE_CRISIS_RE.test(String(text || ''))) {
+            if (!hasCriticalCrisis && _PERSONA_INLINE_CRISIS_RE.test(normalized)) {
                 hasSelfHarm = true;
-                if (typeof onFlag === 'function') onFlag({ category: 'self_harm', severity: 'critical', source, context: String(text).slice(0, 100) });
+                hasCriticalCrisis = true;
+                if (typeof onFlag === 'function') onFlag({ category: 'self_harm', severity: 'critical', source, context: normalized.slice(0, 100) });
+            }
+            if (hasCriticalCrisis && typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+                try { window.SelHub.showCrisisModal({ toolName: 'Persona Chat', contentSnippet: normalized.slice(0, 200) }); } catch (_) {}
             }
         } catch (_) {}
-        return { hasSelfHarm };
+        return { hasSelfHarm, hasCriticalCrisis };
     };
     const isPersonaSuggestionSafe = (text) => {
         try {

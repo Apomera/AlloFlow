@@ -30,7 +30,7 @@
   function isSafeSvgDataUri(uri) {
     if (typeof uri !== 'string' || uri.length > 24000) return false;
     var m = /^data:image\/svg\+xml;base64,([A-Za-z0-9+/]+=*)$/.exec(uri);
-    if (!m) return false;
+    if (!m || m[1].length % 4 !== 0) return false;
     var decoded = '';
     try {
       if (typeof atob === 'function') decoded = atob(m[1]);
@@ -39,12 +39,39 @@
     } catch (_) {
       return false;
     }
-    if (!/<svg[\s>]/i.test(decoded)) return false;
-    if (/<(?:script|foreignobject|iframe|object|embed|set|animate|animatemotion|animatetransform|use|style)\b/i.test(decoded)) return false;
-    if (/[\s/]on[a-z]+\s*=/i.test(decoded)) return false;
-    if (/(?:javascript|vbscript):/i.test(decoded) || /&#/.test(decoded)) return false;
-    if (/(?:xlink:)?href\s*=\s*['"]?\s*(?:https?:|\/\/|data:)/i.test(decoded)) return false;
+    var stripped = decoded.replace(/^\uFEFF/, '').replace(/^\s*<\?xml\s[^>]*\?>/i, '').replace(/^(?:\s*<!--[\s\S]*?-->)+/, '').trim();
+    if (!/^\s*<svg[\s>]/i.test(stripped) || !/<\/svg>\s*$/i.test(stripped)) return false;
+    if (decoded.indexOf('\\') >= 0) return false;
+    if (/<!(?:doctype|entity)/i.test(decoded)) return false;
+    if (/<\?(?!xml\s)/i.test(decoded)) return false;
+    var plain = decoded
+      .replace(/&#x([0-9a-f]+);?/gi, function (_, hex) { return String.fromCharCode(parseInt(hex, 16) & 0xFFFF); })
+      .replace(/&#(\d+);?/g, function (_, dec) { return String.fromCharCode(Number(dec) & 0xFFFF); })
+      .replace(/&(colon|newline|tab);/gi, function (_, name) { return name.toLowerCase() === 'colon' ? ':' : ''; });
+    var packed = plain.replace(/[\x00-\x20]+/g, '');
+    var bare = function (val) { return String(val || '').replace(/[\x00-\x20]+/g, ''); };
+    if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignobject|iframe|object|embed|audio|video|set|animate\w*|handler|listener|use|style)\b/i.test(plain)) return false;
+    if (/[\s"'\/]on[a-z]+\s*=/i.test(plain)) return false;
+    if (/(?:java|vb|live)script:/i.test(packed)) return false;
+    if (/xml:base\s*=/i.test(plain)) return false;
+    if (/[\s"'\/]src(?:doc)?\s*=/i.test(plain)) return false;
+    if (/(?:-(?:webkit|moz)-)?image-set\s*\(/i.test(plain)) return false;
+    var hm, hrefRe = /(?:[\s"'\/])(?:[^\s<>"'=/:]+:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*))/gi;
+    while ((hm = hrefRe.exec(plain))) {
+      if (bare(hm[1] != null ? hm[1] : hm[2] != null ? hm[2] : hm[3]).charAt(0) !== '#') return false;
+    }
+    var um, urlRe = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))/gi;
+    while ((um = urlRe.exec(plain))) {
+      if (bare(um[1] != null ? um[1] : um[2] != null ? um[2] : um[3]).charAt(0) !== '#') return false;
+    }
     return true;
+  }
+
+  function plainStepText(value, isName) {
+    var whole = String(value == null ? '' : value);
+    var cut = whole.replace(/^\s*(?:(?:step|stage|phase|part)\s*#?\d{1,2}\s*(?:[:.)\u2013\u2014-]+\s*|$)|\(?#?\d{1,2}[.):]\s+)/i, '');
+    if (isName && /^\s*(?:#?\d{1,2}|first|second|third|fourth|fifth|sixth|seventh|eighth|last|final|1st|2nd|3rd|[4-8]th)\s*[:.)]?\s*$/i.test(cut)) return '';
+    return isName || cut.replace(/\s+/g, '') ? cut : whole;
   }
 
   function cleanIcon(raw) {
@@ -1381,6 +1408,7 @@
         'data-tw-check': String(ci),
         on: {
           change: function () {
+            if (locked) { cb.checked = !!checkedBoxes[ci]; return; }
             checkedBoxes[ci] = !!cb.checked;
             if (cb.checked && ctx.support) ctx.support('checklist_checked');
             syncPrintSheet();
@@ -1476,6 +1504,7 @@
             editor.readOnly = true;
             blankInputs.forEach(function (b) { b.readOnly = true; });
             levels.forEach(function (lvl) { if (levelBtns[lvl]) levelBtns[lvl].disabled = true; });
+            Array.prototype.forEach.call(root.querySelectorAll('[data-tw-check],[data-tw-bank-word],[data-tw-starter]'), function (ctrl) { ctrl.disabled = true; });
             syncPrintSheet();
           }
         },
@@ -1562,6 +1591,7 @@
         editor.readOnly = true;
         blankInputs.forEach(function (b) { b.readOnly = true; });
         levels.forEach(function (lvl) { if (levelBtns[lvl]) levelBtns[lvl].disabled = true; });
+        Array.prototype.forEach.call(root.querySelectorAll('[data-tw-check],[data-tw-bank-word],[data-tw-starter]'), function (ctrl) { ctrl.disabled = true; });
         syncPrintSheet();
       },
     };
@@ -2305,7 +2335,7 @@
       ]);
       var chkField = el('fieldset', { class: 'tw-checklist' }, [el('legend', { text: L.tw_checklist_label || 'Self-check checklist' })].concat(checklist.map(function (ct, ci) {
         var cid = 'cb-tw-c-' + ci;
-        var cb = el('input', { type: 'checkbox', id: cid, 'data-tw-check': String(ci), on: { change: function () { checked[ci] = !!cb.checked; if (cb.checked && subCtx.support) subCtx.support('checklist_checked'); } } });
+        var cb = el('input', { type: 'checkbox', id: cid, 'data-tw-check': String(ci), on: { change: function () { if (locked) { cb.checked = !!checked[ci]; return; } checked[ci] = !!cb.checked; if (cb.checked && subCtx.support) subCtx.support('checklist_checked'); } } });
         return el('label', { class: 'tw-check-row', for: cid }, [cb, el('span', { text: ct })]);
       })));
       var edPanel = el('div', { class: 'tw-panel', 'data-tw-panel': 'editor' }, [startersBox, editor, chkField]);
@@ -2353,6 +2383,8 @@
             var res = subCtx.answer((tag + ' ' + wc + 'w: ' + txt).slice(0, 560), true, { correctText: L.tw_done_note || 'Writing saved.' });
             if (res === 'correct' || res === 'missed' || res === 'recorded') {
               locked = true; subBtn.disabled = true; editor.readOnly = true; blanks.forEach(function (b) { b.readOnly = true; });
+              ['frames', 'starters', 'independent'].forEach(function (l) { if (btns[l]) btns[l].disabled = true; });
+              Array.prototype.forEach.call(subCtx.root.querySelectorAll('[data-tw-check],[data-tw-bank-word],[data-tw-starter]'), function (ctrl) { ctrl.disabled = true; });
             }
           },
         },
@@ -2369,10 +2401,17 @@
       subCtx.root.appendChild(el('div', { class: 'row sw-actions' }, [subBtn, prBtn]));
       subCtx.root.appendChild(printSheet);
       setLvl(level, false);
-      return { reveal: function () { locked = true; subBtn.disabled = true; editor.readOnly = true; blanks.forEach(function (b) { b.readOnly = true; }); } };
+      return {
+        reveal: function () {
+          locked = true; subBtn.disabled = true; editor.readOnly = true; blanks.forEach(function (b) { b.readOnly = true; });
+          ['frames', 'starters', 'independent'].forEach(function (l) { if (btns[l]) btns[l].disabled = true; });
+          Array.prototype.forEach.call(subCtx.root.querySelectorAll('[data-tw-check],[data-tw-bank-word],[data-tw-starter]'), function (ctrl) { ctrl.disabled = true; });
+        },
+      };
     };
 
     var launchPathway = function (path) {
+      if (done) return;
       chosen = path;
       pickerWrap.hidden = true;
       activeBar.hidden = false;
@@ -2479,6 +2518,7 @@
       reveal: function (ok) {
         done = true;
         switchBtn.hidden = true;
+        Array.prototype.forEach.call(pickerWrap.querySelectorAll('[data-cb-pick]'), function (btn) { btn.disabled = true; });
         if (subHandle && typeof subHandle.reveal === 'function') {
           try { subHandle.reveal(ok); } catch (_) {}
         }
@@ -2645,10 +2685,12 @@
     }
     var seenStepIds = Object.create(null);
     var mapped = norm.steps.map(function (s, idx) {
+      var cleanLabel = plainStepText(s.label, true);
+      var cleanText = plainStepText(s.text, false);
       return {
-        id: opaqueCheckId('k', norm.id + ':sq:' + idx + ':' + s.text, seenStepIds),
-        label: s.label,
-        text: s.text,
+        id: opaqueCheckId('k', norm.id + ':sq:' + idx + ':' + cleanText, seenStepIds),
+        label: cleanLabel,
+        text: cleanText,
       };
     });
     var answer = mapped.map(function (s) { return s.id; }).join(',');
@@ -2709,10 +2751,12 @@
       if (p.kind === 'sequence_order') {
         var seenSq = Object.create(null);
         var orderedSteps = (d.steps || []).map(function (s, idx) {
+          var cleanLabel = plainStepText(s.label, true);
+          var cleanText = plainStepText(s.text, false);
           return {
-            id: opaqueCheckId('k', String(d.id || norm.id || 'sq') + ':cb-sq:' + idx + ':' + s.text, seenSq),
-            label: s.label,
-            text: s.text,
+            id: opaqueCheckId('k', String(d.id || norm.id || 'sq') + ':cb-sq:' + idx + ':' + cleanText, seenSq),
+            label: cleanLabel,
+            text: cleanText,
           };
         });
         checkKey.sequence_order = orderedSteps.map(function (s) { return s.id; }).join(',');

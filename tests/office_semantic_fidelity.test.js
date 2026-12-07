@@ -69,7 +69,8 @@ describe('shared office semantic fidelity', () => {
     expect(source).toContain('language: r.lang ? { value: r.lang } : undefined');
     expect(source).toContain('strike: !!r.strike');
     expect(source).toContain("font: r.code ? 'Courier New' : undefined");
-    expect(source).toContain('runsTo(c.header ? c.runs.map');
+    expect(source).toContain('const isHeaderCell = !!c.header || isRowHdr;');
+    expect(source).toContain('runsTo(isHeaderCell ? c.runs.map');
     expect(source).toContain('header: !!c.header, scope: c.scope ||');
     expect(source).toContain('(r.header || (c && c.header))');
   });

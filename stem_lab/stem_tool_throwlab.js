@@ -4345,9 +4345,16 @@ window.StemLab = window.StemLab || {
         var badgesHtml = earnedBadges.length
           ? earnedBadges.map(function(b) { return '<span class="badge">' + escapeHtml(b.emoji) + ' ' + escapeHtml(b.label) + '</span>'; }).join('')
           : '<span class="badge-empty">No badges yet — keep throwing!</span>';
-        var cardHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+        var _tlRawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+        var _tlLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_tlRawLang) ? _tlRawLang : 'en';
+        var _tlRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(_tlLang);
+        var cardHtml = '<!DOCTYPE html><html lang="' + _tlLang + '"' + (_tlRtl ? ' dir="rtl"' : '') + '><head><meta charset="UTF-8">'
+          + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+          + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
+          + '<meta name="referrer" content="no-referrer">'
           + '<title>ThrowLab Trading Card — ' + escapeHtml(name) + '</title>'
           + '<style>'
+          + ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}'
           + '*{box-sizing:border-box} body{margin:30px;font-family:Georgia,serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center}'
           + '.card{width:380px;border:8px solid #fbbf24;border-radius:18px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#1a1a1a;padding:0;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.3)}'
           + '.banner{background:linear-gradient(135deg,#1e293b,#334155);color:#fbbf24;padding:14px 20px;text-align:center}'
@@ -4359,13 +4366,13 @@ window.StemLab = window.StemLab || {
           + '.svg-frame{background:#0f172a;border-radius:8px;padding:8px;margin-bottom:10px}'
           + '.svg-frame svg{display:block}'
           + '.params{font-family:ui-monospace,monospace;font-size:11px;color:#475569;margin-bottom:8px}'
-          + '.stat-line{font-size:12px;color:#1a1a1a;font-weight:bold;margin-bottom:10px;padding:8px;background:rgba(30,41,59,0.05);border-radius:6px;border-left:3px solid #fbbf24}'
+          + '.stat-line{font-size:12px;color:#1a1a1a;font-weight:bold;margin-bottom:10px;padding:8px;background:rgba(30,41,59,0.05);border-radius:6px;border-inline-start:3px solid #fbbf24}'
           + '.badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}'
           + '.badge{background:#1e293b;color:#fbbf24;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:bold}'
           + '.badge-empty{color:#475569;font-style:italic;font-size:10px}'
           + '.footer{text-align:center;font-size:9px;color:#666;border-top:1px dashed #94a3b8;padding-top:6px;margin-top:8px}'
-          + '@media print{body{background:white;margin:0}.card{box-shadow:none}}'
-          + '</style></head><body>'
+          + '@media print{body{background:white;color:#1a1a1a;margin:0}.card{box-shadow:none}}'
+          + '</style></head><body><main>'
           + '<div class="card">'
           + '  <div class="banner">'
           + '    <span class="icon">' + escapeHtml(modeIcon) + '</span>'
@@ -4385,15 +4392,23 @@ window.StemLab = window.StemLab || {
           + '    <div class="footer">ThrowLab — Sports Physics Lab · AlloFlow · ' + escapeHtml(new Date().toLocaleDateString()) + '</div>'
           + '  </div>'
           + '</div>'
-          + '</body></html>';
+          + '</main></body></html>';
         try {
-          var win = window.open('', '_blank');
-          if (win) {
-            win.opener = null;
-            win.document.write(cardHtml);
-            win.document.close();
-            setTimeout(function() { try { win.print(); } catch(e) {} }, 400);
-          } else if (addToast) addToast('Pop-up blocked — allow pop-ups to print', 'error');
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            window.StemLab.openSafePopup(cardHtml, 'throwlab-trading-card.html', { autoPrint: true, printDelayMs: 400 });
+          } else {
+            var win = window.open('', '_blank');
+            if (win && win.document) {
+              try { win.opener = null; } catch(_) {}
+              if (typeof win.document.open === 'function') win.document.open();
+              win.document.write(cardHtml);
+              win.document.close();
+              setTimeout(function() { try { win.print(); } catch(e) {} }, 400);
+            } else {
+              triggerThrowLabDownload('throwlab-trading-card.html', typeof Blob === 'function' ? new Blob([cardHtml], { type: 'text/html;charset=utf-8' }) : null, cardHtml, 'text/html');
+              if (addToast) addToast('Pop-up blocked — downloaded printable HTML trading card instead', 'info');
+            }
+          }
         } catch(e) {
           if (addToast) addToast('Card export failed', 'error');
         }
@@ -4408,24 +4423,31 @@ window.StemLab = window.StemLab || {
       function printThrowLabActivitySheet() {
         if (!SCENARIOS.length) return;
         var dateStr = new Date().toLocaleDateString();
-        var sheetHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+        var _asRawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
+        var _asLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_asRawLang) ? _asRawLang : 'en';
+        var _asRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(_asLang);
+        var sheetHtml = '<!DOCTYPE html><html lang="' + _asLang + '"' + (_asRtl ? ' dir="rtl"' : '') + '><head><meta charset="UTF-8">'
+          + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+          + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
+          + '<meta name="referrer" content="no-referrer">'
           + '<title>ThrowLab Activity Sheet</title>'
           + '<style>'
-          + 'body{font-family:Georgia,serif;max-width:780px;margin:30px auto;padding:0 20px;color:#1a1a1a;line-height:1.5}'
+          + ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}'
+          + 'body{font-family:Georgia,serif;max-width:780px;margin:30px auto;padding:0 20px;background:#ffffff;color:#1a1a1a;line-height:1.5}'
           + 'h1{font-size:22px;border-bottom:3px solid #1a1a1a;padding-bottom:6px;margin-bottom:6px}'
           + '.meta{color:#666;font-size:11px;margin-bottom:24px}'
           + '.scenario{margin-bottom:32px;page-break-inside:avoid;border:1px solid #cbd5e1;border-radius:6px;padding:14px}'
           + '.scenario h2{font-size:16px;margin:0 0 4px 0}'
-          + '.scenario .icon{margin-right:6px}'
+          + '.scenario .icon{margin-inline-end:6px}'
           + '.scenario .setup{font-size:11px;color:#666;margin:2px 0 4px 0}'
           + '.scenario .teach{font-size:12px;color:#334155;margin:6px 0 10px 0;font-style:italic}'
           + '.scenario .qhead{font-weight:bold;font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:0.5px;margin-top:10px}'
-          + '.scenario ol{margin:6px 0 0 22px;padding:0;font-size:12px}'
+          + '.scenario ol{margin:6px 0 0 0;padding-inline-start:22px;font-size:12px}'
           + '.scenario ol li{margin-bottom:4px}'
           + '.answer-line{border-bottom:1px solid #94a3b8;height:18px;margin:4px 0}'
-          + 'footer{font-size:10px;color:#94a3b8;text-align:center;margin-top:30px;padding-top:10px;border-top:1px solid #cbd5e1}'
-          + '@media print{.scenario{break-inside:avoid}}'
-          + '</style></head><body>'
+          + 'footer{font-size:10px;color:#64748b;text-align:center;margin-top:30px;padding-top:10px;border-top:1px solid #cbd5e1}'
+          + '@media print{body{margin:0;padding:0}.scenario{break-inside:avoid}}'
+          + '</style></head><body><main>'
           + '<h1>ThrowLab Activity Sheet — Sports Physics</h1>'
           + '<div class="meta">Name: ____________________________________  Date: ' + escapeHtml(dateStr) + '</div>';
         SCENARIOS.forEach(function(sc) {
@@ -4446,16 +4468,24 @@ window.StemLab = window.StemLab || {
           });
           sheetHtml += '</ol></div>';
         });
-        sheetHtml += '<footer>ThrowLab — STEAM Lab tool for sports physics · AlloFlow</footer>'
+        sheetHtml += '</main><footer>ThrowLab — STEAM Lab tool for sports physics · AlloFlow</footer>'
           + '</body></html>';
         try {
-          var win = window.open('', '_blank');
-          if (win) {
-            win.opener = null;
-            win.document.write(sheetHtml);
-            win.document.close();
-            setTimeout(function() { try { win.print(); } catch(e) {} }, 300);
-          } else if (addToast) addToast('Pop-up blocked — allow pop-ups to print', 'error');
+          if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+            window.StemLab.openSafePopup(sheetHtml, 'throwlab-activity-sheet.html', { autoPrint: true, printDelayMs: 300 });
+          } else {
+            var win = window.open('', '_blank');
+            if (win && win.document) {
+              try { win.opener = null; } catch(_) {}
+              if (typeof win.document.open === 'function') win.document.open();
+              win.document.write(sheetHtml);
+              win.document.close();
+              setTimeout(function() { try { win.print(); } catch(e) {} }, 300);
+            } else {
+              triggerThrowLabDownload('throwlab-activity-sheet.html', typeof Blob === 'function' ? new Blob([sheetHtml], { type: 'text/html;charset=utf-8' }) : null, sheetHtml, 'text/html');
+              if (addToast) addToast('Pop-up blocked — downloaded printable HTML activity sheet instead', 'info');
+            }
+          }
         } catch(e) {
           if (addToast) addToast('Print failed', 'error');
         }
@@ -7948,17 +7978,19 @@ window.StemLab = window.StemLab || {
       }
       function triggerThrowLabDownload(filename, blob, fallbackText, mimeType) {
         var link = document.createElement('a'), objectUrl = '';
+        var safeName = String(filename || 'throwlab-export.txt').replace(/[\\/:*?"<>|\x00-\x1f]/g, '-');
         try {
           if (blob && window.URL && typeof window.URL.createObjectURL === 'function') { objectUrl = window.URL.createObjectURL(blob); link.href = objectUrl; }
           else link.href = 'data:' + (mimeType || 'text/plain') + ';charset=utf-8,' + encodeURIComponent(fallbackText || '');
-          link.download = filename; link.style.display = 'none'; document.body.appendChild(link); link.click(); link.remove();
-          if (objectUrl) scheduleTl(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (e) {} }, 1000);
+          link.download = safeName; link.style.display = 'none'; document.body.appendChild(link);
+          try { link.click(); } finally { link.remove(); }
+          if (objectUrl) scheduleTl(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (e) {} }, 1500);
         } catch (error) { if (addToast) addToast('Download failed', 'error'); }
       }
       function exportImmersivePng() {
         var canvas = immersiveCanvasRef.current; if (!canvas) return; var filename = 'throwlab-' + d.mode + '-perspective.png';
         if (typeof canvas.toBlob === 'function') canvas.toBlob(function(blob) { if (blob) triggerThrowLabDownload(filename, blob, '', 'image/png'); else if (addToast) addToast('Snapshot could not be created', 'error'); }, 'image/png');
-        else { try { var link = document.createElement('a'); link.download = filename; link.href = canvas.toDataURL('image/png'); link.click(); } catch (error) { if (addToast) addToast('Snapshot could not be created', 'error'); } }
+        else { try { var link = document.createElement('a'); link.download = filename; link.href = canvas.toDataURL('image/png'); link.style.display = 'none'; document.body.appendChild(link); try { link.click(); } finally { link.remove(); } } catch (error) { if (addToast) addToast('Snapshot could not be created', 'error'); } }
         tlAnnounce(__alloT('stem.throwlab.sr_immersive_perspective_snapshot_prepared', 'Immersive perspective snapshot prepared.'));
       }
       function exportTrajectoryCsv() {
@@ -7966,7 +7998,7 @@ window.StemLab = window.StemLab || {
         var rows = [['series','label','time_s','x_m','y_m','z_m','vx_mps','vy_mps','vz_mps','outcome']];
         function addSeries(result, series, label) { (result.samples || []).forEach(function(sample) { rows.push([series,label,Number(sample.t||0).toFixed(4),Number(sample.x||0).toFixed(4),Number(sample.y||0).toFixed(4),Number(sample.z||0).toFixed(4),Number(sample.vx||0).toFixed(4),Number(sample.vy||0).toFixed(4),Number(sample.vz||0).toFixed(4),cleanOutcomeText(result)]); }); }
         addSeries(d.lastResult, 'current', buildRefLabel(d.lastResult)); activeReferenceList().forEach(function(ref,index) { addSeries(ref.result, 'reference_' + (index + 1), ref.label || ('Reference ' + (index + 1))); });
-        var quote=String.fromCharCode(34); var csv = rows.map(function(row) { return row.map(function(value) { return quote + String(value).replace(new RegExp(quote,'g'),quote+quote) + quote; }).join(','); }).join('\r\n');
+        var quote=String.fromCharCode(34); var csv = '\uFEFF' + rows.map(function(row) { return row.map(function(value) { var s = String(value == null ? '' : value); if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return quote + s.replace(new RegExp(quote,'g'),quote+quote) + quote; }).join(','); }).join('\r\n');
         var blob = typeof Blob === 'function' ? new Blob([csv], { type: 'text/csv;charset=utf-8' }) : null; triggerThrowLabDownload('throwlab-' + d.mode + '-trajectory.csv', blob, csv, 'text/csv'); tlAnnounce('Trajectory CSV prepared with ' + (rows.length - 1) + ' samples.');
       }
       function resetImmersiveAnalysis() {

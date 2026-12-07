@@ -221,7 +221,7 @@
     function safePicture(value) {
       const candidate = typeof value === 'string' ? value.trim() : '';
       if (!candidate || candidate.length > LIMITS.pictureChars) return '';
-      if (/^https:\/\/[^\s"'<>\\]+$/i.test(candidate)) return candidate.length <= 2048 ? candidate : '';
+      if (/^https:\/\/[^\s\u0000-\u001f\u007f"'<>\\]+$/i.test(candidate)) return candidate.length <= 2048 ? candidate : '';
       const match = /^data:image\/(png|jpeg|jpg|gif|webp);base64,([a-z0-9+/]*={0,2})$/i.exec(candidate);
       if (!match || match[2].length < 16 || match[2].length % 4 !== 0) return '';
       try {
@@ -669,7 +669,54 @@
       });
       return result;
     }
-    // "Start with the meaning" blanks the word (and its simple endings) in its own clue,
+    const IRREGULAR_MASK_FORMS = {
+      run: ['ran', 'running'], go: ['went', 'gone', 'going', 'goes'], eat: ['ate', 'eaten'], see: ['saw', 'seen'],
+      write: ['wrote', 'written', 'writing'], take: ['took', 'taken', 'taking'], give: ['gave', 'given', 'giving'],
+      make: ['made', 'making'], come: ['came', 'coming'], begin: ['began', 'begun', 'beginning'],
+      drink: ['drank', 'drunk'], swim: ['swam', 'swum', 'swimming'], fly: ['flew', 'flown', 'flies'],
+      grow: ['grew', 'grown'], know: ['knew', 'known'], throw: ['threw', 'thrown'], draw: ['drew', 'drawn'],
+      break: ['broke', 'broken'], speak: ['spoke', 'spoken'], choose: ['chose', 'chosen', 'choosing'],
+      drive: ['drove', 'driven', 'driving'], ride: ['rode', 'ridden', 'riding'], rise: ['rose', 'risen', 'rising'],
+      fall: ['fell', 'fallen'], find: ['found'], bring: ['brought'], buy: ['bought'], catch: ['caught'],
+      teach: ['taught'], think: ['thought'], build: ['built'], send: ['sent'], spend: ['spent'],
+      keep: ['kept'], sleep: ['slept'], feel: ['felt'], leave: ['left', 'leaving'], meet: ['met'],
+      say: ['said'], tell: ['told'], sell: ['sold'], hold: ['held'], stand: ['stood'], understand: ['understood'],
+      sing: ['sang', 'sung'], ring: ['rang', 'rung'], sit: ['sat', 'sitting'], win: ['won', 'winning'],
+      lose: ['lost', 'losing'], wear: ['wore', 'worn'], tear: ['tore', 'torn'],
+      child: ['children'], foot: ['feet'], tooth: ['teeth'], mouse: ['mice'], goose: ['geese'],
+      man: ['men'], woman: ['women'], person: ['people'], ox: ['oxen'],
+      leaf: ['leaves'], knife: ['knives'], life: ['lives'], wife: ['wives'], wolf: ['wolves'],
+      half: ['halves'], shelf: ['shelves'], calf: ['calves'], loaf: ['loaves'], thief: ['thieves'],
+    };
+    function maskWordVariants(target) {
+      const esc = value => value.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      const norm = target.normalize('NFC');
+      const parts = [esc(norm) + "(?:s|es|ed|d|ing|er|est|['\u2019]s|s['\u2019])?"];
+      if (/^[a-z]{2,}$/i.test(norm)) {
+        const low = norm.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(IRREGULAR_MASK_FORMS, low)) {
+          IRREGULAR_MASK_FORMS[low].forEach(form => parts.push(esc(form) + "(?:['\u2019]s)?"));
+        }
+        // Silent-e drop: bake -> baking/baked/baker
+        if (/[^aeiou]e$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low.slice(0, -1)) + '(?:ing|ed|er|est)');
+        }
+        // Final consonant + y: carry -> carries/carried/carrier/carriest/carrily
+        if (/[^aeiou]y$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low.slice(0, -1)) + '(?:ies|ied|ier|iest|ily)');
+        }
+        // Short CVC consonant doubling: hop -> hopped/hopping, big -> bigger/biggest
+        if (/(?:^|[^aeiou])[aeiou][bcdfgklmnprstv]$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low + low.slice(-1)) + '(?:ed|ing|er|est)');
+        }
+        // -f / -fe -> -ves: leaf -> leaves, knife -> knives
+        if (/(?:f|fe)$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low.replace(/fe?$/i, '')) + 'ves');
+        }
+      }
+      return '(?:' + parts.join('|') + ')';
+    }
+    // "Start with the meaning" blanks the word (and its simple/stem-change/irregular endings) in its own clue,
     // so the definition or example never gives the answer away.
     function maskWord(value, word) {
       const source = typeof value === 'string' ? value : '', target = text(word, LIMITS.wordLength);
@@ -679,7 +726,7 @@
         // Scripts written without spaces have no word boundary to anchor on.
         const pattern = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(target)
           ? new RegExp(escaped + '(?![\\p{M}])', 'giu')
-          : new RegExp('(?<![\\p{L}\\p{N}\\p{M}])' + escaped + "(?:s|es|ed|d|ing|['\u2019]s)?(?![\\p{L}\\p{N}\\p{M}])", 'giu');
+          : new RegExp('(?<![\\p{L}\\p{N}\\p{M}])' + maskWordVariants(target) + '(?![\\p{L}\\p{N}\\p{M}])', 'giu');
         const normalized = source.normalize('NFC'), masked = normalized.replace(pattern, '____');
         return masked === normalized ? source : masked;
       } catch (_) { return source; }

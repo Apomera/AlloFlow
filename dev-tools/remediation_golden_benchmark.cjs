@@ -933,6 +933,7 @@ async function runOptionalPdfUaPass(html, title, failures) {
   const stamp = `${process.pid}-${Date.now()}`;
   const tmpPdf = path.join(os.tmpdir(), `alloflow-golden-pdfua-${stamp}.pdf`);
   const tmpMathPdf = path.join(os.tmpdir(), `alloflow-golden-pdfua-mathml-${stamp}.pdf`);
+  const tmpMathUa2Pdf = path.join(os.tmpdir(), `alloflow-golden-pdfua2-mathml-${stamp}.pdf`);
   const runVeraPdfCheck = (pdfFilePath) => {
     const veraCode = [
       'import importlib.util, json, pathlib, sys',
@@ -1053,6 +1054,81 @@ async function runOptionalPdfUaPass(html, title, failures) {
         failures,
       );
     }
+
+    // Wave 16: Real ISO 14289-2:2024 (PDF/UA-2) STEM/MathML check with PDF 2.0 namespace,
+    // structure destinations (/SD) on bookmarks + internal anchor links, view_pdf_validator_module.js,
+    // and independent veraPDF --flavour ua2 (0 failed rules / 0 failed checks).
+    const mathUa2Html = [
+      '<!DOCTYPE html>',
+      '<html lang="en">',
+      '<head><meta charset="utf-8"><title>Golden PDF/UA-2 STEM MathML Reference</title></head>',
+      '<body>',
+      '  <main>',
+      '    <h1 id="top">Quadratic Formula STEM Reference</h1>',
+      '    <p>Solutions to a quadratic equation are given below (<a href="#terms">jump to terms</a>):</p>',
+      '    <math display="block" alttext="x equals negative b plus or minus the square root of b squared minus 4 a c over 2 a" xmlns="http://www.w3.org/1998/Math/MathML">',
+      '      <mi>x</mi><mo>=</mo>',
+      '      <mfrac>',
+      '        <mrow><mo>-</mo><mi>b</mi><mo>&#x00B1;</mo><msqrt><msup><mi>b</mi><mn>2</mn></msup><mo>-</mo><mn>4</mn><mi>a</mi><mi>c</mi></msqrt></mrow>',
+      '        <mrow><mn>2</mn><mi>a</mi></mrow>',
+      '      </mfrac>',
+      '    </math>',
+      '    <h2 id="terms">Coefficient Definitions</h2>',
+      '    <table><caption>Equation Coefficients</caption><thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row">a</th><td>Quadratic term coefficient</td></tr></tbody></table>',
+      '  </main>',
+      '</body>',
+      '</html>',
+    ].join('\n');
+    const ua2Rendered = await mcpPdf.renderHtmlToTaggedPdf(browser, mathUa2Html, {
+      title: 'Golden PDF/UA-2 STEM MathML Reference',
+      lang: 'en',
+      pdfuaId: 2,
+    });
+    const ua2Bytes = ua2Rendered && ua2Rendered.bytes ? ua2Rendered.bytes : null;
+    const ua2Fin = ua2Rendered && ua2Rendered.pdfUaFinalization ? ua2Rendered.pdfUaFinalization : {};
+    const PdfValidator = require(VIEW_PDF_VALIDATOR_MODULE);
+    const PDFLib = require(VENDOR_ASSETS.pdflib);
+    const ua2Val = Buffer.isBuffer(ua2Bytes)
+      ? await PdfValidator.validateExportedPdfBytes(ua2Bytes, { pdfLib: PDFLib })
+      : null;
+    assertCondition(Boolean(ua2Fin.pdf2NamespaceAdded), 'pdfua2 STEM PDF missing PDF 2.0 /Namespace on /Document', failures);
+    assertCondition(Number(ua2Fin.structDestinationsConverted || 0) >= 3, `pdfua2 STEM PDF expected >=3 /SD structure destinations, got ${ua2Fin.structDestinationsConverted}`, failures);
+    assertCondition(
+      Boolean(ua2Val && ua2Val.summary && ua2Val.summary.overall === 'PASS' && ua2Val.uaClaim && ua2Val.uaClaim.pdfuaPart === 2 && ua2Val.uaClaim.pdfVersion === '2.0' && ua2Val.cellChecks && ua2Val.cellChecks.formulasWithMathMlAf >= 1),
+      `view_pdf_validator_module PDF/UA-2 check failed: ${JSON.stringify(ua2Val && ua2Val.summary)}`,
+      failures,
+    );
+    let ua2Verapdf = { available: false, passed: null, detail: 'not-checked' };
+    if (mathVerapdf.available && Buffer.isBuffer(ua2Bytes) && ua2Bytes.length > 500) {
+      fs.writeFileSync(tmpMathUa2Pdf, ua2Bytes);
+      const Driver = require(path.join(ROOT, 'desktop', 'mcp', 'remediation_headless_driver.cjs'));
+      const drv = Driver.createDriver({ log: () => {} });
+      try {
+        const res2 = await drv.validatePdfUaCli({ filePath: tmpMathUa2Pdf, profile: 'ua2' });
+        ua2Verapdf = {
+          available: true,
+          status: res2.status,
+          profile: res2.profile,
+          passed: res2.status === 'compliant' && res2.failedRules === 0 && res2.failedChecks === 0,
+          passed_rules: res2.passedRules,
+          failed_rule_count: res2.failedRules,
+          failed_rules: res2.failedRuleSummaries || [],
+        };
+      } finally {
+        await drv.close().catch(() => {});
+      }
+      assertCondition(
+        ua2Verapdf.passed === true && ua2Verapdf.failed_rule_count === 0,
+        `veraPDF PDF/UA-2 failed on STEM MathML PDF: ${JSON.stringify(ua2Verapdf.failed_rules)}`,
+        failures,
+      );
+    }
+    out.pdfUa2Stem = {
+      pdf2NamespaceAdded: Boolean(ua2Fin.pdf2NamespaceAdded),
+      structDestinationsConverted: Number(ua2Fin.structDestinationsConverted || 0),
+      formulasWithMathMlAf: Number(ua2Val && ua2Val.cellChecks && ua2Val.cellChecks.formulasWithMathMlAf || 0),
+      verapdf: ua2Verapdf,
+    };
   } catch (err) {
     out.error = String(err && err.message || err);
     failures.push(`pdfua mode error: ${out.error}`);
@@ -1060,6 +1136,7 @@ async function runOptionalPdfUaPass(html, title, failures) {
     if (browser) { try { await browser.close(); } catch (_) {} }
     try { fs.unlinkSync(tmpPdf); } catch (_) {}
     try { fs.unlinkSync(tmpMathPdf); } catch (_) {}
+    try { fs.unlinkSync(tmpMathUa2Pdf); } catch (_) {}
     out.durationMs = Math.round(performance.now() - t0);
   }
   return out;

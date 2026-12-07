@@ -1882,7 +1882,7 @@
                       document.body.appendChild(link);
                       link.click();
                       document.body.removeChild(link);
-                      URL.revokeObjectURL(url);
+                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                       var msg = t('stem.timeschedule.summary_downloaded', 'Study summary downloaded (.txt).');
                       upd({ exportNotice: msg });
                       announce(msg);

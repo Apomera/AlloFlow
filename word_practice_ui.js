@@ -895,7 +895,7 @@
           if (item.example) passage(card, item.example, fieldLanguage(item, 'example'), 'awp-detail awp-example', 'p');
           if (item.origin) labeledPassage(make('p', null, 'awp-detail awp-origin', card), 'word_origin', 'Word origin: {origin}', 'origin', item.origin, fieldLanguage(item, 'origin'));
           translations.forEach(translation => appendTranslation(make('p', null, 'awp-detail', card), translation));
-          if (!item.definition && !item.example && !item.origin && !item.translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
+          if (!((options.includePictures && item.picture)) && !item.definition && !item.example && !item.origin && !translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
         }
       }
       reveal.hidden = options.mode === 'popup' || (options.mode === 'blend' && !item.phonemes.length);
@@ -930,6 +930,7 @@
       } else {
         passage(announcement, item.word, fieldLanguage(item, 'term'), 'awp-announced-word');
         if (options.mode === 'vocabulary' && revealed) {
+          if (options.includePictures && item.picture?.alt) { separator(); make('span', item.picture.alt, '', announcement); }
           if (item.definition) { separator(); passage(announcement, item.definition, fieldLanguage(item, 'definition'), 'awp-definition'); }
           if (item.example) { separator(); passage(announcement, item.example, fieldLanguage(item, 'example'), 'awp-example'); }
           if (item.origin) { separator(); labeledPassage(make('span', '', '', announcement), 'word_origin', 'Word origin: {origin}', 'origin', item.origin, fieldLanguage(item, 'origin')); }
@@ -967,7 +968,7 @@
       if (fromEnd) stage.focus();
     }
     function finishRound() {
-      if (finished) return;
+      if (finished) { running = false; updateTimer(); schedule(); return; }
       running = false; updateTimer(); schedule(); stopAudio();
       if (options.autoAdvance && hooks.onBack) { setLabel(status, 'round_complete', 'Round complete. Start a new round or review the words you marked.'); return; }
       finished = true; next.disabled = true;
@@ -988,6 +989,10 @@
       if (event.target.closest && event.target.closest('.allo-anno-scope')) return;
       if (!current()) return;
       const lower = typeof event.key === 'string' ? event.key.toLowerCase() : '';
+      if (finished) {
+        if (lower === 'f' && !fullscreen.hidden && !fullscreen.disabled) { event.preventDefault(); fullscreen.click(); }
+        return;
+      }
       if (event.key === 'ArrowRight') { event.preventDefault(); move(host.dir === 'rtl' ? -1 : 1); }
       else if (event.key === 'ArrowLeft') { event.preventDefault(); move(host.dir === 'rtl' ? 1 : -1); }
       else if (event.key === ' ' && event.target.tagName !== 'BUTTON') { event.preventDefault(); if (options.autoAdvance) { running = !running; updateTimer(); schedule(); } else move(1); }
@@ -1011,7 +1016,7 @@
     function pointerDown(event) { touchStart = event.isPrimary === false || annotateOpen || stage.dataset.awpAnnotating === 'true' || event.target.closest?.('.allo-anno-scope') ? null : { x: event.clientX, y: event.clientY, at: Date.now() }; }
     function pointerUp(event) {
       const start = touchStart; touchStart = null;
-      if (!start || dead || !current() || event.pointerType === 'mouse') return;
+      if (!start || dead || finished || !current() || event.pointerType === 'mouse') return;
       if (event.target && event.target.closest && event.target.closest('button,a,input,select,textarea,[role="button"]')) return;
       const dx = event.clientX - start.x, dy = event.clientY - start.y;
       if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - start.at < 1000) { move((dx < 0) !== (host.dir === 'rtl') ? 1 : -1); return; }
@@ -1066,7 +1071,7 @@
     const annotationRuntime = (assets.runtime || '').replace(/<\/script/gi, '<\\/script');
     const annotationLabels = { ...(assets.labels || {}), ...(playerLabels.__annotations || {}) };
     const annotationCss = cssText(assets.css);
-    return '<!doctype html><html lang="' + core.escapeHtml(language) + '" dir="' + uiLanguage.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data: blob:; img-src data:' + (webPictures ? ' https:' : '') + (fontCss ? '; font-src data:' : '') + '; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + core.escapeHtml(pack.title) + '</title><style>body{margin:0;background:#f5f7fb}' + CSS + annotationCss + (fontCss || readerCss ? '\n' + fontCss + '\n' + readerCss : '') + '</style></head><body><main id="practice" aria-label="' + core.escapeHtml(playerLabels.practice_label || 'Word practice') + '"></main><script>\n' + annotationRuntime + '\n(function(){"use strict";window.__alloWordPracticeReader=' + core.safeJson(reader && reader.settings || null) + ';const trackWordSetEdits=' + trackWordSetEdits.toString() + ';const confirmWordSetDownload=' + confirmWordSetDownload.toString() + ';const allowWordSetOpen=' + allowWordSetOpen.toString() + ';const readWordSetFile=' + readWordSetFile.toString() + ';const styleCardSurface=' + styleCardSurface.toString() + ';const watchCardReading=' + watchCardReading.toString() + ';const appearanceControls=' + appearanceControls.toString() + ';const translationControls=' + translationControls.toString() + ';const core=(' + core.createCore.toString() + ')();const pack=core.normalizeInput(' + core.safeJson(pack) + ');const options=core.normalizeOptions(' + core.safeJson(options) + ');(' + mountPlayer.toString() + ')(document.getElementById("practice"),pack,options,' + core.safeJson(sequence) + ',core,{labels:' + core.safeJson(playerLabels) + ',uiLanguage:' + core.safeJson(uiName) + ',audioIssues:' + core.safeJson(audioIssues) + ',allowWebPictures:' + core.safeJson(webPictures) + ',annotationLabels:' + core.safeJson(annotationLabels) + '});})();\n</script></body></html>';
+    return '<!doctype html><html lang="' + core.escapeHtml(language) + '" dir="' + uiLanguage.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data: blob:; img-src data:' + (webPictures ? ' https:' : '') + (fontCss ? '; font-src data:' : '') + '; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + core.escapeHtml(pack.title) + '</title><style>body{margin:0;background:#f5f7fb}' + CSS + annotationCss + (fontCss || readerCss ? '\n' + fontCss + '\n' + readerCss : '') + '</style></head><body><main id="practice" aria-label="' + core.escapeHtml(playerLabels.practice_label || 'Word practice') + '"></main><script>\n' + annotationRuntime + '\n(function(){"use strict";window.__alloWordPracticeReader=' + core.safeJson(reader && reader.settings || null) + ';const trackWordSetEdits=' + trackWordSetEdits.toString() + ';const confirmWordSetDownload=' + confirmWordSetDownload.toString() + ';const allowWordSetOpen=' + allowWordSetOpen.toString() + ';const readWordSetFile=' + readWordSetFile.toString() + ';const styleCardSurface=' + styleCardSurface.toString() + ';const watchCardReading=' + watchCardReading.toString() + ';const appearanceControls=' + appearanceControls.toString() + ';const translationControls=' + translationControls.toString() + ';const core=(' + core.createCore.toString() + ')();const pack=core.normalizeInput(' + core.safeJson(pack) + ');const options=core.normalizeOptions(' + core.safeJson(options) + ');(' + mountPlayer.toString() + ')(document.getElementById("practice"),pack,options,' + core.safeJson(sequence) + ',core,{labels:' + core.safeJson(playerLabels) + ',uiLanguage:' + core.safeJson(uiName) + ',audioIssues:' + core.safeJson(audioIssues) + ',allowWebPictures:' + core.safeJson(webPictures) + ',annotationLabels:' + core.safeJson(annotationLabels) + '});})();\n</script></body></html>';
   }
 
   // The player's strings, translated once per dialog and handed to the player (and
@@ -1096,14 +1101,38 @@ PLAYER_STRINGS.push(['word_practice.meaning_first_prompt', 'Which word matches t
 PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to reveal, tap again for the next card, or swipe to move.']);
   [['appearance', 'Card appearance'], ['card_font', 'Card font'], ['font_default', 'Default font'], ['card_text_size', 'Card text size'], ['card_style', 'Card style'], ['style_paper', 'Plain'], ['style_cream', 'Warm'], ['style_mist', 'Blue tint'], ['card_preview', 'Card preview']].forEach(([key, fallback]) => PLAYER_STRINGS.push(['word_practice.' + key, fallback]));
   function sanitizeSvgMarkup(raw) {
-    const text = String(raw || '').trim();
-    if (!/<(?:[a-z0-9_-]+:)?svg[\s>]/i.test(text) || text.length > 600000) return '';
+    const text = String(raw || '').replace(/^\uFEFF/, '').trim();
+    if (!text || text.length > 600000) return '';
+    const strippedLead = text.replace(/^\s*<\?xml\s[^>]*\?>/i, '').replace(/^(?:\s*<!--[\s\S]*?-->)+/, '').trim();
+    if (!/^\s*<(?:[a-z0-9_-]+:)?svg[\s>]/i.test(strippedLead) || !/<\/(?:[a-z0-9_-]+:)?svg>\s*$/i.test(strippedLead)) return '';
+    if (/<!(?:doctype|entity)\b/i.test(text) || /<\?(?!xml\s)/i.test(text)) return '';
     const decoded = text
       .replace(/&#x([0-9a-f]+);?/gi, (_, h) => { const cp = parseInt(h, 16); return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ''; })
       .replace(/&#([0-9]+);?/g, (_, d) => { const cp = parseInt(d, 10); return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ''; })
       .replace(/&(?:colon|tab|newline);/gi, m => (m.toLowerCase() === '&colon;' ? ':' : ' '));
-    const check = text + '\n' + decoded;
-    if (/<\s*(?:[a-z0-9_-]+:)?(?:script|foreignobject|iframe|object|embed|animate[a-z]*|set|handler|audio|video)\b|<!entity\b|<!doctype[\s\S]*?\[|<\?xml-stylesheet\b|\bon[a-z]+\s*=|\bsrcdoc\s*=|\bxml:base\s*=|(?:javascript|vbscript)\s*:|@import\b|image-set\s*\(|url\s*\(\s*["']?\s*(?!#)|(?:src|href|xlink:href)\s*=\s*["']?\s*(?:https?:|\/\/|data:|javascript:|vbscript:|file:)/i.test(check)) return '';
+    const cssUnescaped = decoded
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\\([0-9a-f]{1,6})[ \t\r\n\f]?|\\([^\r\n\f0-9a-f])/gi, (_, hex, ch) => {
+        if (hex) { const cp = parseInt(hex, 16); return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ''; }
+        return ch || '';
+      });
+    const noCtrl = cssUnescaped.replace(/[\x00-\x1f\x7f]+/g, '');
+    const packed = noCtrl.replace(/\s+/g, '');
+    const check = text + '\n' + decoded + '\n' + cssUnescaped + '\n' + noCtrl;
+    if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignobject|iframe|object|embed|animate[a-z]*|set|handler|listener|audio|video)\b|<!(?:doctype|entity)\b|<\?xml-stylesheet\b|[\s"'\/]on[a-z]+\s*=|[\s"'\/]src(?:doc)?\s*=|\bxml:base\s*=|@import\b|@font-face\b|(?:-(?:webkit|moz)-)?image-set\s*\(|expression\s*\(/i.test(check)) return '';
+    if (/(?:java|vb|live)script:/i.test(packed)) return '';
+    const bare = value => String(value || '').replace(/[\x00-\x20\x7f]+/g, '');
+    let m;
+    const hrefRe = /(?:[\s"'\/])(?:[^\s<>"'=/:]+:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*))/gi;
+    while ((m = hrefRe.exec(noCtrl))) {
+      const target = bare(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+      if (target.charAt(0) !== '#') return '';
+    }
+    const urlRe = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))/gi;
+    while ((m = urlRe.exec(noCtrl))) {
+      const target = bare(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+      if (target.charAt(0) !== '#') return '';
+    }
     return text.replace(/<svg(?=[\s>])(?![^>]*\bxmlns\s*=)/i, '<svg xmlns="http://www.w3.org/2000/svg"');
   }
   function parseSvgDimensions(svgText) {
@@ -1177,7 +1206,8 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       }
     }
     let svgText = '';
-    if (/^<svg[\s>]/i.test(raw) || /^<\?xml/i.test(raw)) {
+    const rawLead = raw.replace(/^\uFEFF/, '').replace(/^(?:\s*(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>))+/i, '').trim();
+    if (/^<(?:[a-z0-9_-]+:)?svg[\s>]/i.test(rawLead) || /^<\?xml/i.test(rawLead)) {
       svgText = sanitizeSvgMarkup(raw);
       if (!svgText) throw new Error('That SVG file contains unsupported markup.');
       raw = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
@@ -1185,7 +1215,20 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       const comma = raw.indexOf(',');
       const payload = comma >= 0 ? raw.slice(comma + 1) : '';
       let decoded = '';
-      try { decoded = /;base64/i.test(raw.slice(0, comma)) ? root.atob(payload) : decodeURIComponent(payload); }
+      try {
+        if (/;base64/i.test(raw.slice(0, comma))) {
+          const bin = root.atob(payload);
+          if (typeof root.TextDecoder === 'function') {
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            decoded = new root.TextDecoder('utf-8').decode(bytes);
+          } else {
+            decoded = decodeURIComponent(escape(bin));
+          }
+        } else {
+          decoded = decodeURIComponent(payload);
+        }
+      }
       catch (_) { throw new Error('That SVG image could not be decoded.'); }
       svgText = sanitizeSvgMarkup(decoded);
       if (!svgText) throw new Error('That SVG image contains unsupported markup.');
@@ -1582,12 +1625,13 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
               passage(item.origin, 'origin', '', origin, 'span');
               if (parts.length === 2) origin.appendChild(doc.createTextNode(parts[1]));
             }
-            core.visibleTranslations(item, opts).forEach(translation => {
+            const previewTranslations = core.visibleTranslations(item, opts);
+            previewTranslations.forEach(translation => {
               const row = make('p', '', preview, 'awp-preview-detail');
               if (translation.language) { const label = core.languageLabel(translation.language, uiLanguageName); setLanguage(make('span', label.text + ': ', row, 'awp-preview-language-name'), label.language); }
               setLanguage(make('span', translation.text, row, 'awp-preview-translation'), translation.language);
             });
-            if (!item.definition && !item.example && !item.origin && !item.translations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
+            if (!(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !previewTranslations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
           }
         }
         preview.scrollTop = 0; preview.scrollLeft = 0;
@@ -1707,7 +1751,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         const missing = selected.filter(item => !item.phonemes.length).length;
         if (missing) notice = tx('word_practice.plan_sounds_missing', 'Words without a prepared sound sequence: {count}. They will appear as whole words.', { count: missing });
       } else if (opts.mode === 'vocabulary') {
-        const missing = selected.filter(item => !item.definition && !item.example && !item.origin && !item.translations.length).length;
+        const missing = selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !core.visibleTranslations(item, opts).length).length;
         if (missing) notice = tx('word_practice.plan_meanings_missing', 'Words without a meaning, example or translation: {count}. Add that content in the source glossary or choose another activity.', { count: missing });
       } else if (opts.mode === 'spelling') {
         const missing = selected.filter(item => !opts.includeAudio || !item.wordAudio).length;
@@ -1719,7 +1763,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       const groups = [];
       const addGroup = (key, fallback, items) => { if (items.length) groups.push({ key, title: tx(key, fallback), items }); };
       if (opts.mode === 'sentence') addGroup('word_practice.review_missing_sentences', 'No prepared sentence activity', current.items.filter(item => !item.sentenceActivity));
-      if (opts.mode === 'vocabulary') addGroup('word_practice.review_missing_meanings', 'No meaning, example or translation', selected.filter(item => !item.definition && !item.example && !item.origin && !item.translations.length));
+      if (opts.mode === 'vocabulary') addGroup('word_practice.review_missing_meanings', 'No meaning, example or translation', selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !core.visibleTranslations(item, opts).length));
       if (opts.mode === 'blend') addGroup('word_practice.review_missing_sounds', 'No prepared sound sequence', selected.filter(item => !item.phonemes.length));
       if (opts.includeAudio) {
         addGroup('word_practice.review_missing_audio', 'No word recording', selected.filter(item => !item.wordAudio));
@@ -1976,7 +2020,9 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       const bank = matcher && typeof matcher.ensureSymbols === 'function'
         ? await matcher.ensureSymbols({ symbols: rawBank })
         : rawBank;
+      if (!isCurrentOperation(run)) return;
       if (bank && !matcher && typeof bank.ready === 'function') { try { await bank.ready(); } catch (_) {} }
+      if (!isCurrentOperation(run)) return;
       let matched = 0, failed = 0;
       for (const item of missing) {
         if (!isCurrentOperation(run)) return;
@@ -1990,6 +2036,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         }
         if (!hit && typeof context.searchSymbols === 'function') {
           const list = await context.searchSymbols(item.word) || [];
+          if (!isCurrentOperation(run)) return;
           const cleanWord = String(item.word || '').trim().toLowerCase();
           hit = list.find(s => s && (s.svg || s.src) && String(s.word || '').trim().toLowerCase() === cleanWord) || list[0] || null;
         }
@@ -2000,13 +2047,16 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
             ? root.AlloModules.WordPractice.rasterizeImage : rasterizeImageToPng;
           png = await rasterizer(hit.svg || hit.src, doc);
         } catch (_) {
+          if (!isCurrentOperation(run)) return;
           failed++;
           continue;
         }
+        if (!isCurrentOperation(run)) return;
         const fallbackCredit = hit.set === 'openmoji' ? { set: 'OpenMoji', license: 'CC BY-SA 4.0' } : { set: 'Mulberry Symbols', author: 'Steve Lee', license: 'CC BY-SA 4.0' };
         applyWordPicture(item.id, png, hit.alt || hit.label || item.word, hit.credit || fallbackCredit);
         matched++;
       }
+      if (!isCurrentOperation(run)) return;
       if (matched) {
         status.textContent = tx('word_practice.pictures_auto_filled', 'Added pictures to {count} word(s).', { count: matched }) + (failed ? ' (' + failed + ' could not be converted.)' : '');
       } else if (failed) {
@@ -2019,11 +2069,12 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       event.stopPropagation();
       const file = rowImageInput.files && rowImageInput.files[0], targetId = symbolTargetId;
       if (!file || !targetId) return;
-      action(async () => {
+      action(async run => {
         const currentItem = pack.items.find(it => it.id === targetId) || catalogue.get(targetId);
         const rasterizer = (root.AlloModules && root.AlloModules.WordPractice && typeof root.AlloModules.WordPractice.rasterizeImage === 'function')
           ? root.AlloModules.WordPractice.rasterizeImage : rasterizeImageToPng;
         const png = await rasterizer(file, doc);
+        if (!isCurrentOperation(run)) return;
         applyWordPicture(targetId, png, (currentItem && currentItem.word) || file.name.replace(/\.[^.]+$/, ''), { set: 'Custom imported image' });
         status.textContent = tx('word_practice.picture_updated', 'Picture updated for {word}.', { word: currentItem ? currentItem.word : 'word' });
       }, rowImageInput);
@@ -2032,19 +2083,22 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       event.stopPropagation();
       const files = Array.from(batchImageInput.files || []);
       if (!files.length) return;
-      action(async () => {
+      action(async run => {
         const current = readPack(); let matched = 0, failed = 0;
         const rasterizer = (root.AlloModules && root.AlloModules.WordPractice && typeof root.AlloModules.WordPractice.rasterizeImage === 'function')
           ? root.AlloModules.WordPractice.rasterizeImage : rasterizeImageToPng;
         for (const file of files) {
+          if (!isCurrentOperation(run)) return;
           const stem = file.name.replace(/\.[^.]+$/, '').replace(/^[0-9]+[-_\s]+/, '').trim().toLowerCase();
           const target = current.items.find(it => core.key(it.word) === core.key(stem)) || (current.items.length === 1 && files.length === 1 ? current.items[0] : null);
           if (!target) continue;
           let png = '';
-          try { png = await rasterizer(file, doc); } catch (_) { failed++; continue; }
+          try { png = await rasterizer(file, doc); } catch (_) { if (!isCurrentOperation(run)) return; failed++; continue; }
+          if (!isCurrentOperation(run)) return;
           applyWordPicture(target.id, png, target.word, { set: 'Custom imported image' });
           matched++;
         }
+        if (!isCurrentOperation(run)) return;
         status.textContent = matched
           ? tx('word_practice.batch_pictures_imported', 'Added custom pictures to {count} word(s).', { count: matched }) + (failed ? ' (' + failed + ' could not be converted.)' : '')
           : failed
@@ -2351,7 +2405,31 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
     const controller = {
       close,
       getPack() { try { return readPack(); } catch (_) { return pack; } },
-      setPack(next = {}) { pack = core.normalizeInput(next); catalogue.clear(); remember(pack); fill(); },
+      setPack(next = {}) {
+        pack = core.normalizeInput(next);
+        review.clear();
+        pack.reviewItemIds?.forEach(id => review.add(id));
+        preparedAudioRevision = 0;
+        preparedAudioPending = false;
+        cardContentRevision = 0;
+        catalogue.clear();
+        annotationStore.clear();
+        glossaryEntryIds.clear();
+        pack.items.forEach(item => {
+          annotationStore.set(item.id, item.annotations || []);
+          if (typeof context.onSaveCardAnnotations === 'function') glossaryEntryIds.add(item.id);
+        });
+        previewId = '';
+        previewIndex = 0;
+        previewMode = '';
+        previewRevealed = false;
+        previewPickerKey = '';
+        previewContentKey = '';
+        lastPictureKey = '';
+        remember(pack);
+        fill();
+        editGuard.saved();
+      },
     };
     if (!inlineHost) active = controller;
     if (context.signal) context.signal.addEventListener('abort', close, { once: true });

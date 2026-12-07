@@ -544,10 +544,12 @@ function vendorAssetUrl(name) {
   return 'http://127.0.0.1' + VENDOR_BOOT_PATH + encoded;
 }
 
-// ── Offline local OS substitute-font resolver (Stage 7 + Stage 6b AcroForm) ──
-// Zero vendored font binaries and zero redistribution: resolves the exact 36
-// metric-compatible CDN substitute font URLs from doc_pipeline_source.jsx
-// against the host machine's own installed TrueType fonts in memory.
+// ── Offline vendored + local OS substitute-font resolver (Stage 7 + Stage 6b AcroForm) ──
+// Resolves the exact 36 metric-compatible CDN substitute font URLs PLUS the 32
+// first-party substitute URLs (loopback /app/vendor/fonts/substitutes/* and
+// alloflow-cdn.pages.dev/vendor/fonts/substitutes/*) against AlloFlow's own
+// vendored OFL/Apache/Bitstream Vera substitute TTFs first, falling back to the
+// host machine's installed TrueType fonts in memory when vendored fonts are absent.
 const MAX_LOCAL_FONT_BYTES = 16 * 1024 * 1024;
 const REQUIRED_TTF_TABLES = Object.freeze(['head', 'hhea', 'maxp', 'hmtx', 'loca', 'glyf']);
 
@@ -596,24 +598,56 @@ function buildSubstituteFontRoutes() {
 }
 const SUBSTITUTE_FONT_ROUTES = buildSubstituteFontRoutes();
 
+function buildFirstPartySubstituteFontRoutes() {
+  const routes = new Map();
+  const addFirstParty = (family, style, filename) => {
+    const spec = Object.freeze({ family, style, filename });
+    routes.set('http://127.0.0.1/app/vendor/fonts/substitutes/' + filename, spec);
+    routes.set('https://alloflow-cdn.pages.dev/vendor/fonts/substitutes/' + filename, spec);
+  };
+  for (const style of ['reg', 'bold', 'italic', 'bolditalic']) {
+    addFirstParty('sans', style, 'LiberationSans-' + (style === 'reg' ? 'Regular' : style === 'bold' ? 'Bold' : style === 'italic' ? 'Italic' : 'BoldItalic') + '.ttf');
+    addFirstParty('times', style, style === 'reg' ? 'Tinos_400Regular.ttf' : style === 'bold' ? 'Tinos_700Bold.ttf' : style === 'italic' ? 'Tinos_400Regular_Italic.ttf' : 'Tinos_700Bold_Italic.ttf');
+    addFirstParty('serif', style, 'DejaVuSerif' + (style === 'reg' ? '' : style === 'bold' ? '-Bold' : style === 'italic' ? '-Italic' : '-BoldItalic') + '.ttf');
+    addFirstParty('mono', style, 'DejaVuSansMono' + (style === 'reg' ? '' : style === 'bold' ? '-Bold' : style === 'italic' ? '-Oblique' : '-BoldOblique') + '.ttf');
+  }
+  return routes;
+}
+const FIRST_PARTY_SUBSTITUTE_FONT_ROUTES = buildFirstPartySubstituteFontRoutes();
+
 const LOCAL_FONT_CANDIDATES = Object.freeze({
   'sans:reg': Object.freeze(['LiberationSans-Regular.ttf', 'Arimo-Regular.ttf', 'arial.ttf', 'Arial.ttf', 'DejaVuSans.ttf']),
   'sans:bold': Object.freeze(['LiberationSans-Bold.ttf', 'Arimo-Bold.ttf', 'arialbd.ttf', 'Arial Bold.ttf', 'DejaVuSans-Bold.ttf']),
   'sans:italic': Object.freeze(['LiberationSans-Italic.ttf', 'Arimo-Italic.ttf', 'ariali.ttf', 'Arial Italic.ttf', 'DejaVuSans-Oblique.ttf']),
   'sans:bolditalic': Object.freeze(['LiberationSans-BoldItalic.ttf', 'Arimo-BoldItalic.ttf', 'arialbi.ttf', 'Arial Bold Italic.ttf', 'DejaVuSans-BoldOblique.ttf']),
-  'times:reg': Object.freeze(['LiberationSerif-Regular.ttf', 'Tinos-Regular.ttf', 'times.ttf', 'Times New Roman.ttf', 'DejaVuSerif.ttf']),
-  'times:bold': Object.freeze(['LiberationSerif-Bold.ttf', 'Tinos-Bold.ttf', 'timesbd.ttf', 'Times New Roman Bold.ttf', 'DejaVuSerif-Bold.ttf']),
-  'times:italic': Object.freeze(['LiberationSerif-Italic.ttf', 'Tinos-Italic.ttf', 'timesi.ttf', 'Times New Roman Italic.ttf', 'DejaVuSerif-Italic.ttf']),
-  'times:bolditalic': Object.freeze(['LiberationSerif-BoldItalic.ttf', 'Tinos-BoldItalic.ttf', 'timesbi.ttf', 'Times New Roman Bold Italic.ttf', 'DejaVuSerif-BoldItalic.ttf']),
+  'times:reg': Object.freeze(['Tinos_400Regular.ttf', 'LiberationSerif-Regular.ttf', 'Tinos-Regular.ttf', 'times.ttf', 'Times New Roman.ttf', 'DejaVuSerif.ttf']),
+  'times:bold': Object.freeze(['Tinos_700Bold.ttf', 'LiberationSerif-Bold.ttf', 'Tinos-Bold.ttf', 'timesbd.ttf', 'Times New Roman Bold.ttf', 'DejaVuSerif-Bold.ttf']),
+  'times:italic': Object.freeze(['Tinos_400Regular_Italic.ttf', 'LiberationSerif-Italic.ttf', 'Tinos-Italic.ttf', 'timesi.ttf', 'Times New Roman Italic.ttf', 'DejaVuSerif-Italic.ttf']),
+  'times:bolditalic': Object.freeze(['Tinos_700Bold_Italic.ttf', 'LiberationSerif-BoldItalic.ttf', 'Tinos-BoldItalic.ttf', 'timesbi.ttf', 'Times New Roman Bold Italic.ttf', 'DejaVuSerif-BoldItalic.ttf']),
   'serif:reg': Object.freeze(['DejaVuSerif.ttf', 'georgia.ttf', 'Georgia.ttf', 'LiberationSerif-Regular.ttf', 'times.ttf', 'Times New Roman.ttf']),
   'serif:bold': Object.freeze(['DejaVuSerif-Bold.ttf', 'georgiab.ttf', 'Georgia Bold.ttf', 'LiberationSerif-Bold.ttf', 'timesbd.ttf', 'Times New Roman Bold.ttf']),
   'serif:italic': Object.freeze(['DejaVuSerif-Italic.ttf', 'georgiai.ttf', 'Georgia Italic.ttf', 'LiberationSerif-Italic.ttf', 'timesi.ttf', 'Times New Roman Italic.ttf']),
   'serif:bolditalic': Object.freeze(['DejaVuSerif-BoldItalic.ttf', 'georgiaz.ttf', 'Georgia Bold Italic.ttf', 'LiberationSerif-BoldItalic.ttf', 'timesbi.ttf', 'Times New Roman Bold Italic.ttf']),
-  'mono:reg': Object.freeze(['LiberationMono-Regular.ttf', 'Cousine-Regular.ttf', 'DejaVuSansMono.ttf', 'cour.ttf', 'Courier New.ttf', 'consola.ttf']),
-  'mono:bold': Object.freeze(['LiberationMono-Bold.ttf', 'Cousine-Bold.ttf', 'DejaVuSansMono-Bold.ttf', 'courbd.ttf', 'Courier New Bold.ttf', 'consolab.ttf']),
-  'mono:italic': Object.freeze(['LiberationMono-Italic.ttf', 'Cousine-Italic.ttf', 'DejaVuSansMono-Oblique.ttf', 'couri.ttf', 'Courier New Italic.ttf', 'consolai.ttf']),
-  'mono:bolditalic': Object.freeze(['LiberationMono-BoldItalic.ttf', 'Cousine-BoldItalic.ttf', 'DejaVuSansMono-BoldOblique.ttf', 'courbi.ttf', 'Courier New Bold Italic.ttf', 'consolaz.ttf']),
+  'mono:reg': Object.freeze(['DejaVuSansMono.ttf', 'LiberationMono-Regular.ttf', 'Cousine-Regular.ttf', 'cour.ttf', 'Courier New.ttf', 'consola.ttf']),
+  'mono:bold': Object.freeze(['DejaVuSansMono-Bold.ttf', 'LiberationMono-Bold.ttf', 'Cousine-Bold.ttf', 'courbd.ttf', 'Courier New Bold.ttf', 'consolab.ttf']),
+  'mono:italic': Object.freeze(['DejaVuSansMono-Oblique.ttf', 'LiberationMono-Italic.ttf', 'Cousine-Italic.ttf', 'couri.ttf', 'Courier New Italic.ttf', 'consolai.ttf']),
+  'mono:bolditalic': Object.freeze(['DejaVuSansMono-BoldOblique.ttf', 'LiberationMono-BoldItalic.ttf', 'Cousine-BoldItalic.ttf', 'courbi.ttf', 'Courier New Bold Italic.ttf', 'consolaz.ttf']),
 });
+
+function vendoredSubstituteFontRoots() {
+  const seen = new Set();
+  const roots = [];
+  for (const base of [ASSETS_ROOT, REPO_ROOT]) {
+    if (!base) continue;
+    const dir = path.join(base, 'vendor', 'fonts', 'substitutes');
+    if (seen.has(dir)) continue;
+    seen.add(dir);
+    try {
+      if (fs.existsSync(dir)) roots.push({ dir, boundary: dir });
+    } catch (_) {}
+  }
+  return roots;
+}
 
 function localFontRootsForPlatform(platform = process.platform, env = process.env) {
   if (platform === 'win32') {
@@ -690,7 +724,7 @@ function resolveLocalSubstituteFont(family, style, options) {
   if (useCache && localSubstituteFontCache.has(key)) return localSubstituteFontCache.get(key);
 
   const platform = (options && options.platform) || process.platform;
-  const roots = (options && options.roots) || localFontRootsForPlatform(platform);
+  const roots = (options && options.roots) || [...vendoredSubstituteFontRoots(), ...localFontRootsForPlatform(platform)];
   let resolved = null;
   for (const entry of roots) {
     const dir = typeof entry === 'string' ? entry : entry.dir;
@@ -751,6 +785,30 @@ async function installVendorRuntime(page, options) {
       return route.fulfill({ status: 200, contentType: runtimeFile.kind === 'wasm' ? 'application/wasm' : 'text/javascript; charset=utf-8',
         headers: { 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' }, body: runtimeFile.body });
     }
+    if (route.request().method() === 'GET' && !parsed.search && !parsed.hash && parsed.origin === 'http://127.0.0.1') {
+      const fpSub = FIRST_PARTY_SUBSTITUTE_FONT_ROUTES.get(parsed.href);
+      if (fpSub) {
+        const localFont = resolveLocalSubstituteFont(fpSub.family, fpSub.style);
+        if (localFont && localFont.bytes) {
+          return route.fulfill({
+            status: 200,
+            contentType: 'font/ttf',
+            headers: {
+              'Access-Control-Allow-Origin': 'http://127.0.0.1',
+              'X-Content-Type-Options': 'nosniff',
+              'Cache-Control': 'no-store',
+            },
+            body: localFont.bytes,
+          });
+        }
+        return route.fulfill({
+          status: 404,
+          contentType: 'text/plain; charset=utf-8',
+          headers: { 'Access-Control-Allow-Origin': 'http://127.0.0.1', 'Cache-Control': 'no-store' },
+          body: 'local substitute font not found',
+        });
+      }
+    }
     if (parsed.protocol === 'file:') {
       return route.abort();
     }
@@ -776,7 +834,7 @@ async function installVendorRuntime(page, options) {
       return route.abort();
     }
     if (route.request().method() === 'GET' && !parsed.search && !parsed.hash) {
-      const subSpec = SUBSTITUTE_FONT_ROUTES.get(parsed.href);
+      const subSpec = FIRST_PARTY_SUBSTITUTE_FONT_ROUTES.get(parsed.href) || SUBSTITUTE_FONT_ROUTES.get(parsed.href);
       if (subSpec) {
         const localFont = resolveLocalSubstituteFont(subSpec.family, subSpec.style);
         if (localFont && localFont.bytes) {
@@ -2334,7 +2392,7 @@ function createDriver(options) {
     const _isPdfInput = /\.pdf$/i.test(fileName);
     (opts.onLog || log)('remediate: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB, target ' + (opts.targetScore || 95) + ')');
     const runOut = await withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
+      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
         const pipeline = window.__mcpPipeline;
         // Text-family conversion — same mirror of the browser intake as audit()'s evaluate.
         let b64 = _rawB64;
@@ -2777,6 +2835,7 @@ function createDriver(options) {
               title: (_htmlTitle && !/^Accessible Document\b/i.test(_htmlTitle)) ? _htmlTitle : (_srcTitle || fileName.replace(/\.pdf$/i, '')),
               lang: (cur && cur.documentLanguage) || (audit && audit.documentLanguage) || 'en',
               subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance',
+              ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}),
             };
             const tagged = await pipeline.createTaggedPdf(bytes, cur, tagOptions);
             textLayerCaution = (0, eval)('(' + scanLayerCautionFn + ')')(tagged && tagged.ocrTextLayer);
@@ -2925,9 +2984,11 @@ function createDriver(options) {
           ? [Math.max(1, Number(opts.pageRange[0]) || 1), Math.max(1, Number(opts.pageRange[1]) || 1)]
           : null,
         textFamily: textFamilyKind(fileName),
-        // Tagged-PDF export is a PDF-in → PDF-out artifact; for DOCX/PPTX inputs the
-        // accessible HTML is the deliverable (matches the app).
-        wantTaggedPdf: opts.taggedPdf !== false && _isPdfInput,
+        // Tagged-PDF export is a PDF-in → PDF-out artifact by default; when exportMode is
+        // 'clean_rebuild', skip in-place createTaggedPdf so the Node-side Chromium/typeset
+        // builder produces the tagged PDF for both PDF and non-PDF inputs.
+        wantTaggedPdf: opts.taggedPdf !== false && _isPdfInput && opts.exportMode !== 'clean_rebuild',
+        pdfuaPart: opts.pdfuaPart === 2 ? 2 : 1,
         wantAutoContinue: !!opts.autoContinue,
         autoContinueRounds: Math.max(1, Math.min(5, Number(opts.autoContinueRounds) || 3)),
         resumeCheckpoint: opts.resumeCheckpoint || null,
@@ -2957,6 +3018,7 @@ function createDriver(options) {
           html: runOut.accessibleHtml,
           title,
           lang,
+          pdfuaPart: opts.pdfuaPart === 2 ? 2 : 1,
           preferChromium: opts.preferChromium === true,
           signal: opts.signal,
           onLog: opts.onLog,
@@ -3100,7 +3162,7 @@ function createDriver(options) {
     return Object.assign({}, result || {}, overrides || {}, {
       inputSha256: snapshot.inputSha256,
       inputBytes: snapshot.inputBytes,
-      profile: 'ua1',
+      profile: (overrides && overrides.profile) || (result && result.profile) || 'ua1',
       validatorVersion: (overrides && Object.prototype.hasOwnProperty.call(overrides, 'validatorVersion'))
         ? overrides.validatorVersion
         : ((result && result.validatorVersion) || null),
@@ -3109,11 +3171,15 @@ function createDriver(options) {
     });
   }
 
-  // Offline PDF/UA-1 validation for the remote runner. Production calls the pinned veraPDF CLI
-  // JAR directly through Java so neither document bytes nor executable dependencies leave the
-  // container. The caller may cancel via AbortSignal; cancellation terminates the Java process.
+  // Offline PDF/UA-1 / PDF/UA-2 validation for the local MCP server and remote runner.
+  // Production calls the pinned veraPDF CLI JAR directly through Java so neither document
+  // bytes nor executable dependencies leave the machine. The caller may cancel via AbortSignal.
   async function validatePdfUaCli(opts) {
     const o = opts || {};
+    const profile = o.profile === undefined ? 'ua1' : String(o.profile);
+    if (profile !== 'ua1' && profile !== 'ua2') {
+      throw new Error('Unsupported PDF/UA validation profile: ' + profile + ' (expected "ua1" or "ua2")');
+    }
     const signal = o.signal;
     if (signal && signal.aborted) throw validationCancelledError(signal);
     const snapshot = snapshotPdfForValidation(o.filePath, o.maxBytes);
@@ -3147,7 +3213,7 @@ function createDriver(options) {
             'Note that macOS ships a java stub on PATH even when no runtime is installed.');
         }
       }
-      const args = ['-jar', jarPath, '--format', 'json', '--flavour', 'ua1', '--maxfailuresdisplayed', '25', '--loglevel', '1', immutablePath];
+      const args = ['-jar', jarPath, '--format', 'json', '--flavour', profile, '--maxfailuresdisplayed', '25', '--loglevel', '1', immutablePath];
       const javaEnv = { ...process.env };
       for (const k of Object.keys(javaEnv)) {
         if (/(?:API_KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY)/i.test(k)
@@ -3200,7 +3266,7 @@ function createDriver(options) {
             return finish(reject, new Error('veraPDF CLI returned no valid JSON (exit ' + code + (errDetail ? ': ' + errDetail : '') + ')'));
           }
           let evidence;
-          try { evidence = Verification.parsePdfUaCliReport(parsed, code); }
+          try { evidence = Verification.parsePdfUaCliReport(parsed, code, { profile }); }
           catch (parseError) {
             // A job veraPDF ended early keeps its own message: it says the PDF was only partly
             // checked, with the count. Anything else names the reason instead of swallowing it.
@@ -3230,6 +3296,7 @@ function createDriver(options) {
           finish(resolve, {
             status: validation.compliant ? 'compliant' : 'noncompliant',
             validator: 'veraPDF',
+            profile,
             validatorVersion: core && typeof core.version === 'string' ? core.version : null,
             ...counts,
             failedRuleSummaries,
@@ -4307,8 +4374,9 @@ function createDriver(options) {
     const b64 = readDocBase64(o.filePath);
     (o.onLog || log)('finalize: ' + fileName + ' from a person-edited accessible version (' + Math.round(html.length / 1024) + ' KB); no AI model is used');
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
-    return withRunPage(Object.assign({}, o, { fileName, modelBridge: noModel }), (page) =>
-      page.evaluate(async ({ b64, fileName, html, furniture, reviewer, scanReading, carryFn, pdfLibCdn, sourceCoverageFn, verificationEvidenceFn, activeContentFn }) => {
+    const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
+    const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: noModel }), (page) =>
+      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, furniture, reviewer, scanReading, carryFn, pdfLibCdn, sourceCoverageFn, verificationEvidenceFn, activeContentFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -4360,78 +4428,83 @@ function createDriver(options) {
         try {
           if (activeDecision.error) throw new Error(activeDecision.error);
           if (failures.length) throw new Error('distribution_review_required');
-          taggedPdfExportMode = 'original_layout';
-          progress('tag', 'building tagged PDF');
-          let htmlTitle = '', srcTitle = '', htmlLang = '';
-          try {
-            const parsed = new DOMParser().parseFromString(html, 'text/html');
-            htmlTitle = String(parsed.title || '').replace(/\s+/g, ' ').trim();
-            htmlLang = String((parsed.documentElement && parsed.documentElement.getAttribute('lang')) || '').trim();
-          } catch (_) {}
-          try { srcTitle = String((await window.PDFLib.PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true })).getTitle() || '').replace(/\s+/g, ' ').trim(); } catch (_) {}
-          const tagOptions = {
-            title: (htmlTitle && !/^Accessible Document\b/i.test(htmlTitle)) ? htmlTitle : (srcTitle || fileName.replace(/\.pdf$/i, '')),
-            lang: htmlLang || 'en',
-            subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance',
-          };
-          // A scan: the person's corrections go onto the reading's word boxes too, so search and copy find them. The word check
-          // above used the reading as the run saved it, so each correction is still listed for the person to confirm.
-          let tagPages = scanned ? scanReading.pages : null;
-          if (scanned && typeof pipeline.alignReadingOntoOcrWords === 'function') {
-            try { carried = (0, eval)('(' + carryFn + ')')(scanReading.pages, pipeline.htmlToPlainText(html) || '', pipeline.alignReadingOntoOcrWords); tagPages = carried.pages; } catch (_) { carried = null; }
-          }
-          const fixLike = {
-            accessibleHtml: html, isScanned: scanned, groundTruthPages: tagPages, groundTruthMethod: scanned ? (scanReading.method || 'ocr') : null, sourceStructTree: null,
-            sourceKind: 'pdf', finalText: pipeline.htmlToPlainText(html), ocrAccuracy: null,
-          };
-          // (2026-11-09) A marked-up copy must not ship its reviewer comments: highlights, underlines, strike-outs, sticky
-          // notes, carets and their popups are taken out of the bytes that get tagged. Text boxes, shapes and stamps may be
-          // the document's own content (typed-in text, a signature stamp), so they stay and are counted for the person.
-          let tagBytes = bytes;
-          try {
-            const NS = window.PDFLib;
-            const d = await NS.PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
-            for (const pg of d.getPages()) {
-              const annots = pg.node.Annots && pg.node.Annots();
-              if (!annots) continue;
-              const keep = []; let dropped = 0;
-              for (let i = 0; i < annots.size(); i++) {
-                const ref = annots.get(i), a = d.context.lookup(ref);
-                const st = a && typeof a.get === 'function' ? String(a.get(NS.PDFName.of('Subtype')) || '') : '';
-                if (/^\/(?:Highlight|Underline|StrikeOut|Squiggly|Text|Caret)$/.test(st)) { dropped++; commentsRemoved++; }
-                else if (st === '/Popup') dropped++;
-                else { keep.push(ref); if (/^\/(?:FreeText|Square|Circle|Ink|Polygon|PolyLine|Line|Stamp)$/.test(st)) markupKept++; }
-              }
-              if (dropped) pg.node.set(NS.PDFName.of('Annots'), d.context.obj(keep));
-            }
-            if (commentsRemoved) tagBytes = await d.save({ useObjectStreams: false });
-          } catch (_) { tagBytes = bytes; commentsRemoved = 0; }
-          const tagged = await pipeline.createTaggedPdf(tagBytes, fixLike, tagOptions);
-          ocrLayer = tagged && tagged.ocrTextLayer && typeof tagged.ocrTextLayer === 'object' ? tagged.ocrTextLayer : null;
-          const outBytes = tagged && (tagged.bytes || tagged);
-          const delivery = pipeline.taggedPdfDeliveryVerdict(tagged);
-          taggedPdfDelivery = delivery && typeof delivery === 'object'
-            ? { ok: delivery.ok === true, code: String(delivery.code || '') }
-            : { ok: false, code: 'delivery-verdict-unavailable' };
-          if (outBytes && outBytes.length && taggedPdfDelivery.ok) {
-            let ob = ''; const CH = 0x8000;
-            for (let i = 0; i < outBytes.length; i += CH) ob += String.fromCharCode.apply(null, Array.from(outBytes.subarray(i, i + CH)));
-            taggedPdfB64 = btoa(ob);
-            const rn = tagged && tagged.postExportValidator && tagged.postExportValidator.readingNotes;
-            if (Array.isArray(rn)) taggedPdfReadingNotes = rn.map((n) => String((n && n.detail) || '')).filter(Boolean);
-            if (coverageHold) {
-              taggedPdfHeld = { b64: taggedPdfB64, exportMode: taggedPdfExportMode, delivery: taggedPdfDelivery, readingNotes: taggedPdfReadingNotes };
-              taggedPdfB64 = null; taggedPdfReadingNotes = [];
-            }
+          if (exportMode === 'clean_rebuild') {
+            taggedPdfExportMode = 'clean_rebuild';
           } else {
-            // The edit is why the PDF failed its own byte checks most often: say which check.
-            const why = delivery && delivery.reason ? String(delivery.reason).replace(/\s+/g, ' ').slice(0, 400) : '';
-            taggedPdfError = outBytes && outBytes.length
-              ? 'tagged_pdf_delivery_unverified' + (taggedPdfDelivery.code ? ' (' + taggedPdfDelivery.code + (why ? ': ' + why : '') + ')' : '')
-              : 'createTaggedPdf returned no bytes';
+            taggedPdfExportMode = 'original_layout';
+            progress('tag', 'building tagged PDF');
+            let htmlTitle = '', srcTitle = '', htmlLang = '';
+            try {
+              const parsed = new DOMParser().parseFromString(html, 'text/html');
+              htmlTitle = String(parsed.title || '').replace(/\s+/g, ' ').trim();
+              htmlLang = String((parsed.documentElement && parsed.documentElement.getAttribute('lang')) || '').trim();
+            } catch (_) {}
+            try { srcTitle = String((await window.PDFLib.PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true })).getTitle() || '').replace(/\s+/g, ' ').trim(); } catch (_) {}
+            const tagOptions = {
+              title: (htmlTitle && !/^Accessible Document\b/i.test(htmlTitle)) ? htmlTitle : (srcTitle || fileName.replace(/\.pdf$/i, '')),
+              lang: htmlLang || 'en',
+              subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance',
+              ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}),
+            };
+            // A scan: the person's corrections go onto the reading's word boxes too, so search and copy find them. The word check
+            // above used the reading as the run saved it, so each correction is still listed for the person to confirm.
+            let tagPages = scanned ? scanReading.pages : null;
+            if (scanned && typeof pipeline.alignReadingOntoOcrWords === 'function') {
+              try { carried = (0, eval)('(' + carryFn + ')')(scanReading.pages, pipeline.htmlToPlainText(html) || '', pipeline.alignReadingOntoOcrWords); tagPages = carried.pages; } catch (_) { carried = null; }
+            }
+            const fixLike = {
+              accessibleHtml: html, isScanned: scanned, groundTruthPages: tagPages, groundTruthMethod: scanned ? (scanReading.method || 'ocr') : null, sourceStructTree: null,
+              sourceKind: 'pdf', finalText: pipeline.htmlToPlainText(html), ocrAccuracy: null,
+            };
+            // (2026-11-09) A marked-up copy must not ship its reviewer comments: highlights, underlines, strike-outs, sticky
+            // notes, carets and their popups are taken out of the bytes that get tagged. Text boxes, shapes and stamps may be
+            // the document's own content (typed-in text, a signature stamp), so they stay and are counted for the person.
+            let tagBytes = bytes;
+            try {
+              const NS = window.PDFLib;
+              const d = await NS.PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+              for (const pg of d.getPages()) {
+                const annots = pg.node.Annots && pg.node.Annots();
+                if (!annots) continue;
+                const keep = []; let dropped = 0;
+                for (let i = 0; i < annots.size(); i++) {
+                  const ref = annots.get(i), a = d.context.lookup(ref);
+                  const st = a && typeof a.get === 'function' ? String(a.get(NS.PDFName.of('Subtype')) || '') : '';
+                  if (/^\/(?:Highlight|Underline|StrikeOut|Squiggly|Text|Caret)$/.test(st)) { dropped++; commentsRemoved++; }
+                  else if (st === '/Popup') dropped++;
+                  else { keep.push(ref); if (/^\/(?:FreeText|Square|Circle|Ink|Polygon|PolyLine|Line|Stamp)$/.test(st)) markupKept++; }
+                }
+                if (dropped) pg.node.set(NS.PDFName.of('Annots'), d.context.obj(keep));
+              }
+              if (commentsRemoved) tagBytes = await d.save({ useObjectStreams: false });
+            } catch (_) { tagBytes = bytes; commentsRemoved = 0; }
+            const tagged = await pipeline.createTaggedPdf(tagBytes, fixLike, tagOptions);
+            ocrLayer = tagged && tagged.ocrTextLayer && typeof tagged.ocrTextLayer === 'object' ? tagged.ocrTextLayer : null;
+            const outBytes = tagged && (tagged.bytes || tagged);
+            const delivery = pipeline.taggedPdfDeliveryVerdict(tagged);
+            taggedPdfDelivery = delivery && typeof delivery === 'object'
+              ? { ok: delivery.ok === true, code: String(delivery.code || '') }
+              : { ok: false, code: 'delivery-verdict-unavailable' };
+            if (outBytes && outBytes.length && taggedPdfDelivery.ok) {
+              let ob = ''; const CH = 0x8000;
+              for (let i = 0; i < outBytes.length; i += CH) ob += String.fromCharCode.apply(null, Array.from(outBytes.subarray(i, i + CH)));
+              taggedPdfB64 = btoa(ob);
+              const rn = tagged && tagged.postExportValidator && tagged.postExportValidator.readingNotes;
+              if (Array.isArray(rn)) taggedPdfReadingNotes = rn.map((n) => String((n && n.detail) || '')).filter(Boolean);
+              if (coverageHold) {
+                taggedPdfHeld = { b64: taggedPdfB64, exportMode: taggedPdfExportMode, delivery: taggedPdfDelivery, readingNotes: taggedPdfReadingNotes };
+                taggedPdfB64 = null; taggedPdfReadingNotes = [];
+              }
+            } else {
+              // The edit is why the PDF failed its own byte checks most often: say which check.
+              const why = delivery && delivery.reason ? String(delivery.reason).replace(/\s+/g, ' ').slice(0, 400) : '';
+              taggedPdfError = outBytes && outBytes.length
+                ? 'tagged_pdf_delivery_unverified' + (taggedPdfDelivery.code ? ' (' + taggedPdfDelivery.code + (why ? ': ' + why : '') + ')' : '')
+                : 'createTaggedPdf returned no bytes';
+            }
           }
         } catch (e) { taggedPdfError = (e && e.message) || String(e); }
-        if (coverageHold) {
+        if (coverageHold && exportMode !== 'clean_rebuild') {
           if (!taggedPdfHeld) taggedPdfHeldUnavailable = taggedPdfError || 'no tagged PDF was built';
           taggedPdfError = 'content_coverage_requires_review'; taggedPdfDelivery = null; taggedPdfExportMode = null;
         }
@@ -4502,6 +4575,8 @@ function createDriver(options) {
         };
       }, {
         b64, fileName, html,
+        pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
+        exportMode,
         furniture: Array.isArray(o.furnitureTexts) ? o.furnitureTexts.filter((t) => typeof t === 'string').slice(0, 2000) : null,
         reviewer: String(o.reviewer || 'a person').slice(0, 200),
         scanReading: o.scanReading && Array.isArray(o.scanReading.pages) ? { method: o.scanReading.method || null, sourceText: typeof o.scanReading.sourceText === 'string' ? o.scanReading.sourceText : null, pages: o.scanReading.pages } : null,
@@ -4511,6 +4586,62 @@ function createDriver(options) {
         activeContentFn: activeContentDecision.toString(),
         carryFn: ScanCorrections.carryCorrectionsOntoReading.toString(),
       }));
+    if (exportMode === 'clean_rebuild' && out && !out.taggedPdfError && !out.activeContentDetected) {
+      const coverageHold = !!(out.contentCoverage && out.contentCoverage.reviewRequired);
+      try {
+        const stemTitle = fileName.replace(/\.pdf$/i, '');
+        const htmlTitle = ChromiumPdf.extractHtmlTitle(html);
+        const title = (htmlTitle && !/^Accessible Document\b/i.test(htmlTitle)) ? htmlTitle : stemTitle;
+        const lang = ChromiumPdf.extractHtmlLang(html) || 'en';
+        const ts = await renderTypesetTaggedPdf({
+          html,
+          title,
+          lang,
+          pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
+          preferChromium: o.preferChromium === true,
+          signal: o.signal,
+          onLog: o.onLog,
+        });
+        if (ts && ts.b64 && ts.delivery && ts.delivery.ok) {
+          out.taggedPdfExportMode = 'clean_rebuild';
+          out.taggedPdfDelivery = { ok: true, code: ts.delivery.code || 'verified' };
+          out.taggedPdfEngine = ts.engine;
+          if (coverageHold) {
+            out.taggedPdfHeld = { b64: ts.b64, exportMode: 'clean_rebuild', delivery: out.taggedPdfDelivery, readingNotes: [] };
+            out.taggedPdfB64 = null;
+            out.taggedPdfError = 'content_coverage_requires_review';
+            out.taggedPdfDelivery = null;
+            out.taggedPdfExportMode = null;
+          } else {
+            out.taggedPdfB64 = ts.b64;
+            out.taggedPdfError = null;
+          }
+        } else {
+          const code = (ts && ts.delivery && ts.delivery.code) || 'validator-failed';
+          const why = (ts && ts.delivery && ts.delivery.reason) ? ': ' + String(ts.delivery.reason).slice(0, 300) : '';
+          out.taggedPdfExportMode = 'clean_rebuild';
+          out.taggedPdfDelivery = { ok: false, code };
+          out.taggedPdfError = 'tagged_pdf_delivery_unverified (' + code + why + ')';
+          if (coverageHold) {
+            out.taggedPdfHeldUnavailable = out.taggedPdfError;
+            out.taggedPdfError = 'content_coverage_requires_review';
+            out.taggedPdfDelivery = null;
+            out.taggedPdfExportMode = null;
+          }
+        }
+      } catch (tsErr) {
+        out.taggedPdfExportMode = 'clean_rebuild';
+        out.taggedPdfDelivery = { ok: false, code: 'validator-error' };
+        out.taggedPdfError = (tsErr && tsErr.message) || String(tsErr);
+        if (coverageHold) {
+          out.taggedPdfHeldUnavailable = out.taggedPdfError;
+          out.taggedPdfError = 'content_coverage_requires_review';
+          out.taggedPdfDelivery = null;
+          out.taggedPdfExportMode = null;
+        }
+      }
+    }
+    return out;
   }
 
   // ── The comments a person left on the original PDF (2026-11-09; tool pdf_read_annotations) ───────────────
@@ -4567,11 +4698,14 @@ function createDriver(options) {
     const lang = o.lang || ChromiumPdf.extractHtmlLang(html) || 'en';
     const htmlTitle = ChromiumPdf.extractHtmlTitle(html);
     const title = (o.title && String(o.title).trim()) || htmlTitle || 'Accessible document';
-    const pdfuaId = (o.pdfuaId === null || o.pdfuaId === 'none' || o.pdfuaId === false) ? null : 1;
+    const rawPdfua = o.pdfuaPart !== undefined ? o.pdfuaPart : o.pdfuaId;
+    const pdfuaId = (rawPdfua === null || rawPdfua === 'none' || rawPdfua === false)
+      ? null
+      : ((rawPdfua === 2 || rawPdfua === '2') ? 2 : 1);
     const scriptInfo = ChromiumPdf.detectNonLatinOrShapingScript(html, lang);
     let fallbackReason = null;
 
-    if (!o.preferChromium && !scriptInfo.needsChromium) {
+    if (!o.preferChromium && !scriptInfo.needsChromium && pdfuaId !== 2) {
       try {
         const pdflibOut = await withHtmlPage(false, async (page) => page.evaluate(async ({ html: h, title: t, lang: l }) => {
           const p = window.__mcpPipeline;
@@ -4780,6 +4914,8 @@ module.exports = {
   validateTrueTypeFontBuffer,
   isPathContainedInRoot,
   resolveLocalSubstituteFont,
+  FIRST_PARTY_SUBSTITUTE_FONT_ROUTES,
+  vendoredSubstituteFontRoots,
   ChromiumPdf,
   NodeExporters,
   runAccessibleHtmlToolNode(opts) {
@@ -4811,14 +4947,15 @@ if (require.main === module) {
   (async () => {
     const [, , cmd, file, outDir] = process.argv;
     if (!cmd || !file || ['audit', 'remediate', 'validate'].indexOf(cmd) === -1) {
-      defaultLog('usage: node remediation_headless_driver.cjs <audit|remediate|validate> <file.pdf> [outDir]');
-      defaultLog('  validate = PDF/UA-1 check via veraPDF; needs NO GEMINI_API_KEY');
+      defaultLog('usage: node remediation_headless_driver.cjs <audit|remediate|validate> <file.pdf> [outDir|ua1|ua2]');
+      defaultLog('  validate = PDF/UA-1 (default) or PDF/UA-2 (pass ua2) check via veraPDF; needs NO GEMINI_API_KEY');
       process.exit(2);
     }
     const driver = createDriver({});
     try {
       if (cmd === 'validate') {
-        const out = await driver.validatePdfUaCli({ filePath: path.resolve(file) });
+        const profile = outDir === 'ua2' ? 'ua2' : 'ua1';
+        const out = await driver.validatePdfUaCli({ filePath: path.resolve(file), profile });
         process.stdout.write(JSON.stringify(out, null, 2) + '\n');
       } else if (cmd === 'audit') {
         const out = await driver.audit({ filePath: path.resolve(file) });

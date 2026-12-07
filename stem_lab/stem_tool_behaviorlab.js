@@ -6687,7 +6687,7 @@ dataRef.current = d;
 
                     document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
-                    URL.revokeObjectURL(url);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
 
                     if (addToast) addToast(__alloT('stem.behaviorlab.toast_abc_exported', '\uD83D\uDCE5 ABC log exported as CSV.'), 'success');
 

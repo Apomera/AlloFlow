@@ -28535,7 +28535,8 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                         strandName: (id) => WS_CORE.strandLabel(WS_CORE.activityStrand(id)),
                       });
                       try {
-                        const url = URL.createObjectURL(new Blob([file.text], { type: "text/csv;charset=utf-8" }));
+                        const csvText = typeof file.text === "string" && file.text.charCodeAt(0) === 0xfeff ? file.text : "\ufeff" + String(file.text || "");
+                        const url = URL.createObjectURL(new Blob([csvText], { type: "text/csv;charset=utf-8" }));
                         const link = document.createElement("a");
                         link.href = url; link.download = file.name;
                         document.body.appendChild(link); link.click(); link.remove();

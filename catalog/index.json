@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-06T14:54:19.234Z",
+  "generated_at": "2026-12-07T00:10:19.946Z",
   "entries": [
     {
       "slug": "ai_literacy_verification_grade7_12",
@@ -3863,6 +3863,98 @@
       "share_slug": "fractions-number-line-grade4"
     },
     {
+      "slug": "sel_healthy_boundaries_conflict_grade9_12",
+      "title": "Healthy Boundaries, Peer Pressure & Conflict Resolution — Illustrated Edition",
+      "subject": "SEL / Character",
+      "grade_level": "9-12",
+      "tags": [
+        "sel-healthy-boundaries-conflict",
+        "sel",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T10:00:00.000Z",
+      "path": "allopacks/current/sel_healthy_boundaries_conflict_grade9_12.allopack.json",
+      "standards": [
+        {
+          "code": "CASEL Relationship Skills",
+          "description": "communicating clearly, listening actively, resisting negative social pressure, and resolving conflicts constructively in high school"
+        },
+        {
+          "code": "CASEL Self-Awareness",
+          "description": "recognizing personal values, limits, and emotional triggers"
+        },
+        {
+          "code": "CASEL Responsible Decision-Making",
+          "description": "evaluating safety, digital ethics, and social consequences for self and others"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://casel.org/fundamentals-of-sel/",
+          "title": "CASEL Framework: Core SEL Competencies (Relationship Skills & Responsible Decision-Making)"
+        },
+        {
+          "url": "https://ggie.berkeley.edu/",
+          "title": "Greater Good in Education (UC Berkeley): High School Boundaries, Communication & Conflict Resolution"
+        }
+      ],
+      "created_at": "2026-12-06T10:00:00.000Z",
+      "updated_at": null,
+      "share_slug": "sel-healthy-boundaries-conflict-grade9-12"
+    },
+    {
       "slug": "word_families_grade1",
       "title": "Learn One, Read Many — Word Families — Illustrated Edition",
       "subject": "English Language Arts",
@@ -4597,6 +4689,110 @@
       "created_at": "2026-09-05T13:00:00.000Z",
       "updated_at": null,
       "share_slug": "moon-phases-grade6"
+    },
+    {
+      "slug": "needs_wants_economics_grade1_3",
+      "title": "Needs, Wants, Goods, Services & Smart Choices — Illustrated Edition",
+      "subject": "Social Studies",
+      "grade_level": "1-3",
+      "tags": [
+        "needs-wants-economics",
+        "c3",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T09:55:00.000Z",
+      "path": "allopacks/current/needs_wants_economics_grade1_3.allopack.json",
+      "standards": [
+        {
+          "code": "NCSS C3 D2.Eco.1.K-2",
+          "description": "explain how scarcity necessitates decision making"
+        },
+        {
+          "code": "NCSS C3 D2.Eco.2.K-2",
+          "description": "identify the benefits and costs of making various personal decisions"
+        },
+        {
+          "code": "NCSS C3 D2.Eco.3.K-2",
+          "description": "describe the skills and knowledge required to produce certain goods and services"
+        },
+        {
+          "code": "NCSS C3 D2.Eco.4.K-2",
+          "description": "describe the goods and services that people in the local community produce and those that are produced in other communities"
+        },
+        {
+          "code": "NCSS C3 D2.Eco.1.3-5",
+          "description": "compare the benefits and costs of individual choices"
+        },
+        {
+          "code": "NCSS C3 D2.Eco.6.3-5",
+          "description": "explain the relationship between investment in human capital, productivity, and future incomes"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.federalreserveeducation.org/",
+          "title": "Federal Reserve Education: K–3 Elementary Economics & Smart Choices"
+        },
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework: Dimension 2 Economics (K–5)"
+        }
+      ],
+      "created_at": "2026-12-06T09:55:00.000Z",
+      "updated_at": null,
+      "share_slug": "needs-wants-economics-grade1-3"
     },
     {
       "slug": "physics_forces_energy_circuits_grade9_12",
@@ -5546,6 +5742,110 @@
       "created_at": "2026-09-05T22:30:00.000Z",
       "updated_at": null,
       "share_slug": "map-skills-grade3"
+    },
+    {
+      "slug": "informational_text_features_grade1_3",
+      "title": "Reading Nonfiction: Main Idea, Key Details & Text Features — Illustrated Edition",
+      "subject": "English Language Arts",
+      "grade_level": "1-3",
+      "tags": [
+        "informational-text-features",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T09:50:00.000Z",
+      "path": "allopacks/current/informational_text_features_grade1_3.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.ELA-LITERACY.RI.1.2",
+          "description": "identify the main topic and retell key details of a text"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RI.1.5",
+          "description": "know and use various text features such as headings, tables of contents, and glossaries to locate key facts"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RI.2.2",
+          "description": "identify the main topic of a multiparagraph text as well as the focus of specific paragraphs"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RI.2.5",
+          "description": "use captions, bold print, subheadings, glossaries, and indexes to locate key facts efficiently"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RI.3.2",
+          "description": "determine the main idea of a text and explain how key details support it"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RI.3.7",
+          "description": "use information gained from illustrations and words in a text to demonstrate understanding"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.readingrockets.org/topics/comprehension",
+          "title": "Reading Rockets: Nonfiction Text Features & Main Idea Comprehension"
+        },
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/RI/introduction/",
+          "title": "Common Core State Standards: Reading Informational Text (RI.1, RI.2, RI.3)"
+        }
+      ],
+      "created_at": "2026-12-06T09:50:00.000Z",
+      "updated_at": null,
+      "share_slug": "informational-text-features-grade1-3"
     },
     {
       "slug": "sel_repair_mistakes_grade2_5",
@@ -6873,6 +7173,102 @@
       "share_slug": "industrial-revolution-urbanization-grade9-12"
     },
     {
+      "slug": "silk_road_trade_networks_grade6_8",
+      "title": "The Silk Road, Trade Networks & Cultural Exchange — Illustrated Edition",
+      "subject": "Social Studies",
+      "grade_level": "6-8",
+      "tags": [
+        "silk-road-trade-networks",
+        "c3",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T19:05:00.000Z",
+      "path": "allopacks/current/silk_road_trade_networks_grade6_8.allopack.json",
+      "standards": [
+        {
+          "code": "NCSS C3 D2.His.1.6-8",
+          "description": "analyze connections among events and developments in broader historical contexts"
+        },
+        {
+          "code": "NCSS C3 D2.Geo.7.6-8",
+          "description": "explain how changes in transportation and communication technology influence spatial connections and cultural diffusion"
+        },
+        {
+          "code": "NCSS C3 D2.Eco.14.6-8",
+          "description": "explain barriers to trade and how those barriers influence trade among nations"
+        },
+        {
+          "code": "NCSS C3 D2.Geo.11.6-8",
+          "description": "explain how environmental characteristics and production of goods influence spatial patterns of world trade"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://en.unesco.org/silkroad/",
+          "title": "UNESCO Silk Roads Programme: Trade Routes, Cities & Cultural Exchange"
+        },
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework: World History, Geography & Global Trade (Grades 6–8)"
+        }
+      ],
+      "created_at": "2026-12-06T19:05:00.000Z",
+      "updated_at": null,
+      "share_slug": "silk-road-trade-networks-grade6-8"
+    },
+    {
       "slug": "water_cycle_grade6",
       "title": "The Water Cycle — Earth's Recycling System — Illustrated Pilot",
       "subject": "Science",
@@ -7068,6 +7464,98 @@
       "share_slug": "context-clues-grade3"
     },
     {
+      "slug": "theme_plot_character_grade6",
+      "title": "Theme, Plot Structure & Character Change in Fiction — Illustrated Edition",
+      "subject": "English Language Arts",
+      "grade_level": "6",
+      "tags": [
+        "theme-plot-character",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T19:10:00.000Z",
+      "path": "allopacks/current/theme_plot_character_grade6.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.ELA-LITERACY.RL.6.2",
+          "description": "determine a theme or central idea of a text and how it is conveyed through particular details; provide a summary of the text distinct from personal opinions or judgments"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RL.6.3",
+          "description": "describe how a particular story’s or drama’s plot unfolds in a series of episodes as well as how the characters respond or change as the plot moves toward a resolution"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RL.6.1",
+          "description": "cite textual evidence to support analysis of what the text says explicitly as well as inferences drawn from the text"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/RL/6/",
+          "title": "Common Core State Standards: Grade 6 Reading Literature (RL.6.1, RL.6.2, RL.6.3)"
+        },
+        {
+          "url": "https://curriculum.eleducation.org/",
+          "title": "EL Education: Grade 6 Literary Analysis, Theme & Objective Summary"
+        }
+      ],
+      "created_at": "2026-12-06T19:10:00.000Z",
+      "updated_at": null,
+      "share_slug": "theme-plot-character-grade6"
+    },
+    {
       "slug": "then_and_now_grade2",
       "title": "Then and Now — How Life Changes Over Time — Illustrated Edition",
       "subject": "Social Studies",
@@ -7160,6 +7648,102 @@
       "created_at": "2026-09-06T03:20:00.000Z",
       "updated_at": null,
       "share_slug": "then-and-now-grade2"
+    },
+    {
+      "slug": "us_regions_geography_grade4_5",
+      "title": "U.S. Regions, Landforms & Geographic Resources — Illustrated Edition",
+      "subject": "Social Studies",
+      "grade_level": "4-5",
+      "tags": [
+        "us-regions-geography",
+        "c3",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-06T19:00:00.000Z",
+      "path": "allopacks/current/us_regions_geography_grade4_5.allopack.json",
+      "standards": [
+        {
+          "code": "NCSS C3 D2.Geo.2.3-5",
+          "description": "use maps and visual representations to explain relationships between locations of places and regions and their environmental characteristics"
+        },
+        {
+          "code": "NCSS C3 D2.Geo.4.3-5",
+          "description": "explain how culture influences the way people modify and adapt to their environments"
+        },
+        {
+          "code": "NCSS C3 D2.Geo.5.3-5",
+          "description": "explain how cultural and environmental characteristics of places change over time"
+        },
+        {
+          "code": "NCSS C3 D2.Geo.8.3-5",
+          "description": "explain how human settlements and movements relate to locations and use of various natural resources"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://education.nationalgeographic.org/",
+          "title": "National Geographic Education: U.S. Regions, Landforms & Human-Environment Interaction"
+        },
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework: Dimension 2 Geography (Grades 3–5)"
+        }
+      ],
+      "created_at": "2026-12-06T19:00:00.000Z",
+      "updated_at": null,
+      "share_slug": "us-regions-geography-grade4-5"
     },
     {
       "slug": "weather_vs_climate_grade5",

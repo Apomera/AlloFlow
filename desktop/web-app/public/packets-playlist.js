@@ -967,9 +967,11 @@
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
       var sc = null;
+      var timer = 0;
       var finish = function () {
         if (settled) return;
         settled = true;
+        if (timer) { try { window.clearTimeout(timer); } catch (_) {} timer = 0; }
         var ok = !!isReady();
         if (!ok) {
           delete lazyScriptPromises[file];
@@ -983,7 +985,7 @@
           sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
-          if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
+          if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 4000);
           return;
         }
         sc = document.createElement('script');
@@ -992,10 +994,10 @@
         sc.setAttribute(attr, '1');
         sc.onload = finish;
         sc.onerror = finish;
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 12000);
         (document.head || document.documentElement || document.body).appendChild(sc);
       } catch (_) {
-        delete lazyScriptPromises[file];
-        resolve(false);
+        finish();
       }
     });
     return lazyScriptPromises[file];
@@ -1055,47 +1057,54 @@
   }
 
   function downloadPlaylistDocx(overrides) {
-    if (!built) buildNow();
-    var opts = getPrintOpts(overrides);
-    var payload = buildPlaylistDocxPayload(overrides);
-    if (!payload) {
-      announce('Build the unit playlist before downloading the Word passport.');
-      return Promise.resolve(false);
-    }
-    var btn = $('download-docx');
-    if (btn) btn.disabled = true;
-    announce('Preparing Word unit passport (.docx)...');
-    return ensureDocxTools().then(function (docxLib) {
-      if (!docxLib || !window.AlloPacketZip) {
-        announce('Could not load the Word passport builder. Load the page again.');
+    var ready = built ? Promise.resolve(built) : Promise.resolve(buildNow());
+    return ready.then(function () {
+      var opts = getPrintOpts(overrides);
+      var payload = buildPlaylistDocxPayload(overrides);
+      if (!payload) {
+        announce('Build the unit playlist before downloading the Word passport.');
         return false;
       }
-      var res = docxLib.buildPlaylistPassportDocx(payload, {
-        zip: window.AlloPacketZip,
-        fontFamily: opts.font.docx,
-        pageSize: opts.pageSize,
+      var btn = $('download-docx');
+      if (btn) btn.disabled = true;
+      announce('Preparing Word unit passport (.docx)...');
+      return ensureDocxTools().then(function (docxLib) {
+        if (!docxLib || !window.AlloPacketZip) {
+          announce('Could not load the Word passport builder. Load the page again.');
+          return false;
+        }
+        var res = docxLib.buildPlaylistPassportDocx(payload, {
+          zip: window.AlloPacketZip,
+          fontFamily: opts.font.docx,
+          pageSize: opts.pageSize,
+        });
+        if (docxLib.downloadDocx(res, window, document)) {
+          announce('Downloaded ' + res.filename + '.');
+          return true;
+        }
+        announce('This browser could not save the Word file.');
+        return false;
+      }).catch(function () {
+        announce('Could not create the Word unit passport.');
+        return false;
+      }).then(function (ok) {
+        if (btn) btn.disabled = false;
+        return ok;
       });
-      if (docxLib.downloadDocx(res, window, document)) {
-        announce('Downloaded ' + res.filename + '.');
-        return true;
-      }
-      announce('This browser could not save the Word file.');
-      return false;
-    }).catch(function () {
-      announce('Could not create the Word unit passport.');
-      return false;
-    }).then(function (ok) {
-      if (btn) btn.disabled = false;
-      return ok;
     });
   }
 
   function downloadClassroomBundle(overrides) {
-    if (!built) buildNow();
-    if (!built || !built.html) {
-      announce('Build the unit playlist before downloading the classroom bundle.');
-      return Promise.resolve(false);
-    }
+    var ready = (built && built.html) ? Promise.resolve(built) : Promise.resolve(buildNow());
+    return ready.then(function () {
+      if (!built || !built.html) {
+        announce('Build the unit playlist before downloading the classroom bundle.');
+        return false;
+      }
+      return downloadClassroomBundleReady(overrides);
+    });
+  }
+  function downloadClassroomBundleReady(overrides) {
     if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
       announce('The zip helper did not load. Load the page again.');
       return Promise.resolve(false);
@@ -1286,15 +1295,25 @@
     rows.parentNode.insertBefore(wrap, rows.nextSibling);
   }
 
+  var buildRun = 0;
   function buildNow() {
+    var mine = ++buildRun;
     var pending = ensureOptionalStageScripts(state && state.stages);
     if (pending) {
       $('making').hidden = false;
       setText('making-line', 'Loading stage supports in this browser tab...');
-      pending.then(function () { buildNowSync(); }, function () { buildNowSync(); });
-      return;
+      return pending.then(function () {
+        if (mine !== buildRun || step !== 3) return null;
+        buildNowSync();
+        return built;
+      }, function () {
+        if (mine !== buildRun || step !== 3) return null;
+        buildNowSync();
+        return built;
+      });
     }
     buildNowSync();
+    return Promise.resolve(built);
   }
 
   function buildNowSync() {
@@ -1474,9 +1493,21 @@
     try {
       var zip = window.AlloPacketZip.create();
       var enc = new TextEncoder();
+      var usedNames = Object.create(null);
       list.names.forEach(function (who) {
         var html = builder.withCodeName(built.baseHtml, who);
         var fname = builder.fileName(built.lesson.title, who);
+        var low = fname.toLowerCase();
+        if (usedNames[low]) {
+          var dupN = usedNames[low] + 1;
+          var dot = fname.lastIndexOf('.');
+          var basePart = dot > 0 ? fname.slice(0, dot) : fname;
+          var extPart = dot > 0 ? fname.slice(dot) : '';
+          while (usedNames[(basePart + '-' + dupN + extPart).toLowerCase()]) dupN += 1;
+          usedNames[low] = dupN;
+          fname = basePart + '-' + dupN + extPart;
+        }
+        usedNames[fname.toLowerCase()] = 1;
         zip.add(fname, enc.encode(html));
       });
       var parts = zip.finish();
@@ -1494,6 +1525,7 @@
       setText('step-2-problem', problem);
       if (problem) return;
     }
+    if (step !== 3 && next !== 3) buildRun += 1;
     step = next;
     syncQrSwitch();
     [1, 2, 3].forEach(function (n) {
@@ -1763,13 +1795,15 @@
     var paperBtn = $('print-paper-pl');
     if (paperBtn) {
       paperBtn.addEventListener('click', function () {
-        if (!built) buildNow();
-        var sheet = $('paper-pl-sheet');
-        if (!sheet || sheet.getAttribute('data-ready') !== '1') return;
-        if (paperFold) paperFold.open = true;
-        sheet.hidden = false;
-        announce('Opening print dialog for the student unit passport.');
-        try { window.print(); } catch (_) {}
+        var ready = built ? Promise.resolve(built) : Promise.resolve(buildNow());
+        ready.then(function () {
+          var sheet = $('paper-pl-sheet');
+          if (!sheet || sheet.getAttribute('data-ready') !== '1') return;
+          if (paperFold) paperFold.open = true;
+          sheet.hidden = false;
+          announce('Opening print dialog for the student unit passport.');
+          try { window.print(); } catch (_) {}
+        });
       });
     }
     var docxBtn = $('download-docx');

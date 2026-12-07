@@ -208,6 +208,15 @@
     button, textarea, a { forced-color-adjust: auto; }
     :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }
   }
+  @media print {
+    @page { margin: 14mm; }
+    :root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    html, body { background: #ffffff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; }
+    .skip-link, a-scene, .a-enter-vr, .a-enter-ar, [data-print-hide="true"] { display: none !important; }
+    main, section, article, .card, .panel, .tutor, .coach { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; border-color: #cbd5e1 !important; overflow: visible !important; }
+    .card, section, tr, figure { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
 </style>
 </head>
 <body>

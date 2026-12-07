@@ -458,7 +458,9 @@
   ];
 
   function clone(v) {
-    return JSON.parse(JSON.stringify(v));
+    return JSON.parse(JSON.stringify(v), function (k, val) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : val;
+    });
   }
 
   function str(v, max) {
@@ -702,16 +704,34 @@
       ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean).slice(0, 10)
       : [];
     var bilingualGlossary = {};
+    var isProtoKey = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
+    var cleanTrans = function (map) {
+      var out = {};
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return out;
+      Object.keys(map).forEach(function (lc) {
+        var code = String(lc || '').trim().toLowerCase().split(/[-_]/)[0];
+        var val = typeof map[lc] === 'string' ? str(map[lc], 180) : '';
+        if (code && !isProtoKey(code) && /^[a-z]{2,8}$/.test(code) && val) out[code] = val;
+      });
+      return out;
+    };
     if (Array.isArray(cfg.bilingualGlossary)) {
       cfg.bilingualGlossary.slice(0, 60).forEach(function (entry) {
         if (!entry || typeof entry !== 'object') return;
         var w = str(entry.en || entry.word, 80);
-        if (w && entry.translations && typeof entry.translations === 'object') {
-          bilingualGlossary[w] = clone(entry.translations);
+        if (w && !isProtoKey(w) && entry.translations && typeof entry.translations === 'object') {
+          var tr = cleanTrans(entry.translations);
+          if (Object.keys(tr).length) bilingualGlossary[w] = tr;
         }
       });
     } else if (cfg.bilingualGlossary && typeof cfg.bilingualGlossary === 'object') {
-      bilingualGlossary = clone(cfg.bilingualGlossary);
+      Object.keys(cfg.bilingualGlossary).slice(0, 60).forEach(function (k) {
+        if (isProtoKey(k)) return;
+        var w = str(k, 80);
+        if (!w || isProtoKey(w)) return;
+        var tr = cleanTrans(cfg.bilingualGlossary[k]);
+        if (Object.keys(tr).length) bilingualGlossary[w] = tr;
+      });
     }
     var hasGlossary = Object.keys(bilingualGlossary).length > 0;
 
@@ -880,6 +900,7 @@
     } else if (Array.isArray(lesson.homeLanguages)) {
       homeLanguages = lesson.homeLanguages.slice();
     }
+    var raCheck = mode === 'probe' && !!((lesson.check && lesson.check.readAloudAccommodation === true) || (manifest.check && manifest.check.readAloudAccommodation === true));
     return {
       ok: true,
       kind: 'choice',
@@ -890,12 +911,12 @@
       timeLimitS: lesson.timeLimitS || null,
       items: clone(blocks[0].items),
       homeLanguages: homeLanguages,
-      bilingualGlossary: lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? clone(lesson.bilingual.glossary) : {},
+      bilingualGlossary: mode === 'probe' ? {} : (lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? clone(lesson.bilingual.glossary) : {}),
       stationMode: lesson.stationMode === true || manifest.stationMode === true,
       qrPublicKey: (lesson.qr && typeof lesson.qr.k === 'string') ? lesson.qr.k : '',
       learner: codeName(manifest.learner || ''),
-      readAloud: lesson.readAloud !== false,
-      allowReadAloudInCheck: mode === 'probe' && !!((lesson.check && lesson.check.readAloudAccommodation === true) || (manifest.check && manifest.check.readAloudAccommodation === true)),
+      readAloud: mode === 'probe' ? raCheck : (lesson.readAloud !== false),
+      allowReadAloudInCheck: raCheck,
       teacherCode: teacherCode,
       notes: notes,
     };

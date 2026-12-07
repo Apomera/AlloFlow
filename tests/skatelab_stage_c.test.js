@@ -432,7 +432,8 @@ describe('P4-3 teacher controls', () => {
     expect(html).toContain('Lower gravity means higher air from the same drop.');
     expect(html).toContain('Land a 540');
     expect(html).toContain('More net force &lt;b&gt;gives&lt;/b&gt; more acceleration.');
-    expect(html).toContain('onclick="window.print()"');
+    expect(html).toContain('data-allo-print="1"');
+    expect(html).not.toContain('onclick="window.print()"');
     await click(buttonByText('Report as CSV'));
     expect(created).toHaveLength(1);
     expect(created[0].type).toBe('text/csv;charset=utf-8');

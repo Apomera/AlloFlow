@@ -13,11 +13,22 @@
   function _lrAiUsable(kind, fn) {
     try {
       if (typeof fn !== 'function' || fn._alloQrBlocked) return false;
-      if (typeof window === 'object' && window && typeof window.__alloAiUsable === 'function') return Boolean(window.__alloAiUsable(kind, fn));
       if (typeof window === 'object' && window) {
-        if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) return false;
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
         var qr = window.__alloQrStudentMode;
-        if (qr === true || (qr && typeof qr === 'object' && qr.active === true && qr.allowAi === false)) return false;
+        if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+        var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mp != null) {
+          if (mp.enabled === false || mp.disabled === true || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+          if (kind && kind !== 'text') return false;
+        }
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp) {
+          if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+          if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed() === false) return false;
+          if (sp.aiEnabled === false) return false;
+        }
+        if (typeof window.__alloAiUsable === 'function') return Boolean(window.__alloAiUsable(kind, fn));
       }
       return true;
     } catch (_) {
@@ -25,7 +36,7 @@
     }
   }
   function _lrSanitizeUntrusted(value) {
-    return String(value == null ? '' : value).replace(/<\/?UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '');
+    return String(value == null ? '' : value).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '');
   }
   function _lrFenceUntrusted(tag, value) {
     return '<UNTRUSTED_' + tag + '>\n' + _lrSanitizeUntrusted(value) + '\n</UNTRUSTED_' + tag + '>';

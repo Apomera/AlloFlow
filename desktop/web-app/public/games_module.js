@@ -167,7 +167,7 @@ const printGlossarySheet = (node, labels = {}) => {
       };
       addMeta({ charset: "utf-8" });
       addMeta({ name: "viewport", content: "width=device-width,initial-scale=1" });
-      addMeta({ "http-equiv": "Content-Security-Policy", content: "default-src 'none'; style-src 'self' 'unsafe-inline' https: blob:; img-src data: blob:; font-src 'self' data: https:; base-uri 'none'; form-action 'none';" });
+      addMeta({ "http-equiv": "Content-Security-Policy", content: "default-src 'none'; style-src 'self' 'unsafe-inline' https: blob:; img-src data: blob:; font-src 'self' data: https:; base-uri 'none'; form-action 'none'; object-src 'none';" });
       addMeta({ name: "referrer", content: "no-referrer" });
       const titleEl = doc.createElement("title");
       titleEl.textContent = String(labels.title || "");
@@ -210,7 +210,7 @@ const printGlossarySheet = (node, labels = {}) => {
       doc.body.appendChild(bar);
       const clonedNode = doc.importNode(node, true);
       if (clonedNode && typeof clonedNode.querySelectorAll === "function") {
-        clonedNode.querySelectorAll("script").forEach((s) => s.remove());
+        clonedNode.querySelectorAll('script,iframe,object,embed,base,meta[http-equiv="refresh"]').forEach((s) => s.remove());
       }
       doc.body.appendChild(clonedNode);
       let printed = false;
@@ -242,7 +242,42 @@ const printGlossarySheet = (node, labels = {}) => {
   } catch (_) {
   }
   window.removeEventListener("beforeprint", onBefore);
-  if (!fired) tell(labels.blocked);
+  if (!fired) {
+    try {
+      const root = document.documentElement;
+      const htmlLang = esc(String(root && root.lang || "en"));
+      const htmlDir = root && root.dir === "rtl" ? "rtl" : "ltr";
+      const clone = node.cloneNode(true);
+      if (clone && typeof clone.querySelectorAll === "function") {
+        clone.querySelectorAll('script,iframe,object,embed,base,meta[http-equiv="refresh"]').forEach((s) => s.remove());
+      }
+      const inlineCss = Array.from(document.querySelectorAll("style")).map((el) => el.textContent || "").join("\n");
+      const safeDoc = '<!doctype html><html lang="' + htmlLang + '" dir="' + htmlDir + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https: blob:; img-src data: blob:; font-src 'self' data: https:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>` + esc(labels.title || "Printable Sheet") + "</title><style>" + inlineCss.replace(/<\/style/gi, "<\\/style") + "</style></head><body>" + (clone ? clone.outerHTML : "") + "</body></html>";
+      const blob = new Blob([safeDoc], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = String(labels.title || "printable-sheet").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 56) || "printable-sheet";
+      a.href = url;
+      a.download = slug + ".html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
+      if (window.AlloFlowUX && typeof window.AlloFlowUX.toast === "function") {
+        window.AlloFlowUX.toast("Printing was blocked here \u2014 downloaded printable HTML sheet instead.", "info");
+      } else if (typeof window.alloAnnounce === "function") {
+        window.alloAnnounce("Printing was blocked here \u2014 downloaded printable HTML sheet instead.", "polite");
+      }
+      return true;
+    } catch (_) {
+      tell(labels.blocked);
+    }
+  }
   return fired;
 };
 const glossarySheetPrintLabels = (t, title) => ({
@@ -1893,28 +1928,50 @@ const indexTimelineItems = (itemsArray) => itemsArray.map((item, i) => ({
 const gamesTextAiOff = () => {
   if (typeof window === "undefined") return true;
   try {
+    if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return true;
+    const qr = window.__alloQrStudentMode;
+    if (qr === true || qr && typeof qr === "object" && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === "student-byok")) return true;
+    const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+    if (mp && typeof mp === "object") {
+      if (mp.enabled === false || mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === "off") return true;
+      if (mp.version === 1 && (!Array.isArray(mp.connections) || mp.connections.length === 0)) return true;
+    }
+    const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+    if (sp && typeof sp.isAiDisabled === "function" && sp.isAiDisabled()) return true;
+    if (sp && typeof sp.isAiAllowed === "function" && sp.isAiAllowed("text") === false) return true;
     if (typeof window.__alloAiUsable === "function" && !window.__alloAiUsable("text")) return true;
+    return false;
   } catch (_) {
     return true;
   }
-  if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return true;
-  if (window.hideStudentAiFeatures === true) return true;
-  if (window.StudentPolicy && typeof window.StudentPolicy.isAiDisabled === "function" && window.StudentPolicy.isAiDisabled()) return true;
-  if (window.AlloModules && window.AlloModules.StudentPolicy && typeof window.AlloModules.StudentPolicy.isAiDisabled === "function" && window.AlloModules.StudentPolicy.isAiDisabled()) return true;
-  return false;
 };
 const _gamesCheckCrisisText = (rawText) => {
-  const s = String(rawText || "").trim();
+  const s = String(rawText == null ? "" : rawText).normalize("NFKC").replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, "").trim();
   if (!s) return false;
   try {
-    const checker = typeof window !== "undefined" && (window.AlloModules?.SafetyContentChecker || window.SafetyContentChecker);
-    if (checker && typeof checker.check === "function") {
-      const res = checker.check(s);
-      if (res && (res.blocked || res.crisis || res.level === "critical" || res.severity === "critical")) return true;
+    if (typeof window !== "undefined") {
+      const rehearse = window.SelHub && typeof window.SelHub.safeRehearseCheck === "function" && window.SelHub.safeRehearseCheck || typeof window.safeRehearseCheck === "function" && window.safeRehearseCheck || null;
+      if (rehearse) {
+        const rr = rehearse(s);
+        if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) return true;
+      }
+      if (window.SelHub && typeof window.SelHub.scanForCrisis === "function") {
+        const sr = window.SelHub.scanForCrisis(s);
+        if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === "critical")) return true;
+      }
+      const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker) || null;
+      if (checker && typeof checker.check === "function") {
+        const res = checker.check(s);
+        if (Array.isArray(res)) {
+          if (res.some((f) => f && (f.severity === "critical" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others"))) return true;
+        } else if (res && (res.blocked || res.crisis || res.isCrisis || res.safe === false || res.level === "critical" || res.severity === "critical")) {
+          return true;
+        }
+      }
     }
   } catch (_) {
   }
-  return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|hurt\s+my\s*self|self[\s-]*harm|cut\s+my\s*self)\b/i.test(s);
+  return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s) || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s) || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
 };
 const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize }) => {
   const { t } = useContext(LanguageContext);
@@ -2530,6 +2587,10 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       const crisisMsg = "You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please reach out to a trusted adult.";
       setAnnouncement(crisisMsg);
       if (typeof window !== "undefined" && window.AlloFlowUX && typeof window.AlloFlowUX.toast === "function") window.AlloFlowUX.toast(crisisMsg, "warning");
+      try {
+        if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.showCrisisModal === "function") window.SelHub.showCrisisModal({ toolName: "Concept Sort", contentSnippet: String(newItemText || "").slice(0, 200) });
+      } catch (_) {
+      }
       return;
     }
     if (!onGenerateItem || gamesTextAiOff()) {
@@ -6029,6 +6090,14 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
       }
       callerAudioRef.current = null;
     }
+    try {
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
+    } catch (_) {
+    }
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
+    } catch (_) {
+    }
     if (autoPlayTimerRef.current) {
       clearTimeout(autoPlayTimerRef.current);
       autoPlayTimerRef.current = null;
@@ -6085,10 +6154,15 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
         if (callerPlaybackSessionRef.current !== sessionId) return;
       }
       const isMuted = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute);
-      if (isMuted) {
+      const isTtsOff = typeof window !== "undefined" && typeof window.__alloIsTtsOff === "function" && !!window.__alloIsTtsOff();
+      const safeVol = Math.max(0, Math.min(1, Number.isFinite(Number(window.__alloVoiceVolume)) ? Number(window.__alloVoiceVolume) : 1));
+      const safeRate = Math.max(0.5, Math.min(2, Number.isFinite(Number(window.__alloPlaybackRate)) ? Number(window.__alloPlaybackRate) : 1));
+      if (isMuted || isTtsOff || safeVol <= 0) {
         if (callerPlaybackSessionRef.current === sessionId) setIsAudioPlaying(false);
       } else if (url) {
         const audio = new Audio(url);
+        audio.volume = safeVol;
+        audio.playbackRate = safeRate;
         callerAudioRef.current = audio;
         audio.onended = () => {
           if (callerPlaybackSessionRef.current !== sessionId) return;
@@ -6108,9 +6182,21 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
         } else if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
           window.speechSynthesis.cancel();
           await new Promise((resolve) => {
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(guardTimer);
+              resolve();
+            };
+            const guardTimer = setTimeout(finish, 15e3);
             const u = new window.SpeechSynthesisUtterance(textToRead);
-            u.onend = resolve;
-            u.onerror = resolve;
+            u.volume = safeVol;
+            u.rate = safeRate;
+            const bcp47 = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || typeof navigator !== "undefined" && navigator.language || "en-US";
+            if (bcp47) u.lang = bcp47;
+            u.onend = finish;
+            u.onerror = finish;
             window.speechSynthesis.speak(u);
           });
         }
@@ -6187,6 +6273,12 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
         } catch (_) {
         }
       }
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") {
+        try {
+          window.AlloSpeechPlayer.stop();
+        } catch (_) {
+        }
+      }
       if (typeof window !== "undefined" && window.speechSynthesis) {
         try {
           window.speechSynthesis.cancel();
@@ -6202,6 +6294,12 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
       if (callerAudioRef.current) {
         try {
           callerAudioRef.current.pause();
+        } catch (_) {
+        }
+      }
+      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") {
+        try {
+          window.AlloSpeechPlayer.stop();
         } catch (_) {
         }
       }

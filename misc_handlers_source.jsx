@@ -33,17 +33,24 @@ const _miscIsAiBlocked = (kind, fn) => {
     if (typeof window === 'undefined') return false;
     try {
         if (window.__alloAiSecretsLocked === true || window.__alloStudentAiDisabled === true
-            || window.__alloQrStudentMode === true || window.__alloOfflineOnly === true) {
+            || window._alloQrBlocked === true || window.__alloOfflineOnly === true) {
+            return true;
+        }
+        const qr = window.__alloQrStudentMode;
+        if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) {
             return true;
         }
         const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
-        if (mp && typeof mp === 'object') {
-            if (mp.enabled === false) return true;
-            if (Array.isArray(mp.connections) && mp.connections.length === 0) return true;
-            if ((kind === 'images' || kind === 'image') && mp.allowImages === false) return true;
+        if (mp != null) {
+            if (typeof mp !== 'object' || mp.enabled === false || mp.disabled === true || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return true;
+            if ((kind || 'text') !== 'text') return true;
         }
-        const sp = window.AlloModules && window.AlloModules.StudentPolicy;
-        if (sp && typeof sp === 'object' && (sp.aiDisabled === true || sp.aiEnabled === false)) return true;
+        const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && typeof sp === 'object') {
+            if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return true;
+            if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed() === false) return true;
+            if (sp.aiDisabled === true || sp.aiEnabled === false) return true;
+        }
         if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable(kind || 'text', fn)) return true;
     } catch (_) {
         return true;
@@ -52,6 +59,15 @@ const _miscIsAiBlocked = (kind, fn) => {
 };
 
 // A random ID (no name in it) kept with this student's saves, so a teacher's private dashboard notes find them again.
+const _miscStudentStorage = () => {
+    try {
+        if (typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true)) {
+            return window.sessionStorage;
+        }
+        return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (_) { return null; }
+};
+
 const _alloStudentFileId = (nickname, adopt) => {
     const valid = (v) => typeof v === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(v);
     let h = 5381; const n = String(nickname || '').trim().toLowerCase();
@@ -60,9 +76,10 @@ const _alloStudentFileId = (nickname, adopt) => {
     const hasWin = typeof window !== 'undefined';
     const mem = hasWin ? (window.__alloStudentFileIds = window.__alloStudentFileIds || Object.create(null)) : Object.create(null);
     const map = Object.create(null);
+    const store = _miscStudentStorage();
     try {
-        if (typeof localStorage !== 'undefined') {
-            const parsed = _miscSafeJsonParse(localStorage.getItem('allo_student_file_ids') || '{}', null);
+        if (store) {
+            const parsed = _miscSafeJsonParse(store.getItem('allo_student_file_ids') || '{}', null);
             if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
                 Object.keys(parsed).forEach((key) => {
                     if (!_miscIsBlockedKey(key) && valid(parsed[key])) map[key] = parsed[key];
@@ -73,7 +90,7 @@ const _alloStudentFileId = (nickname, adopt) => {
     if (valid(adopt)) map[k] = adopt;
     else if (!valid(map[k])) map[k] = valid(mem[k]) ? mem[k] : ((hasWin && window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'sf-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     mem[k] = map[k];
-    try { if (typeof localStorage !== 'undefined') localStorage.setItem('allo_student_file_ids', _miscSafeStringify(map, '{}')); } catch (_) {}
+    try { if (store) store.setItem('allo_student_file_ids', _miscSafeStringify(map, '{}')); } catch (_) {}
     return map[k];
 };
 
@@ -943,13 +960,13 @@ const handleLoadProject = (e, deps) => {
             if (rawData.studentProgressSummary && typeof rawData.studentProgressSummary === 'object') {
                 try {
                     window.__alloflowStudentProgressSummary = rawData.studentProgressSummary;
-                    try { localStorage.setItem('alloflow_student_progress_summary', JSON.stringify(rawData.studentProgressSummary)); } catch (e) {}
+                    try { const st = _miscStudentStorage(); if (st) st.setItem('alloflow_student_progress_summary', JSON.stringify(rawData.studentProgressSummary)); } catch (e) {}
                     window.dispatchEvent(new CustomEvent('alloflow-student-progress-summary-restored'));
                 } catch (e) { warnLog && warnLog('Student progress summary restore failed:', _projectDiagnosticErrorSummary(e)); }
             } else {
                 try {
                     window.__alloflowStudentProgressSummary = null;
-                    try { localStorage.removeItem('alloflow_student_progress_summary'); } catch (e) {}
+                    try { const st = _miscStudentStorage(); if (st) st.removeItem('alloflow_student_progress_summary'); } catch (e) {}
                     window.dispatchEvent(new CustomEvent('alloflow-student-progress-summary-restored'));
                 } catch (_) {}
             }
@@ -997,9 +1014,9 @@ const handleLoadProject = (e, deps) => {
                 loadedHistory = rawData;
             } else if (rawData.history && Array.isArray(rawData.history)) {
                 loadedHistory = rawData.history;
-                if (rawData.mode === 'student' && !deps.preserveMode) {
+                if (rawData.mode === 'student' && deps.preserveMode !== true) {
                     isStudentSave = true;
-                } else if (rawData.mode === 'independent' && !deps.preserveMode) {
+                } else if (rawData.mode === 'independent' && deps.preserveMode !== true) {
                     setIsIndependentMode(true);
                     setIsTeacherMode(true);
                     setIsParentMode(false);

@@ -459,3 +459,20 @@ main .manuals-roadmap p a:not(.btn-primary):not(.btn-secondary) {
         border-width: 2px;
     }
 }
+@media print {
+    :root { color-scheme: light; }
+    @page { margin: 14mm; }
+    body, main, .manual-shell, .manuals-roadmap, .manual-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+    }
+    .skip-link, nav, .site-nav, .manual-finder, .manual-filter-list, .manual-reset-btn, .manual-card__try, .theme-toggle {
+        display: none !important;
+    }
+    .manual-card, section, figure, table, pre {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    a { color: #0f172a !important; text-decoration: underline; }
+}

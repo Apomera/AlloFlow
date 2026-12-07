@@ -108,7 +108,7 @@
     if (!key || !_ocrEvidenceCache.has(key)) return null;
     const stored = _ocrEvidenceCache.get(key);
     try {
-      const record = JSON.parse(stored.serialized);
+      const record = JSON.parse(stored.serialized, _dpSafeJsonReviver);
       if (!_ocrEvidenceCompatible(record, identity)) {
         _ocrEvidenceCache.delete(key);
         _ocrEvidenceCacheBytes = Math.max(0, _ocrEvidenceCacheBytes - stored.bytes);
@@ -940,7 +940,7 @@
                 : !rec.batchId)
               && rec.bytes <= _ACTIVE_BATCH_RESULT_MAX_BYTES;
             if (valid) {
-              restoredResult = await _alloRehydrateVerificationHtmlBinding(JSON.parse(rec.serialized));
+              restoredResult = await _alloRehydrateVerificationHtmlBinding(JSON.parse(rec.serialized, _dpSafeJsonReviver));
             }
           } catch (_) { restoredResult = null; }
         }
@@ -1269,7 +1269,7 @@
   const _auditPassArrayIsValid = (value) => Array.isArray(value)
     && value.every((pass) => typeof pass === 'string' && !!pass.trim());
   const _parseStrictInitialAudit = (raw) => {
-    const parsed = JSON.parse(_stripCodeFence(String(raw || '')));
+    const parsed = JSON.parse(_stripCodeFence(String(raw || '')), _dpSafeJsonReviver);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Audit reply is not an object');
     const serious = Array.isArray(parsed.serious) ? parsed.serious : parsed.major;
     const _initialIssueCount = [parsed.critical, serious, parsed.moderate, parsed.minor]
@@ -3489,7 +3489,9 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     zip.file('telemetry.json', JSON.stringify(telemetry, null, 2));
 
     const done = _zipQueue.filter(q => q.status === 'done');
-    const rptHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Batch Accessibility Report</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1e293b}h1{color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:.5rem}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:left}th{background:#f1f5f9}.pass{color:#16a34a;font-weight:bold}.warn{color:#d97706;font-weight:bold}.fail{color:#dc2626;font-weight:bold}.stat{display:inline-block;padding:8px 16px;margin:4px;border-radius:8px;background:#f1f5f9;font-weight:bold}</style></head><body><h1>\u267f AlloFlow Batch Accessibility Report</h1><p>Generated: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p><div><span class="stat">${_zipQueue.length} PDFs</span><span class="stat">${done.length} Processed</span><span class="stat">\u2705 ${_zipVerificationSummary.fullyVerified || 0} Fully verified</span><span class="stat">\u26a0 ${_zipVerificationSummary.reviewRequired || 0} Need review</span><span class="stat">Avg: ${_zipSummary?.avgBefore||'?'}\u2192${_zipSummary?.avgAfter||'?'}</span><span class="stat">${_zipVerificationSummary.above90Verified || 0} verified at 90+</span></div><table><thead><tr><th scope="col">#</th><th scope="col">File</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Gain</th><th scope="col">2nd engine (Equal Access)</th><th scope="col">Passes</th><th scope="col">Time</th><th scope="col">Verification</th><th scope="col">Tagged PDF</th><th scope="col">Processing Status</th></tr></thead><tbody>${_zipQueue.map((f,i)=>{const r=f.result;const v=_zipVerificationFor(r);const s=r?.afterScore||0;const c=s>=90?'pass':s>=70?'warn':'fail';const tg=_taggedNotes.get(f.id)||'\u2014';const tc=tg.indexOf('yes')===0?'pass':(tg.indexOf('EXCLUDED')===0||tg.indexOf('failed')===0)?'fail':'';return '<tr><td>'+(i+1)+'</td><td>'+_escRpt(f.fileName)+'</td><td>'+(r?.beforeScore??'\u2014')+'</td><td class="'+c+'">'+(r?.afterScore??'\u2014')+'</td><td>'+(r && r.afterScore!=null && r.beforeScore!=null ? '+'+(r.afterScore-r.beforeScore) : '\u2014')+'</td><td>'+(r?.secondEngineAudit && typeof r.secondEngineAudit.score==='number' ? (r.secondEngineAudit.score+' ('+(r.secondEngineAudit.failViolations||0)+' fail'+((r.secondEngineAudit.failViolations||0)===1?'':'s')+', '+(r.secondEngineAudit.reviewFindingCount||0)+' review)') : '\u2014')+'</td><td>'+(r?.autoFixPasses??'\u2014')+'</td><td>'+(r?.elapsed?r.elapsed+'s':'\u2014')+'</td><td class="'+(v.verificationState==='complete'?'pass':'warn')+'">'+_escRpt(v.verificationState)+(v.reviewCount>0?' ('+v.reviewCount+' review)':'')+'</td><td class="'+tc+'">'+_escRpt(tg)+'</td><td>'+(f.status==='done'?(v.verificationState==='complete'?'\u2705 Processed · fully verified':'\u26a0 Processed · review required'):f.status==='failed'?'\u274c '+_escRpt(f.error||''):'\u23f8 Not processed')+'</td></tr>';}).join('')}</tbody></table></body></html>`;
+    const _rptLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).replace(/[^\w-]/g, '') || 'en' : 'en';
+    const _rptDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_rptLang) ? 'rtl' : 'ltr';
+    const rptHtml = `<!DOCTYPE html><html lang="${_rptLang}" dir="${_rptDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Batch Accessibility Report</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1e293b}h1{color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:.5rem}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:start}th{background:#f1f5f9}.pass{color:#16a34a;font-weight:bold}.warn{color:#d97706;font-weight:bold}.fail{color:#dc2626;font-weight:bold}.stat{display:inline-block;padding:8px 16px;margin:4px;border-radius:8px;background:#f1f5f9;font-weight:bold}</style></head><body><h1>\u267f AlloFlow Batch Accessibility Report</h1><p>Generated: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p><div><span class="stat">${_zipQueue.length} PDFs</span><span class="stat">${done.length} Processed</span><span class="stat">\u2705 ${_zipVerificationSummary.fullyVerified || 0} Fully verified</span><span class="stat">\u26a0 ${_zipVerificationSummary.reviewRequired || 0} Need review</span><span class="stat">Avg: ${_zipSummary?.avgBefore||'?'}\u2192${_zipSummary?.avgAfter||'?'}</span><span class="stat">${_zipVerificationSummary.above90Verified || 0} verified at 90+</span></div><table><thead><tr><th scope="col">#</th><th scope="col">File</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Gain</th><th scope="col">2nd engine (Equal Access)</th><th scope="col">Passes</th><th scope="col">Time</th><th scope="col">Verification</th><th scope="col">Tagged PDF</th><th scope="col">Processing Status</th></tr></thead><tbody>${_zipQueue.map((f,i)=>{const r=f.result;const v=_zipVerificationFor(r);const s=r?.afterScore||0;const c=s>=90?'pass':s>=70?'warn':'fail';const tg=_taggedNotes.get(f.id)||'\u2014';const tc=tg.indexOf('yes')===0?'pass':(tg.indexOf('EXCLUDED')===0||tg.indexOf('failed')===0)?'fail':'';return '<tr><td>'+(i+1)+'</td><td>'+_escRpt(f.fileName)+'</td><td>'+(r?.beforeScore??'\u2014')+'</td><td class="'+c+'">'+(r?.afterScore??'\u2014')+'</td><td>'+(r && r.afterScore!=null && r.beforeScore!=null ? '+'+(r.afterScore-r.beforeScore) : '\u2014')+'</td><td>'+(r?.secondEngineAudit && typeof r.secondEngineAudit.score==='number' ? (r.secondEngineAudit.score+' ('+(r.secondEngineAudit.failViolations||0)+' fail'+((r.secondEngineAudit.failViolations||0)===1?'':'s')+', '+(r.secondEngineAudit.reviewFindingCount||0)+' review)') : '\u2014')+'</td><td>'+(r?.autoFixPasses??'\u2014')+'</td><td>'+(r?.elapsed?r.elapsed+'s':'\u2014')+'</td><td class="'+(v.verificationState==='complete'?'pass':'warn')+'">'+_escRpt(v.verificationState)+(v.reviewCount>0?' ('+v.reviewCount+' review)':'')+'</td><td class="'+tc+'">'+_escRpt(tg)+'</td><td>'+(f.status==='done'?(v.verificationState==='complete'?'\u2705 Processed · fully verified':'\u26a0 Processed · review required'):f.status==='failed'?'\u274c '+_escRpt(f.error||''):'\u23f8 Not processed')+'</td></tr>';}).join('')}</tbody></table></body></html>`;
     const _rptAvgBefore = Number.isFinite(_zipSummary && _zipSummary.avgBefore) ? _zipSummary.avgBefore : '\u2014';
     const _rptAvgAfter = Number.isFinite(_zipSummary && _zipSummary.avgAfter) ? _zipSummary.avgAfter : '\u2014';
     const honestRptHtml = rptHtml
@@ -3697,7 +3699,7 @@ Return ONLY JSON: {"quality": N, "issues": "description or null", "missingConten
           try {
             let vCleaned = verifyResult.trim();
             if (vCleaned.indexOf('```') !== -1) { const parts = vCleaned.split('```'); vCleaned = parts[1] || parts[0]; if (vCleaned.indexOf('\n') !== -1) vCleaned = vCleaned.split('\n').slice(1).join('\n'); if (vCleaned.lastIndexOf('```') !== -1) vCleaned = vCleaned.substring(0, vCleaned.lastIndexOf('```')); }
-            const verification = JSON.parse(vCleaned);
+            const verification = JSON.parse(vCleaned, _dpSafeJsonReviver);
             // M7 (2026-07-03): this "quality" is the SAME model self-rating a 4KB sample — not an
             // independent verification — so never badge it "✅ verified". Surface it as an AI self-rating,
             // and consume missingContent (previously a dead field): if the model flags missing content,
@@ -3731,7 +3733,7 @@ If there are no significant images, return: {"images": [], "totalImages": 0}`,
           try {
             let iCleaned = imageResult.trim();
             if (iCleaned.indexOf('```') !== -1) { const parts = iCleaned.split('```'); iCleaned = parts[1] || parts[0]; if (iCleaned.indexOf('\n') !== -1) iCleaned = iCleaned.split('\n').slice(1).join('\n'); if (iCleaned.lastIndexOf('```') !== -1) iCleaned = iCleaned.substring(0, iCleaned.lastIndexOf('```')); }
-            const imageInfo = JSON.parse(iCleaned);
+            const imageInfo = JSON.parse(iCleaned, _dpSafeJsonReviver);
             if (imageInfo.totalImages > 0) {
               const imgDescs = imageInfo.images.filter(i => i.educational).map(i => `[Image: ${i.description}]`).join('\n');
               if (imgDescs) {

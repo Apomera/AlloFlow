@@ -13007,7 +13007,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     onClick: function() {
                       try {
                         var date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-                        var html = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Certificate of Mastery — PrintingPress</title>' +
+                        var html = '<!DOCTYPE html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Certificate of Mastery — PrintingPress</title>' +
                           '<style>' +
                           ':root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
                           '@page { size: letter landscape; margin: 0.5in; }' +
@@ -13041,9 +13041,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           '<div class="rule"></div>' +
                           '<p class="motto">festina lente — make haste slowly</p>' +
                           '<p class="date-line">Conferred · ' + date + '</p>' +
-                          '</div><script>window.onload = function() { setTimeout(function() { window.print(); }, 300); };</script></body></html>';
+                          '</div></body></html>';
                         if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
-                          var resCert = window.StemLab.openSafePopup(html, 'printingpress-certificate.html', { features: 'width=800,height=600' });
+                          var resCert = window.StemLab.openSafePopup(html, 'printingpress-certificate.html', { features: 'width=800,height=600', autoPrint: true, printDelayMs: 300 });
                           if (resCert && !resCert.opened && resCert.downloaded) {
                             addToast('Pop-up blocked — downloaded printable HTML certificate instead.', 'info');
                             return;
@@ -13055,6 +13055,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         if (!cert) { addToast(__alloT('stem.printingpress.pop_up_blocked_allow_pop_ups_to_print', 'Pop-up blocked. Allow pop-ups to print the certificate.'), 'warn'); return; }
                         cert.document.write(html);
                         cert.document.close();
+                        setTimeout(function () { try { if (cert && !cert.closed) cert.print(); } catch (_) {} }, 300);
                       } catch (e) {
                         addToast(__alloFill(__alloT('stem.printingpress.could_not_open_certificate_window_valu', 'Could not open certificate window: {value1}'), { value1: (e && e.message) }), 'warn');
                       }

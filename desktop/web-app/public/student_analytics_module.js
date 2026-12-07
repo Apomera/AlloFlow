@@ -2490,7 +2490,7 @@ try {
       // The same rows the CSV file holds, rebuilt with its rules.
       var cellOf = function(value) {
         var text = value == null ? '' : _acThScalar(value);
-        if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+        if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text) && !(text.trim() !== '' && Number.isFinite(Number(text)))) text = "'" + text;
         return '"' + text.replace(/"/g, '""') + '"';
       };
       lines = rawItems.map(function(it, i) {

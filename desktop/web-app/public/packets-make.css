@@ -270,4 +270,82 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 #lit-cbm-timer-display[data-timer-state="warning"] { background: var(--warn-bg, var(--note)); border-color: var(--warn, var(--accent)); color: var(--warn, var(--ink)); }
 #lit-cbm-timer-display[data-timer-state="paused"] { background: var(--note); border-color: var(--line-strong); color: var(--ink); }
 #lit-cbm-timer-display[data-timer-state="done"] { background: var(--warn-bg, var(--note)); border-color: var(--warn, var(--accent)); color: var(--ink); }
-@media (forced-colors: active) { #lit-cbm-timer-display[data-timer-state] { border-color: CanvasText; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pill, .quick-recipes .btn, .math-mode-tab, .pipe-card, .sr-chip button, .ws-ie-item, .batch > summary, .more > summary, details.strand > summary {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.batch, .more, details.strand, .pill, .group, .ws-ie-item, .math-mode-tab, .pipe-card, .bi-preview-item, .readiness-chip, .sr-chip, .starter-row input[type="text"], .ws-ie-dist-select, .ws-ie-dist-input, .pipe-cell input, .v-quick-row input, #lit-cbm-timer-display[data-timer-state]) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.quick, .pill.is-on, .math-mode-tab.is-active, .readiness-chip.is-accent, .ws-ie-dist-chip) {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.chip-tag, .ws-ie-badge, .bi-preview-rtl) {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.ws-ie-section, .bi-preview) {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.batch, .more, details.strand, .quick, .pill, .group, .ws-ie-section, .ws-ie-item, .ws-ie-item.is-omitted, .ws-ie-badge, .ws-ie-dist-chip, .ws-ie-dist-chip.ws-ie-correct-chip, .math-mode-tab, .pipe-card, .bi-preview, .bi-preview-item, .bi-preview-rtl, .readiness-chip, .sr-chip, .chip-tag, .starter-row input[type="text"], .ws-ie-dist-select, .ws-ie-dist-input, .pipe-cell input, .v-quick-row input, #lit-cbm-timer-display[data-timer-state]) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.pill.is-on, .quick-recipes .btn[aria-pressed="true"], .math-mode-tab.is-active, .readiness-chip.is-accent) {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--accent);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.pill.is-on, .math-mode-tab.is-active) :is(.pill-name, .pill-ex, strong, span) {
+  color: var(--on-accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(#lit-cbm-timer-display[data-timer-state="running"], #lit-cbm-timer-display[data-timer-state="warning"], #lit-cbm-timer-display[data-timer-state="done"]) {
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.batch, .more, details.strand, .quick, .pill, .group, .ws-ie-section, .ws-ie-item, .math-mode-tab, .pipe-card, .bi-preview, .bi-preview-item, .readiness-chip, .sr-chip, #lit-cbm-timer-display[data-timer-state]) {
+    border-width: 2px;
+    border-color: var(--line-strong);
+    box-shadow: none;
+  }
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.pill.is-on, .quick-recipes .btn[aria-pressed="true"], .math-mode-tab.is-active, .readiness-chip.is-accent) {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.pill.is-on, .math-mode-tab.is-active) :is(.pill-name, .pill-ex, strong, span) {
+    color: var(--on-accent);
+  }
+}
+
+@media (forced-colors: active) {
+  .batch, .more, details.strand, .quick, .group, .ws-ie-section, .ws-ie-item, .ws-ie-dist-chip, .math-mode-tab, #lit-cbm-timer-display[data-timer-state] { border-color: CanvasText; }
+  .pill.is-on, .math-mode-tab.is-active, .quick-recipes .btn[aria-pressed="true"], .readiness-chip.is-accent { border: 2px solid Highlight; }
+}

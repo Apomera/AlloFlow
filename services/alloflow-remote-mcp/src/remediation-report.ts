@@ -37,6 +37,7 @@ export interface RemediationReportExpectation {
   fixPasses: number;
   effortProfile: EffortProfile;
   ocrLanguage: string;
+  pdfuaPart?: 1 | 2;
   polishPasses: number;
   autoContinueRounds: number;
   autoContinueRoundsRun: number;
@@ -58,6 +59,7 @@ export interface PublicRemediationReport {
     maxRunMinutes: number;
     effortProfile: EffortProfile;
     ocrLanguage: string;
+    pdfuaPart?: 1 | 2;
     autoContinueRounds: number;
   };
   summary: CandidateRejectionEvidence & {
@@ -390,6 +392,14 @@ export function sanitizeRemediationReport(
   const maxRunMinutes = integer(options.maxRunMinutes, 1, 25);
   const effortProfile = normalizeEffortProfile(options.effortProfile);
   const ocrLanguage = normalizeOcrLanguage(options.ocrLanguage);
+  let pdfuaPart: 1 | 2 = 1;
+  if (options.pdfuaPart !== undefined) {
+    if (options.pdfuaPart !== 1 && options.pdfuaPart !== 2) {
+      return fail("remediation_report_malformed");
+    }
+    pdfuaPart = options.pdfuaPart;
+  }
+  const expectedPdfuaPart: 1 | 2 = expected.pdfuaPart === 2 ? 2 : 1;
   const autoContinueRounds = normalizeRounds(options.autoContinueRounds);
   const standardEffort =
     effortProfile === "standard" &&
@@ -409,6 +419,7 @@ export function sanitizeRemediationReport(
     fixPasses !== expected.fixPasses ||
     effortProfile !== expected.effortProfile ||
     ocrLanguage !== expected.ocrLanguage ||
+    pdfuaPart !== expectedPdfuaPart ||
     polishPasses !== expected.polishPasses ||
     autoContinueRounds !== expected.autoContinueRounds
   ) {
@@ -502,7 +513,10 @@ export function sanitizeRemediationReport(
       isPdfArtifact
         ? { size: artifactSize, sha256: artifactSha256 }
         : undefined,
-      { allowLegacyUnbound: isPdfArtifact },
+      {
+        allowLegacyUnbound: isPdfArtifact,
+        profile: expectedPdfuaPart === 2 ? "ua2" : "ua1",
+      },
     );
   } catch (_) {
     return fail("remediation_report_malformed");
@@ -530,6 +544,7 @@ export function sanitizeRemediationReport(
       maxRunMinutes,
       effortProfile,
       ocrLanguage,
+      ...(pdfuaPart === 2 ? { pdfuaPart: 2 as const } : {}),
       autoContinueRounds,
     },
     summary: {

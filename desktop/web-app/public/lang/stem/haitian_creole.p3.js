@@ -47504,7 +47504,7 @@
       "box": "📏 Bwat: ",
       "bradbury_mountain_hawkwatch_maine_rapt": "Done migrasyon zwazo rapas nan Maine ki soti nan Bradbury Mountain (prentan, depi 2007) ak Cadillac Mountain (otòn, depi 1994).",
       "bradbury_mountain_pownal_is_maine_s_pr": "Bradbury Mountain (Pownal) konte vòl malfini prentan nan Maine; Cadillac Mountain (Acadia) konte vòl otòn nan. Syans sitwayen + obsèvasyon.",
-      "bradbury_mountain_sandy_point": "Mòn Bradbury + Cadillac",
+      "bradbury_mountain_sandy_point": "Mòn Bradbury ak Cadillac",
       "bradbury_mountain_trends": "Kontaj Bradbury + Cadillac",
       "breeders_summer": "Nichè (ete)",
       "breeding": "🪺 Repwodiksyon: ",

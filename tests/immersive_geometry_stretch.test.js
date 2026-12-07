@@ -750,7 +750,9 @@ describe('Immersive Geometry stretch mechanics', () => {
   });
 
   it('adds crisp construction edges and a selected-face depth cue', () => {
-    expect(source).toContain('new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1))');
+    expect(source).toContain('var edgeBox = new THREE.BoxGeometry(1, 1, 1);');
+    expect(source).toContain('new THREE.EdgesGeometry(edgeBox)');
+    expect(source).toContain('edgeBox.dispose();');
     expect(source).toContain('this.edgeFrame.object3D.scale.set(this.cx, this.cy, this.cz)');
     expect(source).toContain('this.faceHighlights =');
     expect(source).toContain("face.setAttribute('visible', i < this.d && i === this.axis)");

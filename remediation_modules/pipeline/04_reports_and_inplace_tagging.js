@@ -50,9 +50,9 @@
         ? '<p style="margin:6px 0 0"><strong>axe-core incomplete findings:</strong> ' + _axeIncompleteCount + ' rule' + (_axeIncompleteCount === 1 ? '' : 's') + ' could not be determined automatically. Review those rules before making a conformance decision.</p>'
         : '';
       const _reasonCopy = _verificationReasons.length
-        ? '<p style="margin:6px 0 0"><strong>Status reasons:</strong></p><ul style="margin:4px 0 0;padding-left:20px">' + _verificationReasons.map((reason) => '<li>' + _escVerify(reason) + '</li>').join('') + '</ul>'
+        ? '<p style="margin:6px 0 0"><strong>Status reasons:</strong></p><ul style="margin:4px 0 0;padding-inline-start:20px">' + _verificationReasons.map((reason) => '<li>' + _escVerify(reason) + '</li>').join('') + '</ul>'
         : '';
-      h += `<div style="margin:8px 0 12px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;color:#78350f;font-size:12px"><strong>&#9888; WCAG verification status: ${_escVerify(_verificationState || 'review-required')}.</strong><ul style="margin:6px 0 0;padding-left:20px">${_engineRows}</ul>${_unavailableCopy}${_axeCopy}${_eaCopy}${_reasonCopy}<p style="margin:6px 0 0">Automated and AI checks cover only their tested scope; unresolved or unavailable checks require human review and must not be presented as conformance.</p></div>`;
+      h += `<div style="margin:8px 0 12px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;color:#78350f;font-size:12px"><strong>&#9888; WCAG verification status: ${_escVerify(_verificationState || 'review-required')}.</strong><ul style="margin:6px 0 0;padding-inline-start:20px">${_engineRows}</ul>${_unavailableCopy}${_axeCopy}${_eaCopy}${_reasonCopy}<p style="margin:6px 0 0">Automated and AI checks cover only their tested scope; unresolved or unavailable checks require human review and must not be presented as conformance.</p></div>`;
     }
     if (_axeIncompleteCount > 0 && !(opts && opts.automatedNA) && !_verificationCoverage) {
       h += `<div style="margin:8px 0 12px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;color:#78350f;font-size:12px"><strong>&#9888; Automated review is incomplete.</strong> axe-core returned ${_axeIncompleteCount} rule${_axeIncompleteCount === 1 ? '' : 's'} that could not be determined automatically. The structural score counts confirmed failures only; review the incomplete rules before making a conformance decision.</div>`;
@@ -192,7 +192,9 @@
       return `<tr><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:13px;width:65%;word-wrap:break-word;overflow-wrap:break-word">${esc(issueText)}${pagesLabel}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;font-size:12px;color:#475569;text-align:center;width:20%;font-family:monospace">${esc(wcag) || 'N/A'}</td><td style="padding:10px 12px;border:1px solid #e2e8f0;text-align:center;width:15%">${i.count > 1 ? i.count : ''}</td></tr>`;
     }).join('');
 
-    let html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Audit Report - ${esc(fileName)}</title>
+    const _auditDocLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).replace(/[^\w-]/g, '') || 'en' : 'en';
+    const _auditDocDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_auditDocLang) ? 'rtl' : 'ltr';
+    let html = `<!DOCTYPE html><html lang="${_auditDocLang}" dir="${_auditDocDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Audit Report - ${esc(fileName)}</title>
 <style>
 :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 2rem; line-height: 1.6; color: #1e293b; background: #ffffff; }
@@ -206,7 +208,7 @@ h2 { color: #1e3a5f; font-size: 1.15rem; margin-top: 2rem; }
 .meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; font-weight: 600; }
 table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
 thead { display: table-header-group; }
-th { background: #f1f5f9; padding: 8px; border: 1px solid #e2e8f0; text-align: left; font-size: 12px; font-weight: 700; }
+th { background: #f1f5f9; padding: 8px; border: 1px solid #e2e8f0; text-align: start; font-size: 12px; font-weight: 700; }
 .pass-item { padding: 4px 0; font-size: 13px; color: #166534; page-break-inside: avoid; }
 .footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; font-size: 11px; color: #475569; }
 h2, h3 { page-break-after: avoid; }
@@ -806,8 +808,10 @@ tr { page-break-inside: avoid; }
       `;
     }).join('');
 
+    const _expRptLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).replace(/[^\w-]/g, '') || 'en' : 'en';
+    const _expRptDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_expRptLang) ? 'rtl' : 'ltr';
     return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${_expRptLang}" dir="${_expRptDir}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1538,7 +1542,7 @@ tr { page-break-inside: avoid; }
             const jsonS = cleaned.indexOf('{');
             const jsonE = cleaned.lastIndexOf('}');
             if (jsonS >= 0 && jsonE > jsonS) {
-              classification = JSON.parse(cleaned.substring(jsonS, jsonE + 1));
+              classification = JSON.parse(cleaned.substring(jsonS, jsonE + 1), _dpSafeJsonReviver);
             }
           } catch(geminiErr) {
             try { warnLog('[createTaggedPdf] Stage 5b full Gemini classification failed (non-fatal): ' + (geminiErr && geminiErr.message)); } catch(_) {}
@@ -1637,6 +1641,10 @@ tr { page-break-inside: avoid; }
     // consumed after pages = doc.getPages(). See "Tag-tree unify Slice 1"
     // post-processing below the page loop.
     const _unifiableLeafRefs = [];
+    // Wave 15: Optional PDF/UA-2 MathML Associated Files (/AF) on /Formula StructElems.
+    // Activated when meta.pdfuaPart === 2 or meta.embedMathMlAf === true (default PDF/UA-1 unchanged).
+    const _embeddedMathMlFiles = [];
+    const _wantMathMlAf = !!(meta && (meta.pdfuaPart === 2 || meta.embedMathMlAf === true));
     const _buildOutlineStructElems = () => {
       const body = htmlDoc.body || htmlDoc.documentElement;
       // Walk once collecting ordered {role, text, alt, isDecorative, level}.
@@ -1929,6 +1937,16 @@ tr { page-break-inside: avoid; }
             : _leafText(el).trim(),
           alt: tag === 'img' ? _resolveImgAlt(el) : (tag === 'math' ? _resolveMathAlt(el) : (tag === 'svg' ? _resolveSvgAlt(el) : null)),
           isMathElement: tag === 'math',
+          mathmlXml: tag === 'math' ? (() => {
+            try {
+              const rawXml = String(el.outerHTML || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
+              if (!rawXml || rawXml.length > 65536 || /<script\b|\bon[a-z]+\s*=/i.test(rawXml)) return null;
+              const withNs = /\bxmlns\s*=/i.test(rawXml)
+                ? rawXml
+                : rawXml.replace(/^<math\b/i, '<math xmlns="http://www.w3.org/1998/Math/MathML"');
+              return '<?xml version="1.0" encoding="UTF-8"?>\n' + withNs;
+            } catch (_) { return null; }
+          })() : null,
           crop: tag === 'img' ? _alloFigureCrop(el) : null,
           isDecorative: (tag === 'img' || tag === 'svg') && (
             el.getAttribute('role') === 'presentation'
@@ -2026,6 +2044,28 @@ tr { page-break-inside: avoid; }
           } else {
             // A figure kept as a text description has no <img> alt, and "(image)" hid its description from anyone reading /Alt (keyless ballot, 2026-11-05).
             d.Alt = PDFHexString.fromText(item.alt || String(item.text || '').trim() || '(image)'); // hex: PDFString keeps only Latin-1 (an Arabic alt came out "49'1 E/'13", 2026-10-19)
+            if (item.role === 'Formula' && _wantMathMlAf && item.mathmlXml && window.PDFLib && window.PDFLib.PDFRawStream && window.PDFLib.PDFDict) {
+              try {
+                const xmlBytes = new TextEncoder().encode(item.mathmlXml);
+                const fname = 'formula-' + (_embeddedMathMlFiles.length + 1) + '.mml';
+                const efDict = window.PDFLib.PDFDict.fromMapWithContext(new Map([
+                  [PDFName.of('Type'), PDFName.of('EmbeddedFile')],
+                  [PDFName.of('Subtype'), PDFName.of('application/mathml+xml')],
+                  [PDFName.of('Params'), context.obj({ Size: xmlBytes.length })],
+                ]), context);
+                const efRef = context.register(window.PDFLib.PDFRawStream.of(efDict, xmlBytes));
+                const fsRef = context.register(context.obj({
+                  Type: PDFName.of('Filespec'),
+                  F: PDFString.of(fname),
+                  UF: PDFHexString.fromText(fname),
+                  Desc: PDFHexString.fromText('MathML representation of formula'),
+                  AFRelationship: PDFName.of('Supplement'),
+                  EF: context.obj({ F: efRef, UF: efRef }),
+                }));
+                d.AF = context.obj([fsRef]);
+                _embeddedMathMlFiles.push({ name: fname, ref: fsRef });
+              } catch (_) {}
+            }
           }
         }
         // Link: emit /Alt with the destination URL so screen readers
@@ -6166,11 +6206,24 @@ tr { page-break-inside: avoid; }
     // entry); re-parent each former top-level child's /P (currently → structRootRef) to it.
     // Safe: structure-only, no content redraw; nested elements keep their existing /P.
     let topLevelK = combinedK;
+    let _pdf2NsRef = null;
+    let _pdf2DocStructRef = null;
+    if (meta && meta.pdfuaPart === 2) {
+      try {
+        _pdf2NsRef = context.register(context.obj({
+          Type: PDFName.of('Namespace'),
+          NS: PDFString.of('http://iso.org/pdf2/ssn'),
+        }));
+      } catch (_) {}
+    }
     if (combinedK.length > 0) {
       try {
-        const documentRef = context.register(context.obj({
+        const docElemBody = {
           Type: PDFName.of('StructElem'), S: PDFName.of('Document'), P: structRootRef, K: context.obj(combinedK),
-        }));
+        };
+        if (_pdf2NsRef) docElemBody.NS = _pdf2NsRef;
+        const documentRef = context.register(context.obj(docElemBody));
+        _pdf2DocStructRef = documentRef;
         for (const childRef of combinedK) {
           try { const _ch = context.lookup(childRef); if (_ch && typeof _ch.set === 'function') _ch.set(PDFName.of('P'), documentRef); } catch (_) {}
         }
@@ -6199,6 +6252,7 @@ tr { page-break-inside: avoid; }
       ParentTreeNextKey: PDFNumber.of(nextStructParentKey),
       RoleMap: context.obj({}),
     };
+    if (_pdf2NsRef) structRootDictBody.Namespaces = context.obj([_pdf2NsRef]);
     if (idTreeRef) structRootDictBody.IDTree = idTreeRef;
     // Option B: the printed page has no heading (see Stage 4b); the validator reads this marker.
     if (_noPrintedHeadings) structRootDictBody.AlloFlowNoPrintedHeadings = true;
@@ -6296,7 +6350,23 @@ tr { page-break-inside: avoid; }
           }
           return -1;
         };
-        // Each node tracked as { ref, parentRef, level, kids, pageIdx }
+        // Each node tracked as { ref, parentRef, level, kids, pageIdx, structRef }
+        const _headingStructQueue = (meta && meta.pdfuaPart === 2 && Array.isArray(_unifiableLeafRefs))
+          ? _unifiableLeafRefs.filter((lf) => lf && lf.ref && /^H[1-6]$/.test(String(lf.role || '')))
+          : [];
+        let _headingStructCursor = 0;
+        const _matchHeadingStructRef = (titleText) => {
+          if (!meta || meta.pdfuaPart !== 2) return null;
+          const norm = String(titleText || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          for (let hi = _headingStructCursor; hi < _headingStructQueue.length; hi++) {
+            const cand = String(_headingStructQueue[hi].text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (cand && norm && (cand === norm || cand.startsWith(norm.slice(0, 32)) || norm.startsWith(cand.slice(0, 32)))) {
+              _headingStructCursor = hi + 1;
+              return _headingStructQueue[hi].ref;
+            }
+          }
+          return _pdf2DocStructRef;
+        };
         const rootKids = [];
         const stack = [];
         for (const h of headingItems) {
@@ -6305,22 +6375,32 @@ tr { page-break-inside: avoid; }
           const parent = stack.length > 0 ? stack[stack.length - 1] : null;
           const pageIdx = _findPageForHeading(h.text);
           if (pageIdx >= 0) _bookmarksMappedToPages++;
-          const node = { ref: context.nextRef(), parentRef: parent ? parent.ref : outlineRootRef, level: h.level, title: h.text.substring(0, 200), kids: [], pageIdx };
+          const node = { ref: context.nextRef(), parentRef: parent ? parent.ref : outlineRootRef, level: h.level, title: h.text.substring(0, 200), kids: [], pageIdx, structRef: _matchHeadingStructRef(h.text) };
           (parent ? parent.kids : rootKids).push(node);
           stack.push(node);
         }
         // Recursive emit. Each outline-item dict needs /Title, /Parent,
         // /First, /Last, /Next, /Prev (sibling chain), /Count (descendants),
-        // and /Dest (the action target).
+        // and /Dest (or ISO 32000-2 /A GoTo with /SD structure destination for PDF/UA-2).
         const emit = (siblings) => {
           for (let i = 0; i < siblings.length; i++) {
             const node = siblings[i];
             const destPageRef = (node.pageIdx >= 0 && node.pageIdx < pages.length) ? pages[node.pageIdx].ref : firstPageRef;
+            const pageDestArr = context.obj([destPageRef, PDFName.of('XYZ'), null, null, null]);
             const dictBody = {
               Title: PDFHexString.fromText(node.title), // hex: a non-Latin heading must survive in the bookmark
               Parent: node.parentRef,
-              Dest: context.obj([destPageRef, PDFName.of('XYZ'), null, null, null]),
             };
+            if (meta && meta.pdfuaPart === 2 && node.structRef) {
+              dictBody.A = context.obj({
+                S: PDFName.of('GoTo'),
+                D: pageDestArr,
+                SD: context.obj([node.structRef, PDFName.of('Fit')]),
+              });
+              dictBody.SE = node.structRef;
+            } else {
+              dictBody.Dest = pageDestArr;
+            }
             if (i > 0) dictBody.Prev = siblings[i - 1].ref;
             if (i < siblings.length - 1) dictBody.Next = siblings[i + 1].ref;
             if (node.kids.length > 0) {
@@ -6357,6 +6437,117 @@ tr { page-break-inside: avoid; }
       }
     } catch (outlineErr) {
       try { warnLog('[createTaggedPdf] outline build failed (non-fatal): ' + (outlineErr && outlineErr.message)); } catch(_) {}
+    }
+    // Wave 18: PDF/UA-2 (ISO 14289-2:2024 Clause 8.8) requires internal GoTo destinations
+    // on /Link annotations to carry a structure destination (/SD) referencing a StructElem.
+    if (meta && meta.pdfuaPart === 2 && _pdf2DocStructRef) {
+      try {
+        const _ua2FirstHeadingByPage = new Map();
+        const _ua2FirstLeafByPage = new Map();
+        for (const lf of (Array.isArray(_unifiableLeafRefs) ? _unifiableLeafRefs : [])) {
+          if (!lf || !lf.ref) continue;
+          let lfDict = null;
+          try { lfDict = context.lookup(lf.ref); } catch (_) {}
+          const pgVal = lfDict && typeof lfDict.get === 'function' ? lfDict.get(PDFName.of('Pg')) : null;
+          if (!pgVal) continue;
+          const pgKey = String(pgVal);
+          if (!_ua2FirstLeafByPage.has(pgKey)) _ua2FirstLeafByPage.set(pgKey, lf.ref);
+          if (/^H[1-6]$/.test(String(lf.role || '')) && !_ua2FirstHeadingByPage.has(pgKey)) {
+            _ua2FirstHeadingByPage.set(pgKey, lf.ref);
+          }
+        }
+        const _ua2NamedDestPageRef = new Map();
+        const _extractDestPageRef = (destObj) => {
+          let cur = destObj;
+          try { cur = context.lookup(cur) || cur; } catch (_) {}
+          if (cur && typeof cur.get === 'function' && typeof cur.size !== 'function') {
+            try { cur = context.lookup(cur.get(PDFName.of('D'))) || cur.get(PDFName.of('D')); } catch (_) {}
+          }
+          if (cur && typeof cur.size === 'function' && cur.size() > 0) return cur.get(0);
+          return null;
+        };
+        const _decodeKey = (k) => {
+          if (!k) return '';
+          if (typeof k.decodeText === 'function') return k.decodeText();
+          return String(k).replace(/^\//, '').replace(/^\(|\)$/g, '');
+        };
+        try {
+          const catDests = context.lookup(catalog.get(PDFName.of('Dests')));
+          if (catDests && typeof catDests.entries === 'function') {
+            for (const [k, v] of catDests.entries()) {
+              const pRef = _extractDestPageRef(v);
+              if (pRef) _ua2NamedDestPageRef.set(_decodeKey(k), pRef);
+            }
+          }
+          const catNames = context.lookup(catalog.get(PDFName.of('Names')));
+          const namesDests = catNames && typeof catNames.get === 'function' ? context.lookup(catNames.get(PDFName.of('Dests'))) : null;
+          const walkNameTree = (node, depth) => {
+            if (!node || depth > 20) return;
+            const n = context.lookup(node) || node;
+            if (!n || typeof n.get !== 'function') return;
+            const namesArr = context.lookup(n.get(PDFName.of('Names')));
+            if (namesArr && typeof namesArr.size === 'function') {
+              for (let i = 0; i + 1 < namesArr.size(); i += 2) {
+                const pRef = _extractDestPageRef(namesArr.get(i + 1));
+                if (pRef) _ua2NamedDestPageRef.set(_decodeKey(namesArr.get(i)), pRef);
+              }
+            }
+            const kidsArr = context.lookup(n.get(PDFName.of('Kids')));
+            if (kidsArr && typeof kidsArr.size === 'function') {
+              for (let i = 0; i < kidsArr.size(); i++) walkNameTree(kidsArr.get(i), depth + 1);
+            }
+          };
+          if (namesDests) walkNameTree(namesDests, 0);
+        } catch (_) {}
+
+        const _resolveTargetStructRef = (destRaw) => {
+          let pRef = _extractDestPageRef(destRaw);
+          if (!pRef && destRaw) {
+            const k = _decodeKey(context.lookup(destRaw) || destRaw);
+            if (k && _ua2NamedDestPageRef.has(k)) pRef = _ua2NamedDestPageRef.get(k);
+          }
+          if (pRef) {
+            const pk = String(pRef);
+            if (_ua2FirstHeadingByPage.has(pk)) return _ua2FirstHeadingByPage.get(pk);
+            if (_ua2FirstLeafByPage.has(pk)) return _ua2FirstLeafByPage.get(pk);
+          }
+          return _pdf2DocStructRef;
+        };
+
+        for (const page of pages) {
+          let annots = page.node.get(PDFName.of('Annots'));
+          try { annots = context.lookup(annots) || annots; } catch (_) {}
+          if (!annots || typeof annots.size !== 'function') continue;
+          for (let a = 0; a < annots.size(); a++) {
+            let annotDict = null;
+            try { annotDict = context.lookup(annots.get(a)); } catch (_) {}
+            if (!annotDict || typeof annotDict.get !== 'function') continue;
+            if (String(annotDict.get(PDFName.of('Subtype')) || '') !== '/Link') continue;
+            const directDest = annotDict.get(PDFName.of('Dest'));
+            const actRaw = annotDict.get(PDFName.of('A'));
+            let actDict = null;
+            try { actDict = actRaw ? (context.lookup(actRaw) || actRaw) : null; } catch (_) {}
+            if (directDest && !actDict) {
+              const targetRef = _resolveTargetStructRef(directDest);
+              annotDict.delete(PDFName.of('Dest'));
+              annotDict.set(PDFName.of('A'), context.obj({
+                S: PDFName.of('GoTo'),
+                D: directDest,
+                SD: context.obj([targetRef, PDFName.of('Fit')]),
+              }));
+            } else if (actDict && typeof actDict.get === 'function' && String(actDict.get(PDFName.of('S')) || '') === '/GoTo') {
+              if (directDest) { try { annotDict.delete(PDFName.of('Dest')); } catch (_) {} }
+              if (!actDict.get(PDFName.of('SD')) && typeof actDict.set === 'function') {
+                const dVal = actDict.get(PDFName.of('D'));
+                const targetRef = _resolveTargetStructRef(dVal);
+                actDict.set(PDFName.of('SD'), context.obj([targetRef, PDFName.of('Fit')]));
+              }
+            }
+          }
+        }
+      } catch (ua2LinkErr) {
+        try { warnLog('[createTaggedPdf] PDF/UA-2 internal link /SD pass failed (non-fatal): ' + (ua2LinkErr && ua2LinkErr.message)); } catch (_) {}
+      }
     }
     // Free the pdf.js worker doc on EVERY path now its last use (outline per-heading page mapping, above)
     // is done — it is released NOWHERE else. Previously the destroy lived inside the headings-only if-block,
@@ -6530,7 +6721,7 @@ tr { page-break-inside: avoid; }
       const _stackR = [];
       if (typeof structElemRefs !== 'undefined' && Array.isArray(structElemRefs)) for (const r of structElemRefs) _stackR.push(r);
       let _g = 0;
-      while (_stackR.length && _g++ < 50000) {
+      while (_stackR.length && _g++ < 200000) {
         const ref = _stackR.pop();
         if (!ref || typeof ref.objectNumber !== 'number') continue;
         const key = _refKey(ref);
@@ -6652,8 +6843,41 @@ tr { page-break-inside: avoid; }
           _summary.signatureInvalidated = true;
           _summary.signatureNote = 'The source PDF was digitally signed. Remediation rewrites the file, so the signature on this remediated copy is no longer valid. Keep the original file as the signed record, or have this copy re-signed. Form-field and link-annotation tagging were skipped so those structures stay faithful for re-signing.';
         }
+        if (typeof _embeddedMathMlFiles !== 'undefined' && _embeddedMathMlFiles.length > 0) {
+          _summary.mathMlAfCount = _embeddedMathMlFiles.length;
+        }
+        if (meta && meta.pdfuaPart === 2) {
+          _summary.pdfuaPart = 2;
+        }
       }
     } catch (_) {}
+    // Register any embedded MathML Associated Files in Catalog /Names /EmbeddedFiles and /AF
+    // (ISO 32000-2 / PDF/UA-2 requirement).
+    try {
+      if (typeof _embeddedMathMlFiles !== 'undefined' && _embeddedMathMlFiles.length > 0) {
+        let namesDict = catalog.lookup ? catalog.lookup(PDFName.of('Names')) : null;
+        if (!namesDict || typeof namesDict.set !== 'function') {
+          namesDict = context.obj({});
+          catalog.set(PDFName.of('Names'), context.register(namesDict));
+        }
+        const efEntries = [];
+        for (const mf of _embeddedMathMlFiles) {
+          efEntries.push(PDFString.of(mf.name), mf.ref);
+        }
+        namesDict.set(PDFName.of('EmbeddedFiles'), context.register(context.obj({ Names: context.obj(efEntries) })));
+        const existingAf = catalog.lookup ? catalog.lookup(PDFName.of('AF')) : null;
+        const afRefs = [];
+        if (existingAf && typeof existingAf.size === 'function') {
+          for (let ai = 0; ai < existingAf.size(); ai++) afRefs.push(existingAf.get(ai));
+        }
+        for (const mf of _embeddedMathMlFiles) afRefs.push(mf.ref);
+        catalog.set(PDFName.of('AF'), context.obj(afRefs));
+      }
+    } catch (_) {}
+    const _targetPdfuaPart = (meta && meta.pdfuaPart === 2) ? 2 : 1;
+    if (_targetPdfuaPart === 2) {
+      try { catalog.set(PDFName.of('Version'), PDFName.of('2.0')); } catch (_) {}
+    }
     try {
       const _xmlClean = (v) => String(v == null ? '' : v)
         .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
@@ -6668,8 +6892,13 @@ tr { page-break-inside: avoid; }
       const pdfSubject = _xmlClean(meta.subject || '');
       const pdfLang = _xmlClean(lang || 'en') || 'en';
       const _now = _modIso; // deterministic when meta.modDate threaded (validate==download)
+      const _pdfuaXmlLines = _uaDeclared
+        ? (_targetPdfuaPart === 2
+          ? '      <pdfuaid:part>2</pdfuaid:part>\n      <pdfuaid:rev>2024</pdfuaid:rev>'
+          : '      <pdfuaid:part>1</pdfuaid:part>')
+        : '      <!-- pdfuaid:part withheld: ' + _xmlCommentSafe(_uaWithheldReason) + '; AlloFlow declares PDF/UA-' + _targetPdfuaPart + ' only when its own checks can stand behind it -->';
       const xmp = `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="AlloFlow PDF/UA-1 Pipeline">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="AlloFlow PDF/UA-${_targetPdfuaPart} Pipeline">
   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
     <rdf:Description rdf:about=""
         xmlns:dc="http://purl.org/dc/elements/1.1/"
@@ -6683,7 +6912,7 @@ tr { page-break-inside: avoid; }
       <pdf:Producer>AlloFlow Accessibility Pipeline</pdf:Producer>
       <xmp:CreatorTool>AlloFlow Accessibility Pipeline</xmp:CreatorTool>
       <xmp:ModifyDate>${_now}</xmp:ModifyDate>
-${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:part withheld: ' + _xmlCommentSafe(_uaWithheldReason) + '; AlloFlow declares PDF/UA-1 only when its own checks can stand behind it -->'}
+${_pdfuaXmlLines}
     </rdf:Description>
   </rdf:RDF>
 </x:xmpmeta>
@@ -7380,7 +7609,9 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       return;
     }
     if (!sanitizedHtml) return;
-    const printWindow = window.open('', '_blank'); if (printWindow) { try { printWindow.opener = null; } catch (_) {} }
+    let printWindow = null;
+    try { printWindow = window.open('', '_blank'); } catch (_) { printWindow = null; }
+    if (printWindow) { try { printWindow.opener = null; } catch (_) {} }
     if (!printWindow) {
       try {
         const _safeStem = String(filename || 'accessible_document').replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'accessible_document';
@@ -7573,7 +7804,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     let resp;
     try { resp = await callGemini(prompt); } catch (_) { return null; }
     let parsed = null;
-    try { parsed = JSON.parse(stripFence(String(resp || ''))); } catch (_) { return null; }
+    try { parsed = JSON.parse(stripFence(String(resp || '')), _dpSafeJsonReviver); } catch (_) { return null; }
     if (!parsed || typeof parsed !== 'object') return null;
     const _hex6 = /^#[0-9a-f]{6}$/;
     const tokens = {};
@@ -7660,7 +7891,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       return _onlyTitle();
     }
     var parsed = null;
-    try { parsed = JSON.parse(stripFence(_restoreNeutralizedPromptFences(String(resp || '')))); } catch (_) { return _onlyTitle(); }
+    try { parsed = JSON.parse(stripFence(_restoreNeutralizedPromptFences(String(resp || ''))), _dpSafeJsonReviver); } catch (_) { return _onlyTitle(); }
     if (!Array.isArray(parsed)) return _onlyTitle();
     var proposals = _titleProp ? [_titleProp] : [], seen = {}, suggested = _titleProp ? 1 : 0;
     for (var j = 0; j < parsed.length; j++) {
@@ -8105,7 +8336,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
           if (!dt) return;
           const raw = typeof dt.getData === 'function' ? dt.getData('text/x-alloflow-image') : '';
           if (raw) {
-            const d = JSON.parse(raw);
+            const d = JSON.parse(raw, _dpSafeJsonReviver);
             if (d && d.src && _okSrc(d.src)) {
               _insertPlaceholderImage(dz, d.src, d.alt || fallbackAlt);
               return;
@@ -8367,9 +8598,9 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
         var jsonS = planStr.indexOf('{'), jsonE = planStr.lastIndexOf('}');
         if (jsonS >= 0 && jsonE > jsonS) planStr = planStr.substring(jsonS, jsonE + 1);
         try {
-          plan = JSON.parse(planStr);
+          plan = JSON.parse(planStr, _dpSafeJsonReviver);
         } catch (firstParseErr) {
-          plan = JSON.parse(planStr.replace(/,\s*([}\]])/g, '$1'));
+          plan = JSON.parse(planStr.replace(/,\s*([}\]])/g, '$1'), _dpSafeJsonReviver);
         }
       } catch (e) {
         logActivity('\u26A0\uFE0F AI analysis failed to parse: ' + (e.message || e), 'error');
@@ -8547,7 +8778,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       if (_gs.indexOf('```') !== -1) { var _gp = _gs.split('```'); _gs = (_gp[1] || _gp[0] || '').replace(/^\s*(?:json|js)\s*/i, '').trim(); if (_gs.lastIndexOf('```') !== -1) _gs = _gs.substring(0, _gs.lastIndexOf('```')).trim(); }
       var _gb = _gs.indexOf('{'), _ge = _gs.lastIndexOf('}');
       if (_gb >= 0 && _ge > _gb) _gs = _gs.substring(_gb, _ge + 1);
-      grid = JSON.parse(_gs);
+      grid = JSON.parse(_gs, _dpSafeJsonReviver);
     } catch (_) { grid = null; }
     if (!grid || !Array.isArray(grid.rows) || grid.rows.length === 0) return { rejected: true, reason: 'bad-grid', html: html };
     for (var i = 0; i < grid.rows.length; i++) {
@@ -8700,7 +8931,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       aiStr = aiStr.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
       var jS = aiStr.indexOf('{'), jE = aiStr.lastIndexOf('}');
       if (jS >= 0 && jE > jS) aiStr = aiStr.substring(jS, jE + 1);
-      var parsed = JSON.parse(aiStr);
+      var parsed = JSON.parse(aiStr, _dpSafeJsonReviver);
 
       if (parsed.confirmation) {
         onActivity({ text: '\uD83D\uDCAC ' + parsed.confirmation, type: 'confirm', time: ts() });

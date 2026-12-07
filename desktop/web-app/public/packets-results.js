@@ -498,11 +498,14 @@
     go(look || !state.sessions.length ? 'check' : 'results', true);
     say(count(drop.read, 'file') + ' read' + (look ? ', ' + look + (look === 1 ? ' needs' : ' need') + ' a look.' : '.'));
   }
+  var activeReadPromise = null;
   async function takeFiles(list) {
     var all = Array.prototype.slice.call(list || []);
-    if (!all.length) return;
-    if (busy) { say('Still reading the last files.'); return; }
+    if (!all.length) return { ok: false, skipped: true };
+    if (busy) { say('Still reading the last files.'); return { ok: false, busy: true }; }
     busy = true;
+    var finishActive = null;
+    activeReadPromise = new Promise(function (resolve) { finishActive = resolve; });
     lastRemoved = null;
     var drop = startDrop();
     try {
@@ -553,12 +556,17 @@
       }
     } finally {
       busy = false;
+      if (finishActive) finishActive();
+      activeReadPromise = null;
     }
     finishDrop(drop);
+    return { ok: true, read: drop.read, look: drop.look };
   }
   async function loadSamples() {
     if (busy) return;
     busy = true;
+    var finishActive = null;
+    activeReadPromise = new Promise(function (resolve) { finishActive = resolve; });
     lastRemoved = null;
     unsavedEdits = false;
     state = fresh();
@@ -572,6 +580,8 @@
       }
     } finally {
       busy = false;
+      if (finishActive) finishActive();
+      activeReadPromise = null;
     }
     finishDrop(drop);
   }
@@ -1077,8 +1087,9 @@
     var byLabel = Object.create(null);
     model.learners.forEach(function (l) { if (l && l.label) byLabel[l.label] = l.key; });
     payload.students.forEach(function (st) {
-      var key = byLabel[st.studentCode];
-      if (!key) return;
+      if (!st) return;
+      var key = typeof st.studentKey === 'string' ? st.studentKey : byLabel[st.studentCode];
+      if (key === undefined) return;
       lastTierByKey[key] = st.suggestedTier === null || st.suggestedTier === undefined ? 'unscored' : ('tier' + st.suggestedTier);
     });
   }
@@ -2277,6 +2288,7 @@
     }
     var hasSearchQuery = !!(String(state.groupQuery || '').trim());
     var payload = basePayload;
+    var huddleLearners = model.learners;
     if (hasSearchQuery) {
       var prevTier = state.groupTier;
       state.groupTier = '';
@@ -2286,36 +2298,16 @@
         host.hidden = true;
         return;
       }
-      if (model && Array.isArray(model.learners) && searchShown.length < model.learners.length && Array.isArray(basePayload.students)) {
-        var searchLabels = Object.create(null);
-        searchShown.forEach(function (l) { if (l && l.label) searchLabels[String(l.label)] = true; });
-        var subStudents = basePayload.students.filter(function (st) { return st && st.studentCode && searchLabels[String(st.studentCode)]; });
-        if (!subStudents.length) {
-          host.hidden = true;
-          return;
-        }
-        var st1 = 0, st2 = 0, st3 = 0, sUn = 0;
-        subStudents.forEach(function (st) {
-          if (st.suggestedTier === 3) st3++;
-          else if (st.suggestedTier === 2) st2++;
-          else if (st.suggestedTier === 1) st1++;
-          else sUn++;
-        });
-        payload = Object.assign({}, basePayload, {
-          students: subStudents,
-          filteredSubgroup: { included: subStudents.length, totalClass: model.learners.length },
-          summary: Object.assign({}, basePayload.summary || {}, {
-            totalStudents: subStudents.length,
-            tier1: st1,
-            tier2: st2,
-            tier3: st3,
-            unscored: sUn,
-          }),
-        });
+      huddleLearners = searchShown;
+      var scopedHuddle = filterMtssPayloadForActiveGroup(basePayload, searchShown);
+      if (!scopedHuddle.payload || !Array.isArray(scopedHuddle.payload.students) || !scopedHuddle.payload.students.length) {
+        host.hidden = true;
+        return;
       }
+      payload = scopedHuddle.payload;
     }
     var tierFollowups = typeof followupKit.buildTierFollowupSpecs === 'function'
-      ? followupKit.buildTierFollowupSpecs(payload, model.learners, { reader: reader, goals: state.goals, canonKey: canonKey })
+      ? followupKit.buildTierFollowupSpecs(payload, huddleLearners, { reader: reader, goals: state.goals, canonKey: canonKey })
       : null;
     var node = followupKit.renderMtssHuddleCard(doc, payload, {
       activeTier: String(state.groupTier || ''),
@@ -2904,8 +2896,21 @@
     critical: 'Consider adjustment',
     insufficient: 'More scores needed',
   };
+  function isLowerIsBetterSeries(series) {
+    if (!series || typeof series !== 'object') return false;
+    var m = String(series.measure || '').toLowerCase();
+    var u = String(series.unit || series.unitName || '').toLowerCase();
+    var k = String(series.key || '').toLowerCase();
+    var nm = String(series.name || '');
+    return m === 'cbm_ran_sec'
+      || m === 'ran'
+      || u === 'seconds'
+      || /(?:^|\t)(?:cbm_ran_sec|ran)(?:\t|$)/.test(k)
+      || (series.kind === 'paper' && /\b(?:ran|rapid\s+(?:automatized\s+)?naming)\b/i.test(nm));
+  }
   function evaluateAimlineRules(points, goalValue, targetDate, options) {
     var opts = options || {};
+    var lower = !!opts.lowerIsBetter;
     var target = (goalValue === null || goalValue === undefined || goalValue === '') ? null : Number(goalValue);
     if (target === null || !isFinite(target) || !targetDate) return null;
     var list = scoresOf(points || []);
@@ -2923,10 +2928,11 @@
     });
     var expectedAt = function (w) { return baseline + aimSlope * w; };
 
-    // 1. 4-point rule (4 consecutive below aim line -> warning, 6 consecutive -> critical, <4 -> insufficient)
+    // 1. 4-point rule (4 consecutive off-pace vs aim line -> warning, 6 consecutive -> critical, <4 -> insufficient)
     var consecutiveBelow = 0;
     for (var i = 0; i < pts.length; i++) {
-      if (pts[i].value < expectedAt(pts[i].weeks)) consecutiveBelow++;
+      var offPace = lower ? (pts[i].value > expectedAt(pts[i].weeks)) : (pts[i].value < expectedAt(pts[i].weeks));
+      if (offPace) consecutiveBelow++;
       else consecutiveBelow = 0;
     }
     var fourAlert = 'insufficient';
@@ -2936,8 +2942,8 @@
     } else {
       fourAlert = consecutiveBelow >= changeAt ? 'critical' : consecutiveBelow >= warnAt ? 'warning' : 'ok';
       fourDetail = consecutiveBelow > 0
-        ? consecutiveBelow + ' consecutive ' + (consecutiveBelow === 1 ? 'score' : 'scores') + ' below the aim line'
-        : 'Most recent score is at or above the aim line';
+        ? consecutiveBelow + ' consecutive ' + (consecutiveBelow === 1 ? 'score' : 'scores') + (lower ? ' above the aim line' : ' below the aim line')
+        : (lower ? 'Most recent score is at or below the aim line' : 'Most recent score is at or above the aim line');
     }
 
     // 2. Median-of-3 rule (median of last 3 scores vs expected aim line at latest date; <3 -> insufficient)
@@ -2953,13 +2959,13 @@
       var sorted3 = last3.map(function (p) { return p.value; }).sort(function (a, b) { return a - b; });
       medianLast3 = sorted3[1];
       expectedLatest = expectedAt(last3[last3.length - 1].weeks);
-      belowCount = last3.filter(function (p) { return p.value < expectedLatest; }).length;
-      if (medianLast3 >= expectedLatest) {
+      belowCount = last3.filter(function (p) { return lower ? (p.value > expectedLatest) : (p.value < expectedLatest); }).length;
+      if (lower ? (medianLast3 <= expectedLatest) : (medianLast3 >= expectedLatest)) {
         medAlert = 'ok';
-        medDetail = 'Median of last 3 (' + medianLast3 + ') is at or above the aim line (' + Math.round(expectedLatest) + ')';
+        medDetail = 'Median of last 3 (' + medianLast3 + ') is ' + (lower ? 'at or below' : 'at or above') + ' the aim line (' + Math.round(expectedLatest) + ')';
       } else {
         medAlert = belowCount === 3 ? 'critical' : 'warning';
-        medDetail = 'Median of last 3 (' + medianLast3 + ') is below the aim line (' + Math.round(expectedLatest) + '), ' + belowCount + ' of 3 below';
+        medDetail = 'Median of last 3 (' + medianLast3 + ') is ' + (lower ? 'above' : 'below') + ' the aim line (' + Math.round(expectedLatest) + '), ' + belowCount + ' of 3 ' + (lower ? 'above' : 'below');
       }
     }
 
@@ -2981,9 +2987,17 @@
         trendDetail = 'All scores fall on the same date, so no trend can be estimated';
       } else {
         trendSlope = num / den;
-        if (trendSlope <= 0) trendAlert = 'critical';
-        else if (aimSlope <= 0 || trendSlope >= aimSlope) trendAlert = 'ok';
-        else trendAlert = 'warning';
+        if (lower) {
+          if (aimSlope >= 0) trendAlert = trendSlope <= aimSlope ? 'ok' : (trendSlope > 0 ? 'critical' : 'warning');
+          else if (trendSlope >= 0) trendAlert = 'critical';
+          else if (trendSlope <= aimSlope) trendAlert = 'ok';
+          else trendAlert = 'warning';
+        } else {
+          if (aimSlope <= 0) trendAlert = trendSlope >= aimSlope ? 'ok' : (trendSlope < 0 ? 'critical' : 'warning');
+          else if (trendSlope <= 0) trendAlert = 'critical';
+          else if (trendSlope >= aimSlope) trendAlert = 'ok';
+          else trendAlert = 'warning';
+        }
         trendDetail = 'Trend ' + signed(trendSlope) + '/wk vs aim line ' + signed(aimSlope) + '/wk (n=' + n + ')';
       }
     }
@@ -3001,6 +3015,7 @@
       targetDate: targetDate,
       totalWeeks: Math.round(totalWeeks * 10) / 10,
       aimSlope: aimSlope,
+      lowerIsBetter: lower,
       pointCount: pts.length,
       disclaimer: 'Decision aid, not a determination',
       four_point: { rule: 'four_point', label: warnAt + '-point rule', alert: fourAlert, minPoints: warnAt, changeThreshold: changeAt, consecutiveBelow: consecutiveBelow, detail: fourDetail },
@@ -3311,7 +3326,7 @@
     var redraw = function () {
       var goal = goalNow(), goalDate = dateNow();
       var aim = aimOf(scoresHere, goal, goalDate);
-      var rules = aim && !aim.bad ? evaluateAimlineRules(scoresHere, goal, goalDate) : null;
+      var rules = aim && !aim.bad ? evaluateAimlineRules(scoresHere, goal, goalDate, { lowerIsBetter: isLowerIsBetterSeries(series) }) : null;
       var growth = growthPerWeek(scoresHere);
       var width = holder.clientWidth;
       holder.textContent = '';
@@ -4544,22 +4559,36 @@
     }
     return '';
   }
-  function filterMtssPayloadForActiveGroup(basePayload) {
+  function mtssCsvGuard(value) {
+    var raw = value == null ? '' : String(value);
+    var s = /^[\t\r\n]/.test(raw) || /^\s*[=+\-@|]/.test(raw) ? "'" + raw : raw;
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function filterMtssPayloadForActiveGroup(basePayload, overrideShown) {
     if (!basePayload) return { payload: null, isFilteredGroup: false };
-    var shownGroup = filteredLearners();
+    var shownGroup = Array.isArray(overrideShown) ? overrideShown : filteredLearners();
     var isFilteredGroup = !!(model && Array.isArray(model.learners) && shownGroup.length > 0 && shownGroup.length < model.learners.length);
     if (!isFilteredGroup || !Array.isArray(basePayload.students)) {
       return { payload: basePayload, isFilteredGroup: false };
     }
     var shownLabels = Object.create(null);
+    var shownKeys = Object.create(null);
     shownGroup.forEach(function (l) {
-      if (l && l.label) shownLabels[String(l.label)] = true;
+      if (!l) return;
+      if (l.label) shownLabels[String(l.label)] = true;
+      if (typeof l.key === 'string') shownKeys[l.key] = true;
     });
     var filtStudents = basePayload.students.filter(function (st) {
-      return st && st.studentCode && shownLabels[String(st.studentCode)];
+      if (!st) return false;
+      if (typeof st.studentKey === 'string' && shownKeys[st.studentKey]) return true;
+      return !!(st.studentCode && shownLabels[String(st.studentCode)]);
     });
     var t1 = 0, t2 = 0, t3 = 0, unscored = 0;
     var mvSum = { improved: 0, steady: 0, intensified: 0, singleWindow: 0, multiWindow: 0 };
+    var groupPathways = Object.create(null);
+    var groupSupports = Object.create(null);
+    var studentsWithChoicePathways = 0;
+    var untimedStudents = 0;
     filtStudents.forEach(function (st) {
       if (st.suggestedTier === 3) t3++;
       else if (st.suggestedTier === 2) t2++;
@@ -4569,11 +4598,62 @@
       else if (st.movement === 'same') { mvSum.steady++; mvSum.multiWindow++; }
       else if (st.movement === 'more_intensive') { mvSum.intensified++; mvSum.multiWindow++; }
       else mvSum.singleWindow++;
+      if (Array.isArray(st.choicePathways) && st.choicePathways.length) {
+        studentsWithChoicePathways += 1;
+        var seenP = Object.create(null);
+        st.choicePathways.forEach(function (cp) {
+          if (cp && cp.label && !seenP[cp.label]) {
+            seenP[cp.label] = true;
+            groupPathways[cp.label] = (groupPathways[cp.label] || 0) + 1;
+          }
+        });
+      }
+      var seenS = Object.create(null);
+      (Array.isArray(st.udlSupportsUsed) ? st.udlSupportsUsed : []).forEach(function (lbl) {
+        if (!lbl || seenS[lbl]) return;
+        seenS[lbl] = true;
+        if (lbl === 'untimed check accommodation') untimedStudents += 1;
+        groupSupports[lbl] = (groupSupports[lbl] || 0) + 1;
+      });
     });
+    var filtDatasets = Array.isArray(basePayload.datasets)
+      ? basePayload.datasets.map(function (ds) {
+          if (!ds) return null;
+          var dsRows = (Array.isArray(ds.rows) ? ds.rows : []).filter(function (r) {
+            return r && shownLabels[String(r.code)];
+          });
+          if (!dsRows.length) return null;
+          var pasteCsv = ['Code,Score'].concat(dsRows.map(function (r) {
+            return mtssCsvGuard(r.code) + ',' + r.score;
+          })).join('\n');
+          return Object.assign({}, ds, { rows: dsRows, pasteCsv: pasteCsv });
+        }).filter(Boolean)
+      : [];
+    var filtGroups = Array.isArray(basePayload.suggestedGroups)
+      ? basePayload.suggestedGroups.map(function (grp) {
+          if (!grp) return null;
+          var members = (Array.isArray(grp.members) ? grp.members : []).filter(function (m) {
+            return shownLabels[String(m)];
+          });
+          if (!members.length) return null;
+          return Object.assign({}, grp, { members: members });
+        }).filter(Boolean)
+      : [];
+    var filtUdlSummary = {
+      studentsWithChoicePathways: studentsWithChoicePathways,
+      choicePathways: Object.keys(groupPathways).map(function (k) { return { label: k, students: groupPathways[k] }; })
+        .sort(function (a, b) { return (b.students - a.students) || a.label.localeCompare(b.label); }),
+      supportsUsed: Object.keys(groupSupports).map(function (k) { return { label: k, students: groupSupports[k] }; })
+        .sort(function (a, b) { return (b.students - a.students) || a.label.localeCompare(b.label); }),
+      untimedStudents: untimedStudents,
+    };
     return {
       isFilteredGroup: true,
       payload: Object.assign({}, basePayload, {
         students: filtStudents,
+        datasets: filtDatasets,
+        suggestedGroups: filtGroups,
+        udlSummary: filtUdlSummary,
         filteredSubgroup: { included: filtStudents.length, totalClass: model.learners.length },
         movementSummary: mvSum,
         summary: Object.assign({}, basePayload.summary || {}, {
@@ -4643,12 +4723,25 @@
     if (isReady()) return Promise.resolve(true);
     if (lazyScriptPromises[file]) return lazyScriptPromises[file];
     if (!doc || typeof doc.createElement !== 'function') return Promise.resolve(false);
-    lazyScriptPromises[file] = new Promise(function (resolve) {
-      var settled = false;
+    var settled = false;
+    var p = new Promise(function (resolve) {
       var sc = null;
+      var timer = null;
+      var existingNode = null;
+      var clearTimer = function () {
+        if (timer !== null) {
+          try { if (typeof window.clearTimeout === 'function') window.clearTimeout(timer); } catch (_) {}
+          timer = null;
+        }
+      };
       var finish = function () {
         if (settled) return;
         settled = true;
+        clearTimer();
+        if (existingNode) {
+          try { existingNode.removeEventListener('load', finish); existingNode.removeEventListener('error', finish); } catch (_) {}
+        }
+        if (sc) { sc.onload = null; sc.onerror = null; }
         var ok = !!isReady();
         if (!ok) {
           delete lazyScriptPromises[file];
@@ -4660,9 +4753,10 @@
         var existing = doc.querySelector && doc.querySelector('script[' + attr + '="1"]');
         if (existing) {
           sc = existing;
+          existingNode = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
-          if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
+          if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 4000);
           return;
         }
         sc = doc.createElement('script');
@@ -4671,13 +4765,14 @@
         sc.setAttribute(attr, '1');
         sc.onload = finish;
         sc.onerror = finish;
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 15000);
         (doc.head || doc.documentElement || doc.body).appendChild(sc);
       } catch (_) {
-        delete lazyScriptPromises[file];
-        resolve(false);
+        finish();
       }
     });
-    return lazyScriptPromises[file];
+    if (!settled) lazyScriptPromises[file] = p;
+    return p;
   }
   function ensureDocxTools() {
     var hasZip = function () {
@@ -4994,7 +5089,7 @@
   }
   function buildProgressReportModel(onlyLearner, reportOpts) {
     var rOpts = readReportExportOptions(reportOpts);
-    var singleMode = !!(onlyLearner && onlyLearner.key);
+    var singleMode = !!(onlyLearner && typeof onlyLearner === 'object' && typeof onlyLearner.key === 'string');
     var allModelLearners = (model && Array.isArray(model.learners)) ? model.learners : [];
     var shownGroup = !singleMode ? filteredLearners() : [];
     var isFilteredGroup = !singleMode && shownGroup.length > 0 && shownGroup.length < allModelLearners.length;
@@ -5006,7 +5101,7 @@
       paperList = paperList.filter(function (p) { return canonKey(p.learner) === onlyLearner.key; });
     } else if (isFilteredGroup) {
       var filteredKeyMap = Object.create(null);
-      learners.forEach(function (l) { if (l && l.key) filteredKeyMap[l.key] = true; });
+      learners.forEach(function (l) { if (l && typeof l.key === 'string') filteredKeyMap[l.key] = true; });
       paperList = paperList.filter(function (p) { return !!filteredKeyMap[canonKey(p.learner)]; });
     }
     var rows = [];
@@ -5015,10 +5110,13 @@
     var allMazeCeilings = [];
     var allIncludedSessions = [];
     var mtssPayload = buildMtssPayload();
+    var mtssByKey = Object.create(null);
     var mtssByCode = Object.create(null);
     if (mtssPayload && Array.isArray(mtssPayload.students)) {
       mtssPayload.students.forEach(function (st) {
-        if (st && st.studentCode) mtssByCode[String(st.studentCode).toLowerCase()] = st;
+        if (!st) return;
+        if (typeof st.studentKey === 'string') mtssByKey[st.studentKey] = st;
+        if (st.studentCode) mtssByCode[String(st.studentCode).toLowerCase()] = st;
       });
     }
     // 2026-11-29: averages are taken only within one kind of score (one measure, in one unit), each with its count of
@@ -5141,7 +5239,7 @@
           var aimPts = sr.kind === 'paper'
             ? paperFor(learner, sr).map(function (p) { return { date: p.date, value: Number(p.value) }; })
             : (sr.points || []);
-          var evaluated = evaluateAimlineRules(aimPts, gv, gd);
+          var evaluated = evaluateAimlineRules(aimPts, gv, gd, { lowerIsBetter: isLowerIsBetterSeries(sr) });
           if (evaluated) {
             var aimEntry = {
               learner: learner.label,
@@ -5239,9 +5337,13 @@
         }
       }
 
-      var tierCode = lastTierByKey[learner.key] || '';
+      var mtssStudent = own(mtssByKey, learner.key)
+        ? mtssByKey[learner.key]
+        : (mtssByCode[String(learner.label || '').toLowerCase()] || null);
+      var tierCode = mtssStudent
+        ? (mtssStudent.suggestedTier === null || mtssStudent.suggestedTier === undefined ? 'unscored' : ('tier' + mtssStudent.suggestedTier))
+        : (lastTierByKey[learner.key] || '');
       var tierLabel = tierCode && own(TIER_FILTER_LABELS, tierCode) ? TIER_FILTER_LABELS[tierCode] : '';
-      var mtssStudent = mtssByCode[String(learner.label || '').toLowerCase()] || null;
       var windowMovement = mtssStudent && mtssStudent.firstWindowTier != null && mtssStudent.latestWindowTier != null
         ? {
             movement: mtssStudent.movement,
@@ -5785,7 +5887,7 @@
       }
       if (aim && !aim.bad) {
         lines.push('  ' + aimText(aim, series));
-        var rules = evaluateAimlineRules(scoresHere, goal, goalDate);
+        var rules = evaluateAimlineRules(scoresHere, goal, goalDate, { lowerIsBetter: isLowerIsBetterSeries(series) });
         if (rules) {
           lines.push('  RTI aim-line check (' + rules.disclaimer + '): '
             + [rules.four_point, rules.median_3, rules.trend_line].map(function (r) {
@@ -6228,11 +6330,22 @@
     // 2026-11-30: live cross-tab bridge from Collect by sealed QR ("Scan more QR codes") via AlloPacketHandoff
     // so newly scanned students append directly into this open tab without losing loaded students, goals, or paper scores.
     if (handoff && typeof handoff.listenLiveResults === 'function') {
+      var liveChain = Promise.resolve();
       handoff.listenLiveResults(function (handed) {
-        if (!handed || !handed.bytes) return;
-        takeFiles([{ name: handed.name || 'sealed-qr-results.zip', size: handed.bytes.byteLength, lastModified: Date.now(), _bytes: handed.bytes }]);
-        markEdited();
-        say('Added newly scanned QR results to this page.');
+        if (!handed || !handed.bytes) return Promise.reject(new Error('No live QR results bytes.'));
+        var runOne = async function () {
+          while (busy && activeReadPromise) {
+            try { await activeReadPromise; } catch (_) {}
+          }
+          var out = await takeFiles([{ name: handed.name || 'sealed-qr-results.zip', size: handed.bytes.byteLength, lastModified: Date.now(), _bytes: handed.bytes }]);
+          if (!out || !out.ok) throw new Error('Could not import live QR results.');
+          markEdited();
+          say('Added newly scanned QR results to this page.');
+          return true;
+        };
+        var task = liveChain.then(runOne, runOne);
+        liveChain = task.catch(function () {});
+        return task;
       });
     }
   }

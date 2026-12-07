@@ -918,8 +918,19 @@
   }
   function downloadJSON(value) {
     if (!root.URL || typeof root.URL.createObjectURL !== 'function' || !root.document || typeof root.document.createElement !== 'function') return;
-    var url = root.URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
-    try { var a = root.document.createElement('a'); a.href = url; a.rel = 'noopener'; a.download = 'alloflow-protected-records-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
+    var url = root.URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json;charset=utf-8' }));
+    try {
+      var a = root.document.createElement('a');
+      a.href = url; a.rel = 'noopener';
+      a.download = 'CONFIDENTIAL-alloflow-protected-records-' + new Date().toISOString().slice(0, 10) + '.json';
+      if (a.style) a.style.display = 'none';
+      if (root.document.body && typeof root.document.body.appendChild === 'function') {
+        root.document.body.appendChild(a);
+        try { a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
+      } else {
+        a.click();
+      }
+    }
     finally { setTimeout(function () { try { root.URL.revokeObjectURL(url); } catch (_) {} }, 5000); }
   }
 

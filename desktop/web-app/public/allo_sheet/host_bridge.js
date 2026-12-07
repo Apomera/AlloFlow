@@ -773,6 +773,26 @@
     }
   }
 
+  function notifyBridgeError(message) {
+    var msg = safeText(message || 'AlloSheet encountered an error.', 300);
+    var handled = false;
+    try {
+      if (window.AlloFlowUX && typeof window.AlloFlowUX.toast === 'function') {
+        window.AlloFlowUX.toast(msg, 'error');
+        handled = true;
+      }
+    } catch (_) {}
+    try {
+      if (typeof window.alloAnnounce === 'function') {
+        window.alloAnnounce(msg, 'assertive');
+        handled = true;
+      }
+    } catch (_) {}
+    if (!handled) {
+      try { if (typeof window.alert === 'function') window.alert(msg); } catch (_) {}
+    }
+  }
+
   function openTransfer(options) {
     options = options || {};
     var beforeTransfer = captureTransferControl(Object(options));
@@ -782,12 +802,12 @@
       try {
         nextArtifact = normalizeTabularArtifact(options.artifact);
       } catch (error) {
-        try { window.alert(safeText(error && error.message || 'AlloSheet could not review these tables.', 300)); } catch (_) {}
+        notifyBridgeError(error && error.message || 'AlloSheet could not review these tables.');
         return null;
       }
     }
     if (nextArtifact && transferQueue.length + (activeTransfer ? 1 : 0) >= MAX_TRANSFER_QUEUE) {
-      try { window.alert('AlloSheet already has five transfers waiting for review. Finish or cancel one, then try again.'); } catch (_) {}
+      notifyBridgeError('AlloSheet already has five transfers waiting for review. Finish or cancel one, then try again.');
       return null;
     }
     try {
@@ -818,7 +838,7 @@
       if (!bridgeToken || !targetOrigin() || !/^https?:\/\//i.test(hostOrigin)) {
         bridgeReady = false;
         clearBridgeToken();
-        try { window.alert('AlloSheet could not create a secure companion connection.'); } catch (_) {}
+        notifyBridgeError('AlloSheet could not create a secure companion connection.');
         return null;
       }
       var theme = options.theme === 'light' || options.theme === 'contrast' ? options.theme : 'dark';
@@ -839,7 +859,7 @@
       if (!popup) {
         clearBridgeToken();
         bridgeReady = false;
-        try { window.alert('Allow pop-ups for this page, then open AlloSheet again.'); } catch (_) {}
+        notifyBridgeError('Allow pop-ups for this page, then open AlloSheet again.');
         return null;
       }
       try {
@@ -854,7 +874,7 @@
       runTransferControl(beforeTransfer);
       entry = createTransferEntry(nextArtifact, beforeTransfer);
       if (!entry.id) {
-        try { window.alert('AlloSheet could not create a secure transfer identifier.'); } catch (_) {}
+        notifyBridgeError('AlloSheet could not create a secure transfer identifier.');
         return null;
       }
       transferQueue.push(entry);

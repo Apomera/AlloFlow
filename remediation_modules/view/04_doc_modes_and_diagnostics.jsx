@@ -156,16 +156,18 @@ const DOC_MODES = {
   chicago: { id: 'chicago', label: 'Chicago', icon: '📚', blurb: 'Chicago (notes–bibliography): Times New Roman 12pt, double-spaced, footnotes, hanging-indent Bibliography.', academic: true, refHeading: 'Bibliography', citation: '¹', css: _DOC_MODE_CSS_BASE + 'main h1{text-align:center}.allo-references h2{text-align:center}' },
 };
 
-async function _buildAccessibleOfficeExport({ html, title, format, includeTeacherOnly }) {
+async function _buildAccessibleOfficeExport({ html, title, format, includeTeacherOnly, brand }) {
   if (!html || typeof html !== 'string') throw new Error('No document content is available.');
   const specOpts = includeTeacherOnly === false ? { includeTeacherOnly: false } : undefined;
   const safeTitle = String(title || 'AlloFlow Document').replace(/[\\/:*?"<>|]+/g, '-').trim().substring(0, 100) || 'AlloFlow Document';
   if (format === 'pptx') {
     const P = await _ensurePptxLib();
     if (!P) throw new Error('The PowerPoint library could not load. Check the connection and try again.');
-    const spec = _htmlToDocxSpec(html, specOpts);
+    const preparedHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === 'function' ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;
+    const spec = _htmlToDocxSpec(preparedHtml, specOpts);
     if (title) spec.title = String(title);
     const deck = _docxSpecToSlides(spec);
+    if (brand) deck.brand = brand;
     if (!deck.slides.length) throw new Error('The document has no content that can be exported to slides.');
     const blob = await _buildPptxBlobFromSlides(deck, P);
     return { blob, fileName: safeTitle + '.pptx', counts: deck.counts,
@@ -174,7 +176,9 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
   if (format === 'docx') {
     const d = await _ensureDocxLib();
     if (!d) throw new Error('The Word export library could not load. Check the connection and try again.');
-    const spec = _htmlToDocxSpec(html, specOpts);
+    const preparedHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === 'function' ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;
+    const spec = _htmlToDocxSpec(preparedHtml, specOpts);
+    if (brand) spec.brand = brand;
     const blob = await _buildDocxBlobFromSpec(spec, d, DOC_MODES.standard);
     return {
       blob,
@@ -186,7 +190,10 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
   if (format !== 'odt') throw new Error('Unsupported Office export format.');
   if (!window.JSZip) throw new Error('The compression library is still loading.');
   const zip = new window.JSZip();
-  const odtParts = _htmlToOdtPackageParts(html, specOpts);
+  const preparedOdtHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === 'function' ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;
+  const resolvedOdtBrand = typeof _resolveActiveBrandForOffice === 'function' ? _resolveActiveBrandForOffice(brand) : (brand || null);
+  const odtOpts = Object.assign({}, specOpts || {}, resolvedOdtBrand ? { brand: resolvedOdtBrand } : {});
+  const odtParts = _htmlToOdtPackageParts(preparedOdtHtml, Object.keys(odtOpts).length ? odtOpts : undefined);
   zip.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE' });
   zip.file('META-INF/manifest.xml', _buildOdtManifestXml(odtParts.images));
   zip.file('content.xml', odtParts.contentXml);

@@ -22,6 +22,10 @@ on:
       - "doc_pipeline_module.js"
       - "view_pdf_validator_module.js"
       - "verapdf/**"
+      - "vendor/fonts/substitutes/**"
+      - "dev-tools/remediation_golden_benchmark.cjs"
+      - "dev-tools/build_remediation_golden_fixtures.cjs"
+      - "tests/fixtures/remediation_golden/golden_baseline.json"
       - "tests/active_content_scan_completeness.test.js"
       - "tests/mcp_driver_scripted_e2e.test.js"
       - "tests/mcp_agent_bridge_e2e.test.js"
@@ -63,6 +67,10 @@ on:
       - "doc_pipeline_module.js"
       - "view_pdf_validator_module.js"
       - "verapdf/**"
+      - "vendor/fonts/substitutes/**"
+      - "dev-tools/remediation_golden_benchmark.cjs"
+      - "dev-tools/build_remediation_golden_fixtures.cjs"
+      - "tests/fixtures/remediation_golden/golden_baseline.json"
       - "tests/active_content_scan_completeness.test.js"
       - "tests/mcp_driver_scripted_e2e.test.js"
       - "tests/mcp_agent_bridge_e2e.test.js"
@@ -169,6 +177,9 @@ jobs:
           tests/remediation_evidence_invariants_20260723.test.js
           tests/batch_q_honesty_fixes.test.js
           --maxWorkers=1
+      - name: Run remediation golden benchmark (real Chromium + veraPDF)
+        working-directory: ${{ github.workspace }}
+        run: node dev-tools/remediation_golden_benchmark.cjs --mode pdfua
       - name: Verify MCP auto-continue closed-loop refinement
         working-directory: ${{ github.workspace }}
         run: npx --no-install playwright test tests/e2e/mcp_auto_continue_golden.spec.ts --workers=1
@@ -181,10 +192,10 @@ jobs:
           --file runner/Dockerfile
           --tag alloflow-remediation-runner:ci
           .
-      - name: Verify in-container OCR languages, Java, and offline runner module
+      - name: Verify in-container OCR languages, Java, substitute fonts, and offline runner module
         run: >-
           docker run --rm --network none alloflow-remediation-runner:ci
-          sh -ceu 'langs=$(tesseract --list-langs); for l in eng spa ara heb urd fra por som; do printf "%s\n" "$langs" | grep -qx "$l"; done; java -version; test -f /app/alloflow/verapdf/verapdf-cli.jar; node -e "const s = require(\"/app/server.cjs\"); if (typeof s.createRunnerServer !== \"function\") process.exit(1);"'
+          sh -ceu 'langs=$(tesseract --list-langs); for l in eng spa ara heb urd fra por som; do printf "%s\n" "$langs" | grep -qx "$l"; done; java -version; test -f /app/alloflow/verapdf/verapdf-cli.jar; test -f /app/alloflow/vendor/fonts/substitutes/LiberationSans-Regular.ttf; node -e "const s = require(\"/app/server.cjs\"); if (typeof s.createRunnerServer !== \"function\") process.exit(1);"'
       - name: Scan runner container image for critical unpatched OS/library CVEs
         run: >-
           docker run --rm

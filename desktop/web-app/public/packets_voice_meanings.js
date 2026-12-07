@@ -15,7 +15,8 @@
   // gatedRms below measures them: the median of the 198 pilot recordings, 2026-11-23 (0.0984, -20.1 dB; 10 to 90 percent
   // within 1.1 dB).
   var TARGET_RMS = 0.098;
-  var state = { list: [], clips: Object.create(null), keys: Object.create(null), making: false, stop: null, ready: false };
+  var state = { list: [], clips: Object.create(null), keys: Object.create(null), making: false, stop: null, ready: false, storage: false };
+  function abortError() { var e = new Error('Stopped.'); e.name = 'AbortError'; return e; }
 
   // The text the voice is given: as spokenText in dev-tools/build_packets_meaning_audio.cjs (a test compares them).
   function spokenText(def) {
@@ -106,8 +107,9 @@
         b.addEventListener('click', fn); row.appendChild(b);
       };
       if (clip) add('Play', 'Play the recording of meaning', function () { play(text); });
-      if (clip && state.ready) add('Make again', 'Make the recording again of meaning', function () { make([text]); });
-      if (clip) add('Remove', 'Remove the recording of meaning', function () {
+      if (clip && state.ready && state.storage) add('Make again', 'Make the recording again of meaning', function () { make([text]); });
+      if (clip && state.storage) add('Remove', 'Remove the recording of meaning', function () {
+        if (!myWords || !state.storage) return;
         myWords.putMeaningClip(text, null).then(refresh).then(draw).then(function () {
           setText('meanings-said', 'The recording of meaning ' + (i + 1) + ' is removed.');
         }).catch(function (error) {
@@ -117,23 +119,29 @@
       list.appendChild(row);
     });
     var need = needing().length, btn = $('make-meanings');
-    btn.disabled = !state.ready || state.making || !need;
+    btn.disabled = !state.ready || !state.storage || state.making || !need;
     btn.textContent = need ? 'Make recordings for the ' + count(need, 'meaning') + ' that ' + (need === 1 ? 'has' : 'have') + ' none' : 'Make recordings for the meanings that have none';
     $('stop-meanings').hidden = !state.making;
-    if (!state.making && !state.ready) setText('meanings-said', 'Get the voice first.');
+    if (!state.making && !state.storage) setText('meanings-said', 'This browser cannot keep recordings on this device.');
+    else if (!state.making && !state.ready) setText('meanings-said', 'Get the voice first.');
   }
   function makeOne(text, signal) {
+    if (signal && signal.aborted) return Promise.reject(abortError());
+    if (!myWords || !state.storage) return Promise.reject(new Error('This browser cannot keep recordings on this device.'));
     return engine.speak(spokenText(text), VOICE, { signal: signal }).then(function (bytes) {
+      if (signal && signal.aborted) throw abortError();
       return (typeof engine.getMp3 === 'function' ? engine.getMp3().catch(function () { return false; }) : Promise.resolve(false)).then(function (ok) {
+        if (signal && signal.aborted) throw abortError();
         var mp3 = ok ? engine.wavToMp3(levelWav(bytes), KBPS) : null;
         if (!mp3) throw new Error('This browser could not make the smaller kind of recording, so it was not kept.');
         if (mp3.length > CLIP_LIMIT) throw new Error('The recording is too long to keep.');
+        if (signal && signal.aborted) throw abortError();
         return myWords.putMeaningClip(text, { dataUri: engine.toDataUri(mp3, 'audio/mpeg'), source: 'computer-voice', made: new Date().toISOString(), ms: engine.wavMs(bytes) });
       });
     });
   }
   function make(texts) {
-    if (state.making || !state.ready || !texts.length) return;
+    if (state.making || !state.ready || !state.storage || !myWords || !texts.length) return;
     var words = $('stop');
     if (words && !words.hidden) { setText('meanings-problem', 'Wait for the word recordings to finish first.'); return; }
     var stop = typeof win.AbortController === 'function' ? new win.AbortController() : { signal: { aborted: false }, abort: function () { this.signal.aborted = true; } };
@@ -152,7 +160,7 @@
       return Promise.resolve().then(function () { return makeOne(texts[i], stop.signal); }).then(function () {
         done++;
       }).catch(function (e) {
-        if (!stop.signal.aborted) { failed++; problem = (e && e.message) || ''; }
+        if (!stop.signal.aborted && !(e && e.name === 'AbortError')) { failed++; problem = (e && e.message) || ''; }
       }).then(function () { return Promise.resolve().then(refresh).catch(function () {}); })
         .then(function () { try { draw(); } catch (_) {} return step(i + 1); });
     };
@@ -184,7 +192,16 @@
     doc.addEventListener('packets-voice-ready', function () { state.ready = true; setText('meanings-said', ''); draw(); });
     $('make-meanings').addEventListener('click', function () { make(needing()); });
     $('stop-meanings').addEventListener('click', function () { if (state.stop) state.stop.abort(); });
-    refresh().then(draw);
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
+      if (ev.key === 'Escape' && state.making && state.stop) {
+        ev.preventDefault();
+        state.stop.abort();
+      }
+    });
+    var readyStorage = myWords && typeof myWords.available === 'function' ? myWords.available() : Promise.resolve(!!myWords);
+    readyStorage.then(function (ok) { state.storage = !!ok; }, function () { state.storage = false; })
+      .then(refresh).then(draw);
   }
 
   win.AlloPacketVoiceMeanings = { spokenText: spokenText, gatedRms: gatedRms, levelWav: levelWav, handed: handed, TARGET_RMS: TARGET_RMS };

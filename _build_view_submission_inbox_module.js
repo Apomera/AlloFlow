@@ -94,7 +94,11 @@ ${compiled}
       workEvidence: siWorkEvidence,
       buildLmsGradebookCsv: siBuildLmsGradebookCsv,
       resolveVennConfig: siResolveVennConfig,
-      extractGlossaryPairs: siExtractGlossaryPairs
+      extractGlossaryPairs: siExtractGlossaryPairs,
+      safeDisplayString: siSafeDisplayString,
+      isValidPrivateJwk: siIsValidPrivateJwk,
+      screenTextForCrisis: siScreenTextForCrisis,
+      screenPayloadForCrisis: siScreenPayloadForCrisis
     }
   };
   console.log('[CDN] SubmissionInbox loaded');

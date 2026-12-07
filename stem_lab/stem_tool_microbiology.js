@@ -1232,7 +1232,7 @@
         var csv = format === 'csv';
         var contents = csv ? MicroResistanceNotebook.exportComparisonCSV(rawNotebook, comparisonPair, comparisonRound) : MicroResistanceNotebook.exportComparisonText(rawNotebook, comparisonPair, comparisonRound);
         if (contents === null) return;
-        url = URL.createObjectURL(new Blob([contents], { type: csv ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' }));
+        url = URL.createObjectURL(new Blob([csv ? '\uFEFF' + contents : contents], { type: csv ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' }));
         link = document.createElement('a'); link.href = url;
         link.download = 'micro-lab-resistance-comparison-A' + result.records[0].id + '-B' + result.records[1].id + '-round' + result.sharedRound + (csv ? '.csv' : '.txt');
         document.body.appendChild(link); link.click();
@@ -2535,7 +2535,7 @@
       if (measurementCSV === null) return;
       var url = null, link = null;
       try {
-        url = URL.createObjectURL(new Blob([measurementCSV], { type: 'text/csv;charset=utf-8' }));
+        url = URL.createObjectURL(new Blob(['\uFEFF' + measurementCSV], { type: 'text/csv;charset=utf-8' }));
         link = document.createElement('a'); link.href = url; link.download = 'micro-lab-microscope-notebook.csv';
         document.body.appendChild(link); link.click();
         setCsvNotice({ text: measurementCSV, sequence: ++csvSequenceRef.current, message: __alloMBT('stem.microbiology.measure_csv_started', 'The measurement CSV download has started. Your saved results, working estimates, and microscope settings were kept.') });

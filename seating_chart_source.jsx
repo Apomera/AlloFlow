@@ -1049,10 +1049,17 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
         }
         return;
       }
-      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+      const _scTtsBlocked = typeof window !== 'undefined' && (
+        (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloGlobalMute || window.__alloGlobalMuted))
+        || (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff())
+        || (() => { try { return JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off'; } catch (_) { return false; } })()
+      );
+      if (!_scTtsBlocked && typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
-        u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+        u.lang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en';
+        if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+        if (typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate)) u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
         u.onend = () => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); };
         u.onerror = () => { speakingRef.current = false; if (scMountedRef.current) setIsSpeaking(false); };
         window.speechSynthesis.speak(u);
@@ -1370,7 +1377,11 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
     const rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
     const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
     const isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLang);
-    const html = '<!DOCTYPE html><html lang="' + escapeXml(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + escapeXml(tr('Seating Chart')) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:10mm}body{margin:0;padding:16px;background:#ffffff;color:#1e293b}svg{width:100%;height:auto}</style></head><body><main>' + svg + '</main></body></html>';
+    const _bpApi = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrandProfile) || null;
+    const _bp = (_bpApi && typeof _bpApi.getActiveBrandProfile === 'function') ? _bpApi.getActiveBrandProfile() : null;
+    const _brandHeader = (_bp && _bpApi && typeof _bpApi.brandProfileToHeaderHTML === 'function') ? _bpApi.brandProfileToHeaderHTML(_bp) : '';
+    const _brandFooter = (_bp && _bpApi && typeof _bpApi.brandProfileToFooterHTML === 'function') ? _bpApi.brandProfileToFooterHTML(_bp) : '';
+    const html = '<!DOCTYPE html><html lang="' + escapeXml(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + escapeXml(tr('Seating Chart')) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:10mm}body{margin:0;padding:16px;background:#ffffff;color:#1e293b}svg{width:100%;height:auto}</style></head><body>' + _brandHeader + '<main>' + svg + '</main>' + _brandFooter + '</body></html>';
     return { svg, html };
   };
   const downloadChartFile = (content, mime, filename) => {
@@ -1410,19 +1421,39 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
     document.body.appendChild(frame);
     frame.onload = () => {
       let cleaned = false;
+      let printed = false;
       const cleanup = () => {
         if (cleaned) return;
         cleaned = true;
         try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) {}
       };
-      try { if (frame.contentWindow) frame.contentWindow.onafterprint = cleanup; } catch (e) {}
-      try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-      catch (e) {
+      const triggerDownloadFallback = () => {
         if (downloadChartFile(html, 'text/html;charset=utf-8', prefix + slug + (blank ? '-blank' : '') + '.html')) {
           toast(tr('Printing was blocked here — downloaded printable HTML chart instead.'), 'info');
         } else {
           toast(tr('Could not open print dialog or download seating chart.'), 'error');
         }
+      };
+      const onBeforePrint = () => { printed = true; };
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.addEventListener('beforeprint', onBeforePrint);
+          frame.contentWindow.onafterprint = cleanup;
+        }
+      } catch (e) {}
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+        setTimeout(() => {
+          try { if (frame.contentWindow) frame.contentWindow.removeEventListener('beforeprint', onBeforePrint); } catch (_) {}
+          if (!printed) {
+            triggerDownloadFallback();
+            cleanup();
+          }
+        }, 350);
+      } catch (e) {
+        triggerDownloadFallback();
+        cleanup();
       }
       setTimeout(cleanup, 60000);
     };

@@ -242,7 +242,7 @@ function _alloE2T(key, fallback, params) {
   }
 
   function downloadJsonFile(parsed, baseFilename) {
-    var blob = new Blob([JSON.stringify(parsed, null, 2)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify(parsed, null, 2)], { type: 'application/json;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -252,7 +252,7 @@ function _alloE2T(key, fallback, params) {
       a.click();
     } finally {
       try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
     }
   }
 
@@ -903,7 +903,10 @@ function _alloE2T(key, fallback, params) {
     if (/<head\b[^>]*>/i.test(cleanedHtml)) {
       return cleanedHtml.replace(/<head\b[^>]*>/i, function (openHead) { return openHead + catalogSecurityMetas; });
     }
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' + catalogSecurityMetas + '</head><body>' + cleanedHtml + '</body></html>';
+    var _cLangRaw = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : '';
+    var _cLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_cLangRaw) ? _cLangRaw : 'en';
+    var _cRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_cLang);
+    return '<!doctype html><html lang="' + _cLang + '"' + (_cRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">' + catalogSecurityMetas + '</head><body>' + cleanedHtml + '</body></html>';
   }
 
   // The visible preview intentionally has an opaque origin. Print a separate,
@@ -2107,6 +2110,12 @@ function _alloE2T(key, fallback, params) {
   }
   var PD_CERT_CSP = "default-src 'none'; script-src 'sha256-0lbaP8zStFqU+7M1nVkUkU0X0Ut7SzrQYArBPscQ0lI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'";
   var PD_CERT_PRINT_SNIPPET = '<div class="btn"><button id="pd-print-btn" type="button">Print / Save as PDF</button></div><script>document.getElementById(\'pd-print-btn\').addEventListener(\'click\',function(){window.print();});</script>';
+  function _pdDocLangAttrs() {
+    var raw = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : '';
+    var lang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(raw) ? raw : 'en';
+    var rtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(lang);
+    return 'lang="' + lang + '"' + (rtl ? ' dir="rtl"' : '');
+  }
   function buildPdCertificateHtml(mod, ev, learnerName, nowISO) {
     var title = escapeHtml(mod && mod.metadata && mod.metadata.title);
     var topic = escapeHtml((mod && mod.metadata && mod.metadata.topic) || '');
@@ -2114,7 +2123,7 @@ function _alloE2T(key, fallback, params) {
     var who = escapeHtml(learnerName || '');
     var passed = escapeHtml(Number.isFinite(Number(ev && ev.passed)) ? Math.max(0, Math.floor(Number(ev.passed))) : 0);
     var total = escapeHtml(Number.isFinite(Number(ev && ev.total)) ? Math.max(0, Math.floor(Number(ev.total))) : 0);
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    return '<!doctype html><html ' + _pdDocLangAttrs() + '><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<meta name="referrer" content="no-referrer">' +
       '<meta http-equiv="Content-Security-Policy" content="' + PD_CERT_CSP + '">' +
@@ -2148,11 +2157,11 @@ function _alloE2T(key, fallback, params) {
       try { w.document.open(); w.document.write(html); w.document.close(); return; } catch (_e2) { /* fall through to download */ }
     }
     try {
-      var blob = new Blob([html], { type: 'text/html' });
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a'); a.href = url; a.download = slugify(filename) + '.html';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
       addToast && addToast(tr('catalog_pop_up_blocked_downloaded_the_certificate_as', 'Pop-up blocked — downloaded the certificate as an HTML file you can open and print.'), 'info');
     } catch (_e3) { addToast && addToast(tr('catalog_could_not_open_the_certificate', 'Could not open the certificate.'), 'error'); }
   }
@@ -2169,7 +2178,7 @@ function _alloE2T(key, fallback, params) {
     var items = (rows || []).map(function (r) {
       return '<li>' + escapeHtml(r.title) + (r.completedAt ? (' <span class="d">— ' + escapeHtml(String(r.completedAt).slice(0, 10)) + '</span>') : '') + '</li>';
     }).join('');
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    return '<!doctype html><html ' + _pdDocLangAttrs() + '><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<meta name="referrer" content="no-referrer">' +
       '<meta http-equiv="Content-Security-Policy" content="' + PD_CERT_CSP + '">' +

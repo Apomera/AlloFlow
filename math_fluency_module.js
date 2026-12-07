@@ -214,10 +214,35 @@
     return _audioCtx;
   }
 
+  function _mfIsSharedStudentDevice() {
+    try {
+      if (typeof window === 'undefined') return false;
+      return window.__alloStudentView === true
+        || window.__alloLearnerRoleActive === true
+        || Boolean(window.__alloQrStudentMode)
+        || window.__alloIndependentMode === true;
+    } catch (_) { return false; }
+  }
+  function _mfStorage() {
+    try {
+      if (_mfIsSharedStudentDevice() && typeof sessionStorage !== 'undefined' && sessionStorage) return sessionStorage;
+      if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
+    } catch (_) {}
+    return null;
+  }
+  function _mfStorageGet(key) {
+    try { var st = _mfStorage(); return st ? st.getItem(key) : null; } catch (_) { return null; }
+  }
+  function _mfStorageSet(key, val) {
+    try { var st = _mfStorage(); if (st) st.setItem(key, val); } catch (_) {}
+  }
+  function _mfStorageRemove(key) {
+    try { var st = _mfStorage(); if (st) st.removeItem(key); } catch (_) {}
+  }
   // Module-level mute flag. UI toggles set both this in-memory cell
-  // and the localStorage record so cross-tab reloads stay consistent.
+  // and the storage record so cross-tab reloads stay consistent.
   var _mfMuted = false;
-  try { _mfMuted = localStorage.getItem('fluency_maze_muted') === '1'; } catch (e) {}
+  try { _mfMuted = _mfStorageGet('fluency_maze_muted') === '1'; } catch (e) {}
   function _mfGlobalMuted() {
     try {
       if (typeof window !== 'undefined') {
@@ -231,7 +256,7 @@
   }
   function _mfSetMuted(v) {
     _mfMuted = !!v;
-    try { localStorage.setItem('fluency_maze_muted', _mfMuted ? '1' : '0'); } catch (e) {}
+    _mfStorageSet('fluency_maze_muted', _mfMuted ? '1' : '0');
   }
 
   function playTone(freq, duration, type, vol) {
@@ -329,7 +354,7 @@
     var defaults = { reducedMotion: false, highContrast: false, touchKeypad: false, adaptivePractice: true, readAloud: false, calmDisplay: false };
     try {
       if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) defaults.reducedMotion = true;
-      var saved = _mfParsePlainObject(localStorage.getItem(MF_SUPPORT_PREFS_KEY));
+      var saved = _mfParsePlainObject(_mfStorageGet(MF_SUPPORT_PREFS_KEY));
       ['reducedMotion', 'highContrast', 'touchKeypad', 'adaptivePractice', 'readAloud', 'calmDisplay'].forEach(function (k) {
         if (Object.prototype.hasOwnProperty.call(saved, k) && typeof saved[k] === 'boolean') defaults[k] = saved[k];
       });
@@ -338,7 +363,7 @@
   }
 
   function saveFluencySupportPrefs(value) {
-    try { localStorage.setItem(MF_SUPPORT_PREFS_KEY, JSON.stringify(value)); } catch (e) {}
+    _mfStorageSet(MF_SUPPORT_PREFS_KEY, JSON.stringify(value));
   }
 
   function formatProblemSpeech(problem) {
@@ -440,19 +465,18 @@
   function loadAccuracyDraft(learnerId) {
     if (!learnerId) return null;
     try {
-      if (typeof localStorage === 'undefined') return null;
-      return sanitizeAccuracyDraft(_mfSafeJsonParse(localStorage.getItem(fluencyStorageKey(learnerId, 'draft')) || 'null'), new Date());
+      return sanitizeAccuracyDraft(_mfSafeJsonParse(_mfStorageGet(fluencyStorageKey(learnerId, 'draft')) || 'null'), new Date());
     } catch (e) { return null; }
   }
 
   function saveAccuracyDraft(value, learnerId) {
     if (!learnerId) return;
-    try { if (typeof localStorage !== 'undefined') localStorage.setItem(fluencyStorageKey(learnerId, 'draft'), JSON.stringify(value)); } catch (e) {}
+    _mfStorageSet(fluencyStorageKey(learnerId, 'draft'), JSON.stringify(value));
   }
 
   function clearAccuracyDraft(learnerId) {
     if (!learnerId) return;
-    try { if (typeof localStorage !== 'undefined') localStorage.removeItem(fluencyStorageKey(learnerId, 'draft')); } catch (e) {}
+    _mfStorageRemove(fluencyStorageKey(learnerId, 'draft'));
   }
 
   function _practiceSymbol(op) {
@@ -1117,13 +1141,13 @@
 
   function loadFactMastery(learnerId) {
     if (!learnerId) return {};
-    try { return _mfParsePlainObject(localStorage.getItem(fluencyStorageKey(learnerId, 'mastery'))); }
+    try { return _mfParsePlainObject(_mfStorageGet(fluencyStorageKey(learnerId, 'mastery'))); }
     catch (e) { return {}; }
   }
 
   function saveFactMastery(value, learnerId) {
     if (!learnerId) return;
-    try { localStorage.setItem(fluencyStorageKey(learnerId, 'mastery'), JSON.stringify(value || {})); } catch (e) {}
+    _mfStorageSet(fluencyStorageKey(learnerId, 'mastery'), JSON.stringify(value || {}));
   }
 
   function mergeFactMastery(localValue, storedValue) {
@@ -1285,18 +1309,23 @@
     function _mfAiUsable(kind, fn) {
       if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
       if (typeof window !== 'undefined') {
-        var qrMode = window.__alloQrStudentMode;
-        var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && (qrMode.aiDisabled === true || qrMode.aiPolicy === 'off'));
-        if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
-        var managedPolicy = window.ALLOFLOW_MANAGED_AI_POLICY;
-        if (managedPolicy && typeof managedPolicy === 'object' && (managedPolicy.disabled === true || managedPolicy.aiDisabled === true || managedPolicy.allowAi === false || managedPolicy.aiPolicy === 'off')) return false;
-        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
-        if (sp && typeof sp.isAiAllowed === 'function') {
-          try { if (sp.isAiAllowed(kind || 'text') === false) return false; } catch (_) { return false; }
-        }
-        if (typeof window.__alloAiUsable === 'function') {
-          try { return !!window.__alloAiUsable(kind, fn); } catch (_) { return false; }
-        }
+        try {
+          var qrMode = window.__alloQrStudentMode;
+          var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && (qrMode.active === true || qrMode.aiEnabled === false || qrMode.allowAi === false || qrMode.aiDisabled === true || qrMode.aiPolicy === 'off'));
+          if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
+          var managedPolicy = window.ALLOFLOW_MANAGED_AI_POLICY;
+          if (managedPolicy && typeof managedPolicy === 'object') {
+            if (managedPolicy.enabled === false || managedPolicy.disabled === true || managedPolicy.aiDisabled === true || managedPolicy.aiEnabled === false || managedPolicy.allowAi === false || managedPolicy.aiPolicy === 'off' || managedPolicy.mode === 'off' || managedPolicy.mode === 'disabled') return false;
+            if (Array.isArray(managedPolicy.connections) && managedPolicy.connections.length === 0) return false;
+            if ((kind === 'images' || kind === 'image') && managedPolicy.allowImages === false) return false;
+          }
+          var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+          if (sp && typeof sp === 'object') {
+            if (sp.aiDisabled === true || sp.aiEnabled === false || sp.allowAi === false) return false;
+            if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+          }
+          if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
+        } catch (_) { return false; }
       }
       return true;
     }
@@ -1494,15 +1523,33 @@
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
 
+    function _mfTtsProviderOff() {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          var raw = window.localStorage.getItem('alloflow_ai_config');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.ttsProvider === 'off') return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
+
     function speakProblem(problem) {
-      if (!speechAvailable || _mfGlobalMuted()) return false;
+      if (!speechAvailable || _mfGlobalMuted() || _mfTtsProviderOff()) return false;
       var spokenText = formatProblemSpeech(problem);
       if (!spokenText) return false;
       try {
         cancelProblemSpeech();
         var utterance = new window.SpeechSynthesisUtterance(spokenText);
-        utterance.rate = 0.9;
+        utterance.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en-US';
+        var rateScale = (typeof window !== 'undefined' && typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) ? window.__alloPlaybackRate : 1;
+        utterance.rate = Math.max(0.5, Math.min(2, 0.9 * rateScale));
         utterance.pitch = 1;
+        if (typeof window !== 'undefined' && typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) {
+          utterance.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+        }
         window.speechSynthesis.speak(utterance);
         return true;
       } catch (e) { return false; }
@@ -1917,7 +1964,7 @@
 
     function readMazeLifetime() {
       try {
-        return _mfParsePlainObject(localStorage.getItem('fluency_maze_lifetime'));
+        return _mfParsePlainObject(_mfStorageGet('fluency_maze_lifetime'));
       } catch (e) { return {}; }
     }
 
@@ -3769,7 +3816,7 @@
     try {
       var now = new Date();
       var today = _mfLocalDate(now);
-      var rec = _mfParsePlainObject(localStorage.getItem('fluency_maze_daily'));
+      var rec = _mfParsePlainObject(_mfStorageGet('fluency_maze_daily'));
       if (rec.lastPlayedDate === today) return rec; // already counted today
       var yesterday = _mfLocalDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
       var newCurrent = rec.lastPlayedDate === yesterday ? (rec.current || 0) + 1 : 1;
@@ -3778,7 +3825,7 @@
         current: newCurrent,
         longest: Math.max(rec.longest || 0, newCurrent),
       };
-      localStorage.setItem('fluency_maze_daily', JSON.stringify(next));
+      _mfStorageSet('fluency_maze_daily', JSON.stringify(next));
       return next;
     } catch (e) { return { current: 0, longest: 0 }; }
   }
@@ -3789,9 +3836,9 @@
   function _mfBumpOpCount(opLabel) {
     try {
       if (!opLabel || _mfUnsafeKey(opLabel)) return;
-      var cur = _mfParsePlainObject(localStorage.getItem('fluency_maze_op_counts'));
+      var cur = _mfParsePlainObject(_mfStorageGet('fluency_maze_op_counts'));
       cur[opLabel] = (cur[opLabel] || 0) + 1;
-      localStorage.setItem('fluency_maze_op_counts', JSON.stringify(cur));
+      _mfStorageSet('fluency_maze_op_counts', JSON.stringify(cur));
     } catch (e) {}
   }
   function _mfMasteryTier(n) {
@@ -3801,18 +3848,18 @@
     return null;
   }
   // Lifetime stats — accumulates across all sessions, persisted via
-  // localStorage. Used to render the "since you started playing" stats
+  // storage. Used to render the "since you started playing" stats
   // strip on the setup screen so students see their long-term progress.
   function _mfBumpLifetime(patch) {
     try {
-      var cur = _mfParsePlainObject(localStorage.getItem('fluency_maze_lifetime'));
+      var cur = _mfParsePlainObject(_mfStorageGet('fluency_maze_lifetime'));
       var next = {
         gatesUnlocked: (cur.gatesUnlocked || 0) + (patch.gatesUnlocked || 0),
         mazesCompleted: (cur.mazesCompleted || 0) + (patch.mazesCompleted || 0),
         longestStreak: Math.max(cur.longestStreak || 0, patch.longestStreak || 0),
         totalSeconds: (cur.totalSeconds || 0) + (patch.totalSeconds || 0),
       };
-      localStorage.setItem('fluency_maze_lifetime', JSON.stringify(next));
+      _mfStorageSet('fluency_maze_lifetime', JSON.stringify(next));
     } catch (e) {}
   }
   // Aria-live announcer — pipes maze state to the global polite live
@@ -5187,14 +5234,29 @@
             try { root.speechSynthesis.cancel(); } catch (_) {}
           }
         }
+        function _srTtsProviderOff() {
+          try {
+            if (root && root.localStorage) {
+              var raw = root.localStorage.getItem('alloflow_ai_config');
+              if (raw) {
+                var parsed = JSON.parse(raw);
+                if (parsed && parsed.ttsProvider === 'off') return true;
+              }
+            }
+          } catch (_) {}
+          return false;
+        }
         function playAnchorAudio(item, opts) {
-          if (soundMuted || destroyed) return false;
+          if (soundMuted || destroyed || _mfGlobalMuted() || _srTtsProviderOff()) return false;
           var uri = resolveItemAudio(item);
           if (uri && typeof root.Audio === 'function') {
             try {
               stopClip();
               cancelSpeech();
               var clip = new root.Audio(uri);
+              if (typeof root.__alloVoiceVolume === 'number' && isFinite(root.__alloVoiceVolume)) {
+                clip.volume = Math.max(0, Math.min(1, root.__alloVoiceVolume));
+              }
               activeClip = clip;
               if (opts && opts.restartClock && current && item && current.id === item.id && typeof clip.addEventListener === 'function') {
                 var forCard = item.id;
@@ -5214,8 +5276,12 @@
             cancelSpeech();
             var utt = new root.SpeechSynthesisUtterance(spoken);
             utt.voice = voice;
-            utt.lang = voice.lang || 'en-US';
-            utt.rate = 0.95;
+            utt.lang = voice.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en-US';
+            var srRateScale = (typeof root.__alloPlaybackRate === 'number' && isFinite(root.__alloPlaybackRate) && root.__alloPlaybackRate > 0) ? root.__alloPlaybackRate : 1;
+            utt.rate = Math.max(0.5, Math.min(2, 0.95 * srRateScale));
+            if (typeof root.__alloVoiceVolume === 'number' && isFinite(root.__alloVoiceVolume)) {
+              utt.volume = Math.max(0, Math.min(1, root.__alloVoiceVolume));
+            }
             if (opts && opts.restartClock && current && item && current.id === item.id) {
               var forSpeechCard = item.id;
               utt.onend = function () { if (!destroyed && current && current.id === forSpeechCard) cardStartMs = Date.now(); };
@@ -6401,7 +6467,7 @@
           '.directions{font-size:13px;color:#334155;margin:0 0 14px}',
           '.sr-fc-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid #0f172a;margin-bottom:12px;page-break-inside:avoid;break-inside:avoid}',
           '.sr-fc-front,.sr-fc-back{padding:14px;min-height:118px;box-sizing:border-box}',
-          '.sr-fc-front{border-right:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
+          '.sr-fc-front{border-inline-end:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
           '.side-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:6px}',
           '.front-prompt{font-size:28px;font-weight:800;line-height:1.15}',
           '.back-row{display:flex;gap:12px;align-items:center}',
@@ -6410,7 +6476,7 @@
           '.rule-text{font-size:13px;color:#334155;line-height:1.35}',
           '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
           '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}',
-          '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+          '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
           '.key-table th{background:#f1f5f9}',
           '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
           '@media print{body{margin:10mm} .noprint{display:none} .sr-fc-row{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
@@ -6494,16 +6560,16 @@
           '.directions{font-size:13px;color:#334155;margin:0 0 12px}',
           '.ccc-table{width:100%;border-collapse:collapse;table-layout:fixed}',
           '.ccc-table th,.ccc-table td{border:2px solid #334155;padding:8px 10px;vertical-align:middle}',
-          '.ccc-table th{background:#f1f5f9;font-size:13px;text-align:left}',
+          '.ccc-table th{background:#f1f5f9;font-size:13px;text-align:start}',
           '.ccc-num{width:34px;text-align:center;font-weight:700;color:#475569}',
-          '.ccc-study{border-right:2px dashed #475569;font-size:20px;line-height:1.25}',
-          '.ccc-pic{width:36px;height:36px;object-fit:contain;vertical-align:middle;margin-right:8px;border:1px solid #cbd5e1;border-radius:4px}',
+          '.ccc-study{border-inline-end:2px dashed #475569;font-size:20px;line-height:1.25}',
+          '.ccc-pic{width:36px;height:36px;object-fit:contain;vertical-align:middle;margin-inline-end:8px;border:1px solid #cbd5e1;border-radius:4px}',
           '.ccc-model{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}',
           '.ccc-write,.ccc-retry{height:44px}',
           '.write-line{border-bottom:2px solid #64748b;height:26px;width:100%}',
           '.teacher-key{margin-top:24px;padding-top:14px;border-top:2px solid #0f172a;page-break-before:always;break-before:page}',
           '.key-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}',
-          '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}',
+          '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
           '.key-table th{background:#f1f5f9}',
           '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
           '@media print{body{margin:10mm} .noprint{display:none} .ccc-row{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
@@ -6720,7 +6786,7 @@
   // The best round kept for each symbol set on this device (as Fluency Maze keeps its bests).
   var SR_BESTS_KEY = 'symbol_runner_bests';
   function _srReadBests() {
-    try { return _mfParsePlainObject(localStorage.getItem(SR_BESTS_KEY)); } catch (_) { return {}; }
+    try { return _mfParsePlainObject(_mfStorageGet(SR_BESTS_KEY)); } catch (_) { return {}; }
   }
   // A round against the best so far: more right at the first try wins; with as many, the faster average wins.
   function _srBetterRun(run, prev) {
@@ -6999,7 +7065,7 @@
     var completeRef = useRef(null);
     // 2026-11-17: the settings fold away when a round starts, so on a phone the game is at the top; they open again on a tap.
     // 2026-11-17: how many cards a round has (10, 20 or 30), kept on this device.
-    var countState = useState(function () { if (savedSet) return savedSet.count; try { var n = Number(localStorage.getItem('symbol_runner_count')); return n === 10 || n === 30 ? n : 20; } catch (_) { return 20; } });
+    var countState = useState(function () { if (savedSet) return savedSet.count; try { var n = Number(_mfStorageGet('symbol_runner_count')); return n === 10 || n === 30 ? n : 20; } catch (_) { return 20; } });
     var roundCount = countState[0], setRoundCount = countState[1];
     var settingsState = useState(true);
     var settingsOpen = settingsState[0], setSettingsOpen = settingsState[1];
@@ -7249,7 +7315,7 @@
       setSavedTricky(nextTricky);
       setHist(nextHist);
       if (isBest) { bests[bestKey] = run; setBest(run); }
-      try { localStorage.setItem(SR_BESTS_KEY, JSON.stringify(bests)); } catch (_) {}
+      _mfStorageSet(SR_BESTS_KEY, JSON.stringify(bests));
       var said = tt('math_fluency.symbol_runner_round_done', 'Round done: {first} of {total} right on the first try.', { first: first, total: total })
         + (isBest ? ' ' + tt('math_fluency.symbol_runner_new_best', 'That is your best on this set.') : '')
         // The round before, as it was: a child sees the change without a percentage.
@@ -7614,7 +7680,7 @@
             'aria-label': tt('math_fluency.symbol_runner_count', 'Cards in a round'),
             'data-testid': 'symbol-runner-count',
             value: String(roundCount),
-            onChange: function (e) { var n = Number(e.target.value); setRoundCount(n); try { localStorage.setItem('symbol_runner_count', String(n)); } catch (_) {} },
+            onChange: function (e) { var n = Number(e.target.value); setRoundCount(n); _mfStorageSet('symbol_runner_count', String(n)); },
             style: { minHeight: '32px', borderRadius: '8px', padding: '2px 8px', background: '#1e293b', color: '#fff', border: '1px solid #64748b' }
           }, [10, 20, 30].map(function (n) { return h('option', { key: n, value: String(n) }, String(n)); }))
         ),
@@ -7761,7 +7827,7 @@
     // if no record (or storage blocked).
     function _loadPrefs() {
       try {
-        var raw = localStorage.getItem('fluency_maze_prefs');
+        var raw = _mfStorageGet('fluency_maze_prefs');
         if (raw) {
           var parsed = _mfSafeJsonParse(raw);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
@@ -7772,7 +7838,7 @@
     function _savePrefs(patch) {
       try {
         var cur = _loadPrefs() || {};
-        localStorage.setItem('fluency_maze_prefs', JSON.stringify(Object.assign({}, cur, patch)));
+        _mfStorageSet('fluency_maze_prefs', JSON.stringify(Object.assign({}, cur, patch)));
       } catch (e) {}
     }
     var _prefs = _loadPrefs() || {};
@@ -8018,12 +8084,12 @@
     // Dismissed on first move or by clicking the overlay. Persistent
     // localStorage flag prevents repeat exposure for returning students.
     var tutorialSeenState = useState(function() {
-      try { return localStorage.getItem('fluency_maze_tutorial_seen') === '1'; }
-      catch (e) { return true; /* if localStorage blocked, skip tutorial */ }
+      try { return _mfStorageGet('fluency_maze_tutorial_seen') === '1'; }
+      catch (e) { return true; /* if storage blocked, skip tutorial */ }
     });
     var tutorialSeen = tutorialSeenState[0], setTutorialSeen = tutorialSeenState[1];
     function _dismissTutorial() {
-      try { localStorage.setItem('fluency_maze_tutorial_seen', '1'); } catch (e) {}
+      _mfStorageSet('fluency_maze_tutorial_seen', '1');
       setTutorialSeen(true);
     }
     // Streak milestone banner — text shown briefly when streak hits a
@@ -8224,18 +8290,18 @@
       // fallback so existing students don't lose their prior best.
       try {
         var bestKey = buildMazeBestKey(operation, mazeSize, difficulty, controlMode, chaseMode);
-        var bestStore = _mfParsePlainObject(localStorage.getItem('fluency_maze_bests'));
+        var bestStore = _mfParsePlainObject(_mfStorageGet('fluency_maze_bests'));
         var prior = Object.prototype.hasOwnProperty.call(bestStore, bestKey) ? bestStore[bestKey] : null;
         setPriorBestSnapshot(prior ? { score: prior.score, time: prior.time, correct: prior.correct, wrong: prior.wrong } : null);
         if (!prior || finalScore > prior.score) {
           bestStore[bestKey] = { score: finalScore, correct: finalCorrect, wrong: wrong, time: elapsed, op: operation, size: mazeSize, difficulty: difficulty, controlMode: controlMode, chaseMode: chaseMode, savedAt: Date.now() };
-          localStorage.setItem('fluency_maze_bests', JSON.stringify(bestStore));
+          _mfStorageSet('fluency_maze_bests', JSON.stringify(bestStore));
           if (prior) _mfAnnounce(tt('math_fluency.new_personal_best_for_this_mode', 'New personal best for this mode: ') + finalScore + ' points.');
         }
         // Keep legacy global record in sync so the old key still works
-        var legacy = _mfParsePlainObject(localStorage.getItem('fluency_maze_best'));
+        var legacy = _mfParsePlainObject(_mfStorageGet('fluency_maze_best'));
         if (!legacy.score || finalScore > legacy.score) {
-          localStorage.setItem('fluency_maze_best', JSON.stringify({ score: finalScore, correct: finalCorrect, wrong: wrong, time: elapsed, op: operation, size: mazeSize }));
+          _mfStorageSet('fluency_maze_best', JSON.stringify({ score: finalScore, correct: finalCorrect, wrong: wrong, time: elapsed, op: operation, size: mazeSize }));
         }
       } catch(e) {}
       // 3D completion celebration — denser confetti + bigger spread +
@@ -8441,7 +8507,7 @@
             // Detect tier crossing — read pre-bump value, compute the
             // tier of (n) and (n+1); if they differ, fire celebration.
             try {
-              var preCounts = _mfParsePlainObject(localStorage.getItem('fluency_maze_op_counts'));
+              var preCounts = _mfParsePlainObject(_mfStorageGet('fluency_maze_op_counts'));
               var pre = preCounts[opK] || 0;
               var preTier = _mfMasteryTier(pre);
               var postTier = _mfMasteryTier(pre + 1);
@@ -9809,7 +9875,7 @@
       var bestRecord = null;
       try {
         var bestKey = buildMazeBestKey(operation, mazeSize, difficulty, controlMode, chaseMode);
-        var keyed = _mfParsePlainObject(localStorage.getItem('fluency_maze_bests'));
+        var keyed = _mfParsePlainObject(_mfStorageGet('fluency_maze_bests'));
         bestRecord = Object.prototype.hasOwnProperty.call(keyed, bestKey) ? keyed[bestKey] : null;
       } catch (e) { bestRecord = null; }
       return h('div', { style: { maxWidth: 460, margin: '0 auto', padding: '20px 24px', textAlign: 'center', background: 'linear-gradient(180deg, #fef3c7 0%, #fed7aa 100%)', borderRadius: '14px', border: '2px solid #d97706', boxShadow: '0 8px 24px rgba(146,64,14,0.15), inset 0 0 32px rgba(217,119,6,0.08)' } },
@@ -9847,7 +9913,7 @@
         }, (showCustomSettings ? '\u25B2 Hide Custom Settings' : '\u25BC Customize Maze') + '  \u00b7  ' + tr({ add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', div: 'Division', mixed: 'Mixed', volume: 'Volume' }[operation] || String(operation)) + ' \u00b7 ' + (difficulty === 'single' ? tt('math_fluency.facts_to_12', 'Facts to 12') : tt('math_fluency.extended_short', 'Extended')) + ' \u00b7 ' + tr({ small: 'Small maze', medium: 'Medium maze', large: 'Large maze' }[mazeSize] || String(mazeSize)) + (performance2D ? ' \u00b7 2D' : '')),
         showCustomSettings && (function() {
           var lt = null;
-          try { lt = _mfParsePlainObject(localStorage.getItem('fluency_maze_lifetime')); } catch (e) {}
+          try { lt = _mfParsePlainObject(_mfStorageGet('fluency_maze_lifetime')); } catch (e) {}
           if (!lt || !lt.gatesUnlocked) return null;
           var mins = Math.floor((lt.totalSeconds || 0) / 60);
           return h('div', {
@@ -9891,7 +9957,7 @@
         // student has earned at least bronze in.
         showCustomSettings && (function() {
           var counts = null;
-          try { counts = _mfParsePlainObject(localStorage.getItem('fluency_maze_op_counts')); } catch (e) { counts = {}; }
+          try { counts = _mfParsePlainObject(_mfStorageGet('fluency_maze_op_counts')); } catch (e) { counts = {}; }
           var opNames = { add: 'Add', sub: 'Sub', mul: 'Mul', div: 'Div', volume: tt('math_fluency.volume', 'Volume') };
           var tiered = ['add', 'sub', 'mul', 'div', 'volume'].map(function(k) {
             var n = counts[k] || 0;
@@ -10175,7 +10241,7 @@
         // happens before render). Phrasing depends on direction.
         won && (function() {
           try {
-            var lt = _mfParsePlainObject(localStorage.getItem('fluency_maze_lifetime'));
+            var lt = _mfParsePlainObject(_mfStorageGet('fluency_maze_lifetime'));
             var prior = (lt.mazesCompleted || 0) - 1;
             if (prior < 1) return null;
             var avg = Math.round(((lt.totalSeconds || 0) - elapsed) / prior);

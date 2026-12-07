@@ -2192,7 +2192,7 @@ function PdfAuditView(props) {
       const _off = j.partOffset || 0;
       a.download = _viewRemediationBaseName(pendingPdfFile?.name) + '-audio' + (j.langSuffix || '') + (j.srMode ? '-sr-style' : '') + ((_partial || _off) ? ('-part' + (_off + 1) + '-' + (_off + j.blobs.length) + 'of' + j.segments.length) : '') + '.' + (combined.type?.includes('mpeg') || combined.type?.includes('mp3') ? 'mp3' : 'wav');
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(dlUrl);
+      setTimeout(() => { try { URL.revokeObjectURL(dlUrl); } catch (_) {} }, 1500);
       if (_partial) _toastForRemediationOperation(ticket, '🎧 ' + (t('toasts.audio_partial_dl') || 'Partial audio downloaded') + ' (' + j.blobs.length + '/' + j.segments.length + ' sections — the filename says which part). ' + (t('toasts.audio_partial_resume') || 'Resume to finish the rest.'), auto ? 'error' : 'info');
       else _toastForRemediationOperation(ticket, (t('toasts.audio_downloaded') || '🎧 Audio downloaded: ') + j.blobs.length + '/' + j.segments.length + ' sections', 'success');
     } finally {
@@ -2296,8 +2296,10 @@ function PdfAuditView(props) {
       zip.file('styles.xml', _odtStyles);
       zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:title>' + _expXmlEsc(title) + '</dc:title><dc:language>' + _expXmlEsc(_odtLang) + '</dc:language></office:meta></office:document-meta>');
       const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.oasis.opendocument.text' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = title + '.odt';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+      const _odtUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = _odtUrl; a.download = title + '.odt';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(_odtUrl); } catch (_) {} }, 1500);
       addToast(t('toasts.odt_downloaded') || '📄 OpenDocument (.odt) downloaded — opens in LibreOffice, Google Docs, or Word.', 'success');
     } catch (e) { addToast((__t("pdf_audit.ui.odt_export_failed", "ODT export failed:") + " ") + (e?.message || __t("pdf_audit.ui.unknown_error", "unknown error")), 'error'); }
   };
@@ -2315,8 +2317,10 @@ function PdfAuditView(props) {
       const _pkg = _buildDaisyPackageFiles(html, { title });
       Object.keys(_pkg.files).forEach((p) => zip.file(p, _pkg.files[p]));
       const blob = await zip.generateAsync({ type: 'blob' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = title + '-daisy.zip';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+      const _daisyUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = _daisyUrl; a.download = title + '-daisy.zip';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(_daisyUrl); } catch (_) {} }, 1500);
       addToast(t('toasts.daisy_downloaded') || '🔊 DAISY talking-book package (.zip) downloaded — open in a DAISY reader.', 'success');
     } catch (e) { addToast((__t("pdf_audit.ui.daisy_export_failed", "DAISY export failed:") + " ") + (e?.message || __t("pdf_audit.ui.unknown_error", "unknown error")), 'error'); }
   };
@@ -2470,8 +2474,10 @@ function PdfAuditView(props) {
       } catch (_) { /* self-check must never block the export */ }
       const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' });
       if (!_remediationOperationSourceIsCurrent(_moOperation)) { _cancelRemediationOperation(_moOperation); return; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = title + '-readalong.epub';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+      const _moUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = _moUrl; a.download = title + '-readalong.epub';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(_moUrl); } catch (_) {} }, 1500);
       setMoExport({ total: segments.length, done: segments.length, status: 'done' });
       if (withAudio === 0) _toastForRemediationOperation(_moOperation, (t('toasts.mo_no_audio') || '⚠ Read-along ebook saved, but no audio could be generated (voice service unavailable). The text + sync structure are intact.') + _epubSelfCheckNote, 'error');
       else _toastForRemediationOperation(_moOperation, '📖🔊 ' + (t('toasts.mo_done') || 'Read-along ebook downloaded') + ' — ' + withAudio + '/' + segments.length + ' audio portions narrated.' + _epubSelfCheckNote, _epubSelfCheckNote ? 'error' : 'success');
@@ -5347,12 +5353,10 @@ function PdfAuditView(props) {
                             });
                             const topViolations = Object.entries(allViolations).sort((a, b) => b[1] - a[1]).slice(0, 10);
 
-                            const win = window.open('', '_blank'); if (win) { try { win.opener = null; } catch (_) {} }
-                            if (!win) { addToast(t('toasts.pop_up_blocked'), 'error'); return; }
                             const _dashLangRaw = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).trim() : 'en';
                             const _dashLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(_dashLangRaw) ? _dashLangRaw : 'en';
                             const _dashRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_dashLang);
-                            const _dashHtml = `<!DOCTYPE html><html lang="${_dashLang}" dir="${_dashRtl ? 'rtl' : 'ltr'}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Review Dashboard</title>
+                            const _dashHtml = `<!DOCTYPE html><html lang="${_dashLang}" dir="${_dashRtl ? 'rtl' : 'ltr'}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Accessibility Review Dashboard</title>
 <style>
 :root{color-scheme:dark;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 @page{margin:12mm}
@@ -5382,7 +5386,7 @@ tr:hover{background:#1e293b50}
 .chart-bar{flex:1;border-radius:3px 3px 0 0;min-width:8px;transition:height 0.5s}
 .violation-row{display:flex;justify-content:space-between;padding:8px 12px;background:#1e293b;border-radius:8px;margin-bottom:4px;font-size:12px}
 .footer{padding:24px 32px;text-align:center;font-size:11px;color:#cbd5e1;border-top:1px solid #334155}
-@media print{:root{color-scheme:light}body{background:white;color:#1e293b}.header{background:#3730a3;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1}.card-title,.card-sub,.footer{color:#475569}th{background:#f1f5f9;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}.violation-row{background:#f8fafc;color:#1e293b}}
+@media print{:root{color-scheme:light}body{background:white;color:#1e293b}.header{background:#3730a3;-webkit-print-color-adjust:exact;print-color-adjust:exact}[data-pdf-audit-print-btn]{display:none !important}.card{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1}.card-title,.card-sub,.footer{color:#475569}th{background:#f1f5f9;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}.violation-row{background:#f8fafc;color:#1e293b}}
 </style></head><body>
 <header class="header">
   <div><h1>♿ Accessibility Review Dashboard</h1><div class="date">${date} · ${queue.length} documents analyzed · AlloFlow Pipeline · automated checks only, not a certification of conformance</div></div>
@@ -5469,11 +5473,36 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
   Generated by AlloFlow Accessibility Pipeline · ${esc(date)} · <a href="https://github.com/Apomera/AlloFlow" rel="noopener noreferrer" style="color:#a5b4fc">AlloFlow</a>
 </footer>
 </body></html>`;
-                            const _dashParsed = new DOMParser().parseFromString(_dashHtml, 'text/html');
-                            _dashParsed.querySelectorAll('script').forEach(s => s.remove());
-                            const _dashImported = win.document.importNode(_dashParsed.documentElement, true);
-                            win.document.replaceChild(_dashImported, win.document.documentElement);
-                            try { const pBtn = win.document.querySelector('[data-pdf-audit-print-btn="true"]'); if (pBtn) pBtn.addEventListener('click', () => { try { win.focus(); win.print(); } catch (_) {} }); } catch (_) {}
+                            let win = null;
+                            try { win = window.open('', '_blank'); if (win) { try { win.opener = null; } catch (_) {} } } catch (_) { win = null; }
+                            let _dashOpened = false;
+                            if (win && win.document) {
+                              try {
+                                const _dashParsed = new DOMParser().parseFromString(_dashHtml, 'text/html');
+                                _dashParsed.querySelectorAll('script').forEach(s => s.remove());
+                                const _dashImported = win.document.importNode(_dashParsed.documentElement, true);
+                                win.document.replaceChild(_dashImported, win.document.documentElement);
+                                try { const pBtn = win.document.querySelector('[data-pdf-audit-print-btn="true"]'); if (pBtn) pBtn.addEventListener('click', () => { try { win.focus(); win.print(); } catch (_) {} }); } catch (_) {}
+                                _dashOpened = true;
+                              } catch (_) { _dashOpened = false; }
+                            }
+                            if (!_dashOpened) {
+                              try {
+                                const _dashBlob = new Blob([_dashHtml], { type: 'text/html;charset=utf-8' });
+                                const _dashUrl = URL.createObjectURL(_dashBlob);
+                                const _dashA = document.createElement('a');
+                                _dashA.href = _dashUrl;
+                                _dashA.download = 'batch-remediation-dashboard.html';
+                                document.body.appendChild(_dashA);
+                                _dashA.click();
+                                _dashA.remove();
+                                setTimeout(() => { try { URL.revokeObjectURL(_dashUrl); } catch (_) {} }, 1500);
+                                addToast(t('toasts.pop_up_blocked_downloaded') || 'Pop-up blocked — downloaded batch-remediation-dashboard.html so you can open and print it.', 'info');
+                              } catch (_) {
+                                addToast(t('toasts.pop_up_blocked'), 'error');
+                              }
+                              return;
+                            }
                             addToast(t('toasts.dashboard_opened'), 'success');
                           }} data-help-key="pdf_audit_view_batch_dashboard_btn" className="px-4 py-3 bg-gradient-to-r from-violet-700 to-indigo-700 text-white rounded-xl text-sm font-bold hover:from-violet-700 hover:to-indigo-700 transition-all shadow-lg flex items-center gap-2">{__t("pdf_audit.ui.dashboard", "📊 Dashboard")}</button>
                         </>
@@ -9087,11 +9116,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         }} className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.html_report", "🌐 HTML Report")}</button>
                         <button type="button" onClick={() => {
                           const reportData = { ...pdfAuditResult, fileName: pendingPdfFile?.name || 'document.pdf', auditDate: new Date().toISOString(), tool: 'AlloFlow PDF Accessibility Auditor', standard: 'WCAG 2.2 AA' };
-                          const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+                          const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json;charset=utf-8' });
                           const url = URL.createObjectURL(blob);
                           const a = document.createElement('a'); a.href = url;
                           a.download = `a11y-audit-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.json`;
-                          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                           if (addToast) addToast(t('toasts.json_data_exported'), 'success');
                         }} className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2 border-t border-slate-100">{__t("pdf_audit.ui.json_data_research", "📊 JSON Data (research)")}</button>
                       </div>
@@ -11702,12 +11732,15 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               var d = iframe.contentDocument;
                               if (!d) return;
                               var html = '<!DOCTYPE html>\\n' + d.documentElement.outerHTML;
-                              var blob = new Blob([html], {type: 'text/html'});
+                              var blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+                              var _dlHref = URL.createObjectURL(blob);
                               var a = document.createElement('a');
-                              a.href = URL.createObjectURL(blob);
+                              a.href = _dlHref;
                               a.download = 'remediated-document.html';
+                              document.body.appendChild(a);
                               a.click();
-                              URL.revokeObjectURL(a.href);
+                              document.body.removeChild(a);
+                              setTimeout(function() { try { URL.revokeObjectURL(_dlHref); } catch (_) {} }, 1500);
                             }
                             function printHtml() {
                               iframe.contentWindow.print();
@@ -12091,11 +12124,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <button type="button" onClick={() => {
                           let _readerHtml;
                           try { _readerHtml = _viewSanitizeMarkupForExport(pdfFixResult.accessibleHtml, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The accessible HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
-                          const blob = new Blob([_wrapAsReaderApp(_readerHtml)], { type: 'text/html' });
+                          const blob = new Blob([_wrapAsReaderApp(_readerHtml)], { type: 'text/html;charset=utf-8' });
                           const url = URL.createObjectURL(blob);
                           const a = document.createElement('a');
                           a.href = url; a.download = `${_viewRemediationBaseName(pendingPdfFile?.name)}-accessible.html`;
-                          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                           addToast(t('toasts.accessible_html_downloaded'), 'success');
                         }} className="px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl font-bold text-sm hover:bg-emerald-100 transition-colors flex items-center gap-1.5">
                           📄 HTML
@@ -12138,12 +12172,13 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   { fileName: pendingPdfFile?.name || 'document.pdf', postExportValidator, roundTrip, veraPdf }
                                 );
                                 const html = _viewSanitizeMarkupForExport(rawReportHtml, _docPipeline);
-                                const blob = new Blob([html], { type: 'text/html' });
+                                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
                                 const url = URL.createObjectURL(blob);
                                 const a = document.createElement('a');
                                 a.href = url;
                                 a.download = `accessibility-report-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.html`;
-                                document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                                 if (!checks) {
                                   addToast(t('toasts.report_downloaded_no_validation') || 'Report downloaded — generate a Tagged PDF first for PDF/UA-1 compliance checks', 'info');
                                 } else {
@@ -12285,7 +12320,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                               const _url = URL.createObjectURL(new Blob([_u8], { type: 'application/pdf' }));
                                               const _a = document.createElement('a');
                                               _a.href = _url; _a.download = (pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '') + '-tagged-veraPDF-fixed.pdf';
-                                              document.body.appendChild(_a); _a.click(); document.body.removeChild(_a); URL.revokeObjectURL(_url);
+                                              document.body.appendChild(_a); _a.click(); document.body.removeChild(_a);
+                                              setTimeout(() => { try { URL.revokeObjectURL(_url); } catch (_) {} }, 1500);
                                               addToast(_rem.compliant
                                                 ? __t("pdf_audit.verapdf.fixed_checks_pass", "Applied veraPDF auto-fixes; the fixed file had no failures in veraPDF's automated checks. Downloaded it.")
                                                 : __t('pdf_audit.verapdf.fixed_partial', 'Applied veraPDF auto-fixes (some rules need richer repair) — downloaded the improved file.'),
@@ -12471,19 +12507,21 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               let html;
                               try { html = _viewSanitizeMarkupForExport(generateAuditReportHtml(full, pendingPdfFile?.name || 'document.pdf', true), _docPipeline); }
                               catch (error) { addToast((t('toasts.export_security_unavailable') || 'The report could not be downloaded safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
-                              const blob = new Blob([html], { type: 'text/html' });
+                              const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
                               const url = URL.createObjectURL(blob);
                               const a = document.createElement('a'); a.href = url; a.download = `a11y-before-after-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.html`;
-                              document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               addToast(t('toasts.html_report_downloaded'), 'success');
                             }} data-help-key="pdf_audit_view_html_report_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.html_report", "🌐 HTML Report")}</button>
                             <button type="button" onClick={() => {
                               const _jsonAi = pdfFixResult.afterScore; const _jsonAxe = pdfFixResult.axeAudit?.score ?? null; const _jsonBlended = (_jsonAi != null ? _jsonAi : _jsonAxe); const _jsonVerification = _verificationForExport(pdfFixResult);
                               const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _jsonBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _jsonBlended, afterScoreVerified: _jsonVerification.afterScoreVerified, verificationState: _jsonVerification.verificationState, verificationReasons: _jsonVerification.reasons, verificationHtmlBinding: _jsonVerification.verificationHtmlBinding, afterScoreBasis: _jsonVerification.afterScoreVerified ? 'min(content,automated) — weakest-layer governing score, NOT an average' : 'unverified (' + _jsonVerification.verificationState + '): ' + (_jsonVerification.reasons || []).join(' '), integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _jsonVerification.coverage, requiresManualReview: _jsonVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null, htmlFoundations: _foundationMatrix, fileName: pendingPdfFile?.name, date: new Date().toISOString(), tool: 'AlloFlow', standard: 'WCAG 2.2 AA', engines: (() => { const _p = pdfAuditResult && (pdfAuditResult.auditorCount || (pdfAuditResult.scores && pdfAuditResult.scores.length)); return ['AI (Gemini' + (_p ? ', ' + _p + '-pass self-consistency' : '') + ')'].concat((pdfFixResult.axeAudit && typeof pdfFixResult.axeAudit.score === 'number') ? ['axe-core (Deque WCAG 2.2 AA)'] : []).concat(pdfFixResult.secondEngineAudit ? ['IBM Equal Access (WCAG 2.2 AA)'] : []); })(), issueResolution: pdfFixResult.issueResolution || null, fidelityNotes: pdfFixResult.fidelityNotes || [], fidelityLimited: !!pdfFixResult.fidelityLimited, expertReview: { needed: !!pdfFixResult.needsExpertReview, reason: pdfFixResult.expertReviewReason || null }, ocrAccuracy: pdfFixResult.ocrAccuracy || null, groundTruth: { charCount: pdfFixResult.groundTruthCharCount || null, method: pdfFixResult.groundTruthMethod || null }, remainingIssues: pdfFixResult.remainingIssues ?? null, preservationReview: { ...window.AlloModules.RemediationReview.evidence(pdfFixResult), acknowledgments: window.AlloModules.RemediationReview.acknowledgments(pdfFixResult.preservationAcknowledgments) } };
-                              const blob = new Blob([JSON.stringify(full, null, 2)], { type: 'application/json' });
+                              const blob = new Blob([JSON.stringify(full, null, 2)], { type: 'application/json;charset=utf-8' });
                               const url = URL.createObjectURL(blob);
                               const a = document.createElement('a'); a.href = url; a.download = `a11y-before-after-${new Date().toISOString().split('T')[0]}.json`;
-                              document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               addToast(t('toasts.json_data_exported'), 'success');
                             }} data-help-key="pdf_audit_view_json_data_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.json_data_research", "📊 JSON Data (research)")}</button>
                             {/* Signed audit trail — richer JSON payload +
@@ -12690,13 +12728,13 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
   })();
 </script>`;
                                 const withTrail = baseReport.replace(/<\/body>/i, () => trailFooter + '</body>');
-                                const blob = new Blob([withTrail], { type: 'text/html' });
+                                const blob = new Blob([withTrail], { type: 'text/html;charset=utf-8' });
                                 const url = URL.createObjectURL(blob);
                                 const a = document.createElement('a');
                                 a.href = url;
                                 a.download = `a11y-audit-trail-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.html`;
                                 document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                                URL.revokeObjectURL(url);
+                                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                                 addToast(t('toasts.audit_trail_downloaded_open_any'), 'success');
                               } catch (err) {
                                 addToast(t('toasts.audit_trail_generation_failed') + (err?.message || __t("pdf_audit.ui.unknown", "unknown")), 'error');
@@ -12836,11 +12874,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           saved.push(template);
                           localStorage.setItem('alloflow_templates', JSON.stringify(saved));
                         } catch(e) {}
-                        const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+                        const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json;charset=utf-8' });
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a'); a.href = url;
                         a.download = (String(templateName || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').toLowerCase() || 'template') + '.alloflow-template.json';
-                        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                         addToast(t('toasts.template_2') + templateName + __t("pdf_audit.ui.saved_use_it_in_document_builder", "\" saved! Use it in Document Builder to create pre-structured accessible documents."), 'success');
                       }} data-help-key="pdf_audit_view_save_template_btn" className="w-full px-3 py-2 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-600 rounded-xl text-xs font-bold text-amber-700 hover:from-amber-100 hover:to-orange-100 transition-all flex items-center justify-center gap-2">{__t("pdf_audit.ui.save_structure_as_template_for_future", "📐 Save Structure as Template (for future documents)")}</button>
 
@@ -12862,7 +12901,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           )}
                           <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-docx'); if (b) b.click(); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">📝 {t('pdf_audit.export_menu.word') || 'Word (.docx — keep editing)'}</button>
                           <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-pptx'); if (b) b.click(); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">📽 {t('pdf_audit.export_menu.pptx') || 'PowerPoint (.pptx — present it)'}</button>
-                          <button type="button" onClick={(e) => { let html = pdfFixResult?.accessibleHtml; if (!html) return; try { html = _viewSanitizeMarkupForExport(html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; } const blob = new Blob([html], { type: 'text/html;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + '.html'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href); if (addToast) addToast(t('toasts.html_downloaded') || '🌐 HTML downloaded — opens in any browser.', 'success'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">🌐 {t('pdf_audit.export_menu.html') || 'HTML (opens anywhere, no software)'}</button>
+                          <button type="button" onClick={(e) => { let html = pdfFixResult?.accessibleHtml; if (!html) return; try { html = _viewSanitizeMarkupForExport(html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; } const blob = new Blob([html], { type: 'text/html;charset=utf-8' }); const _htmlUrl = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = _htmlUrl; a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + '.html'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(_htmlUrl); } catch (_) {} }, 1500); if (addToast) addToast(t('toasts.html_downloaded') || '🌐 HTML downloaded — opens in any browser.', 'success'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">🌐 {t('pdf_audit.export_menu.html') || 'HTML (opens anywhere, no software)'}</button>
 
                           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-2 mb-0.5">{t('pdf_audit.export_menu.group_access') || 'Accessible formats'}</div>
 
@@ -12886,7 +12925,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' }).then(blob => {
                               const url = URL.createObjectURL(blob);
                               const a = document.createElement('a'); a.href = url; a.download = title + '.epub';
-                              document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               // Never claim success over a structural failure: an invalid EPUB opens nowhere,
                               // and a green toast is how that used to reach the user unnoticed.
                               if (_epubErrs.length) addToast(_epubErrs.length + (" " + __t("pdf_audit.ui.structural_issue_s_flagged_by_the", "structural issue(s) flagged by the EPUB self-check (see console) - the file may not open in all readers.")), 'error');
@@ -12907,7 +12947,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               const url = URL.createObjectURL(blob);
                               const a = document.createElement('a'); a.href = url;
                               a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + '.brf';
-                              document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                             };
                             // Prefer UEB Grade 2 via liblouis; fall back to the shared canonical Grade-1
                             // converter (same loader file), then to the module-scope builder if the load fails -
@@ -12966,7 +13007,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             const url = URL.createObjectURL(blob);
                             const a = document.createElement('a'); a.href = url;
                             a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + '.txt';
-                            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                             addToast(t('toasts.plain_text_downloaded'), 'success');
                           }} data-help-key="pdf_audit_alt_formats_text_btn" className="w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.plain_text_screen_readers_large_print", "📝 Plain Text (screen readers, large print)")}</button>
 
@@ -12979,7 +13021,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             const url = URL.createObjectURL(blob);
                             const a = document.createElement('a'); a.href = url;
                             a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + '.md';
-                            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                             addToast(t('toasts.markdown_downloaded'), 'success');
                           }} data-help-key="pdf_audit_alt_formats_markdown_btn" className="w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.markdown_lms_wiki_docs", "📋 Markdown (LMS, wiki, docs)")}</button>
 
@@ -13902,7 +13945,7 @@ Return ONLY the plain-language summary.`, false));
                                 const _safeLang = _escSum(lang);
                                 const _safeGradeLabel = _escSum(gradeLabel);
                                 const _safeName = _escSum(pendingPdfFile?.name || 'document');
-                                const _summaryDocHtml = `<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Plain Language Summary: ${_safeLang}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;background:#ffffff;color:#1e293b;font-size:${level === '3' ? '18' : '16'}px;direction:${dir}}h1{color:#4338ca;font-size:1.4rem;border-bottom:3px solid #4338ca;padding-bottom:0.5rem}h2{color:#4338ca;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#3730a3;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:12px;color:#475569}@media print{body{font-size:14px;max-width:100%}.no-print{display:none!important}}</style></head><body><main><div class="badge">📖 ${_safeLang} · ${_safeGradeLabel}</div><h1>${lang === 'English' ? 'Easy-to-Read Summary' : 'Summary'}</h1>${_summaryHtml}</main><footer class="footer"><p>Source: ${_safeName} · Generated ${new Date().toLocaleDateString()} by AlloFlow</p><button type="button" class="no-print" data-pdf-summary-print-btn="true" title="Print (Ctrl+P / Cmd+P)" style="margin-top:8px;padding:8px 16px;background:#4338ca;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">🖨️ Print</button></footer></body></html>`;
+                                const _summaryDocHtml = `<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>Plain Language Summary: ${_safeLang}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;background:#ffffff;color:#1e293b;font-size:${level === '3' ? '18' : '16'}px;direction:${dir}}h1{color:#4338ca;font-size:1.4rem;border-bottom:3px solid #4338ca;padding-bottom:0.5rem}h2{color:#4338ca;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#3730a3;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:12px;color:#475569}@media print{body{font-size:14px;max-width:100%}.no-print{display:none!important}}</style></head><body><main><div class="badge">📖 ${_safeLang} · ${_safeGradeLabel}</div><h1>${lang === 'English' ? 'Easy-to-Read Summary' : 'Summary'}</h1>${_summaryHtml}</main><footer class="footer"><p>Source: ${_safeName} · Generated ${new Date().toLocaleDateString()} by AlloFlow</p><button type="button" class="no-print" data-pdf-summary-print-btn="true" title="Print (Ctrl+P / Cmd+P)" style="margin-top:8px;padding:8px 16px;background:#4338ca;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">🖨️ Print</button></footer></body></html>`;
                                 const win = window.open('', '_blank'); if (win) { try { win.opener = null; } catch (_) {} }
                                 if (win) {
                                   win.document.write(_summaryDocHtml);
@@ -16581,7 +16624,7 @@ Return ONLY the plain-language summary.`, false));
                               const safeName = _viewEscapeGeneratedText(tmpl.name || 'Accessible Template');
                               const safeFont = _viewSafeCssFontFamily(tmpl.styles?.fontFamily, 'system-ui, sans-serif');
                               const safeHeadingColor = _viewSafeCssColor(tmpl.styles?.headingColor, '#1e293b');
-                              let html = `<!DOCTYPE html><html lang="${safeLang}" dir="${safeDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${safeName}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:${safeFont};max-width:800px;margin:0 auto;padding:2rem;line-height:1.7;background:#ffffff;color:#1e293b}h1,h2,h3{color:${safeHeadingColor}}table{width:100%;border-collapse:collapse;margin:1rem 0}th{background:#f1f5f9;padding:8px 12px;text-align:start;font-weight:700;border:1px solid #e2e8f0}td{padding:8px 12px;border:1px solid #e2e8f0}@media print{body{max-width:100%}}</style></head><body>`;
+                              let html = `<!DOCTYPE html><html lang="${safeLang}" dir="${safeDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';"><meta name="referrer" content="no-referrer"><title>${safeName}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:${safeFont};max-width:800px;margin:0 auto;padding:2rem;line-height:1.7;background:#ffffff;color:#1e293b}h1,h2,h3{color:${safeHeadingColor}}table{width:100%;border-collapse:collapse;margin:1rem 0}th{background:#f1f5f9;padding:8px 12px;text-align:start;font-weight:700;border:1px solid #e2e8f0}td{padding:8px 12px;border:1px solid #e2e8f0}@media print{body{max-width:100%}}</style></head><body>`;
                               html += '<a href="#main-content" class="sr-only" style="position:absolute;inset-inline-start:-9999px">Skip to main content</a>';
                               html += '<main id="main-content" role="main">';
                               (Array.isArray(tmpl.structure) ? tmpl.structure : []).forEach(s => {
@@ -17010,7 +17053,7 @@ Return ONLY the plain-language summary.`, false));
                   const a = document.createElement('a');
                   a.href = dlUrl; a.download = 'document-audio.' + (combined.type?.includes('mpeg') || combined.type?.includes('mp3') ? 'mp3' : 'wav');
                   document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                  URL.revokeObjectURL(dlUrl);
+                  setTimeout(() => { try { URL.revokeObjectURL(dlUrl); } catch (_) {} }, 1500);
                   const _incomplete = stoppedEarly || blobs.length < segments.length;
                   if (_incomplete) {
                     addToast((__t("pdf_audit.ui.audio_incomplete_only", "⚠ Audio incomplete — only") + " ") + blobs.length + (" " + __t("pdf_audit.ui.of", "of") + " ") + segments.length + (" " + __t("pdf_audit.ui.sections_were_generated", "sections were generated")) + (stoppedEarly ? (" " + __t("pdf_audit.ui.before_the_tts_service_rate_limited", "before the TTS service rate-limited (retry in ~60s for the rest)")) : '') + __t("pdf_audit.ui.the_downloaded_file_is_partial", ". The downloaded file is partial."), 'error');
@@ -17134,10 +17177,11 @@ Return ONLY the plain-language summary.`, false));
                   setPdfFixResult(prev => prev ? _withHtmlVerificationBinding({ ...prev, accessibleHtml: html }, 'preview-edited-modified-html') : prev);
                   let _editedReaderHtml;
                   try { _editedReaderHtml = _viewSanitizeMarkupForExport(html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The edited HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
-                  const blob = new Blob([_wrapAsReaderApp(_editedReaderHtml)], { type: 'text/html' });
+                  const blob = new Blob([_wrapAsReaderApp(_editedReaderHtml)], { type: 'text/html;charset=utf-8' });
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a'); a.href = url; a.download = `${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-accessible.html`;
-                  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                   addToast(t('toasts.saved_edited_html'), 'success');
                 }} className="w-full px-3 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold border border-emerald-600 hover:bg-emerald-100 transition-colors flex items-center justify-center gap-2">{__t("pdf_audit.ui.save_as_html", "📄 Save as HTML")}</button>
                 <button type="button" onClick={() => { _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); }} className="w-full text-[11px] text-slate-600 hover:text-slate-900 font-bold text-center py-1">{__t("pdf_audit.ui.close_preview", "Close Preview")}</button>

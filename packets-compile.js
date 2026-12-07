@@ -168,18 +168,19 @@
   }
 
   function parseGlossaryText(text) {
-    var out = {};
+    var out = Object.create(null);
+    var isProto = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (line) {
       var parts = line.split('|').map(function (s) { return s.trim(); });
-      var term = parts[0];
-      if (!term) return;
-      var entry = {};
+      var term = String(parts[0] || '').trim();
+      if (!term || isProto(term)) return;
+      var entry = Object.create(null);
       parts.slice(1).forEach(function (seg) {
         var c = seg.indexOf(':');
         if (c > 0) {
-          var code = seg.slice(0, c).trim().toLowerCase();
+          var code = seg.slice(0, c).trim().toLowerCase().split(/[-_]/)[0];
           var val = seg.slice(c + 1).trim();
-          if (code && val) entry[code] = val;
+          if (code && !isProto(code) && /^[a-z]{2,8}$/.test(code) && val) entry[code] = val;
         }
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -672,7 +673,7 @@
     } else if (kind === 'cloze') {
       var cl = items[0];
       if (cl.prompt) sheet.appendChild(el('p', 'paper-comp-prompt', cl.prompt));
-      if (Array.isArray(cl.wordBank) && cl.wordBank.length) {
+      if (!isCheckSheet && Array.isArray(cl.wordBank) && cl.wordBank.length) {
         var wb = el('div', 'paper-comp-bank');
         wb.appendChild(el('p', 'paper-comp-sub', 'Word Bank'));
         var chips = el('ul', 'paper-comp-chips');
@@ -939,7 +940,7 @@
     } else if (kind === 'cloze') {
       var cl = items[0];
       if (cl.prompt) body.push('<p class="ws-prompt">' + wsEsc(cl.prompt) + '</p>');
-      if (Array.isArray(cl.wordBank) && cl.wordBank.length) {
+      if (!isCheckWs && Array.isArray(cl.wordBank) && cl.wordBank.length) {
         body.push('<div class="ws-bank"><p class="ws-sub">Word Bank</p><ul class="ws-chips">');
         cl.wordBank.forEach(function (w) { body.push('<li>' + wsEsc(w) + '</li>'); });
         body.push('</ul></div>');
@@ -1074,9 +1075,11 @@
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
       var sc = null;
+      var timer = 0;
       var finish = function () {
         if (settled) return;
         settled = true;
+        if (timer) { try { window.clearTimeout(timer); } catch (_) {} timer = 0; }
         var ok = !!isReady();
         if (!ok) {
           delete lazyScriptPromises[file];
@@ -1090,7 +1093,7 @@
           sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
-          if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
+          if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 4000);
           return;
         }
         sc = document.createElement('script');
@@ -1099,10 +1102,10 @@
         sc.setAttribute(attr, '1');
         sc.onload = finish;
         sc.onerror = finish;
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 12000);
         (document.head || document.documentElement || document.body).appendChild(sc);
       } catch (_) {
-        delete lazyScriptPromises[file];
-        resolve(false);
+        finish();
       }
     });
     return lazyScriptPromises[file];
@@ -1145,7 +1148,9 @@
 
   function buildCompileDocxPayload(res, insp, overrides) {
     if (!res || !insp || !insp.ok || !Array.isArray(insp.items) || !insp.items.length) return null;
-    var opts = getCompilePrintOpts(Object.assign({ mode: (res && res.mode) || (state && state.mode) || 'practice' }, overrides || {}));
+    var activeDocxMode = (res && res.mode) || (state && state.mode) || 'practice';
+    var isCheckDocx = activeDocxMode === 'probe' || activeDocxMode === 'check';
+    var opts = getCompilePrintOpts(Object.assign({ mode: activeDocxMode }, overrides || {}));
     var answerKeyOn = opts.answerKey;
     var titleText = state.title || insp.title || 'Offline Activity';
     var kind = res.kind;
@@ -1186,9 +1191,9 @@
       var clParas = blanked.replace(/\r\n?/g, '\n').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
       sections.push({
         heading: 'Fill in the Blanks',
-        directions: cl.prompt || 'Complete each numbered blank using the Word Bank.',
+        directions: cl.prompt || (isCheckDocx ? 'Complete each numbered blank.' : 'Complete each numbered blank using the Word Bank.'),
         type: 'cloze',
-        wordBank: Array.isArray(cl.wordBank) ? cl.wordBank.slice() : [],
+        wordBank: isCheckDocx ? [] : (Array.isArray(cl.wordBank) ? cl.wordBank.slice() : []),
         items: clParas.length ? clParas : [blanked || 'Complete the passage.'],
       });
       (Array.isArray(cl.blanks) ? cl.blanks : []).forEach(function (b, idx) {
@@ -1358,8 +1363,6 @@
       }
     }
 
-    var activeDocxMode = (res && res.mode) || (state && state.mode) || 'practice';
-    var isCheckDocx = activeDocxMode === 'probe' || activeDocxMode === 'check';
     if (opts.selfReflection && !isCheckDocx) {
       sections.push({
         heading: 'How did this feel?',

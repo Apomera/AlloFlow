@@ -6,10 +6,29 @@ function adventureSettingsText(t, key, fallback) {
 
 // Solo turns need text AI; a live class adventure does not (the teacher's device generates).
 function _aiUsable(kind, fn) {
-  try {
-    if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return window.__alloAiUsable(kind, fn);
-  } catch (_) {}
-  return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
+  if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+  if (typeof window !== 'undefined') {
+    try {
+      const qrMode = window.__alloQrStudentMode;
+      const qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && (qrMode.active === true || qrMode.aiEnabled === false || qrMode.allowAi === false || qrMode.aiDisabled === true || qrMode.aiPolicy === 'off'));
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object') {
+        if (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.aiDisabled === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off') return false;
+        if (Array.isArray(mp.connections) && mp.connections.length === 0) return false;
+        if ((kind === 'images' || kind === 'image') && mp.allowImages === false) return false;
+      }
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp === 'object') {
+        if (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return false;
+        if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+      }
+      if (typeof window.__alloAiUsable === 'function') return Boolean(window.__alloAiUsable(kind, fn));
+    } catch (_) {
+      return false;
+    }
+  }
+  return true;
 }
 
 
@@ -1910,6 +1929,18 @@ function AdventureView(props) {
           </div>
         </div>
       )}
+      {adventureState.crisisAlert && (
+        <div data-adventure-crisis-alert role="alert" className="rounded-xl border-2 border-red-600 bg-red-50 p-3 text-xs text-red-950 space-y-2">
+          <p className="m-0 font-bold leading-relaxed">{adventureState.crisisAlert.message}</p>
+          <div className="flex flex-wrap gap-2">
+            <a href="tel:988" className="min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg bg-red-700 text-white font-bold no-underline">Call or Text 988</a>
+            <a href="sms:741741" className="min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg border border-red-600 bg-white text-red-900 font-bold no-underline">Text HOME to 741741</a>
+            {typeof setAdventureState === 'function' && (
+              <button type="button" onClick={function () { setAdventureState(function (p) { return { ...p, crisisAlert: null }; }); }} className="min-h-10 px-3 py-1.5 rounded-lg border border-red-400 bg-white text-red-900 font-semibold">Dismiss</button>
+            )}
+          </div>
+        </div>
+      )}
       {preflightWarning && (
         <div data-adventure-preflight-warning role="alert" className="rounded-xl border border-[var(--av-accent)] bg-[var(--av-wash)] p-3 text-xs space-y-2">
           <p className="m-0 font-semibold text-[var(--av-ink)]">{preflightWarning.message}</p>
@@ -2945,6 +2976,18 @@ function AdventureView(props) {
                                     <AdventureHistoryEntry entry={entry} t={t} theme={theme} renderFormattedText={renderFormattedText} />
                                 </div>
                             ))}
+                            {adventureState.crisisAlert && (
+                                <div data-adventure-crisis-alert role="alert" className="w-full max-w-4xl mx-auto mb-3 rounded-2xl border-2 border-red-600 bg-red-50 p-4 text-sm text-red-950 space-y-2 shadow-sm">
+                                    <p className="m-0 font-bold leading-relaxed">{adventureState.crisisAlert.message}</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        <a href="tel:988" className="min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-bold no-underline">Call or Text 988</a>
+                                        <a href="sms:741741" className="min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg border border-red-600 bg-white text-red-900 text-xs font-bold no-underline">Text HOME to 741741</a>
+                                        {typeof setAdventureState === 'function' && (
+                                            <button type="button" onClick={function () { setAdventureState(function (p) { return { ...p, crisisAlert: null }; }); }} className="min-h-10 px-3 py-1.5 rounded-lg border border-red-400 bg-white text-red-900 text-xs font-semibold">Dismiss</button>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
                             {!failedAdventureAction && <AdventureTurnStatus state={adventureState} t={t} theme={theme} />}
                             {adventureState.currentScene && (
                                 <div role="region" data-adventure-current-scene tabIndex={-1} aria-labelledby="adventure-current-scene-heading" className="flex justify-start animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none">

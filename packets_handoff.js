@@ -2384,6 +2384,7 @@
   function normalizePaperGlossaryEntries(glossary, opts) {
     if (!glossary || typeof glossary !== 'object' || Array.isArray(glossary)) return [];
     var cfg = opts && typeof opts === 'object' ? opts : {};
+    if (cfg.mode === 'probe' || cfg.mode === 'check') return [];
     var pref = Array.isArray(cfg.homeLanguages)
       ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean)
       : (typeof cfg.bilingualLang === 'string' && cfg.bilingualLang.trim() ? [cfg.bilingualLang.trim().toLowerCase()] : []);
@@ -2568,8 +2569,17 @@
       } else if (msg.type === 'append-zip' && msg.bytes) {
         var buf = toArrayBufferLike(msg.bytes);
         if (!buf) return;
-        try { onZip({ name: String(msg.name || 'sealed-qr-results.zip').slice(0, 160), bytes: buf }); } catch (_) {}
-        try { ch.postMessage({ type: 'ack', reqId: msg.reqId }); } catch (_) {}
+        var sendAck = function () {
+          try { if (ch) ch.postMessage({ type: 'ack', reqId: msg.reqId }); } catch (_) {}
+        };
+        try {
+          var res = onZip({ name: String(msg.name || 'sealed-qr-results.zip').slice(0, 160), bytes: buf });
+          if (res && typeof res.then === 'function') {
+            res.then(sendAck, function () {});
+          } else {
+            sendAck();
+          }
+        } catch (_) {}
       }
     };
     var close = function () { if (ch) { try { ch.close(); } catch (_) {} ch = null; } };

@@ -4135,7 +4135,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                   var csv = serializeDataStudioCSV(dataRows);
 
-                  var blob = new Blob([csv], { type: 'text/csv' });
+                  var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
 
                   var url = URL.createObjectURL(blob);
 

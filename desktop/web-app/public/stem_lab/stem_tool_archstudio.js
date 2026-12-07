@@ -5951,7 +5951,7 @@ function __alloAST(k, fb) {
         if (!csv) return;
         try {
           var name = (archProjectText(d.projectName, 80).trim() || 'architecture-project').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-');
-          url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+          url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
           var link = document.createElement('a'); link.href = url;
           link.download = name + '.schedule-' + group + (data.scope === 'floor' ? '-floor-' + data.floor : '') + '.csv';
           document.body.appendChild(link); link.click(); link.remove();
@@ -7347,7 +7347,7 @@ function __alloAST(k, fb) {
         if (!svg) return;
         try {
           var name = (archProjectText(d.projectName, 80).trim() || 'architecture-project').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-');
-          url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+          url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
           var link = document.createElement('a'); link.href = url; link.download = name + '.drawings.svg';
           document.body.appendChild(link); link.click(); link.remove();
           if (announceToSR) announceToSR(drawingText('downloaded'));

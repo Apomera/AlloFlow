@@ -399,25 +399,28 @@
         try { if (node && node.parentNode) node.parentNode.removeChild(node); } catch (_) {}
       };
       var existing = document.querySelector('script[' + markerAttr + ']');
+      var settled = false, timer = 0;
+      var finish = function (node, ok) {
+        if (settled) return;
+        settled = true;
+        if (timer) { try { window.clearTimeout(timer); } catch (_) {} timer = 0; }
+        var good = !!ok && (typeof readyCheck !== 'function' || !!readyCheck());
+        if (!good) cleanDead(node);
+        resolve(good);
+      };
       if (existing) {
         if (typeof readyCheck === 'function' && readyCheck()) { resolve(true); return; }
-        existing.addEventListener('load', function () {
-          var ok = typeof readyCheck !== 'function' || !!readyCheck();
-          if (!ok) cleanDead(existing);
-          resolve(ok);
-        }, { once: true });
-        existing.addEventListener('error', function () { cleanDead(existing); resolve(false); }, { once: true });
+        existing.addEventListener('load', function () { finish(existing, true); }, { once: true });
+        existing.addEventListener('error', function () { finish(existing, false); }, { once: true });
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(function () { finish(existing, false); }, 12000);
         return;
       }
       var sc = document.createElement('script');
       sc.src = src;
       sc.setAttribute(markerAttr, '1');
-      sc.addEventListener('load', function () {
-        var ok = typeof readyCheck !== 'function' || !!readyCheck();
-        if (!ok) cleanDead(sc);
-        resolve(ok);
-      }, { once: true });
-      sc.addEventListener('error', function () { cleanDead(sc); resolve(false); }, { once: true });
+      sc.addEventListener('load', function () { finish(sc, true); }, { once: true });
+      sc.addEventListener('error', function () { finish(sc, false); }, { once: true });
+      if (typeof window.setTimeout === 'function') timer = window.setTimeout(function () { finish(sc, false); }, 12000);
       (document.head || document.documentElement).appendChild(sc);
     });
   }
@@ -1985,8 +1988,9 @@
           if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.hostPreview === 'function') {
             activePreviewSession = window.AlloPacketHandoff.hostPreview({ url: activePreviewUrl, html: built.html });
           }
-          var winRef = window.open(TRY_PAGE + '#' + activePreviewUrl, '_blank', 'noopener');
+          var winRef = window.open(TRY_PAGE + '#' + activePreviewUrl, '_blank');
           if (winRef) {
+            try { winRef.opener = null; } catch (_) {}
             showStatus('Opened preview for "' + pack.title + '" in a new tab.');
           } else {
             showStatus('Your browser blocked the preview tab for "' + pack.title + '". Allow pop-ups for this page or download the packet to open it.');

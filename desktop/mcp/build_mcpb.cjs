@@ -55,6 +55,10 @@ const SERVER_DIRS = ['vendor'];
 // driver's offline React/ZIP/DOCX shims — shipping it keeps all deterministic exporters self-contained.
 const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js'];
 const ASSET_DIRS = ['verapdf'];
+// Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono).
+// Optional so narrow sparse checkouts that omit vendor/fonts/substitutes/ still stage cleanly,
+// while full checkouts and release builds bundle all 16 metric-compatible TTFs offline.
+const OPTIONAL_ASSET_DIRS = ['vendor/fonts/substitutes'];
 const SKILL_DIRS = ['alloflow-pdf-remediation'];
 
 function log(m) { process.stderr.write('[build-mcpb] ' + m + '\n'); }
@@ -236,6 +240,13 @@ function stageBundle(stagingDir) {
   materializeAndVerifyVendorBundle(path.join(dest, 'server', 'vendor'));
   for (const f of ASSET_FILES) copyRecursive(path.join(REPO_ROOT, f), path.join(dest, 'assets', f));
   for (const d of ASSET_DIRS) copyRecursive(path.join(REPO_ROOT, d), path.join(dest, 'assets', d));
+  for (const d of OPTIONAL_ASSET_DIRS) {
+    const srcDir = path.join(REPO_ROOT, d);
+    if (!fs.existsSync(srcDir)) continue;
+    const dstDir = path.join(dest, 'assets', d);
+    fs.mkdirSync(path.dirname(dstDir), { recursive: true });
+    copyRecursive(srcDir, dstDir);
+  }
   for (const f of documentRuntime.sourceFiles) {
     const target = path.join(dest, 'assets', f);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -317,6 +328,14 @@ function getBundleSourceFiles({ includeRuntime = true } = {}) {
   const files = {};
   for (const file of SERVER_FILES) files['server/' + file] = path.join(MCP_DIR, file);
   for (const file of ASSET_FILES) files['assets/' + file.replace(/\\/g, '/')] = path.join(REPO_ROOT, file);
+  for (const dir of OPTIONAL_ASSET_DIRS) {
+    const srcDir = path.join(REPO_ROOT, dir);
+    if (!fs.existsSync(srcDir)) continue;
+    for (const entry of fs.readdirSync(srcDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!entry.isFile() || entry.isSymbolicLink()) continue;
+      files['assets/' + dir + '/' + entry.name] = path.join(srcDir, entry.name);
+    }
+  }
   for (const file of require('./remediation_headless_driver.cjs').readDocumentRuntime(REPO_ROOT).sourceFiles) {
     files['assets/' + file] = path.join(REPO_ROOT, file);
   }

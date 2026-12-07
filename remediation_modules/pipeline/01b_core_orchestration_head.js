@@ -411,7 +411,7 @@ var createDocPipeline = function(deps) {
       var backend = (_rawCallGemini && _rawCallGemini._alloflowBackend) || (w && w.__alloActiveAIBackend && w.__alloActiveAIBackend.backend) || '';
       if (backend) return !!isLocal(backend);
       var storage = w && w.localStorage;
-      var cfg = storage ? JSON.parse(storage.getItem('alloflow_ai_config') || 'null') : null;
+      var cfg = storage ? JSON.parse(storage.getItem('alloflow_ai_config') || 'null', _dpSafeJsonReviver) : null;
       return !!(cfg && cfg.backend && isLocal(cfg.backend));
     } catch (_) {
       return false;
@@ -451,7 +451,7 @@ var createDocPipeline = function(deps) {
     try {
       var w = typeof window !== 'undefined' ? window : null;
       var storage = w && w.localStorage;
-      var cfg = storage ? JSON.parse(storage.getItem('alloflow_ai_config') || '{}') : {};
+      var cfg = storage ? JSON.parse(storage.getItem('alloflow_ai_config') || '{}', _dpSafeJsonReviver) : {};
       var active = (w && w.__alloActiveAIBackend) || {};
       var helpers = w && w.AIBackendLocal;
       if (helpers && typeof helpers.buildLocalModelProfile === 'function') {
@@ -2369,7 +2369,35 @@ var createDocPipeline = function(deps) {
       throw err;
     });
   };
+  var _dpAiUsable = function(kind, fn) {
+    try {
+      if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+      if (typeof window !== 'undefined') {
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
+        var qr = window.__alloQrStudentMode;
+        if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+        var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mp != null) {
+          if (typeof mp !== 'object' || mp.enabled === false || mp.disabled === true || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+          if ((kind || 'text') !== 'text') return false;
+        }
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && typeof sp === 'object') {
+          if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+          if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed() === false) return false;
+          if (sp.aiDisabled === true || sp.aiEnabled === false) return false;
+        }
+        if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable(kind || 'text', fn)) return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
   var callGemini = _rawCallGemini ? function() {
+    if (!_dpAiUsable('text', _rawCallGemini)) {
+      return Promise.reject(new Error('AI text generation is currently disabled by policy or offline mode.'));
+    }
     var args = arguments;
     var promptLen = args[0] ? String(args[0]).length : 0;
     var _explicitSignal = args[5] && typeof args[5].aborted === 'boolean' ? args[5] : null;
@@ -2569,6 +2597,9 @@ var createDocPipeline = function(deps) {
     return callGemini(merged, false, false, null, null, signal || null, owner || null);
   };
   var callGeminiVision = _rawCallGeminiVision ? function() {
+    if (!_dpAiUsable('vision', _rawCallGeminiVision)) {
+      return Promise.reject(new Error('AI vision processing is currently disabled by policy or offline mode.'));
+    }
     var args = Array.prototype.slice.call(arguments);
     args[0] = _withUntrustedAttachmentBoundary(args[0]);
     var _visionOptions = args[3] || null;
@@ -3894,7 +3925,7 @@ var createDocPipeline = function(deps) {
         // copy elsewhere still cannot pay for hiding a visible one: that lowers the visible count.
         const sourceHidden = hiddenContent(before), outputHidden = hiddenContent(after);
         if (Array.from(outputHidden).some(key => !sourceHidden.has(key))) {
-          const perWord = keys => { const tally = new Map(); for (const key of keys) { const word = JSON.parse(key)[0]; tally.set(word, (tally.get(word) || 0) + 1); } return tally; };
+          const perWord = keys => { const tally = new Map(); for (const key of keys) { const word = JSON.parse(key, _dpSafeJsonReviver)[0]; tally.set(word, (tally.get(word) || 0) + 1); } return tally; };
           const sourceTotal = new Map(), outputTotal = new Map();
           hiddenContent(before, sourceTotal); hiddenContent(after, outputTotal);
           const hiddenThen = perWord(sourceHidden);
@@ -4668,7 +4699,7 @@ var createDocPipeline = function(deps) {
   const _tryUnwrapJsonHtml = (s) => {
     if (!s) return null;
     try {
-      const parsed = JSON.parse(s.trim());
+      const parsed = JSON.parse(s.trim(), _dpSafeJsonReviver);
       const pickHtml = (obj) => {
         if (!obj || typeof obj !== 'object') return null;
         for (const k of Object.keys(obj)) {
@@ -4898,12 +4929,23 @@ var createDocPipeline = function(deps) {
       used[base] = (used[base] || 0) + 1;
       const name = 'allo.' + (used[base] > 1 ? (base + '_' + used[base]) : base);
       try {
+        let fieldObj;
         if (c.kind === 'checkbox') {
           const cb = form.createCheckBox(name);
           cb.addToPage(pg, { x: c.x, y: c.y - 2, width: c.h, height: c.h, borderWidth: 1 });
+          fieldObj = cb;
         } else {
           const tf = form.createTextField(name);
           tf.addToPage(pg, { x: c.x, y: c.y - 3, width: c.w, height: c.h, borderWidth: 0.75 });
+          fieldObj = tf;
+        }
+        // PDF/UA-1 §7.18.1: every interactive form field needs a human-readable /TU tooltip.
+        const tooltip = label || name;
+        if (tooltip && fieldObj && fieldObj.acroField && fieldObj.acroField.dict && typeof fieldObj.acroField.dict.set === 'function' && PDFLibNS.PDFName) {
+          const tuVal = (/[^\x20-\x7e]/.test(tooltip) && PDFLibNS.PDFHexString && typeof PDFLibNS.PDFHexString.fromText === 'function')
+            ? PDFLibNS.PDFHexString.fromText(tooltip)
+            : (PDFLibNS.PDFString ? PDFLibNS.PDFString.of(tooltip) : null);
+          if (tuVal) fieldObj.acroField.dict.set(PDFLibNS.PDFName.of('TU'), tuVal);
         }
         created++;
       } catch (fe) { try { warnLog('[FillableS2] widget failed (' + ((fe && fe.message) || '?') + ') — blank left as-is'); } catch (_) {} }
@@ -5750,12 +5792,12 @@ var createDocPipeline = function(deps) {
     const fi = cleaned.indexOf('{'); if (fi >= 0) cleaned = cleaned.substring(fi);
     const li = cleaned.lastIndexOf('}'); if (li > 0) cleaned = cleaned.substring(0, li + 1);
     let parsed = null;
-    try { parsed = JSON.parse(cleaned); }
+    try { parsed = JSON.parse(cleaned, _dpSafeJsonReviver); }
     catch (e) {
       // One-shot repair: trailing commas, single-quoted strings.
       try {
         const repaired = cleaned.replace(/,\s*([}\]])/g, '$1').replace(/'([^']*)'/g, '"$1"');
-        parsed = JSON.parse(repaired);
+        parsed = JSON.parse(repaired, _dpSafeJsonReviver);
       } catch (e2) {
         _legendDiag({ phase: 'reextract-json-parse-failed', pageRange, snippet: cleaned.slice(0, 200) });
         return null;
@@ -5817,9 +5859,9 @@ var createDocPipeline = function(deps) {
     const fi = cleaned.indexOf('{'); if (fi >= 0) cleaned = cleaned.substring(fi);
     const li = cleaned.lastIndexOf('}'); if (li > 0) cleaned = cleaned.substring(0, li + 1);
     let parsed = null;
-    try { parsed = JSON.parse(cleaned); }
+    try { parsed = JSON.parse(cleaned, _dpSafeJsonReviver); }
     catch (e) {
-      try { parsed = JSON.parse(cleaned.replace(/,\s*([}\]])/g, '$1').replace(/'([^']*)'/g, '"$1"')); }
+      try { parsed = JSON.parse(cleaned.replace(/,\s*([}\]])/g, '$1').replace(/'([^']*)'/g, '"$1"'), _dpSafeJsonReviver); }
       catch (e2) { _legendDiag({ phase: 'struct-reextract-parse-failed', pageRange, snippet: cleaned.slice(0, 200) }); return null; }
     }
     // Shape validation: a table with >=2 non-empty rows, each a [category, examples] pair.
@@ -5902,9 +5944,9 @@ var createDocPipeline = function(deps) {
     const fi = cleaned.indexOf('{'); if (fi >= 0) cleaned = cleaned.substring(fi);
     const li = cleaned.lastIndexOf('}'); if (li > 0) cleaned = cleaned.substring(0, li + 1);
     let parsed = null;
-    try { parsed = JSON.parse(cleaned); }
+    try { parsed = JSON.parse(cleaned, _dpSafeJsonReviver); }
     catch (e) {
-      try { parsed = JSON.parse(cleaned.replace(/,\s*([}\]])/g, '$1')); }
+      try { parsed = JSON.parse(cleaned.replace(/,\s*([}\]])/g, '$1'), _dpSafeJsonReviver); }
       catch (e2) { _legendDiag({ phase: 'rich-table-parse-failed', pageRange, snippet: cleaned.slice(0, 200) }); return null; }
     }
     if (!parsed || !Array.isArray(parsed.rows) || parsed.rows.length === 0) { _legendDiag({ phase: 'rich-table-wrong-shape', pageRange }); return null; }
@@ -6350,7 +6392,7 @@ var createDocPipeline = function(deps) {
     const lastBracket = s.lastIndexOf(']');
     if (firstBracket >= 0) s = s.substring(firstBracket);
     if (lastBracket >= 0 && lastBracket > firstBracket) s = s.substring(0, s.lastIndexOf(']') + 1);
-    try { return JSON.parse(s); } catch(e) {}
+    try { return JSON.parse(s, _dpSafeJsonReviver); } catch(e) {}
     let repaired = s
       .replace(/,\s*([}\]])/g, '$1')
       .replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":')
@@ -6364,9 +6406,9 @@ var createDocPipeline = function(deps) {
       const lastCloseBrace = repaired.lastIndexOf('}');
       if (lastCloseBrace > 0) repaired = repaired.substring(0, lastCloseBrace + 1) + ']';
     }
-    try { return JSON.parse(repaired); } catch(e) {}
+    try { return JSON.parse(repaired, _dpSafeJsonReviver); } catch(e) {}
     const arrMatch = repaired.match(/\[\s*\{[\s\S]*\}\s*\]/);
-    if (arrMatch) { try { return JSON.parse(arrMatch[0]); } catch(e) {} }
+    if (arrMatch) { try { return JSON.parse(arrMatch[0], _dpSafeJsonReviver); } catch(e) {} }
     // H4 (audit 2026-07-26, FERPA): this used to log 200 raw characters of the model's reply.
     // `raw` here is the response to prompts that carry up to 5000 characters of the teacher's
     // document (the surgical-directive pass at ~8420 among others), so a malformed reply routinely

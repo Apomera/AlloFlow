@@ -6729,7 +6729,7 @@ window.StemLab = window.StemLab || {
             var csvText = lines.join('\n');
             try {
               if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
-                var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+                var blob = new Blob(['\uFEFF' + csvText], { type: 'text/csv;charset=utf-8;' });
                 var url = URL.createObjectURL(blob);
                 var link = document.createElement('a');
                 link.href = url;
@@ -6737,7 +6737,7 @@ window.StemLab = window.StemLab || {
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                URL.revokeObjectURL(url);
+                setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
               }
             } catch (e) {}
             if (typeof addToast === 'function') addToast('⬇ ' + __alloT('stem.wave.toast_csv_exported', 'Exported ') + rows.length + __alloT('stem.wave.toast_csv_rows', ' wave trials to CSV.'), 'success');

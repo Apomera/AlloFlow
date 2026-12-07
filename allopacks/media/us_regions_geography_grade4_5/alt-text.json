@@ -1,0 +1,74 @@
+{
+  "urg-term-region": {
+    "file": "urg-term-region.webp",
+    "alt": "A stylized flat-vector United States puzzle map divided cleanly into five interlocking colored zones in emerald, terracotta, gold, coastal teal, and warm coral.",
+    "altSource": "vision",
+    "altHash": "img-9mv-968afff1"
+  },
+  "urg-term-landform": {
+    "file": "urg-term-landform.webp",
+    "alt": "A cutaway miniature earth diorama displaying a snowy mountain peak, a flat green forested valley, a stepped red-rock mesa, and a sparkling blue coastal bay.",
+    "altSource": "vision",
+    "altHash": "img-9r3-6d9b0fce"
+  },
+  "urg-term-climate": {
+    "file": "urg-term-climate.webp",
+    "alt": "A circular four-part nature medallion contrasting snowy blue peaks, rainy green spring hills, a blazing sunlit desert canyon with cacti, and amber autumn trees.",
+    "altSource": "vision",
+    "altHash": "img-iij-d1eb265b"
+  },
+  "urg-term-natural-resource": {
+    "file": "urg-term-natural-resource.webp",
+    "alt": "A green ring linking six earth gifts—pine trees, golden wheat stalks, blue water drops, faceted mineral rocks, swirling teal wind gusts, and a warm golden sun.",
+    "altSource": "vision",
+    "altHash": "img-dnj-7396b2f8"
+  },
+  "urg-term-watershed": {
+    "file": "urg-term-watershed.webp",
+    "alt": "An isometric cutaway green valley showing three slender mountain streams trickling downhill to merge into one wide curving blue river flowing into a coastal bay.",
+    "altSource": "vision",
+    "altHash": "img-iiz-861eaa57"
+  },
+  "urg-term-adaptation": {
+    "file": "urg-term-adaptation.webp",
+    "alt": "A painted wooden cottage raised safely on tall timber stilts above calm blue water, paired beside a puffy fur-trimmed winter parka and a wide-brimmed woven sun hat.",
+    "altSource": "vision",
+    "altHash": "img-c5f-8205dc85"
+  },
+  "urg-term-modification": {
+    "file": "urg-term-modification.webp",
+    "alt": "An isometric landscape showing a curved concrete dam holding back a blue reservoir lake while narrow canals feed water down onto carved stepped green hillside fields.",
+    "altSource": "vision",
+    "altHash": "img-9mf-dee0fa76"
+  },
+  "urg-term-migration": {
+    "file": "urg-term-migration.webp",
+    "alt": "A winding golden dotted road across green hills below blue peaks linking a wooden covered wagon on the upper right with a luggage-topped teal family car driving westward.",
+    "altSource": "vision",
+    "altHash": "img-a7v-eaf2fe77"
+  },
+  "urg-panel-five-us-regions": {
+    "file": "urg-panel-five-us-regions.webp",
+    "alt": "Contiguous U.S. map split into five colored zones with landform icons: green West (peaks, pine), terracotta Southwest (mesa, cactus), gold Midwest (wheat, Great Lakes), teal Northeast (lighthouse), coral Southeast (palm, rivers).",
+    "altSource": "vision",
+    "altHash": "img-ivb-ff6b3ef6"
+  },
+  "urg-panel-landforms-climate": {
+    "file": "urg-panel-landforms-climate.webp",
+    "alt": "Four circular vignettes: rain clouds pouring on green mountain slopes while dry wind flows down the other side, a river winding through farmland with a red barn, a sunlit canyon with cacti, and a deep harbor with ships.",
+    "altSource": "vision",
+    "altHash": "img-eif-b4d050a0"
+  },
+  "urg-panel-adapt-vs-modify": {
+    "file": "urg-panel-adapt-vs-modify.webp",
+    "alt": "Split comparison: left shows a wooden stilt house above floodwater beside a shaded adobe porch and snowshoes; right shows a concrete dam holding back a canyon river feeding canals and green carved farm terraces.",
+    "altSource": "vision",
+    "altHash": "img-k4b-e2dda133"
+  },
+  "urg-panel-resources-settlement": {
+    "file": "urg-panel-resources-settlement.webp",
+    "alt": "Three linked scenes moving left to right: an untouched pine-lined river bay, a growing settlement with a waterwheel mill, wheat fields, and river barge, and a modern port city with an arched bridge, cargo ship, and wind turbines.",
+    "altSource": "vision",
+    "altHash": "img-pzj-4c913ebd"
+  }
+}

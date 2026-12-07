@@ -2565,12 +2565,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           measuredChecks: deterministicAudit || null,
           aiEstimate: aiPart
         }, null, 2);
-        var blob = new Blob([report], { type: 'application/json' });
+        var blob = new Blob([report], { type: 'application/json;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url; a.download = 'a11y-audit-' + new Date().toISOString().split('T')[0] + '.json';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
         updMulti({ reportsDownloaded: reportsDownloaded + 1 });
         if (addToast) addToast(t('stem.a11yauditor.toast_report_downloaded', 'Audit report downloaded!'), 'success');
       };

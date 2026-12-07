@@ -1122,9 +1122,12 @@
       titles[t.activity] = adapter.title;
     });
     if (!blocks.length) throw new Error('No question can be made from this list yet.' + (q.left.length ? ' ' + q.left[0].word + ': ' + q.left[0].why : ''));
+    var hideTitleWords = check && types.some(function (t) { return t === 'word' || t === 'blank' || t === 'picword'; });
     var named = rows.map(function (r) { return r.word; });
     var lead = named.slice(0, 3).join(', ') + (named.length > 3 ? ' and ' + (named.length - 3) + ' more' : '');
-    var title = line(o.title, 120) || ((check ? 'Vocabulary check: ' : 'Vocabulary practice: ') + lead).slice(0, 120);
+    var title = line(o.title, 120) || (hideTitleWords
+      ? ('Vocabulary check (' + rows.length + (rows.length === 1 ? ' word)' : ' words)'))
+      : ((check ? 'Vocabulary check: ' : 'Vocabulary practice: ') + lead).slice(0, 120));
     var content = JSON.stringify([types, check, read, rows.map(function (r) { return [r.senseId, r.def]; }), blocks]);
     var lesson = { schema: LESSON_SCHEMA, player: PLAYER, lessonId: 'vocab-' + fnv(content) + (check ? '-check' : '-practice'), revision: '', language: 'en', title: title, showLetters: false,
       mode: check ? 'probe' : 'practice', activityTitles: titles, blocks: blocks, feedback: { correct: [], retry: null }, audio: audio, images: images, submit: null };
@@ -1557,7 +1560,7 @@
   // words: [word], senses: { key: senseId }, rows: [...] (a practice file only), teacherCode }
   function readBack(parts) {
     var p = parts || {}, m = isObject(p.manifest) ? p.manifest : {}, v = isObject(m.vocab) ? m.vocab : null, lesson = isObject(p.lesson) ? p.lesson : {};
-    var out = { ok: false, why: '', title: '', mode: 'practice', types: [], readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, order: 'blocks', orderSeed: null, noPicture: [], learner: '', words: [], senses: {}, rows: [], teacherCode: false };
+    var out = { ok: false, why: '', title: '', mode: 'practice', types: [], readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, order: 'blocks', orderSeed: null, noPicture: [], learner: '', words: [], wordsSealed: false, wordCount: 0, senses: Object.create(null), rows: [], teacherCode: false };
     if (!v) { out.why = 'This file was not made on this page.'; return out; }
     out.ok = true;
     out.title = line(m.title || lesson.title, 120);
@@ -1566,9 +1569,17 @@
     out.readAloud = v.readAloud !== false;
     out.allowReadAloudInCheck = out.mode === 'check' && ((isObject(lesson.check) && lesson.check.readAloudAccommodation === true) || (isObject(m.check) && m.check.readAloudAccommodation === true));
     out.stationMode = lesson.stationMode === true || m.stationMode === true;
-    var biSrc = isObject(lesson.bilingual) ? (Array.isArray(lesson.bilingual.languages) ? lesson.bilingual.languages : (Array.isArray(lesson.bilingual.langs) ? lesson.bilingual.langs : (Array.isArray(lesson.bilingual.codes) ? lesson.bilingual.codes : (isObject(lesson.bilingual.packs) ? Object.keys(lesson.bilingual.packs) : [])))) : (Array.isArray(lesson.homeLanguages) ? lesson.homeLanguages : []);
+    var biSrc = [];
+    if (isObject(lesson.bilingual)) {
+      if (Array.isArray(lesson.bilingual.languages) && lesson.bilingual.languages.length) biSrc = lesson.bilingual.languages;
+      else if (Array.isArray(lesson.bilingual.langs) && lesson.bilingual.langs.length) biSrc = lesson.bilingual.langs;
+      else if (Array.isArray(lesson.bilingual.codes) && lesson.bilingual.codes.length) biSrc = lesson.bilingual.codes;
+      else if (isObject(lesson.bilingual.packs) && Object.keys(lesson.bilingual.packs).length) biSrc = Object.keys(lesson.bilingual.packs);
+    }
+    if (!biSrc.length && Array.isArray(lesson.homeLanguages) && lesson.homeLanguages.length) biSrc = lesson.homeLanguages;
+    if (!biSrc.length && Array.isArray(m.homeLanguages) && m.homeLanguages.length) biSrc = m.homeLanguages;
     out.homeLanguages = biSrc.filter(function (c) { return typeof c === 'string' && /^[a-z]{2,8}$/i.test(c); }).map(function (c) { return c.toLowerCase(); });
-    var rawGloss = isObject(lesson.bilingual) && isObject(lesson.bilingual.glossary) ? lesson.bilingual.glossary : (isObject(lesson.bilingualGlossary) ? lesson.bilingualGlossary : null);
+    var rawGloss = out.mode === 'check' ? null : (isObject(lesson.bilingual) && isObject(lesson.bilingual.glossary) ? lesson.bilingual.glossary : (isObject(lesson.bilingualGlossary) ? lesson.bilingualGlossary : null));
     if (rawGloss) {
       Object.keys(rawGloss).slice(0, 60).forEach(function (term) {
         var cleanTerm = line(term, 80);
@@ -1592,12 +1603,15 @@
     out.noPicture = (Array.isArray(v.noPicture) ? v.noPicture : []).map(normalizeWord).filter(Boolean).slice(0, MAX_WORDS);
     out.learner = codeName(m.learner);
     out.teacherCode = isObject(lesson.check) && isObject(lesson.check.lock);
+    out.wordsSealed = v.wordsSealed === true;
     (Array.isArray(v.words) ? v.words : []).slice(0, MAX_WORDS).forEach(function (w) {
       var word = isObject(w) ? normalizeWord(w.word) : '';
       if (!word) return;
       out.words.push(word);
-      if (typeof w.sense === 'string' && w.sense.length <= 80) out.senses[keyOf(word)] = w.sense;
+      var sk = keyOf(word);
+      if (typeof w.sense === 'string' && w.sense.length <= 80 && sk && sk !== '__proto__' && sk !== 'constructor' && sk !== 'prototype') out.senses[sk] = w.sense;
     });
+    out.wordCount = (typeof v.wordCount === 'number' && isFinite(v.wordCount) && v.wordCount >= 0) ? Math.floor(v.wordCount) : out.words.length;
     out.rows = (Array.isArray(v.rows) ? v.rows : []).slice(0, MAX_WORDS).filter(isObject).map(function (r) {
       return { word: normalizeWord(r.word), sense: line(r.sense, 80), def: line(r.def), example: line(r.example), pos: line(r.pos, 20), own: r.own === true,
         wrong: (Array.isArray(r.wrong) ? r.wrong : []).filter(isObject).slice(0, 4).map(function (c) { return { id: line(c.id, 80), word: line(c.word, 60), def: line(c.def), from: line(c.from, 10) }; }),

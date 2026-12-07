@@ -150,10 +150,30 @@
       report += files.length + ' documents found:\n';
       files.forEach((f, i) => { report += (i + 1) + '. ' + f.dataset.name + '\n   ' + f.dataset.url + '\n'; });
       report += '\nAudit these at: ' + ALLOFLOW_URL;
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = report;
+          ta.readOnly = true;
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = !!(document.execCommand && document.execCommand('copy'));
+          ta.remove();
+          return ok;
+        } catch (_) { return false; }
+      };
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(report)
           .then(() => alert('Document list copied to clipboard!'))
-          .catch(() => alert('Could not copy to clipboard on this page.'));
+          .catch(() => {
+            if (fallbackCopy()) alert('Document list copied to clipboard!');
+            else alert('Could not copy to clipboard on this page.');
+          });
+      } else if (fallbackCopy()) {
+        alert('Document list copied to clipboard!');
       } else {
         alert('Clipboard access is unavailable on this page.');
       }

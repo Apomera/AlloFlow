@@ -131,18 +131,18 @@ function AdventureSettingsSurface({
       [data-adventure-settings] :is(input,select,textarea,button,summary):focus-visible{outline:3px solid var(--as-accent);outline-offset:3px}
       [data-adventure-settings] details{border-bottom:1px solid var(--as-line);margin-bottom:4px}
       [data-adventure-settings] summary{min-height:48px;padding:12px 2px;cursor:pointer;font-weight:700;font-size:14px;border-radius:4px}
-      [data-adventure-settings] summary .as-help{display:inline;margin-left:10px}
+      [data-adventure-settings] summary .as-help{display:inline;margin-inline-start:10px}
       [data-adventure-settings] .as-detail{padding:4px 0 16px}
       [data-adventure-settings] .as-permissions{border:0;border-top:1px solid var(--as-line);padding:16px 0 0;margin:16px 0 0;min-width:0}
-      [data-adventure-settings] .as-permissions legend{padding-right:8px;margin:0}
+      [data-adventure-settings] .as-permissions legend{padding-inline-end:8px;margin:0}
       [data-adventure-settings] .as-resource-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;overflow-wrap:anywhere}
       [data-adventure-settings] .as-resource-actions .as-help{margin:0;min-width:0}
       [data-adventure-settings] .as-resource{padding:12px;border:1px solid var(--as-line);border-radius:8px;margin:12px 0}
       [data-adventure-settings] .as-resource .as-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:10px}
-      [data-adventure-settings] .as-notice{padding:10px 12px;border-left:3px solid var(--as-accent);background:var(--as-wash);font-size:13px;margin-bottom:16px}
+      [data-adventure-settings] .as-notice{padding:10px 12px;border-inline-start:3px solid var(--as-accent);background:var(--as-wash);font-size:13px;margin-bottom:16px}
       [data-adventure-settings] .as-summary{font-size:13px;line-height:1.7;padding:12px 0;margin-top:12px;color:var(--as-muted);overflow-wrap:anywhere}
       [data-adventure-settings] .as-summary strong{color:var(--as-ink)}
-      @media(max-width:500px){[data-adventure-settings] summary .as-help{display:block;margin-left:16px}}
+      @media(max-width:500px){[data-adventure-settings] summary .as-help{display:block;margin-inline-start:16px}}
     `), children);
 }
 function AdventureSettingSection({
@@ -1291,10 +1291,29 @@ function adventureSettingsText(t, key, fallback) {
 
 // Solo turns need text AI; a live class adventure does not (the teacher's device generates).
 function _aiUsable(kind, fn) {
-  try {
-    if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return window.__alloAiUsable(kind, fn);
-  } catch (_) {}
-  return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
+  if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+  if (typeof window !== 'undefined') {
+    try {
+      const qrMode = window.__alloQrStudentMode;
+      const qrBlocked = qrMode === true || qrMode && typeof qrMode === 'object' && (qrMode.active === true || qrMode.aiEnabled === false || qrMode.allowAi === false || qrMode.aiDisabled === true || qrMode.aiPolicy === 'off');
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object') {
+        if (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.aiDisabled === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off') return false;
+        if (Array.isArray(mp.connections) && mp.connections.length === 0) return false;
+        if ((kind === 'images' || kind === 'image') && mp.allowImages === false) return false;
+      }
+      const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+      if (sp && typeof sp === 'object') {
+        if (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return false;
+        if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+      }
+      if (typeof window.__alloAiUsable === 'function') return Boolean(window.__alloAiUsable(kind, fn));
+    } catch (_) {
+      return false;
+    }
+  }
+  return true;
 }
 function adventureVisualTokens(theme = 'light', immersive = false) {
   const contrast = theme === 'contrast';
@@ -3821,7 +3840,32 @@ function AdventureView(props) {
       className: "min-h-11 px-4 py-2 rounded-xl border border-[var(--av-control)] bg-[var(--av-surface)] text-[var(--av-ink)] text-xs font-bold hover:bg-[var(--av-wash)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
     }, "Continue story with this answer"), pendingReview.evaluation.requireRevision && /*#__PURE__*/React.createElement("p", {
       className: "m-0 text-xs text-[var(--av-muted)] self-center"
-    }, "Mastery Check: revise your draft once using the feedback above to unlock story continuation."))), preflightWarning && /*#__PURE__*/React.createElement("div", {
+    }, "Mastery Check: revise your draft once using the feedback above to unlock story continuation."))), adventureState.crisisAlert && /*#__PURE__*/React.createElement("div", {
+      "data-adventure-crisis-alert": true,
+      role: "alert",
+      className: "rounded-xl border-2 border-red-600 bg-red-50 p-3 text-xs text-red-950 space-y-2"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "m-0 font-bold leading-relaxed"
+    }, adventureState.crisisAlert.message), /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap gap-2"
+    }, /*#__PURE__*/React.createElement("a", {
+      href: "tel:988",
+      className: "min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg bg-red-700 text-white font-bold no-underline"
+    }, "Call or Text 988"), /*#__PURE__*/React.createElement("a", {
+      href: "sms:741741",
+      className: "min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg border border-red-600 bg-white text-red-900 font-bold no-underline"
+    }, "Text HOME to 741741"), typeof setAdventureState === 'function' && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: function () {
+        setAdventureState(function (p) {
+          return {
+            ...p,
+            crisisAlert: null
+          };
+        });
+      },
+      className: "min-h-10 px-3 py-1.5 rounded-lg border border-red-400 bg-white text-red-900 font-semibold"
+    }, "Dismiss"))), preflightWarning && /*#__PURE__*/React.createElement("div", {
       "data-adventure-preflight-warning": true,
       role: "alert",
       className: "rounded-xl border border-[var(--av-accent)] bg-[var(--av-wash)] p-3 text-xs space-y-2"
@@ -5122,7 +5166,32 @@ function AdventureView(props) {
     t: t,
     theme: theme,
     renderFormattedText: renderFormattedText
-  }))), !failedAdventureAction && /*#__PURE__*/React.createElement(AdventureTurnStatus, {
+  }))), adventureState.crisisAlert && /*#__PURE__*/React.createElement("div", {
+    "data-adventure-crisis-alert": true,
+    role: "alert",
+    className: "w-full max-w-4xl mx-auto mb-3 rounded-2xl border-2 border-red-600 bg-red-50 p-4 text-sm text-red-950 space-y-2 shadow-sm"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "m-0 font-bold leading-relaxed"
+  }, adventureState.crisisAlert.message), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap gap-2"
+  }, /*#__PURE__*/React.createElement("a", {
+    href: "tel:988",
+    className: "min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-bold no-underline"
+  }, "Call or Text 988"), /*#__PURE__*/React.createElement("a", {
+    href: "sms:741741",
+    className: "min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg border border-red-600 bg-white text-red-900 text-xs font-bold no-underline"
+  }, "Text HOME to 741741"), typeof setAdventureState === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: function () {
+      setAdventureState(function (p) {
+        return {
+          ...p,
+          crisisAlert: null
+        };
+      });
+    },
+    className: "min-h-10 px-3 py-1.5 rounded-lg border border-red-400 bg-white text-red-900 text-xs font-semibold"
+  }, "Dismiss"))), !failedAdventureAction && /*#__PURE__*/React.createElement(AdventureTurnStatus, {
     state: adventureState,
     t: t,
     theme: theme
@@ -6649,14 +6718,17 @@ function adventureOfflineSettings(props, language) {
 function parseOfflineStoryResponse(text) {
   if (text && typeof text === 'object') return text;
   var raw = String(text || '').replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+  var reviver = function (k, v) {
+    return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+  };
   try {
-    return JSON.parse(raw);
+    return JSON.parse(raw, reviver);
   } catch (_) {}
   var a = raw.indexOf('{'),
     b = raw.lastIndexOf('}');
   if (a >= 0 && b > a) {
     try {
-      return JSON.parse(raw.slice(a, b + 1));
+      return JSON.parse(raw.slice(a, b + 1), reviver);
     } catch (_) {}
   }
   return null;

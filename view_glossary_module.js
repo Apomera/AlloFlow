@@ -3303,7 +3303,7 @@ function buildGlossaryVocabWorksheetHtml(title, entries, language) {
   var wsLangKey = rawWsLang.toLowerCase().split(/[\s(]/)[0];
   var wsLang = wsLangMap[wsLangKey] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawWsLang) ? rawWsLang : 'en');
   var wsDir = /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|ku|ug|dv)(?:-|$)/i.test(wsLang) || typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' && !(opts && (opts.language || opts.lang)) ? 'rtl' : 'ltr';
-  return '<!DOCTYPE html><html lang="' + glossaryWsEscapeHtml(wsLang) + '"' + (wsDir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'self\' data:; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">' + '<meta name="viewport" content="width=device-width,initial-scale=1">' + '<title>' + glossaryWsEscapeHtml(safeTitle) + ' — Vocabulary Worksheet</title>' + '<style>' + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' + '@page{margin:0.6in;}*{box-sizing:border-box;}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;line-height:1.45;}' + 'main{max-width:8.2in;margin:0 auto;overflow-wrap:anywhere;}header{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}' + 'h1{font-size:20px;margin:0 0 8px;}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;break-after:avoid;page-break-after:avoid;}' + '.meta{display:flex;gap:24px;font-size:13px;}.meta span{flex:1;border-bottom:1px solid #111;padding-bottom:2px;}' + '.bank{border:1.5px solid #111;padding:10px 12px;margin:12px 0;font-size:13px;}.chip{display:inline-block;border:1px solid #333;padding:2px 8px;margin:2px 4px 2px 0;font-weight:600;}' + '.dir{margin:0 0 10px;font-size:13px;font-style:italic;}.sec{margin-bottom:18px;}' + '.match-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;}.col{margin:0;padding-left:20px;}.defs{list-style:none;padding-left:0;}.def-letter{font-weight:700;margin-right:4px;}' + '.col li,.list li{margin-bottom:8px;font-size:13.5px;break-inside:avoid;page-break-inside:avoid;}.blank-letter{display:inline-block;width:28px;border-bottom:1.5px solid #111;margin-right:6px;}' + '.blank-word{display:inline-block;width:130px;border-bottom:1.5px solid #111;margin:0 4px;}.write-line{border-bottom:1.5px solid #111;height:24px;margin-top:4px;}' + '.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.pic-card{margin:0;border:1px solid #333;padding:10px;text-align:center;break-inside:avoid;}' + '.pic-num{text-align:left;font-weight:700;font-size:12px;}.pic-card img{max-width:100%;max-height:110px;object-fit:contain;filter:grayscale(100%);}' + '.answer-key{page-break-before:always;break-before:page;border-top:2px dashed #111;padding-top:16px;margin-top:28px;}' + '@media (max-width:600px){.match-grid,.pic-grid{grid-template-columns:1fr;}}' + '@media print{body{padding:0;}.answer-key{border-top:none;margin-top:0;padding-top:0;}}' + '</style></head><body><main>' + '<header><h1>' + glossaryWsEscapeHtml(safeTitle) + '</h1>' + '<div class="meta"><span>Name:</span><span>Date:</span></div></header>' + wordBankHtml + part1Html + clozeHtml + picHtml + keySection + '</main></body></html>';
+  return '<!DOCTYPE html><html lang="' + glossaryWsEscapeHtml(wsLang) + '"' + (wsDir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'self\' data:; script-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer">' + '<meta name="viewport" content="width=device-width,initial-scale=1">' + '<title>' + glossaryWsEscapeHtml(safeTitle) + ' — Vocabulary Worksheet</title>' + '<style>' + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' + '@page{margin:0.6in;}*{box-sizing:border-box;}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;line-height:1.45;}' + 'main{max-width:8.2in;margin:0 auto;overflow-wrap:anywhere;}header{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}' + 'h1{font-size:20px;margin:0 0 8px;}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;break-after:avoid;page-break-after:avoid;}' + '.meta{display:flex;gap:24px;font-size:13px;}.meta span{flex:1;border-bottom:1px solid #111;padding-bottom:2px;}' + '.bank{border:1.5px solid #111;padding:10px 12px;margin:12px 0;font-size:13px;}.chip{display:inline-block;border:1px solid #333;padding:2px 8px;margin:2px 4px 2px 0;font-weight:600;}' + '.dir{margin:0 0 10px;font-size:13px;font-style:italic;}.sec{margin-bottom:18px;}' + '.match-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;}.col{margin:0;padding-inline-start:20px;}.defs{list-style:none;padding-inline-start:0;}.def-letter{font-weight:700;margin-inline-end:4px;}' + '.col li,.list li{margin-bottom:8px;font-size:13.5px;break-inside:avoid;page-break-inside:avoid;}.blank-letter{display:inline-block;width:28px;border-bottom:1.5px solid #111;margin-inline-end:6px;}' + '.blank-word{display:inline-block;width:130px;border-bottom:1.5px solid #111;margin:0 4px;}.write-line{border-bottom:1.5px solid #111;height:24px;margin-top:4px;}' + '.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.pic-card{margin:0;border:1px solid #333;padding:10px;text-align:center;break-inside:avoid;}' + '.pic-num{text-align:start;font-weight:700;font-size:12px;}.pic-card img{max-width:100%;max-height:110px;object-fit:contain;filter:grayscale(100%);}' + '.answer-key{page-break-before:always;break-before:page;border-top:2px dashed #111;padding-top:16px;margin-top:28px;}' + '@media (max-width:600px){.match-grid,.pic-grid{grid-template-columns:1fr;}}' + '@media print{body{padding:0;}.answer-key{border-top:none;margin-top:0;padding-top:0;}}' + '</style></head><body><main>' + '<header><h1>' + glossaryWsEscapeHtml(safeTitle) + '</h1>' + '<div class="meta"><span>Name:</span><span>Date:</span></div></header>' + wordBankHtml + part1Html + clozeHtml + picHtml + keySection + '</main></body></html>';
 }
 function glossaryAuditTerms(items) {
   var list = Array.isArray(items) ? items.filter(function (e) {
@@ -3630,9 +3630,23 @@ function glossaryFillGapSentences(text, minimumWords = 4, locale) {
     } catch (_) {
       parts = line.match(/[^.!?。！？؟।]+[.!?。！？؟।]*["'”’)]*/gu) || [line];
     }
+    var wordCountOf = function (s) {
+      try {
+        if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+          var count = 0;
+          for (var seg of new Intl.Segmenter(locale, {
+            granularity: 'word'
+          }).segment(s)) {
+            if (seg.isWordLike) count += 1;
+          }
+          return count;
+        }
+      } catch (_) {}
+      return (s.match(/[\p{L}\p{M}\p{N}]+/gu) || []).length;
+    };
     parts.forEach(function (part) {
       var sentence = part.trim().replace(/\s+/g, ' ');
-      if (sentence.split(' ').length >= minimumWords && sentence.length <= 300 && GLOSSARY_FILL_GAP_SENTENCE_END.test(sentence) && !/https?:\/\/|www\./i.test(sentence) && sentences.indexOf(sentence) < 0) sentences.push(sentence);
+      if (wordCountOf(sentence) >= minimumWords && sentence.length <= 300 && GLOSSARY_FILL_GAP_SENTENCE_END.test(sentence) && !/https?:\/\/|www\./i.test(sentence) && sentences.indexOf(sentence) < 0) sentences.push(sentence);
     });
   });
   return sentences;
@@ -6303,13 +6317,28 @@ function GlossaryView(props) {
       });
     });
   }, [props.setStudentResponses, generatedContent]);
+  function _glStudentStorage() {
+    try {
+      if (typeof window === 'undefined') return null;
+      if (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true) {
+        return window.sessionStorage;
+      }
+      return window.localStorage;
+    } catch (_) {
+      return null;
+    }
+  }
+  const _GL_SAFE_JSON_REVIVER = function (k, v) {
+    return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+  };
   React.useEffect(function () {
     setFlashcardSummary(false);
     setFlashcardRoundKeys(null);
     setFlashcardShuffledKeys(null);
     setQuizAnsweredMap({});
     try {
-      var savedFc = typeof window !== 'undefined' && window.localStorage ? JSON.parse(window.localStorage.getItem(flashcardReviewStorageKey) || '{}') : {};
+      var st = _glStudentStorage();
+      var savedFc = st ? JSON.parse(st.getItem(flashcardReviewStorageKey) || '{}', _GL_SAFE_JSON_REVIVER) : {};
       setFlashcardReviewState(savedFc && typeof savedFc === 'object' && !Array.isArray(savedFc) ? savedFc : {});
     } catch (_) {
       setFlashcardReviewState({});
@@ -6408,7 +6437,8 @@ function GlossaryView(props) {
         [currentFlashcardKey]: status
       });
       try {
-        if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(flashcardReviewStorageKey, JSON.stringify(next));
+        var st = _glStudentStorage();
+        if (st) st.setItem(flashcardReviewStorageKey, JSON.stringify(next));
       } catch (_) {}
       syncGlossaryMasteryToResponses(glossaryStudyMarks, next);
       return next;
@@ -6426,7 +6456,8 @@ function GlossaryView(props) {
         [currentFlashcardKey]: option === answer ? 'known' : 'learning'
       });
       try {
-        if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(flashcardReviewStorageKey, JSON.stringify(next));
+        var st = _glStudentStorage();
+        if (st) st.setItem(flashcardReviewStorageKey, JSON.stringify(next));
       } catch (_) {}
       syncGlossaryMasteryToResponses(glossaryStudyMarks, next);
       return next;
@@ -6461,7 +6492,8 @@ function GlossaryView(props) {
     setFlashcardReviewState(prev => {
       var next = onlyPractice ? Object.fromEntries(Object.entries(prev).filter(([key]) => !keys.includes(key))) : {};
       try {
-        if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(flashcardReviewStorageKey, JSON.stringify(next));
+        var st = _glStudentStorage();
+        if (st) st.setItem(flashcardReviewStorageKey, JSON.stringify(next));
       } catch (_) {}
       return next;
     });
@@ -7180,7 +7212,8 @@ function GlossaryView(props) {
   }, [activeView, isInteractiveFlashcards, glossaryLightboxOpen, !!phonicsData]);
   var [glossaryStudyMarks, setGlossaryStudyMarks] = React.useState(function () {
     try {
-      var saved = typeof window !== 'undefined' && window.localStorage ? JSON.parse(window.localStorage.getItem(glossaryStudyStorageKey) || '{}') : {};
+      var st = _glStudentStorage();
+      var saved = st ? JSON.parse(st.getItem(glossaryStudyStorageKey) || '{}', _GL_SAFE_JSON_REVIVER) : {};
       return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
     } catch (_) {
       return {};
@@ -7192,7 +7225,8 @@ function GlossaryView(props) {
     setGlossaryRevealedKeys(new Set());
     setZoomedGlossaryImage(null);
     try {
-      var saved = typeof window !== 'undefined' && window.localStorage ? JSON.parse(window.localStorage.getItem(glossaryStudyStorageKey) || '{}') : {};
+      var st = _glStudentStorage();
+      var saved = st ? JSON.parse(st.getItem(glossaryStudyStorageKey) || '{}', _GL_SAFE_JSON_REVIVER) : {};
       setGlossaryStudyMarks(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {});
     } catch (_) {
       setGlossaryStudyMarks({});
@@ -7214,7 +7248,8 @@ function GlossaryView(props) {
       var next = Object.assign({}, prev);
       if (next[entryKey] === status) delete next[entryKey];else next[entryKey] = status;
       try {
-        if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(glossaryStudyStorageKey, JSON.stringify(next));
+        var st = _glStudentStorage();
+        if (st) st.setItem(glossaryStudyStorageKey, JSON.stringify(next));
       } catch (_) {}
       syncGlossaryMasteryToResponses(next, flashcardReviewState);
       return next;
@@ -7225,7 +7260,8 @@ function GlossaryView(props) {
     setGlossaryStudyFilter('all');
     setGlossaryRevealedKeys(new Set());
     try {
-      if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(glossaryStudyStorageKey);
+      var st = _glStudentStorage();
+      if (st) st.removeItem(glossaryStudyStorageKey);
     } catch (_) {}
     syncGlossaryMasteryToResponses({}, flashcardReviewState);
   }

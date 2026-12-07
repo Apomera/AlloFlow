@@ -10628,7 +10628,8 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       html += '<p class="intro">' + esc(t('stem.platetectonics.rpt_limits', 'Earthquake samples and force results come from simplified models. A short sample can miss deep events. Hawaiian motion estimates use age-distance data; they describe an average rate.')) + '</p>';
     }
     var lang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^a-z0-9-]/gi, '') || 'en';
-    return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\';"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>html{color-scheme:light}body{font:16px/1.55 Arial,sans-serif;color:#0f172a;background:white;max-width:800px;margin:32px auto;padding:0 20px}*{box-sizing:border-box}h1{font-size:28px;line-height:1.2}h2{font-size:20px;line-height:1.3;margin-top:28px}h3{font-size:17px}p,li,td,th{overflow-wrap:anywhere}.writing{white-space:pre-wrap}.intro{padding:12px;border:1px solid #64748b;border-radius:6px}li{margin:7px 0}figure{margin:24px 0}figcaption,caption{text-align:left;font-weight:bold;margin-bottom:8px}svg{display:block;width:100%;height:auto}svg text{font:15px Arial,sans-serif;fill:#0f172a}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #64748b;padding:8px;text-align:left;vertical-align:top}th{background:#f1f5f9}section,figure{break-inside:avoid}h2,h3{break-after:avoid}@page{size:auto;margin:14mm}@media print{body{max-width:none;margin:0;padding:0;font-size:11pt}.intro{border-radius:0}h1{font-size:22pt}h2{font-size:15pt}thead{display:table-header-group}tr{break-inside:avoid}}</style></head><body><main>' + html + '</main></body></html>';
+    var isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(lang);
+    return '<!doctype html><html lang="' + lang + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>html{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font:16px/1.55 Arial,sans-serif;color:#0f172a;background:white;max-width:800px;margin:32px auto;padding:0 20px}*{box-sizing:border-box}h1{font-size:28px;line-height:1.2}h2{font-size:20px;line-height:1.3;margin-top:28px}h3{font-size:17px}p,li,td,th{overflow-wrap:anywhere}.writing{white-space:pre-wrap}.intro{padding:12px;border:1px solid #64748b;border-radius:6px}li{margin:7px 0}figure{margin:24px 0}figcaption,caption{text-align:start;font-weight:bold;margin-bottom:8px}svg{display:block;width:100%;height:auto}svg text{font:15px Arial,sans-serif;fill:#0f172a}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #64748b;padding:8px;text-align:start;vertical-align:top}th{background:#f1f5f9}section,figure{break-inside:avoid}h2,h3{break-after:avoid}@page{size:auto;margin:14mm}@media print{body{max-width:none;margin:0;padding:0;font-size:11pt}.intro{border-radius:0}h1{font-size:22pt}h2{font-size:15pt}thead{display:table-header-group}tr{break-inside:avoid}}</style></head><body><main>' + html + '</main></body></html>';
   }
   try { window.__alloPtInvestigationReport = { read: ptReadEvidenceContext, html: ptInvestigationReportHTML }; } catch (e) {}
 
@@ -10636,12 +10637,30 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     var React = window.React, h = React.createElement, t = props.t, state = React.useState(''), message = state[0], setMessage = state[1];
     return h('div', { className: 'mt-3 space-y-2', 'data-pt-report-action': 'true' },
       h('button', { type: 'button', 'data-pt-print-report': 'true', className: 'min-h-11 px-3 py-2 rounded-lg text-sm font-bold border focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (props.darkMode ? 'bg-slate-800 text-slate-100 border-slate-500' : 'bg-white text-slate-900 border-slate-400'), onClick: function () {
+        var html = '';
         try {
-          var html = ptInvestigationReportHTML(props.cer, t), popup = window.open('', '_blank');
+          html = ptInvestigationReportHTML(props.cer, t);
+          var popup = window.open('', '_blank');
           if (!popup) throw new Error('popup');
-          popup.opener = null; popup.document.write(html); popup.document.close(); popup.focus(); popup.print();
+          popup.opener = null;
+          if (popup.document && typeof popup.document.open === 'function') popup.document.open();
+          popup.document.write(html); popup.document.close(); popup.focus(); popup.print();
           setMessage(t('stem.platetectonics.rpt_print_opened', 'Saved investigation opened for printing. Choose Save as PDF in the print dialog to keep a copy.'));
-        } catch (e) { setMessage(t('stem.platetectonics.rpt_print_blocked', 'The print window could not open. Allow pop-ups for this app, then try again. Your saved work is unchanged.')); }
+        } catch (e) {
+          var downloaded = false;
+          try {
+            if (html && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined' && document.body) {
+              var dlUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+              var dlLink = document.createElement('a');
+              dlLink.href = dlUrl; dlLink.download = 'plate-tectonics-investigation.html'; dlLink.style.display = 'none';
+              document.body.appendChild(dlLink);
+              try { dlLink.click(); downloaded = true; } finally { dlLink.remove(); setTimeout(function () { try { URL.revokeObjectURL(dlUrl); } catch (_) {} }, 1500); }
+            }
+          } catch (_) {}
+          setMessage(downloaded
+            ? t('stem.platetectonics.rpt_print_blocked_dl', 'The print window could not open — downloaded a printable HTML copy instead. Your saved work is unchanged.')
+            : t('stem.platetectonics.rpt_print_blocked', 'The print window could not open. Allow pop-ups for this app, then try again. Your saved work is unchanged.'));
+        }
       } }, t('stem.platetectonics.rpt_print', 'Print saved investigation')),
       message ? h('p', { role: 'status', className: 'text-sm leading-relaxed', 'data-pt-print-status': 'true' }, message) : null);
   };

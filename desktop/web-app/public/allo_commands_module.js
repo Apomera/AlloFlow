@@ -189,19 +189,55 @@ function _cmdSafeJsonReviver(k, v) {
 function _cmdCheckCrisisText(rawText) {
   const s = String(rawText || "").trim();
   if (!s) return false;
+  let norm = s;
   try {
-    const checker = typeof window !== "undefined" && (window.AlloModules?.SafetyContentChecker || window.SafetyContentChecker);
+    norm = s.normalize("NFKC");
+  } catch (_) {
+  }
+  norm = norm.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, "");
+  try {
+    const checker = typeof window !== "undefined" && (window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyChecker);
     if (checker && typeof checker.check === "function") {
-      const res = checker.check(s);
-      if (res && (res.blocked || res.crisis || res.level === "critical" || res.severity === "critical")) return true;
+      const res = checker.check(norm);
+      const flags = Array.isArray(res) ? res : res && Array.isArray(res.flags) ? res.flags : res ? [res] : [];
+      if (flags.some((f) => f && (f.blocked || f.crisis || f.level === "critical" || f.severity === "critical" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others"))) return true;
     }
   } catch (_) {
   }
-  return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|hurt\s+my\s*self|self[\s-]*harm|cut\s+my\s*self)\b/i.test(s);
+  try {
+    if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.scanForCrisis === "function") {
+      const selHit = window.SelHub.scanForCrisis(norm);
+      if (selHit === true || selHit && (selHit.flagged || selHit.crisis || selHit.severity === "critical")) return true;
+    }
+  } catch (_) {
+  }
+  return /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|unalive\s+my\s*self|no\s+reason\s+to\s+live|don'?t\s+want\s+to\s+be\s+alive|\bkms\b|overdos(?:e|ing)|my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|brother|parent|teacher|coach)\s+(?:hits|beats|hurts|abuses|touches)\s+me|being\s+(?:abused|beaten|hit)\s+at\s+home|touched\s+me\s+inappropriately|going\s+to\s+(?:shoot|kill|stab|hurt)\s+(?:everyone|people|students|classmates|my\s+teacher|at\s+school)|bring\s+a\s+gun\s+to\s+school|shoot\s+up\s+(?:the\s+)?school)\b/i.test(norm);
+}
+function _cmdIsPolicyBlocked(kind) {
+  if (typeof window === "undefined") return false;
+  try {
+    if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return true;
+    const qr = window.__alloQrStudentMode;
+    if (qr === true || qr && typeof qr === "object" && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === "student-byok")) return true;
+    const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+    if (sp && typeof sp === "object") {
+      if (typeof sp.isAiDisabled === "function" && sp.isAiDisabled()) return true;
+      if (typeof sp.isAiAllowed === "function" && sp.isAiAllowed() === false) return true;
+      if (sp.aiDisabled === true || sp.aiEnabled === false) return true;
+    }
+    const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+    if (mp != null) {
+      if (typeof mp !== "object" || mp.enabled === false || mp.disabled === true || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return true;
+      if ((kind || "text") !== "text") return true;
+    }
+    return false;
+  } catch (_) {
+    return true;
+  }
 }
 function _aiUsable(kind, fn) {
   if (typeof fn !== "function" || fn._alloQrBlocked) return false;
-  if (typeof window !== "undefined" && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true || window.StudentPolicy && typeof window.StudentPolicy.isAiDisabled === "function" && window.StudentPolicy.isAiDisabled() || window.AlloModules && window.AlloModules.StudentPolicy && typeof window.AlloModules.StudentPolicy.isAiDisabled === "function" && window.AlloModules.StudentPolicy.isAiDisabled() || window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false)) return false;
+  if (_cmdIsPolicyBlocked(kind)) return false;
   try {
     if (typeof window !== "undefined" && typeof window.__alloAiUsable === "function") return Boolean(window.__alloAiUsable(kind, fn));
   } catch (_) {
@@ -1282,8 +1318,8 @@ function buildAlloCommands(ctx, opts = {}) {
     // unrestricted posture. Distinct from open_screen_coach, which stays with
     // the recorder: that one coaches while you record, this one is the tool you
     // open when a website is fighting you.
-    { id: "open_it_coach", icon: "\u{1F469}\u200D\u{1F3EB}", roles: "all", when: (c) => typeof window !== "undefined" && typeof window.open === "function" && !(c && c.studentAiFeaturesHidden) && window.__alloStudentAiDisabled !== true && window._alloQrBlocked !== true && !window.__alloQrStudentMode && !(window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false), label: t("cmd.open_it_coach", "Coach me through another website"), aliases: ["it coach", "help me use this website", "help me use another website", "guide me through a website", "walk me through this site", "how do i use this site", "stuck on a website"], hint: t("cmd.open_it_coach_hint", "Opens a coach that watches a site you share and suggests the next step \u2014 it advises, you do the clicking"), run: (c) => {
-      if (c && c.studentAiFeaturesHidden || typeof window !== "undefined" && (window.__alloStudentAiDisabled === true || window._alloQrBlocked === true || window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false)) {
+    { id: "open_it_coach", icon: "\u{1F469}\u200D\u{1F3EB}", roles: "all", when: (c) => typeof window !== "undefined" && typeof window.open === "function" && !(c && c.studentAiFeaturesHidden) && !_cmdIsPolicyBlocked("text"), label: t("cmd.open_it_coach", "Coach me through another website"), aliases: ["it coach", "help me use this website", "help me use another website", "guide me through a website", "walk me through this site", "how do i use this site", "stuck on a website"], hint: t("cmd.open_it_coach_hint", "Opens a coach that watches a site you share and suggests the next step \u2014 it advises, you do the clicking"), run: (c) => {
+      if (c && c.studentAiFeaturesHidden || _cmdIsPolicyBlocked("text")) {
         return t("cmd.open_it_coach_disabled", "Screen Coach is not available while AI features are turned off.");
       }
       const posture = c && c.isTeacherMode === true && getCommandAudience(c) === "teacher" ? "educator" : "learner";
@@ -9647,6 +9683,16 @@ function createVoiceLoop(getCtx, opts = {}) {
     }
   };
   const voiceOutputMuted = (c) => {
+    try {
+      if (typeof window !== "undefined") {
+        if (typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff()) return true;
+        try {
+          if (JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}").ttsProvider === "off") return true;
+        } catch (_) {
+        }
+      }
+    } catch (_) {
+    }
     if (c && typeof c.globalMuteEnabled === "boolean") return c.globalMuteEnabled;
     try {
       if (typeof window !== "undefined") {
@@ -10035,7 +10081,7 @@ function createVoiceLoop(getCtx, opts = {}) {
             }
             resume2();
           };
-          u.lang = c && c.voiceLang || "en-US";
+          u.lang = c && c.voiceLang || typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en-US";
           try {
             const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
             const target = String(u.lang || "").toLowerCase();
@@ -10045,8 +10091,8 @@ function createVoiceLoop(getCtx, opts = {}) {
             u.voice = pickFrom(localVoices) || pickFrom(voices) || null;
           } catch (_) {
           }
-          u.rate = voiceRate;
-          u.volume = voiceVolume;
+          u.rate = Math.max(0.5, Math.min(2, Number(voiceRate) || (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) ? window.__alloPlaybackRate : 1)));
+          u.volume = Math.max(0, Math.min(1, typeof voiceVolume === "number" && isFinite(voiceVolume) ? voiceVolume : typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume) ? window.__alloVoiceVolume : 1));
           u.onstart = () => {
             browserStarted = true;
             if (speakSerial === my && speaking) updateVoiceSession("speaking", "Speaking a response.");

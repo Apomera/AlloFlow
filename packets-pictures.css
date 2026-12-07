@@ -100,9 +100,21 @@
   }
 }
 
-:is(:root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"]) :is(.source, .pic) {
+:is(:root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"], :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark) :is(.source, .pic) {
   background: var(--surface);
+  color: var(--ink);
   border-color: var(--line-strong);
+}
+
+:is(:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark) .saved {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+:is(:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark) [data-packets-pictures-root] :is(button, a, input, select, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 :is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.source, .saved, .pic) {

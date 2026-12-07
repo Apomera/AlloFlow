@@ -32,6 +32,7 @@ afterEach(() => { if (app) act(() => app.unmount()); node?.remove(); app = null;
 
 const run = new Function('deps', [
   'const { React, props, report, _guidedModeConfig, generateUUID } = deps;',
+  'const t = (_k, fb) => fb || _k; const _alloW2T = (_k, fb) => fb || _k;',
   'const { useCallback, useEffect, useState, useRef, useMemo } = React;',
   'const { history, inputText, guidedMode, activeUnitId, guidedCreatedHistoryIds, guidedPlanBrief, activeSessionCode = "" } = props;',
   'const workspaceReplacementGenerationRef = useRef(props.generation); workspaceReplacementGenerationRef.current = props.generation;',

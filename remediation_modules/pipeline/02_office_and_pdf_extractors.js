@@ -410,6 +410,7 @@
     const maxRows = opts.maxRowsPerSheet || 200;
     const parts = [];
     const tableGrids = [];
+    const truncatedSheets = [];
     let truncated = 0;
     for (const name of wb.SheetNames) {
       // Yield between sheets so an input/document cancellation can run instead
@@ -427,7 +428,17 @@
       }
       throwIfAborted();
       if (!indexedNonEmpty.length) continue;
-      if (indexedNonEmpty.length > maxRows) truncated += indexedNonEmpty.length - maxRows;
+      let sheetOmitted = 0;
+      if (indexedNonEmpty.length > maxRows) {
+        sheetOmitted = indexedNonEmpty.length - maxRows;
+        truncated += sheetOmitted;
+        truncatedSheets.push({
+          sheet: name,
+          totalRows: indexedNonEmpty.length,
+          includedRows: maxRows,
+          omittedRows: sheetOmitted,
+        });
+      }
       const useIndexed = indexedNonEmpty.slice(0, maxRows);
       const use = useIndexed.map((x) => x.row);
       const width = Math.max.apply(null, use.map((r) => r.length));
@@ -484,19 +495,29 @@
         return '| ' + padded.join(' | ') + ' |' + (i === 0 ? ('\n|' + padded.map(() => ' --- ').join('|') + '|') : '');
       }).join('\n');
       throwIfAborted();
-      parts.push('## ' + name + '\n\n' + md);
+      const sheetNote = sheetOmitted > 0
+        ? ('\n\n> Note: Sheet "' + String(name).replace(/"/g, "'") + '" has ' + indexedNonEmpty.length.toLocaleString() + ' non-empty rows; showing first ' + maxRows.toLocaleString() + ' (' + sheetOmitted.toLocaleString() + ' omitted).')
+        : '';
+      parts.push('## ' + name + '\n\n' + md + sheetNote);
     }
     throwIfAborted();
     if (!parts.length) throw new Error('no tabular data found in the workbook');
     let _xlsxText = parts.join('\n\n');
-    // #10 (2026-07-03): truncatedRows was RETURNED but never read — a >200-row sheet lost rows SILENTLY.
-    // Surface the truncation IN the text so it's visible in the remediated output + counted by the fidelity
-    // nets, not just a discarded return field.
-    if (truncated > 0) _xlsxText += '\n\n> Note: ' + truncated.toLocaleString() + ' additional data row(s) beyond the first ' + maxRows + ' per sheet were not included in this conversion — open the original spreadsheet for the full data.';
+    // #10 (2026-07-03) + Wave 17: surface both per-sheet and aggregate truncation disclosures
+    // in the markdown output, warnLog, and structured return payload so large workbooks never drop rows silently.
+    if (truncated > 0) {
+      _xlsxText += '\n\n> Note: ' + truncated.toLocaleString() + ' additional data row(s) beyond the first ' + maxRows + ' per sheet were not included in this conversion — open the original spreadsheet for the full data.';
+      try {
+        const sheetSummary = truncatedSheets.map((s) => s.sheet + ' (' + s.includedRows + '/' + s.totalRows + ' rows)').join(', ');
+        warnLog('[XLSX] Truncated ' + truncated.toLocaleString() + ' row(s) above ' + maxRows + '-row per-sheet limit across ' + truncatedSheets.length + ' sheet(s): ' + sheetSummary);
+      } catch (_) {}
+    }
     return {
       text: _xlsxText,
       sheets: parts.length,
+      truncated: truncated > 0,
       truncatedRows: truncated,
+      truncatedSheets,
       tableGrids,
     };
   };
@@ -770,7 +791,7 @@
           // Residents") and lines glued ("may be" + "grade." = "begrade"). Order and join in the page's displayed
           // frame (y up); link pairing above keeps the original geometry, as annotation rects use it too.
           // Tables this page shows, for the fidelity note. Only a measured page counts, so a failure or the page cap makes the note quieter, never louder.
-          if (deps.publishSourceTelemetry !== false && p <= 150) {
+          if (deps.publishSourceTelemetry !== false && p <= 250) {
             try {
               let _shown = [];
               try {
@@ -1057,22 +1078,101 @@
     if (!hadForm) {
       return { hadForm: false, fields: [], fieldText: '', fieldCharCount: 0, suppressedForConsent: !consent, sentinelNonce, hasSignatures };
     }
+    // Map PDF page refs and annotation refs -> 1-based page numbers so every form
+    // control carries its source page even when widgets omit an explicit /P back-ref.
+    const _refTag = (ref) => {
+      if (!ref) return '';
+      if (typeof ref.objectNumber === 'number') return ref.objectNumber + ':' + (ref.generationNumber || 0);
+      return String(ref);
+    };
+    const _pageByRef = new Map();
+    const _pageByAnnotRef = new Map();
+    try {
+      const _pages = doc.getPages();
+      for (let pi = 0; pi < _pages.length; pi++) {
+        const pg = _pages[pi];
+        const pTag = _refTag(pg && pg.ref);
+        if (pTag) _pageByRef.set(pTag, pi + 1);
+        try {
+          let annots = pg && pg.node && typeof pg.node.get === 'function' ? pg.node.get(PDFLib.PDFName.of('Annots')) : null;
+          if (annots && doc.context && typeof doc.context.lookup === 'function') annots = doc.context.lookup(annots) || annots;
+          if (annots && typeof annots.size === 'function' && typeof annots.get === 'function') {
+            for (let ai = 0; ai < annots.size(); ai++) {
+              const aTag = _refTag(annots.get(ai));
+              if (aTag && !_pageByAnnotRef.has(aTag)) _pageByAnnotRef.set(aTag, pi + 1);
+            }
+          }
+        } catch (_) {}
+      }
+    } catch (_) {}
+    const _decodePdfStr = (obj) => {
+      if (!obj) return '';
+      let resolved = obj;
+      try { if (doc.context && typeof doc.context.lookup === 'function') resolved = doc.context.lookup(obj) || obj; } catch (_) {}
+      try {
+        if (resolved && typeof resolved.decodeText === 'function') return String(resolved.decodeText() || '').trim();
+        if (resolved && typeof resolved.asString === 'function') return String(resolved.asString() || '').trim();
+      } catch (_) {}
+      return '';
+    };
     const fields = [];
     for (const f of allFields) {
       let type = 'Unknown';
       let value = null;
       let name = '';
+      let label = '';
+      let page = null;
+      let options = null;
       try { name = f.getName() || ''; } catch (_) {}
       try {
-        if (PDFLib.PDFTextField && f instanceof PDFLib.PDFTextField) { type = 'Text'; value = f.getText(); }
-        else if (PDFLib.PDFCheckBox && f instanceof PDFLib.PDFCheckBox) { type = 'Checkbox'; value = f.isChecked(); }
-        else if (PDFLib.PDFRadioGroup && f instanceof PDFLib.PDFRadioGroup) { type = 'Radio'; value = f.getSelected(); }
-        else if (PDFLib.PDFDropdown && f instanceof PDFLib.PDFDropdown) { type = 'Dropdown'; value = f.getSelected(); }
-        else if (PDFLib.PDFOptionList && f instanceof PDFLib.PDFOptionList) { type = 'Listbox'; value = f.getSelected(); }
-        else if (PDFLib.PDFSignature && f instanceof PDFLib.PDFSignature) { type = 'Signature'; value = '<signed>'; }
+        if (f.acroField && f.acroField.dict && typeof f.acroField.dict.get === 'function') {
+          label = _decodePdfStr(f.acroField.dict.get(PDFLib.PDFName.of('TU')));
+        }
+        if (f.acroField && typeof f.acroField.getWidgets === 'function') {
+          const widgets = f.acroField.getWidgets() || [];
+          for (const w of widgets) {
+            if (!label && w && w.dict && typeof w.dict.get === 'function') {
+              label = _decodePdfStr(w.dict.get(PDFLib.PDFName.of('TU')));
+            }
+            if (page === null && w) {
+              let pRef = null;
+              try { pRef = typeof w.P === 'function' ? w.P() : (w.dict && typeof w.dict.get === 'function' ? w.dict.get(PDFLib.PDFName.of('P')) : null); } catch (_) {}
+              const pNum = _pageByRef.get(_refTag(pRef));
+              if (pNum) page = pNum;
+              else if (w.dict && doc.context && typeof doc.context.getObjectRef === 'function') {
+                const wNum = _pageByAnnotRef.get(_refTag(doc.context.getObjectRef(w.dict)));
+                if (wNum) page = wNum;
+              }
+            }
+            if (page !== null && label) break;
+          }
+        }
+      } catch (_) {}
+      try {
+        if (PDFLib.PDFTextField && f instanceof PDFLib.PDFTextField) { type = 'Text'; if (consent) value = f.getText(); }
+        else if (PDFLib.PDFCheckBox && f instanceof PDFLib.PDFCheckBox) { type = 'Checkbox'; if (consent) value = f.isChecked(); }
+        else if (PDFLib.PDFRadioGroup && f instanceof PDFLib.PDFRadioGroup) {
+          type = 'Radio';
+          if (consent) value = f.getSelected();
+          if (typeof f.getOptions === 'function') { const o = f.getOptions(); if (Array.isArray(o) && o.length) options = o.map(String); }
+        }
+        else if (PDFLib.PDFDropdown && f instanceof PDFLib.PDFDropdown) {
+          type = 'Dropdown';
+          if (consent) value = f.getSelected();
+          if (typeof f.getOptions === 'function') { const o = f.getOptions(); if (Array.isArray(o) && o.length) options = o.map(String); }
+        }
+        else if (PDFLib.PDFOptionList && f instanceof PDFLib.PDFOptionList) {
+          type = 'Listbox';
+          if (consent) value = f.getSelected();
+          if (typeof f.getOptions === 'function') { const o = f.getOptions(); if (Array.isArray(o) && o.length) options = o.map(String); }
+        }
+        else if (PDFLib.PDFSignature && f instanceof PDFLib.PDFSignature) { type = 'Signature'; if (consent) value = '<signed>'; }
       } catch (_e2) { type = 'Unknown'; value = null; }
       // CRITICAL: never warnLog field VALUES — only types/counts.
-      fields.push({ name, type, value });
+      // When consent === false, `value` stays strictly null so student PII cannot escape.
+      const entry = { name, type, value: consent ? value : null, label: label || name, page };
+      if (options && options.length) entry.options = options;
+      fields.push(entry);
     }
     let fieldText = '';
     if (consent) {

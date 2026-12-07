@@ -1,6 +1,8 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const test = require("node:test");
 
 const {
@@ -17,11 +19,11 @@ function readyPayload(overrides = {}) {
     service: "alloflow-remediation-remote-mcp",
     release: {
       workerVersionId: "worker-version-123",
-      databaseSchema: 7,
+      databaseSchema: 8,
       checkpointSchema: 1,
       runnerProtocol: "remediation-run-v1",
     },
-    database: { ok: true, schema: 7, admissionsOpen: false },
+    database: { ok: true, schema: 8, admissionsOpen: false },
     runner: {
       service: "alloflow-remediation-runner",
       version: "0.3.0",
@@ -44,6 +46,11 @@ function readyPayload(overrides = {}) {
 }
 
 test("ready payload requires deployed Worker and exact runner ABI", () => {
+  const envSrc = fs.readFileSync(path.resolve(__dirname, "../../src/pilot-env.ts"), "utf8");
+  const match = /export const PILOT_DATABASE_SCHEMA_VERSION\s*=\s*(\d+)/.exec(envSrc);
+  assert.ok(match, "PILOT_DATABASE_SCHEMA_VERSION must be declared in src/pilot-env.ts");
+  const envSchema = Number(match[1]);
+  assert.equal(readyPayload().release.databaseSchema, envSchema);
   assert.deepEqual(validateReadyPayload(readyPayload()), []);
   const local = readyPayload();
   local.release.workerVersionId = "local";

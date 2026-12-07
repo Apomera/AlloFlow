@@ -137,7 +137,13 @@ window.AlloModules.PdfAuditVerificationReasons = _PdfAuditVerificationReasons;
 window.AlloModules.PdfReviewAttestations = _viewWithReviewAttestations;
 window.AlloModules.PdfHtmlFoundationMatrix = (typeof _PdfHtmlFoundationMatrix !== 'undefined') ? _PdfHtmlFoundationMatrix : null;
 window.AlloModules.PdfFoundationEvidence = (typeof _viewFoundationEvidence !== 'undefined') ? _viewFoundationEvidence : null;
-window.AlloModules.AccessibleOfficeExport = { build: _buildAccessibleOfficeExport };
+window.AlloModules.AccessibleOfficeExport = {
+  build: _buildAccessibleOfficeExport,
+  mathmlToOmml: _mathmlToOmmlXml,
+  rasterizeSvgToPng: _rasterizeSvgToPngDataUrl,
+  resolveBrand: _resolveActiveBrandForOffice,
+  htmlToDocxSpec: _htmlToDocxSpec,
+};
 // Alternative-format builders (2026-07-29). These were reachable only by clicking a
 // button inside PdfAuditView, which put ePub / DAISY / braille out of reach of the MCP
 // connector. Each takes an HTML string and returns a { path: contents } map; the caller

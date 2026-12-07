@@ -606,22 +606,42 @@ var require_stdin = __commonJS({
       );
     }
     function _annoCheckCrisisSafety(raw) {
-      const s = String(raw || "").trim();
+      const s = String(raw == null ? "" : raw).normalize("NFKC").replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, "").trim();
       if (!s) return null;
       try {
-        const checker = typeof window !== "undefined" && (window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker);
-        if (checker && typeof checker.check === "function") {
-          const res = checker.check(s);
-          if (Array.isArray(res)) {
-            const hit = res.find(function(f) {
-              return f && (f.severity === "critical" || f.severity === "high" || f.category === "self_harm" || f.category === "suicide" || f.category === "violence");
-            });
-            if (hit) return { flagged: true, category: hit.category || "safety", severity: hit.severity || "critical" };
-          } else if (res && (res.isUnsafe || res.flagged || res.hasCritical || res.severity === "critical")) {
-            return { flagged: true, category: res.category || "safety", severity: res.severity || "critical" };
+        if (typeof window !== "undefined") {
+          const rehearse = window.SelHub && typeof window.SelHub.safeRehearseCheck === "function" && window.SelHub.safeRehearseCheck || typeof window.safeRehearseCheck === "function" && window.safeRehearseCheck || null;
+          if (rehearse) {
+            const rr = rehearse(s);
+            if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) return { flagged: true, category: rr.category || "self_harm", severity: "critical" };
+          }
+          if (window.SelHub && typeof window.SelHub.scanForCrisis === "function") {
+            const sr = window.SelHub.scanForCrisis(s);
+            if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === "critical")) return { flagged: true, category: sr.category || "self_harm", severity: "critical" };
+          }
+          const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker) || null;
+          if (checker && typeof checker.check === "function") {
+            const res = checker.check(s);
+            if (Array.isArray(res)) {
+              const hit = res.find(function(f) {
+                return f && (f.severity === "critical" || f.severity === "high" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others" || f.category === "suicide" || f.category === "violence");
+              });
+              if (hit) return { flagged: true, category: hit.category || "safety", severity: hit.severity || "critical" };
+            } else if (res && (res.isUnsafe || res.flagged || res.blocked || res.crisis || res.isCrisis || res.safe === false || res.hasCritical || res.severity === "critical")) {
+              return { flagged: true, category: res.category || "safety", severity: res.severity || "critical" };
+            }
           }
         }
       } catch (_) {
+      }
+      if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)) {
+        return { flagged: true, category: "self_harm", severity: "critical", matchedFallback: true };
+      }
+      if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)) {
+        return { flagged: true, category: "abuse_disclosure", severity: "critical", matchedFallback: true };
+      }
+      if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s)) {
+        return { flagged: true, category: "harm_to_others", severity: "critical", matchedFallback: true };
       }
       return null;
     }
@@ -2602,6 +2622,18 @@ var require_stdin = __commonJS({
         }
         if (action === "tts") {
           try {
+            const _annoMuted = typeof window !== "undefined" && ((typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloGlobalMute || window.__alloGlobalMuted)) || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || (() => {
+              try {
+                return JSON.parse(window.localStorage.getItem("alloflow_ai_config") || "{}").ttsProvider === "off";
+              } catch (_) {
+                return false;
+              }
+            })());
+            if (_annoMuted) {
+              setIsSpeaking(false);
+              setStudyStatus(tr("annotation.ui.study_tts_muted", "Read-aloud is muted or turned off in settings."));
+              return;
+            }
             if (typeof window === "undefined" || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") {
               setStudyStatus(tr("annotation.ui.study_tts_unavailable", "Read-aloud is not available in this browser."));
               return;
@@ -2611,6 +2643,9 @@ var require_stdin = __commonJS({
               return a.kind === "highlight" ? (a.tag ? a.tag + ": " : "") + a.text : a.content;
             }).join(". ");
             const utt = new window.SpeechSynthesisUtterance(plain);
+            utt.lang = String(typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en").trim() || "en";
+            if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) utt.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+            if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate)) utt.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
             utt.onend = function() {
               setIsSpeaking(false);
             };

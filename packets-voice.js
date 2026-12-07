@@ -92,6 +92,7 @@
 
   function draw() {
     var list = $('word-rows');
+    var makingMeanings = doc.body.getAttribute('data-making-meanings') === '1';
     list.textContent = '';
     state.words.forEach(function (word) {
       var clip = clipOf(word), row = el('li', 'voice-row' + (clip ? ' is-made' : ''));
@@ -113,7 +114,7 @@
         make.type = 'button';
         make.setAttribute('aria-label', (clip ? 'Make the recording of ' + word + ' again' : 'Make a recording of ' + word));
         make.setAttribute('data-make', word);
-        make.disabled = !state.ready || state.making || state.sampling || !state.storage;
+        make.disabled = !state.ready || state.making || state.sampling || !state.storage || makingMeanings;
         make.addEventListener('click', function () { makeSome([word], true); });
         row.appendChild(make);
       }
@@ -122,7 +123,7 @@
         remove.type = 'button';
         remove.setAttribute('aria-label', 'Remove the computer-voice recording of ' + word);
         remove.setAttribute('data-remove', word);
-        remove.disabled = state.making;
+        remove.disabled = state.making || makingMeanings;
         remove.addEventListener('click', function () { removeClip(word); });
         row.appendChild(remove);
       }
@@ -130,7 +131,7 @@
     });
     var need = needing().length;
     var makeAllBtn = $('make-all');
-    makeAllBtn.disabled = !state.ready || state.making || state.sampling || !state.storage || !need;
+    makeAllBtn.disabled = !state.ready || state.making || state.sampling || !state.storage || !need || makingMeanings;
     makeAllBtn.setAttribute('aria-busy', state.making ? 'true' : 'false');
     makeAllBtn.textContent = need ? 'Make recordings for the ' + count(need, 'word') + ' that ' + (need === 1 ? 'has' : 'have') + ' none' : 'Make recordings for the words that have none';
     show('stop', state.making);
@@ -139,7 +140,7 @@
     getVoiceBtn.setAttribute('aria-busy', state.getting ? 'true' : 'false');
     if (state.ready) getVoiceBtn.textContent = 'The voice is ready';
     var sampleBtn = $('hear-sample');
-    if (sampleBtn) sampleBtn.disabled = !state.ready || state.making || state.sampling || doc.body.getAttribute('data-making-meanings') === '1';
+    if (sampleBtn) sampleBtn.disabled = !state.ready || state.making || state.sampling || makingMeanings;
   }
 
   function redraw() { return refreshEntries().then(draw); }

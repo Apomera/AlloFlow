@@ -582,11 +582,11 @@ function itemAttributionSource(item) {
 function attributionReviewButton(link, artifact, onConfirmAttribution) {
   if (!link || typeof onConfirmAttribution !== 'function') return null;
   if (link.attributionSource === 'teacher') return /*#__PURE__*/React.createElement("span", {
-    className: "ml-2 text-xs font-bold uppercase text-emerald-700"
+    className: "ms-2 text-xs font-bold uppercase text-emerald-700"
   }, atr('teacher_confirmed', 'Teacher confirmed'));
   return /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "ml-2 min-h-11 inline-flex items-center rounded border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700",
+    className: "ms-2 min-h-11 inline-flex items-center rounded border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700",
     "aria-label": atr('confirm_source', 'Confirm source') + ': ' + (artifact.label || artifact.artifactId),
     onClick: function () {
       onConfirmAttribution(link.edgeId);
@@ -606,7 +606,7 @@ function AlignmentEvidenceSources(item, onConfirmAttribution) {
   }, _alloW2T("alignment_report.ui.these_artifacts_were_explicitly_named_as", "These artifacts were explicitly named as evidence sources. This is a declared source link, not an independent verification.")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-emerald-900"
   }, _alloW2T("alignment_report.ui.attribution_source", "Attribution source:"), " ", attributionSourceLabel(itemAttributionSource(item)) || _alloW2T("alignment_report.ui.unspecified_producer", "Unspecified producer")), /*#__PURE__*/React.createElement("ul", {
-    className: "mt-1 list-disc ml-5 text-emerald-950",
+    className: "mt-1 list-disc ms-5 text-emerald-950",
     "aria-label": _alloW2T("alignment_report.ui.evidence_source_artifacts", "Evidence source artifacts")
   }, artifacts.map(function (artifact, index) {
     var link = links.filter(function (candidate) {
@@ -630,7 +630,7 @@ function AlignmentFindingSources(item, onConfirmAttribution) {
   }, _alloW2T("alignment_report.ui.these_artifacts_were_explicitly_named_as_2", "These artifacts were explicitly named as sources of this finding. This is a declared source link, not an independent verification.")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-amber-900"
   }, _alloW2T("alignment_report.ui.attribution_source", "Attribution source:"), " ", attributionSourceLabel(itemAttributionSource(item)) || _alloW2T("alignment_report.ui.unspecified_producer", "Unspecified producer")), /*#__PURE__*/React.createElement("ul", {
-    className: "mt-1 list-disc ml-5 text-amber-950",
+    className: "mt-1 list-disc ms-5 text-amber-950",
     "aria-label": _alloW2T("alignment_report.ui.finding_source_artifacts", "Finding source artifacts")
   }, artifacts.map(function (artifact, index) {
     var link = links.filter(function (candidate) {
@@ -819,7 +819,7 @@ function AlignmentEvidenceMap(p) {
     }, /*#__PURE__*/React.createElement("div", {
       className: "font-bold text-indigo-900"
     }, _alloW2T("alignment_report.ui.standards_context", "Standards context:"), " ", ctxRecord.code || ctxRecord.label || entry.label, ctxRecord.framework ? ' · ' + ctxRecord.framework : '', ctxRecord.sourceUrl ? " " + _alloW2T("alignment_report.ui.source_verified", "· Source verified") : ''), entry.context.related.length > 0 ? /*#__PURE__*/React.createElement("ul", {
-      className: "mt-1 list-disc ml-5 text-indigo-950"
+      className: "mt-1 list-disc ms-5 text-indigo-950"
     }, entry.context.related.slice(0, 12).map(function (item) {
       var safeUrl = _arSafeSourceUrl(item && item.sourceUrl);
       return /*#__PURE__*/React.createElement("li", {
@@ -857,7 +857,7 @@ function AlignmentEvidenceMap(p) {
     }, /*#__PURE__*/React.createElement("h5", {
       className: "text-xs font-bold text-rose-800"
     }, atr('open_findings', 'Open findings')), /*#__PURE__*/React.createElement("ul", {
-      className: "mt-1 list-disc ml-5 text-xs text-rose-900"
+      className: "mt-1 list-disc ms-5 text-xs text-rose-900"
     }, entry.findings.map(function (finding, findingIndex) {
       return /*#__PURE__*/React.createElement("li", {
         key: findingIndex
@@ -1070,7 +1070,7 @@ function VocabularySection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
   }, atr('heuristic_recommendations', 'Heuristic recommendations:')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-amber-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-amber-900 space-y-1"
   }, v.recommendations.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1264,7 +1264,7 @@ function EngagementSection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
   }, atr('heuristic_recommendations', 'Heuristic recommendations:')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-amber-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-amber-900 space-y-1"
   }, e.recommendations.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1284,7 +1284,7 @@ function EngagementSection(p) {
   }, '"' + auditText(e.llmReview.dokAssessment) + '"'), e.llmReview.formatGaps && e.llmReview.formatGaps.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
   }, _alloW2T("alignment_report.ui.suggested_format_additions", "Suggested format additions:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, e.llmReview.formatGaps.map(function (g, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1358,7 +1358,7 @@ function AccessibilitySection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-rose-800 mb-1"
   }, _alloW2T("alignment_report.ui.color_only_language_found_students_with", "Color-only language found (students with color blindness cannot follow these):")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-xs text-rose-900 space-y-0.5"
+    className: "list-disc ms-5 text-xs text-rose-900 space-y-0.5"
   }, a.colorOnlyExamples.slice(0, 6).map(function (ex, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i,
@@ -1371,7 +1371,7 @@ function AccessibilitySection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-800 mb-1"
   }, _alloW2T("alignment_report.ui.references_to_images_verify_each_has", "References to images (verify each has descriptive alt text):")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-xs text-amber-900 space-y-0.5"
+    className: "list-disc ms-5 text-xs text-amber-900 space-y-0.5"
   }, a.implicitImageExamples.slice(0, 6).map(function (ex, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i,
@@ -1384,7 +1384,7 @@ function AccessibilitySection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
   }, atr('heuristic_recommendations', 'Heuristic recommendations:')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-amber-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-amber-900 space-y-1"
   }, a.recommendations.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1404,7 +1404,7 @@ function AccessibilitySection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
   }, _alloW2T("alignment_report.ui.student_impact_callouts", "Student-impact callouts:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, a.llmReview.studentImpacts.map(function (s, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1412,7 +1412,7 @@ function AccessibilitySection(p) {
   }))), a.llmReview.fixes && a.llmReview.fixes.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
   }, _alloW2T("alignment_report.ui.suggested_fixes", "Suggested fixes:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, a.llmReview.fixes.map(function (f, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1573,7 +1573,7 @@ function AccuracySection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
   }, atr('heuristic_recommendations', 'Heuristic recommendations:')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-amber-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-amber-900 space-y-1"
   }, a.recommendations.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1593,7 +1593,7 @@ function AccuracySection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
   }, _alloW2T("alignment_report.ui.specific_claims_to_double_check", "Specific claims to double-check:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, a.llmReview.claimsToVerify.map(function (c, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i,
@@ -1602,7 +1602,7 @@ function AccuracySection(p) {
   }))), a.llmReview.fixes && a.llmReview.fixes.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
   }, _alloW2T("alignment_report.ui.suggested_improvements", "Suggested improvements:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, a.llmReview.fixes.map(function (f, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1693,7 +1693,7 @@ function DifferentiationSection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
   }, atr('heuristic_recommendations', 'Heuristic recommendations:')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-amber-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-amber-900 space-y-1"
   }, d.recommendations.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1711,7 +1711,7 @@ function DifferentiationSection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
   }, _alloW2T("alignment_report.ui.priority_additions", "Priority additions:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, d.llmReview.priorityAdditions.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1719,7 +1719,7 @@ function DifferentiationSection(p) {
   }))), d.llmReview.qualityFlags && d.llmReview.qualityFlags.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
   }, _alloW2T("alignment_report.ui.quality_flags", "Quality flags:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, d.llmReview.qualityFlags.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1812,7 +1812,7 @@ function CognitiveLoadSection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
   }, atr('heuristic_recommendations', 'Heuristic recommendations:')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-amber-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-amber-900 space-y-1"
   }, c.recommendations.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1828,7 +1828,7 @@ function CognitiveLoadSection(p) {
   }, auditText(c.llmReview.narrative)), c.llmReview.specificAdjustments && c.llmReview.specificAdjustments.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
   }, _alloW2T("alignment_report.ui.specific_adjustments", "Specific adjustments:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, c.llmReview.specificAdjustments.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1857,7 +1857,7 @@ function CulturalResponsivenessSection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-emerald-900 mb-1"
   }, _alloW2T("alignment_report.ui.strengths", "Strengths:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-emerald-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-emerald-900 space-y-1"
   }, c.strengths.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1869,7 +1869,7 @@ function CulturalResponsivenessSection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
   }, _alloW2T("alignment_report.ui.gaps_2", "Gaps:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-amber-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-amber-900 space-y-1"
   }, c.gaps.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1881,7 +1881,7 @@ function CulturalResponsivenessSection(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-900 mb-1"
   }, _alloW2T("alignment_report.ui.suggested_additions", "Suggested additions:")), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
+    className: "list-disc ms-5 text-sm text-indigo-900 space-y-1"
   }, c.additions.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -1960,7 +1960,7 @@ function ReadinessScoreCard(p) {
     }, atr('not_enough_artifacts', 'Not enough artifacts to compute')), /*#__PURE__*/React.createElement("p", {
       className: "text-sm text-slate-600 max-w-md mx-auto"
     }, atr('not_enough_artifacts_body', 'Generate a few artifacts (analysis, glossary, quiz, sentence frames, etc.) before running the audit to get a meaningful readiness score.')), /*#__PURE__*/React.createElement("div", {
-      className: "mt-4 text-left"
+      className: "mt-4 text-start"
     }, /*#__PURE__*/React.createElement(ReadinessDimensionNav, {
       overall: o,
       onJumpToDim: p.onJumpToDim
@@ -2004,7 +2004,7 @@ function ReadinessScoreCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "🔴"), " ", atr('blocking_issues', 'Blocking issues (must fix before Pass):')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-rose-900 space-y-1"
+    className: "list-disc ms-5 text-rose-900 space-y-1"
   }, o.blockingIssues.map(function (b, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -2016,7 +2016,7 @@ function ReadinessScoreCard(p) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "font-bold text-slate-900 mb-1"
   }, atr('incomplete_evidence', 'Incomplete evidence:')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 text-slate-800 space-y-1"
+    className: "list-disc ms-5 text-slate-800 space-y-1"
   }, o.incompleteIssues.map(function (b, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -2480,12 +2480,17 @@ function ExecutiveSummary(p) {
     fill: "currentColor",
     fontFamily: "system-ui, sans-serif"
   }, score))), /*#__PURE__*/React.createElement("div", {
-    className: "flex-1 min-w-0"
+    className: "flex-1",
+    style: {
+      minWidth: 'min(100%, 16rem)'
+    }
   }, /*#__PURE__*/React.createElement("div", {
     className: 'text-xs font-bold uppercase tracking-wider mb-0.5 ' + statusClr.textClass
   }, atr('curriculum_audit', 'Curriculum Audit')), /*#__PURE__*/React.createElement("h2", {
     className: 'text-xl font-black mb-1 ' + statusClr.textClass
-  }, score !== null && dimEvaluated > 0 ? auditText(overall.label) || score + ' / 100' : dimEvaluated === 0 ? atr('no_dimensions', 'No comprehensive dimensions evaluated') : atr('audit_summary', 'Audit summary')), /*#__PURE__*/React.createElement("div", {
+  }, score !== null && dimEvaluated > 0 ? auditText(overall.label) || /*#__PURE__*/React.createElement("span", {
+    dir: "ltr"
+  }, score + ' / 100') : dimEvaluated === 0 ? atr('no_dimensions', 'No comprehensive dimensions evaluated') : atr('audit_summary', 'Audit summary')), /*#__PURE__*/React.createElement("div", {
     className: 'text-xs ' + statusClr.textClass
   }, standardsReportCount > 0 ? standardsReportCount + ' standard' + (standardsReportCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.audited", "audited ·") + " ") : '', dimEvaluated + ' of ' + dimApplicable + (" " + _alloW2T("alignment_report.ui.applicable_comprehensive_dimension", "applicable comprehensive dimension")) + (dimApplicable === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.evaluated", "evaluated ·") + " ") + dimTotal + ' total', failedDims.length > 0 ? ' · ' + failedDims.length + (" " + _alloW2T("alignment_report.ui.failed_to_compute", "failed to compute")) : '', generatedDateLabel ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, " ", _alloW2T("alignment_report.ui.generated", "· Generated"), " "), /*#__PURE__*/React.createElement("time", {
     dateTime: generatedAt
@@ -2555,7 +2560,7 @@ function ExecutiveSummary(p) {
   }, topRecs.length === 1 ? atr('top_fix_one', 'Top 1 suggested fix') : atr('top_fixes', 'Top {n} suggested fixes', {
     n: topRecs.length
   })), /*#__PURE__*/React.createElement("ol", {
-    className: "space-y-1.5 ml-1"
+    className: "space-y-1.5 ms-1"
   }, topRecs.map(function (r, i) {
     var prClass = r.priority <= 0.5 ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : r.priority <= 1.5 ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200' : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200';
     // Polish #3: when the rec carries a dimensionKey, render the chip as an
@@ -2734,7 +2739,7 @@ function NotEvaluatedCard(p) {
   }, atr('badge_not_evaluated', 'Not evaluated'))), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-700"
   }, reason), Array.isArray(d.recommendations) && d.recommendations.length > 1 && /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 mt-2 text-sm text-slate-700 space-y-1"
+    className: "list-disc ms-5 mt-2 text-sm text-slate-700 space-y-1"
   }, d.recommendations.slice(1, 5).map(function (item, index) {
     return /*#__PURE__*/React.createElement("li", {
       key: index
@@ -2947,7 +2952,7 @@ function ComprehensiveBlock(p) {
   }, atr('filter_empty', 'No dimensions match this filter.'))), c.auditScope && /*#__PURE__*/React.createElement("div", {
     className: "mb-4 p-3 rounded border border-slate-300 bg-slate-50 text-sm text-slate-800"
   }, /*#__PURE__*/React.createElement("strong", null, atr('audit_scope_label', 'Audit scope:') + ' '), (c.auditScope.includedArtifactIds || []).length + ' artifact' + ((c.auditScope.includedArtifactIds || []).length === 1 ? '' : 's'), (c.auditScope.includedTypes || []).length > 0 ? /*#__PURE__*/React.createElement("span", null, ' · ' + c.auditScope.includedTypes.join(', ')) : null, c.auditScope.selectionMode ? /*#__PURE__*/React.createElement("span", null, " " + _alloW2T("alignment_report.ui.selection", "· Selection:") + " " + c.auditScope.selectionMode) : null, (c.auditScope.excludedArtifactCount || 0) > 0 ? /*#__PURE__*/React.createElement("span", null, ' · ' + c.auditScope.excludedArtifactCount + (" " + _alloW2T("alignment_report.ui.eligible_artifact", "eligible artifact")) + (c.auditScope.excludedArtifactCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.outside_scope", "outside scope"))) : null, c.auditScope.contextTruncated ? /*#__PURE__*/React.createElement("span", null, " ", _alloW2T("alignment_report.ui.ai_context_was_truncated", "· AI context was truncated")) : null, c.auditScope.warnings && c.auditScope.warnings.length > 0 ? /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-5 mt-1"
+    className: "list-disc ms-5 mt-1"
   }, c.auditScope.warnings.map(function (w, i) {
     return /*#__PURE__*/React.createElement("li", {
       key: i
@@ -3293,7 +3298,7 @@ function AuditFreshnessNotice(p) {
     className: "min-h-11 px-3 py-1.5 rounded-md bg-amber-700 text-white text-sm font-semibold hover:bg-amber-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
   }, p.isProcessing ? atr('rerunning', 'Re-running…') : atr('rerun', 'Re-run audit')), /*#__PURE__*/React.createElement("p", {
     id: "audit-rerun-scope-note",
-    className: "m-0 max-w-xs text-right text-xs text-amber-950",
+    className: "m-0 max-w-xs text-end text-xs text-amber-950",
     "data-audit-rerun-scope": rerun.kind
   }, scopeNote)));
 }
@@ -3302,7 +3307,7 @@ function _ensureAlignmentReportA11yCss() {
   if (document.getElementById('allo-alignment-report-a11y-css')) return;
   var style = document.createElement('style');
   style.id = 'allo-alignment-report-a11y-css';
-  style.textContent = ['.curriculum-audit-report :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }', '.curriculum-audit-report :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }', '.theme-contrast .curriculum-audit-report :focus-visible, [data-reading-theme="highContrast"] .curriculum-audit-report :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '@media screen {', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(div, section, article, details, p, table, thead, th, td)[class*="bg-"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(span[class*="bg-"], thead th) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time) { color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report a { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-link, #1e4ed2) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report a span { color: var(--allo-rt-link, #1e4ed2) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(button, input, select, textarea, summary) { background-color: var(--allo-rt-control, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report { color-scheme: dark; color: #f1f5f9; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(div, section, article, details, p, table, td)[class*="bg-"] { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(span[class*="bg-"], thead th) { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time) { color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-green-700, .text-green-800) { color: #a7f3d0 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-amber-800, .text-amber-900, .text-amber-950) { color: #fde68a !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-rose-800, .text-rose-900, .text-red-700, .text-red-800) { color: #fecdd3 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-indigo-700, .text-indigo-800, .text-indigo-900, .text-indigo-950, .text-blue-700, .text-blue-800) { color: #c7d2fe !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report a { background-color: #0f172a !important; border-color: #64748b !important; color: #93c5fd !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report a span { color: #93c5fd !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(button, input, select, textarea, summary) { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:disabled { background-color: #1e293b !important; border-color: #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report { color-scheme: dark; color: #ffff00; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(div, section, article, details, p, table, thead, th, td, span, a)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(th, td) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time, a) { color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(button, input, select, textarea, summary) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) :where(span, svg) { color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }', '}', '@media (forced-colors: active) { .curriculum-audit-report :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { .curriculum-audit-report, .curriculum-audit-report * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
+  style.textContent = ['.curriculum-audit-report :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }', '.curriculum-audit-report :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }', '.theme-contrast .curriculum-audit-report :focus-visible, [data-reading-theme="highContrast"] .curriculum-audit-report :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '@media screen {', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(div, section, article, details, p, table, thead, th, td)[class*="bg-"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(span[class*="bg-"], thead th) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time) { color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report a { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-link, #1e4ed2) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report a span { color: var(--allo-rt-link, #1e4ed2) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :is(button:not(:disabled):not([aria-pressed="true"]):not([class*="bg-indigo-600"]):not([class*="bg-amber-700"]), input, select, textarea, summary) { background-color: var(--allo-rt-control, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:disabled { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border: 1.5px dashed var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-muted, #6b4423) !important; opacity: 1 !important; cursor: not-allowed !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:disabled * { color: var(--allo-rt-muted, #6b4423) !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report { color-scheme: dark; color: #f1f5f9; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(div, section, article, details, p, table, td)[class*="bg-"] { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(span[class*="bg-"], thead th) { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time) { color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-green-700, .text-green-800) { color: #a7f3d0 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-amber-800, .text-amber-900, .text-amber-950) { color: #fde68a !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-rose-800, .text-rose-900, .text-red-700, .text-red-800) { color: #fecdd3 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :where(.text-indigo-700, .text-indigo-800, .text-indigo-900, .text-indigo-950, .text-blue-700, .text-blue-800) { color: #c7d2fe !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report a { background-color: #0f172a !important; border-color: #64748b !important; color: #93c5fd !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report a span { color: #93c5fd !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :is(button:not(:disabled):not([aria-pressed="true"]):not([class*="bg-indigo-600"]):not([class*="bg-amber-700"]), input, select, textarea, summary) { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; color-scheme: dark !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:disabled { background-color: #0f172a !important; border: 1px dashed #475569 !important; color: #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report button:disabled * { color: #94a3b8 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .curriculum-audit-report.curriculum-audit-report :focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 2px !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report { color-scheme: dark; color: #ffff00; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(div, section, article, details, p, table, thead, th, td, span, a)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(th, td) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :where(h1, h2, h3, h4, h5, p, span, strong, li, label, summary, dt, dd, th, td, div, time, a) { color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report :is(button:not(:disabled):not([aria-pressed="true"]):not([class*="bg-indigo-600"]):not([class*="bg-amber-700"]), input, select, textarea, summary) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; color-scheme: dark !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:not(:disabled):not([aria-pressed="true"]):not([class*="bg-indigo-600"]):not([class*="bg-amber-700"]) * { color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:is([aria-pressed="true"], [class*="bg-indigo-600"], [class*="bg-amber-700"]):not(:disabled) * { color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; cursor: not-allowed !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) .curriculum-audit-report.curriculum-audit-report button:disabled * { color: #cbd5e1 !important; }', '}', '@media (forced-colors: active) { .curriculum-audit-report :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { .curriculum-audit-report, .curriculum-audit-report * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
   document.head.appendChild(style);
 }
 _ensureAlignmentReportA11yCss();
@@ -3399,7 +3404,7 @@ function AlignmentReportView(props) {
   }, atr('unavailable_body', 'This saved resource does not contain the comprehensive audit data needed to render the report. Regenerate the curriculum audit to restore all nine evidence dimensions.'))));
   return /*#__PURE__*/React.createElement("section", {
     "data-help-key": "alignment_report_panel",
-    className: "curriculum-audit-report space-y-8 max-w-4xl mx-auto h-full overflow-y-auto pr-2 pb-10 print:h-auto print:overflow-visible print:pr-0",
+    className: "curriculum-audit-report space-y-8 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10 print:h-auto print:overflow-visible print:pr-0",
     role: "region",
     "aria-labelledby": "curriculum-audit-report-heading",
     tabIndex: 0,

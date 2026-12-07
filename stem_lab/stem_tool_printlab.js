@@ -2998,7 +2998,7 @@
         serializedPromise.then(function (serialized) {
           if (!serialized || !operationIsCurrent('handoff', token, startedRevision)) return;
           var name = printFileBasename('student-model') + '.alloflow-print.json';
-          downloadBlob(new Blob([serialized], { type: 'application/json' }), name);
+          downloadBlob(new Blob([serialized], { type: 'application/json;charset=utf-8' }), name);
           finishDownload(request, 'complete', geometryHandoff ? 'Review handoff download started. Choose Optional STL export for its matching millimeter STL.' : 'Review handoff download started. Share it with the reviewer alongside the model file.');
         }).catch(function (error) { finishDownload(request, 'error', (error && error.message ? error.message : 'The handoff could not be created.') + ' Try the download again.'); });
       }

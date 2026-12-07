@@ -9319,7 +9319,7 @@ window.StemLab = window.StemLab || {
       var downloadReport = function() {
         var txt = generateReport();
         try {
-          var blob = new Blob([txt], { type: 'text/plain' });
+          var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url;

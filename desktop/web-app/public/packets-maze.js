@@ -1404,28 +1404,48 @@
     }
     if (zipLoadPromise) return zipLoadPromise;
     zipLoadPromise = new Promise(function (resolve, reject) {
+      var settled = false;
+      var sc = null;
+      var timer = 0;
+      var clearT = function () { if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; } };
+      var fail = function (msg) {
+        if (settled) return;
+        settled = true;
+        clearT();
+        try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        zipLoadPromise = null;
+        reject(new Error(msg));
+      };
       var finish = function () {
+        if (settled) return;
+        settled = true;
+        clearT();
         if (window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function') {
           resolve(window.AlloPacketZip);
         } else {
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
           zipLoadPromise = null;
           reject(new Error('zip helper did not load'));
         }
       };
       var existing = document.querySelector('script[data-allo-zip="1"]');
       if (existing) {
+        sc = existing;
         if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
         existing.addEventListener('load', finish, { once: true });
-        existing.addEventListener('error', function () { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_) {} zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
+        existing.addEventListener('error', function () { fail('could not load packets_zip.js'); }, { once: true });
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(function () { fail('timed out loading packets_zip.js'); }, 12000);
         return;
       }
       var s = document.createElement('script');
+      sc = s;
       s.src = 'packets_zip.js';
       s.async = true;
       s.setAttribute('data-allo-zip', '1');
       s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
-      s.addEventListener('error', function () { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (_) {} zipLoadPromise = null; reject(new Error('could not load packets_zip.js')); }, { once: true });
+      s.addEventListener('error', function () { fail('could not load packets_zip.js'); }, { once: true });
       (document.head || document.body || document.documentElement).appendChild(s);
+      if (typeof window.setTimeout === 'function') timer = window.setTimeout(function () { fail('timed out loading packets_zip.js'); }, 12000);
     });
     return zipLoadPromise;
   }
@@ -1436,28 +1456,48 @@
     }
     if (docxLoadPromise) return docxLoadPromise;
     docxLoadPromise = new Promise(function (resolve, reject) {
+      var settled = false;
+      var sc = null;
+      var timer = 0;
+      var clearT = function () { if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; } };
+      var fail = function (msg) {
+        if (settled) return;
+        settled = true;
+        clearT();
+        try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        docxLoadPromise = null;
+        reject(new Error(msg));
+      };
       var finish = function () {
+        if (settled) return;
+        settled = true;
+        clearT();
         if (window.AlloPacketDocx && typeof window.AlloPacketDocx.buildMazeWorksheetDocx === 'function' && typeof window.AlloPacketDocx.downloadDocx === 'function') {
           resolve(window.AlloPacketDocx);
         } else {
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
           docxLoadPromise = null;
           reject(new Error('Word export helper did not load'));
         }
       };
       var existing = document.querySelector('script[data-allo-docx="1"]');
       if (existing) {
+        sc = existing;
         if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
         existing.addEventListener('load', finish, { once: true });
-        existing.addEventListener('error', function () { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_) {} docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
+        existing.addEventListener('error', function () { fail('could not load packets_docx.js'); }, { once: true });
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(function () { fail('timed out loading packets_docx.js'); }, 12000);
         return;
       }
       var s = document.createElement('script');
+      sc = s;
       s.src = 'packets_docx.js';
       s.async = true;
       s.setAttribute('data-allo-docx', '1');
       s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
-      s.addEventListener('error', function () { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (_) {} docxLoadPromise = null; reject(new Error('could not load packets_docx.js')); }, { once: true });
+      s.addEventListener('error', function () { fail('could not load packets_docx.js'); }, { once: true });
       (document.head || document.body || document.documentElement).appendChild(s);
+      if (typeof window.setTimeout === 'function') timer = window.setTimeout(function () { fail('timed out loading packets_docx.js'); }, 12000);
     });
     return docxLoadPromise;
   }

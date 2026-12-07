@@ -2417,8 +2417,8 @@
   byId('downloadButton').addEventListener('click',function(){
     try {
       var backup=E.createBackup(current,byId('reflection').value.slice(0,600),comparison,plan);
-      var url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
-      var link=node('a');link.href=url;link.download='life-skills-outing-'+current.runId+'.json';document.body.appendChild(link);link.click();link.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      var url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'}));
+      var link=node('a');link.href=url;link.download='life-skills-outing-'+current.runId+'.json';document.body.appendChild(link);link.click();link.remove();window.setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},1500);
       text('backupStatus','Download prepared with your practice, plan, reflection and any comparison.');
     } catch (_) { text('backupStatus','The download could not be prepared. Keep this page open and try again.'); }
   });

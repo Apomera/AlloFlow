@@ -32150,24 +32150,49 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         function printReport() {
           var esc = function (t) { return String(t).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
           var rows = benchRows.filter(function (r) { return r.e.pick; });
-          var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>' + esc(REPORT_TITLE) + '</title><style>button{touch-action:manipulation}' +
-            'body{font-family:system-ui,sans-serif;margin:24px;color:#0f172a}h1{font-size:20px}table{border-collapse:collapse;width:100%}' +
-            'th,td{border:1px solid #475569;padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}th{background:#e2e8f0}' +
-            '.np{margin:0 0 12px}@media print{.np{display:none}}</style></head><body>' +
-            '<p class="np"><button type="button" onclick="window.print()">' + esc(__alloT('stem.weldlab.insp2_print_btn', 'Print')) + '</button> ' +
-            esc(__alloT('stem.weldlab.insp2_print_hint', 'If the print dialog does not open, press Ctrl+P (Cmd+P on a Mac).')) + '</p>' +
-            '<h1>' + esc(REPORT_TITLE) + '</h1><p>' + esc(new Date().toLocaleDateString()) + '</p><p>' + esc(SCORE_LINE) + '</p>' +
-            '<table><thead><tr>' + REPORT_COLS.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-            rows.map(function (r) { return '<tr>' + reportCells(r).map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
-            '</tbody></table><p>' + esc(__alloT('stem.weldlab.insp2_table_note', 'Simplified from AWS D1.1:2020 Table 8.1 (statically loaded, nontubular) and the weld-profile limits it refers to. Always use the current edition of the governing code.')) + '</p></body></html>';
+          var rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+          var isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(rawLang);
+          var buildHtml = function (withToolbar) {
+            return '<!doctype html><html lang="' + rawLang + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(REPORT_TITLE) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}button{touch-action:manipulation}' +
+              'body{font-family:system-ui,sans-serif;margin:24px;background:#ffffff;color:#0f172a}h1{font-size:20px}table{border-collapse:collapse;width:100%}' +
+              'th,td{border:1px solid #475569;padding:6px 8px;text-align:start;font-size:13px;vertical-align:top}th{background:#e2e8f0}' +
+              '.np{margin:0 0 12px}@media print{body{margin:0}.np{display:none}}</style></head><body><main>' +
+              (withToolbar ? '<p class="np"><button type="button" id="wl-print-now">' + esc(__alloT('stem.weldlab.insp2_print_btn', 'Print')) + '</button> ' +
+              esc(__alloT('stem.weldlab.insp2_print_hint', 'If the print dialog does not open, press Ctrl+P (Cmd+P on a Mac).')) + '</p>' : '') +
+              '<h1>' + esc(REPORT_TITLE) + '</h1><p>' + esc(new Date().toLocaleDateString()) + '</p><p>' + esc(SCORE_LINE) + '</p>' +
+              '<table><thead><tr>' + REPORT_COLS.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+              rows.map(function (r) { return '<tr>' + reportCells(r).map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+              '</tbody></table><p>' + esc(__alloT('stem.weldlab.insp2_table_note', 'Simplified from AWS D1.1:2020 Table 8.1 (statically loaded, nontubular) and the weld-profile limits it refers to. Always use the current edition of the governing code.')) + '</p></main></body></html>';
+          };
+          var html = buildHtml(true);
           var win = null;
           try { win = window.open('', '_blank'); } catch (_) { win = null; }
           try { if (win) win.opener = null; } catch (_) {}
           if (win && win.document) {
-            try { win.document.open(); win.document.write(html); win.document.close(); win.focus(); win.print(); } catch (_) {}
+            try {
+              if (typeof win.document.open === 'function') win.document.open();
+              win.document.write(html);
+              win.document.close();
+              var pBtn = win.document.getElementById && win.document.getElementById('wl-print-now');
+              if (pBtn && typeof pBtn.addEventListener === 'function') pBtn.addEventListener('click', function () { try { win.print(); } catch (_) {} });
+              win.focus();
+              win.print();
+            } catch (_) {}
           } else {
-            addToast(__alloT('stem.weldlab.insp2_print_blocked', 'Pop-up blocked. Use your browser\'s Print (Ctrl+P) on this page instead.'));
-            try { window.print(); } catch (_) {}
+            var downloaded = false;
+            try {
+              if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                var dlUrl = URL.createObjectURL(new Blob([buildHtml(false)], { type: 'text/html;charset=utf-8' }));
+                var dlLink = document.createElement('a');
+                dlLink.href = dlUrl; dlLink.download = 'weldlab-inspection-report.html'; dlLink.style.display = 'none';
+                document.body.appendChild(dlLink);
+                try { dlLink.click(); downloaded = true; } finally { dlLink.remove(); setTimeout(function () { try { URL.revokeObjectURL(dlUrl); } catch (_) {} }, 1500); }
+              }
+            } catch (_) {}
+            addToast(downloaded
+              ? __alloT('stem.weldlab.insp2_print_downloaded', 'Pop-up blocked — downloaded printable HTML report instead.')
+              : __alloT('stem.weldlab.insp2_print_blocked', 'Pop-up blocked. Use your browser\'s Print (Ctrl+P) on this page instead.'));
+            if (!downloaded) { try { window.print(); } catch (_) {} }
           }
         }
         function renderBench() {
@@ -32193,6 +32218,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 var status = r.right === true ? __alloT('stem.weldlab.insp2_st_right', 'correct') : (r.right === false ? __alloT('stem.weldlab.insp2_st_wrong', 'wrong call') : __alloT('stem.weldlab.insp2_st_open', 'not decided'));
                 var cur = r.i === benchIdx;
                 return h('button', {
+                  type: 'button',
                   key: r.it.id,
                   onClick: function () { goItem(r.i); },
                   'aria-current': cur ? 'true' : undefined,
@@ -32215,9 +32241,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               renderBenchNavigation(),
               h('div', { className: 'text-xs text-slate-700' }, __alloT('stem.weldlab.insp2_top_legend', 'Looking down on the weld: the bead runs left to right over a 12 in scale. Yellow = your gauge. Dark line at a toe = undercut; dark dots = pores; a lip past the lower toe = overlap.')),
               h('div', { className: 'flex flex-wrap items-center gap-2' },
-                h('button', { onClick: function () { setGx(clamp(gx - 0.25, 0, gaugeMax)); }, 'aria-label': __alloT('stem.weldlab.insp2_left_aria', 'Move gauge 1/4 in left'), className: 'transition-colors px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-400' }, '◀ 1/4"'),
-                h('button', { onClick: function () { setGx(clamp(gx + 0.25, 0, gaugeMax)); }, 'aria-label': __alloT('stem.weldlab.insp2_right_aria', 'Move gauge 1/4 in right'), className: 'transition-colors px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-400' }, '1/4" ▶'),
+                h('button', { type: 'button', onClick: function () { setGx(clamp(gx - 0.25, 0, gaugeMax)); }, 'aria-label': __alloT('stem.weldlab.insp2_left_aria', 'Move gauge 1/4 in left'), className: 'transition-colors px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-400' }, '◀ 1/4"'),
+                h('button', { type: 'button', onClick: function () { setGx(clamp(gx + 0.25, 0, gaugeMax)); }, 'aria-label': __alloT('stem.weldlab.insp2_right_aria', 'Move gauge 1/4 in right'), className: 'transition-colors px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-400' }, '1/4" ▶'),
                 h('button', {
+                  type: 'button',
                   onClick: recordReading, disabled: !!entry.pick,
                   className: 'transition-colors px-4 py-1.5 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400 disabled:opacity-60'
                 }, __alloT('stem.weldlab.insp2_record', '📝 Record this reading'))
@@ -32249,6 +32276,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var picked = entry.pick === p;
                   var showRight = !!entry.pick && p === correctPick;
                   return h('button', {
+                    type: 'button',
                     key: p, role: 'radio', 'aria-checked': picked ? 'true' : 'false', disabled: !!entry.pick,
                     onClick: function () { decide(p); },
                     className: 'transition-colors px-4 py-3 rounded-xl text-base font-black focus:outline-none focus:ring-2 ring-orange-400 ' +
@@ -32275,6 +32303,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 })),
                 h('div', { className: 'flex flex-wrap items-center gap-2' },
                   benchIdx < NB - 1 && h('button', {
+                    type: 'button',
                     onClick: function () { goItem(benchIdx + 1); },
                     className: 'transition-colors px-4 py-2 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400'
                   }, __alloT('stem.weldlab.insp2_next_weld', 'Next weld ➡️')),
@@ -32286,8 +32315,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             nDecided > 0 && h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 space-y-3' },
               h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('h4', { id: 'insp2-report-title', className: 'text-base font-black text-slate-900 flex-1' }, '🧾 ' + REPORT_TITLE),
-                h('button', { onClick: printReport, className: 'weldlab-no-print transition-colors px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-xs font-bold hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_print_report', '🖨️ Print report')),
+                h('button', { type: 'button', onClick: printReport, className: 'weldlab-no-print transition-colors px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-xs font-bold hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_print_report', '🖨️ Print report')),
                 h('button', {
+                  type: 'button',
                   onClick: function () { focusInspStep('bench'); setBench({}); setBenchIdx(0); setGx(0); announce(__alloT('stem.weldlab.insp2_sr_reset', 'Bench reset. Score cleared.')); },
                   className: 'weldlab-no-print transition-colors px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-xs font-bold hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-400'
                 }, __alloT('stem.weldlab.insp2_reset', '🔄 Reset bench'))
@@ -32370,6 +32400,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ids.map(function (id) {
                 var sel = cur === id;
                 return h('button', {
+                  type: 'button',
                   key: id, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                   onClick: function () { set(id); announce(labels[id]); },
                   className: 'transition-colors text-left px-3 py-2 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ring-orange-400 ' +
@@ -32587,7 +32618,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.insp2_mt_dir', 'Field direction'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
                 [['across', __alloT('stem.weldlab.insp2_mt_across', 'Field across the crack')], ['along', __alloT('stem.weldlab.insp2_mt_along', 'Field along the crack')]].map(function (o) {
                   var sel = mtField === o[0];
-                  return h('button', { key: o[0], role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { mtFieldState[1](o[0]); },
+                  return h('button', { type: 'button', key: o[0], role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { mtFieldState[1](o[0]); },
                     className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ring-orange-400 ' + (sel ? 'bg-orange-700 text-white border-4 border-orange-900' : 'bg-white text-slate-800 border-2 border-slate-300 hover:border-orange-400') }, o[1]);
                 })
               ),
@@ -32604,7 +32635,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.insp2_pt_steps', 'Penetrant steps'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
                 PT_STEPS.map(function (s, i) {
                   var sel = ptStep === i;
-                  return h('button', { key: i, role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { ptStepState[1](i); },
+                  return h('button', { type: 'button', key: i, role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { ptStepState[1](i); },
                     className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ring-orange-400 ' + (sel ? 'bg-orange-700 text-white border-4 border-orange-900' : 'bg-white text-slate-800 border-2 border-slate-300 hover:border-orange-400') }, s.t);
                 })
               ),
@@ -32644,7 +32675,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.insp2_demo_pick', 'Pick a method demo'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
               DEMOS.map(function (dm) {
                 var sel = ndtDemo === dm.id;
-                return h('button', { key: dm.id, role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { ndtDemoState[1](dm.id); announce(dm.label); },
+                return h('button', { type: 'button', key: dm.id, role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { ndtDemoState[1](dm.id); announce(dm.label); },
                   className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ring-orange-400 ' + (sel ? 'bg-orange-700 text-white border-4 border-orange-900' : 'bg-white text-slate-800 border-2 border-slate-300 hover:border-orange-400') }, dm.label);
               })
             ),
@@ -32668,6 +32699,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               q.opts.map(function (o, i) {
                 var picked = pick === i, isRight = ndtAnswered && i === q.answer;
                 return h('button', {
+                  type: 'button',
                   key: i, role: 'radio', 'aria-checked': picked ? 'true' : 'false', disabled: ndtAnswered,
                   onClick: function () {
                     if (ndtAnswered) return;
@@ -32691,10 +32723,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 return h('li', { key: i }, h('strong', null, 'ABCD'.charAt(i) + '. ' + q.opts[i] + ': '), wn);
               })),
               h('div', { className: 'flex flex-wrap items-center gap-2' },
-                ndtQIdx < NDT_Q.length - 1 && h('button', { onClick: function () { focusInspStep('ndt'); ndtQIdxState[1](ndtQIdx + 1); },
+                ndtQIdx < NDT_Q.length - 1 && h('button', { type: 'button', onClick: function () { focusInspStep('ndt'); ndtQIdxState[1](ndtQIdx + 1); },
                   className: 'transition-colors px-4 py-2 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_q_next', 'Next case ➡️')),
                 renderReadAloudBtn({ text: q.opts[q.answer] + '. ' + q.why, label: __t('stem.weldlab.read_feedback', 'Read feedback') }),
-                h('button', { onClick: function () { focusInspStep('ndt'); ndtQState[1]({}); ndtQIdxState[1](0); announce(__alloT('stem.weldlab.insp2_sr_qreset', 'Quiz reset. Score cleared.')); },
+                h('button', { type: 'button', onClick: function () { focusInspStep('ndt'); ndtQState[1]({}); ndtQIdxState[1](0); announce(__alloT('stem.weldlab.insp2_sr_qreset', 'Quiz reset. Score cleared.')); },
                   className: 'transition-colors px-4 py-2 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_q_reset', '🔄 Restart quiz'))
               )
             )
@@ -32806,7 +32838,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'flex flex-wrap gap-2' },
                 [['choose', __alloT('stem.weldlab.insp2_mode_choose', '🧭 Chooser')], ['quiz', __alloT('stem.weldlab.insp2_mode_quiz', '📝 Quiz: 8 cases')]].map(function (m) {
                   var sel = ndtMode === m[0];
-                  return h('button', { key: m[0], 'aria-pressed': sel ? 'true' : 'false', onClick: function () { ndtModeState[1](m[0]); announce(m[1]); },
+                  return h('button', { type: 'button', key: m[0], 'aria-pressed': sel ? 'true' : 'false', onClick: function () { ndtModeState[1](m[0]); announce(m[1]); },
                     className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ring-orange-400 ' + (sel ? 'bg-orange-700 text-white border-4 border-orange-900' : 'bg-white text-slate-800 border-2 border-slate-300 hover:border-orange-400') }, m[1]);
                 })
               )
@@ -32948,7 +32980,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             h('div', { className: 'bg-slate-50 border-2 border-slate-300 rounded-xl p-3 flex flex-wrap items-center gap-3' },
               h('p', { className: 'text-sm text-slate-800 flex-1' }, __alloT('stem.weldlab.insp2_try_bench', 'Ready to judge welds yourself? The Inspector\'s Bench hands you a gauge and eight welds.')),
-              h('button', { onClick: function () { setSect('bench'); announce(sects[1].label); }, className: 'transition-colors px-4 py-2 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_open_bench', 'Open the bench →'))
+              h('button', { type: 'button', onClick: function () { setSect('bench'); announce(sects[1].label); }, className: 'transition-colors px-4 py-2 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_open_bench', 'Open the bench →'))
             )
           );
         } else if (sect === 'visual') {
@@ -32962,7 +32994,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             h('div', { className: 'bg-slate-50 border-2 border-slate-300 rounded-xl p-3 flex flex-wrap items-center gap-3' },
               h('p', { className: 'text-sm text-slate-800 flex-1' }, __alloT('stem.weldlab.insp2_try_gauge', 'Put the gauge to work: measure undercut, leg size, convexity and porosity on eight welds.')),
-              h('button', { onClick: function () { setSect('bench'); announce(sects[1].label); }, className: 'transition-colors px-4 py-2 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_open_bench', 'Open the bench →'))
+              h('button', { type: 'button', onClick: function () { setSect('bench'); announce(sects[1].label); }, className: 'transition-colors px-4 py-2 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_open_bench', 'Open the bench →'))
             )
           );
         } else if (sect === 'pt_mt') {

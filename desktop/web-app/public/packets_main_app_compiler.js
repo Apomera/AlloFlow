@@ -628,7 +628,8 @@
     var rawBlanks = Array.isArray(d.blanks) ? d.blanks : [];
     var segments = [];
     var blanks = [];
-    var wordBank = Array.isArray(d.wordBank) ? d.wordBank.map(function (w) { return str(w, 80); }).filter(Boolean) : [];
+    var explicitBank = Array.isArray(d.wordBank) && d.wordBank.length > 0;
+    var wordBank = explicitBank ? d.wordBank.map(function (w) { return str(w, 80); }).filter(Boolean) : [];
 
     // Case 1: Inline [[answer]] or {{answer}} markers in passage
     var markerRe = /\[\[([^\]]{1,80})\]\]|\{\{([^}]{1,80})\}\}/g;
@@ -704,6 +705,7 @@
     if (!blanks.length) return [];
 
     // Deterministic sorted word bank (never reveals blank order!)
+    var hasPerBlankChoices = blanks.some(function (b) { return Array.isArray(b.choices) && b.choices.length >= 2; });
     var sortedBank = wordBank.slice().sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
     blanks.forEach(function (b) {
       if (!b.choices.length && sortedBank.length >= 2) b.choices = sortedBank.slice();
@@ -716,7 +718,7 @@
       prompt: str(d.prompt || d.instructions || 'Complete each blank in the passage using the word bank or dropdown choices.', 300),
       segments: segments,
       blanks: blanks,
-      wordBank: sortedBank,
+      wordBank: (!explicitBank && hasPerBlankChoices) ? undefined : sortedBank,
       answer: blanks.map(function (b) { return b.answer; }).join('|'),
       hint: str(d.hint, 240) || undefined,
       workedExample: str(d.workedExample || d.worked_example || d.example, 280) || undefined,
@@ -789,8 +791,8 @@
         var body = isObj(e.text) ? str(e.text.text, 240) : str(e.description || e.summary || e.text, 240);
         var label = headline || dateLabel;
         var text = body ? (headline && body !== headline ? (dateLabel + ': ' + body) : body) : (dateLabel + ' - ' + label);
-        var checkText = body || headline || ('Event ' + (ei + 1));
-        var checkLabel = headline || ('Event ' + (ei + 1));
+        var checkText = body || headline || 'Event';
+        var checkLabel = headline || '';
         return { sortKey: sortKey, id: 'ev-' + (ei + 1), label: label, text: text, dateLabel: dateLabel, checkText: checkText, checkLabel: checkLabel };
       });
       evs.sort(function (a, b) { return a.sortKey - b.sortKey; });
@@ -806,7 +808,7 @@
         var outStep = { id: 's' + (i + 1), label: lbl, text: txt };
         if (dateVal) {
           outStep.dateLabel = dateVal;
-          outStep.checkLabel = str(it.title || it.label || ('Event ' + (i + 1)), 60);
+          outStep.checkLabel = str(it.title || it.label, 60);
         }
         return outStep;
       }).filter(Boolean);
@@ -1236,6 +1238,7 @@
       'aria-expanded': 'false',
       on: {
         click: function () {
+          if (locked) return;
           hintVisible = !hintVisible;
           hintBox.hidden = !hintVisible;
           hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
@@ -1257,6 +1260,7 @@
       'aria-expanded': 'false',
       on: {
         click: function () {
+          if (locked) return;
           exVisible = !exVisible;
           exBox.hidden = !exVisible;
           exBox.setAttribute('role', 'status');
@@ -1385,13 +1389,18 @@
     root.appendChild(qWrap);
     root.appendChild(localNote);
 
-    var stopFn = function () {
+    var lockUi = function () {
       locked = true;
       if (submitBtn) submitBtn.disabled = true;
       if (textInp) textInp.readOnly = true;
+      if (hintBtn) hintBtn.disabled = true;
+      if (exBtn) exBtn.disabled = true;
       mcButtons.forEach(function (b) { b.disabled = true; });
     };
-    return { stop: stopFn, reveal: stopFn };
+    return {
+      stop: function (lock) { if (lock !== false) lockUi(); },
+      reveal: lockUi,
+    };
   }
 
   function scoreCompiledQuiz(item, answer, response) {
@@ -1426,8 +1435,10 @@
     var lastFocusedIdx = 0;
 
     var bankWrap = null;
+    var bankBtns = [];
+    var cclExBtn = null;
     if (Array.isArray(item.wordBank) && item.wordBank.length) {
-      var bankBtns = item.wordBank.map(function (w) {
+      bankBtns = item.wordBank.map(function (w) {
         return el('button', {
           type: 'button',
           class: 'cmp-bank-chip',
@@ -1548,13 +1559,14 @@
         el('strong', { text: 'Worked example: ' }),
         el('span', { text: item.workedExample }),
       ]);
-      var cclExBtn = el('button', {
+      cclExBtn = el('button', {
         type: 'button',
         class: 'cmp-btn-sm',
         'data-ccl-example-btn': '',
         'aria-expanded': 'false',
         on: {
           click: function () {
+            if (locked) return;
             cclExOpen = !cclExOpen;
             cclExBox.hidden = !cclExOpen;
             cclExBox.setAttribute('role', 'status');
@@ -1574,12 +1586,17 @@
     root.appendChild(el('div', { class: 'row cmp-actions' }, [submitBtn]));
     root.appendChild(localNote);
 
-    var stopFn = function () {
+    var lockUi = function () {
       locked = true;
       submitBtn.disabled = true;
       controls.forEach(function (c) { c.disabled = true; });
+      bankBtns.forEach(function (b) { b.disabled = true; });
+      if (cclExBtn) cclExBtn.disabled = true;
     };
-    return { stop: stopFn, reveal: stopFn };
+    return {
+      stop: function (lock) { if (lock !== false) lockUi(); },
+      reveal: lockUi,
+    };
   }
 
   function scoreCompiledCloze(item, answer, response) {
@@ -1675,6 +1692,7 @@
             'data-adv-hint-btn': '',
             on: {
               click: function () {
+                if (completed) return;
                 hShown = Math.min(hints.length, hShown + 1);
                 hintSteps[sc.id] = hShown;
                 hintOut.hidden = false;
@@ -1690,6 +1708,7 @@
         }
 
         var solveWith = function (val) {
+          if (completed) return;
           var norm = function (v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); };
           if (norm(val) === norm(pz.answer)) {
             solved[sc.id] = true;
@@ -1734,6 +1753,7 @@
             'data-adv-unlock': '',
             on: {
               click: function () {
+                if (completed) return;
                 var val = String(pInp.value || '').trim();
                 if (!val) { noteEl.className = 'status warn'; noteEl.textContent = 'Enter a code or answer first.'; pInp.focus(); return; }
                 solveWith(val);
@@ -1786,7 +1806,7 @@
               'data-adv-to': ch.to,
               on: {
                 click: function () {
-                  if (missing.length || !byId[ch.to]) return;
+                  if (completed || missing.length || !byId[ch.to]) return;
                   curId = ch.to;
                   pathLog.push(curId);
                   if (ctx.support) ctx.support('adv_scene_visit');
@@ -1811,7 +1831,7 @@
           'data-adv-back': '',
           on: {
             click: function () {
-              if (pathLog.length <= 1) return;
+              if (completed || pathLog.length <= 1) return;
               pathLog.pop();
               curId = pathLog[pathLog.length - 1];
               paintScene(true);
@@ -1827,6 +1847,7 @@
           'data-adv-restart': '',
           on: {
             click: function () {
+              if (completed) return;
               curId = startId;
               pathLog = [startId];
               clues = Object.create(null);
@@ -1856,8 +1877,14 @@
     root.appendChild(noteEl);
     paintScene(false);
 
-    var stopFn = function () { completed = true; };
-    return { stop: stopFn, reveal: stopFn };
+    var lockUi = function () {
+      completed = true;
+      Array.prototype.forEach.call(stage.querySelectorAll('button, input, select'), function (n) { n.disabled = true; });
+    };
+    return {
+      stop: function (lock) { if (lock !== false) lockUi(); },
+      reveal: lockUi,
+    };
   }
 
   function renderAnchorStudy(item, ctx) {
@@ -1869,6 +1896,8 @@
     var checkOpen = false;
     var checkCorrect = 0;
     var answeredMap = Object.create(null);
+    var locked = false;
+    var checkBtns = [];
 
     if (item.essentialQuestion) {
       root.appendChild(el('p', { class: 'anc-eq', 'data-anc-eq': '', text: item.essentialQuestion }));
@@ -1907,7 +1936,7 @@
               'data-anc-choice': qi + '-' + ci,
               on: {
                 click: function () {
-                  if (answeredMap[qi] || b.getAttribute('aria-disabled') === 'true') return;
+                  if (locked || answeredMap[qi] || b.getAttribute('aria-disabled') === 'true') return;
                   var ok = String(ch).trim().toLowerCase() === String(q.answer).trim().toLowerCase();
                   if (ctx.support) ctx.support('anchor_self_check');
                   if (ok) {
@@ -1929,6 +1958,7 @@
               text: ch,
             });
             btns.push(b);
+            checkBtns.push(b);
             row.appendChild(b);
           });
           qBox.appendChild(row);
@@ -1968,6 +1998,9 @@
       'data-anc-finish': '',
       on: {
         click: function () {
+          if (locked) return;
+          locked = true;
+          doneBtn.disabled = true;
           var summary = 'Reviewed study guide (' + sections.length + ' sections' + (checks.length ? ', ' + checkCorrect + '/' + checks.length + ' self-check items answered' : '') + ').';
           if (typeof ctx.practice === 'function') ctx.practice('read', summary, { advance: true });
         },
@@ -1981,8 +2014,15 @@
     root.appendChild(el('div', { class: 'row cmp-actions anc-no-print' }, bar));
     if (checkSection) root.appendChild(checkSection);
 
-    var stopFn = function () {};
-    return { stop: stopFn, reveal: stopFn };
+    var lockUi = function () {
+      locked = true;
+      doneBtn.disabled = true;
+      checkBtns.forEach(function (b) { b.disabled = true; });
+    };
+    return {
+      stop: function (lock) { if (lock !== false) lockUi(); },
+      reveal: lockUi,
+    };
   }
 
   // ---------------------------------------------------------------------------
@@ -2007,6 +2047,16 @@
     copy.blanks = (Array.isArray(item.blanks) ? item.blanks : []).map(function (b) {
       return { id: b.id, choices: Array.isArray(b.choices) ? b.choices.slice() : [] };
     });
+    if (Array.isArray(copy.wordBank) && copy.wordBank.length) {
+      var bankSet = Object.create(null);
+      copy.wordBank.forEach(function (w) { bankSet[String(w || '').trim().toLowerCase()] = true; });
+      var hasExternalChoice = copy.blanks.some(function (b) {
+        return Array.isArray(b.choices) && b.choices.some(function (c) { return !bankSet[String(c || '').trim().toLowerCase()]; });
+      });
+      if (hasExternalChoice || (copy.blanks.length <= 1 && copy.wordBank.length <= 1)) {
+        delete copy.wordBank;
+      }
+    }
     delete copy.hint;
     delete copy.workedExample;
     copy.answer = ans;
@@ -2170,7 +2220,7 @@
     '.anc-q-prompt{margin:0 0 8px;font-weight:700}',
     '[data-lt-colors="1"] .cmp-mc-btn.is-right,[data-lt-colors="3"] .cmp-mc-btn.is-right{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}',
     '@media (prefers-color-scheme:dark){:root:not([data-lt-colors]) .anc-card,:root:not([data-lt-colors]) .adv-stage{border-color:var(--line)}}',
-    '@media (forced-colors:active){.cmp-mc-btn,.cmp-bank-chip,.anc-card,.adv-stage,.adv-clue-chip{forced-color-adjust:none;border:2px solid ButtonText;background:ButtonFace;color:ButtonText}.cmp-mc-btn.is-right{border-color:Highlight;background:Highlight;color:HighlightText}}',
+    '@media (forced-colors:active){.cmp-mc-btn,.cmp-bank-chip,.anc-card,.adv-stage,.adv-clue-chip{forced-color-adjust:none;border:2px solid ButtonText;background:ButtonFace;color:ButtonText}.cmp-mc-btn.is-right,[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;border-color:Highlight;background:Highlight;color:HighlightText}.cmp-mc-btn:focus-visible,.cmp-bank-chip:focus-visible,[data-read-aloud-btn]:focus-visible{outline:3px solid Highlight;outline-offset:2px}}',
     '@media (prefers-reduced-motion:reduce){.cmp-mc-btn,.cmp-bank-chip{transition:none}}',
     '@media print{.lt-bar,#lt-panel,.anc-no-print,.anc-check-wrap,.progress{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0}.anc-eq{border:1pt solid #333;border-left:4pt solid #1d4ed8;background:#fff;color:#000}.anc-grid{grid-template-columns:repeat(auto-fit,minmax(175pt,1fr));gap:10pt}.anc-card{break-inside:avoid;border:1.5pt solid #222;border-top:4pt solid #1d4ed8;background:#fff;color:#000}}',
   ].join('\n');
@@ -2914,10 +2964,13 @@
             var stripped = sc.text.slice(sc.dateLabel.length).replace(/^\s*[:\-–—]\s*/, '').trim();
             if (stripped) sc.text = stripped;
           }
-          if (sc.checkLabel) {
+          if (typeof sc.checkLabel === 'string') {
             sc.label = sc.checkLabel;
           } else if (sc.dateLabel && sc.label === sc.dateLabel) {
-            sc.label = 'Event ' + (si + 1);
+            sc.label = '';
+          }
+          if (sc.dateLabel && sc.label === sc.dateLabel) {
+            sc.label = '';
           }
           delete sc.dateLabel;
           delete sc.checkText;

@@ -1028,14 +1028,14 @@ function aeVaultBackend() {
     const sw = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.SensitiveWorkspace;
     if (!sw || typeof sw.getStatus !== 'function') return { mode: 'local', storage: localStorage };
     const phase = sw.getStatus()?.phase;
-    if (phase === 'new') return { mode: 'local', storage: localStorage };
     if (phase === 'ready') {
       const sess = typeof sw.getSession === 'function' ? sw.getSession('educator-evaluation') : null;
       if (sess && sess.storage) return { mode: 'vault', storage: sess.storage, session: sess };
     }
-    return { mode: 'locked', storage: null };
+    if (phase === 'new') return { mode: 'vault-setup-required', storage: null, phase: 'new' };
+    return { mode: 'locked', storage: null, phase: phase || 'locked' };
   } catch (_) {
-    return { mode: 'locked', storage: null };
+    return { mode: 'locked', storage: null, phase: 'locked' };
   }
 }
 
@@ -1043,14 +1043,33 @@ function aeReadLocalWorkspace() {
   let raw = '';
   try {
     const backend = aeVaultBackend();
-    if (backend.mode === 'locked') {
-      return { status: 'unavailable', workspace: null, raw: '', error: t("educator_evaluation.protected_vault_locked", 'Protected workspace is locked. Unlock protected records to open saved evaluations.') };
+    if (backend.mode === 'locked' || backend.mode === 'vault-setup-required') {
+      return {
+        status: 'vault-locked',
+        vaultMode: backend.mode,
+        workspace: null,
+        raw: '',
+        error: backend.mode === 'vault-setup-required'
+          ? t("educator_evaluation.protected_vault_setup_required", 'Set up your Protected Workspace before storing real educator evaluation records on this device.')
+          : t("educator_evaluation.protected_vault_locked", 'Protected workspace is locked. Unlock protected records to open saved evaluations.'),
+      };
     }
     if (backend.mode === 'vault') {
       raw = backend.storage.getItem(AE_STORAGE_KEY) || '';
       if (!raw) {
-        try { raw = localStorage.getItem(AE_STORAGE_KEY) || ''; } catch (_) {}
+        let legacyRaw = '';
+        try { legacyRaw = localStorage.getItem(AE_STORAGE_KEY) || ''; } catch (_) {}
+        if (legacyRaw) {
+          raw = legacyRaw;
+          try {
+            backend.storage.setItem(AE_STORAGE_KEY, legacyRaw);
+            localStorage.removeItem(AE_STORAGE_KEY);
+          } catch (_) {}
+        }
+      } else {
+        try { localStorage.removeItem(AE_STORAGE_KEY); } catch (_) {}
       }
+      try { sessionStorage.removeItem(AE_WALK_DRAFT_LEGACY_KEY); localStorage.removeItem(AE_WALK_DRAFT_LEGACY_KEY); } catch (_) {}
     } else {
       raw = localStorage.getItem(AE_STORAGE_KEY) || '';
     }
@@ -1076,11 +1095,13 @@ function aeLoad() {
 function aeStore(workspace) {
   try {
     const backend = aeVaultBackend();
-    if (backend.mode === 'locked') {
+    if (backend.mode === 'locked' || backend.mode === 'vault-setup-required') {
       return {
         ok: false,
-        error: t("educator_evaluation.protected_vault_locked", 'Protected workspace is locked. Unlock protected records before saving.'),
-        detail: 'protected-vault-locked',
+        error: backend.mode === 'vault-setup-required'
+          ? t("educator_evaluation.protected_vault_setup_required", 'Set up your Protected Workspace before saving real educator evaluation records.')
+          : t("educator_evaluation.protected_vault_locked", 'Protected workspace is locked. Unlock protected records before saving.'),
+        detail: backend.mode === 'vault-setup-required' ? 'protected-vault-setup-required' : 'protected-vault-locked',
       };
     }
     const serialized = JSON.stringify(workspace);
@@ -3700,7 +3721,7 @@ function AeWalkthroughForm({ academicYear = '', teachers, selectedTeacherId, cre
     try {
       if (editingRecord) return;
       const backend = aeVaultBackend();
-      if (backend.mode === 'locked') return;
+      if (backend.mode === 'locked' || backend.mode === 'vault-setup-required') return;
       if (backend.mode === 'vault') {
         try { sessionStorage.removeItem(AE_WALK_DRAFT_KEY); sessionStorage.removeItem(AE_WALK_DRAFT_LEGACY_KEY); localStorage.removeItem(AE_WALK_DRAFT_LEGACY_KEY); backend.storage.removeItem(AE_WALK_DRAFT_LEGACY_KEY); } catch (_) {}
         if (aeMeaningfulWalkthroughDraft(draft)) backend.storage.setItem(AE_WALK_DRAFT_KEY, JSON.stringify(draft));
@@ -5389,7 +5410,7 @@ function EducatorEvaluationPanel(props) {
   const [selectedTeacherId, setSelectedTeacherId] = React.useState(() => (workspace.teachers[0] && workspace.teachers[0].id) || '');
   const [liveMessage, setLiveMessage] = React.useState({ text: '', id: 0 });
   const [operationNotice, setOperationNotice] = React.useState({ text: '', type: 'info', id: 0 });
-  const [localRecovery, setLocalRecovery] = React.useState(() => !isRemote && ['corrupt', 'unavailable'].includes(initialLocalLoad.status) ? initialLocalLoad : null);
+  const [localRecovery, setLocalRecovery] = React.useState(() => !isRemote && ['corrupt', 'unavailable', 'vault-locked'].includes(initialLocalLoad.status) ? initialLocalLoad : null);
   const [localRecoveryResetArmed, setLocalRecoveryResetArmed] = React.useState(false);
   const [localSaveState, setLocalSaveState] = React.useState(() => ({
     status: initialLocalLoad.status === 'ok' ? 'saved' : (initialLocalLoad.status === 'unavailable' ? 'error' : 'idle'),
@@ -6591,7 +6612,7 @@ function EducatorEvaluationPanel(props) {
   const [realStashPresent, setRealStashPresent] = React.useState(() => {
     try {
       const b = aeVaultBackend();
-      if (b.mode === 'locked') return false;
+      if (b.mode === 'locked' || b.mode === 'vault-setup-required') return false;
       if (b.mode === 'vault') return !!(b.storage.getItem(AE_REAL_STASH_KEY) || localStorage.getItem(AE_REAL_STASH_KEY));
       return !!localStorage.getItem(AE_REAL_STASH_KEY);
     } catch (_) { return false; }
@@ -6611,7 +6632,7 @@ function EducatorEvaluationPanel(props) {
     if (workspace.config.sampleMode) return true;
     try {
       const b = aeVaultBackend();
-      if (b.mode === 'locked') throw new Error('Protected workspace is locked');
+      if (b.mode === 'locked' || b.mode === 'vault-setup-required') throw new Error('Protected workspace is locked');
       const payload = JSON.stringify({ kind: 'alloflow-evaluation-real-stash', stashedAt: aeNow(), workspace: workspaceRef.current });
       if (b.mode === 'vault') {
         b.storage.setItem(AE_REAL_STASH_KEY, payload);
@@ -6630,7 +6651,17 @@ function EducatorEvaluationPanel(props) {
     let stash = null;
     try {
       const b = aeVaultBackend();
-      const raw = b.mode === 'locked' ? '' : (b.mode === 'vault' ? (b.storage.getItem(AE_REAL_STASH_KEY) || localStorage.getItem(AE_REAL_STASH_KEY) || 'null') : (localStorage.getItem(AE_REAL_STASH_KEY) || 'null'));
+      const raw = (b.mode === 'locked' || b.mode === 'vault-setup-required')
+        ? ''
+        : (b.mode === 'vault'
+          ? (() => {
+              const vaultRaw = b.storage.getItem(AE_REAL_STASH_KEY);
+              if (vaultRaw) { try { localStorage.removeItem(AE_REAL_STASH_KEY); } catch (_) {} return vaultRaw; }
+              const leg = localStorage.getItem(AE_REAL_STASH_KEY) || '';
+              if (leg) { try { b.storage.setItem(AE_REAL_STASH_KEY, leg); localStorage.removeItem(AE_REAL_STASH_KEY); } catch (_) {} }
+              return leg || 'null';
+            })()
+          : (localStorage.getItem(AE_REAL_STASH_KEY) || 'null'));
       stash = JSON.parse(raw || 'null', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
     } catch (_) { stash = null; }
     const real = stash && stash.workspace ? aeNormalizeWorkspace(stash.workspace) : null;
@@ -6957,8 +6988,10 @@ function EducatorEvaluationPanel(props) {
       return;
     }
     const vaultBackend = aeVaultBackend();
-    if (vaultBackend.mode === 'locked') {
-      setScopedReflection('error', t("educator_evaluation.protected_vault_locked_ai", 'Protected workspace is locked. Unlock protected records before requesting an AI reflection.'));
+    if (vaultBackend.mode === 'locked' || vaultBackend.mode === 'vault-setup-required') {
+      setScopedReflection('error', vaultBackend.mode === 'vault-setup-required'
+        ? t("educator_evaluation.protected_vault_setup_required_ai", 'Set up and unlock your Protected Workspace before requesting an AI reflection on real evaluation records.')
+        : t("educator_evaluation.protected_vault_locked_ai", 'Protected workspace is locked. Unlock protected records before requesting an AI reflection.'));
       return;
     }
     let vaultSession = null;
@@ -7325,6 +7358,33 @@ function EducatorEvaluationPanel(props) {
   };
 
   if (!isRemote && localRecovery) {
+    if (localRecovery.status === 'vault-locked') {
+      const swApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.SensitiveWorkspace;
+      const Boundary = swApi && typeof swApi.Boundary === 'function' ? swApi.Boundary : null;
+      const setupRequired = localRecovery.vaultMode === 'vault-setup-required';
+      const vaultGateBody = <div ref={dialogRef} tabIndex={-1} className="ae-workspace" data-ae-vault-gate="true" data-ae-vault-mode={localRecovery.vaultMode || 'locked'} role={standalone ? 'region' : 'dialog'} aria-modal={standalone ? undefined : 'true'} aria-labelledby="ae-vault-gate-title">
+        <header className="ae-top"><div className="ae-brand"><div className="ae-mark" aria-hidden="true">A✓</div><div><h1>{t("educator_evaluation.educator_growth_and_evaluation_1rtfqhx", "Educator Growth & Evaluation")}</h1><p>{t("educator_evaluation.protected_workspace_gate", "Protected Workspace")}</p></div></div>{!standalone && <button type="button" className="ae-close" onClick={requestClose} aria-label={t("educator_evaluation.close_educator_growth_and_evaluation_1d9f8pc", "Close Educator Growth and Evaluation")}>×</button>}</header>
+        <main className="ae-main"><div className="ae-page"><section className="ae-card ae-span-12" role="region" aria-labelledby="ae-vault-gate-title">
+          <h2 id="ae-vault-gate-title">{setupRequired ? t("educator_evaluation.protected_vault_setup_title", 'Set up your Protected Workspace') : t("educator_evaluation.protected_vault_locked_title", 'Unlock your Protected Workspace')}</h2>
+          <p>{localRecovery.error || (setupRequired ? t("educator_evaluation.protected_vault_setup_required", 'Set up your Protected Workspace before storing real educator evaluation records on this device.') : t("educator_evaluation.protected_vault_locked", 'Protected workspace is locked. Unlock protected records to open saved evaluations.'))}</p>
+          {Boundary ? React.createElement(Boundary, {
+            feature: 'educator-evaluation',
+            React: React,
+            onClose: requestClose,
+          }, () => (
+            <div data-ae-vault-unlocked-ready="true" className="ae-actions" style={{ marginTop: 12 }}>
+              <button type="button" className="ae-btn ae-btn-primary" onClick={retryLocalRecovery}>{t("educator_evaluation.open_protected_evaluation", "Open protected evaluation workspace")}</button>
+            </div>
+          )) : null}
+          <div className="ae-actions" style={{ marginTop: 16 }}>
+            <button type="button" className="ae-btn ae-btn-primary" onClick={retryLocalRecovery}>{t("educator_evaluation.retry_after_unlock", "Retry after unlocking")}</button>
+            {!standalone && <button type="button" className="ae-btn" onClick={requestClose}>{t("common.close", "Close")}</button>}
+          </div>
+        </section></div></main>
+        <footer className="ae-footer"><span>{t("educator_evaluation.protected_records_never_wiped", "Protected personnel records are never overwritten or erased while locked.")}</span><span>{t("educator_evaluation.protected_workspace_gate", "Protected Workspace")}</span></footer>
+      </div>;
+      return <div className={'ae-shell ' + (standalone ? 'ae-standalone' : 'ae-overlay')} role={standalone ? undefined : 'presentation'}><AeStyles/>{vaultGateBody}</div>;
+    }
     const corrupt = localRecovery.status === 'corrupt';
     const recoveryBody = <div ref={dialogRef} tabIndex={-1} className="ae-workspace" role={standalone ? 'region' : 'dialog'} aria-modal={standalone ? undefined : 'true'} aria-labelledby="ae-recovery-title">
       <header className="ae-top"><div className="ae-brand"><div className="ae-mark" aria-hidden="true">A✓</div><div><h1>{t("educator_evaluation.educator_growth_and_evaluation_1rtfqhx", "Educator Growth & Evaluation")}</h1><p>{t("educator_evaluation.local_workspace_recovery_ut3des", "Local workspace recovery")}</p></div></div>{!standalone && <button type="button" className="ae-close" onClick={requestClose} aria-label={t("educator_evaluation.close_educator_growth_and_evaluation_1d9f8pc", "Close Educator Growth and Evaluation")}>×</button>}</header>

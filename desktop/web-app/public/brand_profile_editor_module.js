@@ -625,7 +625,7 @@ function BrandProfileEditor(props) {
     }
     try {
       const blob = new Blob([json], {
-        type: 'application/json'
+        type: 'application/json;charset=utf-8'
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -635,8 +635,10 @@ function BrandProfileEditor(props) {
       a.click();
       document.body.removeChild(a);
       setTimeout(function () {
-        URL.revokeObjectURL(url);
-      }, 1000);
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }, 1500);
     } catch (e) {
       addToast(t('brand.export_failed_error', 'Export failed: ') + e.message, 'error');
     }

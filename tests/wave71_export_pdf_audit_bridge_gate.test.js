@@ -270,7 +270,7 @@ describe('Wave 71A: Export key-strip parity, fail-closed guards & canonical TEAC
   });
 
   it('wires Office includeTeacherOnly, ePub fail-closed stripping, NotebookLM canonical types, and dynamic preview error RTL', () => {
-    expect(previewSource).toContain('api.build({ html: clean.html, title: clean.title, format, includeTeacherOnly: !studentOnly })');
+    expect(previewSource).toMatch(/api\.build\(\{\s*html:\s*clean\.html,\s*title:\s*clean\.title,\s*format,\s*includeTeacherOnly:\s*!studentOnly\b/);
     expect(previewSource).toContain("ePub export stopped: could not safely remove teacher-only content");
     expect(previewSource).toContain("'fluency-record'");
     expect(previewSource).toContain("'persona-transcript'");

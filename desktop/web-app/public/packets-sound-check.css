@@ -66,6 +66,54 @@
   }
 }
 
+/* Reading-theme, dark, and high-contrast parity (token-driven, inherited from packets.css) */
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.sc-mode-box, .sc-prompt-card, .sc-qr-box, .sc-timer, .sc-level-row, .sc-badge, .sc-next-card) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.sc-sound-note, .sc-bi-note) {
+  background: var(--note);
+  color: var(--ink);
+  border-inline-start-color: var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.sc-mode-box, .sc-prompt-card, .sc-sound-note, .sc-bi-note, .sc-qr-box, .sc-timer, .sc-level-row, .sc-badge, .sc-next-card) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.sc-sound-note, .sc-bi-note, .sc-next-card) {
+  border-inline-start-color: var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .sc-prompt-tools .btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--accent);
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.sc-timer[data-timer-state="listening"], .sc-timer[data-timer-state="running"], .sc-timer[data-timer-state="slow"]) {
+  background: var(--surface);
+  color: var(--accent);
+  border: 2px solid var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.sc-mode-box, .sc-prompt-card, .sc-qr-box, .sc-timer, .sc-level-row, .sc-badge) {
+    border-width: 2px;
+    border-color: var(--line-strong);
+  }
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) .sc-prompt-tools .btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+}
+
 @media (forced-colors: active) {
   .sc-mode-box, .sc-prompt-card, .sc-sound-note, .sc-bi-note, .sc-qr-box, .sc-timer, .sc-level-row, .sc-badge, .sc-next-card, .guide-table tr {
     border-color: CanvasText;

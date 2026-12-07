@@ -300,11 +300,13 @@ institution's Gemini key in `x-goog-api-key`.
 
 The runner stages the pinned browser dependencies under
 `desktop/mcp/vendor/` and verifies every byte against `manifest.json` before
-opening a document. Production containers set `ALLOFLOW_MCP_OFFLINE_ASSETS=1`;
-the browser route aborts unexpected public requests, and the container allowlist
-does not include asset CDNs. The bundle includes the English Tesseract model;
-other OCR languages remain an explicit follow-up rather than a silent network
-fallback.
+opening a document, along with the 16 vendored open-licensed Stage 7 substitute
+TrueType fonts under `vendor/fonts/substitutes/`. Production containers set
+`ALLOFLOW_MCP_OFFLINE_ASSETS=1`; the browser route aborts unexpected public
+requests, and the container allowlist does not include asset CDNs. The container
+bundles 8 Tesseract OCR language packs (`eng`, `spa`, `ara`, `heb`, `urd`,
+`fra`, `por`, `som`); additional OCR languages remain an explicit follow-up
+rather than a silent network fallback.
 
 The runner never forwards free-form browser/driver telemetry to stderr because
 it can contain document text, filenames, model errors, or credential-shaped
@@ -343,12 +345,12 @@ an Authorization bearer token to the deployed Worker's `/readyz` endpoint.
 The endpoint compares the non-local Worker version, the Worker's declared
 database/checkpoint schema contract, runner protocol and identity, idle state,
 staged manifest, runner bytes, model route, and checkpoint-engine identity. It
-also queries D1 for every lease and checkpoint column introduced by migrations
-0004 through 0006 and validates migration 0007's singleton admission-control
-row. It returns 503 if that live schema sentinel or any runner check
-fails. The canary command retries a cold or transient failure, emits only
-bounded release identifiers and hashes, and exits non-zero if compatibility is
-not proven.
+also queries D1 for every lease, checkpoint, and review-HTML column introduced
+by migrations 0004 through 0008 and validates migration 0007's singleton
+admission-control row (`PILOT_DATABASE_SCHEMA_VERSION = 8`). It returns 503 if
+that live schema sentinel or any runner check fails. The canary command retries
+a cold or transient failure, emits only bounded release identifiers and hashes,
+and exits non-zero if compatibility is not proven.
 
 After migration 0007 exists, the two checked deployment commands execute this
 order:
@@ -363,13 +365,15 @@ order:
 6. run the authenticated post-deploy release canary while admissions remain
    paused; and
 7. attempt a token-fenced resume in a `finally` path only when this release
-   acquired the pause.
+   acquired the pause AND no post-deploy failure occurred after `wrangler deploy`
+   mutated live traffic (if the post-deploy canary fails, admissions stay paused
+   for safety).
 
 The lifecycle policy remains in force if a later deploy or canary step fails.
 The command stops on a failed step, but a failed post-deploy canary does not
 automatically undo the deployment. Keep admissions stopped and follow the
 coordinated rollback procedure below. The Durable Object migration declared
-in Wrangler deploys with the Worker; the seven D1 SQL migrations are separate
+in Wrangler deploys with the Worker; the eight D1 SQL migrations are separate
 and must already have been applied in order.
 
 Run `npm run alerts:check` every five minutes from the institution's external
@@ -464,7 +468,7 @@ resources and do not upload real documents.
     ```
 
     Inspect the first list and stop on any unexpected migration state. Require
-    the final list to show no pending migrations. The seven SQL files must apply
+    the final list to show no pending migrations. The eight SQL files must apply
     in order:
     `migrations/0001_institution_pilot.sql`,
     `migrations/0002_remediation_effort_and_admission.sql`, then
@@ -472,9 +476,11 @@ resources and do not upload real documents.
     `migrations/0004_job_attempt_leases.sql`, then
     `migrations/0005_job_checkpoints.sql`, then
     `migrations/0006_throttle_wait_and_verification.sql`, then
-    `migrations/0007_admission_control.sql`.
+    `migrations/0007_admission_control.sql`, then
+    `migrations/0008_review_html_artifact.sql` (which enables `completed_with_review`
+    sandboxed accessible HTML delivery while keeping unverified tagged PDFs withheld).
     `/readyz` verifies that the live D1 `jobs` table exposes every required
-    lease/checkpoint/throttle-wait/verification column. Still verify the remote migration history: the
+    lease/checkpoint/throttle-wait/verification/review-HTML column (`databaseSchema: 8`). Still verify the remote migration history: the
     sentinel does not prove migration ordering or index creation.
 13. Build the container as `linux/amd64` on an x64 CI host. The deny-by-default
     `.dockerignore` permits only runner inputs and the hash-recorded staged
@@ -512,9 +518,9 @@ For an upgrade of an already-running pilot, use this order:
    runner manifest/build hashes, container release, checked config, and D1
    migration list as the rollback target. Preserve secrets through the
    institution's normal protected backup/recovery process.
-4. List, apply, and re-list migrations 0004 through 0007 with the remote D1
+4. List, apply, and re-list migrations 0004 through 0008 with the remote D1
    commands above, in that order, after the drain and before deploying code
-   that reads their lease/checkpoint columns. Require no pending migrations.
+   that reads their lease/checkpoint/review-HTML columns. Require no pending migrations.
    Do not improvise a destructive down-migration during release recovery.
 5. Deploy the new Worker and container together with the checked deployment
    command. Keep maintenance controls in place until `/readyz` succeeds and a

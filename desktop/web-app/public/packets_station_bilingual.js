@@ -838,8 +838,8 @@
   function normalizeHomeLanguages(langs, glossary) {
     var out = [];
     var add = function (raw) {
-      var code = String(raw || '').trim().toLowerCase().slice(0, 8);
-      if (code.indexOf('-') > 0) code = code.split('-')[0];
+      var code = String(raw || '').trim().toLowerCase().slice(0, 12);
+      if (/[-_]/.test(code)) code = code.split(/[-_]/)[0];
       if (SUPPORTED_LANGUAGES.indexOf(code) >= 0 && out.indexOf(code) < 0) out.push(code);
     };
     if (Array.isArray(langs)) langs.forEach(add);
@@ -870,10 +870,18 @@
       var map = rawGlossary[rawWord];
       if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
-      allow.forEach(function (code) {
-        if (isBlockedKey(code) || !Object.prototype.hasOwnProperty.call(map, code)) return;
-        var tr = cleanText(map[code], 200);
-        if (tr) kept[code] = tr;
+      var normAllow = allow.map(function (c) {
+        var s = String(c || '').trim().toLowerCase();
+        return /[-_]/.test(s) ? s.split(/[-_]/)[0] : s;
+      }).filter(Boolean);
+      Object.keys(map).forEach(function (rawKey) {
+        if (isBlockedKey(rawKey)) return;
+        var norm = String(rawKey || '').trim().toLowerCase();
+        if (/[-_]/.test(norm)) norm = norm.split(/[-_]/)[0];
+        if (!norm || isBlockedKey(norm) || normAllow.indexOf(norm) < 0) return;
+        if (Object.prototype.hasOwnProperty.call(kept, norm)) return;
+        var tr = cleanText(map[rawKey], 200);
+        if (tr) kept[norm] = tr;
       });
       if (Object.keys(kept).length) out[word] = kept;
     });
@@ -1160,6 +1168,24 @@
       });
     }
 
+    var isGlossaryWordChar = function (ch) {
+      if (!ch) return false;
+      var code = ch.charCodeAt(0);
+      return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95 || code >= 192;
+    };
+    var hasGlossaryWord = function (hayStr, needleStr) {
+      if (!hayStr || !needleStr) return false;
+      var from = 0;
+      while (from <= hayStr.length - needleStr.length) {
+        var at = hayStr.indexOf(needleStr, from);
+        if (at < 0) return false;
+        var prev = at > 0 ? hayStr.charAt(at - 1) : '';
+        var next = (at + needleStr.length) < hayStr.length ? hayStr.charAt(at + needleStr.length) : '';
+        if (!isGlossaryWordChar(prev) && !isGlossaryWordChar(next)) return true;
+        from = at + 1;
+      }
+      return false;
+    };
     var matchGlossary = function (item, code) {
       var matches = [];
       if (isCheckLesson) return matches;
@@ -1176,7 +1202,7 @@
         var tr = entry && typeof entry[code] === 'string' ? entry[code] : '';
         if (!tr) return;
         var low = word.toLowerCase();
-        if (!item || hay.indexOf(low) >= 0) matches.push({ word: word, translation: tr });
+        if (!item || hasGlossaryWord(hay, low)) matches.push({ word: word, translation: tr });
       });
       return matches;
     };
@@ -1273,7 +1299,7 @@
       dir: function () { return activeCode && packs[activeCode] ? packs[activeCode].dir : 'ltr'; },
       syncChrome: syncChrome,
       glossary: function (word) {
-        if (!activeCode || !word) return '';
+        if (isCheckLesson || !activeCode || !word) return '';
         var low = String(word).trim().toLowerCase();
         var keys = Object.keys(glossary);
         for (var i = 0; i < keys.length; i++) {
@@ -1390,9 +1416,35 @@
             win.setTimeout(function () { copyBtn.textContent = copyLabel; }, 2000);
           }
         };
+        var fallbackCopy = function () {
+          try {
+            if (!doc || typeof doc.createElement !== 'function' || !doc.body) return;
+            var ta = doc.createElement('textarea');
+            ta.value = payload;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.left = '-9999px';
+            ta.style.opacity = '0';
+            doc.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = typeof doc.execCommand === 'function' && doc.execCommand('copy');
+            doc.body.removeChild(ta);
+            if (ok) done();
+          } catch (_) {}
+        };
         var nav = (doc.defaultView && doc.defaultView.navigator) || (root && root.navigator);
         if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
-          nav.clipboard.writeText(payload).then(done, function () {});
+          try {
+            var cp = nav.clipboard.writeText(payload);
+            if (cp && typeof cp.then === 'function') cp.then(done, fallbackCopy);
+            else fallbackCopy();
+          } catch (_) {
+            fallbackCopy();
+          }
+        } else {
+          fallbackCopy();
         }
       });
       bar.appendChild(copyBtn);
@@ -1442,9 +1494,10 @@
     var getSelected = function () {
       return SUPPORTED_LANGUAGES.filter(function (c) { return inputs[c] && inputs[c].checked; });
     };
+    var previewOpts = { mode: o.mode, isCheck: o.isCheck };
     var notify = function () {
       var chosen = getSelected();
-      renderBilingualPreview(doc, fieldset, chosen);
+      renderBilingualPreview(doc, fieldset, chosen, previewOpts);
       if (typeof o.onChange === 'function') o.onChange(chosen);
     };
     SUPPORTED_LANGUAGES.forEach(function (code) {
@@ -1461,13 +1514,17 @@
       lbl.appendChild(doc.createTextNode(' ' + pack.name + ' (' + pack.nativeName + ')'));
       fieldset.appendChild(lbl);
     });
-    renderBilingualPreview(doc, fieldset, initial);
-    var sync = function (codes) {
+    renderBilingualPreview(doc, fieldset, initial, previewOpts);
+    var sync = function (codes, syncOpts) {
+      if (syncOpts && typeof syncOpts === 'object') {
+        if (syncOpts.mode !== undefined) previewOpts.mode = syncOpts.mode;
+        if (syncOpts.isCheck !== undefined) previewOpts.isCheck = syncOpts.isCheck;
+      }
       var chosen = normalizeHomeLanguages(codes || []);
       SUPPORTED_LANGUAGES.forEach(function (c) {
         if (inputs[c]) inputs[c].checked = chosen.indexOf(c) >= 0;
       });
-      renderBilingualPreview(doc, fieldset, chosen);
+      renderBilingualPreview(doc, fieldset, chosen, previewOpts);
     };
     return { node: fieldset, getSelected: getSelected, sync: sync };
   }

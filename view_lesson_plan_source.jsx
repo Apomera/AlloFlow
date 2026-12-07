@@ -6,6 +6,7 @@ function _ensureLessonPlanA11yCss() {
   style.textContent = [
     '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }',
     '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"] :focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 2px !important; }',
     '.theme-contrast [data-lesson-plan="true"] :focus-visible, [data-reading-theme="highContrast"] [data-lesson-plan="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
     '@media screen {',
     '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(div, section, article, p, details, li)[class*="bg-"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -30,15 +31,18 @@ function _ensureLessonPlanA11yCss() {
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
-    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #1e293b !important; border-color: #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #0f172a !important; border: 1px dashed #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #94a3b8 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #ffff00; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li, span)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, legend, summary, kbd, div, a, svg) { color: #ffff00 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
-    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, div, strong, svg) { color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) svg { color: #000000 !important; stroke: #000000 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #cbd5e1 !important; }',
     '}',
     '@media (forced-colors: active) { [data-lesson-plan="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-lesson-plan="true"], [data-lesson-plan="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
@@ -592,7 +596,7 @@ function LessonPlanScriptLines({ woven, phase, t }) {
   const pt = (key, fallback) => _lessonPlanLabel(t, 'lesson_plan', key, fallback);
   const text = value => _lessonPlanText(value);
   const supportFields = [['studentDoes', lt('student_does', 'Learners do')], ['possibleResponse', lt('possible_response', 'Possible learner response')], ['ifStruggling', lt('if_struggling', 'If learners need support (likely misconception)')], ['ifReady', lt('if_ready', 'If learners are ready to go further')]];
-  return <ol className="mt-3 space-y-3 border-l-4 border-indigo-300 pl-3" aria-label={pt('script_lines_label', 'Teaching script for this part')} data-plan-script-phase={phase || 'other'}>
+  return <ol className="mt-3 space-y-3 border-s-4 border-indigo-300 ps-3" aria-label={pt('script_lines_label', 'Teaching script for this part')} data-plan-script-phase={phase || 'other'}>
     {entries.map(({ step, index }) => {
       const support = supportFields.filter(([key]) => text(step[key]).trim());
       const cited = (Array.isArray(step.recommendationIds) ? step.recommendationIds : []).map(id => woven.recommendations.get(String(id))).filter(Boolean);
@@ -1570,7 +1574,7 @@ function LessonPlanView(props) {
                                                 <h5 className="font-bold text-slate-800 text-sm mb-2 leading-tight" title={option.nextTopic}>
                                                     {option.nextTopic}
                                                 </h5>
-                                                <p className="text-xs text-slate-600 italic mb-4 flex-grow leading-relaxed border-l-2 border-indigo-50 pl-2">
+                                                <p className="text-xs text-slate-600 italic mb-4 flex-grow leading-relaxed border-s-2 border-indigo-50 ps-2">
                                                     "{option.rationale}"
                                                 </p>
                                                 <button

@@ -1429,7 +1429,7 @@ const getCore = () => root.AlloWordPracticeCore;
       '.directions{font-size:13px;color:#334155;margin:0 0 14px}',
       '.fc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:2px solid #0f172a;margin-bottom:14px;page-break-inside:avoid;break-inside:avoid}',
       '.fc-side{padding:14px;min-height:140px;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}',
-      '.fc-front{border-right:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
+      '.fc-front{border-inline-end:2px dashed #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}',
       '.fc-back{display:flex;gap:12px;align-items:center}',
       '.side-tag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:6px}',
       '.word{font-size:28px;font-weight:800;margin-bottom:10px}',
@@ -2227,7 +2227,7 @@ const getCore = () => root.AlloWordPracticeCore;
     '.ws-line{width:100%;max-width:380px;height:36px;margin-top:8px;border-bottom:2px solid #000000;border-top:1px dashed #808080}',
     '.ws-build-lines{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:10px;font-size:18px;font-weight:700}',
     '.ws-build-slot{display:inline-flex;align-items:baseline}',
-    '.ws-build-blank{display:inline-block;width:52px;border-bottom:2px solid #000000;margin-right:2px}',
+    '.ws-build-blank{display:inline-block;width:52px;border-bottom:2px solid #000000;margin-inline-end:2px}',
     '.ws-sort-bank{border:1.5px solid #000000;border-radius:6px;padding:8px 10px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#ffffff}',
     '.ws-sort-cols{display:grid;gap:10px;margin-top:8px}',
     '.ws-sort-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}',
@@ -2252,7 +2252,7 @@ const getCore = () => root.AlloWordPracticeCore;
     '.ws-key{break-before:page;page-break-before:always;margin-top:24px;padding-top:12px;border-top:2px solid #000000}',
     '.ws-key-banner{margin:0 0 12px;padding:8px 12px;border:2px solid #000000;font-size:14px;font-weight:700;background:#ffffff}',
     '.ws-key h2{margin:0 0 8px;font-size:18px}.ws-key h3{margin:12px 0 4px;font-size:15px}',
-    '.ws-key-list{margin:4px 0 10px;padding-left:24px;font-size:14px;line-height:1.55}',
+    '.ws-key-list{margin:4px 0 10px;padding-inline-start:24px;font-size:14px;line-height:1.55}',
     '.ws-key-list li{margin:4px 0;break-inside:avoid;page-break-inside:avoid}',
     '@media print{body{margin:0;max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ws-noprint{display:none}.ws-key{break-before:page;page-break-before:always;margin-top:0;border-top:none}}',
   ].join('');
@@ -2350,20 +2350,42 @@ const getCore = () => root.AlloWordPracticeCore;
   }
   function _wsFmtSyl(text, useSyl) {
     const str = String(text == null ? '' : text);
-    if (!useSyl) return escHtml(str);
-    return str.replace(/[A-Za-z]+/g, tok => {
+    const escaped = escHtml(str);
+    if (!useSyl) return escaped;
+    return escaped.replace(/&[a-zA-Z0-9#]+;|[A-Za-z]+/g, tok => {
+      if (tok.charCodeAt(0) === 38) return tok; // preserve HTML entities verbatim
       const parts = tok.length >= 4 ? _splitSheetSyllables(tok) : null;
-      if (!parts || parts.length < 2) return escHtml(tok);
-      return parts.map(escHtml).join('<span class="pc-dot" aria-hidden="true">\u00b7</span>');
+      if (!parts || parts.length < 2) return tok;
+      return parts.join('<span class="pc-dot" aria-hidden="true">\u00b7</span>');
     });
   }
+  function _wsGraphemes(text) {
+    const s = String(text || '');
+    if (!s) return [];
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      try {
+        const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        const out = [];
+        for (const part of seg.segment(s)) {
+          if (part && part.segment) out.push(part.segment);
+        }
+        return out;
+      } catch (_) {}
+    }
+    return Array.from(s);
+  }
   function _wsRimeOf(word) {
-    const s = String(word || '').toLowerCase();
-    const m = /[aeiouy][a-z]*$/.exec(s);
-    return m ? m[0] : s.slice(-2);
+    let s = String(word || '').toLowerCase();
+    try { s = s.normalize('NFC'); } catch (_) {}
+    const m = /[aeiouy\u00e0-\u00f6\u00f8-\u00ff][a-z\u00e0-\u00f6\u00f8-\u00ff]*$/i.exec(s);
+    if (m) return m[0];
+    const clusters = _wsGraphemes(s).filter(ch => /[\p{L}\p{N}]/u.test(ch));
+    return clusters.slice(-2).join('');
   }
   function _wsScramble(word) {
-    const letters = String(word || '').toLowerCase().split('').filter(ch => /[a-z0-9]/i.test(ch));
+    let s = String(word || '').toLowerCase();
+    try { s = s.normalize('NFC'); } catch (_) {}
+    const letters = _wsGraphemes(s).filter(ch => /[\p{L}\p{N}]/u.test(ch));
     if (letters.length < 2) return letters;
     const out = _wsShuffle(letters, 'scramble|' + word);
     if (out.join('') === letters.join('')) {

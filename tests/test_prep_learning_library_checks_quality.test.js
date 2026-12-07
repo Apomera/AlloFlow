@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 const { warningCodes, canonical } = require(resolve(process.cwd(), 'dev-tools/non_eppp_warning_checks.cjs'));
 
-describe('All 135 Test Prep learning libraries knowledge-check quality gate', () => {
-  it('keeps all 3,739 four-choice knowledge checks across all 135 libraries free of warnings and severe length cues', () => {
+describe('All 141 Test Prep learning libraries knowledge-check quality gate', () => {
+  it('keeps all 3,859 four-choice knowledge checks across all 141 libraries free of warnings and severe length cues', () => {
     const testPrepDir = resolve(process.cwd(), 'test_prep');
     const files = fs.readdirSync(testPrepDir).filter((n) => n.endsWith('_learning_library.json')).sort();
-    expect(files).toHaveLength(135);
+    expect(files).toHaveLength(141);
 
     let total = 0;
     let tied = 0;
@@ -89,6 +89,12 @@ describe('All 135 Test Prep learning libraries knowledge-check quality gate', ()
       ncees_fe_engineering_foundation_pilot: [5, 5, 5, 5],
       isaca_cisa_foundation_pilot: [5, 5, 5, 5],
       arrt_radiography_foundation_pilot: [5, 5, 5, 5],
+      nasaa_series_65_foundation_pilot: [5, 5, 5, 5],
+      aws_soa_c02_foundation_pilot: [5, 5, 5, 5],
+      nha_cmaa_foundation_pilot: [5, 5, 5, 5],
+      cfp_financial_planner_foundation_pilot: [5, 5, 5, 5],
+      comptia_server_plus_foundation_pilot: [5, 5, 5, 5],
+      nbrc_rrt_respiratory_foundation_pilot: [5, 5, 5, 5],
     };
 
     for (const name of files) {
@@ -133,16 +139,16 @@ describe('All 135 Test Prep learning libraries knowledge-check quality gate', ()
       }
     }
 
-    expect(total).toBe(3739);
+    expect(total).toBe(3859);
     expect(warnings).toEqual({});
     expect(severe).toBe(0);
     expect(tied / total).toBeLessThan(0.20);
   });
 
-  it('keeps all 4,420 flashcards unique per library and keeps all 135 libraries, all 136 packs, and reference_catalog free of corrupted ? apostrophes', () => {
+  it('keeps all 4,540 flashcards unique per library and keeps all 141 libraries, all 142 packs, and reference_catalog free of corrupted ? apostrophes', () => {
     const testPrepDir = resolve(process.cwd(), 'test_prep');
     const libFiles = fs.readdirSync(testPrepDir).filter((n) => n.endsWith('_learning_library.json')).sort();
-    expect(libFiles).toHaveLength(135);
+    expect(libFiles).toHaveLength(141);
 
     let totalCards = 0;
     const dupFronts = [];
@@ -198,7 +204,7 @@ describe('All 135 Test Prep learning libraries knowledge-check quality gate', ()
       }
     }
 
-    expect(totalCards).toBe(4420);
+    expect(totalCards).toBe(4540);
     expect(dupFronts).toEqual([]);
     expect(dupBacks).toEqual([]);
     expect(shortBacks).toEqual([]);
@@ -292,11 +298,11 @@ describe('All 135 Test Prep learning libraries knowledge-check quality gate', ()
         expect(new Set(present.map((w) => JSON.stringify(w[field]))).size, `${file} workshop ${field} uniqueness`).toBe(present.length);
       }
     }
-    expect(workshopLibs).toBe(135);
-    expect(totalWorkshops).toBe(664);
+    expect(workshopLibs).toBe(141);
+    expect(totalWorkshops).toBe(688);
   });
 
-  it('catalogs 100% of cited reference URLs across all 136 packs and 135 learning libraries', () => {
+  it('catalogs 100% of cited reference URLs across all 142 packs and 141 learning libraries', () => {
     const testPrepDir = resolve(process.cwd(), 'test_prep');
     const catalog = JSON.parse(fs.readFileSync(resolve(testPrepDir, 'reference_catalog.json'), 'utf8'));
     const urls = new Set();
@@ -339,7 +345,7 @@ describe('All 135 Test Prep learning libraries knowledge-check quality gate', ()
     }
   });
 
-  it('keeps all editable items across all 136 exam packs free of duplicate rationales, repeated choice-rationale boilerplate, and AP/SL prose length cues', () => {
+  it('keeps all editable items across all 142 exam packs free of duplicate rationales, repeated choice-rationale boilerplate, and AP/SL prose length cues', () => {
     const testPrepDir = resolve(process.cwd(), 'test_prep');
     const digests = JSON.parse(fs.readFileSync(resolve(testPrepDir, 'reviewed_source_item_digests.json'), 'utf8'));
     const frozenIds = new Set();
@@ -351,7 +357,7 @@ describe('All 135 Test Prep learning libraries knowledge-check quality gate', ()
     const packFiles = fs.readdirSync(testPrepDir)
       .filter((n) => n.endsWith('_pack.json') || n.endsWith('_pilot.json'))
       .sort();
-    expect(packFiles).toHaveLength(136);
+    expect(packFiles).toHaveLength(142);
 
     const editableDupRats = [];
     const editableDupCrs = [];

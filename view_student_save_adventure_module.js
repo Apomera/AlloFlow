@@ -394,12 +394,25 @@ function StudentSaveAdventurePanel({
       spokePanelSynthRef.current = false;
     }
   };
+  const isPanelTtsProviderOff = () => {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        const rawCfg = window.localStorage.getItem("alloflow_ai_config");
+        if (rawCfg) {
+          const parsedCfg = JSON.parse(rawCfg);
+          if (parsedCfg && parsedCfg.ttsProvider === "off") return true;
+        }
+      }
+    } catch (_) {
+    }
+    return false;
+  };
   const togglePanelSpeech = () => {
     if (speakingPanelRef.current) {
       stopPanelSpeech();
       return;
     }
-    if (isPanelGlobalMuted()) {
+    if (isPanelGlobalMuted() || isPanelTtsProviderOff()) {
       stopPanelSpeech();
       return;
     }
@@ -418,11 +431,13 @@ function StudentSaveAdventurePanel({
       }
     }
     const spoken = parts.filter(Boolean).join(" ");
+    const rateScale = typeof window !== "undefined" && typeof window.__alloPlaybackRate === "number" && Number.isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0 ? window.__alloPlaybackRate : 1;
+    const effectiveRate = Math.max(0.5, Math.min(2, rateScale));
     try {
       if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
         speakingPanelRef.current = true;
         setIsSpeakingPanel(true);
-        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).catch(() => {
+        Promise.resolve(window.AlloSpeechPlayer.speak(spoken, { rate: effectiveRate })).catch(() => {
           if (speakingPanelRef.current) {
             speakingPanelRef.current = false;
             setIsSpeakingPanel(false);
@@ -433,6 +448,11 @@ function StudentSaveAdventurePanel({
       if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
         window.speechSynthesis.cancel();
         const utter = new window.SpeechSynthesisUtterance(spoken);
+        utter.lang = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en-US";
+        utter.rate = effectiveRate;
+        if (typeof window.__alloVoiceVolume === "number" && Number.isFinite(window.__alloVoiceVolume)) {
+          utter.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+        }
         speakingPanelRef.current = true;
         spokePanelSynthRef.current = true;
         setIsSpeakingPanel(true);

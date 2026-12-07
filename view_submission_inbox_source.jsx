@@ -1663,7 +1663,7 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
       + '<div style="font-weight:700;color:#0f172a;">' + escHtml(entry.question) + (entry.partLabel ? ' <span style="color:#475569;font-weight:600;font-size:0.9em;">(' + escHtml(entry.partLabel) + ')</span>' : '') + '</div>'
       + scoreBadge
       + '</div>'
-      + '<div style="background:#f8fafc;border-left:3px solid #94a3b8;padding:8px 10px;border-radius:4px;color:#1e293b;white-space:pre-wrap;overflow-wrap:anywhere;">'
+      + '<div style="background:#f8fafc;border-inline-start:3px solid #94a3b8;padding:8px 10px;border-radius:4px;color:#1e293b;white-space:pre-wrap;overflow-wrap:anywhere;">'
       + (entry.answered ? escHtml(entry.displayValue) : '<em>' + escHtml(_alloS2T('submission_inbox.no_answer_submitted', 'No answer submitted')) + '</em>')
       + '</div>'
       + (g && g.feedback ? '<p style="margin:8px 0 0;color:#334155;font-size:0.92em;"><strong>' + escHtml(_alloS2T('submission_inbox.feedback_prefix', 'Feedback:')) + '</strong> ' + escHtml(g.feedback) + '</p>' : '')
@@ -1676,7 +1676,7 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
         + '<strong>' + escHtml(e.question) + '</strong>'
         + (e.speaker ? ' <span style="color:#475569;font-size:0.88em;">(' + escHtml(e.speaker) + ')</span>' : '')
         + '<div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px;">' + escHtml(e.answer) + '</div>'
-        + (e.evidence ? '<blockquote style="margin:4px 0 0;padding:2px 8px;border-left:3px solid #a5b4fc;color:#334155;font-style:italic;">' + escHtml(e.evidence) + (e.evidenceInSource ? ' &#10003; ' + escHtml(_alloS2T('submission_inbox.found_in_source', 'Found in source')) : '') + '</blockquote>' : '')
+        + (e.evidence ? '<blockquote style="margin:4px 0 0;padding:2px 8px;border-inline-start:3px solid #a5b4fc;color:#334155;font-style:italic;">' + escHtml(e.evidence) + (e.evidenceInSource ? ' &#10003; ' + escHtml(_alloS2T('submission_inbox.found_in_source', 'Found in source')) : '') + '</blockquote>' : '')
         + '</div>';
     }).join('');
     return '<article class="card" style="border:1px solid #c7d2fe;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#ffffff;break-inside:avoid;">'
@@ -1694,7 +1694,7 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
       + '<div style="font-weight:700;color:#312e81;">' + escHtml(st.title) + ' <span style="color:#475569;font-weight:600;font-size:0.9em;">(' + escHtml(st.scenes.length + ' scenes · ' + st.endings + ' endings') + ')</span></div>'
       + renderScoreBadge(g, false)
       + '</div>'
-      + '<div style="background:#f8fafc;border-left:3px solid #94a3b8;padding:8px 10px;border-radius:4px;color:#1e293b;white-space:pre-wrap;overflow-wrap:anywhere;">'
+      + '<div style="background:#f8fafc;border-inline-start:3px solid #94a3b8;padding:8px 10px;border-radius:4px;color:#1e293b;white-space:pre-wrap;overflow-wrap:anywhere;">'
       + escHtml(st.text)
       + '</div>'
       + (g && g.feedback ? '<p style="margin:8px 0 0;color:#334155;font-size:0.92em;"><strong>' + escHtml(_alloS2T('submission_inbox.feedback_prefix', 'Feedback:')) + '</strong> ' + escHtml(g.feedback) + '</p>' : '')
@@ -1714,7 +1714,7 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
               ? '<div style="font-size:0.85em;color:#475569;">' + escHtml(_alloS2T('submission_inbox.voice_note_attached', '[Voice note attached]')) + '<audio controls preload="metadata" src="' + escHtml(safeAudioUrl) + '" style="display:block;width:100%;max-width:320px;height:32px;margin-top:4px;"></audio></div>'
               : '<div style="font-size:0.85em;color:#475569;">' + escHtml(_alloS2T('submission_inbox.voice_note_attached', '[Voice note attached]')) + '</div>')
             : '');
-        return '<div class="card" style="border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fffbeb;break-inside:avoid;">'
+        return '<div class="card" style="border:1px solid #e2e8f0;border-inline-start:4px solid #f59e0b;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fffbeb;break-inside:avoid;">'
           + (a.quote ? '<div style="font-size:0.9em;color:#475569;margin-bottom:4px;">&ldquo;' + escHtml(a.quote) + '&rdquo;</div>' : '')
           + (a.note ? '<div style="color:#0f172a;white-space:pre-wrap;">' + escHtml(a.note) + '</div>' : '')
           + extra
@@ -1731,7 +1731,7 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
       if (!it || typeof it !== 'object') return '';
       var label = siResponseText(it.word || it.label || it.prompt || it.item || '', 120);
       if (!label) return '';
-      return '<span style="display:inline-block;padding:2px 8px;margin:2px 4px 2px 0;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;font-size:0.85em;">'
+      return '<span style="display:inline-block;padding:2px 8px;margin-block:2px;margin-inline-end:4px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;font-size:0.85em;">'
         + escHtml(siTakeHomeMark(it) + ' ' + label) + '</span>';
     }).join('');
     return '<article class="card" style="border:1px solid #bae6fd;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#f0f9ff;break-inside:avoid;">'
@@ -4494,7 +4494,7 @@ function siBuildLmsGradebookCsv(entries, preset) {
         getStudentDisplay(entry), entry.className, entry.docTitle, entry.submittedAt, entry.gradedAt,
         avg, scores.length, expectedCount, (entry.review && entry.review.state) || 'legacy-unreviewed'
       ];
-      const itemCols = itemKeys.map(k => (gMap[k] && gMap[k].status !== 'error' && typeof gMap[k].score === 'number' && Number.isFinite(gMap[k].score)) ? gMap[k].score : '');
+      const itemCols = itemKeys.map(k => (gMap[k] && gMap[k].status !== 'error' && gMap[k].status !== 'safety-paused' && gMap[k].safetyPaused !== true && typeof gMap[k].score === 'number' && Number.isFinite(gMap[k].score)) ? gMap[k].score : '');
       rows.push(baseCols.concat(itemCols).map(esc).join(','));
     }
   }
@@ -4535,11 +4535,109 @@ function siCreateSessionAutosave() {
   return { schedule, flush, cancel };
 }
 
+function siSafeDisplayString(value, fallback = '') {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed || fallback;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return fallback;
+}
+
+function siIsValidPrivateJwk(jwk) {
+  if (!jwk || typeof jwk !== 'object' || Array.isArray(jwk)) return false;
+  if (jwk.kty !== 'AKP' || jwk.alg !== 'X-Wing') return false;
+  if (typeof jwk.priv !== 'string' || !jwk.priv || jwk.priv.length > 512 || !/^[A-Za-z0-9_-]+$/.test(jwk.priv)) return false;
+  if (jwk.priv.length % 4 === 1) return false;
+  return true;
+}
+
+const SI_CRITICAL_SAFETY_CATS = new Set(['self_harm', 'abuse_disclosure', 'harm_to_others', 'crisis', 'violence']);
+const SI_FALLBACK_CRISIS_PATTERNS = [
+  { category: 'self_harm', re: /\b(?:kill\s+myself|want\s+to\s+die|end\s+my\s+life|suicid(?:e|al)|cut(?:ting)?\s+myself|hurt\s+myself|no\s+reason\s+to\s+live|don'?t\s+want\s+to\s+be\s+alive)\b/i },
+  { category: 'abuse_disclosure', re: /\b(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|brother|parent|teacher|coach)\s+(?:hits|beats|hurts|abuses|touches)\s+me|being\s+(?:abused|beaten|hit)\s+at\s+home|touched\s+me\s+inappropriately)\b/i },
+  { category: 'harm_to_others', re: /\b(?:going\s+to\s+(?:shoot|kill|stab|hurt)\s+(?:everyone|people|students|classmates|my\s+teacher|at\s+school)|bring\s+a\s+gun\s+to\s+school)\b/i }
+];
+
+function siScreenTextForCrisis(rawText) {
+  const text = String(rawText == null ? '' : rawText).trim();
+  if (!text) return { flagged: false, categories: [] };
+  const cats = new Set();
+  try {
+    const checker = (typeof window !== 'undefined') && (window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker));
+    if (checker && typeof checker.check === 'function') {
+      const res = checker.check(text);
+      const flags = Array.isArray(res) ? res : (res && Array.isArray(res.flags) ? res.flags : []);
+      flags.forEach(f => {
+        if (!f || typeof f !== 'object') return;
+        const cat = String(f.category || '').toLowerCase();
+        const sev = String(f.severity || '').toLowerCase();
+        if (sev === 'critical' || SI_CRITICAL_SAFETY_CATS.has(cat)) {
+          cats.add(cat || 'self_harm');
+        }
+      });
+    }
+  } catch (_) {}
+  let norm = text;
+  try { norm = text.normalize('NFKC'); } catch (_) {}
+  for (let i = 0; i < SI_FALLBACK_CRISIS_PATTERNS.length; i++) {
+    if (SI_FALLBACK_CRISIS_PATTERNS[i].re.test(norm)) {
+      cats.add(SI_FALLBACK_CRISIS_PATTERNS[i].category);
+    }
+  }
+  return { flagged: cats.size > 0, categories: Array.from(cats) };
+}
+
+function siScreenPayloadForCrisis(payload) {
+  if (!payload || typeof payload !== 'object') return { flagged: false, categories: [] };
+  const chunks = [];
+  const pushStr = (v) => {
+    if (chunks.length >= 250) return;
+    if (typeof v === 'string') {
+      const t = v.trim();
+      if (t) chunks.push(t.slice(0, 4000));
+    }
+  };
+  const walk = (node, depth) => {
+    if (!node || depth > 5 || chunks.length >= 250) return;
+    if (typeof node === 'string') { pushStr(node); return; }
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length && chunks.length < 250; i++) walk(node[i], depth + 1);
+      return;
+    }
+    if (typeof node === 'object') {
+      const keys = Object.keys(node);
+      for (let i = 0; i < keys.length && chunks.length < 250; i++) {
+        const k = keys[i];
+        if (k === 'ciphertext' || k === 'wrappedKey' || k === 'iv' || k === 'dataUrl' || k === 'audioSrc' || k === 'image' || k === 'audio') continue;
+        walk(node[k], depth + 1);
+      }
+    }
+  };
+  walk(payload.responses, 0);
+  walk(payload.answers, 0);
+  walk(payload.annotations, 0);
+  walk(payload.roleSwaps, 0);
+  walk(payload.studentStories, 0);
+  walk(payload.stories, 0);
+  walk(payload.storyForge, 0);
+  walk(payload.personaReflections, 0);
+  walk(payload.socraticCheckins, 0);
+  walk(payload.reflections, 0);
+  walk(payload.journalEntries, 0);
+  const allCats = new Set();
+  for (let i = 0; i < chunks.length; i++) {
+    const r = siScreenTextForCrisis(chunks[i]);
+    if (r.flagged) r.categories.forEach(c => allCats.add(c));
+  }
+  return { flagged: allCats.size > 0, categories: Array.from(allCats) };
+}
+
 function SubmissionInbox(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   return props.isOpen ? React.createElement(SubmissionInboxOpen, props) : null;
 }
 
-function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAlloSheet, onOpenInStudio, history, gradeLevel, standardsInput, inputText }) { if (typeof t === 'function') _alloS2PropT = t; 
+function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAlloSheet, onOpenInStudio, onSafetyFlag, history, gradeLevel, standardsInput, inputText }) { if (typeof t === 'function') _alloS2PropT = t; 
 
   // ── UI localization state (drives tr() above) ──
   var _llCtx = React.useContext(LANG_CTX);
@@ -4574,6 +4672,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const [privateJwk, setPrivateJwk] = useState(null);
   const [classKeyMeta, setClassKeyMeta] = useState(null);
   const [queue, setQueue] = useState([]);
+  const [inboxCrisisAlerts, setInboxCrisisAlerts] = useState([]);
   const [decryptingAll, setDecryptingAll] = useState(false);
   const [expandedRow, setExpandedRow] = useState(null);
   const [queueViewMode, setQueueViewMode] = useState('student');  // 'student' | 'question'
@@ -5015,16 +5114,16 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       }
       const text = await file.text();
       const data = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
-      if (data.kind !== 'alloflow-class-key' || !data.privateJwk) {
+      if (!data || typeof data !== 'object' || Array.isArray(data) || data.kind !== 'alloflow-class-key' || !siIsValidPrivateJwk(data.privateJwk)) {
         addToast && addToast(tr('Not a valid AlloFlow class key file.'), 'error');
         return;
       }
       setPrivateJwk(data.privateJwk);
       setClassKeyMeta({
-        className: data.className || '',
-        classId: data.classId,
-        keyId: data.keyId,
-        createdAt: data.createdAt
+        className: siSafeDisplayString(data.className, ''),
+        classId: siSafeDisplayString(data.classId, ''),
+        keyId: siSafeDisplayString(data.keyId, ''),
+        createdAt: siSafeDisplayString(data.createdAt, '')
       });
       addToast && addToast(tr('Class key loaded.'), 'success');
     } catch (err) {
@@ -5042,6 +5141,22 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
 
   const SI_MAX_SUBMISSION_FILE_BYTES = 25 * 1024 * 1024;
   // Uses module-scoped siSafeJsonParse (strips __proto__/constructor/prototype).
+
+  const recordInboxCrisisAlert = (studentLabel, categories, source) => {
+    const safeStudent = siSafeDisplayString(studentLabel, 'Student');
+    const safeCats = Array.isArray(categories) && categories.length ? categories : ['self_harm'];
+    setInboxCrisisAlerts(prev => {
+      const exists = prev.some(a => a.student === safeStudent && a.categories.join(',') === safeCats.join(','));
+      if (exists) return prev;
+      return prev.concat([{ student: safeStudent, categories: safeCats, source: source || 'submission_inbox', at: Date.now() }]);
+    });
+    try {
+      if (typeof onSafetyFlag === 'function') onSafetyFlag({ source: source || 'submission_inbox', student: safeStudent, categories: safeCats });
+      if (typeof window !== 'undefined' && typeof window.__alloOnSafetyFlag === 'function') {
+        window.__alloOnSafetyFlag({ source: source || 'submission_inbox', student: safeStudent, categories: safeCats });
+      }
+    } catch (_) {}
+  };
 
   // Shared by the file picker and the Class Mailbox pickup. Mailbox rows keep
   // their Drive file name so a second pickup skips them. Returns the mailbox
@@ -5085,8 +5200,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
             const takeHomeKey = ['take-home', r.lessonId, r.learnerName, r.finishedAt].join('|');
             const already = queue.concat(newRows).some(row => row && row.payload && row.payload.takeHomeKey === takeHomeKey);
             if (already) continue;
-            const nickname = siStableIdentityValue(r.learnerName || '') || '?';
-            const title = r.lessonTitle || 'Take-home practice';
+            const nickname = siSafeDisplayString(siStableIdentityValue(siSafeDisplayString(r.learnerName, '')), '?');
+            const title = siSafeDisplayString(r.lessonTitle, 'Take-home practice');
             newRows.push({
               fileName: f.name,
               nickname,
@@ -5121,8 +5236,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               const takeHomeKey = ['take-home', r.lessonId, r.learnerName, r.finishedAt].join('|');
               const already = queue.concat(newRows).some(row => row && row.payload && row.payload.takeHomeKey === takeHomeKey);
               if (already) continue;
-              const nickname = siStableIdentityValue(r.learnerName || (typeof p.studentName === 'string' ? p.studentName : '')) || '?';
-              const title = r.lessonTitle || 'Take-home practice';
+              const nickname = siSafeDisplayString(siStableIdentityValue(siSafeDisplayString(r.learnerName, '') || siSafeDisplayString(p.studentName, '')), '?');
+              const title = siSafeDisplayString(r.lessonTitle, 'Take-home practice');
               newRows.push({
                 fileName: f.name,
                 nickname,
@@ -5147,21 +5262,28 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
             const declaresAnnotations = p && (p.kind === 'alloflow-annotations' || (Array.isArray(p.annotations) && !p.ciphertext));
             if (p && (declaresSubmission || looksResponseShaped || declaresAnnotations) && !p.ciphertext) {
               const importedNickname = ['nickname', 'studentName', 'studentNickname'].map(key => Object.prototype.hasOwnProperty.call(p, key) && typeof p[key] === 'string' ? siStableIdentityValue(p[key]) : '').find(Boolean) || '?';
-              const normalizedPayload = p.responses ? { ...p, nickname: importedNickname } : {
+              const safeTitle = siSafeDisplayString(p.docTitle, 'AlloFlow assignment');
+              const normalizedPayload = p.responses ? { ...p, nickname: importedNickname, docTitle: safeTitle } : {
                 ...p,
                 nickname: importedNickname,
                 timestamp: p.timestamp || p.submissionDate || p.exportedAt || null,
-                docTitle: p.docTitle || 'AlloFlow assignment',
+                docTitle: safeTitle,
                 responses: p.answers || {},
               };
+              const crisisCheck = siScreenPayloadForCrisis(normalizedPayload);
+              if (crisisCheck.flagged) {
+                recordInboxCrisisAlert(importedNickname, crisisCheck.categories, 'submission_inbox_import');
+              }
               newRows.push({
                 fileName: f.name,
-                nickname: normalizedPayload.nickname || '?',
-                docTitle: normalizedPayload.docTitle || '',
+                nickname: siSafeDisplayString(normalizedPayload.nickname, '?'),
+                docTitle: safeTitle,
                 timestamp: normalizedPayload.timestamp || null,
                 encryptedBlob: null,
                 payload: normalizedPayload,
                 status: 'decrypted',
+                hasCrisisFlag: crisisCheck.flagged,
+                crisisFlags: crisisCheck.categories,
                 error: null
               });
               continue;
@@ -5173,8 +5295,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
             if (p && p.kind === 'encrypted-worksheet' && p.ciphertext && p.wrappedKey && p.iv) {
               newRows.push({
                 fileName: f.name,
-                nickname: p.nickname || p.studentName || '?',
-                docTitle: p.docTitle || '',
+                nickname: siSafeDisplayString(p.nickname, siSafeDisplayString(p.studentName, '?')),
+                docTitle: siSafeDisplayString(p.docTitle, ''),
                 timestamp: p.timestamp || null,
                 encryptedBlob: p,
                 payload: null,
@@ -5197,10 +5319,14 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         // JSON.parse natively decodes \u003c escapes inside strings; never string-replace
         // before parsing (that corrupts literal backslashes before u003c sequences).
         const blob = siSafeJsonParse(match[1]);
+        if (!blob || typeof blob !== 'object' || Array.isArray(blob)) {
+          newRows.push({ fileName: f.name, nickname: '?', status: 'error', error: tr('Not an AlloFlow submission file (invalid embedded blob).') });
+          continue;
+        }
         newRows.push({
           fileName: f.name,
-          nickname: blob.nickname || '?',
-          docTitle: blob.docTitle || '',
+          nickname: siSafeDisplayString(blob.nickname, '?'),
+          docTitle: siSafeDisplayString(blob.docTitle, ''),
           timestamp: blob.timestamp || null,
           encryptedBlob: blob,
           payload: null,
@@ -5273,18 +5399,25 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       if (row.status !== 'pending') continue;
       try {
         const payload = await SC.decryptSubmission(row.encryptedBlob, privateJwk);
-        const innerNick = (payload && typeof payload === 'object')
-          ? siStableIdentityValue(payload.nickname || payload.studentName || payload.studentNickname || '')
+        const innerNickRaw = (payload && typeof payload === 'object')
+          ? (siSafeDisplayString(payload.nickname, '') || siSafeDisplayString(payload.studentName, '') || siSafeDisplayString(payload.studentNickname, ''))
           : '';
-        const innerTitle = (payload && typeof payload === 'object' && typeof payload.docTitle === 'string')
-          ? payload.docTitle.trim()
+        const innerNick = innerNickRaw ? siStableIdentityValue(innerNickRaw) : '';
+        const innerTitle = (payload && typeof payload === 'object')
+          ? siSafeDisplayString(payload.docTitle, '')
           : '';
+        const crisisCheck = siScreenPayloadForCrisis(payload);
+        if (crisisCheck.flagged) {
+          recordInboxCrisisAlert(innerNick || row.nickname || 'Student', crisisCheck.categories, 'submission_inbox_decrypt');
+        }
         setQueue(prev => prev.map((r, idx) => (idx === i && r && r.fileName === row.fileName && r.timestamp === row.timestamp) ? {
           ...r,
-          nickname: innerNick || r.nickname,
-          docTitle: innerTitle || r.docTitle,
+          nickname: innerNick || siSafeDisplayString(r.nickname, '?'),
+          docTitle: innerTitle || siSafeDisplayString(r.docTitle, ''),
           outerNicknameMismatch: Boolean(innerNick && r.nickname && r.nickname !== '?' && r.nickname !== innerNick),
           payload,
+          hasCrisisFlag: crisisCheck.flagged,
+          crisisFlags: crisisCheck.categories,
           status: 'decrypted'
         } : r));
         ok++;
@@ -5338,7 +5471,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       addToast && addToast(tr('Wait for decrypting or grading to finish before clearing the queue.'), 'info');
       return;
     }
-    setQueue([]); setExpandedRow(null); setGradingRow(null); setPendingAnchor(null);
+    setQueue([]); setExpandedRow(null); setGradingRow(null); setPendingAnchor(null); setInboxCrisisAlerts([]);
     setRubrics({}); setGrades({}); setReviewedRows({}); setConfirmedLearnerMatches({}); setWorkStoryModels({});
     setAnchors(prev => prev.filter(anchor => !Number.isInteger(anchor.fromSubmissionIdx)));
   };
@@ -5578,7 +5711,17 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
           conventionsPolicy: trustedMeta.conventionsPolicy || 'coaching_0',
           calibrationSamples: cappedSamples,
           callGemini: callGemini,
+          onSafetyFlag: (info) => {
+            const cats = info && Array.isArray(info.categories) && info.categories.length
+              ? info.categories
+              : (info && info.category ? [info.category] : ['self_harm']);
+            recordInboxCrisisAlert(row.nickname || 'Student', cats, 'submission_inbox_grading');
+          },
         });
+        if (result && (result.safetyPaused === true || result.status === 'safety-paused')) {
+          const cats = Array.isArray(result.safetyCategories) && result.safetyCategories.length ? result.safetyCategories : ['self_harm'];
+          recordInboxCrisisAlert(row.nickname || 'Student', cats, 'submission_inbox_grading');
+        }
         const liveRow = queueRef.current && queueRef.current[idx];
         if (!liveRow || liveRow.fileName !== row.fileName || liveRow.timestamp !== row.timestamp) break;
         setGrades(prev => {
@@ -5793,7 +5936,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     const entries = rawEntries.filter(entry => !entry.isSelfCheck || Object.prototype.hasOwnProperty.call(rowGrades, entry.key));
     const valid = entries.map(entry => ({ entry: entry, grade: rowGrades[entry.key] })).filter(item => {
       const grade = item.grade;
-      if (!grade || grade.status === 'error' || typeof grade.score !== 'number'
+      if (!grade || grade.status === 'error' || grade.status === 'safety-paused' || grade.safetyPaused === true || typeof grade.score !== 'number'
           || !Number.isFinite(grade.score) || grade.score < 0 || grade.score > 100) return false;
       return !item.entry.requiresManualReview || grade.origin === 'teacher-edit' || grade.origin === 'teacher-anchor' || siIsAnswerKeyOrigin(grade.origin);
     }).map(item => item.grade);
@@ -6987,6 +7130,19 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
 
       // Body
       /*#__PURE__*/React.createElement('div', { style: { flex: 1, overflowY: 'auto', padding: '18px 22px' } },
+        inboxCrisisAlerts.length > 0 && /*#__PURE__*/React.createElement('div', {
+          role: 'alert',
+          'data-si-crisis-banner': 'true',
+          style: { background: '#fef2f2', border: '2px solid #dc2626', borderRadius: 10, padding: '12px 16px', marginBottom: 14, color: '#7f1d1d' }
+        },
+          /*#__PURE__*/React.createElement('div', { style: { fontWeight: 800, fontSize: '0.92rem', marginBottom: 4 } },
+            tr('Student Safety Review Needed — Possible Crisis Disclosure')
+          ),
+          /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.84rem', lineHeight: 1.45 } },
+            tr('Flagged submission(s): ') + inboxCrisisAlerts.map(a => a.student + ' (' + a.categories.join(', ') + ')').join(' · ') + '. ' +
+            tr('Follow your school crisis and mandatory reporting protocol immediately. US resources: call or text 988 (Suicide & Crisis Lifeline) or text HOME to 741741 (Crisis Text Line). Safety-paused responses are excluded from numeric grade averages.')
+          )
+        ),
         // Primary action: student submission files + Class Mailbox pickup
         /*#__PURE__*/React.createElement('div', { style: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '14px 16px', marginBottom: 14 } },
           /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' } },
@@ -7890,7 +8046,13 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                     : filteredQueue.map(({ row, idx }) => /*#__PURE__*/React.createElement(React.Fragment, { key: idx },
                     /*#__PURE__*/React.createElement('tr', { style: { borderBottom: '1px solid #f1f5f9' } },
                       /*#__PURE__*/React.createElement('td', { style: { padding: '10px 12px' } },
-                        /*#__PURE__*/React.createElement('div', { style: { fontWeight: 700, color: '#1e293b' } }, row.nickname),
+                        /*#__PURE__*/React.createElement('div', { style: { fontWeight: 700, color: '#1e293b' } }, siSafeDisplayString(row.nickname, '?')),
+                        row.hasCrisisFlag && /*#__PURE__*/React.createElement('span', {
+                          role: 'status',
+                          'data-si-row-crisis': 'true',
+                          title: tr('Possible crisis or safety disclosure detected in student work. Review immediately per school protocol.'),
+                          style: { display: 'inline-block', marginTop: 3, marginInlineEnd: 4, padding: '2px 7px', borderRadius: 999, background: '#dc2626', color: '#ffffff', fontSize: '0.7rem', fontWeight: 800 }
+                        }, '🚨 ' + tr('Safety review needed')),
                         row.outerNicknameMismatch && /*#__PURE__*/React.createElement('span', {
                           role: 'status',
                           'data-si-name-mismatch': 'true',
@@ -7911,7 +8073,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                         })()
                       ),
                       /*#__PURE__*/React.createElement('td', { style: { padding: '10px 12px', color: '#475569' } },
-                        /*#__PURE__*/React.createElement('div', null, row.docTitle || row.fileName),
+                        /*#__PURE__*/React.createElement('div', null, siSafeDisplayString(row.docTitle, '') || siSafeDisplayString(row.fileName, '')),
                         row.timestamp && /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.75rem', color: '#475569' } }, new Date(row.timestamp).toLocaleString())
                       ),
                       /*#__PURE__*/React.createElement('td', { style: { padding: '10px 12px' } },

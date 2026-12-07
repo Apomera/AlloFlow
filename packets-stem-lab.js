@@ -1128,7 +1128,7 @@
       font: wsFontEntry(fontId),
       pageSize: pageSize,
       answerKey: answerKey,
-      selfReflection: selfReflection,
+      selfReflection: isCheckMode ? false : selfReflection,
       bilingualLangs: bilingualLangs,
       bilingualPacks: bilingualPacks,
       bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
@@ -1766,9 +1766,11 @@
     lazyScriptPromises[file] = new Promise(function (resolve) {
       var settled = false;
       var sc = null;
+      var timer = 0;
       var finish = function () {
         if (settled) return;
         settled = true;
+        if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; }
         var ok = !!isReady();
         if (!ok) {
           delete lazyScriptPromises[file];
@@ -1782,7 +1784,7 @@
           sc = existing;
           existing.addEventListener('load', finish);
           existing.addEventListener('error', finish);
-          if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
+          if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 4000);
           return;
         }
         sc = document.createElement('script');
@@ -1792,7 +1794,9 @@
         sc.onload = finish;
         sc.onerror = finish;
         (document.head || document.documentElement || document.body).appendChild(sc);
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 12000);
       } catch (_) {
+        if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; }
         delete lazyScriptPromises[file];
         resolve(false);
       }
@@ -2405,7 +2409,7 @@
       bilingualPacks: opts.bilingualPacks,
       bilingualGlossary: cerGloss && Object.keys(cerGloss).length ? cerGloss : undefined,
       workedExamples: cerExamples.length ? cerExamples : undefined,
-      selfReflection: extra.selfReflection !== undefined ? !!extra.selfReflection : !!opts.selfReflection,
+      selfReflection: cerIsCheck ? false : (extra.selfReflection !== undefined ? !!extra.selfReflection : !!opts.selfReflection),
     };
   }
 

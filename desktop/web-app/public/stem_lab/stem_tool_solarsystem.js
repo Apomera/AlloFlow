@@ -3791,12 +3791,12 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
               rows.push([p.name, visited ? 'Visited' : 'Not visited', 'Samples: ' + samples + ', Journal: ' + journal]);
             });
             var csv = rows.map(function(r) { return r.map(function(c) { var s = String(c == null ? '' : c); if (typeof c !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !(s.trim() !== '' && isFinite(Number(s)) && /^[+-]?\d+(?:\.\d+)?$/.test(s.trim()))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
-            var blob = new Blob([csv], { type: 'text/csv' });
+            var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'solar_explorer_progress_' + new Date().toISOString().slice(0, 10) + '.csv';
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             if (addToast) addToast('\uD83D\uDCCA Progress report exported!', 'success');
           }
 
@@ -30224,7 +30224,7 @@ var i = 0;
                             '<h1 style="margin:0 0 2px;font-size:20px;color:#86efac">\uD83D\uDCD3 ' + droneEscapeHtml(sel.name) + ' Field Journal</h1>' +
                             '<div style="font-size:11px;color:#94a3b8;margin-bottom:18px">' + droneEscapeHtml(modeLabel) + ' \u2022 exported ' + new Date().toLocaleString() + ' \u2022 ' + droneJournalEntries.length + ' field note' + (droneJournalEntries.length === 1 ? '' : 's') + '</div>' +
                             entryHtml + '</main></body></html>';
-                          var journalBlob = new Blob([docHtml], { type: 'text/html' });
+                          var journalBlob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
                           var journalUrl = URL.createObjectURL(journalBlob);
                           var journalLink = document.createElement('a');
                           journalLink.href = journalUrl;

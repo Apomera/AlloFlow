@@ -15263,7 +15263,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     };
                     var json = JSON.stringify(profile, null, 2);
                     try {
-                      var blob = new Blob([json], { type: 'application/json' });
+                      var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
                       var url = URL.createObjectURL(blob);
                       var a = document.createElement('a');
                       a.href = url;
@@ -15386,7 +15386,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         if (json.length > MAX_BACKUP_FILE_CHARS) {
                           throw new Error('Backup exceeds the 5 MB restore limit. Remove large visual gallery images and try again.');
                         }
-                        var blob = new Blob([json], { type: 'application/json' });
+                        var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
                         var url = URL.createObjectURL(blob);
                         var a = document.createElement('a');
                         a.href = url;
@@ -22242,7 +22242,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var url = null;
     var a = null;
     try {
-      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
       url = URL.createObjectURL(blob);
       a = document.createElement('a');
       a.href = url;

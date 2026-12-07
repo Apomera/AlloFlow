@@ -231,6 +231,15 @@
   .workspace-status button:hover { opacity: 0.92; }
   :root[data-theme="contrast"] .workspace-status button, :root[data-reading-theme="highContrast"] .workspace-status button, html.theme-contrast .workspace-status button { background: #000000; color: #ffff00; border: 2px solid #ffff00; }
   @media (max-width: 760px) { .wrap { flex-direction: column; } .tutor { flex: 0 0 55%; border-inline-end: 0; border-bottom: 1px solid var(--line); } }
+  @media print {
+    @page { margin: 14mm; }
+    :root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    html, body { background: #ffffff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; }
+    .skip-link, a-scene, .a-enter-vr, .a-enter-ar, [data-print-hide="true"] { display: none !important; }
+    main, section, article, .card, .panel, .tutor, .coach { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; border-color: #cbd5e1 !important; overflow: visible !important; }
+    .card, section, tr, figure { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -728,7 +737,7 @@
   }
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (typeof v !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+    if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function rowsToCsv(attributes, rows) {
@@ -1875,18 +1884,36 @@
     var ds = currentDataset();
     if (!isSurvey(ds)) return;
     var text = rowsToCsv(ds.attributes, surveyRows);
+    function copiedOk() {
+      surveyCopyBox.hidden = true;
+      surveyStatus.textContent = fill(S('survey_copied'), { n: surveyRows.length });
+    }
     function manual() {
       surveyCopyBox.value = text; surveyCopyBox.hidden = false;
       surveyStatus.textContent = S('survey_copy_manual');
       try { surveyCopyBox.focus(); surveyCopyBox.select(); } catch (_) {}
     }
+    function execFallback() {
+      try {
+        if (document.body && typeof document.execCommand === 'function') {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(ta);
+          var ok = false;
+          try { ta.select(); ok = !!document.execCommand('copy'); } finally { ta.remove(); }
+          if (ok) { copiedOk(); return; }
+        }
+      } catch (_) {}
+      manual();
+    }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { surveyCopyBox.hidden = true; surveyStatus.textContent = fill(S('survey_copied'), { n: surveyRows.length }); }, manual);
+        navigator.clipboard.writeText(text).then(copiedOk, execFallback);
         return;
       }
     } catch (_) {}
-    manual();
+    execFallback();
   }
   function pasteSurvey() {
     var ds = currentDataset();

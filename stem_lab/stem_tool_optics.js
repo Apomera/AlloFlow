@@ -7036,7 +7036,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         addRow('detector_depth_trail', depth, detectorMm * 1e-3, distance * depth);
       }
       var csv = rows.map(function(row) { return row.map(csvCell).join(','); }).join('\r\n');
-      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
       var href = URL.createObjectURL(blob);
       var link = document.createElement('a');
       link.href = href; link.download = 'optics-lab-' + tab + '-wave-profile.csv';
@@ -10756,7 +10756,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ]);
       });
       var csv = rows.map(function(row) { return row.map(csvCell).join(','); }).join('\r\n');
-      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
       var href = URL.createObjectURL(blob);
       var link = document.createElement('a');
       link.href = href; link.download = 'optics-lab-' + tab + '-trials.csv';

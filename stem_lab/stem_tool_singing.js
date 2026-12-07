@@ -11981,7 +11981,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var sysName = '';
         KEY_SYSTEMS.forEach(function (k) { if (k[0] === system) sysName = k[1]; });
         var title = count > 1 ? t('stem.singing.vs_print_title_many', 'Sight-Singing') : t('stem.singing.vs_print_title_one', 'Sight-Singing Melody');
-        return '<!doctype html><html lang="' + vsEsc((document.documentElement && document.documentElement.lang) || 'en') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + vsEsc(title + ' · ' + codes[0]) + '</title><style>' +
+        var _vsLang = vsEsc((document.documentElement && document.documentElement.lang) || 'en');
+        var _vsRtl = (document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_vsLang);
+        return '<!doctype html><html lang="' + _vsLang + '"' + (_vsRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + vsEsc(title + ' · ' + codes[0]) + '</title><style>' +
           '@page{margin:0}html,body{margin:0;background:#fff;color:#111}body{font-family:Georgia,"Times New Roman",serif}' +
           '.sheet{padding:0.5in;-webkit-box-decoration-break:clone;box-decoration-break:clone}h1{font-size:20pt;margin:0 0 6pt}' +
           '.name{font-size:12pt;margin:0 0 6pt}.spec{font-size:9.5pt;color:#333;margin:0 0 10pt}.item{break-inside:avoid;page-break-inside:avoid;margin:0 0 4pt}' +
@@ -11991,7 +11993,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           block(items) +
           '<p class="foot">' + vsEsc(count > 1 ? t('stem.singing.vs_print_foot_many', 'To hear one of these: open the Singing Lab in AlloFlow, Sight Reading, choose the same settings and type its exercise code.') : t('stem.singing.vs_print_foot_one', 'To hear it: open the Singing Lab in AlloFlow, Sight Reading, choose the same settings and type the exercise code.')) + '</p>' +
           (system ? '<div class="key"><h1>' + vsEsc(t('stem.singing.vs_print_answer_key', 'Answer key')) + '</h1><p class="spec">' + vsEsc(sysName.replace(/^[^:]*:\s*/, '').replace(/^./, function (ch) { return ch.toUpperCase(); }) + ' · ' + spec) + '</p>' + block(keyItems) + '</div>' : '') +
-          '</div><script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>';
+          '</div></body></html>';
       }, function (e) { holder.remove(); throw e; });
     }
     function printSheet() {
@@ -12011,6 +12013,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           w.document.open();
           w.document.write(html);
           w.document.close();
+          setTimeout(function () { try { if (w && !w.closed) w.print(); } catch (_) {} }, 250);
           setNote(t('stem.singing.vs_print_opened', 'The page to print opened in a new window.'));
         } else {
           var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));

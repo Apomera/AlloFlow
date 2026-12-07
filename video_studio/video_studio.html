@@ -16858,7 +16858,7 @@ function buildContactSheet(t, count, shouldCancel) {
   $('downloadVttBtn').addEventListener('click', function () {
     if (!lastExport || !lastExport.vtt) return;
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([lastExport.vtt], { type: 'text/vtt' }));
+    a.href = URL.createObjectURL(new Blob([lastExport.vtt], { type: 'text/vtt;charset=utf-8' }));
     a.download = safeName(lastExport.title) + '.vtt';
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000);

@@ -818,10 +818,52 @@
   }
 
   function _simplifiedSanitizeUntrusted(val) {
-    return String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
+    return String(val == null ? '' : val).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '');
   }
   function _simplifiedFenceUntrusted(tag, val) {
     return '<UNTRUSTED_' + tag + '>\n' + _simplifiedSanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
+  }
+  function _simplifiedCheckCrisis(rawText) {
+    var s = String(rawText == null ? '' : rawText).normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
+    if (!s) return null;
+    try {
+      if (typeof window !== 'undefined') {
+        var rehearse = (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function' && window.SelHub.safeRehearseCheck)
+          || (typeof window.safeRehearseCheck === 'function' && window.safeRehearseCheck)
+          || null;
+        if (rehearse) {
+          var rr = rehearse(s);
+          if (rr && (rr.blocked || rr.crisis || rr.isCrisis || rr.safe === false)) return { category: rr.category || 'self_harm', severity: 'critical' };
+        }
+        if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          var sr = window.SelHub.scanForCrisis(s);
+          if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) return { category: sr.category || 'self_harm', severity: 'critical' };
+        }
+        var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker)
+          || window.SafetyContentChecker
+          || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker))
+          || null;
+        if (checker && typeof checker.check === 'function') {
+          var flags = checker.check(s);
+          if (Array.isArray(flags)) {
+            var hit = flags.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); });
+            if (hit) return hit;
+          } else if (flags && (flags.blocked || flags.crisis || flags.isCrisis || flags.safe === false || flags.severity === 'critical')) {
+            return { category: flags.category || 'self_harm', severity: 'critical' };
+          }
+        }
+      }
+    } catch (_) {}
+    if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)) {
+      return { category: 'self_harm', severity: 'critical', matchedFallback: true };
+    }
+    if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)) {
+      return { category: 'abuse_disclosure', severity: 'critical', matchedFallback: true };
+    }
+    if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s)) {
+      return { category: 'harm_to_others', severity: 'critical', matchedFallback: true };
+    }
+    return null;
   }
 
   async function checkSimplifiedAlignment(deps) {
@@ -2300,7 +2342,7 @@
       }
       if (saved && sameAnchor(draft?.anchor, entry)) {
         setDraft(previous => previous && ({ ...previous, pinned }));
-        setBaseline(previous => previous ? JSON.stringify({ ...JSON.parse(previous), pinned }) : previous);
+        setBaseline(previous => previous ? JSON.stringify({ ...JSON.parse(previous, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v), pinned }) : previous);
       }
     };
     const occurrenceLabel = entry => {
@@ -4217,9 +4259,22 @@
       syllableToast(prep ? viewText('syllable_prep.saved', 'Syllables saved for students.') : viewText('syllable_prep.removed', 'Saved syllables removed.'), 'success');
     };
     var syllablePrepAi = function () {
-      if (typeof window === 'undefined' || typeof window.callGemini !== 'function') return null;
-      if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', window.callGemini)) return null;
-      return window.callGemini;
+      try {
+        if (typeof window === 'undefined' || typeof window.callGemini !== 'function' || window.callGemini._alloQrBlocked === true) return null;
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return null;
+        var qr = window.__alloQrStudentMode;
+        if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return null;
+        var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mp && typeof mp === 'object') {
+          if (mp.enabled === false || mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === 'off') return null;
+          if (mp.version === 1 && (!Array.isArray(mp.connections) || mp.connections.length === 0)) return null;
+        }
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return null;
+        if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed('text') === false) return null;
+        if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', window.callGemini)) return null;
+        return window.callGemini;
+      } catch (_) { return null; }
     };
     var closeSyllablePrep = function () {
       setIsSyllablePrepOpen(false);
@@ -6039,7 +6094,17 @@
       </div>;
     }
     function saveSectionResponse(section, field, value) {
+      var prevAnswer = ((((readingPlace && readingPlace.responses) || {})[section.first]) || {})[field] || '';
       storeReadingPlace({ responses: { [section.first]: { [field]: value } } });
+      if (!props.isTeacherMode && (field === 'mainIdea' || field === 'confusingNote')) {
+        var hit = _simplifiedCheckCrisis(value);
+        if (hit && !_simplifiedCheckCrisis(prevAnswer)) {
+          if (typeof props.onSafetyFlag === 'function') {
+            try { props.onSafetyFlag(Object.assign({}, hit, { source: 'simplified_section_' + field, context: String(value || '').slice(0, 100), aiGenerated: false })); } catch (_) {}
+          }
+          try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Adapted Reading Reflection', contentSnippet: String(value || '').slice(0, 200) }); } catch (_) {}
+        }
+      }
       if (typeof props.setStudentResponses === 'function' && generatedContent && generatedContent.id) {
         var resId = generatedContent.id;
         var secKey = String(section.first);
@@ -6067,12 +6132,14 @@
       var sentences = (typeof splitTextToSentences === 'function' ? splitTextToSentences(plain) : [plain]).map(sentence => String(sentence).trim()).filter(Boolean);
       var field = 'mt-1 min-h-11 w-full min-w-0 rounded-lg border border-slate-400 bg-white px-2 font-normal';
       var sentencePicker = (name, value) => <select value={value || ''} onChange={event => saveSectionResponse(section, name, event.target.value)} className={field}><option value="">{viewText('simplified.prompt_choose_sentence', 'Choose a sentence')}</option>{sentences.map((sentence, index) => <option key={index} value={sentence}>{sentence.length > 140 ? sentence.slice(0, 140) + '…' : sentence}</option>)}{value && !sentences.includes(value) ? <option value={value}>{value}</option> : null}</select>;
+      var sectionCrisis = !props.isTeacherMode && Boolean(_simplifiedCheckCrisis(answers.mainIdea) || _simplifiedCheckCrisis(answers.confusingNote));
       return <section id={readerId('simplified-section-prompts')} data-section-prompts aria-labelledby={readerId('simplified-section-prompts-title')} onFocusCapture={event => {
         if (event.target.closest('[data-adapted-reader]') === readerSurfaceRef.current) promptFocusOwnerRef.current = event.target;
       }} onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget) && event.target.isConnected) promptFocusOwnerRef.current = null;
       }} className="mt-3 space-y-3 rounded-xl border border-indigo-200 bg-white p-3 text-base text-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 id={readerId('simplified-section-prompts-title')} className="text-lg font-bold text-indigo-950">{viewText('simplified.prompt_title', 'Think about a section')}</h3><button type="button" onClick={event => { var toggle = event.currentTarget.closest('[data-section-prompts-area], [data-section-think]')?.querySelector('[data-section-prompts-toggle], [data-section-think-toggle]'); setPromptsOpen(false); toggle?.focus(); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm">{viewText('common.close', 'Close')}</button></div>
+        {sectionCrisis && <div role="alert" data-simplified-crisis-banner="true" className="rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900">{viewText('simplified.crisis_support', 'You matter, and help is available right now. Please talk with a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.')}</div>}
         {renderPlacePersistence()}
         <label className="block font-semibold">{viewText('simplified.prompt_section', 'Section')}<select data-section-prompts-section value={section.index} onChange={changePromptSection} className={field}>{outlineSections.map(entry => <option key={entry.index} value={entry.index}>{(sectionAnswered(entry) ? '✓ ' : '') + entry.label}</option>)}</select></label>
         <div className="flex flex-wrap gap-2"><button type="button" onClick={() => goToReadingParagraph(section.first)} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-sm text-indigo-900">{viewText('simplified.prompt_go_to_section', 'Go to this section')}</button><button type="button" aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!plain || !!props.isStudentPreview} onClick={() => speakExactPassage(plain, 'section-' + section.first, readingLanguage)} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-sm text-indigo-900 disabled:opacity-50">{isExactPassagePlaying('section-' + section.first) ? viewText('common.stop', 'Stop') : viewText('simplified.prompt_listen_section', 'Listen to this section')}</button></div>
@@ -7882,7 +7949,19 @@
     const title = String(cfg.title || 'Adapted Reading').trim() || 'Adapted Reading';
     const rawText = String(cfg.text || '').trim();
     const cleanText = rawText.replace(/<[^>]+>/g, '');
-    const wordCount = cleanText ? cleanText.split(/\s+/).filter(Boolean).length : 0;
+    const wordCount = (() => {
+      if (!cleanText) return 0;
+      try {
+        if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+          let c = 0;
+          for (const seg of new Intl.Segmenter(undefined, { granularity: 'word' }).segment(cleanText)) {
+            if (seg.isWordLike) c += 1;
+          }
+          return c;
+        }
+      } catch (_) {}
+      return (cleanText.match(/[\p{L}\p{M}\p{N}]+/gu) || []).length;
+    })();
     const gradeLevel = String(cfg.gradeLevel || '').trim();
     const language = String(cfg.language || 'English').trim() || 'English';
     const theme = String(cfg.readingTheme || 'default');
@@ -7910,8 +7989,8 @@
       .replace(/`([^`\n]+)`/g, '<code>$1</code>');
     const _renderChartToken = (jsonStr) => {
       try {
-        const ch = JSON.parse(jsonStr);
-        const chTitle = ch.title ? `<caption style="text-align:left;font-weight:700;margin-bottom:6px;">${esc(ch.title)}</caption>` : '';
+        const ch = JSON.parse(jsonStr, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+        const chTitle = ch.title ? `<caption style="text-align:start;font-weight:700;margin-bottom:6px;">${esc(ch.title)}</caption>` : '';
         const labels = Array.isArray(ch.labels) ? ch.labels : [];
         const series = Array.isArray(ch.series) && ch.series.length ? ch.series : (Array.isArray(ch.values) ? [{ name: ch.yLabel || 'Value', values: ch.values }] : []);
         if (!labels.length || !series.length) return '';
@@ -7958,13 +8037,13 @@
       ? `<section class="sheet word-help" style="margin-top:16px;"><h2 style="font-family:system-ui,sans-serif;font-size:15px;margin:0 0 8px;">Word Help</h2><dl style="margin:0;">${wordHelpList.map(w => {
           const term = typeof w === 'string' ? w : String(w.term || w.word || '');
           const def = typeof w === 'object' && w ? String(w.def || w.definition || w.meaning || w.note || '') : '';
-          return term ? `<dt style="font-weight:700;margin-top:6px;">${esc(term)}</dt>${def ? `<dd style="margin:2px 0 0 14px;">${esc(def)}</dd>` : ''}` : '';
+          return term ? `<dt style="font-weight:700;margin-top:6px;">${esc(term)}</dt>${def ? `<dd style="margin-block:2px 0;margin-inline:14px 0;">${esc(def)}</dd>` : ''}` : '';
         }).join('')}</dl></section>`
       : '';
     return `<!DOCTYPE html><html lang="${esc(_htmlLang)}" dir="${_htmlDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
       + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer">`
       + `<title>${esc(title)}</title>`
-      + `<style>:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,"Times New Roman",serif;max-width:760px;margin:0 auto;padding:26px 20px;color:${pal.fg};background:${pal.bg};line-height:1.8;font-size:16px}header{font-family:system-ui,-apple-system,sans-serif;border-bottom:3px solid ${pal.accent};padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px}header .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:${pal.muted}}.sheet{background:${pal.cardBg};border:${theme === 'highContrast' ? '2px' : '1px'} solid ${pal.border};border-radius:12px;padding:20px 22px}.sheet p{margin:0 0 14px}.chart-table th,.chart-table td{border:1px solid ${pal.border};padding:6px 8px;text-align:left}.muted{font-style:italic;color:${pal.muted}}footer{font-family:system-ui,-apple-system,sans-serif;margin-top:18px;font-size:11px;color:${pal.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}header{border-bottom-color:#c2410c!important}header .meta,.muted,footer{color:#475569!important}.sheet{border:none!important;padding:0;background:#fff!important;color:#111!important}}</style>`
+      + `<style>:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,"Times New Roman",serif;max-width:760px;margin:0 auto;padding:26px 20px;color:${pal.fg};background:${pal.bg};line-height:1.8;font-size:16px}header{font-family:system-ui,-apple-system,sans-serif;border-bottom:3px solid ${pal.accent};padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px}header .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:${pal.muted}}.sheet{background:${pal.cardBg};border:${theme === 'highContrast' ? '2px' : '1px'} solid ${pal.border};border-radius:12px;padding:20px 22px}.sheet p{margin:0 0 14px}.chart-table th,.chart-table td{border:1px solid ${pal.border};padding:6px 8px;text-align:start}.muted{font-style:italic;color:${pal.muted}}footer{font-family:system-ui,-apple-system,sans-serif;margin-top:18px;font-size:11px;color:${pal.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}header{border-bottom-color:#c2410c!important}header .meta,.muted,footer{color:#475569!important}.sheet{border:none!important;padding:0;background:#fff!important;color:#111!important}}</style>`
       + `</head><body>`
       + `<header><h1>${esc(title)}</h1><div class="meta">`
       + (gradeLevel ? `<span><strong>Level:</strong> ${esc(gradeLevel)}</span>` : '')

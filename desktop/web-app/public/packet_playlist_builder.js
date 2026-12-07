@@ -177,9 +177,10 @@
     wrap.appendChild(ctx.el('div', { class: 'pl-actions' }, [startBtn]));
     ctx.root.appendChild(wrap);
 
+    var lockUi = function () { locked = true; startBtn.disabled = true; };
     return {
-      stop: function () { locked = true; startBtn.disabled = true; },
-      reveal: function () { locked = true; startBtn.disabled = true; },
+      stop: function (lock) { if (lock !== false) lockUi(); },
+      reveal: lockUi,
     };
   }
 
@@ -893,7 +894,7 @@
       if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
       var term = str(k, 80);
       var map = raw[k];
-      if (!term || !map || typeof map !== 'object' || Array.isArray(map)) return;
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype' || !map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
       Object.keys(map).forEach(function (lang) {
         if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa)$/.test(lang) && typeof map[lang] === 'string' && map[lang].trim()) {
@@ -1340,7 +1341,7 @@
       stages: stages,
       adaptiveScaffold: !!lesson.adaptiveScaffold,
       homeLanguages: homeLanguages,
-      bilingualGlossary: lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? clone(lesson.bilingual.glossary) : {},
+      bilingualGlossary: lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object' ? normalizeGlossary(lesson.bilingual.glossary) : {},
       stationMode: lesson.stationMode === true || manifest.stationMode === true,
       qrPublicKey: (lesson.qr && typeof lesson.qr.k === 'string') ? lesson.qr.k : '',
       learner: codeName(manifest.learner || ''),

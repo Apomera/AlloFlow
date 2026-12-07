@@ -35,6 +35,7 @@ on:
       - 'view_pdf_validator_module.js'
       - 'view_pdf_audit_module.js'
       - 'verapdf/**'
+      - 'vendor/fonts/substitutes/**'
       - 'dev-tools/mcp_capability_inventory.cjs'
       - 'dev-tools/verify_mcp_security.cjs'
       - 'dev-tools/security/test-mcp-runtime-dependencies.cjs'
@@ -95,6 +96,12 @@ on:
       - 'tests/remediation_wave12_pipeline_fixes.test.js'
       - 'tests/remediation_wave12_mcp_hardening.test.js'
       - 'tests/remediation_wave13_upgrades.test.js'
+      - 'tests/remediation_wave15_predeploy.test.js'
+      - 'tests/remediation_wave17_upgrades.test.js'
+      - 'tests/remediation_wave18_upgrades.test.js'
+      - 'agent_skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs'
+      - 'platform_packages/claude-alloflow/skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs'
+      - 'plugins/alloflow-pdf-remediation/skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs'
       - 'package.json'
       - 'package-lock.json'
 
@@ -175,6 +182,9 @@ jobs:
           tests/remediation_wave12_pipeline_fixes.test.js
           tests/remediation_wave12_mcp_hardening.test.js
           tests/remediation_wave13_upgrades.test.js
+          tests/remediation_wave15_predeploy.test.js
+          tests/remediation_wave17_upgrades.test.js
+          tests/remediation_wave18_upgrades.test.js
           --maxWorkers=1
           --testTimeout=70000
       - name: Run offline real-code remediation golden benchmark

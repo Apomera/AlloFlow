@@ -804,7 +804,9 @@
     var stripBox = el('div', { class: 'aac-strip', 'data-aac-strip': '', role: 'region', 'aria-label': L.aac_strip_words || 'Selected words', 'aria-live': 'polite' });
     var stripActions = el('div', { class: 'aac-strip-actions' });
 
+    var locked = false;
     var speakSentence = function () {
+      if (locked) return;
       if (!strip.length) {
         ctx.announce(L.aac_empty_strip || 'Add words to the message strip first.');
         return;
@@ -834,6 +836,7 @@
     };
 
     var repeatLastMessage = function () {
+      if (locked) return;
       var lastTxt = recentMessages[0] || (lastSpokenEntry && lastSpokenEntry.text) || '';
       if (!lastTxt) {
         ctx.announce(L.aac_no_recent || 'No previous message to repeat yet.');
@@ -856,6 +859,7 @@
     };
 
     var backspaceStrip = function () {
+      if (locked) return;
       if (!strip.length) {
         ctx.announce(L.aac_empty_strip || 'Add words to the message strip first.');
         return;
@@ -866,6 +870,7 @@
     };
 
     var clearStrip = function () {
+      if (locked) return;
       if (!strip.length) {
         ctx.announce(L.aac_empty_strip || 'Add words to the message strip first.');
         return;
@@ -878,7 +883,7 @@
     };
 
     var undoClearStrip = function () {
-      if (!lastClearedStrip.length) return;
+      if (locked || !lastClearedStrip.length) return;
       strip = lastClearedStrip.slice();
       lastClearedStrip = [];
       paintStrip();
@@ -984,14 +989,14 @@
     };
 
     var toggleTokenSlot = function (idx) {
-      if (!tokenBoardOn || idx < 0 || idx >= tokenEarned.length) return;
+      if (locked || !tokenBoardOn || idx < 0 || idx >= tokenEarned.length) return;
       tokenEarned[idx] = !tokenEarned[idx];
       if (ctx.support) ctx.support('aac_token_toggle');
       paintTokenStrip(true, false);
     };
 
     var resetTokenStrip = function () {
-      if (!tokenBoardOn) return;
+      if (locked || !tokenBoardOn) return;
       for (var i = 0; i < tokenEarned.length; i++) tokenEarned[i] = false;
       paintTokenStrip(true, true);
     };
@@ -1095,6 +1100,7 @@
             'aria-label': (L.aac_chip_speak || 'Speak word: ') + tok.label,
             on: {
               click: function () {
+                if (locked) return;
                 if (tok.audioId && !muted && typeof ctx.play === 'function') {
                   if (ctx.support) ctx.support('aac_audio_clip');
                   stopSpeech();
@@ -1120,6 +1126,7 @@
             'aria-label': 'Remove ' + tok.label,
             on: {
               click: function () {
+                if (locked) return;
                 var removed = strip.splice(ti, 1)[0];
                 paintStrip();
                 var nextRm = strip.length
@@ -1361,7 +1368,7 @@
     };
 
     var activateTile = function (tile, folderKind) {
-      if (!tile) return;
+      if (locked || !tile) return;
       if (folderKind === 'core') {
         coreTaps++;
         if (ctx.support) ctx.support('aac_core_tap');
@@ -1488,7 +1495,7 @@
     };
 
     var startScan = function () {
-      if (scan.active) return;
+      if (locked || scan.active) return;
       scan.active = true;
       scan.paused = false;
       scan.phase = 'row';
@@ -1673,6 +1680,7 @@
     };
 
     var switchFolder = function (idx, moveFocus) {
+      if (locked) return;
       activeFolderIdx = Math.max(0, Math.min(folders.length - 1, idx));
       if (ctx.support) ctx.support('aac_tab_switch');
       scan.phase = 'row';
@@ -1801,6 +1809,8 @@
       'data-aac-finish': '',
       on: {
         click: function () {
+          if (locked) return;
+          locked = true;
           stopScan(false);
           stopSpeech();
           var summary = 'Communication session complete (not scored): ' + messagesSpoken + ' messages spoken, ' + coreTaps + ' core taps, ' + fringeTaps + ' fringe taps.';
@@ -1840,9 +1850,20 @@
       }
     };
 
+    var lockUi = function () {
+      locked = true;
+      cleanup();
+      if (root && typeof root.querySelectorAll === 'function') {
+        Array.prototype.forEach.call(root.querySelectorAll('button, input, select'), function (n) { n.disabled = true; });
+      }
+    };
+
     return {
-      stop: cleanup,
-      reveal: cleanup,
+      stop: function (lock) {
+        if (lock === false) { stopSpeech(); return; }
+        lockUi();
+      },
+      reveal: lockUi,
     };
   }
 
@@ -1922,7 +1943,7 @@
     '[data-lt-colors="1"] .aac-chip,[data-lt-colors="3"] .aac-chip{background:#111;color:#fff}',
     '[data-lt-colors="1"] .aac-token-slot.is-earned,[data-lt-colors="3"] .aac-token-slot.is-earned{background:#2c2400;color:#ffd84d;border-color:#ffd84d}',
     '@media (prefers-color-scheme:dark){:root:not([data-lt-colors]) .aac-tile,:root:not([data-lt-colors]) .aac-chip{background:#141824;color:#eef1f8}:root:not([data-lt-colors]) .aac-cat-pronoun{border-color:#ffd84d}:root:not([data-lt-colors]) .aac-cat-verb{border-color:#5ae38a}:root:not([data-lt-colors]) .aac-cat-noun{border-color:#ff9e4a}:root:not([data-lt-colors]) .aac-cat-descriptor{border-color:#78b7ff}:root:not([data-lt-colors]) .aac-cat-social{border-color:#ff85bc}:root:not([data-lt-colors]) .aac-cat-question{border-color:#c79bff}:root:not([data-lt-colors]) .aac-token-slot.is-earned{background:#2c2400;color:#ffd84d;border-color:#ffd84d}}',
-    '@media (forced-colors: active){.aac-tile,.aac-chip,.aac-chip-rm,.aac-tab,.aac-ctrl-btn,.aac-token-slot{forced-color-adjust:none;border:2px solid ButtonText;background:ButtonFace;color:ButtonText}.aac-tab.is-active,.aac-token-slot.is-earned{background:Highlight;color:HighlightText;border:2px solid Highlight}.aac-tile.is-scan-row,.aac-action-btn.is-scan-row,.aac-tab.is-scan-row,.aac-token-slot.is-scan-row,.aac-token-reset.is-scan-row{border:4px solid Highlight}.aac-tile.is-scan-cell,.aac-action-btn.is-scan-cell,.aac-tab.is-scan-cell,.aac-token-slot.is-scan-cell,.aac-token-reset.is-scan-cell{background:Highlight;color:HighlightText;outline:4px solid Highlight;outline-offset:2px}}',
+    '@media (forced-colors: active){.aac-tile,.aac-chip,.aac-chip-rm,.aac-tab,.aac-ctrl-btn,.aac-token-slot{forced-color-adjust:none;border:2px solid ButtonText;background:ButtonFace;color:ButtonText}.aac-tab.is-active,.aac-token-slot.is-earned,.aac-ctrl-btn[aria-pressed=true]{background:Highlight;color:HighlightText;border:2px solid Highlight}.aac-tile:focus-visible,.aac-chip:focus-visible,.aac-chip-rm:focus-visible,.aac-tab:focus-visible,.aac-ctrl-btn:focus-visible,.aac-token-slot:focus-visible{outline:3px solid Highlight;outline-offset:2px}.aac-tile.is-scan-row,.aac-action-btn.is-scan-row,.aac-tab.is-scan-row,.aac-token-slot.is-scan-row,.aac-token-reset.is-scan-row{border:4px solid Highlight}.aac-tile.is-scan-cell,.aac-action-btn.is-scan-cell,.aac-tab.is-scan-cell,.aac-token-slot.is-scan-cell,.aac-token-reset.is-scan-cell{background:Highlight;color:HighlightText;outline:4px solid Highlight;outline-offset:2px}}',
     '@media (prefers-reduced-motion: reduce){.aac-tile,.aac-tab,.aac-chip,.aac-token-slot{transition:none}}',
     '@media print{.lt-bar,#lt-panel,.aac-strip-wrap,.aac-tabs,.aac-ctrl-bar,.aac-scan-status,.aac-session-footer,.aac-strip-actions,.aac-banner,.aac-token-reset,.aac-token-status,.progress{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0}.aac-token-strip{border:2px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}.aac-token-slot{border:2px solid #000000;background:#ffffff;color:#000000}.aac-grid{gap:6px}.aac-tile{min-height:76px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}',
   ].join('\n');
